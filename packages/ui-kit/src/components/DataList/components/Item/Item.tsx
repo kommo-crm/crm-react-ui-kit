@@ -17,6 +17,7 @@ export const Item = forwardRef<El, ItemProps>((props, ref) => {
     className = '',
     align = 'start',
     isDisabled = false,
+    isInvalid = false,
     children,
     ...rest
   } = props;
@@ -40,6 +41,7 @@ export const Item = forwardRef<El, ItemProps>((props, ref) => {
           s.item,
           { [s.item_align_center]: align === 'center' },
           { [s.item_disabled]: isDisabled },
+          { [s.item_invalid]: isInvalid },
           className
         )}
         {...rest}

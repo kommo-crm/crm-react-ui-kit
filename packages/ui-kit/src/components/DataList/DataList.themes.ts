@@ -2,6 +2,7 @@ type DataListThemeKey =
   | '--crm-ui-kit-data-list-term-color'
   | '--crm-ui-kit-data-list-value-color'
   | '--crm-ui-kit-data-list-hint-color'
+  | '--crm-ui-kit-data-list-invalid-color'
   | '--crm-ui-kit-data-list-hint-font-size'
   | '--crm-ui-kit-data-list-hint-gap'
   | '--crm-ui-kit-data-list-min-height'
@@ -29,4 +30,6 @@ export const DataListPrimaryTheme: DataListTheme = {
     'var(--crm-ui-kit-palette-text-primary)',
   '--crm-ui-kit-data-list-hint-color':
     'var(--crm-ui-kit-palette-text-secondary-light)',
+  '--crm-ui-kit-data-list-invalid-color':
+    'var(--crm-ui-kit-palette-border-error)',
 };

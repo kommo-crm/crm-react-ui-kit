@@ -1,15 +1,13 @@
 import React from 'react';
 
-import { Appearance } from '@ui-kit/lib/appearance';
 import {
   ComponentPlayground,
   ComponentPlaygroundProps,
 } from '@ui-kit/tests/e2e/ComponentPlayground';
 import {
-  Input,
-  InputDarkTheme,
-  InputLightTheme,
-} from '@ui-kit/components/Input';
+  InlineInput,
+  InlineInputPrimaryTheme,
+} from '@ui-kit/components/InlineInput';
 import { Switcher, SwitcherPrimaryTheme } from '@ui-kit/components/Switcher';
 import { Text, TextPrimaryTheme } from '@ui-kit/components/Text';
 
@@ -39,11 +37,6 @@ export const DataListPrimaryPlaygroundItem = ({
     props={props}
   >
     {({ isDisabled, isInvalid, hasHint }) => {
-      const inputTheme =
-        appearance === Appearance.ALTERNATIVE
-          ? InputDarkTheme
-          : InputLightTheme;
-
       const data: DataListEntry[] = [
         {
           key: 'email',
@@ -61,10 +54,10 @@ export const DataListPrimaryPlaygroundItem = ({
           isInvalid,
           renderTerm: () => 'Customer name',
           renderValue: ({ id, hintId, isInvalid: invalid }) => (
-            <Input
+            <InlineInput
               id={id}
               aria-describedby={hintId}
-              theme={inputTheme}
+              theme={InlineInputPrimaryTheme}
               isInvalid={invalid}
               isDisabled={isDisabled}
               placeholder="Anna"

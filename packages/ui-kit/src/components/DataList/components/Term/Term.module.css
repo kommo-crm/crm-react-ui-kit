@@ -11,7 +11,10 @@
   min-height: var(--crm-ui-kit-data-list-min-height);
   margin: 0 var(--crm-ui-kit-data-list-column-gap) 0 0;
   box-sizing: border-box;
-  color: var(--crm-ui-kit-data-list-term-color);
+  color: var(
+    --crm-ui-kit-data-list-item-color,
+    var(--crm-ui-kit-data-list-term-color)
+  );
   opacity: var(--crm-ui-kit-data-list-item-opacity, 1);
 }
 

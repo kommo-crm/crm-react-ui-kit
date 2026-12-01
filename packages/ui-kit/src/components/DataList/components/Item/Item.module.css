@@ -8,6 +8,10 @@
   align-items: center;
 }
 
+.item_invalid {
+  --crm-ui-kit-data-list-item-color: var(--crm-ui-kit-data-list-invalid-color);
+}
+
 .item_disabled {
   --crm-ui-kit-data-list-item-opacity: var(
     --crm-ui-kit-data-list-disabled-opacity

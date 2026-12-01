@@ -5,7 +5,10 @@ import { CanvasCentered } from '@storybook-utils/constants';
 
 import { i18n } from '@i18n';
 
-import { Input, InputLightTheme } from '@ui-kit/components/Input';
+import {
+  InlineInput,
+  InlineInputPrimaryTheme,
+} from '@ui-kit/components/InlineInput';
 import { Switcher, SwitcherPrimaryTheme } from '@ui-kit/components/Switcher';
 import { Text, TextPrimaryTheme } from '@ui-kit/components/Text';
 
@@ -104,10 +107,10 @@ const ControlWithHint = ({ error }: { error?: string }) => {
 
   return (
     <>
-      <Input
+      <InlineInput
         id={id}
         aria-describedby={hintId}
-        theme={InputLightTheme}
+        theme={InlineInputPrimaryTheme}
         isInvalid={Boolean(error)}
         placeholder="Anna"
       />
@@ -183,10 +186,10 @@ export const RenderFunctions: Story = {
       deps: [values[name], errors[name]],
       renderTerm: () => i18n.t(label),
       renderValue: ({ id, hintId, isInvalid }) => (
-        <Input
+        <InlineInput
           id={id}
           aria-describedby={hintId}
-          theme={InputLightTheme}
+          theme={InlineInputPrimaryTheme}
           isInvalid={isInvalid}
           value={values[name]}
           placeholder="..."

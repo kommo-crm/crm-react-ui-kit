@@ -86,7 +86,7 @@ const areEqual = (prev: RowProps, next: RowProps): boolean => {
 
 export const Row = memo(
   ({ entry }: RowProps) => (
-    <Item isDisabled={entry.isDisabled}>
+    <Item isDisabled={entry.isDisabled} isInvalid={entry.isInvalid}>
       <RowContent entry={entry} />
     </Item>
   ),
