@@ -8,6 +8,7 @@ import {
   InlineInput,
   InlineInputPrimaryTheme,
 } from '@ui-kit/components/InlineInput';
+import { Checkbox, CheckboxLightTheme } from '@ui-kit/components/Checkbox';
 import { Switcher, SwitcherPrimaryTheme } from '@ui-kit/components/Switcher';
 import { Text, TextPrimaryTheme } from '@ui-kit/components/Text';
 
@@ -53,20 +54,40 @@ export const DataListPrimaryPlaygroundItem = ({
           isDisabled,
           isInvalid,
           renderTerm: () => 'Customer name',
-          renderValue: ({ id, hintId }) => (
+          renderValue: ({ id, hintId, isInvalid: invalid }) => (
             <InlineInput
               id={id}
               aria-describedby={hintId}
               theme={InlineInputPrimaryTheme}
               isDisabled={isDisabled}
+              isInvalid={invalid}
+              invalidDescription="Name is invalid"
               placeholder="Anna"
             />
           ),
           renderHint: hasHint
             ? ({ isInvalid: invalid }) =>
-                invalid
-                  ? 'Name is invalid'
-                  : 'Provide full name of the customer'
+                invalid ? null : 'Provide full name of the customer'
+            : undefined,
+        },
+        {
+          key: 'agreement',
+          isField: true,
+          isDisabled,
+          isInvalid,
+          renderTerm: () => 'Agreement',
+          renderValue: ({ id, hintId, isInvalid: invalid }) => (
+            <Checkbox
+              id={id}
+              aria-describedby={hintId}
+              theme={CheckboxLightTheme}
+              isDisabled={isDisabled}
+              isInvalid={invalid}
+            />
+          ),
+          renderHint: hasHint
+            ? ({ isInvalid: invalid }) =>
+                invalid ? 'Accept the terms to continue' : 'Required'
             : undefined,
         },
         {

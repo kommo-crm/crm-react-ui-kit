@@ -191,4 +191,5 @@ export default {
   'Phone number': 'Número de teléfono',
   'Provide full name of the customer': 'Indica el nombre completo del cliente',
   'Email is invalid': 'El correo no es válido',
+  'Accept the terms to continue': 'Acepta los términos para continuar',
 };
