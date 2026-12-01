@@ -181,4 +181,14 @@ export default {
 
   /* ScrollArea */
   'Long text': 'Texto longo',
+
+  /* DataList */
+  'Work email': 'E-mail de trabalho',
+  'Mail Chimp': 'Mail Chimp',
+  'User terms': 'Termos de utilizador',
+  'Customer name': 'Nome do cliente',
+  'Contact email': 'E-mail de contacto',
+  'Phone number': 'Número de telefone',
+  'Provide full name of the customer': 'Indique o nome completo do cliente',
+  'Email is invalid': 'O e-mail não é válido',
 };

@@ -1,0 +1,240 @@
+import React, { useMemo, useState } from 'react';
+import type { Meta, StoryObj } from '@storybook/react';
+
+import { CanvasCentered } from '@storybook-utils/constants';
+
+import { i18n } from '@i18n';
+
+import { Input, InputLightTheme } from '@ui-kit/components/Input';
+import { Switcher, SwitcherPrimaryTheme } from '@ui-kit/components/Switcher';
+import { Text, TextPrimaryTheme } from '@ui-kit/components/Text';
+
+import {
+  DataList,
+  DataListPrimaryTheme,
+  useDataListItem,
+  type DataListEntry,
+} from '..';
+
+const themeMap = {
+  DataListPrimaryTheme,
+};
+
+const USAGE = `
+import {
+  DataList,
+  DataListPrimaryTheme,
+} from '@kommo-crm/crm-react-ui-kit/DataList';
+
+function App() {
+  return (
+    <DataList theme={DataListPrimaryTheme}>
+      <DataList.Item>
+        <DataList.Term>${i18n.t('Work email')}</DataList.Term>
+        <DataList.Value>example@mail.com</DataList.Value>
+      </DataList.Item>
+    </DataList>
+  );
+}
+`;
+
+const meta = {
+  title: 'Components/DataList',
+  parameters: {
+    ...CanvasCentered,
+    docs: {
+      source: { code: USAGE, language: 'jsx' },
+    },
+  },
+  component: DataList,
+  argTypes: {
+    theme: {
+      control: 'select',
+      options: Object.keys(themeMap),
+      mapping: themeMap,
+    },
+    as: {
+      control: 'inline-radio',
+      options: ['dl', 'div'],
+    },
+    data: { control: false },
+  },
+  args: {
+    theme: DataListPrimaryTheme,
+    as: 'dl',
+    termWidth: 160,
+    style: { width: 480 },
+  },
+  render: (props) => (
+    <DataList {...props}>
+      <DataList.Item>
+        <DataList.Term>{i18n.t('Work email')}</DataList.Term>
+        <DataList.Value>example@mail.com</DataList.Value>
+      </DataList.Item>
+      <DataList.Item>
+        <DataList.Term>{i18n.t('Mail Chimp')}</DataList.Term>
+        <DataList.Value>
+          <Switcher theme={SwitcherPrimaryTheme} isDefaultChecked />
+        </DataList.Value>
+      </DataList.Item>
+      <DataList.Item isDisabled>
+        <DataList.Term>{i18n.t('User terms')}</DataList.Term>
+        <DataList.Value>
+          <Switcher theme={SwitcherPrimaryTheme} isDisabled />
+        </DataList.Value>
+      </DataList.Item>
+    </DataList>
+  ),
+} satisfies Meta<typeof DataList>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};
+
+function DataListTermForControl({ children }: { children: string }) {
+  const { id } = useDataListItem();
+
+  return <DataList.Term htmlFor={id}>{children}</DataList.Term>;
+}
+
+const ControlWithHint = ({ error }: { error?: string }) => {
+  const { id, hintId } = useDataListItem();
+
+  return (
+    <>
+      <Input
+        id={id}
+        aria-describedby={hintId}
+        theme={InputLightTheme}
+        isInvalid={Boolean(error)}
+        placeholder="Anna"
+      />
+      <DataList.Hint>
+        {error ?? i18n.t('Provide full name of the customer')}
+      </DataList.Hint>
+    </>
+  );
+};
+
+/**
+ * `DataList.Hint` is rendered inside `DataList.Value`.
+ * `useDataListItem` gives the ids to link the control with the term and the hint.
+ */
+export const WithHint: Story = {
+  render: (props) => (
+    <DataList {...props} as="div">
+      <DataList.Item>
+        <DataListTermForControl>
+          {i18n.t('Customer name')}
+        </DataListTermForControl>
+        <DataList.Value>
+          <ControlWithHint />
+        </DataList.Value>
+      </DataList.Item>
+      <DataList.Item>
+        <DataListTermForControl>
+          {i18n.t('Customer name')}
+        </DataListTermForControl>
+        <DataList.Value>
+          <ControlWithHint error={i18n.t('Email is invalid')} />
+        </DataList.Value>
+      </DataList.Item>
+    </DataList>
+  ),
+};
+
+const FIELDS = [
+  { name: 'name', label: 'Customer name' },
+  { name: 'email', label: 'Contact email' },
+  { name: 'phone', label: 'Phone number' },
+] as const;
+
+type FieldName = (typeof FIELDS)[number]['name'];
+
+const EMAIL_REGEXP = /^\S+@\S+\.\S+$/;
+
+/**
+ * Entries are described by the render functions.
+ *
+ * `deps` keeps the rows that did not change from re-rendering:
+ * typing in one field does not re-render the others.
+ */
+export const RenderFunctions: Story = {
+  render: (props) => {
+    const [values, setValues] = useState<Record<FieldName, string>>({
+      name: '',
+      email: '',
+      phone: '',
+    });
+
+    const errors: Partial<Record<FieldName, string>> = {
+      email:
+        values.email && !EMAIL_REGEXP.test(values.email)
+          ? i18n.t('Email is invalid')
+          : undefined,
+    };
+
+    const data: DataListEntry[] = FIELDS.map(({ name, label }) => ({
+      key: name,
+      isField: true,
+      isInvalid: Boolean(errors[name]),
+      deps: [values[name], errors[name]],
+      renderTerm: () => i18n.t(label),
+      renderValue: ({ id, hintId, isInvalid }) => (
+        <Input
+          id={id}
+          aria-describedby={hintId}
+          theme={InputLightTheme}
+          isInvalid={isInvalid}
+          value={values[name]}
+          placeholder="..."
+          onChange={(e) =>
+            setValues((prev) => ({ ...prev, [name]: e.target.value }))
+          }
+        />
+      ),
+      renderHint:
+        name === 'name' || errors[name]
+          ? () => errors[name] ?? i18n.t('Provide full name of the customer')
+          : undefined,
+    }));
+
+    return <DataList {...props} as="div" data={data} />;
+  },
+};
+
+export const Values: Story = {
+  render: (props) => {
+    const data = useMemo<DataListEntry[]>(
+      () => [
+        {
+          key: 'email',
+          renderTerm: () => i18n.t('Work email'),
+          renderValue: () => (
+            <Text theme={TextPrimaryTheme} size="ms">
+              example@mail.com
+            </Text>
+          ),
+        },
+        {
+          key: 'terms',
+          isDisabled: true,
+          renderTerm: () => i18n.t('User terms'),
+          renderValue: () => (
+            <Switcher theme={SwitcherPrimaryTheme} isDisabled />
+          ),
+        },
+      ],
+      []
+    );
+
+    return <DataList {...props} data={data} />;
+  },
+};
+
+export const DataListPrimary: Story = {
+  tags: ['!dev'],
+  args: { theme: DataListPrimaryTheme },
+};

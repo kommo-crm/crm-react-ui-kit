@@ -181,4 +181,14 @@ export default {
 
   /* ScrollArea */
   'Long text': 'Long Text',
+
+  /* DataList */
+  'Work email': 'Work email',
+  'Mail Chimp': 'Mail Chimp',
+  'User terms': 'User terms',
+  'Customer name': 'Customer name',
+  'Contact email': 'Contact email',
+  'Phone number': 'Phone number',
+  'Provide full name of the customer': 'Provide full name of the customer',
+  'Email is invalid': 'Email is invalid',
 };
