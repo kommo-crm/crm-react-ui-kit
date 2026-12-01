@@ -1,7 +1,10 @@
 import React, { forwardRef, useContext } from 'react';
 import cx from 'classnames';
 
-import { DataListRootContext } from '../../DataList.context';
+import {
+  DataListItemContext,
+  DataListRootContext,
+} from '../../DataList.context';
 import { withTermSizes, type PolymorphicTag } from '../../DataList.utils';
 
 import { type TermProps } from './Term.props';
@@ -24,6 +27,7 @@ export const Term = forwardRef<El, TermProps>((props, ref) => {
   } = props;
 
   const { as } = useContext(DataListRootContext);
+  const isInvalid = useContext(DataListItemContext)?.isInvalid ?? false;
 
   const Tag = (as === 'dl' ? 'dt' : 'div') as unknown as PolymorphicTag;
 
@@ -38,7 +42,7 @@ export const Term = forwardRef<El, TermProps>((props, ref) => {
   return (
     <Tag
       ref={ref}
-      className={cx(s.term, className)}
+      className={cx(s.term, { [s.term_invalid]: isInvalid }, className)}
       style={withTermSizes(style, { width, minWidth, maxWidth })}
       {...rest}
     >

@@ -1,13 +1,15 @@
 .hint {
+  align-self: start;
   margin-top: var(--crm-ui-kit-data-list-hint-gap);
   font-size: var(--crm-ui-kit-data-list-hint-font-size);
-  color: var(
-    --crm-ui-kit-data-list-item-color,
-    var(--crm-ui-kit-data-list-hint-color)
-  );
+  color: var(--crm-ui-kit-data-list-hint-color);
   opacity: var(--crm-ui-kit-data-list-item-opacity, 1);
 }
 
 .hint:empty {
   margin-top: 0;
+}
+
+.hint_invalid {
+  color: var(--crm-ui-kit-data-list-invalid-color);
 }

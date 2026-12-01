@@ -30,13 +30,17 @@ export interface DataListItemContextValue {
    * Is the item disabled.
    */
   isDisabled: boolean;
+  /**
+   * Is the item invalid.
+   */
+  isInvalid: boolean;
 }
 
 export const DataListItemContext =
   createContext<DataListItemContextValue | null>(null);
 
 /**
- * Returns `{ id, hintId, isDisabled }` of the closest `DataList.Item`.
+ * Returns `{ id, hintId, isDisabled, isInvalid }` of the closest `DataList.Item`.
  *
  * Use it to link a control with `DataList.Term` (`htmlFor`) and
  * `DataList.Hint` (`aria-describedby`).

@@ -111,7 +111,6 @@ const ControlWithHint = ({ error }: { error?: string }) => {
         id={id}
         aria-describedby={hintId}
         theme={InlineInputPrimaryTheme}
-        isInvalid={Boolean(error)}
         placeholder="Anna"
       />
       <DataList.Hint>
@@ -136,7 +135,7 @@ export const WithHint: Story = {
           <ControlWithHint />
         </DataList.Value>
       </DataList.Item>
-      <DataList.Item>
+      <DataList.Item isInvalid>
         <DataListTermForControl>
           {i18n.t('Customer name')}
         </DataListTermForControl>
@@ -185,12 +184,11 @@ export const RenderFunctions: Story = {
       isInvalid: Boolean(errors[name]),
       deps: [values[name], errors[name]],
       renderTerm: () => i18n.t(label),
-      renderValue: ({ id, hintId, isInvalid }) => (
+      renderValue: ({ id, hintId }) => (
         <InlineInput
           id={id}
           aria-describedby={hintId}
           theme={InlineInputPrimaryTheme}
-          isInvalid={isInvalid}
           value={values[name]}
           placeholder="..."
           onChange={(e) =>

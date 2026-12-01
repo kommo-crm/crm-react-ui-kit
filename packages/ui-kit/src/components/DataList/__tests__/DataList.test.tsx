@@ -178,6 +178,25 @@ describe('DataList', () => {
       ).toBe('300px');
     });
 
+    it('should mark the term and the hint of an invalid item', () => {
+      renderDataList({
+        as: 'div',
+        children: (
+          <DataList.Item isInvalid>
+            <DataList.Term>Term</DataList.Term>
+            <DataList.Value>
+              <DataList.Hint>Error</DataList.Hint>
+            </DataList.Value>
+          </DataList.Item>
+        ),
+      });
+
+      expect(screen.getByText('Term').parentElement?.className).toMatch(
+        /term_invalid/
+      );
+      expect(screen.getByText('Error').className).toMatch(/hint_invalid/);
+    });
+
     it('should not set term size variables by default', () => {
       renderDataList({});
 
