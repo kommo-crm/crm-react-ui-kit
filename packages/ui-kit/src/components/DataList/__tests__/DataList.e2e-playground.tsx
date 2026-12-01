@@ -7,12 +7,22 @@ import {
 import {
   InlineInput,
   InlineInputPrimaryTheme,
+  type InlineInputTheme,
 } from '@ui-kit/components/InlineInput';
 import { Checkbox, CheckboxLightTheme } from '@ui-kit/components/Checkbox';
 import { Switcher, SwitcherPrimaryTheme } from '@ui-kit/components/Switcher';
 import { Text, TextPrimaryTheme } from '@ui-kit/components/Text';
 
 import { DataList, DataListPrimaryTheme, type DataListEntry } from '..';
+
+/**
+ * The height of the control is equal to the height of the term row.
+ */
+const InlineInputDataListTheme: InlineInputTheme = {
+  ...InlineInputPrimaryTheme,
+  '--crm-ui-kit-inline-input-height': '32px',
+  '--crm-ui-kit-inline-input-line-height': '32px',
+};
 
 export interface DataListPlaygroundProps {
   /**
@@ -58,7 +68,7 @@ export const DataListPrimaryPlaygroundItem = ({
             <InlineInput
               id={id}
               aria-describedby={hintId}
-              theme={InlineInputPrimaryTheme}
+              theme={InlineInputDataListTheme}
               isDisabled={isDisabled}
               isInvalid={invalid}
               invalidDescription="Name is invalid"

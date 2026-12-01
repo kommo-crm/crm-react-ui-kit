@@ -1,6 +1,8 @@
 import React, { forwardRef, useContext } from 'react';
 import cx from 'classnames';
 
+import { Text, TextInheritColorTheme } from '@ui-kit/components/Text';
+
 import {
   DataListItemContext,
   DataListRootContext,
@@ -34,8 +36,9 @@ export const Term = forwardRef<El, TermProps>((props, ref) => {
   const textTitle =
     title ?? (typeof children === 'string' ? children : undefined);
 
-  const textProps = {
-    className: cx(s.term_text),
+  const textProps: Record<string, unknown> = {
+    as: htmlFor ? 'label' : 'span',
+    htmlFor,
     title: textTitle,
   };
 
@@ -46,13 +49,15 @@ export const Term = forwardRef<El, TermProps>((props, ref) => {
       style={withTermSizes(style, { width, minWidth, maxWidth })}
       {...rest}
     >
-      {htmlFor ? (
-        <label htmlFor={htmlFor} {...textProps}>
-          {children}
-        </label>
-      ) : (
-        <span {...textProps}>{children}</span>
-      )}
+      <Text
+        size="l"
+        theme={TextInheritColorTheme}
+        isEllipsis
+        className={s.term_text}
+        {...textProps}
+      >
+        {children}
+      </Text>
     </Tag>
   );
 });

@@ -8,6 +8,7 @@ import { i18n } from '@i18n';
 import {
   InlineInput,
   InlineInputPrimaryTheme,
+  type InlineInputTheme,
 } from '@ui-kit/components/InlineInput';
 import { Checkbox, CheckboxLightTheme } from '@ui-kit/components/Checkbox';
 import { Switcher, SwitcherPrimaryTheme } from '@ui-kit/components/Switcher';
@@ -19,6 +20,15 @@ import {
   useDataListItem,
   type DataListEntry,
 } from '..';
+
+/**
+ * The height of the control is equal to the height of the term row.
+ */
+const InlineInputDataListTheme: InlineInputTheme = {
+  ...InlineInputPrimaryTheme,
+  '--crm-ui-kit-inline-input-height': '32px',
+  '--crm-ui-kit-inline-input-line-height': '32px',
+};
 
 const themeMap = {
   DataListPrimaryTheme,
@@ -116,7 +126,7 @@ const InlineInputWithHint = ({ error }: { error?: string }) => {
       <InlineInput
         id={id}
         aria-describedby={hintId}
-        theme={InlineInputPrimaryTheme}
+        theme={InlineInputDataListTheme}
         isInvalid={Boolean(error)}
         invalidDescription={error}
         placeholder="Anna"
@@ -222,7 +232,7 @@ export const RenderFunctions: Story = {
         <InlineInput
           id={id}
           aria-describedby={hintId}
-          theme={InlineInputPrimaryTheme}
+          theme={InlineInputDataListTheme}
           isInvalid={isInvalid}
           invalidDescription={errors[name]}
           value={values[name]}
