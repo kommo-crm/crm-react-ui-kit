@@ -8,6 +8,7 @@ type DataListThemeKey =
   | '--crm-ui-kit-data-list-error-color'
   | '--crm-ui-kit-data-list-error-background-color'
   | '--crm-ui-kit-data-list-error-border-radius'
+  | '--crm-ui-kit-data-list-error-max-width'
   | '--crm-ui-kit-data-list-error-offset'
   | '--crm-ui-kit-data-list-error-padding-x'
   | '--crm-ui-kit-data-list-error-padding-y'
@@ -28,6 +29,7 @@ const DataListBaseThemeValues = {
     'var(--crm-ui-kit-color-error)',
   '--crm-ui-kit-data-list-error-border-radius':
     'var(--crm-ui-kit-border-radius-default)',
+  '--crm-ui-kit-data-list-error-max-width': '240px',
   '--crm-ui-kit-data-list-error-offset': '5px',
   '--crm-ui-kit-data-list-error-padding-x': '9px',
   '--crm-ui-kit-data-list-error-padding-y': '5px',

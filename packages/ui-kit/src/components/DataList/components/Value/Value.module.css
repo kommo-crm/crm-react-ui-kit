@@ -1,7 +1,8 @@
 .value {
+  position: relative;
   display: grid;
   flex: 1 1 0;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(var(--crm-ui-kit-data-list-min-height), auto);
   align-items: center;
   min-width: 0;
@@ -11,9 +12,13 @@
 }
 
 .error {
-  position: relative;
-  grid-column: 2;
-  grid-row: 1;
+  position: absolute;
+  top: calc(var(--crm-ui-kit-data-list-min-height) / 2);
+  left: 100%;
+  transform: translateY(-50%);
+  width: max-content;
+  max-width: var(--crm-ui-kit-data-list-error-max-width);
+  box-sizing: border-box;
   margin-left: calc(
     var(--crm-ui-kit-data-list-error-offset) +
       var(--crm-ui-kit-data-list-error-arrow-width)
