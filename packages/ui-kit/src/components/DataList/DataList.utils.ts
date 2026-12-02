@@ -11,8 +11,6 @@ export type PolymorphicTag = ComponentType<
   HTMLAttributes<HTMLElement> & RefAttributes<HTMLElement>
 >;
 
-type CssVars = Record<string, string | undefined>;
-
 export const toCssSize = (size?: DataListSize): string | undefined => {
   if (size === undefined) {
     return undefined;
@@ -22,34 +20,21 @@ export const toCssSize = (size?: DataListSize): string | undefined => {
 };
 
 /**
- * Merges the term column CSS variables into `style`.
- * Undefined sizes are skipped so the CSS fallbacks apply.
+ * Adds the term column width CSS variable to `style`.
+ * Undefined width is skipped so the CSS fallback applies.
  */
-export const withTermSizes = (
+export const withTermWidth = (
   style: CSSProperties | undefined,
-  sizes: {
-    width?: DataListSize;
-    minWidth?: DataListSize;
-    maxWidth?: DataListSize;
-  }
+  width?: DataListSize
 ): CSSProperties | undefined => {
-  const vars: CssVars = {
-    '--crm-ui-kit-data-list-term-width': toCssSize(sizes.width),
-    '--crm-ui-kit-data-list-term-min-width': toCssSize(sizes.minWidth),
-    '--crm-ui-kit-data-list-term-max-width': toCssSize(sizes.maxWidth),
-  };
+  const value = toCssSize(width);
 
-  const defined = Object.keys(vars).filter((key) => vars[key] !== undefined);
-
-  if (!defined.length) {
+  if (value === undefined) {
     return style;
   }
 
-  const result: CssVars = {};
-
-  defined.forEach((key) => {
-    result[key] = vars[key];
-  });
-
-  return { ...result, ...style } as CSSProperties;
+  return {
+    '--crm-ui-kit-data-list-term-width': value,
+    ...style,
+  } as CSSProperties;
 };

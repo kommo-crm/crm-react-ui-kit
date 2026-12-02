@@ -83,6 +83,15 @@ export interface DataListEntry<TSource = unknown> {
    */
   invalidDescription?: string;
   /**
+   * Shows the error tooltip with `invalidDescription` next to the control
+   * of the entry.
+   *
+   * Overrides `shouldShowErrorTooltip` of the list.
+   * Enable it if the control has no own tooltip.
+   *
+   */
+  shouldShowErrorTooltip?: boolean;
+  /**
    * Is the entry disabled. Dims the term and the hint, the control
    * should be disabled by the consumer.
    *
@@ -102,19 +111,6 @@ export interface DataListEntry<TSource = unknown> {
    * If omitted, the row is re-rendered on every render of the list.
    */
   deps?: readonly unknown[];
-  /**
-   * Overrides `termWidth` of the list for this entry.
-   * Breaks the alignment of the columns.
-   */
-  termWidth?: DataListSize;
-  /**
-   * Overrides `termMinWidth` of the list for this entry.
-   */
-  termMinWidth?: DataListSize;
-  /**
-   * Overrides `termMaxWidth` of the list for this entry.
-   */
-  termMaxWidth?: DataListSize;
 }
 
 export interface DataListProps<TSource = unknown>
@@ -133,19 +129,20 @@ export interface DataListProps<TSource = unknown>
    */
   as?: DataListTag;
   /**
+   * Shows the error tooltip with `invalidDescription` next to the control
+   * of an invalid item.
+   *
+   * Enable it if the control has no own tooltip.
+   *
+   * @default false
+   */
+  shouldShowErrorTooltip?: boolean;
+  /**
    * Width of the term column, a number is treated as pixels.
    *
    * @default '38%'
    */
   termWidth?: DataListSize;
-  /**
-   * Min width of the term column.
-   */
-  termMinWidth?: DataListSize;
-  /**
-   * Max width of the term column.
-   */
-  termMaxWidth?: DataListSize;
   /**
    * Entries rendered with the render functions.
    * Rendered before `children`.

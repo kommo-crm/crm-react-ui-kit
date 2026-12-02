@@ -22,7 +22,9 @@ export const Value = forwardRef<El, ValueProps>((props, ref) => {
   const { as } = useContext(DataListRootContext);
   const item = useContext(DataListItemContext);
 
-  const hasError = Boolean(item?.isInvalid && item.invalidDescription);
+  const hasError = Boolean(
+    item?.isInvalid && item.shouldShowErrorTooltip && item.invalidDescription
+  );
 
   const Tag = (as === 'dl' ? 'dd' : 'div') as unknown as PolymorphicTag;
 

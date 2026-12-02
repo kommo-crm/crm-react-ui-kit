@@ -9,10 +9,15 @@ export interface DataListRootContextValue {
    * Tag family used by `Term` / `Value`.
    */
   as: DataListTag;
+  /**
+   * Default of `shouldShowErrorTooltip` for the items.
+   */
+  shouldShowErrorTooltip: boolean;
 }
 
 export const DataListRootContext = createContext<DataListRootContextValue>({
   as: 'dl',
+  shouldShowErrorTooltip: false,
 });
 
 export interface DataListItemContextValue {
@@ -45,6 +50,10 @@ export interface DataListItemContextValue {
    * when the item is invalid.
    */
   invalidDescription?: string;
+  /**
+   * Is the error tooltip shown for the invalid item.
+   */
+  shouldShowErrorTooltip: boolean;
 }
 
 export const DataListItemContext =

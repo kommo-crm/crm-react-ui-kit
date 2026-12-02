@@ -1,7 +1,5 @@
 import React from 'react';
 
-import { type DataListSize } from '../../DataList.props';
-
 type NativeAttributes = Omit<
   React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement>,
   'title'
@@ -18,16 +16,4 @@ export interface TermProps extends NativeAttributes {
    * Defaults to `children` when it is a string.
    */
   title?: string;
-  /**
-   * Overrides `termWidth` of the list. Breaks the alignment of the columns.
-   */
-  width?: DataListSize;
-  /**
-   * Overrides `termMinWidth` of the list.
-   */
-  minWidth?: DataListSize;
-  /**
-   * Overrides `termMaxWidth` of the list.
-   */
-  maxWidth?: DataListSize;
 }

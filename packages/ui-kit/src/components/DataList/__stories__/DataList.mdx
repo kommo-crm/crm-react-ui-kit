@@ -14,6 +14,121 @@ import ReactMarkdown from 'react-markdown';
 
 <CodeBlock of={DataListStories.Default} />
 
+<ReactMarkdown>{'## ' + i18n.t('Usage with render functions')}</ReactMarkdown>
+
+<ReactMarkdown>
+  {i18n.t(
+    'Entries can be described by the `data` prop instead of the compound components. Each entry has `renderTerm`, `renderValue` and `renderHint`, they receive the ids (`id`, `hintId`, `errorId`), `isInvalid`, `isDisabled` and `source`. The error text is passed as `invalidDescription`. `deps` keeps the rows that did not change from re-rendering.'
+  )}
+</ReactMarkdown>
+
+<Canvas of={DataListStories.RenderFunctions} />
+
+```jsx
+import {
+  DataList,
+  DataListPrimaryTheme,
+} from '@kommo-crm/crm-react-ui-kit/DataList';
+
+const data = [
+  {
+    key: 'email',
+    isField: true,
+    isInvalid: !isEmailValid,
+    invalidDescription: 'Email is invalid',
+    deps: [email, isEmailValid],
+    renderTerm: () => 'Contact email',
+    renderValue: ({ id, errorId, isInvalid }) => (
+      <InlineInput
+        id={id}
+        aria-errormessage={isInvalid ? errorId : undefined}
+        theme={InlineInputTheme}
+        isInvalid={isInvalid}
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
+    ),
+    renderHint: () => 'We will send the receipt here',
+  },
+];
+
+<DataList
+  theme={DataListPrimaryTheme}
+  as="div"
+  data={data}
+  shouldShowErrorTooltip
+/>;
+```
+
+### DataListEntry
+
+- `key` (`string | number`, required) — unique key of the entry.
+- `source` (`TSource`) — arbitrary payload, passed to the render functions as is.
+- `renderTerm` (`(context) => ReactNode`) — renders the term (label).
+- `renderValue` (`(context) => ReactNode`) — renders the value, usually a control.
+- `renderHint` (`(context) => ReactNode`) — renders the hint under the value. The hint container is rendered only when this method is passed. The validation error is not rendered here, use `invalidDescription`.
+- `isInvalid` (`boolean`, default `false`) — is the entry invalid. Highlights the term and the hint, shows `invalidDescription`.
+- `invalidDescription` (`string`) — error text. Shown in the tooltip next to the control when `isInvalid` is set.
+- `shouldShowErrorTooltip` (`boolean`) — shows the error tooltip for the entry. Overrides the same prop of the list.
+- `isDisabled` (`boolean`, default `false`) — dims the term and the hint, the control should be disabled by the consumer.
+- `isField` (`boolean`, default `false`) — renders the term as `<label htmlFor={id}>`.
+- `deps` (`readonly unknown[]`) — values the row depends on. The row is re-rendered only when they (shallowly) change, or when `key`, the flags, `invalidDescription` or the presence of the render functions change. If omitted, the row is re-rendered on every render of the list.
+
+### Context of the render functions
+
+`renderTerm` receives:
+
+- `id` (`string`) — id of the control. Matches `htmlFor` of the term when `isField` is set.
+- `source` — `source` of the entry.
+- `isInvalid` (`boolean`) — `isInvalid` of the entry.
+- `isDisabled` (`boolean`) — `isDisabled` of the entry.
+
+`renderValue` and `renderHint` additionally receive:
+
+- `hintId` (`string`) — id of the hint container. Pass it to the control as `aria-describedby`.
+- `errorId` (`string`) — id of the invalid tooltip. Pass it to the control as `aria-errormessage`.
+
 <ReactMarkdown>{'## ' + i18n.t('Props')}</ReactMarkdown>
 
 <Controls />
+
+<ReactMarkdown>{'## ' + i18n.t('Compound components')}</ReactMarkdown>
+
+All of them accept the native attributes of their tag and `className`.
+
+### DataList.Item
+
+Row of the list. Provides the ids and flags to `useDataListItem`.
+
+- `align` (`'start' | 'center'`, default `'start'`) — vertical alignment of the term relative to the value.
+- `isDisabled` (`boolean`, default `false`) — dims the term and the hint, the control should be disabled by the consumer.
+- `isInvalid` (`boolean`, default `false`) — is the value of the item invalid. Highlights the term and the hint with the error color, shows `invalidDescription`.
+- `invalidDescription` (`string`) — error text. Shown in the tooltip next to the control when `isInvalid` is set.
+- `shouldShowErrorTooltip` (`boolean`) — shows the error tooltip. Overrides `shouldShowErrorTooltip` of the list (`false` by default).
+
+### DataList.Term
+
+Term (label) of the row.
+
+- `htmlFor` (`string`) — renders the text as `<label htmlFor={htmlFor}>`. Use `useDataListItem().id` to link the term with a control.
+- `title` (`string`) — native tooltip with the full text, shown when the term is cut. Defaults to `children` when it is a string.
+
+### DataList.Value
+
+Value of the row. Put the control and `DataList.Hint` here. Renders the error tooltip when the item is invalid, has `invalidDescription` and `shouldShowErrorTooltip` is enabled. No own props.
+
+### DataList.Hint
+
+Hint under the control, put it inside `DataList.Value`. It has the `id` of `useDataListItem().hintId`, so `id` is not accepted. No own props.
+
+### useDataListItem
+
+Returns the data of the closest `DataList.Item`, throws outside of it.
+
+- `id` (`string`) — id for the control. Pass it to `DataList.Term` as `htmlFor`.
+- `hintId` (`string`) — id of the hint container. Pass it to the control as `aria-describedby`.
+- `errorId` (`string`) — id of the invalid tooltip. Pass it to the control as `aria-errormessage`.
+- `isDisabled` (`boolean`) — is the item disabled.
+- `isInvalid` (`boolean`) — is the item invalid.
+- `invalidDescription` (`string`) — error text of the item.
+- `shouldShowErrorTooltip` (`boolean`) — is the error tooltip shown for the item.

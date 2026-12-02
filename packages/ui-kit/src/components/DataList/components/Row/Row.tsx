@@ -23,9 +23,6 @@ const RowContent = ({ entry }: RowProps) => {
     isInvalid = false,
     isDisabled = false,
     isField = false,
-    termWidth,
-    termMinWidth,
-    termMaxWidth,
   } = entry;
 
   const termContext = { id, source, isInvalid, isDisabled };
@@ -33,12 +30,7 @@ const RowContent = ({ entry }: RowProps) => {
 
   return (
     <>
-      <Term
-        htmlFor={isField ? id : undefined}
-        width={termWidth}
-        minWidth={termMinWidth}
-        maxWidth={termMaxWidth}
-      >
+      <Term htmlFor={isField ? id : undefined}>
         {renderTerm?.(termContext)}
       </Term>
       <Value>
@@ -58,7 +50,7 @@ const areDepsEqual = (
 
 /**
  * Render functions are not compared: the row is re-rendered only when
- * its flags, term sizes or `deps` change. Without `deps` it is always
+ * its flags or `deps` change. Without `deps` it is always
  * re-rendered.
  */
 const areEqual = (prev: RowProps, next: RowProps): boolean => {
@@ -73,14 +65,12 @@ const areEqual = (prev: RowProps, next: RowProps): boolean => {
     a.key === b.key &&
     Boolean(a.isInvalid) === Boolean(b.isInvalid) &&
     a.invalidDescription === b.invalidDescription &&
+    a.shouldShowErrorTooltip === b.shouldShowErrorTooltip &&
     Boolean(a.isDisabled) === Boolean(b.isDisabled) &&
     Boolean(a.isField) === Boolean(b.isField) &&
     Boolean(a.renderTerm) === Boolean(b.renderTerm) &&
     Boolean(a.renderValue) === Boolean(b.renderValue) &&
     Boolean(a.renderHint) === Boolean(b.renderHint) &&
-    a.termWidth === b.termWidth &&
-    a.termMinWidth === b.termMinWidth &&
-    a.termMaxWidth === b.termMaxWidth &&
     areDepsEqual(a.deps, b.deps)
   );
 };
@@ -91,6 +81,7 @@ export const Row = memo(
       isDisabled={entry.isDisabled}
       isInvalid={entry.isInvalid}
       invalidDescription={entry.invalidDescription}
+      shouldShowErrorTooltip={entry.shouldShowErrorTooltip}
     >
       <RowContent entry={entry} />
     </Item>

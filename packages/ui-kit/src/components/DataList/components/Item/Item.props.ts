@@ -33,4 +33,11 @@ export interface ItemProps extends NativeDivAttributes {
    * when `isInvalid` is set.
    */
   invalidDescription?: string;
+  /**
+   * Shows the error tooltip with `invalidDescription` next to the control.
+   * Overrides `shouldShowErrorTooltip` of the list.
+   *
+   * If omitted, the value of the list is used.
+   */
+  shouldShowErrorTooltip?: boolean;
 }

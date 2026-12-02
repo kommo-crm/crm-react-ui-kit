@@ -7,7 +7,7 @@ import {
   DataListItemContext,
   DataListRootContext,
 } from '../../DataList.context';
-import { withTermSizes, type PolymorphicTag } from '../../DataList.utils';
+import { type PolymorphicTag } from '../../DataList.utils';
 
 import { type TermProps } from './Term.props';
 
@@ -16,17 +16,7 @@ import s from './Term.module.css';
 type El = HTMLElement;
 
 export const Term = forwardRef<El, TermProps>((props, ref) => {
-  const {
-    className = '',
-    style,
-    htmlFor,
-    title,
-    width,
-    minWidth,
-    maxWidth,
-    children,
-    ...rest
-  } = props;
+  const { className = '', htmlFor, title, children, ...rest } = props;
 
   const { as } = useContext(DataListRootContext);
   const isInvalid = useContext(DataListItemContext)?.isInvalid ?? false;
@@ -46,7 +36,6 @@ export const Term = forwardRef<El, TermProps>((props, ref) => {
     <Tag
       ref={ref}
       className={cx(s.term, { [s.term_invalid]: isInvalid }, className)}
-      style={withTermSizes(style, { width, minWidth, maxWidth })}
       {...rest}
     >
       <Text

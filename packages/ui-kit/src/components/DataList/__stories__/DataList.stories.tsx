@@ -76,6 +76,7 @@ const meta = {
   args: {
     theme: DataListPrimaryTheme,
     as: 'dl',
+    shouldShowErrorTooltip: true,
     termWidth: 160,
     style: { width: 480 },
   },

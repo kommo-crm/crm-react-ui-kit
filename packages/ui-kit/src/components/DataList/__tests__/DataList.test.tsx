@@ -158,11 +158,9 @@ describe('DataList', () => {
       expect(screen.getByTitle('Full text')).toHaveTextContent('Cut');
     });
 
-    it('should set term sizes as CSS variables', () => {
+    it('should set term width as CSS variable', () => {
       renderDataList({
         termWidth: 200,
-        termMinWidth: '10%',
-        termMaxWidth: 300,
       });
 
       const element = screen.getByTestId(dataTestId);
@@ -170,12 +168,6 @@ describe('DataList', () => {
       expect(
         element.style.getPropertyValue('--crm-ui-kit-data-list-term-width')
       ).toBe('200px');
-      expect(
-        element.style.getPropertyValue('--crm-ui-kit-data-list-term-min-width')
-      ).toBe('10%');
-      expect(
-        element.style.getPropertyValue('--crm-ui-kit-data-list-term-max-width')
-      ).toBe('300px');
     });
 
     it('should mark the term and the hint of an invalid item', () => {
@@ -197,29 +189,62 @@ describe('DataList', () => {
       expect(screen.getByText('Error').className).toMatch(/hint_invalid/);
     });
 
-    it('should show invalidDescription only if the item is invalid', () => {
-      const { rerender } = renderDataList({
-        as: 'div',
-        children: (
-          <DataList.Item isInvalid invalidDescription="Bad value">
-            <DataList.Term>Term</DataList.Term>
-            <DataList.Value>Value</DataList.Value>
-          </DataList.Item>
-        ),
-      });
+    it('should show invalidDescription only if enabled and invalid', () => {
+      const item = (isInvalid: boolean) => (
+        <DataList.Item isInvalid={isInvalid} invalidDescription="Bad value">
+          <DataList.Term>Term</DataList.Term>
+          <DataList.Value>Value</DataList.Value>
+        </DataList.Item>
+      );
+
+      const { rerender } = renderDataList({ as: 'div', children: item(true) });
+
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+      rerender(
+        <DataList theme={DataListPrimaryTheme} as="div" shouldShowErrorTooltip>
+          {item(true)}
+        </DataList>
+      );
 
       expect(screen.getByRole('alert')).toHaveTextContent('Bad value');
 
       rerender(
-        <DataList theme={DataListPrimaryTheme} as="div">
-          <DataList.Item invalidDescription="Bad value">
-            <DataList.Term>Term</DataList.Term>
-            <DataList.Value>Value</DataList.Value>
-          </DataList.Item>
+        <DataList theme={DataListPrimaryTheme} as="div" shouldShowErrorTooltip>
+          {item(false)}
         </DataList>
       );
 
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    it('should let the item override shouldShowErrorTooltip of the list', () => {
+      const item = (shouldShowErrorTooltip?: boolean) => (
+        <DataList.Item
+          isInvalid
+          invalidDescription="Bad value"
+          shouldShowErrorTooltip={shouldShowErrorTooltip}
+        >
+          <DataList.Term>Term</DataList.Term>
+          <DataList.Value>Value</DataList.Value>
+        </DataList.Item>
+      );
+
+      const { rerender } = renderDataList({
+        as: 'div',
+        shouldShowErrorTooltip: true,
+        children: item(false),
+      });
+
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+      rerender(
+        <DataList theme={DataListPrimaryTheme} as="div">
+          {item(true)}
+        </DataList>
+      );
+
+      expect(screen.getByRole('alert')).toHaveTextContent('Bad value');
     });
 
     it('should not set term size variables by default', () => {

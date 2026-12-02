@@ -10,7 +10,7 @@ import {
 } from './DataList.context';
 import { type DataListProps, type DataListType } from './DataList.props';
 import { type DataListTheme } from './DataList.themes';
-import { withTermSizes, type PolymorphicTag } from './DataList.utils';
+import { withTermWidth, type PolymorphicTag } from './DataList.utils';
 import { Item } from './components/Item/Item';
 import { Term } from './components/Term/Term';
 import { Value } from './components/Value/Value';
@@ -27,9 +27,8 @@ const DataListBase = forwardRef<El, DataListProps<unknown>>((props, ref) => {
     style,
     theme,
     as = 'dl',
+    shouldShowErrorTooltip = false,
     termWidth,
-    termMinWidth,
-    termMaxWidth,
     data,
     children,
     ...rest
@@ -37,7 +36,10 @@ const DataListBase = forwardRef<El, DataListProps<unknown>>((props, ref) => {
 
   const themeClassName = useThemeClassName<DataListTheme>(theme);
 
-  const context = useMemo<DataListRootContextValue>(() => ({ as }), [as]);
+  const context = useMemo<DataListRootContextValue>(
+    () => ({ as, shouldShowErrorTooltip }),
+    [as, shouldShowErrorTooltip]
+  );
 
   const Tag = as as unknown as PolymorphicTag;
 
@@ -46,11 +48,7 @@ const DataListBase = forwardRef<El, DataListProps<unknown>>((props, ref) => {
       <Tag
         ref={ref}
         className={cx(s.datalist, themeClassName, className)}
-        style={withTermSizes(style, {
-          width: termWidth,
-          minWidth: termMinWidth,
-          maxWidth: termMaxWidth,
-        })}
+        style={withTermWidth(style, termWidth)}
         {...rest}
       >
         {data?.map((entry) => <Row key={entry.key} entry={entry} />)}

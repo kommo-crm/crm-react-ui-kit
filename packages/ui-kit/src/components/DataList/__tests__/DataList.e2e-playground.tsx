@@ -111,6 +111,7 @@ export const DataListPrimaryPlaygroundItem = ({
         <DataList
           theme={DataListPrimaryTheme}
           as="div"
+          shouldShowErrorTooltip
           termWidth={160}
           style={{ width: 480 }}
           data={data}

@@ -6,8 +6,7 @@
       var(--crm-ui-kit-data-list-term-width, 38%) -
         var(--crm-ui-kit-data-list-column-gap)
     );
-  min-width: var(--crm-ui-kit-data-list-term-min-width, 0px);
-  max-width: var(--crm-ui-kit-data-list-term-max-width, none);
+  min-width: 0;
   min-height: var(--crm-ui-kit-data-list-min-height);
   margin: 0 var(--crm-ui-kit-data-list-column-gap) 0 0;
   box-sizing: border-box;

@@ -1,8 +1,9 @@
-import React, { forwardRef, useId, useMemo } from 'react';
+import React, { forwardRef, useContext, useId, useMemo } from 'react';
 import cx from 'classnames';
 
 import {
   DataListItemContext,
+  DataListRootContext,
   type DataListItemContextValue,
 } from '../../DataList.context';
 
@@ -19,11 +20,16 @@ export const Item = forwardRef<El, ItemProps>((props, ref) => {
     isDisabled = false,
     isInvalid = false,
     invalidDescription,
+    shouldShowErrorTooltip,
     children,
     ...rest
   } = props;
 
   const reactId = useId();
+
+  const root = useContext(DataListRootContext);
+  const isErrorTooltipShown =
+    shouldShowErrorTooltip ?? root.shouldShowErrorTooltip;
 
   const context = useMemo<DataListItemContextValue>(
     () => ({
@@ -33,8 +39,9 @@ export const Item = forwardRef<El, ItemProps>((props, ref) => {
       isDisabled,
       isInvalid,
       invalidDescription,
+      shouldShowErrorTooltip: isErrorTooltipShown,
     }),
-    [reactId, isDisabled, isInvalid, invalidDescription]
+    [reactId, isDisabled, isInvalid, invalidDescription, isErrorTooltipShown]
   );
 
   return (
