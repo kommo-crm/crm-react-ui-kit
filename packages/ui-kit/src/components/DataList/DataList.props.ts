@@ -123,7 +123,8 @@ export interface DataListProps<TSource = unknown>
    * Root tag family.
    *
    * `dl` renders `dl` / `dt` / `dd` (a list of terms and values),
-   * `div` renders plain `div`s (use it for forms).
+   * `div` renders plain `div`s (use it for forms). In the `div` mode the
+   * `dl` / `dt` / `dd` semantics is lost: terms and values have no roles.
    *
    * @default 'dl'
    */
@@ -133,6 +134,10 @@ export interface DataListProps<TSource = unknown>
    * of an invalid item.
    *
    * Enable it if the control has no own tooltip.
+   *
+   * The tooltip is positioned absolutely inside `DataList.Value` (to the
+   * right of it), so it is clipped by an ancestor with `overflow: hidden`
+   * and can go out of the viewport near the right edge.
    *
    * @default false
    */

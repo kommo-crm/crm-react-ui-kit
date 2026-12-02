@@ -11,6 +11,16 @@ export type PolymorphicTag = ComponentType<
   HTMLAttributes<HTMLElement> & RefAttributes<HTMLElement>
 >;
 
+/**
+ * Picks the tag of an element for the root `as` family:
+ * `dl` -> the given list tag (`dt` / `dd`), `div` -> `div`.
+ */
+export const getTag = (
+  as: 'dl' | 'div',
+  listTag: 'dt' | 'dd'
+): PolymorphicTag =>
+  (as === 'dl' ? listTag : 'div') as unknown as PolymorphicTag;
+
 export const toCssSize = (size?: DataListSize): string | undefined => {
   if (size === undefined) {
     return undefined;

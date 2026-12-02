@@ -119,7 +119,6 @@ describe('DataList', () => {
       const hint = screen.getByText(hintText);
 
       expect(input).toHaveAttribute('aria-describedby', hint.id);
-      expect(hint).toHaveAttribute('aria-live', 'polite');
     });
 
     it('should throw if useDataListItem is used outside DataList.Item', () => {
@@ -321,10 +320,8 @@ describe('DataList', () => {
         ],
       });
 
-      expect(screen.getByText('A').querySelector('[aria-live]')).toBeNull();
-      expect(
-        screen.getByText('Hint B', { selector: '[aria-live]' })
-      ).toBeInTheDocument();
+      expect(screen.getByText('A').children).toHaveLength(0);
+      expect(screen.getByText('Hint B')).toBeInTheDocument();
     });
 
     it('should render data before children', () => {
@@ -436,6 +433,45 @@ describe('DataList', () => {
       expect(renderFirst).toHaveBeenCalledTimes(1);
       expect(renderSecond).toHaveBeenCalledTimes(2);
     });
+
+    /**
+     * Guards the manual comparison of the entry in `Row`: a changed field
+     * must re-render the row even if `deps` are the same.
+     */
+    it.each<[string, Partial<DataListEntry>, Partial<DataListEntry>]>([
+      [
+        'invalidDescription',
+        { invalidDescription: 'A' },
+        { invalidDescription: 'B' },
+      ],
+      [
+        'shouldShowErrorTooltip',
+        { shouldShowErrorTooltip: false },
+        { shouldShowErrorTooltip: true },
+      ],
+      ['isDisabled', { isDisabled: false }, { isDisabled: true }],
+      ['isField', { isField: false }, { isField: true }],
+      ['renderHint', {}, { renderHint: () => 'Hint' }],
+    ])(
+      'should re-render a row if %s is changed, even with the same deps',
+      (_name, before, after) => {
+        const renderValue = jest.fn(() => 'Value');
+
+        const { rerender } = renderDataList({
+          data: [{ ...createEntry('a', renderValue, [1]), ...before }],
+        });
+
+        rerender(
+          <DataList
+            data-testid={dataTestId}
+            theme={DataListPrimaryTheme}
+            data={[{ ...createEntry('a', renderValue, [1]), ...after }]}
+          />
+        );
+
+        expect(renderValue).toHaveBeenCalledTimes(2);
+      }
+    );
 
     it('should re-render a row if isInvalid is changed, even with the same deps', () => {
       const renderValue = jest.fn(() => 'Value');

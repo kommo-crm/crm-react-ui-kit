@@ -8,7 +8,7 @@ import {
   DataListRootContext,
 } from '../../DataList.context';
 import { DataListInvalidTextTheme } from '../../DataList.themes';
-import { type PolymorphicTag } from '../../DataList.utils';
+import { getTag } from '../../DataList.utils';
 
 import { type ValueProps } from './Value.props';
 
@@ -26,14 +26,14 @@ export const Value = forwardRef<El, ValueProps>((props, ref) => {
     item?.isInvalid && item.shouldShowErrorTooltip && item.invalidDescription
   );
 
-  const Tag = (as === 'dl' ? 'dd' : 'div') as unknown as PolymorphicTag;
+  const Tag = getTag(as, 'dd');
 
   return (
     <Tag ref={ref} className={cx(s.value, className)} {...rest}>
       {children}
       {hasError && (
         <div id={item?.errorId} role="alert" className={s.error}>
-          <Text size="m" theme={DataListInvalidTextTheme}>
+          <Text size="ms" theme={DataListInvalidTextTheme}>
             {item?.invalidDescription}
           </Text>
         </div>

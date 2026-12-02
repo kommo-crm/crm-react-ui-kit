@@ -7,7 +7,7 @@ import {
   DataListItemContext,
   DataListRootContext,
 } from '../../DataList.context';
-import { type PolymorphicTag } from '../../DataList.utils';
+import { getTag } from '../../DataList.utils';
 
 import { type TermProps } from './Term.props';
 
@@ -21,7 +21,7 @@ export const Term = forwardRef<El, TermProps>((props, ref) => {
   const { as } = useContext(DataListRootContext);
   const isInvalid = useContext(DataListItemContext)?.isInvalid ?? false;
 
-  const Tag = (as === 'dl' ? 'dt' : 'div') as unknown as PolymorphicTag;
+  const Tag = getTag(as, 'dt');
 
   const textTitle =
     title ?? (typeof children === 'string' ? children : undefined);

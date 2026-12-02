@@ -15,13 +15,7 @@ export const Hint = forwardRef<El, HintProps>((props, ref) => {
   const { hintId } = useDataListItem();
 
   return (
-    <div
-      ref={ref}
-      id={hintId}
-      aria-live="polite"
-      className={cx(s.hint, className)}
-      {...rest}
-    >
+    <div ref={ref} id={hintId} className={cx(s.hint, className)} {...rest}>
       {children}
     </div>
   );

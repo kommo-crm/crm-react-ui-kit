@@ -57,5 +57,4 @@ export const DataListPrimaryTheme: DataListTheme = {
 export const DataListInvalidTextTheme: TextTheme = {
   ...TextPrimaryTheme,
   '--crm-ui-kit-text-color': 'var(--crm-ui-kit-data-list-error-color)',
-  '--crm-ui-kit-text-size-m-line-height': '15px',
 };
