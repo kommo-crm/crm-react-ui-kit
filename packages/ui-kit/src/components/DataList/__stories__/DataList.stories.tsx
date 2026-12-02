@@ -39,16 +39,237 @@ import {
   DataList,
   DataListPrimaryTheme,
 } from '@kommo-crm/crm-react-ui-kit/DataList';
+import {
+  Switcher,
+  SwitcherPrimaryTheme,
+} from '@kommo-crm/crm-react-ui-kit/Switcher';
 
 function App() {
   return (
-    <DataList theme={DataListPrimaryTheme}>
+    <DataList theme={DataListPrimaryTheme} termWidth={160}>
       <DataList.Item>
         <DataList.Term>${i18n.t('Work email')}</DataList.Term>
         <DataList.Value>example@mail.com</DataList.Value>
       </DataList.Item>
+      <DataList.Item>
+        <DataList.Term>${i18n.t('Mail Chimp')}</DataList.Term>
+        <DataList.Value>
+          <Switcher theme={SwitcherPrimaryTheme} isDefaultChecked />
+        </DataList.Value>
+      </DataList.Item>
+      <DataList.Item isDisabled>
+        <DataList.Term>${i18n.t('User terms')}</DataList.Term>
+        <DataList.Value>
+          <Switcher theme={SwitcherPrimaryTheme} isDisabled />
+        </DataList.Value>
+      </DataList.Item>
     </DataList>
   );
+}
+`;
+
+const WITH_HINT_USAGE = `
+import {
+  DataList,
+  DataListPrimaryTheme,
+  useDataListItem,
+} from '@kommo-crm/crm-react-ui-kit/DataList';
+import { InlineInput } from '@kommo-crm/crm-react-ui-kit/InlineInput';
+import { Checkbox } from '@kommo-crm/crm-react-ui-kit/Checkbox';
+
+function DataListTermForControl({ children }) {
+  const { id } = useDataListItem();
+
+  return <DataList.Term htmlFor={id}>{children}</DataList.Term>;
+}
+
+function InlineInputWithHint() {
+  const { id, hintId, errorId, isInvalid } = useDataListItem();
+
+  return (
+    <>
+      <InlineInput
+        id={id}
+        aria-describedby={hintId}
+        aria-errormessage={isInvalid ? errorId : undefined}
+        theme={InlineInputTheme}
+        placeholder="Anna"
+      />
+      <DataList.Hint>
+        ${i18n.t('Provide full name of the customer')}
+      </DataList.Hint>
+    </>
+  );
+}
+
+function CheckboxControl() {
+  const { id, errorId, isInvalid } = useDataListItem();
+
+  return (
+    <Checkbox
+      id={id}
+      aria-errormessage={isInvalid ? errorId : undefined}
+      theme={CheckboxLightTheme}
+      isInvalid={isInvalid}
+    />
+  );
+}
+
+function App() {
+  return (
+    <DataList
+      theme={DataListPrimaryTheme}
+      as="div"
+      termWidth={160}
+      shouldShowErrorTooltip
+    >
+      <DataList.Item>
+        <DataListTermForControl>
+          ${i18n.t('Customer name')}
+        </DataListTermForControl>
+        <DataList.Value>
+          <InlineInputWithHint />
+        </DataList.Value>
+      </DataList.Item>
+      <DataList.Item isInvalid invalidDescription="${i18n.t('Email is invalid')}">
+        <DataListTermForControl>
+          ${i18n.t('Customer name')}
+        </DataListTermForControl>
+        <DataList.Value>
+          <InlineInputWithHint />
+        </DataList.Value>
+      </DataList.Item>
+      <DataList.Item
+        isInvalid
+        invalidDescription="${i18n.t('Accept the terms to continue')}"
+      >
+        <DataListTermForControl>${i18n.t('User terms')}</DataListTermForControl>
+        <DataList.Value>
+          <CheckboxControl />
+        </DataList.Value>
+      </DataList.Item>
+    </DataList>
+  );
+}
+`;
+
+const RENDER_FUNCTIONS_USAGE = `
+import { useState } from 'react';
+import {
+  DataList,
+  DataListPrimaryTheme,
+} from '@kommo-crm/crm-react-ui-kit/DataList';
+import { InlineInput } from '@kommo-crm/crm-react-ui-kit/InlineInput';
+import { Checkbox } from '@kommo-crm/crm-react-ui-kit/Checkbox';
+
+const FIELDS = [
+  { name: 'name', label: '${i18n.t('Customer name')}' },
+  { name: 'email', label: '${i18n.t('Contact email')}' },
+  { name: 'phone', label: '${i18n.t('Phone number')}' },
+];
+
+const EMAIL_REGEXP = /^\\S+@\\S+\\.\\S+$/;
+
+function App() {
+  const [values, setValues] = useState({ name: '', email: '', phone: '' });
+  const [isAccepted, setIsAccepted] = useState(false);
+
+  const errors = {
+    email:
+      values.email && !EMAIL_REGEXP.test(values.email)
+        ? '${i18n.t('Email is invalid')}'
+        : undefined,
+  };
+
+  const data = FIELDS.map(({ name, label }) => ({
+    key: name,
+    isField: true,
+    isInvalid: Boolean(errors[name]),
+    invalidDescription: errors[name],
+    deps: [values[name], errors[name]],
+    renderTerm: () => label,
+    renderValue: ({ id, hintId, errorId, isInvalid }) => (
+      <InlineInput
+        id={id}
+        aria-describedby={hintId}
+        aria-errormessage={isInvalid ? errorId : undefined}
+        theme={InlineInputTheme}
+        value={values[name]}
+        placeholder="..."
+        onChange={(e) =>
+          setValues((prev) => ({ ...prev, [name]: e.target.value }))
+        }
+      />
+    ),
+    renderHint:
+      name === 'name'
+        ? () => '${i18n.t('Provide full name of the customer')}'
+        : undefined,
+  }));
+
+  data.push({
+    key: 'terms',
+    isField: true,
+    isInvalid: !isAccepted,
+    invalidDescription: '${i18n.t('Accept the terms to continue')}',
+    deps: [isAccepted],
+    renderTerm: () => '${i18n.t('User terms')}',
+    renderValue: ({ id, errorId, isInvalid }) => (
+      <Checkbox
+        id={id}
+        aria-errormessage={isInvalid ? errorId : undefined}
+        theme={CheckboxLightTheme}
+        isInvalid={isInvalid}
+        checked={isAccepted}
+        onChange={(e) => setIsAccepted(e.target.checked)}
+      />
+    ),
+  });
+
+  return (
+    <DataList
+      theme={DataListPrimaryTheme}
+      as="div"
+      termWidth={160}
+      shouldShowErrorTooltip
+      data={data}
+    />
+  );
+}
+`;
+
+const VALUES_USAGE = `
+import { useMemo } from 'react';
+import {
+  DataList,
+  DataListPrimaryTheme,
+} from '@kommo-crm/crm-react-ui-kit/DataList';
+import { Switcher, SwitcherPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Switcher';
+import { Text, TextPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Text';
+
+function App() {
+  const data = useMemo(
+    () => [
+      {
+        key: 'email',
+        renderTerm: () => '${i18n.t('Work email')}',
+        renderValue: () => (
+          <Text theme={TextPrimaryTheme} size="ms">
+            example@mail.com
+          </Text>
+        ),
+      },
+      {
+        key: 'terms',
+        isDisabled: true,
+        renderTerm: () => '${i18n.t('User terms')}',
+        renderValue: () => <Switcher theme={SwitcherPrimaryTheme} isDisabled />,
+      },
+    ],
+    []
+  );
+
+  return <DataList theme={DataListPrimaryTheme} termWidth={160} data={data} />;
 }
 `;
 
@@ -129,7 +350,6 @@ const InlineInputWithHint = () => {
         aria-describedby={hintId}
         aria-errormessage={isInvalid ? errorId : undefined}
         theme={InlineInputDataListTheme}
-        isInvalid={isInvalid}
         placeholder="Anna"
       />
       <DataList.Hint>
@@ -160,6 +380,9 @@ const CheckboxControl = () => {
  * the hint and the error.
  */
 export const WithHint: Story = {
+  parameters: {
+    docs: { source: { code: WITH_HINT_USAGE, language: 'jsx' } },
+  },
   render: (props) => (
     <DataList {...props} as="div">
       <DataList.Item>
@@ -208,6 +431,9 @@ const EMAIL_REGEXP = /^\S+@\S+\.\S+$/;
  * typing in one field does not re-render the others.
  */
 export const RenderFunctions: Story = {
+  parameters: {
+    docs: { source: { code: RENDER_FUNCTIONS_USAGE, language: 'jsx' } },
+  },
   render: (props) => {
     const [values, setValues] = useState<Record<FieldName, string>>({
       name: '',
@@ -236,7 +462,6 @@ export const RenderFunctions: Story = {
           aria-describedby={hintId}
           aria-errormessage={isInvalid ? errorId : undefined}
           theme={InlineInputDataListTheme}
-          isInvalid={isInvalid}
           value={values[name]}
           placeholder="..."
           onChange={(e) =>
@@ -274,6 +499,9 @@ export const RenderFunctions: Story = {
 };
 
 export const Values: Story = {
+  parameters: {
+    docs: { source: { code: VALUES_USAGE, language: 'jsx' } },
+  },
   render: (props) => {
     const data = useMemo<DataListEntry[]>(
       () => [

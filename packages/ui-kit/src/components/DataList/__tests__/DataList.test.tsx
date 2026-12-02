@@ -170,7 +170,7 @@ describe('DataList', () => {
       ).toBe('200px');
     });
 
-    it('should mark the term and the hint of an invalid item', () => {
+    it('should mark the term of an invalid item', () => {
       renderDataList({
         as: 'div',
         children: (
@@ -186,7 +186,7 @@ describe('DataList', () => {
       expect(screen.getByText('Term').parentElement?.className).toMatch(
         /term_invalid/
       );
-      expect(screen.getByText('Error').className).toMatch(/hint_invalid/);
+      expect(screen.getByText('Error').className).not.toMatch(/invalid/);
     });
 
     it('should show invalidDescription only if enabled and invalid', () => {

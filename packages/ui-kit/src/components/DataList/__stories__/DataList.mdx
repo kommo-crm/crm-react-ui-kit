@@ -24,41 +24,7 @@ import ReactMarkdown from 'react-markdown';
 
 <Canvas of={DataListStories.RenderFunctions} />
 
-```jsx
-import {
-  DataList,
-  DataListPrimaryTheme,
-} from '@kommo-crm/crm-react-ui-kit/DataList';
-
-const data = [
-  {
-    key: 'email',
-    isField: true,
-    isInvalid: !isEmailValid,
-    invalidDescription: 'Email is invalid',
-    deps: [email, isEmailValid],
-    renderTerm: () => 'Contact email',
-    renderValue: ({ id, errorId, isInvalid }) => (
-      <InlineInput
-        id={id}
-        aria-errormessage={isInvalid ? errorId : undefined}
-        theme={InlineInputTheme}
-        isInvalid={isInvalid}
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-      />
-    ),
-    renderHint: () => 'We will send the receipt here',
-  },
-];
-
-<DataList
-  theme={DataListPrimaryTheme}
-  as="div"
-  data={data}
-  shouldShowErrorTooltip
-/>;
-```
+<CodeBlock of={DataListStories.RenderFunctions} />
 
 ### DataListEntry
 
@@ -67,7 +33,7 @@ const data = [
 - `renderTerm` (`(context) => ReactNode`) — renders the term (label).
 - `renderValue` (`(context) => ReactNode`) — renders the value, usually a control.
 - `renderHint` (`(context) => ReactNode`) — renders the hint under the value. The hint container is rendered only when this method is passed. The validation error is not rendered here, use `invalidDescription`.
-- `isInvalid` (`boolean`, default `false`) — is the entry invalid. Highlights the term and the hint, shows `invalidDescription`.
+- `isInvalid` (`boolean`, default `false`) — is the entry invalid. Highlights the term, shows `invalidDescription`.
 - `invalidDescription` (`string`) — error text. Shown in the tooltip next to the control when `isInvalid` is set.
 - `shouldShowErrorTooltip` (`boolean`) — shows the error tooltip for the entry. Overrides the same prop of the list.
 - `isDisabled` (`boolean`, default `false`) — dims the term and the hint, the control should be disabled by the consumer.
@@ -102,7 +68,7 @@ Row of the list. Provides the ids and flags to `useDataListItem`.
 
 - `align` (`'start' | 'center'`, default `'start'`) — vertical alignment of the term relative to the value.
 - `isDisabled` (`boolean`, default `false`) — dims the term and the hint, the control should be disabled by the consumer.
-- `isInvalid` (`boolean`, default `false`) — is the value of the item invalid. Highlights the term and the hint with the error color, shows `invalidDescription`.
+- `isInvalid` (`boolean`, default `false`) — is the value of the item invalid. Highlights the term with the error color, shows `invalidDescription`.
 - `invalidDescription` (`string`) — error text. Shown in the tooltip next to the control when `isInvalid` is set.
 - `shouldShowErrorTooltip` (`boolean`) — shows the error tooltip. Overrides `shouldShowErrorTooltip` of the list (`false` by default).
 

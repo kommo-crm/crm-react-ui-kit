@@ -11,7 +11,3 @@
 .hint:empty {
   margin-top: 0;
 }
-
-.hint_invalid {
-  color: var(--crm-ui-kit-data-list-invalid-color);
-}

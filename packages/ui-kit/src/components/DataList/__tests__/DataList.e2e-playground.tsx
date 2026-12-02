@@ -65,13 +65,12 @@ export const DataListPrimaryPlaygroundItem = ({
           isInvalid,
           invalidDescription: 'Name is invalid',
           renderTerm: () => 'Customer name',
-          renderValue: ({ id, hintId, isInvalid: invalid }) => (
+          renderValue: ({ id, hintId }) => (
             <InlineInput
               id={id}
               aria-describedby={hintId}
               theme={InlineInputDataListTheme}
               isDisabled={isDisabled}
-              isInvalid={invalid}
               placeholder="Anna"
             />
           ),

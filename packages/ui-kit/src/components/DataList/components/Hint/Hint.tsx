@@ -12,14 +12,14 @@ type El = HTMLDivElement;
 export const Hint = forwardRef<El, HintProps>((props, ref) => {
   const { className = '', children, ...rest } = props;
 
-  const { hintId, isInvalid } = useDataListItem();
+  const { hintId } = useDataListItem();
 
   return (
     <div
       ref={ref}
       id={hintId}
       aria-live="polite"
-      className={cx(s.hint, { [s.hint_invalid]: isInvalid }, className)}
+      className={cx(s.hint, className)}
       {...rest}
     >
       {children}
