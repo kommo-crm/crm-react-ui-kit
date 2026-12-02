@@ -27,6 +27,12 @@ export interface DataListItemContextValue {
    */
   hintId: string;
   /**
+   * Id of the invalid tooltip.
+   *
+   * Pass it to the control as `aria-errormessage`.
+   */
+  errorId: string;
+  /**
    * Is the item disabled.
    */
   isDisabled: boolean;
@@ -34,13 +40,18 @@ export interface DataListItemContextValue {
    * Is the item invalid.
    */
   isInvalid: boolean;
+  /**
+   * Error text of the item. Shown in the tooltip next to the control
+   * when the item is invalid.
+   */
+  invalidDescription?: string;
 }
 
 export const DataListItemContext =
   createContext<DataListItemContextValue | null>(null);
 
 /**
- * Returns `{ id, hintId, isDisabled, isInvalid }` of the closest `DataList.Item`.
+ * Returns the ids, flags and `invalidDescription` of the closest `DataList.Item`.
  *
  * Use it to link a control with `DataList.Term` (`htmlFor`) and
  * `DataList.Hint` (`aria-describedby`).

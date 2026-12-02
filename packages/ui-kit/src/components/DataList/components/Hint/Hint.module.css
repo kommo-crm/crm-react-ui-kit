@@ -1,4 +1,6 @@
 .hint {
+  grid-column: 1 / -1;
+  grid-row: 2;
   align-self: start;
   margin-top: var(--crm-ui-kit-data-list-hint-gap);
   font-size: var(--crm-ui-kit-data-list-hint-font-size);

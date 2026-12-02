@@ -23,9 +23,14 @@ export interface ItemProps extends NativeDivAttributes {
   isDisabled?: boolean;
   /**
    * Is the value of the item invalid. Highlights the term and the hint
-   * with the error color.
+   * with the error color, shows `invalidDescription`.
    *
    * @default false
    */
   isInvalid?: boolean;
+  /**
+   * Error text. Shown in the tooltip next to the control
+   * when `isInvalid` is set.
+   */
+  invalidDescription?: string;
 }

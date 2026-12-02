@@ -18,6 +18,7 @@ export const Item = forwardRef<El, ItemProps>((props, ref) => {
     align = 'start',
     isDisabled = false,
     isInvalid = false,
+    invalidDescription,
     children,
     ...rest
   } = props;
@@ -28,10 +29,12 @@ export const Item = forwardRef<El, ItemProps>((props, ref) => {
     () => ({
       id: `${reactId}-control`,
       hintId: `${reactId}-hint`,
+      errorId: `${reactId}-error`,
       isDisabled,
       isInvalid,
+      invalidDescription,
     }),
-    [reactId, isDisabled, isInvalid]
+    [reactId, isDisabled, isInvalid, invalidDescription]
   );
 
   return (

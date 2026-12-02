@@ -114,52 +114,49 @@ function DataListTermForControl({ children }: { children: string }) {
 }
 
 /**
- * `InlineInput` shows its own tooltip when it is invalid,
- * so the error text goes to `invalidDescription` and the hint keeps
- * only the helper text.
+ * The error is not rendered by the control: `DataList.Item` shows
+ * `invalidDescription` in the tooltip when `isInvalid` is set.
+ * The hint keeps the helper text.
  */
-const InlineInputWithHint = ({ error }: { error?: string }) => {
-  const { id, hintId } = useDataListItem();
+const InlineInputWithHint = () => {
+  const { id, hintId, errorId, isInvalid } = useDataListItem();
 
   return (
     <>
       <InlineInput
         id={id}
         aria-describedby={hintId}
+        aria-errormessage={isInvalid ? errorId : undefined}
         theme={InlineInputDataListTheme}
-        isInvalid={Boolean(error)}
-        invalidDescription={error}
+        isInvalid={isInvalid}
         placeholder="Anna"
       />
       <DataList.Hint>
-        {error ? null : i18n.t('Provide full name of the customer')}
+        {i18n.t('Provide full name of the customer')}
       </DataList.Hint>
     </>
   );
 };
 
-/**
- * `Checkbox` has no tooltip, so the error is shown by the hint.
- */
-const CheckboxWithHint = ({ error }: { error?: string }) => {
-  const { id, hintId } = useDataListItem();
+const CheckboxControl = () => {
+  const { id, errorId, isInvalid } = useDataListItem();
 
   return (
-    <>
-      <Checkbox
-        id={id}
-        aria-describedby={hintId}
-        theme={CheckboxLightTheme}
-        isInvalid={Boolean(error)}
-      />
-      <DataList.Hint>{error}</DataList.Hint>
-    </>
+    <Checkbox
+      id={id}
+      aria-errormessage={isInvalid ? errorId : undefined}
+      theme={CheckboxLightTheme}
+      isInvalid={isInvalid}
+    />
   );
 };
 
 /**
+ * `invalidDescription` of `DataList.Item` is shown in the tooltip next to
+ * the control when `isInvalid` is set.
  * `DataList.Hint` is rendered inside `DataList.Value`.
- * `useDataListItem` gives the ids to link the control with the term and the hint.
+ * `useDataListItem` gives the ids to link the control with the term,
+ * the hint and the error.
  */
 export const WithHint: Story = {
   render: (props) => (
@@ -172,18 +169,21 @@ export const WithHint: Story = {
           <InlineInputWithHint />
         </DataList.Value>
       </DataList.Item>
-      <DataList.Item isInvalid>
+      <DataList.Item isInvalid invalidDescription={i18n.t('Email is invalid')}>
         <DataListTermForControl>
           {i18n.t('Customer name')}
         </DataListTermForControl>
         <DataList.Value>
-          <InlineInputWithHint error={i18n.t('Email is invalid')} />
+          <InlineInputWithHint />
         </DataList.Value>
       </DataList.Item>
-      <DataList.Item isInvalid>
+      <DataList.Item
+        isInvalid
+        invalidDescription={i18n.t('Accept the terms to continue')}
+      >
         <DataListTermForControl>{i18n.t('User terms')}</DataListTermForControl>
         <DataList.Value>
-          <CheckboxWithHint error={i18n.t('Accept the terms to continue')} />
+          <CheckboxControl />
         </DataList.Value>
       </DataList.Item>
     </DataList>
@@ -226,15 +226,16 @@ export const RenderFunctions: Story = {
       key: name,
       isField: true,
       isInvalid: Boolean(errors[name]),
+      invalidDescription: errors[name],
       deps: [values[name], errors[name]],
       renderTerm: () => i18n.t(label),
-      renderValue: ({ id, hintId, isInvalid }) => (
+      renderValue: ({ id, hintId, errorId, isInvalid }) => (
         <InlineInput
           id={id}
           aria-describedby={hintId}
+          aria-errormessage={isInvalid ? errorId : undefined}
           theme={InlineInputDataListTheme}
           isInvalid={isInvalid}
-          invalidDescription={errors[name]}
           value={values[name]}
           placeholder="..."
           onChange={(e) =>
@@ -252,20 +253,19 @@ export const RenderFunctions: Story = {
       key: 'terms',
       isField: true,
       isInvalid: !isAccepted,
+      invalidDescription: i18n.t('Accept the terms to continue'),
       deps: [isAccepted],
       renderTerm: () => i18n.t('User terms'),
-      renderValue: ({ id, hintId, isInvalid }) => (
+      renderValue: ({ id, errorId, isInvalid }) => (
         <Checkbox
           id={id}
-          aria-describedby={hintId}
+          aria-errormessage={isInvalid ? errorId : undefined}
           theme={CheckboxLightTheme}
           isInvalid={isInvalid}
           checked={isAccepted}
           onChange={(e) => setIsAccepted(e.target.checked)}
         />
       ),
-      renderHint: ({ isInvalid }) =>
-        isInvalid ? i18n.t('Accept the terms to continue') : null,
     });
 
     return <DataList {...props} as="div" data={data} />;

@@ -63,6 +63,7 @@ export const DataListPrimaryPlaygroundItem = ({
           isField: true,
           isDisabled,
           isInvalid,
+          invalidDescription: 'Name is invalid',
           renderTerm: () => 'Customer name',
           renderValue: ({ id, hintId, isInvalid: invalid }) => (
             <InlineInput
@@ -71,13 +72,11 @@ export const DataListPrimaryPlaygroundItem = ({
               theme={InlineInputDataListTheme}
               isDisabled={isDisabled}
               isInvalid={invalid}
-              invalidDescription="Name is invalid"
               placeholder="Anna"
             />
           ),
           renderHint: hasHint
-            ? ({ isInvalid: invalid }) =>
-                invalid ? null : 'Provide full name of the customer'
+            ? () => 'Provide full name of the customer'
             : undefined,
         },
         {
@@ -85,6 +84,7 @@ export const DataListPrimaryPlaygroundItem = ({
           isField: true,
           isDisabled,
           isInvalid,
+          invalidDescription: 'Accept the terms to continue',
           renderTerm: () => 'Agreement',
           renderValue: ({ id, hintId, isInvalid: invalid }) => (
             <Checkbox
@@ -95,10 +95,7 @@ export const DataListPrimaryPlaygroundItem = ({
               isInvalid={invalid}
             />
           ),
-          renderHint: hasHint
-            ? ({ isInvalid: invalid }) =>
-                invalid ? 'Accept the terms to continue' : 'Required'
-            : undefined,
+          renderHint: hasHint ? () => 'Required' : undefined,
         },
         {
           key: 'terms',

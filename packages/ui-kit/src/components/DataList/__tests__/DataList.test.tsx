@@ -197,6 +197,31 @@ describe('DataList', () => {
       expect(screen.getByText('Error').className).toMatch(/hint_invalid/);
     });
 
+    it('should show invalidDescription only if the item is invalid', () => {
+      const { rerender } = renderDataList({
+        as: 'div',
+        children: (
+          <DataList.Item isInvalid invalidDescription="Bad value">
+            <DataList.Term>Term</DataList.Term>
+            <DataList.Value>Value</DataList.Value>
+          </DataList.Item>
+        ),
+      });
+
+      expect(screen.getByRole('alert')).toHaveTextContent('Bad value');
+
+      rerender(
+        <DataList theme={DataListPrimaryTheme} as="div">
+          <DataList.Item invalidDescription="Bad value">
+            <DataList.Term>Term</DataList.Term>
+            <DataList.Value>Value</DataList.Value>
+          </DataList.Item>
+        </DataList>
+      );
+
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
     it('should not set term size variables by default', () => {
       renderDataList({});
 

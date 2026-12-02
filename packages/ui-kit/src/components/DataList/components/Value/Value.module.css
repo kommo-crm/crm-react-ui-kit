@@ -1,11 +1,38 @@
 .value {
   display: grid;
   flex: 1 1 0;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: minmax(var(--crm-ui-kit-data-list-min-height), auto);
   align-items: center;
   min-width: 0;
   margin: 0;
   box-sizing: border-box;
   color: var(--crm-ui-kit-data-list-value-color);
+}
+
+.error {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  margin-left: calc(
+    var(--crm-ui-kit-data-list-error-offset) +
+      var(--crm-ui-kit-data-list-error-arrow-width)
+  );
+  padding: var(--crm-ui-kit-data-list-error-padding-y)
+    var(--crm-ui-kit-data-list-error-padding-x);
+  border-radius: var(--crm-ui-kit-data-list-error-border-radius);
+  background-color: var(--crm-ui-kit-data-list-error-background-color);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: calc(-1 * var(--crm-ui-kit-data-list-error-arrow-width));
+    transform: translateY(-50%);
+    border-top: var(--crm-ui-kit-data-list-error-arrow-width) solid transparent;
+    border-bottom: var(--crm-ui-kit-data-list-error-arrow-width) solid
+      transparent;
+    border-right: var(--crm-ui-kit-data-list-error-arrow-width) solid
+      var(--crm-ui-kit-data-list-error-background-color);
+  }
 }

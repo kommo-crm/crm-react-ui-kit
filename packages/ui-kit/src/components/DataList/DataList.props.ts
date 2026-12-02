@@ -39,6 +39,12 @@ export interface DataListValueContext<TSource = unknown>
    * Pass it to the control as `aria-describedby`.
    */
   hintId: string;
+  /**
+   * Id of the invalid tooltip.
+   *
+   * Pass it to the control as `aria-errormessage`.
+   */
+  errorId: string;
 }
 
 export interface DataListEntry<TSource = unknown> {
@@ -61,8 +67,7 @@ export interface DataListEntry<TSource = unknown> {
   /**
    * Renders the hint under the value.
    *
-   * Both a hint and a validation error are rendered here, use `isInvalid`
-   * from the context to choose between them.
+   * The validation error is not rendered here, use `invalidDescription`.
    * The hint container is rendered only when this method is passed.
    */
   renderHint?: (context: DataListValueContext<TSource>) => React.ReactNode;
@@ -72,6 +77,11 @@ export interface DataListEntry<TSource = unknown> {
    * @default false
    */
   isInvalid?: boolean;
+  /**
+   * Error text. Shown in the tooltip next to the control
+   * when `isInvalid` is set.
+   */
+  invalidDescription?: string;
   /**
    * Is the entry disabled. Dims the term and the hint, the control
    * should be disabled by the consumer.
@@ -171,7 +181,7 @@ export interface DataListType {
     ValueProps & React.RefAttributes<HTMLElement>
   >;
   /**
-   * Hint (or validation error) under the control. Put it inside `Value`.
+   * Hint under the control. Put it inside `Value`.
    */
   Hint: React.ForwardRefExoticComponent<
     HintProps & React.RefAttributes<HTMLDivElement>

@@ -13,7 +13,7 @@ interface RowProps {
 }
 
 const RowContent = ({ entry }: RowProps) => {
-  const { id, hintId } = useDataListItem();
+  const { id, hintId, errorId } = useDataListItem();
 
   const {
     source,
@@ -29,7 +29,7 @@ const RowContent = ({ entry }: RowProps) => {
   } = entry;
 
   const termContext = { id, source, isInvalid, isDisabled };
-  const valueContext = { ...termContext, hintId };
+  const valueContext = { ...termContext, hintId, errorId };
 
   return (
     <>
@@ -72,6 +72,7 @@ const areEqual = (prev: RowProps, next: RowProps): boolean => {
   return (
     a.key === b.key &&
     Boolean(a.isInvalid) === Boolean(b.isInvalid) &&
+    a.invalidDescription === b.invalidDescription &&
     Boolean(a.isDisabled) === Boolean(b.isDisabled) &&
     Boolean(a.isField) === Boolean(b.isField) &&
     Boolean(a.renderTerm) === Boolean(b.renderTerm) &&
@@ -86,7 +87,11 @@ const areEqual = (prev: RowProps, next: RowProps): boolean => {
 
 export const Row = memo(
   ({ entry }: RowProps) => (
-    <Item isDisabled={entry.isDisabled} isInvalid={entry.isInvalid}>
+    <Item
+      isDisabled={entry.isDisabled}
+      isInvalid={entry.isInvalid}
+      invalidDescription={entry.invalidDescription}
+    >
       <RowContent entry={entry} />
     </Item>
   ),
