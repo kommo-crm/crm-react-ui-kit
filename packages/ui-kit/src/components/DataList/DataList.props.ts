@@ -19,11 +19,12 @@ export interface DataListProps extends React.HTMLAttributes<HTMLElement> {
   /**
    * Root tag family.
    *
-   * `dl` renders `dl` / `dt` / `dd` (a list of terms and values),
-   * `div` renders plain `div`s (use it for forms). In the `div` mode the
-   * `dl` / `dt` / `dd` semantics is lost: terms and values have no roles.
+   * `div` renders plain `div`s (use it for forms),
+   * `dl` renders `dl` / `dt` / `dd` (a list of terms and values, use it
+   * for plain data output). In the `div` mode the `dl` / `dt` / `dd`
+   * semantics is lost: terms and values have no roles.
    *
-   * @default 'dl'
+   * @default 'div'
    */
   as?: DataListTag;
   /**

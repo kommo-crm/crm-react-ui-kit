@@ -16,7 +16,7 @@ import ReactMarkdown from 'react-markdown';
 
 ## Form
 
-Use `as="div"` for forms. `useDataListItem` gives the id to link the control with the term (`htmlFor`) and the `isInvalid` flag of the item. `isInvalid` of `DataList.Item` only highlights the term, the control is marked by the consumer.
+`div` is the default tag, use it for forms. Use `as="dl"` (`dl` / `dt` / `dd`) for plain data output. `useDataListItem` gives the id to link the control with the term (`htmlFor`) and the `isInvalid` flag of the item. `isInvalid` of `DataList.Item` only highlights the term, the control is marked by the consumer.
 
 <Canvas of={DataListStories.Form} />
 

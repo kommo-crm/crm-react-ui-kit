@@ -24,7 +24,7 @@ const DataListBase = forwardRef<El, DataListProps>((props, ref) => {
     className = '',
     style,
     theme,
-    as = 'dl',
+    as = 'div',
     termWidth,
     children,
     ...rest

@@ -12,7 +12,7 @@ export interface DataListRootContextValue {
 }
 
 export const DataListRootContext = createContext<DataListRootContextValue>({
-  as: 'dl',
+  as: 'div',
 });
 
 export interface DataListItemContextValue {

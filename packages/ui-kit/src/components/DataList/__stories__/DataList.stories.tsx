@@ -40,7 +40,7 @@ import {
 
 function App() {
   return (
-    <DataList theme={DataListPrimaryTheme} termWidth={160}>
+    <DataList theme={DataListPrimaryTheme} as="dl" termWidth={160}>
       <DataList.Item>
         <DataList.Term>${i18n.t('Work email')}</DataList.Term>
         <DataList.Value>example@mail.com</DataList.Value>
@@ -114,7 +114,7 @@ function App() {
   const isEmailInvalid = email !== '' && !/^\\S+@\\S+\\.\\S+$/.test(email);
 
   return (
-    <DataList theme={DataListPrimaryTheme} as="div" termWidth={160}>
+    <DataList theme={DataListPrimaryTheme} termWidth={160}>
       <DataList.Item isInvalid={isEmailInvalid}>
         <DataListTermForControl>
           ${i18n.t('Contact email')}
@@ -156,7 +156,7 @@ const meta = {
   },
   args: {
     theme: DataListPrimaryTheme,
-    as: 'dl',
+    as: 'div',
     termWidth: 160,
     style: { width: 480 },
   },
@@ -186,7 +186,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { args: { as: 'dl' } };
 
 function DataListTermForControl({ children }: { children: string }) {
   const { id } = useDataListItem();
@@ -260,7 +260,7 @@ export const Form: Story = {
     const handleAcceptedChange = (value: boolean) => setIsAccepted(value);
 
     return (
-      <DataList {...props} as="div">
+      <DataList {...props}>
         <DataList.Item>
           <DataListTermForControl>
             {i18n.t('Customer name')}
@@ -299,7 +299,7 @@ export const Form: Story = {
  */
 export const Disabled: Story = {
   render: (props) => (
-    <DataList {...props} as="div">
+    <DataList {...props}>
       <DataList.Item isDisabled>
         <DataListTermForControl>
           {i18n.t('Customer name')}

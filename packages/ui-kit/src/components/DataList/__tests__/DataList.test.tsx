@@ -61,8 +61,9 @@ describe('DataList', () => {
     expect(element.classList).toHaveLength(3);
   });
 
-  it('should render dl / dt / dd by default', () => {
+  it('should render dl / dt / dd with as="dl"', () => {
     renderDataList({
+      as: 'dl',
       children: (
         <DataList.Item>
           <DataList.Term>Term</DataList.Term>
@@ -76,9 +77,8 @@ describe('DataList', () => {
     expect(screen.getByText('Value').tagName).toBe('DD');
   });
 
-  it('should render plain divs with as="div"', () => {
+  it('should render plain divs by default', () => {
     const { container } = renderDataList({
-      as: 'div',
       children: (
         <DataList.Item>
           <DataList.Term>Term</DataList.Term>

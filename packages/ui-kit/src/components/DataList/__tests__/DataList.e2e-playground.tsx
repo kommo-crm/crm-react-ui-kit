@@ -77,7 +77,6 @@ export const DataListPrimaryPlaygroundItem = ({
     {({ isDisabled, isInvalid }) => (
       <DataList
         theme={DataListPrimaryTheme}
-        as="div"
         termWidth={160}
         style={{ width: 480 }}
       >
