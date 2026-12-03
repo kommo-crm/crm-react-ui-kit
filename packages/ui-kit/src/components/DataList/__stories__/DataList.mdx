@@ -22,6 +22,24 @@ Use `as="div"` for forms. `useDataListItem` gives the id to link the control wit
 
 <CodeBlock of={DataListStories.Form} />
 
+## Disabled
+
+`isDisabled` of `DataList.Item` dims the term. The controls read the flag from `useDataListItem` and are disabled by the consumer.
+
+<Canvas of={DataListStories.Disabled} />
+
+## Align
+
+`align="center"` aligns the term with the center of a tall value, by default it is aligned with the first line.
+
+<Canvas of={DataListStories.Align} />
+
+## Long term
+
+A term that does not fit is cut with an ellipsis, the full text is in the native `title`.
+
+<Canvas of={DataListStories.LongTerm} />
+
 <ReactMarkdown>{'## ' + i18n.t('Props')}</ReactMarkdown>
 
 <Controls />

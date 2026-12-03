@@ -187,4 +187,10 @@ export default {
   'Mail Chimp': 'Mail Chimp',
   'User terms': 'Términos de usuario',
   'Customer name': 'Nombre del cliente',
+  'Contact email': 'Correo de contacto',
+  'Align start': 'Alineación al inicio',
+  'Align center': 'Alineación al centro',
+  'Multiline value': 'Valor de varias líneas',
+  'Long term title': 'Título largo del término que no cabe en la columna',
+  'Custom title': 'Título personalizado',
 };

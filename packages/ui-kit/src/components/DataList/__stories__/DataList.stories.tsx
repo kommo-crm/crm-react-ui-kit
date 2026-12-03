@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 
 import { CanvasCentered } from '@storybook-utils/constants';
@@ -63,6 +63,7 @@ function App() {
 `;
 
 const FORM_USAGE = `
+import { useState } from 'react';
 import {
   DataList,
   DataListPrimaryTheme,
@@ -77,31 +78,55 @@ function DataListTermForControl({ children }) {
   return <DataList.Term htmlFor={id}>{children}</DataList.Term>;
 }
 
-function InputControl() {
-  const { id } = useDataListItem();
+function InputControl({ value, onChange }) {
+  const { id, isDisabled } = useDataListItem();
 
-  return <InlineInput id={id} theme={InlineInputTheme} placeholder="Anna" />;
+  return (
+    <InlineInput
+      id={id}
+      theme={InlineInputTheme}
+      isDisabled={isDisabled}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+    />
+  );
 }
 
-function CheckboxControl() {
-  const { id, isInvalid } = useDataListItem();
+function CheckboxControl({ isChecked, onChange }) {
+  const { id, isDisabled, isInvalid } = useDataListItem();
 
-  return <Checkbox id={id} theme={CheckboxLightTheme} isInvalid={isInvalid} />;
+  return (
+    <Checkbox
+      id={id}
+      theme={CheckboxLightTheme}
+      isDisabled={isDisabled}
+      isInvalid={isInvalid}
+      isChecked={isChecked}
+      onChange={(e) => onChange(e.target.checked)}
+    />
+  );
 }
 
 function App() {
+  const [email, setEmail] = useState('');
+  const [isAccepted, setIsAccepted] = useState(false);
+
+  const isEmailInvalid = email !== '' && !/^\\S+@\\S+\\.\\S+$/.test(email);
+
   return (
     <DataList theme={DataListPrimaryTheme} as="div" termWidth={160}>
-      <DataList.Item>
-        <DataListTermForControl>${i18n.t('Customer name')}</DataListTermForControl>
+      <DataList.Item isInvalid={isEmailInvalid}>
+        <DataListTermForControl>
+          ${i18n.t('Contact email')}
+        </DataListTermForControl>
         <DataList.Value>
-          <InputControl />
+          <InputControl value={email} onChange={setEmail} />
         </DataList.Value>
       </DataList.Item>
-      <DataList.Item isInvalid>
+      <DataList.Item isInvalid={!isAccepted}>
         <DataListTermForControl>${i18n.t('User terms')}</DataListTermForControl>
         <DataList.Value>
-          <CheckboxControl />
+          <CheckboxControl isChecked={isAccepted} onChange={setIsAccepted} />
         </DataList.Value>
       </DataList.Item>
     </DataList>
@@ -169,33 +194,113 @@ function DataListTermForControl({ children }: { children: string }) {
   return <DataList.Term htmlFor={id}>{children}</DataList.Term>;
 }
 
-const InputControl = () => {
-  const { id } = useDataListItem();
+const InputControl = ({
+  value,
+  onChange,
+}: {
+  value?: string;
+  onChange?: (value: string) => void;
+}) => {
+  const { id, isDisabled } = useDataListItem();
 
   return (
-    <InlineInput id={id} theme={InlineInputDataListTheme} placeholder="Anna" />
+    <InlineInput
+      id={id}
+      theme={InlineInputDataListTheme}
+      isDisabled={isDisabled}
+      value={value}
+      onChange={(e) => onChange?.(e.target.value)}
+      placeholder="Anna"
+    />
   );
 };
 
-const CheckboxControl = () => {
-  const { id, isInvalid } = useDataListItem();
+const CheckboxControl = ({
+  isChecked,
+  onChange,
+}: {
+  isChecked: boolean;
+  onChange: (isChecked: boolean) => void;
+}) => {
+  const { id, isDisabled, isInvalid } = useDataListItem();
 
-  return <Checkbox id={id} theme={CheckboxLightTheme} isInvalid={isInvalid} />;
+  return (
+    <Checkbox
+      id={id}
+      theme={CheckboxLightTheme}
+      isDisabled={isDisabled}
+      isInvalid={isInvalid}
+      isChecked={isChecked}
+      onChange={(e) => onChange(e.target.checked)}
+    />
+  );
 };
+
+const EMAIL_REGEXP = /^\S+@\S+\.\S+$/;
 
 /**
  * `useDataListItem` gives the id to link the control with the term
- * (`htmlFor`) and the `isInvalid` flag of the item.
+ * (`htmlFor`, a click on the term focuses the control) and the flags of
+ * the item.
  * `isInvalid` of `DataList.Item` highlights the term, the control is marked
- * by the consumer.
+ * by the consumer. The email is invalid until it looks like an email, the
+ * terms are invalid until they are accepted.
  */
 export const Form: Story = {
   parameters: {
     docs: { source: { code: FORM_USAGE, language: 'jsx' } },
   },
+  render: (props) => {
+    const [name, setName] = useState('');
+    const [email, setEmail] = useState('');
+    const [isAccepted, setIsAccepted] = useState(false);
+
+    const handleNameChange = (value: string) => setName(value);
+    const handleEmailChange = (value: string) => setEmail(value);
+    const handleAcceptedChange = (value: boolean) => setIsAccepted(value);
+
+    return (
+      <DataList {...props} as="div">
+        <DataList.Item>
+          <DataListTermForControl>
+            {i18n.t('Customer name')}
+          </DataListTermForControl>
+          <DataList.Value>
+            <InputControl value={name} onChange={handleNameChange} />
+          </DataList.Value>
+        </DataList.Item>
+        <DataList.Item isInvalid={email !== '' && !EMAIL_REGEXP.test(email)}>
+          <DataListTermForControl>
+            {i18n.t('Contact email')}
+          </DataListTermForControl>
+          <DataList.Value>
+            <InputControl value={email} onChange={handleEmailChange} />
+          </DataList.Value>
+        </DataList.Item>
+        <DataList.Item isInvalid={!isAccepted}>
+          <DataListTermForControl>
+            {i18n.t('User terms')}
+          </DataListTermForControl>
+          <DataList.Value>
+            <CheckboxControl
+              isChecked={isAccepted}
+              onChange={handleAcceptedChange}
+            />
+          </DataList.Value>
+        </DataList.Item>
+      </DataList>
+    );
+  },
+};
+
+/**
+ * `isDisabled` of `DataList.Item` dims the term, the controls read the flag
+ * from `useDataListItem` and are disabled.
+ */
+export const Disabled: Story = {
   render: (props) => (
     <DataList {...props} as="div">
-      <DataList.Item>
+      <DataList.Item isDisabled>
         <DataListTermForControl>
           {i18n.t('Customer name')}
         </DataListTermForControl>
@@ -203,11 +308,69 @@ export const Form: Story = {
           <InputControl />
         </DataList.Value>
       </DataList.Item>
-      <DataList.Item isInvalid>
+      <DataList.Item isDisabled>
         <DataListTermForControl>{i18n.t('User terms')}</DataListTermForControl>
         <DataList.Value>
-          <CheckboxControl />
+          <CheckboxControl isChecked onChange={() => undefined} />
         </DataList.Value>
+      </DataList.Item>
+      <DataList.Item isDisabled>
+        <DataList.Term>{i18n.t('Mail Chimp')}</DataList.Term>
+        <DataList.Value>
+          <Switcher theme={SwitcherPrimaryTheme} isDefaultChecked isDisabled />
+        </DataList.Value>
+      </DataList.Item>
+    </DataList>
+  ),
+};
+
+const MultilineValue = () => (
+  <>
+    <div>{i18n.t('Multiline value')}</div>
+    <div>{i18n.t('Multiline value')}</div>
+    <div>{i18n.t('Multiline value')}</div>
+  </>
+);
+
+/**
+ * `align="center"` aligns the term with the center of a tall value,
+ * by default it is aligned with the first line.
+ */
+export const Align: Story = {
+  render: (props) => (
+    <DataList {...props}>
+      <DataList.Item>
+        <DataList.Term>{i18n.t('Align start')}</DataList.Term>
+        <DataList.Value>
+          <MultilineValue />
+        </DataList.Value>
+      </DataList.Item>
+      <DataList.Item align="center">
+        <DataList.Term>{i18n.t('Align center')}</DataList.Term>
+        <DataList.Value>
+          <MultilineValue />
+        </DataList.Value>
+      </DataList.Item>
+    </DataList>
+  ),
+};
+
+/**
+ * A term that does not fit is cut with an ellipsis, the full text is in
+ * the native `title`.
+ */
+export const LongTerm: Story = {
+  render: (props) => (
+    <DataList {...props} termWidth={120}>
+      <DataList.Item>
+        <DataList.Term>{i18n.t('Long term title')}</DataList.Term>
+        <DataList.Value>example@mail.com</DataList.Value>
+      </DataList.Item>
+      <DataList.Item>
+        <DataList.Term title={i18n.t('Custom title')}>
+          {i18n.t('Long term title')}
+        </DataList.Term>
+        <DataList.Value>example@mail.com</DataList.Value>
       </DataList.Item>
     </DataList>
   ),
