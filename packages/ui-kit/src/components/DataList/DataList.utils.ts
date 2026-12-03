@@ -1,25 +1,16 @@
-import {
-  type ComponentType,
-  type CSSProperties,
-  type HTMLAttributes,
-  type RefAttributes,
-} from 'react';
+import { type CSSProperties } from 'react';
 
+import { type DataListTag } from './DataList.context';
 import { type DataListSize } from './DataList.props';
-
-export type PolymorphicTag = ComponentType<
-  HTMLAttributes<HTMLElement> & RefAttributes<HTMLElement>
->;
 
 /**
  * Picks the tag of an element for the root `as` family:
  * `dl` -> the given list tag (`dt` / `dd`), `div` -> `div`.
  */
-export const getTag = (
-  as: 'dl' | 'div',
-  listTag: 'dt' | 'dd'
-): PolymorphicTag =>
-  (as === 'dl' ? listTag : 'div') as unknown as PolymorphicTag;
+export const getTag = <T extends 'dt' | 'dd'>(
+  as: DataListTag,
+  listTag: T
+): T | 'div' => (as === 'dl' ? listTag : 'div');
 
 export const toCssSize = (size?: DataListSize): string | undefined => {
   if (size === undefined) {

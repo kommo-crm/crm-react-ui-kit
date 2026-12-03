@@ -73,6 +73,16 @@ export const InlineInputPrimaryTheme: InlineInputTheme = {
     'var(--crm-ui-kit-color-blueberry)',
 };
 
+/**
+ * Primary theme with the height of a form row (32px), e.g. for the value
+ * of `DataList` next to a term of the same height.
+ */
+export const InlineInputPrimaryLargeTheme: InlineInputTheme = {
+  ...InlineInputPrimaryTheme,
+  '--crm-ui-kit-inline-input-height': '32px',
+  '--crm-ui-kit-inline-input-line-height': '32px',
+};
+
 export const InlineInputPrimaryFocusedTheme: InlineInputTheme = {
   ...InlineInputBaseValues,
   '--crm-ui-kit-inline-input-border-color': 'var(--crm-ui-kit-color-blueberry)',

@@ -1,4 +1,4 @@
-import React, { forwardRef, useContext } from 'react';
+import React, { createElement, forwardRef, useContext } from 'react';
 import cx from 'classnames';
 
 import { Text, TextInheritColorTheme } from '@ui-kit/components/Text';
@@ -19,35 +19,41 @@ export const Term = forwardRef<El, TermProps>((props, ref) => {
   const { className = '', htmlFor, title, children, ...rest } = props;
 
   const { as } = useContext(DataListRootContext);
-  const isInvalid = useContext(DataListItemContext)?.isInvalid ?? false;
-
-  const Tag = getTag(as, 'dt');
+  const item = useContext(DataListItemContext);
 
   const textTitle =
     title ?? (typeof children === 'string' ? children : undefined);
 
-  const textProps: Record<string, unknown> = {
-    as: htmlFor ? 'label' : 'span',
-    htmlFor,
-    title: textTitle,
-  };
+  /**
+   * `htmlFor` is not an attribute of `Text` (a span), so it is passed
+   * through a spread together with the `label` tag.
+   */
+  const labelProps = htmlFor ? { as: 'label' as const, htmlFor } : {};
 
-  return (
-    <Tag
-      ref={ref}
-      className={cx(s.term, { [s.term_invalid]: isInvalid }, className)}
-      {...rest}
+  return createElement(
+    getTag(as, 'dt'),
+    {
+      ref,
+      className: cx(
+        s.term,
+        {
+          [s.term_invalid]: item?.isInvalid,
+          [s.term_disabled]: item?.isDisabled,
+        },
+        className
+      ),
+      ...rest,
+    },
+    <Text
+      size="l"
+      theme={TextInheritColorTheme}
+      isEllipsis
+      className={s.term_text}
+      title={textTitle}
+      {...labelProps}
     >
-      <Text
-        size="l"
-        theme={TextInheritColorTheme}
-        isEllipsis
-        className={s.term_text}
-        {...textProps}
-      >
-        {children}
-      </Text>
-    </Tag>
+      {children}
+    </Text>
   );
 });
 

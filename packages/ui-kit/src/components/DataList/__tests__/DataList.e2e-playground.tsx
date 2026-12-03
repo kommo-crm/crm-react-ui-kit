@@ -6,12 +6,6 @@ import {
   ComponentPlaygroundProps,
 } from '@ui-kit/tests/e2e/ComponentPlayground';
 import {
-  InlineInput,
-  InlineInputPrimaryTheme,
-  type InlineInputTheme,
-} from '@ui-kit/components/InlineInput';
-import {
-  Checkbox,
   CheckboxDarkTheme,
   CheckboxLightTheme,
 } from '@ui-kit/components/Checkbox';
@@ -19,16 +13,14 @@ import { Switcher, SwitcherPrimaryTheme } from '@ui-kit/components/Switcher';
 
 import { Text, TextPrimaryTheme } from '@ui-kit/components/Text';
 
-import { DataList, DataListPrimaryTheme, useDataListItem } from '..';
+import { DataList, DataListPrimaryTheme } from '..';
 
-/**
- * The height of the control is equal to the height of the term row.
- */
-const InlineInputDataListTheme: InlineInputTheme = {
-  ...InlineInputPrimaryTheme,
-  '--crm-ui-kit-inline-input-height': '32px',
-  '--crm-ui-kit-inline-input-line-height': '32px',
-};
+import {
+  CheckboxControl,
+  InputControl,
+  MultilineValue,
+  TermForControl,
+} from '../__stories__/DataList.examples';
 
 export interface DataListPlaygroundProps {
   /**
@@ -41,49 +33,10 @@ export interface DataListPlaygroundProps {
   isInvalid?: boolean;
 }
 
-const InputControl = ({ isDisabled }: { isDisabled?: boolean }) => {
-  const { id, isInvalid } = useDataListItem();
-
-  return (
-    <InlineInput
-      id={id}
-      theme={InlineInputDataListTheme}
-      isDisabled={isDisabled}
-      isInvalid={isInvalid}
-      invalidDescription="Name is invalid"
-      placeholder="Anna"
-    />
-  );
-};
-
-const CheckboxControl = ({
-  isDisabled,
-  appearance,
-}: {
-  isDisabled?: boolean;
-  appearance: Appearance;
-}) => {
-  const { id, isInvalid } = useDataListItem();
-
-  return (
-    <Checkbox
-      id={id}
-      theme={
-        appearance === Appearance.ALTERNATIVE
-          ? CheckboxDarkTheme
-          : CheckboxLightTheme
-      }
-      isDisabled={isDisabled}
-      isInvalid={isInvalid}
-    />
-  );
-};
-
-const TermForControl = ({ children }: { children: string }) => {
-  const { id } = useDataListItem();
-
-  return <DataList.Term htmlFor={id}>{children}</DataList.Term>;
-};
+const getCheckboxTheme = (appearance: Appearance) =>
+  appearance === Appearance.ALTERNATIVE
+    ? CheckboxDarkTheme
+    : CheckboxLightTheme;
 
 export const DataListPrimaryPlaygroundItem = ({
   appearance,
@@ -107,13 +60,13 @@ export const DataListPrimaryPlaygroundItem = ({
         <DataList.Item isDisabled={isDisabled} isInvalid={isInvalid}>
           <TermForControl>Customer name</TermForControl>
           <DataList.Value>
-            <InputControl isDisabled={isDisabled} />
+            <InputControl invalidDescription="Name is invalid" />
           </DataList.Value>
         </DataList.Item>
         <DataList.Item isDisabled={isDisabled} isInvalid={isInvalid}>
           <TermForControl>Agreement</TermForControl>
           <DataList.Value>
-            <CheckboxControl isDisabled={isDisabled} appearance={appearance} />
+            <CheckboxControl theme={getCheckboxTheme(appearance)} />
           </DataList.Value>
         </DataList.Item>
         <DataList.Item isDisabled={isDisabled}>
@@ -125,14 +78,6 @@ export const DataListPrimaryPlaygroundItem = ({
       </DataList>
     )}
   </ComponentPlayground>
-);
-
-const MultilineValue = () => (
-  <>
-    <div>Multiline value</div>
-    <div>Multiline value</div>
-    <div>Multiline value</div>
-  </>
 );
 
 /**
@@ -153,13 +98,13 @@ export const DataListLayoutPlaygroundItem = ({
           <DataList.Item>
             <DataList.Term>Align start</DataList.Term>
             <DataList.Value>
-              <MultilineValue />
+              <MultilineValue>Multiline value</MultilineValue>
             </DataList.Value>
           </DataList.Item>
           <DataList.Item align="center">
             <DataList.Term>Align center</DataList.Term>
             <DataList.Value>
-              <MultilineValue />
+              <MultilineValue>Multiline value</MultilineValue>
             </DataList.Value>
           </DataList.Item>
           <DataList.Item>

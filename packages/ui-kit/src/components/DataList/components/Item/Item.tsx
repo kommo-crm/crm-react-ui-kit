@@ -40,9 +40,10 @@ export const Item = forwardRef<El, ItemProps>((props, ref) => {
         className={cx(
           s.item,
           { [s.item_align_center]: align === 'center' },
-          { [s.item_disabled]: isDisabled },
           className
         )}
+        data-invalid={isInvalid || undefined}
+        data-disabled={isDisabled || undefined}
         {...rest}
       >
         {children}

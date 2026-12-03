@@ -1,4 +1,4 @@
-import React, { forwardRef, useMemo } from 'react';
+import React, { createElement, forwardRef, useMemo } from 'react';
 import cx from 'classnames';
 
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
@@ -10,7 +10,7 @@ import {
 } from './DataList.context';
 import { type DataListProps, type DataListType } from './DataList.props';
 import { type DataListTheme } from './DataList.themes';
-import { withTermWidth, type PolymorphicTag } from './DataList.utils';
+import { withTermWidth } from './DataList.utils';
 import { Item } from './components/Item/Item';
 import { Term } from './components/Term/Term';
 import { Value } from './components/Value/Value';
@@ -34,24 +34,28 @@ const DataListBase = forwardRef<El, DataListProps>((props, ref) => {
 
   const context = useMemo<DataListRootContextValue>(() => ({ as }), [as]);
 
-  const Tag = as as unknown as PolymorphicTag;
-
   return (
     <DataListRootContext.Provider value={context}>
-      <Tag
-        ref={ref}
-        className={cx(s.datalist, themeClassName, className)}
-        style={withTermWidth(style, termWidth)}
-        {...rest}
-      >
-        {children}
-      </Tag>
+      {createElement(
+        as,
+        {
+          ref,
+          className: cx(s.datalist, themeClassName, className),
+          style: withTermWidth(style, termWidth),
+          ...rest,
+        },
+        children
+      )}
     </DataListRootContext.Provider>
   );
 });
 
 DataListBase.displayName = DISPLAY_NAME;
 
+/**
+ * The only cast: the statics are attached below, and `Root` refers to the
+ * component itself, which a plain type cannot express.
+ */
 export const DataList = DataListBase as unknown as DataListType;
 
 DataList.Root = DataList;

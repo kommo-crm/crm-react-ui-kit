@@ -182,18 +182,46 @@ describe('DataList', () => {
     expect(screen.getByTitle('Full text')).toHaveTextContent('Cut');
   });
 
-  it('should mark the term of an invalid item', () => {
+  it('should mark the term and the item as invalid', () => {
     renderDataList({
       children: (
-        <DataList.Item isInvalid>
-          <DataList.Term>Term</DataList.Term>
+        <DataList.Item isInvalid data-testid="item">
+          <DataList.Term data-testid="term">Term</DataList.Term>
         </DataList.Item>
       ),
     });
 
-    expect(screen.getByText('Term').parentElement?.className).toMatch(
-      /term_invalid/
-    );
+    expect(screen.getByTestId('term')).toHaveClass('term_invalid');
+    expect(screen.getByTestId('item')).toHaveAttribute('data-invalid', 'true');
+    expect(screen.getByTestId('item')).not.toHaveAttribute('data-disabled');
+  });
+
+  it('should mark the term and the item as disabled', () => {
+    renderDataList({
+      children: (
+        <DataList.Item isDisabled data-testid="item">
+          <DataList.Term data-testid="term">Term</DataList.Term>
+        </DataList.Item>
+      ),
+    });
+
+    expect(screen.getByTestId('term')).toHaveClass('term_disabled');
+    expect(screen.getByTestId('item')).toHaveAttribute('data-disabled', 'true');
+    expect(screen.getByTestId('item')).not.toHaveAttribute('data-invalid');
+  });
+
+  it('should not mark the term of a valid enabled item', () => {
+    renderDataList({
+      children: (
+        <DataList.Item data-testid="item">
+          <DataList.Term data-testid="term">Term</DataList.Term>
+        </DataList.Item>
+      ),
+    });
+
+    expect(screen.getByTestId('term')).not.toHaveClass('term_invalid');
+    expect(screen.getByTestId('term')).not.toHaveClass('term_disabled');
+    expect(screen.getByTestId('item')).not.toHaveAttribute('data-invalid');
   });
 
   it('should set the term width as a CSS variable', () => {

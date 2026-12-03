@@ -7,9 +7,3 @@
 .item_align_center {
   align-items: center;
 }
-
-.item_disabled {
-  --crm-ui-kit-data-list-item-opacity: var(
-    --crm-ui-kit-data-list-disabled-opacity
-  );
-}

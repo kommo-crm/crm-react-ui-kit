@@ -5,24 +5,16 @@ import { CanvasCentered } from '@storybook-utils/constants';
 
 import { i18n } from '@i18n';
 
-import {
-  InlineInput,
-  InlineInputPrimaryTheme,
-  type InlineInputTheme,
-} from '@ui-kit/components/InlineInput';
-import { Checkbox, CheckboxLightTheme } from '@ui-kit/components/Checkbox';
 import { Switcher, SwitcherPrimaryTheme } from '@ui-kit/components/Switcher';
 
-import { DataList, DataListPrimaryTheme, useDataListItem } from '..';
+import { DataList, DataListPrimaryTheme } from '..';
 
-/**
- * The height of the control is equal to the height of the term row.
- */
-const InlineInputDataListTheme: InlineInputTheme = {
-  ...InlineInputPrimaryTheme,
-  '--crm-ui-kit-inline-input-height': '32px',
-  '--crm-ui-kit-inline-input-line-height': '32px',
-};
+import {
+  CheckboxControl,
+  InputControl,
+  MultilineValue,
+  TermForControl,
+} from './DataList.examples';
 
 const themeMap = {
   DataListPrimaryTheme,
@@ -72,7 +64,7 @@ import {
 import { InlineInput } from '@kommo-crm/crm-react-ui-kit/InlineInput';
 import { Checkbox } from '@kommo-crm/crm-react-ui-kit/Checkbox';
 
-function DataListTermForControl({ children }) {
+function TermForControl({ children }) {
   const { id } = useDataListItem();
 
   return <DataList.Term htmlFor={id}>{children}</DataList.Term>;
@@ -118,9 +110,9 @@ function App() {
   return (
     <DataList theme={DataListPrimaryTheme} termWidth={160}>
       <DataList.Item isInvalid={isEmailInvalid}>
-        <DataListTermForControl>
+        <TermForControl>
           ${i18n.t('Contact email')}
-        </DataListTermForControl>
+        </TermForControl>
         <DataList.Value>
           <InputControl
             value={email}
@@ -130,7 +122,7 @@ function App() {
         </DataList.Value>
       </DataList.Item>
       <DataList.Item isInvalid={!isAccepted}>
-        <DataListTermForControl>${i18n.t('User terms')}</DataListTermForControl>
+        <TermForControl>${i18n.t('User terms')}</TermForControl>
         <DataList.Value>
           <CheckboxControl isChecked={isAccepted} onChange={setIsAccepted} />
         </DataList.Value>
@@ -195,58 +187,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { args: { as: 'dl' } };
 
-function DataListTermForControl({ children }: { children: string }) {
-  const { id } = useDataListItem();
-
-  return <DataList.Term htmlFor={id}>{children}</DataList.Term>;
-}
-
-const InputControl = ({
-  value,
-  onChange,
-  invalidDescription,
-}: {
-  value?: string;
-  onChange?: (value: string) => void;
-  invalidDescription?: string;
-}) => {
-  const { id, isDisabled, isInvalid } = useDataListItem();
-
-  return (
-    <InlineInput
-      id={id}
-      theme={InlineInputDataListTheme}
-      isDisabled={isDisabled}
-      isInvalid={isInvalid}
-      invalidDescription={invalidDescription}
-      value={value}
-      onChange={(e) => onChange?.(e.target.value)}
-      placeholder="Anna"
-    />
-  );
-};
-
-const CheckboxControl = ({
-  isChecked,
-  onChange,
-}: {
-  isChecked: boolean;
-  onChange: (isChecked: boolean) => void;
-}) => {
-  const { id, isDisabled, isInvalid } = useDataListItem();
-
-  return (
-    <Checkbox
-      id={id}
-      theme={CheckboxLightTheme}
-      isDisabled={isDisabled}
-      isInvalid={isInvalid}
-      isChecked={isChecked}
-      onChange={(e) => onChange(e.target.checked)}
-    />
-  );
-};
-
 const EMAIL_REGEXP = /^\S+@\S+\.\S+$/;
 
 /**
@@ -274,17 +214,13 @@ export const Form: Story = {
     return (
       <DataList {...props}>
         <DataList.Item>
-          <DataListTermForControl>
-            {i18n.t('Customer name')}
-          </DataListTermForControl>
+          <TermForControl>{i18n.t('Customer name')}</TermForControl>
           <DataList.Value>
             <InputControl value={name} onChange={handleNameChange} />
           </DataList.Value>
         </DataList.Item>
         <DataList.Item isInvalid={email !== '' && !EMAIL_REGEXP.test(email)}>
-          <DataListTermForControl>
-            {i18n.t('Contact email')}
-          </DataListTermForControl>
+          <TermForControl>{i18n.t('Contact email')}</TermForControl>
           <DataList.Value>
             <InputControl
               value={email}
@@ -294,9 +230,7 @@ export const Form: Story = {
           </DataList.Value>
         </DataList.Item>
         <DataList.Item isInvalid={!isAccepted}>
-          <DataListTermForControl>
-            {i18n.t('User terms')}
-          </DataListTermForControl>
+          <TermForControl>{i18n.t('User terms')}</TermForControl>
           <DataList.Value>
             <CheckboxControl
               isChecked={isAccepted}
@@ -317,15 +251,13 @@ export const Disabled: Story = {
   render: (props) => (
     <DataList {...props}>
       <DataList.Item isDisabled>
-        <DataListTermForControl>
-          {i18n.t('Customer name')}
-        </DataListTermForControl>
+        <TermForControl>{i18n.t('Customer name')}</TermForControl>
         <DataList.Value>
           <InputControl />
         </DataList.Value>
       </DataList.Item>
       <DataList.Item isDisabled>
-        <DataListTermForControl>{i18n.t('User terms')}</DataListTermForControl>
+        <TermForControl>{i18n.t('User terms')}</TermForControl>
         <DataList.Value>
           <CheckboxControl isChecked onChange={() => undefined} />
         </DataList.Value>
@@ -340,14 +272,6 @@ export const Disabled: Story = {
   ),
 };
 
-const MultilineValue = () => (
-  <>
-    <div>{i18n.t('Multiline value')}</div>
-    <div>{i18n.t('Multiline value')}</div>
-    <div>{i18n.t('Multiline value')}</div>
-  </>
-);
-
 /**
  * `align="center"` aligns the term with the center of a tall value,
  * by default it is aligned with the first line.
@@ -358,13 +282,13 @@ export const Align: Story = {
       <DataList.Item>
         <DataList.Term>{i18n.t('Align start')}</DataList.Term>
         <DataList.Value>
-          <MultilineValue />
+          <MultilineValue>{i18n.t('Multiline value')}</MultilineValue>
         </DataList.Value>
       </DataList.Item>
       <DataList.Item align="center">
         <DataList.Term>{i18n.t('Align center')}</DataList.Term>
         <DataList.Value>
-          <MultilineValue />
+          <MultilineValue>{i18n.t('Multiline value')}</MultilineValue>
         </DataList.Value>
       </DataList.Item>
     </DataList>

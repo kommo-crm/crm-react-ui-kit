@@ -1,4 +1,4 @@
-import React, { forwardRef, useContext } from 'react';
+import { createElement, forwardRef, useContext } from 'react';
 import cx from 'classnames';
 
 import { DataListRootContext } from '../../DataList.context';
@@ -15,12 +15,10 @@ export const Value = forwardRef<El, ValueProps>((props, ref) => {
 
   const { as } = useContext(DataListRootContext);
 
-  const Tag = getTag(as, 'dd');
-
-  return (
-    <Tag ref={ref} className={cx(s.value, className)} {...rest}>
-      {children}
-    </Tag>
+  return createElement(
+    getTag(as, 'dd'),
+    { ref, className: cx(s.value, className), ...rest },
+    children
   );
 });
 
