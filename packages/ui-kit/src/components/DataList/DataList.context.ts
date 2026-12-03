@@ -9,15 +9,10 @@ export interface DataListRootContextValue {
    * Tag family used by `Term` / `Value`.
    */
   as: DataListTag;
-  /**
-   * Default of `shouldShowErrorTooltip` for the items.
-   */
-  shouldShowErrorTooltip: boolean;
 }
 
 export const DataListRootContext = createContext<DataListRootContextValue>({
   as: 'dl',
-  shouldShowErrorTooltip: false,
 });
 
 export interface DataListItemContextValue {
@@ -26,18 +21,6 @@ export interface DataListItemContextValue {
    */
   id: string;
   /**
-   * Id of the `Hint` container.
-   *
-   * Pass it to the control as `aria-describedby`.
-   */
-  hintId: string;
-  /**
-   * Id of the invalid tooltip.
-   *
-   * Pass it to the control as `aria-errormessage`.
-   */
-  errorId: string;
-  /**
    * Is the item disabled.
    */
   isDisabled: boolean;
@@ -45,25 +28,15 @@ export interface DataListItemContextValue {
    * Is the item invalid.
    */
   isInvalid: boolean;
-  /**
-   * Error text of the item. Shown in the tooltip next to the control
-   * when the item is invalid.
-   */
-  invalidDescription?: string;
-  /**
-   * Is the error tooltip shown for the invalid item.
-   */
-  shouldShowErrorTooltip: boolean;
 }
 
 export const DataListItemContext =
   createContext<DataListItemContextValue | null>(null);
 
 /**
- * Returns the ids, flags and `invalidDescription` of the closest `DataList.Item`.
+ * Returns the id and the flags of the closest `DataList.Item`.
  *
- * Use it to link a control with `DataList.Term` (`htmlFor`) and
- * `DataList.Hint` (`aria-describedby`).
+ * Use it to link a control with `DataList.Term` (`htmlFor`).
  */
 export const useDataListItem = (): DataListItemContextValue => {
   const context = useContext(DataListItemContext);

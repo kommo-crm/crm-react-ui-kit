@@ -1,43 +1,11 @@
 .value {
-  position: relative;
-  display: grid;
+  display: flex;
   flex: 1 1 0;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(var(--crm-ui-kit-data-list-min-height), auto);
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
   min-width: 0;
+  min-height: var(--crm-ui-kit-data-list-min-height);
   margin: 0;
   box-sizing: border-box;
   color: var(--crm-ui-kit-data-list-value-color);
-}
-
-.error {
-  position: absolute;
-  top: calc(var(--crm-ui-kit-data-list-min-height) / 2);
-  left: 100%;
-  transform: translateY(-50%);
-  width: max-content;
-  max-width: var(--crm-ui-kit-data-list-error-max-width);
-  box-sizing: border-box;
-  margin-left: calc(
-    var(--crm-ui-kit-data-list-error-offset) +
-      var(--crm-ui-kit-data-list-error-arrow-width)
-  );
-  padding: var(--crm-ui-kit-data-list-error-padding-y)
-    var(--crm-ui-kit-data-list-error-padding-x);
-  border-radius: var(--crm-ui-kit-data-list-error-border-radius);
-  background-color: var(--crm-ui-kit-data-list-error-background-color);
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: calc(-1 * var(--crm-ui-kit-data-list-error-arrow-width));
-    transform: translateY(-50%);
-    border-top: var(--crm-ui-kit-data-list-error-arrow-width) solid transparent;
-    border-bottom: var(--crm-ui-kit-data-list-error-arrow-width) solid
-      transparent;
-    border-right: var(--crm-ui-kit-data-list-error-arrow-width) solid
-      var(--crm-ui-kit-data-list-error-background-color);
-  }
 }

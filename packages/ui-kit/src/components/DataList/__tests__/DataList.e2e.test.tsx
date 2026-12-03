@@ -13,7 +13,6 @@ export const combinations = multiCartesian<DataListPlaygroundProps>([
   {
     isDisabled: [false, true],
     isInvalid: [false, true],
-    hasHint: [false, true],
   },
 ]);
 

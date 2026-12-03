@@ -11,9 +11,8 @@ import {
 } from '@ui-kit/components/InlineInput';
 import { Checkbox, CheckboxLightTheme } from '@ui-kit/components/Checkbox';
 import { Switcher, SwitcherPrimaryTheme } from '@ui-kit/components/Switcher';
-import { Text, TextPrimaryTheme } from '@ui-kit/components/Text';
 
-import { DataList, DataListPrimaryTheme, type DataListEntry } from '..';
+import { DataList, DataListPrimaryTheme, useDataListItem } from '..';
 
 /**
  * The height of the control is equal to the height of the term row.
@@ -26,18 +25,46 @@ const InlineInputDataListTheme: InlineInputTheme = {
 
 export interface DataListPlaygroundProps {
   /**
-   * Is the entry with the control disabled.
+   * Are the items disabled.
    */
   isDisabled?: boolean;
   /**
-   * Is the entry with the control invalid.
+   * Are the items invalid.
    */
   isInvalid?: boolean;
-  /**
-   * Render the hint under the control.
-   */
-  hasHint?: boolean;
 }
+
+const InputControl = ({ isDisabled }: { isDisabled?: boolean }) => {
+  const { id } = useDataListItem();
+
+  return (
+    <InlineInput
+      id={id}
+      theme={InlineInputDataListTheme}
+      isDisabled={isDisabled}
+      placeholder="Anna"
+    />
+  );
+};
+
+const CheckboxControl = ({ isDisabled }: { isDisabled?: boolean }) => {
+  const { id, isInvalid } = useDataListItem();
+
+  return (
+    <Checkbox
+      id={id}
+      theme={CheckboxLightTheme}
+      isDisabled={isDisabled}
+      isInvalid={isInvalid}
+    />
+  );
+};
+
+const TermForControl = ({ children }: { children: string }) => {
+  const { id } = useDataListItem();
+
+  return <DataList.Term htmlFor={id}>{children}</DataList.Term>;
+};
 
 export const DataListPrimaryPlaygroundItem = ({
   appearance,
@@ -47,75 +74,36 @@ export const DataListPrimaryPlaygroundItem = ({
     appearance={appearance}
     props={props}
   >
-    {({ isDisabled, isInvalid, hasHint }) => {
-      const data: DataListEntry[] = [
-        {
-          key: 'email',
-          renderTerm: () => 'Work email',
-          renderValue: () => (
-            <Text theme={TextPrimaryTheme} size="ms">
-              example@mail.com
-            </Text>
-          ),
-        },
-        {
-          key: 'name',
-          isField: true,
-          isDisabled,
-          isInvalid,
-          invalidDescription: 'Name is invalid',
-          renderTerm: () => 'Customer name',
-          renderValue: ({ id, hintId }) => (
-            <InlineInput
-              id={id}
-              aria-describedby={hintId}
-              theme={InlineInputDataListTheme}
-              isDisabled={isDisabled}
-              placeholder="Anna"
-            />
-          ),
-          renderHint: hasHint
-            ? () => 'Provide full name of the customer'
-            : undefined,
-        },
-        {
-          key: 'agreement',
-          isField: true,
-          isDisabled,
-          isInvalid,
-          invalidDescription: 'Accept the terms to continue',
-          renderTerm: () => 'Agreement',
-          renderValue: ({ id, hintId, isInvalid: invalid }) => (
-            <Checkbox
-              id={id}
-              aria-describedby={hintId}
-              theme={CheckboxLightTheme}
-              isDisabled={isDisabled}
-              isInvalid={invalid}
-            />
-          ),
-          renderHint: hasHint ? () => 'Required' : undefined,
-        },
-        {
-          key: 'terms',
-          isDisabled,
-          renderTerm: () => 'User terms',
-          renderValue: () => (
+    {({ isDisabled, isInvalid }) => (
+      <DataList
+        theme={DataListPrimaryTheme}
+        as="div"
+        termWidth={160}
+        style={{ width: 480 }}
+      >
+        <DataList.Item>
+          <DataList.Term>Work email</DataList.Term>
+          <DataList.Value>example@mail.com</DataList.Value>
+        </DataList.Item>
+        <DataList.Item isDisabled={isDisabled} isInvalid={isInvalid}>
+          <TermForControl>Customer name</TermForControl>
+          <DataList.Value>
+            <InputControl isDisabled={isDisabled} />
+          </DataList.Value>
+        </DataList.Item>
+        <DataList.Item isDisabled={isDisabled} isInvalid={isInvalid}>
+          <TermForControl>Agreement</TermForControl>
+          <DataList.Value>
+            <CheckboxControl isDisabled={isDisabled} />
+          </DataList.Value>
+        </DataList.Item>
+        <DataList.Item isDisabled={isDisabled}>
+          <DataList.Term>User terms</DataList.Term>
+          <DataList.Value>
             <Switcher theme={SwitcherPrimaryTheme} isDisabled={isDisabled} />
-          ),
-        },
-      ];
-
-      return (
-        <DataList
-          theme={DataListPrimaryTheme}
-          as="div"
-          shouldShowErrorTooltip
-          termWidth={160}
-          style={{ width: 480 }}
-          data={data}
-        />
-      );
-    }}
+          </DataList.Value>
+        </DataList.Item>
+      </DataList>
+    )}
   </ComponentPlayground>
 );

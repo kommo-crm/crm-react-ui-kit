@@ -187,9 +187,4 @@ export default {
   'Mail Chimp': 'Mail Chimp',
   'User terms': 'Termos de utilizador',
   'Customer name': 'Nome do cliente',
-  'Contact email': 'E-mail de contacto',
-  'Phone number': 'Número de telefone',
-  'Provide full name of the customer': 'Indique o nome completo do cliente',
-  'Email is invalid': 'O e-mail não é válido',
-  'Accept the terms to continue': 'Aceite os termos para continuar',
 };
