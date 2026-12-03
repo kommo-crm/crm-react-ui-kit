@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { Appearance } from '@ui-kit/lib/appearance';
 import {
   ComponentPlayground,
   ComponentPlaygroundProps,
@@ -9,8 +10,14 @@ import {
   InlineInputPrimaryTheme,
   type InlineInputTheme,
 } from '@ui-kit/components/InlineInput';
-import { Checkbox, CheckboxLightTheme } from '@ui-kit/components/Checkbox';
+import {
+  Checkbox,
+  CheckboxDarkTheme,
+  CheckboxLightTheme,
+} from '@ui-kit/components/Checkbox';
 import { Switcher, SwitcherPrimaryTheme } from '@ui-kit/components/Switcher';
+
+import { Text, TextPrimaryTheme } from '@ui-kit/components/Text';
 
 import { DataList, DataListPrimaryTheme, useDataListItem } from '..';
 
@@ -49,13 +56,23 @@ const InputControl = ({ isDisabled }: { isDisabled?: boolean }) => {
   );
 };
 
-const CheckboxControl = ({ isDisabled }: { isDisabled?: boolean }) => {
+const CheckboxControl = ({
+  isDisabled,
+  appearance,
+}: {
+  isDisabled?: boolean;
+  appearance: Appearance;
+}) => {
   const { id, isInvalid } = useDataListItem();
 
   return (
     <Checkbox
       id={id}
-      theme={CheckboxLightTheme}
+      theme={
+        appearance === Appearance.ALTERNATIVE
+          ? CheckboxDarkTheme
+          : CheckboxLightTheme
+      }
       isDisabled={isDisabled}
       isInvalid={isInvalid}
     />
@@ -79,6 +96,7 @@ export const DataListPrimaryPlaygroundItem = ({
     {({ isDisabled, isInvalid }) => (
       <DataList
         theme={DataListPrimaryTheme}
+        as="div"
         termWidth={160}
         style={{ width: 480 }}
       >
@@ -95,7 +113,7 @@ export const DataListPrimaryPlaygroundItem = ({
         <DataList.Item isDisabled={isDisabled} isInvalid={isInvalid}>
           <TermForControl>Agreement</TermForControl>
           <DataList.Value>
-            <CheckboxControl isDisabled={isDisabled} />
+            <CheckboxControl isDisabled={isDisabled} appearance={appearance} />
           </DataList.Value>
         </DataList.Item>
         <DataList.Item isDisabled={isDisabled}>
@@ -105,6 +123,61 @@ export const DataListPrimaryPlaygroundItem = ({
           </DataList.Value>
         </DataList.Item>
       </DataList>
+    )}
+  </ComponentPlayground>
+);
+
+const MultilineValue = () => (
+  <>
+    <div>Multiline value</div>
+    <div>Multiline value</div>
+    <div>Multiline value</div>
+  </>
+);
+
+/**
+ * Layout of the term column: `dl` tags, alignment of the term,
+ * a term cut with the ellipsis and a percent width.
+ */
+export const DataListLayoutPlaygroundItem = ({
+  appearance,
+  props,
+}: ComponentPlaygroundProps<DataListPlaygroundProps>) => (
+  <ComponentPlayground<DataListPlaygroundProps>
+    appearance={appearance}
+    props={props}
+  >
+    {() => (
+      <div style={{ width: 480 }}>
+        <DataList as="dl" theme={DataListPrimaryTheme} termWidth={120}>
+          <DataList.Item>
+            <DataList.Term>Align start</DataList.Term>
+            <DataList.Value>
+              <MultilineValue />
+            </DataList.Value>
+          </DataList.Item>
+          <DataList.Item align="center">
+            <DataList.Term>Align center</DataList.Term>
+            <DataList.Value>
+              <MultilineValue />
+            </DataList.Value>
+          </DataList.Item>
+          <DataList.Item>
+            <DataList.Term>Long term title that does not fit</DataList.Term>
+            <DataList.Value>
+              <Text theme={TextPrimaryTheme} size="ms">
+                example@mail.com
+              </Text>
+            </DataList.Value>
+          </DataList.Item>
+        </DataList>
+        <DataList as="dl" theme={DataListPrimaryTheme} termWidth="50%">
+          <DataList.Item>
+            <DataList.Term>Half width</DataList.Term>
+            <DataList.Value>example@mail.com</DataList.Value>
+          </DataList.Item>
+        </DataList>
+      </div>
     )}
   </ComponentPlayground>
 );

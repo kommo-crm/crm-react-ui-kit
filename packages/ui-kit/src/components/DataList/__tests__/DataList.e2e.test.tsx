@@ -5,6 +5,7 @@ import { test } from '@crm-react-ui-kit-e2e/test';
 import { multiCartesian, prettyProps } from '@ui-kit/tests/e2e/utils';
 
 import {
+  DataListLayoutPlaygroundItem,
   DataListPrimaryPlaygroundItem,
   type DataListPlaygroundProps,
 } from './DataList.e2e-playground';
@@ -34,3 +35,16 @@ for (const props of combinations) {
     );
   });
 }
+
+test.describe('DataList Layout', () => {
+  test('layout', async ({
+    mount,
+    appearance,
+    expectScreenshotClippedToContent,
+  }) => {
+    await mount(
+      <DataListLayoutPlaygroundItem appearance={appearance} props={{}} />
+    );
+    await expectScreenshotClippedToContent();
+  });
+});
