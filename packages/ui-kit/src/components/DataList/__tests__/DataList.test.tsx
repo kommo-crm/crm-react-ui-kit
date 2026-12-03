@@ -206,6 +206,26 @@ describe('DataList', () => {
     ).toBe('200px');
   });
 
+  it('should treat a numeric string term width as pixels', () => {
+    renderDataList({ termWidth: '200' });
+
+    expect(
+      screen
+        .getByTestId(dataTestId)
+        .style.getPropertyValue('--crm-ui-kit-data-list-term-width')
+    ).toBe('200px');
+  });
+
+  it('should keep a CSS term width with a unit as is', () => {
+    renderDataList({ termWidth: '30%' });
+
+    expect(
+      screen
+        .getByTestId(dataTestId)
+        .style.getPropertyValue('--crm-ui-kit-data-list-term-width')
+    ).toBe('30%');
+  });
+
   it('should not set the term width variable by default', () => {
     renderDataList({});
 

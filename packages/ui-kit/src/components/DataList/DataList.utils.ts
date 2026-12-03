@@ -26,7 +26,15 @@ export const toCssSize = (size?: DataListSize): string | undefined => {
     return undefined;
   }
 
-  return typeof size === 'number' ? `${size}px` : size;
+  /**
+   * A bare number (also from a text control) has no unit, so it would make
+   * the `calc()` of the term column invalid.
+   */
+  if (typeof size === 'number' || /^\d+(\.\d+)?$/.test(size.trim())) {
+    return `${size}px`;
+  }
+
+  return size;
 };
 
 /**

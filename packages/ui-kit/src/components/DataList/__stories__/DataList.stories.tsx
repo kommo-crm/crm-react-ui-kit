@@ -155,6 +155,7 @@ const meta = {
       options: Object.keys(themeMap),
       mapping: themeMap,
     },
+    termWidth: { control: 'text' },
     as: {
       control: 'inline-radio',
       options: ['dl', 'div'],
@@ -375,8 +376,9 @@ export const Align: Story = {
  * the native `title`.
  */
 export const LongTerm: Story = {
+  args: { termWidth: 120 },
   render: (props) => (
-    <DataList {...props} termWidth={120}>
+    <DataList {...props}>
       <DataList.Item>
         <DataList.Term>{i18n.t('Long term title')}</DataList.Term>
         <DataList.Value>example@mail.com</DataList.Value>

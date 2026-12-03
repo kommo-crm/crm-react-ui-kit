@@ -28,7 +28,8 @@ export interface DataListProps extends React.HTMLAttributes<HTMLElement> {
    */
   as?: DataListTag;
   /**
-   * Width of the term column, a number is treated as pixels.
+   * Width of the term column, a number (or a numeric string) is treated
+   * as pixels.
    *
    * @default '38%'
    */
