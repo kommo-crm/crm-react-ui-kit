@@ -1,0 +1,27 @@
+.term {
+  display: flex;
+  align-items: center;
+  flex: 0 0
+    calc(
+      var(--crm-ui-kit-data-list-term-width, 38%) -
+        var(--crm-ui-kit-data-list-column-gap)
+    );
+  min-width: 0;
+  min-height: var(--crm-ui-kit-data-list-min-height);
+  margin: 0 var(--crm-ui-kit-data-list-column-gap) 0 0;
+  box-sizing: border-box;
+  color: var(--crm-ui-kit-data-list-term-color);
+}
+
+.term_text {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.term_invalid {
+  color: var(--crm-ui-kit-data-list-invalid-color);
+}
+
+.term_disabled {
+  opacity: var(--crm-ui-kit-data-list-disabled-opacity);
+}

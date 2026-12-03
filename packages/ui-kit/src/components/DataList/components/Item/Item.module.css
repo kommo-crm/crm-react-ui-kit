@@ -1,0 +1,9 @@
+.item {
+  display: flex;
+  align-items: flex-start;
+  box-sizing: border-box;
+}
+
+.item_align_center {
+  align-items: center;
+}

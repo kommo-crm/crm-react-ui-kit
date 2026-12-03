@@ -181,4 +181,17 @@ export default {
 
   /* ScrollArea */
   'Long text': 'Texto largo',
+
+  /* DataList */
+  'Work email': 'Correo de trabajo',
+  'Mail Chimp': 'Mail Chimp',
+  'User terms': 'Términos de usuario',
+  'Customer name': 'Nombre del cliente',
+  'Email is invalid': 'El correo no es válido',
+  'Contact email': 'Correo de contacto',
+  'Align start': 'Alineación al inicio',
+  'Align center': 'Alineación al centro',
+  'Multiline value': 'Valor de varias líneas',
+  'Long term title': 'Título largo del término que no cabe en la columna',
+  'Custom title': 'Título personalizado',
 };
