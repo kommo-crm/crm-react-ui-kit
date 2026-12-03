@@ -35,13 +35,15 @@ export interface DataListPlaygroundProps {
 }
 
 const InputControl = ({ isDisabled }: { isDisabled?: boolean }) => {
-  const { id } = useDataListItem();
+  const { id, isInvalid } = useDataListItem();
 
   return (
     <InlineInput
       id={id}
       theme={InlineInputDataListTheme}
       isDisabled={isDisabled}
+      isInvalid={isInvalid}
+      invalidDescription="Name is invalid"
       placeholder="Anna"
     />
   );

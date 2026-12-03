@@ -187,6 +187,7 @@ export default {
   'Mail Chimp': 'Mail Chimp',
   'User terms': 'Termos de utilizador',
   'Customer name': 'Nome do cliente',
+  'Email is invalid': 'O e-mail não é válido',
   'Contact email': 'E-mail de contacto',
   'Align start': 'Alinhamento no início',
   'Align center': 'Alinhamento ao centro',

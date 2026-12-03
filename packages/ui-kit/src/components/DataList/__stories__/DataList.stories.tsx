@@ -78,14 +78,16 @@ function DataListTermForControl({ children }) {
   return <DataList.Term htmlFor={id}>{children}</DataList.Term>;
 }
 
-function InputControl({ value, onChange }) {
-  const { id, isDisabled } = useDataListItem();
+function InputControl({ value, onChange, invalidDescription }) {
+  const { id, isDisabled, isInvalid } = useDataListItem();
 
   return (
     <InlineInput
       id={id}
       theme={InlineInputTheme}
       isDisabled={isDisabled}
+      isInvalid={isInvalid}
+      invalidDescription={invalidDescription}
       value={value}
       onChange={(e) => onChange(e.target.value)}
     />
@@ -120,7 +122,11 @@ function App() {
           ${i18n.t('Contact email')}
         </DataListTermForControl>
         <DataList.Value>
-          <InputControl value={email} onChange={setEmail} />
+          <InputControl
+            value={email}
+            onChange={setEmail}
+            invalidDescription="${i18n.t('Email is invalid')}"
+          />
         </DataList.Value>
       </DataList.Item>
       <DataList.Item isInvalid={!isAccepted}>
@@ -197,17 +203,21 @@ function DataListTermForControl({ children }: { children: string }) {
 const InputControl = ({
   value,
   onChange,
+  invalidDescription,
 }: {
   value?: string;
   onChange?: (value: string) => void;
+  invalidDescription?: string;
 }) => {
-  const { id, isDisabled } = useDataListItem();
+  const { id, isDisabled, isInvalid } = useDataListItem();
 
   return (
     <InlineInput
       id={id}
       theme={InlineInputDataListTheme}
       isDisabled={isDisabled}
+      isInvalid={isInvalid}
+      invalidDescription={invalidDescription}
       value={value}
       onChange={(e) => onChange?.(e.target.value)}
       placeholder="Anna"
@@ -243,7 +253,8 @@ const EMAIL_REGEXP = /^\S+@\S+\.\S+$/;
  * (`htmlFor`, a click on the term focuses the control) and the flags of
  * the item.
  * `isInvalid` of `DataList.Item` highlights the term, the control is marked
- * by the consumer. The email is invalid until it looks like an email, the
+ * by the consumer: `InlineInput` gets `isInvalid` and shows its own tooltip
+ * with `invalidDescription`. The email is invalid until it looks like an email, the
  * terms are invalid until they are accepted.
  */
 export const Form: Story = {
@@ -274,7 +285,11 @@ export const Form: Story = {
             {i18n.t('Contact email')}
           </DataListTermForControl>
           <DataList.Value>
-            <InputControl value={email} onChange={handleEmailChange} />
+            <InputControl
+              value={email}
+              onChange={handleEmailChange}
+              invalidDescription={i18n.t('Email is invalid')}
+            />
           </DataList.Value>
         </DataList.Item>
         <DataList.Item isInvalid={!isAccepted}>
