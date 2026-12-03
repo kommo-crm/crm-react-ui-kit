@@ -164,7 +164,7 @@ const meta = {
   args: {
     theme: DataListPrimaryTheme,
     as: 'div',
-    termWidth: 160,
+    termWidth: '160',
     style: { width: 480 },
   },
   render: (props) => (
@@ -376,7 +376,7 @@ export const Align: Story = {
  * the native `title`.
  */
 export const LongTerm: Story = {
-  args: { termWidth: 120 },
+  args: { termWidth: '120' },
   render: (props) => (
     <DataList {...props}>
       <DataList.Item>
