@@ -9,6 +9,7 @@ import { ButtonProps } from './components/Button/Button';
 import { SelectRootThemeType } from './Select.theme';
 import { IconProps } from './components/Icon/Icon.props';
 import { OptionProps } from './components/Option/Option.props';
+import { ListFooterProps } from './components/ListFooter/ListFooter.props';
 
 type BaseSelectProps = {
   /**
@@ -108,6 +109,12 @@ export type SelectType = React.ForwardRefExoticComponent<
    * List component.
    */
   List: React.ForwardRefExoticComponent<ListProps>;
+  /**
+   * Content of the list under the items.
+   */
+  ListFooter: React.ForwardRefExoticComponent<
+    ListFooterProps & React.RefAttributes<HTMLDivElement>
+  >;
   /**
    * Button component.
    */

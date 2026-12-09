@@ -17,6 +17,7 @@ import CopyIcon from '@ui-kit/icons/copy.svg';
 import DeleteIcon from '@ui-kit/icons/delete.svg';
 
 import { Badge, BadgeSafetyTheme } from '@ui-kit/components/Badge';
+import { Input, InputLightTheme } from '@ui-kit/components/Input';
 
 import { Select } from '../Select';
 import { SelectItem } from '../Select.types';
@@ -180,6 +181,54 @@ const IconsSelect = (props: SelectStoryProps) => {
   );
 };
 
+type BaseSelectProps = Omit<SelectStoryProps, 'description'> & {
+  width?: React.CSSProperties['width'];
+};
+
+const BaseSelect = (props: BaseSelectProps) => {
+  const { placeholder, value: valueProp, width = '100%', ...restProps } = props;
+
+  const isControlled = 'value' in props;
+
+  const [value, setValue] = useState<SelectProps['value'] | undefined>(
+    valueProp
+  );
+
+  const handleChange = (item: SelectItem) => {
+    props.onChange?.(item);
+
+    if (isControlled) {
+      setValue(item);
+    }
+  };
+
+  const controlledProps = isControlled ? { value } : {};
+
+  return (
+    <div style={{ width }}>
+      <Select.Root {...restProps} {...controlledProps} onChange={handleChange}>
+        <Select.Button
+          theme={props.selectButtonTheme || SelectButtonLightTheme}
+        >
+          <Select.Value placeholder={placeholder} />
+          <Select.Arrow theme={SelectArrowTheme} />
+        </Select.Button>
+
+        <Select.List theme={SelectListTheme}>
+          {DefaultSelectItems.map((item, index) => (
+            <Select.Item
+              theme={SelectItemTheme}
+              key={item.value}
+              item={item}
+              index={index}
+            />
+          ))}
+        </Select.List>
+      </Select.Root>
+    </div>
+  );
+};
+
 const USAGE = `
 import { useState } from "react";
 import {
@@ -265,11 +314,18 @@ const meta = {
     },
   },
   decorators: [
-    (Story) => (
-      <div style={{ width: '100%', marginBottom: '200px' }}>
+    (Story, context) =>
+      /**
+       * A fullscreen story fills the canvas itself,
+       * the space below would only add a page scroll.
+       */
+      context.parameters.layout === 'fullscreen' ? (
         <Story />
-      </div>
-    ),
+      ) : (
+        <div style={{ width: '100%', marginBottom: '200px' }}>
+          <Story />
+        </div>
+      ),
   ],
   args: {
     onChange: action('onChange'),
@@ -279,53 +335,9 @@ const meta = {
     theme: SelectRootTheme,
   },
   component: Select,
-  render: (props: Omit<SelectStoryProps, 'description'>) => {
-    const { placeholder, value: valueProp, ...restProps } = props;
-
-    const isControlled = 'value' in props;
-
-    const [value, setValue] = useState<SelectProps['value'] | undefined>(
-      valueProp
-    );
-
-    const handleChange = (item: SelectItem) => {
-      props.onChange!(item);
-
-      if (isControlled) {
-        setValue(item);
-      }
-    };
-
-    const controlledProps = isControlled ? { value } : {};
-
-    return (
-      <div style={{ width: '100%' }}>
-        <Select.Root
-          {...restProps}
-          {...controlledProps}
-          onChange={handleChange}
-        >
-          <Select.Button
-            theme={props.selectButtonTheme || SelectButtonLightTheme}
-          >
-            <Select.Value placeholder={placeholder} />
-            <Select.Arrow theme={SelectArrowTheme} />
-          </Select.Button>
-
-          <Select.List theme={SelectListTheme}>
-            {DefaultSelectItems.map((item, index) => (
-              <Select.Item
-                theme={SelectItemTheme}
-                key={item.value}
-                item={item}
-                index={index}
-              />
-            ))}
-          </Select.List>
-        </Select.Root>
-      </div>
-    );
-  },
+  render: (props: Omit<SelectStoryProps, 'description'>) => (
+    <BaseSelect {...props} />
+  ),
 } satisfies Meta<typeof Select>;
 
 export default meta;
@@ -410,4 +422,98 @@ export const SelectButtonDark: StoryObj = {
   args: {
     selectButtonTheme: SelectButtonDarkTheme,
   },
+};
+
+export const Directions: StoryObj = {
+  parameters: {
+    layout: 'fullscreen',
+  },
+  render: (props) => (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        height: '100vh',
+      }}
+    >
+      {[0, 1, 2].map((key) => (
+        <BaseSelect
+          key={key}
+          {...props}
+          width={240}
+          theme={SelectRootTheme}
+          value={DefaultSelectItems[0]}
+        />
+      ))}
+    </div>
+  ),
+};
+
+const FooterSelect = (props: BaseSelectProps) => {
+  const [value, setValue] = useState<SelectProps['value']>(
+    DefaultSelectItems[0]
+  );
+  const [text, setText] = useState('');
+
+  const handleChange = (item: SelectItem) => {
+    setValue(item);
+  };
+
+  const handleTextChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setText(event.target.value);
+  };
+
+  return (
+    <div style={{ width: 240 }}>
+      <Select.Root {...props} value={value} onChange={handleChange}>
+        <Select.Button theme={SelectButtonLightTheme}>
+          <Select.Value />
+          <Select.Arrow theme={SelectArrowTheme} />
+        </Select.Button>
+
+        <Select.List theme={SelectListTheme}>
+          {DefaultSelectItems.map((item, index) => (
+            <Select.Item
+              theme={SelectItemTheme}
+              key={item.value}
+              item={item}
+              index={index}
+            />
+          ))}
+
+          <Select.ListFooter style={{ padding: 8 }}>
+            <Input
+              theme={InputLightTheme}
+              value={text}
+              placeholder={i18n.t('Value')}
+              onChange={handleTextChange}
+            />
+          </Select.ListFooter>
+        </Select.List>
+      </Select.Root>
+    </div>
+  );
+};
+
+export const WithFooter: StoryObj = {
+  parameters: {
+    layout: 'fullscreen',
+  },
+  render: (props) => (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        height: '100vh',
+      }}
+    >
+      {[0, 1].map((key) => (
+        <FooterSelect key={key} {...props} theme={SelectRootTheme} />
+      ))}
+    </div>
+  ),
 };

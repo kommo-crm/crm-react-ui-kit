@@ -1,0 +1,7 @@
+.list {
+  padding: 0;
+  margin: 0;
+
+  list-style-type: none;
+  outline: var(--crm-ui-kit-list-outline);
+}

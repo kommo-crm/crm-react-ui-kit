@@ -8,6 +8,7 @@ export {
 export { SelectRootTheme, type SelectRootThemeType } from './Select.theme';
 
 export { SelectItemTheme, type SelectItemThemeType } from './components/Item';
+export { type ListFooterProps as SelectListFooterProps } from './components/ListFooter';
 export {
   SelectArrowTheme,
   type SelectArrowThemeType,
