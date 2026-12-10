@@ -1,0 +1,253 @@
+import React, { useId } from 'react';
+import type { Meta, StoryObj } from '@storybook/react';
+
+import { CanvasCentered } from '@storybook-utils/constants';
+
+import { i18n } from '@i18n';
+
+import SettingsIcon from '@ui-kit/icons/settings.svg';
+
+import { Text, TextPrimaryTheme } from '@ui-kit/components/Text';
+import { Link, LinkPrimaryTheme } from '@ui-kit/components/Link';
+import { Button, ButtonIconSmallGhostTheme } from '@ui-kit/components/Button';
+import {
+  InlineInput,
+  InlineInputPrimaryTheme,
+} from '@ui-kit/components/InlineInput';
+import { Switcher, SwitcherPrimaryTheme } from '@ui-kit/components/Switcher';
+import { Checkbox, CheckboxLightTheme } from '@ui-kit/components/Checkbox';
+import { Badge, BadgeInfoTheme } from '@ui-kit/components/Badge';
+
+import { DataList, DataListPrimaryTheme, type DataListRootProps } from '..';
+
+const themeMap = {
+  DataListPrimaryTheme,
+};
+
+const USAGE = `
+import SettingsIcon from './settings.svg';
+
+import { Text, TextPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Text';
+import { Link, LinkPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Link';
+import {
+  Button,
+  ButtonIconSmallGhostTheme,
+} from '@kommo-crm/crm-react-ui-kit/Button';
+import {
+  InlineInput,
+  InlineInputPrimaryTheme,
+} from '@kommo-crm/crm-react-ui-kit/InlineInput';
+import {
+  Switcher,
+  SwitcherPrimaryTheme,
+} from '@kommo-crm/crm-react-ui-kit/Switcher';
+import {
+  Checkbox,
+  CheckboxLightTheme,
+} from '@kommo-crm/crm-react-ui-kit/Checkbox';
+import { Badge, BadgeInfoTheme } from '@kommo-crm/crm-react-ui-kit/Badge';
+import {
+  DataList,
+  DataListPrimaryTheme,
+} from '@kommo-crm/crm-react-ui-kit/DataList';
+
+function App() {
+  return (
+    <DataList.Root theme={DataListPrimaryTheme}>
+      <DataList.Item>
+        <DataList.Term>${i18n.t('User ID')}</DataList.Term>
+        <DataList.Value>
+          <Text size="l" theme={TextPrimaryTheme}>
+            12345
+          </Text>
+        </DataList.Value>
+      </DataList.Item>
+      <DataList.Item>
+        <DataList.Term>${i18n.t('Profile')}</DataList.Term>
+        <DataList.Value>
+          <Link theme={LinkPrimaryTheme} href="#">
+            ${i18n.t('Go to Dashboard')}
+          </Link>
+        </DataList.Value>
+      </DataList.Item>
+      <DataList.Item>
+        <DataList.Term>${i18n.t('Settings')}</DataList.Term>
+        <DataList.Value>
+          <Button
+            theme={ButtonIconSmallGhostTheme}
+            aria-label="${i18n.t('Settings')}"
+          >
+            <SettingsIcon width={16} height={16} />
+          </Button>
+        </DataList.Value>
+      </DataList.Item>
+      <DataList.Item>
+        <DataList.Term htmlFor="name">${i18n.t('Name')}</DataList.Term>
+        <DataList.Value>
+          <InlineInput
+            id="name"
+            theme={InlineInputPrimaryTheme}
+            placeholder="${i18n.t('Plain text')}"
+          />
+        </DataList.Value>
+      </DataList.Item>
+      <DataList.Item>
+        <DataList.Term htmlFor="notifications">
+          ${i18n.t('Enable notifications')}
+        </DataList.Term>
+        <DataList.Value>
+          <Switcher id="notifications" theme={SwitcherPrimaryTheme} />
+        </DataList.Value>
+        <DataList.Hint>
+          ${i18n.t('Minimize chat apps within a single button')}
+        </DataList.Hint>
+      </DataList.Item>
+      <DataList.Item>
+        <DataList.Term htmlFor="check">${i18n.t('Check')}</DataList.Term>
+        <DataList.Value>
+          <Checkbox id="check" theme={CheckboxLightTheme} />
+        </DataList.Value>
+      </DataList.Item>
+      <DataList.Item>
+        <DataList.Term>${i18n.t('Theme')}</DataList.Term>
+        <DataList.Value>
+          <Badge theme={BadgeInfoTheme}>${i18n.t('Light')}</Badge>
+        </DataList.Value>
+      </DataList.Item>
+    </DataList.Root>
+  );
+}
+`;
+
+interface ListProps {
+  /**
+   * Root props passed from the story args.
+   */
+  props: DataListRootProps;
+  /**
+   * Whether every item is disabled.
+   */
+  isDisabled?: boolean;
+}
+
+const List = (listProps: ListProps) => {
+  const { props, isDisabled = false } = listProps;
+
+  const nameId = useId();
+  const notificationsId = useId();
+  const checkId = useId();
+
+  return (
+    <DataList {...props}>
+      <DataList.Item isDisabled={isDisabled}>
+        <DataList.Term>{i18n.t('User ID')}</DataList.Term>
+        <DataList.Value>
+          <Text size="l" theme={TextPrimaryTheme}>
+            12345
+          </Text>
+        </DataList.Value>
+      </DataList.Item>
+      <DataList.Item isDisabled={isDisabled}>
+        <DataList.Term>{i18n.t('Profile')}</DataList.Term>
+        <DataList.Value>
+          <Link theme={LinkPrimaryTheme} href="#">
+            {i18n.t('Go to Dashboard')}
+          </Link>
+        </DataList.Value>
+      </DataList.Item>
+      <DataList.Item isDisabled={isDisabled}>
+        <DataList.Term>{i18n.t('Settings')}</DataList.Term>
+        <DataList.Value>
+          <Button
+            theme={ButtonIconSmallGhostTheme}
+            aria-label={i18n.t('Settings')}
+            isDisabled={isDisabled}
+          >
+            <SettingsIcon width={16} height={16} style={{ display: 'flex' }} />
+          </Button>
+        </DataList.Value>
+      </DataList.Item>
+      <DataList.Item isDisabled={isDisabled}>
+        <DataList.Term htmlFor={nameId}>{i18n.t('Name')}</DataList.Term>
+        <DataList.Value>
+          <InlineInput
+            id={nameId}
+            theme={InlineInputPrimaryTheme}
+            placeholder={i18n.t('Plain text')}
+            isDisabled={isDisabled}
+          />
+        </DataList.Value>
+      </DataList.Item>
+      <DataList.Item isDisabled={isDisabled}>
+        <DataList.Term htmlFor={notificationsId}>
+          {i18n.t('Enable notifications')}
+        </DataList.Term>
+        <DataList.Value>
+          <Switcher
+            id={notificationsId}
+            theme={SwitcherPrimaryTheme}
+            isDisabled={isDisabled}
+          />
+        </DataList.Value>
+        <DataList.Hint>
+          {i18n.t('Minimize chat apps within a single button')}
+        </DataList.Hint>
+      </DataList.Item>
+      <DataList.Item isDisabled={isDisabled}>
+        <DataList.Term htmlFor={checkId}>{i18n.t('Check')}</DataList.Term>
+        <DataList.Value>
+          <Checkbox
+            id={checkId}
+            theme={CheckboxLightTheme}
+            isDisabled={isDisabled}
+          />
+        </DataList.Value>
+      </DataList.Item>
+      <DataList.Item isDisabled={isDisabled}>
+        <DataList.Term>{i18n.t('Theme')}</DataList.Term>
+        <DataList.Value>
+          <Badge theme={BadgeInfoTheme}>{i18n.t('Light')}</Badge>
+        </DataList.Value>
+      </DataList.Item>
+    </DataList>
+  );
+};
+
+const meta = {
+  title: 'Components/DataList',
+  parameters: {
+    ...CanvasCentered,
+    docs: {
+      source: { code: USAGE, language: 'jsx' },
+    },
+  },
+  component: DataList,
+  argTypes: {
+    theme: {
+      control: 'select',
+      options: Object.keys(themeMap),
+      mapping: themeMap,
+    },
+    children: { control: false },
+  },
+  args: {
+    theme: DataListPrimaryTheme,
+    children: null,
+  },
+  render: (props) => <List props={props} />,
+} satisfies Meta<typeof DataList>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};
+
+export const Disabled: Story = {
+  render: (props) => <List props={props} isDisabled />,
+};
+
+export const DataListPrimary: Story = {
+  tags: ['!dev'],
+  args: { theme: DataListPrimaryTheme },
+};

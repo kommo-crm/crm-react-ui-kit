@@ -1,0 +1,7 @@
+.term {
+  max-width: 100%;
+}
+
+[data-disabled] > .term {
+  opacity: var(--crm-ui-kit-data-list-term-disabled-opacity);
+}

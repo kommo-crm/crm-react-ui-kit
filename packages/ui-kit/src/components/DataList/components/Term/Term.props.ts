@@ -1,0 +1,13 @@
+import type React from 'react';
+
+import { type TextProps } from '@ui-kit/components/Text';
+
+export interface TermProps
+  extends Omit<TextProps, 'size' | 'theme' | 'isEllipsis' | 'maxRows' | 'as'>,
+    Pick<React.LabelHTMLAttributes<HTMLLabelElement>, 'htmlFor'> {
+  /**
+   * Term text. Rendered in a single line and truncated with an ellipsis
+   * when it does not fit the term column.
+   */
+  children: React.ReactNode;
+}
