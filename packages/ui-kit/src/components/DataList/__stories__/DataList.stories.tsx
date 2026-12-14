@@ -77,7 +77,7 @@ function App() {
             theme={ButtonIconSmallGhostTheme}
             aria-label="${i18n.t('Settings')}"
           >
-            <SettingsIcon width={16} height={16} />
+            <SettingsIcon width={16} height={16} style={{ display: 'flex' }} />
           </Button>
         </DataList.Value>
       </DataList.Item>
