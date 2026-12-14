@@ -96,9 +96,13 @@ function App() {
           ${i18n.t('Enable notifications')}
         </DataList.Term>
         <DataList.Value>
-          <Switcher id="notifications" theme={SwitcherPrimaryTheme} />
+          <Switcher
+            id="notifications"
+            aria-describedby="notifications-hint"
+            theme={SwitcherPrimaryTheme}
+          />
         </DataList.Value>
-        <DataList.Hint>
+        <DataList.Hint id="notifications-hint">
           ${i18n.t('Minimize chat apps within a single button')}
         </DataList.Hint>
       </DataList.Item>
@@ -135,6 +139,7 @@ const List = (listProps: ListProps) => {
 
   const nameId = useId();
   const notificationsId = useId();
+  const notificationsHintId = useId();
   const checkId = useId();
 
   return (
@@ -185,11 +190,12 @@ const List = (listProps: ListProps) => {
         <DataList.Value>
           <Switcher
             id={notificationsId}
+            aria-describedby={notificationsHintId}
             theme={SwitcherPrimaryTheme}
             isDisabled={isDisabled}
           />
         </DataList.Value>
-        <DataList.Hint>
+        <DataList.Hint id={notificationsHintId}>
           {i18n.t('Minimize chat apps within a single button')}
         </DataList.Hint>
       </DataList.Item>
