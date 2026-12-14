@@ -1,4 +1,5 @@
 .term {
+  justify-self: start;
   max-width: 100%;
 }
 

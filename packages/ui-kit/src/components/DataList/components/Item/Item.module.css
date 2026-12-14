@@ -5,5 +5,4 @@
     minmax(0, 1fr);
   grid-template-rows: var(--crm-ui-kit-data-list-item-height);
   align-items: center;
-  justify-items: flex-start;
 }
