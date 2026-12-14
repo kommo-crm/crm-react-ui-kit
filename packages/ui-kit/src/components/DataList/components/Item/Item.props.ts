@@ -1,8 +1,8 @@
 import type React from 'react';
 
-type HTMLElementAttributes = React.HTMLAttributes<HTMLElement>;
+type HTMLDivAttributes = React.HTMLAttributes<HTMLDivElement>;
 
-export interface ItemProps extends HTMLElementAttributes {
+export interface ItemProps extends HTMLDivAttributes {
   /**
    * Marks the item as unavailable: its term and hint are dimmed.
    * The content of `DataList.Value` is not affected.

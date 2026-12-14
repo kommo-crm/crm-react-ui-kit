@@ -2,9 +2,9 @@ import type React from 'react';
 
 import { type DataListThemeType } from './DataList.themes';
 
-type HTMLElementAttributes = React.HTMLAttributes<HTMLElement>;
+type HTMLDivAttributes = React.HTMLAttributes<HTMLDivElement>;
 
-export interface DataListRootProps extends HTMLElementAttributes {
+export interface DataListRootProps extends HTMLDivAttributes {
   /**
    * Object with CSS theme properties.
    */
