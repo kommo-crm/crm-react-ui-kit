@@ -1,6 +1,8 @@
 .term {
+  box-sizing: border-box;
   justify-self: start;
   max-width: 100%;
+  padding-right: var(--crm-ui-kit-data-list-term-spacing);
 }
 
 [data-disabled] > .term {
