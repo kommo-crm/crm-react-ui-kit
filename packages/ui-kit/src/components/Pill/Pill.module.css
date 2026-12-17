@@ -11,8 +11,10 @@
   font-weight: var(--crm-ui-kit-pill-font-weight);
   color: var(--crm-ui-kit-pill-color);
 
-  border: var(--crm-ui-kit-pill-border-width) solid
-    var(--crm-ui-kit-pill-border-color);
+  /* An unknown color in the shorthand would drop the border with its width. */
+  border-width: var(--crm-ui-kit-pill-border-width);
+  border-style: solid;
+  border-color: var(--crm-ui-kit-pill-border-color);
   border-radius: var(--crm-ui-kit-pill-border-radius);
 
   /* A translucent color of the value is blended with the color of the theme. */

@@ -52,7 +52,11 @@ const combinations = multiCartesian<PillTestProps>([
 ]);
 
 const colorCombinations = multiCartesian<PillTestProps>([
-  { backgroundColor: [VALUE_BACKGROUND], borderColor: [VALUE_BORDER] },
+  {
+    size: ['s'],
+    backgroundColor: [VALUE_BACKGROUND],
+    borderColor: [VALUE_BORDER],
+  },
   {
     backgroundColor: ['#10599d'],
     borderColor: ['#10599d'],
@@ -73,6 +77,9 @@ const borderCases: Array<[PillTestProps, string]> = [
   [{ borderColor: VALUE_BORDER }, VALUE_BORDER],
   [{ borderColor: VALUE_BORDER, isFocused: true }, FOCUSED_BORDER],
   [{ borderColor: VALUE_BORDER, isInvalid: true }, INVALID_BORDER],
+  [{ borderColor: 'not-a-color', isFocused: true }, FOCUSED_BORDER],
+  [{ isDisabled: true, isFocused: true }, FOCUSED_BORDER],
+  [{ isDisabled: true, isInvalid: true }, INVALID_BORDER],
 ];
 
 /** Runs in the browser. */
@@ -201,10 +208,10 @@ test.describe('Pill Measurements', () => {
     }) => {
       await mount(<PillPlaygroundItem appearance={appearance} props={props} />);
 
-      await expect(page.getByTitle('Value')).toHaveCSS(
-        'border-top-color',
-        color
-      );
+      const pill = page.getByTitle('Value');
+
+      await expect(pill).toHaveCSS('border-top-width', '1px');
+      await expect(pill).toHaveCSS('border-top-color', color);
     });
   }
 
@@ -253,7 +260,7 @@ test.describe('Pill Measurements', () => {
       .evaluateAll(measureOverflow);
 
     expect(overflows).toEqual(
-      Array(3).fill({ isTrimmed: true, isInside: true, rows: 1 })
+      Array(4).fill({ isTrimmed: true, isInside: true, rows: 1 })
     );
   });
 });

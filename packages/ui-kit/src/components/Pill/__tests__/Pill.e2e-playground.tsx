@@ -7,7 +7,8 @@ import {
 
 import { Pill, PillPrimaryTheme, type PillProps } from '..';
 
-const LONG_TEXT = 'Solicitação de orçamento em andamento';
+const LONG_TEXT_ES = 'Esperando la confirmación del cliente';
+const LONG_TEXT_PT = 'Solicitação de orçamento em andamento';
 const LONG_WORD = 'Otorrinolaringologista';
 
 /** Differs from the pill, so a background that shows through is visible. */
@@ -72,7 +73,10 @@ export const PillOverflowPlaygroundItem = ({
     {(p) => (
       <div style={NARROW_FIELD_STYLE}>
         <Pill {...p} theme={PillPrimaryTheme}>
-          {LONG_TEXT}
+          {LONG_TEXT_ES}
+        </Pill>
+        <Pill {...p} theme={PillPrimaryTheme}>
+          {LONG_WORD}
         </Pill>
 
         <div style={ROW_STYLE}>
@@ -80,7 +84,7 @@ export const PillOverflowPlaygroundItem = ({
             {LONG_WORD}
           </Pill>
           <Pill {...p} theme={PillPrimaryTheme}>
-            {LONG_TEXT}
+            {LONG_TEXT_PT}
           </Pill>
         </div>
       </div>

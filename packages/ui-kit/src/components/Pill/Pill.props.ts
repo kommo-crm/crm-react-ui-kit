@@ -18,15 +18,19 @@ export interface PillProps
    */
   size?: 's' | 'm';
   /**
-   * Value to show. It stays on one line and is trimmed with an ellipsis when
-   * it does not fit.
+   * Value to show: text or inline elements. It stays on one line and is
+   * trimmed with an ellipsis when it does not fit. Blocks, `Text` is one of
+   * them, are cut without the ellipsis.
    */
   children?: React.ReactNode;
   /**
-   * Background that comes with the value, any CSS color. A translucent color
-   * is blended with the background of the theme, not with the page. Keep
-   * colors of values out of `theme`: every new theme object adds a `<style>`
-   * to the page.
+   * Background that comes with the value, any CSS color. It is painted over
+   * the background of the theme, so a translucent color is blended with it, not
+   * with the page. Override both with `background`, the theme one with
+   * `background-color`.
+   *
+   * Keep colors of values out of `theme`: every new theme object adds
+   * a `<style>` to the page.
    */
   backgroundColor?: string;
   /**
