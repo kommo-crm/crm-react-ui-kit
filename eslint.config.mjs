@@ -69,7 +69,8 @@ export default tseslint.config(
     files: ['**/*.{js,ts,tsx,jsx}'],
     settings: {
       'postcss-modules': {
-        include: '**/*.module.css',
+        /** A glob skips the repository when its path has a dot directory. */
+        include: /\.module\.css$/,
       },
     },
     rules: {

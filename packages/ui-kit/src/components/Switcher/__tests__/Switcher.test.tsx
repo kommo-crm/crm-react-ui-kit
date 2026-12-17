@@ -8,7 +8,7 @@ import { SwitcherProps } from '../Switcher.props';
 
 import '@testing-library/jest-dom';
 
-const renderSwitcher = (props: Partial<SwitcherProps>) => {
+const renderSwitcher = (props: Partial<Omit<SwitcherProps, 'isChecked'>>) => {
   const handleMockFn = jest.fn();
 
   render(
