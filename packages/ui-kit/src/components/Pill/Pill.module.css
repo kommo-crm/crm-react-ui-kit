@@ -52,14 +52,14 @@
 }
 
 .label {
-  /* Keeps room for marks above and below the line: `overflow` cuts them off. */
-  margin: -3px 0;
-  padding: 3px 0;
-
   /* A rule of the page for `span` or `*` is stronger than inheritance. */
   font: inherit;
   color: inherit;
 
+  /*
+   * Cuts tall marks, such as the Thai ones. A padding or `clip` keeps them,
+   * but then a parent with `overflow-x: auto` scrolls vertically too.
+   */
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
