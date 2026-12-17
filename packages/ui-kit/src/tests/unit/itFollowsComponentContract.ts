@@ -34,6 +34,9 @@ interface ComponentContractOptions<TElement extends Element, TProps> {
 
 const CONTRACT_CLASS_NAME = 'contract-class';
 
+/** `useThemeClassName` starts every class with it. */
+const THEMED_NODE = '[class*="crm-ui-kit-theme-"]';
+
 const PASSED_ATTRIBUTES = {
   'id': 'contract-id',
   'data-contract': 'contract-data',
@@ -58,7 +61,8 @@ const getViolations = async (container: Element) => {
 
 /**
  * Declares the tests every public component passes: where `ref`, `className`
- * and the rest props land, `displayName`, the consumer handler, accessibility.
+ * and the rest props land, `displayName`, the theme, the consumer handler,
+ * accessibility.
  */
 export const itFollowsComponentContract = <
   TElement extends HTMLElement | SVGElement,
@@ -122,6 +126,12 @@ export const itFollowsComponentContract = <
 
       expect([...styledNode.classList].sort()).toEqual(ownClasses.sort());
     });
+
+    if ('theme' in Object(props)) {
+      it('should bring the theme variables to the ref node', () => {
+        expect(renderComponent().element.closest(THEMED_NODE)).not.toBeNull();
+      });
+    }
 
     it.each(Object.entries(PASSED_ATTRIBUTES))(
       'should pass %s only to the ref node',

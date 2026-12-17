@@ -65,8 +65,10 @@ const getExportedNames = () => {
 
 const getDifference = (from, to) => from.filter((name) => !to.includes(name));
 
-const checkNames = (title, actual, expected) => [
-  ...getDifference(expected, actual).map((name) => `${title}: add ${name}`),
+const checkNames = (title, actual, expected, hint = '') => [
+  ...getDifference(expected, actual).map(
+    (name) => `${title}: add ${name}${hint}`
+  ),
   ...getDifference(actual, expected).map(
     (name) => `${title}: ${name} does not belong here`
   ),
@@ -126,7 +128,12 @@ const checkManifest = () => {
     ...getDifference(INTERNAL_COMPONENTS, folders).map(
       (name) => `INTERNAL_COMPONENTS: ${name} has no folder`
     ),
-    ...checkNames('exports', exported.components, publicFolders),
+    ...checkNames(
+      'exports',
+      exported.components,
+      publicFolders,
+      ', or list it in INTERNAL_COMPONENTS in scripts/components.mjs'
+    ),
     ...checkNames('typesVersions', typed, publicFolders),
     ...checkNames('./assets exports', exported.stylesheets, [
       ...getDifference(styledFolders, STYLESHEETS_WITHOUT_EXPORT),

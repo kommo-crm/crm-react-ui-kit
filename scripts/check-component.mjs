@@ -27,7 +27,7 @@ const getFastSteps = (name = '') => [
   {
     title: 'Types of tests, stories and playgrounds',
     command:
-      'tsc -p packages/ui-kit/tsconfig.check.json && tsc --noEmit -p packages/storybook/tsconfig.json',
+      'yarn -s tsc -p packages/ui-kit/tsconfig.check.json && yarn -s tsc --noEmit -p packages/storybook/tsconfig.json',
   },
   {
     title: 'Unit tests',

@@ -9,7 +9,6 @@ paths:
 # Package surface
 
 - The newest component comes first in `exports`, in `typesVersions` and in the `./assets` exports.
-- A component used only inside the library stays out of `exports`.
 - `index.ts` exports the component, its props type, its theme type and its themes.
 - The package version changes in a release, not in a component pull request.
 - A compound component has a `README.md` with its anatomy and the reasons behind non-obvious decisions.

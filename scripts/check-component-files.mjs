@@ -1,21 +1,21 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
+
+import ts from 'typescript';
 
 import { getBaseCommit, git } from './changed-files.mjs';
 import {
   COMPONENTS_DIR,
   getComponentNames,
   INTERNAL_COMPONENTS,
+  PACKAGE_DIR,
 } from './components.mjs';
 
 /** Components that render no node of their own: nothing to see or to pass. */
 const WITHOUT_NODE = ['ConfigProvider', 'Portal'];
 
-const DECLARED_NAME = /(?:displayName|DISPLAY_NAME) = '([^']+)'/g;
-
-/** The line starts with the code, so a commented out call does not count. */
-const CONTRACT_CALL = /^\s*itFollowsComponentContract\(/m;
-const CHECKED_NAME = /^\s*displayName: '([^']+)'/gm;
+/** Compound components whose root only holds the state, as in Radix overlays. */
+const ROOTS_WITHOUT_NODE = ['ContextMenu'];
 
 const getNewComponents = () => {
   const path = relative(process.cwd(), COMPONENTS_DIR);
@@ -26,61 +26,126 @@ const getNewComponents = () => {
   return getComponentNames().filter((name) => !existing.includes(name));
 };
 
-const getMatches = (text, pattern) =>
-  [...text.matchAll(pattern)].map(([, match]) => match);
+const isUnitTest = (file) => /(?<!\.e2e)\.test\.tsx$/.test(file);
 
-/**
- * Returns the component and its parts that render a node, by `displayName`;
- * a part without `forwardRef`, such as a provider, has nothing to check.
- */
-const getPartNames = (name) => {
+const findNodes = (root, isMatch) => {
+  const nodes = [];
+  const visit = (node) => {
+    if (isMatch(node)) {
+      nodes.push(node);
+    }
+
+    node.forEachChild(visit);
+  };
+
+  visit(root);
+
+  return nodes;
+};
+
+const isForwardRefCall = (node) =>
+  ts.isCallExpression(node) &&
+  /^(React\.)?forwardRef$/.test(node.expression.getText());
+
+/** Finds components and contract calls; a name may be an imported constant. */
+const createReader = (files) => {
+  const { options } = ts.getParsedCommandLineOfConfigFile(
+    join(PACKAGE_DIR, 'tsconfig.check.json'),
+    {},
+    { ...ts.sys, onUnRecoverableConfigFileDiagnostic: console.error }
+  );
+  const program = ts.createProgram(files, options);
+  const checker = program.getTypeChecker();
+
+  const getString = (node) => {
+    const type = node && checker.getTypeAtLocation(node);
+
+    return type?.isStringLiteral() ? type.value : undefined;
+  };
+
+  return {
+    /** Returns the parts with `forwardRef`: the others render no own node. */
+    getParts: (file) => {
+      const source = program.getSourceFile(file);
+      const assignments = findNodes(source, ts.isBinaryExpression);
+
+      return findNodes(source, ts.isVariableDeclaration)
+        .filter((node) => findNodes(node, isForwardRefCall).length > 0)
+        .map((node) => {
+          const variable = node.name.getText();
+          const assignment = assignments.find(
+            ({ left }) => left.getText() === `${variable}.displayName`
+          );
+
+          return { file, variable, displayName: getString(assignment?.right) };
+        });
+    },
+    /** Returns `displayName` of every `itFollowsComponentContract` call. */
+    getCheckedNames: (file) =>
+      findNodes(program.getSourceFile(file), ts.isCallExpression)
+        .filter(
+          (node) => node.expression.getText() === 'itFollowsComponentContract'
+        )
+        .flatMap((node) => findNodes(node, ts.isPropertyAssignment))
+        .filter((node) => node.name.getText() === 'displayName')
+        .map((node) => getString(node.initializer)),
+  };
+};
+
+const getContractProblems = (name) => {
   const directory = join(COMPONENTS_DIR, name);
-  const parts = readdirSync(directory, { recursive: true })
-    .filter((file) => file.endsWith('.tsx') && !file.includes('__'))
-    .map((file) => readFileSync(join(directory, file), 'utf8'))
-    .filter((source) => source.includes('forwardRef'))
-    .flatMap((source) => getMatches(source, DECLARED_NAME))
-    .filter((part) => part === name || part.startsWith(`${name}.`));
+  const files = readdirSync(directory, { recursive: true })
+    .filter((file) => file.endsWith('.tsx'))
+    .map((file) => join(directory, file));
+  const reader = createReader(files);
+  const parts = files
+    .filter((file) => !file.includes('__'))
+    .flatMap(reader.getParts);
+  const checkedNames = files.filter(isUnitTest).flatMap(reader.getCheckedNames);
+  const names = parts.map((part) => part.displayName);
+  const hasRoot = names.includes(name) || names.includes(`${name}.Root`);
 
-  return [...new Set(parts)];
+  return [
+    ...(hasRoot || ROOTS_WITHOUT_NODE.includes(name)
+      ? []
+      : [
+          'forward ref to the node of the root, or add it to ROOTS_WITHOUT_NODE in scripts/check-component-files.mjs if it has none',
+        ]),
+    ...parts.flatMap(({ file, variable, displayName }) => {
+      const place = `${variable} in ${relative(directory, file)}`;
+
+      if (!displayName) {
+        return `set displayName of ${place}`;
+      }
+
+      if (names.indexOf(displayName) !== names.lastIndexOf(displayName)) {
+        return `displayName '${displayName}' of ${place} is not unique`;
+      }
+
+      return checkedNames.includes(displayName)
+        ? []
+        : `call itFollowsComponentContract with displayName '${displayName}' for ${place}`;
+    }),
+  ];
 };
 
 const getProblems = (name) => {
-  const testFile = `__tests__/${name}.test.tsx`;
-  const visualFiles = [
-    `__tests__/${name}.e2e.test.tsx`,
-    `__stories__/${name}.stories.tsx`,
-  ];
-
   /** An internal component is seen through the public one that renders it. */
   const isVisualChecked = ![...WITHOUT_NODE, ...INTERNAL_COMPONENTS].includes(
     name
   );
   const missingFiles = [
     'index.ts',
-    testFile,
-    ...(isVisualChecked ? visualFiles : []),
+    `__tests__/${name}.test.tsx`,
+    ...(isVisualChecked
+      ? [`__tests__/${name}.e2e.test.tsx`, `__stories__/${name}.stories.tsx`]
+      : []),
   ].filter((file) => !existsSync(join(COMPONENTS_DIR, name, file)));
 
-  if (missingFiles.length > 0) {
-    return missingFiles.map((file) => `${name}: add ${file}`);
-  }
-
-  if (WITHOUT_NODE.includes(name)) {
-    return [];
-  }
-
-  const test = readFileSync(join(COMPONENTS_DIR, name, testFile), 'utf8');
-  const checkedNames = CONTRACT_CALL.test(test)
-    ? getMatches(test, CHECKED_NAME)
-    : [];
-
-  return [...new Set([name, ...getPartNames(name)])]
-    .filter((part) => !checkedNames.includes(part))
-    .map(
-      (part) =>
-        `${name}: call itFollowsComponentContract with displayName: '${part}' in ${testFile}`
-    );
+  return [
+    ...missingFiles.map((file) => `add ${file}`),
+    ...(WITHOUT_NODE.includes(name) ? [] : getContractProblems(name)),
+  ].map((problem) => `${name}: ${problem}`);
 };
 
 const requestedNames = process.argv.slice(2);

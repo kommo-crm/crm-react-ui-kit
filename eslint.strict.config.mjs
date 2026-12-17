@@ -10,6 +10,11 @@ const FOCUSED_TESTS = forbidTestProperty(
   'A focused test hides the rest of the file.'
 );
 
+/** Jest aliases of `only` and `skip`. */
+const TEST_ALIASES = ['fit', 'fdescribe', 'xit', 'xtest', 'xdescribe'].map(
+  (name) => ({ name, message: 'Write a plain test: it must always run.' })
+);
+
 /**
  * Rules for the files changed in a branch. They are not part of the base
  * config: the code written before them does not follow them yet.
@@ -34,6 +39,7 @@ export default [
       'import/no-cycle': 'error',
       '@typescript-eslint/no-explicit-any': 'error',
       'no-restricted-properties': ['error', ...FOCUSED_TESTS],
+      'no-restricted-globals': ['error', ...TEST_ALIASES],
     },
   },
   {
