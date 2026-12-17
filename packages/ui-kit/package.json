@@ -188,7 +188,7 @@
     "prepublishOnly": "cp ../../LICENCE ./LICENCE",
     "build": "rm -rf dist && tsc -p tsconfig.build.json && vite build",
     "test": "jest --maxWorkers 2",
-    "test:e2e": "./scripts/generate_env.docker.sh && docker compose --env-file=./.env.docker up --abort-on-container-exit",
+    "test:e2e": "sh -c './scripts/generate_env.docker.sh \"$@\" && docker compose --env-file=./.env.docker up --abort-on-container-exit' --",
     "test:e2e:update-snapshots": "sh -c './scripts/generate_env.docker.sh -u \"$@\" && docker compose --env-file=./.env.docker up --abort-on-container-exit' --",
     "test:e2e:ci": "playwright test --config playwright-ct.config.ts",
     "eslint": "eslint --quiet",

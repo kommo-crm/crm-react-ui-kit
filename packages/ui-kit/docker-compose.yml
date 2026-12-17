@@ -4,6 +4,9 @@ services:
     ipc: host
     user: root
     working_dir: '/app'
+    environment:
+      # The hooks belong to the host: the install must leave its git config alone.
+      HUSKY: '0'
     command: sh -c "
       apt-get update &&
       apt-get install -y python3 build-essential &&
@@ -14,7 +17,6 @@ services:
     volumes:
       # Mount monorepo root so workspace resolution and @storybook-utils alias work.
       - ../../:/app
-      - /app/.git
       # Per-workspace node_modules: prevent host dirs from leaking in, persist between runs.
       - yarn_cache:/yarn
       - node_modules_cache:/app/node_modules
