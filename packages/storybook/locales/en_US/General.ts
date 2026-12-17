@@ -27,6 +27,7 @@ export default {
   'Directions': 'Directions',
   'Modes': 'Modes',
   'Vertical Menu': 'Vertical Menu',
+  'Value Colors': 'Value Colors',
   'Type': 'Type',
 
   /* Used in docs */
