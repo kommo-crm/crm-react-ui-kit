@@ -1,0 +1,70 @@
+import React from 'react';
+
+import { type PillThemeType } from './Pill.themes';
+
+export interface PillProps
+  extends Omit<React.ComponentPropsWithoutRef<'span'>, 'color'> {
+  /**
+   * Object with CSS properties of the theme.
+   */
+  theme: PillThemeType;
+  /**
+   * Pill size.
+   *
+   * - `s` - height 20, text 13/18
+   * - `m` - height 24, text 15/20
+   *
+   * @default 'm'
+   */
+  size?: 's' | 'm';
+  /**
+   * Value to show. It stays on one line and is trimmed with an ellipsis when
+   * it does not fit.
+   */
+  children?: React.ReactNode;
+  /**
+   * Background that comes with the value, any CSS color. A translucent color
+   * is blended with the background of the theme, not with the page. Keep
+   * colors of values out of `theme`: every new theme object adds a `<style>`
+   * to the page.
+   */
+  backgroundColor?: string;
+  /**
+   * Border that comes with the value, any CSS color. The focused and invalid
+   * states replace it.
+   */
+  borderColor?: string;
+  /**
+   * Text color for a background on which the color of the theme is hard to
+   * read, any CSS color.
+   */
+  textColor?: string;
+  /**
+   * Highlights the pill selected with the arrow keys in a field. Changes the
+   * look only: the field owns the selection and its keyboard.
+   *
+   * @default false
+   */
+  isFocused?: boolean;
+  /**
+   * Shows that the value did not pass validation. Looks like `isFocused` when
+   * both are set.
+   *
+   * @default false
+   */
+  isInvalid?: boolean;
+  /**
+   * Shows the pill of a disabled field. Changes the look only: handlers passed
+   * to the pill still run.
+   *
+   * @default false
+   */
+  isDisabled?: boolean;
+  /**
+   * Browser tooltip with the full value. Set it when `children` has elements,
+   * pass an empty string to turn it off.
+   *
+   * @default `children` when it is plain text
+   */
+  title?: string;
+}

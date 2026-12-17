@@ -1,0 +1,89 @@
+import React from 'react';
+
+import {
+  ComponentPlayground,
+  ComponentPlaygroundProps,
+} from '@ui-kit/tests/e2e/ComponentPlayground';
+
+import { Pill, PillPrimaryTheme, type PillProps } from '..';
+
+const LONG_TEXT = 'Solicitação de orçamento em andamento';
+const LONG_WORD = 'Otorrinolaringologista';
+
+/** Differs from the pill, so a background that shows through is visible. */
+const FIELD_STYLE: React.CSSProperties = {
+  padding: 8,
+  background: 'var(--crm-ui-kit-palette-background-primary-disabled)',
+};
+
+const NARROW_FIELD_STYLE: React.CSSProperties = {
+  ...FIELD_STYLE,
+  width: 120,
+};
+
+const ROW_STYLE: React.CSSProperties = {
+  display: 'flex',
+  gap: 4,
+  marginTop: 4,
+};
+
+export const PillPlaygroundItem = ({
+  appearance,
+  props,
+}: ComponentPlaygroundProps<Partial<PillProps>>) => (
+  <ComponentPlayground<Partial<PillProps>>
+    appearance={appearance}
+    props={props}
+  >
+    {(p) => (
+      <div style={FIELD_STYLE}>
+        <Pill {...p} theme={PillPrimaryTheme}>
+          Value
+        </Pill>
+      </div>
+    )}
+  </ComponentPlayground>
+);
+
+export const PillEmptyPlaygroundItem = ({
+  appearance,
+  props,
+}: ComponentPlaygroundProps<Partial<PillProps>>) => (
+  <ComponentPlayground<Partial<PillProps>>
+    appearance={appearance}
+    props={props}
+  >
+    {(p) => (
+      <div style={FIELD_STYLE}>
+        <Pill {...p} theme={PillPrimaryTheme} />
+      </div>
+    )}
+  </ComponentPlayground>
+);
+
+export const PillOverflowPlaygroundItem = ({
+  appearance,
+  props,
+}: ComponentPlaygroundProps<Partial<PillProps>>) => (
+  <ComponentPlayground<Partial<PillProps>>
+    appearance={appearance}
+    props={props}
+  >
+    {(p) => (
+      <div style={NARROW_FIELD_STYLE}>
+        <Pill {...p} theme={PillPrimaryTheme}>
+          {LONG_TEXT}
+        </Pill>
+
+        <div style={ROW_STYLE}>
+          <Pill {...p} theme={PillPrimaryTheme}>
+            {LONG_WORD}
+          </Pill>
+          <Pill {...p} theme={PillPrimaryTheme}>
+            {LONG_TEXT}
+          </Pill>
+        </div>
+      </div>
+    )}
+  </ComponentPlayground>
+);

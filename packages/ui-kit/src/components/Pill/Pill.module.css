@@ -1,0 +1,56 @@
+.pill {
+  --crm-ui-kit-pill-value-background-color: transparent;
+
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+
+  font-family: var(--crm-ui-kit-pill-font), Arial, sans-serif;
+  font-weight: var(--crm-ui-kit-pill-font-weight);
+  color: var(--crm-ui-kit-pill-color);
+
+  border: var(--crm-ui-kit-pill-border-width) solid
+    var(--crm-ui-kit-pill-border-color);
+  border-radius: var(--crm-ui-kit-pill-border-radius);
+
+  /* A translucent color of the value is blended with the color of the theme. */
+  background-color: var(--crm-ui-kit-pill-background-color);
+  background-image: linear-gradient(
+    var(--crm-ui-kit-pill-value-background-color),
+    var(--crm-ui-kit-pill-value-background-color)
+  );
+}
+
+.s {
+  height: var(--crm-ui-kit-pill-size-s-height);
+  padding: var(--crm-ui-kit-pill-size-s-padding);
+  font-size: var(--crm-ui-kit-pill-size-s-font-size);
+  line-height: var(--crm-ui-kit-pill-size-s-line-height);
+}
+
+.m {
+  height: var(--crm-ui-kit-pill-size-m-height);
+  padding: var(--crm-ui-kit-pill-size-m-padding);
+  font-size: var(--crm-ui-kit-pill-size-m-font-size);
+  line-height: var(--crm-ui-kit-pill-size-m-line-height);
+}
+
+.invalid {
+  border-color: var(--crm-ui-kit-pill-invalid-border-color);
+}
+
+.focused {
+  border-color: var(--crm-ui-kit-pill-focused-border-color);
+}
+
+.disabled {
+  opacity: var(--crm-ui-kit-pill-disabled-opacity);
+}
+
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
