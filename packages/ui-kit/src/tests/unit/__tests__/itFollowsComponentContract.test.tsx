@@ -84,10 +84,19 @@ const ButtonWithoutText: ButtonRender = ({ children: _, ...rest }, ref) => (
   <Button {...rest} ref={ref} />
 );
 
+const ButtonWithClassOnWrapper: ButtonRender = (
+  { theme, className, ...rest },
+  ref
+) => (
+  <div className={useClassName({ theme, className })}>
+    <button {...rest} ref={ref} type="button" />
+  </div>
+);
+
 /** Runs the contract inside a test and returns the names of failed checks. */
 const getFailedChecks = async (
   renderButton: ButtonRender,
-  displayName = 'Button'
+  { displayName = 'Button', isClassNameOnWrapper = false } = {}
 ) => {
   const checks: [string, TestCallback][] = [];
 
@@ -119,6 +128,7 @@ const getFailedChecks = async (
     component,
     displayName: 'Button',
     props: { theme: THEME, children: 'Button' },
+    isClassNameOnWrapper,
   });
 
   describeSpy.mockRestore();
@@ -145,9 +155,9 @@ describe('itFollowsComponentContract', () => {
   });
 
   it('should fail a component with another displayName', async () => {
-    expect(await getFailedChecks(ValidButton, 'Other')).toEqual([
-      'should set displayName',
-    ]);
+    expect(
+      await getFailedChecks(ValidButton, { displayName: 'Other' })
+    ).toEqual(['should set displayName']);
   });
 
   it('should fail a component whose ref is not a DOM node', async () => {
@@ -167,5 +177,19 @@ describe('itFollowsComponentContract', () => {
     ['should have no accessibility violations', ButtonWithoutText],
   ])('should fail only "%s"', async (check, renderButton) => {
     expect(await getFailedChecks(renderButton)).toEqual([check]);
+  });
+
+  it('should pass className on the wrapper only when the option says so', async () => {
+    const isClassNameOnWrapper = true;
+
+    expect(
+      await getFailedChecks(ButtonWithClassOnWrapper, { isClassNameOnWrapper })
+    ).toEqual([]);
+    expect(await getFailedChecks(ButtonWithClassOnWrapper)).toEqual([
+      'should add className to the ref node and keep its own classes',
+    ]);
+    expect(
+      await getFailedChecks(ValidButton, { isClassNameOnWrapper })
+    ).toEqual(['should add className to the wrapper and keep its own classes']);
   });
 });

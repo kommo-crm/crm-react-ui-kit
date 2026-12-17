@@ -26,10 +26,6 @@ describe('Link', () => {
     },
   });
 
-  it('should be defined', () => {
-    expect(Link).toBeDefined();
-  });
-
   it('should renders as an anchor element', async () => {
     renderLink({});
 

@@ -26,6 +26,14 @@ const getNewComponents = () => {
   return getComponentNames().filter((name) => !existing.includes(name));
 };
 
+/** Returns the `.tsx` files of the component, relative to its folder. */
+const getFiles = (name) =>
+  existsSync(join(COMPONENTS_DIR, name))
+    ? readdirSync(join(COMPONENTS_DIR, name), { recursive: true }).filter(
+        (file) => file.endsWith('.tsx')
+      )
+    : [];
+
 const isUnitTest = (file) => /(?<!\.e2e)\.test\.tsx$/.test(file);
 
 const findNodes = (root, isMatch) => {
@@ -92,16 +100,15 @@ const createReader = (files) => {
   };
 };
 
-const getContractProblems = (name) => {
+const getContractProblems = (name, reader) => {
   const directory = join(COMPONENTS_DIR, name);
-  const files = readdirSync(directory, { recursive: true })
-    .filter((file) => file.endsWith('.tsx'))
-    .map((file) => join(directory, file));
-  const reader = createReader(files);
+  const files = getFiles(name);
   const parts = files
     .filter((file) => !file.includes('__'))
-    .flatMap(reader.getParts);
-  const checkedNames = files.filter(isUnitTest).flatMap(reader.getCheckedNames);
+    .flatMap((file) => reader.getParts(join(directory, file)));
+  const checkedNames = files
+    .filter(isUnitTest)
+    .flatMap((file) => reader.getCheckedNames(join(directory, file)));
   const names = parts.map((part) => part.displayName);
   const hasRoot = names.includes(name) || names.includes(`${name}.Root`);
 
@@ -129,7 +136,7 @@ const getContractProblems = (name) => {
   ];
 };
 
-const getProblems = (name) => {
+const getProblems = (name, reader) => {
   /** An internal component is seen through the public one that renders it. */
   const isVisualChecked = ![...WITHOUT_NODE, ...INTERNAL_COMPONENTS].includes(
     name
@@ -144,13 +151,18 @@ const getProblems = (name) => {
 
   return [
     ...missingFiles.map((file) => `add ${file}`),
-    ...(WITHOUT_NODE.includes(name) ? [] : getContractProblems(name)),
+    ...(WITHOUT_NODE.includes(name) ? [] : getContractProblems(name, reader)),
   ].map((problem) => `${name}: ${problem}`);
 };
 
 const requestedNames = process.argv.slice(2);
 const names = [...new Set([...getNewComponents(), ...requestedNames])];
-const problems = names.flatMap(getProblems);
+const reader = createReader(
+  names.flatMap((name) =>
+    getFiles(name).map((file) => join(COMPONENTS_DIR, name, file))
+  )
+);
+const problems = names.flatMap((name) => getProblems(name, reader));
 
 console.log(`Components checked: ${names.join(', ') || 'no new ones'}`);
 
