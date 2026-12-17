@@ -16,6 +16,7 @@ export const Hint = forwardRef<El, HintProps>((props, ref) => {
   return (
     <Text
       ref={ref}
+      as="dd"
       className={cx(s.hint, className)}
       size="ms"
       theme={HintTextTheme}

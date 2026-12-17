@@ -1,3 +1,4 @@
 .data_list {
   width: var(--crm-ui-kit-data-list-width);
+  margin: var(--crm-ui-kit-data-list-margin);
 }

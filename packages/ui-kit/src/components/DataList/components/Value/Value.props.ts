@@ -1,8 +1,8 @@
 import type React from 'react';
 
-type HTMLDivAttributes = React.HTMLAttributes<HTMLDivElement>;
+type HTMLAttributes = React.HTMLAttributes<HTMLElement>;
 
-export interface ValueProps extends HTMLDivAttributes {
+export interface ValueProps extends HTMLAttributes {
   /**
    * Any content: text, control, badge.
    */

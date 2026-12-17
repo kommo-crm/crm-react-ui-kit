@@ -43,6 +43,19 @@ describe('DataList', () => {
     expect(screen.getByTestId(itemTestId)).toHaveAttribute('data-disabled');
   });
 
+  it('should render a description list with term and definitions', () => {
+    renderDataList({});
+
+    expect(screen.getByRole('term')).toHaveTextContent('Term');
+    expect(screen.getAllByRole('definition')).toHaveLength(2);
+  });
+
+  it('should not render a label when htmlFor is not passed', () => {
+    renderDataList({});
+
+    expect(screen.getByRole('term').querySelector('label')).toBeNull();
+  });
+
   it('should render term as a label linked to the control via htmlFor', () => {
     render(
       <DataList theme={DataListPrimaryTheme}>
@@ -63,10 +76,10 @@ describe('DataList', () => {
   });
 
   it('should forward refs and classNames', () => {
-    const rootRef = createRef<HTMLDivElement>();
+    const rootRef = createRef<HTMLDListElement>();
     const itemRef = createRef<HTMLDivElement>();
-    const termRef = createRef<HTMLLabelElement>();
-    const valueRef = createRef<HTMLDivElement>();
+    const termRef = createRef<HTMLElement>();
+    const valueRef = createRef<HTMLElement>();
     const hintRef = createRef<HTMLElement>();
 
     render(
@@ -88,7 +101,7 @@ describe('DataList', () => {
     expect(rootRef.current).toHaveClass('root');
     expect(itemRef.current).toHaveClass('item');
     expect(termRef.current).toHaveClass('term');
-    expect(termRef.current?.tagName).toBe('LABEL');
+    expect(termRef.current?.tagName).toBe('DT');
     expect(valueRef.current).toHaveClass('value');
     expect(hintRef.current).toHaveClass('hint');
   });

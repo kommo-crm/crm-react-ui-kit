@@ -12,7 +12,7 @@ import { Value } from './components/Value';
 
 import s from './DataList.module.css';
 
-type El = HTMLDivElement;
+type El = HTMLDListElement;
 
 const DISPLAY_NAME = 'DataList';
 
@@ -22,13 +22,13 @@ const DataList = forwardRef<El, DataListRootProps>((props, ref) => {
   const themeClassName = useThemeClassName<DataListThemeType>(theme);
 
   return (
-    <div
+    <dl
       ref={ref}
       className={cx(s.data_list, themeClassName, className)}
       {...rest}
     >
       {children}
-    </div>
+    </dl>
   );
 });
 

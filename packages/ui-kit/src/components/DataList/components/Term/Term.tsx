@@ -8,22 +8,22 @@ import { TermTextTheme } from './Term.themes';
 
 import s from './Term.module.css';
 
-type El = HTMLLabelElement;
+type El = HTMLElement;
 
 export const Term = forwardRef<El, TermProps>((props, ref) => {
-  const { className, children, ...rest } = props;
+  const { className, htmlFor, children, ...rest } = props;
 
   return (
     <Text
       ref={ref}
-      as="label"
+      as="dt"
       className={cx(s.term, className)}
       size="l"
       theme={TermTextTheme}
       isEllipsis
       {...rest}
     >
-      {children}
+      {htmlFor ? <label htmlFor={htmlFor}>{children}</label> : children}
     </Text>
   );
 });

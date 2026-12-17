@@ -5,15 +5,15 @@ import { type ValueProps } from './Value.props';
 
 import s from './Value.module.css';
 
-type El = HTMLDivElement;
+type El = HTMLElement;
 
 export const Value = forwardRef<El, ValueProps>((props, ref) => {
   const { className, children, ...rest } = props;
 
   return (
-    <div ref={ref} className={cx(s.value, className)} {...rest}>
+    <dd ref={ref} className={cx(s.value, className)} {...rest}>
       {children}
-    </div>
+    </dd>
   );
 });
 
