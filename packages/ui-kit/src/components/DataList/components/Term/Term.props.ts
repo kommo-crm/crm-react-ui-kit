@@ -11,7 +11,8 @@ export interface TermProps
   htmlFor?: React.LabelHTMLAttributes<HTMLLabelElement>['htmlFor'];
   /**
    * Term text. Rendered in a single line and truncated with an ellipsis
-   * when it does not fit the term column.
+   * when it does not fit the term column. A string is also used as `title`
+   * to show the full text on hover; pass `title` to override it.
    */
   children: React.ReactNode;
 }

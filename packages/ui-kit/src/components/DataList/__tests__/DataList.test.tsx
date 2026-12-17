@@ -56,6 +56,25 @@ describe('DataList', () => {
     expect(screen.getByRole('term').querySelector('label')).toBeNull();
   });
 
+  it('should use string term as title', () => {
+    renderDataList({});
+
+    expect(screen.getByRole('term')).toHaveAttribute('title', 'Term');
+  });
+
+  it('should let title override the term text', () => {
+    render(
+      <DataList theme={DataListPrimaryTheme}>
+        <DataList.Item>
+          <DataList.Term title="Full term">Term</DataList.Term>
+          <DataList.Value>Value</DataList.Value>
+        </DataList.Item>
+      </DataList>
+    );
+
+    expect(screen.getByRole('term')).toHaveAttribute('title', 'Full term');
+  });
+
   it('should render term as a label linked to the control via htmlFor', () => {
     render(
       <DataList theme={DataListPrimaryTheme}>

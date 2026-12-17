@@ -21,6 +21,7 @@ export const Term = forwardRef<El, TermProps>((props, ref) => {
       size="l"
       theme={TermTextTheme}
       isEllipsis
+      title={typeof children === 'string' ? children : undefined}
       {...rest}
     >
       {htmlFor ? <label htmlFor={htmlFor}>{children}</label> : children}
