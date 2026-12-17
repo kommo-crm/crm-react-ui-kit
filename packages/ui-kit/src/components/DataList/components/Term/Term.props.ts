@@ -5,10 +5,14 @@ import { type TextProps } from '@ui-kit/components/Text';
 export interface TermProps
   extends Omit<TextProps, 'size' | 'theme' | 'isEllipsis' | 'maxRows' | 'as'> {
   /**
-   * Id of the control in `DataList.Value`. When passed, the term text is
-   * wrapped in a `<label>` linked to that control.
+   * Renders the single child element instead of its own `<dt>`.
+   * Classes, `style`, handlers and `ref` are merged with the child's ones,
+   * other props are overridden by the child's. `children` must be a single
+   * React element.
+   *
+   * @default false
    */
-  htmlFor?: React.LabelHTMLAttributes<HTMLLabelElement>['htmlFor'];
+  asChild?: boolean;
   /**
    * Term text. Rendered in a single line and truncated with an ellipsis
    * when it does not fit the term column. A string is also used as `title`

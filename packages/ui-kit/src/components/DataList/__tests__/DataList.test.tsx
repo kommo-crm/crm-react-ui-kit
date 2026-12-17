@@ -50,12 +50,6 @@ describe('DataList', () => {
     expect(screen.getAllByRole('definition')).toHaveLength(2);
   });
 
-  it('should not render a label when htmlFor is not passed', () => {
-    renderDataList({});
-
-    expect(screen.getByRole('term').querySelector('label')).toBeNull();
-  });
-
   it('should use string term as title', () => {
     renderDataList({});
 
@@ -90,25 +84,6 @@ describe('DataList', () => {
     expect(screen.getByRole('term')).toHaveAttribute('title', 'Full term');
   });
 
-  it('should render term as a label linked to the control via htmlFor', () => {
-    render(
-      <DataList theme={DataListPrimaryTheme}>
-        <DataList.Item>
-          <DataList.Term htmlFor="notifications">
-            Enable notifications
-          </DataList.Term>
-          <DataList.Value>
-            <input id="notifications" type="checkbox" />
-          </DataList.Value>
-        </DataList.Item>
-      </DataList>
-    );
-
-    expect(screen.getByLabelText('Enable notifications')).toBe(
-      screen.getByRole('checkbox')
-    );
-  });
-
   it('should forward refs and classNames', () => {
     const rootRef = createRef<HTMLDListElement>();
     const itemRef = createRef<HTMLDivElement>();
@@ -138,5 +113,50 @@ describe('DataList', () => {
     expect(termRef.current?.tagName).toBe('DT');
     expect(valueRef.current).toHaveClass('value');
     expect(hintRef.current).toHaveClass('hint');
+  });
+
+  it('should render child elements instead of own ones with asChild', () => {
+    const rootRef = createRef<HTMLDListElement>();
+    const itemRef = createRef<HTMLDivElement>();
+    const termRef = createRef<HTMLElement>();
+    const valueRef = createRef<HTMLElement>();
+    const hintRef = createRef<HTMLElement>();
+
+    render(
+      <DataList
+        ref={rootRef}
+        className="root"
+        theme={DataListPrimaryTheme}
+        asChild
+      >
+        <section className="own-root">
+          <DataList.Item ref={itemRef} className="item" isDisabled asChild>
+            <article className="own-item">
+              <DataList.Term ref={termRef} className="term" asChild>
+                <h3 className="own-term">Term</h3>
+              </DataList.Term>
+              <DataList.Value ref={valueRef} className="value" asChild>
+                <p className="own-value">Value</p>
+              </DataList.Value>
+              <DataList.Hint ref={hintRef} className="hint" asChild>
+                <small className="own-hint">Hint</small>
+              </DataList.Hint>
+            </article>
+          </DataList.Item>
+        </section>
+      </DataList>
+    );
+
+    expect(rootRef.current?.tagName).toBe('SECTION');
+    expect(rootRef.current).toHaveClass('root', 'own-root');
+    expect(itemRef.current?.tagName).toBe('ARTICLE');
+    expect(itemRef.current).toHaveClass('item', 'own-item');
+    expect(itemRef.current).toHaveAttribute('data-disabled');
+    expect(termRef.current?.tagName).toBe('H3');
+    expect(termRef.current).toHaveClass('term', 'own-term');
+    expect(valueRef.current?.tagName).toBe('P');
+    expect(valueRef.current).toHaveClass('value', 'own-value');
+    expect(hintRef.current?.tagName).toBe('SMALL');
+    expect(hintRef.current).toHaveClass('hint', 'own-hint');
   });
 });

@@ -1,4 +1,5 @@
 import React, { forwardRef } from 'react';
+import { Slot } from '@radix-ui/react-slot';
 import cx from 'classnames';
 
 import { Text } from '@ui-kit/components/Text';
@@ -11,12 +12,12 @@ import s from './Term.module.css';
 type El = HTMLElement;
 
 export const Term = forwardRef<El, TermProps>((props, ref) => {
-  const { className, htmlFor, children, ...rest } = props;
+  const { className, asChild = false, children, ...rest } = props;
 
   return (
     <Text
       ref={ref}
-      as="dt"
+      as={asChild ? Slot : 'dt'}
       className={cx(s.term, className)}
       size="l"
       theme={TermTextTheme}
@@ -24,7 +25,7 @@ export const Term = forwardRef<El, TermProps>((props, ref) => {
       title={typeof children === 'string' ? children : undefined}
       {...rest}
     >
-      {htmlFor ? <label htmlFor={htmlFor}>{children}</label> : children}
+      {children}
     </Text>
   );
 });

@@ -43,7 +43,9 @@ export const DataListPrimaryPlaygroundItem = ({
           </DataList.Hint>
         </DataList.Item>
         <DataList.Item {...p}>
-          <DataList.Term htmlFor="data-list-name">Name</DataList.Term>
+          <DataList.Term>
+            <label htmlFor="data-list-name">Name</label>
+          </DataList.Term>
           <DataList.Value>
             <InlineInput
               id="data-list-name"
@@ -53,13 +55,17 @@ export const DataListPrimaryPlaygroundItem = ({
           </DataList.Value>
         </DataList.Item>
         <DataList.Item {...p}>
-          <DataList.Term htmlFor="data-list-switcher">Switcher</DataList.Term>
+          <DataList.Term>
+            <label htmlFor="data-list-switcher">Switcher</label>
+          </DataList.Term>
           <DataList.Value>
             <Switcher id="data-list-switcher" theme={SwitcherPrimaryTheme} />
           </DataList.Value>
         </DataList.Item>
         <DataList.Item {...p}>
-          <DataList.Term htmlFor="data-list-checkbox">Checkbox</DataList.Term>
+          <DataList.Term>
+            <label htmlFor="data-list-checkbox">Checkbox</label>
+          </DataList.Term>
           <DataList.Value>
             <Checkbox id="data-list-checkbox" theme={CheckboxLightTheme} />
           </DataList.Value>

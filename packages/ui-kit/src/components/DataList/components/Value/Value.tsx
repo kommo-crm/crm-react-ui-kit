@@ -1,4 +1,5 @@
 import React, { forwardRef } from 'react';
+import { Slot } from '@radix-ui/react-slot';
 import cx from 'classnames';
 
 import { type ValueProps } from './Value.props';
@@ -8,12 +9,14 @@ import s from './Value.module.css';
 type El = HTMLElement;
 
 export const Value = forwardRef<El, ValueProps>((props, ref) => {
-  const { className, children, ...rest } = props;
+  const { className, asChild = false, children, ...rest } = props;
+
+  const Component = asChild ? Slot : 'dd';
 
   return (
-    <dd ref={ref} className={cx(s.value, className)} {...rest}>
+    <Component ref={ref} className={cx(s.value, className)} {...rest}>
       {children}
-    </dd>
+    </Component>
   );
 });
 

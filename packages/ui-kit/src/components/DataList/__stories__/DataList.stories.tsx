@@ -82,7 +82,9 @@ function App() {
         </DataList.Value>
       </DataList.Item>
       <DataList.Item>
-        <DataList.Term htmlFor="name">${i18n.t('Name')}</DataList.Term>
+        <DataList.Term>
+          <label htmlFor="name">${i18n.t('Name')}</label>
+        </DataList.Term>
         <DataList.Value>
           <InlineInput
             id="name"
@@ -92,8 +94,10 @@ function App() {
         </DataList.Value>
       </DataList.Item>
       <DataList.Item>
-        <DataList.Term htmlFor="notifications">
-          ${i18n.t('Enable notifications')}
+        <DataList.Term>
+          <label htmlFor="notifications">
+            ${i18n.t('Enable notifications')}
+          </label>
         </DataList.Term>
         <DataList.Value>
           <Switcher
@@ -107,7 +111,9 @@ function App() {
         </DataList.Hint>
       </DataList.Item>
       <DataList.Item>
-        <DataList.Term htmlFor="check">${i18n.t('Check')}</DataList.Term>
+        <DataList.Term>
+          <label htmlFor="check">${i18n.t('Check')}</label>
+        </DataList.Term>
         <DataList.Value>
           <Checkbox id="check" theme={CheckboxLightTheme} />
         </DataList.Value>
@@ -173,7 +179,9 @@ const List = (listProps: ListProps) => {
         </DataList.Value>
       </DataList.Item>
       <DataList.Item isDisabled={isDisabled}>
-        <DataList.Term htmlFor={nameId}>{i18n.t('Name')}</DataList.Term>
+        <DataList.Term>
+          <label htmlFor={nameId}>{i18n.t('Name')}</label>
+        </DataList.Term>
         <DataList.Value>
           <InlineInput
             id={nameId}
@@ -184,8 +192,10 @@ const List = (listProps: ListProps) => {
         </DataList.Value>
       </DataList.Item>
       <DataList.Item isDisabled={isDisabled}>
-        <DataList.Term htmlFor={notificationsId}>
-          {i18n.t('Enable notifications')}
+        <DataList.Term>
+          <label htmlFor={notificationsId}>
+            {i18n.t('Enable notifications')}
+          </label>
         </DataList.Term>
         <DataList.Value>
           <Switcher
@@ -200,7 +210,9 @@ const List = (listProps: ListProps) => {
         </DataList.Hint>
       </DataList.Item>
       <DataList.Item isDisabled={isDisabled}>
-        <DataList.Term htmlFor={checkId}>{i18n.t('Check')}</DataList.Term>
+        <DataList.Term>
+          <label htmlFor={checkId}>{i18n.t('Check')}</label>
+        </DataList.Term>
         <DataList.Value>
           <Checkbox
             id={checkId}

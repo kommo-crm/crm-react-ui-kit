@@ -1,4 +1,5 @@
 import React, { forwardRef } from 'react';
+import { Slot } from '@radix-ui/react-slot';
 import cx from 'classnames';
 
 import { Text } from '@ui-kit/components/Text';
@@ -11,12 +12,12 @@ import s from './Hint.module.css';
 type El = HTMLElement;
 
 export const Hint = forwardRef<El, HintProps>((props, ref) => {
-  const { className, children, ...rest } = props;
+  const { className, asChild = false, children, ...rest } = props;
 
   return (
     <Text
       ref={ref}
-      as="dd"
+      as={asChild ? Slot : 'dd'}
       className={cx(s.hint, className)}
       size="ms"
       theme={HintTextTheme}
