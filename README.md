@@ -28,7 +28,7 @@ yarn install
 | `yarn lint` | Lint all packages |
 | `yarn test` | Run unit tests |
 | `yarn test:e2e [-g "Name"]` | Run e2e tests, all or filtered by name (requires Docker) |
-| `yarn check:component [Name]` | Run every check of a component except e2e, `--fast` skips the packed package |
+| `yarn verify` | Run the linters, the type check, the unit tests and the build |
 | `yarn storybook` | Start Storybook on port 6006 |
 | `yarn build-storybook` | Build Storybook for static hosting |
 

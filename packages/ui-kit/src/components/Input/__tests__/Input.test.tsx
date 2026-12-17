@@ -37,7 +37,6 @@ describe('Input', () => {
       'theme': InputLightTheme,
       'aria-label': 'Input',
     },
-    isClassNameOnWrapper: true,
   });
 
   it('should not call onChange function if disabled', async () => {

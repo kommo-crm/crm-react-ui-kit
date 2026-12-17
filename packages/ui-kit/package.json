@@ -192,8 +192,8 @@
     "test:e2e:update-snapshots": "sh -c './scripts/generate_env.docker.sh -u \"$@\" && docker compose --env-file=./.env.docker up --abort-on-container-exit' --",
     "test:e2e:ci": "playwright test --config playwright-ct.config.ts",
     "eslint": "eslint --quiet",
-    "tslint": "tsc --noEmit -p tsconfig.build.json",
-    "lint": "concurrently --kill-others-on-fail \"yarn eslint src/\" \"yarn tslint\""
+    "tslint": "tsc --noEmit",
+    "lint": "concurrently --kill-others-on-fail \"yarn eslint src/\" \"yarn stylelint 'src/**/*.module.css'\" \"yarn tslint\""
   },
   "devDependencies": {
     "@playwright/experimental-ct-react": "1.47.0",

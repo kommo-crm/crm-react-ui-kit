@@ -35,7 +35,6 @@ describe('Switcher', () => {
       'aria-label': 'Switcher',
       'isDefaultChecked': false,
     },
-    isClassNameOnWrapper: true,
   });
 
   it('should not call onChange function if disabled', async () => {

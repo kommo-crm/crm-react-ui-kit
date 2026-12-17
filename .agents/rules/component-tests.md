@@ -6,6 +6,8 @@ paths:
 
 # Component tests and stories
 
+- A component comes with `<Name>.test.tsx`, `<Name>.e2e.test.tsx` and `<Name>.stories.tsx`.
+- Every part with `forwardRef` has an `itFollowsComponentContract` call.
 - Every visual prop and every state a user can reach (hover, focus-visible, active, disabled, open, invalid) has an e2e case.
 - A snapshot proves what its name says: the state is visible in the picture, and the case fails when the state breaks.
 - Each component has e2e cases with heavy content: a long word, several lines, a narrow parent.

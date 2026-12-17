@@ -11,6 +11,20 @@ import importPlugin from 'eslint-plugin-import';
 import * as mdx from 'eslint-plugin-mdx';
 import hooksPlugin from 'eslint-plugin-react-hooks';
 import postCssModules from 'eslint-plugin-postcss-modules';
+import jsxA11y from 'eslint-plugin-jsx-a11y';
+
+const forbidTestProperty = (property, message) =>
+  ['describe', 'it', 'test'].map((object) => ({ object, property, message }));
+
+const FOCUSED_TESTS = forbidTestProperty(
+  'only',
+  'A focused test hides the rest of the file.'
+);
+
+/** Jest aliases of `only` and `skip`. */
+const TEST_ALIASES = ['fit', 'fdescribe', 'xit', 'xtest', 'xdescribe'].map(
+  (name) => ({ name, message: 'Write a plain test: it must always run.' })
+);
 
 /** @type {import{"eslint"}.Linter.FlatConfig[]} */
 export default tseslint.config(
@@ -520,5 +534,41 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  {
+    linterOptions: { reportUnusedDisableDirectives: 'error' },
+    settings: { react: { version: 'detect' } },
+  },
+  {
+    ...jsxA11y.flatConfigs.recommended,
+    files: ['**/*.{jsx,tsx}'],
+  },
+  {
+    files: ['**/*.{ts,tsx}'],
+    rules: {
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'error',
+      'import/no-cycle': 'error',
+      '@typescript-eslint/no-explicit-any': 'error',
+      'no-restricted-properties': ['error', ...FOCUSED_TESTS],
+      'no-restricted-globals': ['error', ...TEST_ALIASES],
+    },
+  },
+  {
+    /** E2e tests skip the platforms where the picture is the same. */
+    files: ['**/*.test.{ts,tsx}'],
+    ignores: ['**/*.e2e.test.tsx'],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        ...FOCUSED_TESTS,
+        ...forbidTestProperty('skip', 'A skipped test checks nothing.'),
+      ],
+    },
+  },
+  {
+    /** Storybook runs `render` as a component, Playwright fixtures call `use`. */
+    files: ['**/*.stories.tsx', '**/tests/e2e/**'],
+    rules: { 'react-hooks/rules-of-hooks': 'off' },
   }
 );

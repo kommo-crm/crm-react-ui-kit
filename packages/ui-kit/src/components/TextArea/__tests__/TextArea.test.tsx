@@ -35,7 +35,6 @@ describe('TextArea', () => {
       'theme': TextareaLightTheme,
       'aria-label': 'TextArea',
     },
-    isClassNameOnWrapper: true,
   });
 
   it('should not call onChange function if disabled', async () => {

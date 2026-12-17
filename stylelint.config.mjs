@@ -8,8 +8,8 @@ const COLOUR_MESSAGE = 'Take the colour from a theme variable: var(--…)';
 const onlyValues = (pattern) => [new RegExp(`^${pattern}$`)];
 
 /**
- * Rules for the CSS modules changed in a branch. Themed values come from
- * variables, structural ones (`0`, `auto`, percentages) stay in the module.
+ * Rules for the CSS modules. Themed values come from variables, structural
+ * ones (`0`, `auto`, percentages) stay in the module.
  *
  * @type {import("stylelint").Config}
  */

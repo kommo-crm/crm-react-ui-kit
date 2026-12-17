@@ -33,7 +33,6 @@ describe('Checkbox', () => {
       'aria-label': 'Checkbox',
       'isDefaultChecked': false,
     },
-    isClassNameOnWrapper: true,
   });
 
   it('should not call onChange function if disabled', async () => {

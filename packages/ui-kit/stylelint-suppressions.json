@@ -1,0 +1,17 @@
+{
+  "src/components/BaseInput/BaseInput.module.css": {
+    "declaration-property-value-allowed-list": {
+      "count": 1
+    }
+  },
+  "src/components/DropdownList/DropdownList.module.css": {
+    "declaration-property-value-allowed-list": {
+      "count": 1
+    }
+  },
+  "src/components/ScrollArea/ScrollArea.module.css": {
+    "declaration-no-important": {
+      "count": 3
+    }
+  }
+}

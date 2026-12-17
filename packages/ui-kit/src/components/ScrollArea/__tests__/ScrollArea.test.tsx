@@ -123,7 +123,6 @@ describe('ScrollArea', () => {
     component: ScrollArea,
     displayName: 'ScrollArea',
     props: { theme: ScrollAreaSurfaceTheme, children: 'Content' },
-    isClassNameOnWrapper: true,
   });
 
   it('should forward ref to the viewport', () => {
