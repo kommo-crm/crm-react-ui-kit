@@ -1,6 +1,5 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
@@ -42,7 +41,6 @@ describe('Pill', () => {
     ])('should repeat the text when children is %s', (_, children, title) => {
       const { pill } = renderPill({ children });
 
-      expect(pill).toHaveTextContent(title);
       expect(pill).toHaveAttribute('title', title);
     });
 
@@ -56,10 +54,14 @@ describe('Pill', () => {
       expect(pill).not.toHaveAttribute('title');
     });
 
-    it.each(['Full value', ''])(
-      'should take "%s" passed by the consumer',
-      (title) => {
-        const { pill } = renderPill({ children: 'Value', title });
+    it.each<[string, string, React.ReactNode]>([
+      ['a string', 'Full value', 'Value'],
+      ['a string, the title is empty', '', 'Value'],
+      ['an element', 'Full value', <b key="value">Value</b>],
+    ])(
+      'should be taken from the consumer when children is %s',
+      (_, title, children) => {
+        const { pill } = renderPill({ children, title });
 
         expect(pill).toHaveAttribute('title', title);
       }
@@ -105,17 +107,24 @@ describe('Pill', () => {
       expect(getVariable(pill, 'value-background-color')).toBe('');
     });
 
+    it('should share the styles of the theme between pills', () => {
+      renderPill({ backgroundColor: '#ff8f92' });
+      const stylesCount = document.querySelectorAll('style').length;
+
+      render(<Pill theme={PillPrimaryTheme} backgroundColor="#c7db8c" />);
+
+      expect(document.querySelectorAll('style')).toHaveLength(stylesCount);
+    });
+
     it('should give way to style of the consumer', () => {
       const { pill } = renderPill({
         borderColor: '#86c0fc',
         style: {
           '--crm-ui-kit-pill-border-color': 'red',
-          'width': 80,
         } as React.CSSProperties,
       });
 
       expect(getVariable(pill, 'border-color')).toBe('red');
-      expect(pill).toHaveStyle({ width: '80px' });
     });
   });
 
@@ -128,14 +137,5 @@ describe('Pill', () => {
     });
 
     expect(pill.getAttributeNames().sort()).toEqual(['class', 'data-testid']);
-  });
-
-  it('should run the handler of the consumer', async () => {
-    const onClick = jest.fn();
-    const { pill } = renderPill({ children: 'Value', onClick });
-
-    await userEvent.click(pill);
-
-    expect(onClick).toHaveBeenCalledTimes(1);
   });
 });

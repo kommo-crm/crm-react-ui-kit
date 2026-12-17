@@ -2,6 +2,10 @@ import React from 'react';
 
 import { type PillThemeType } from './Pill.themes';
 
+/**
+ * `ref`, `className`, `style` and the rest props go to the root `<span>`, not to
+ * the nested one with the value.
+ */
 export interface PillProps
   extends Omit<React.ComponentPropsWithoutRef<'span'>, 'color'> {
   /**
@@ -9,7 +13,7 @@ export interface PillProps
    */
   theme: PillThemeType;
   /**
-   * Pill size.
+   * Pill size. The numbers are from `PillPrimaryTheme`, a theme can change them.
    *
    * - `s` - height 20, text 13/18
    * - `m` - height 24, text 15/20

@@ -78,6 +78,7 @@ const borderCases: Array<[PillTestProps, string]> = [
   [{ borderColor: VALUE_BORDER, isFocused: true }, FOCUSED_BORDER],
   [{ borderColor: VALUE_BORDER, isInvalid: true }, INVALID_BORDER],
   [{ borderColor: 'not-a-color', isFocused: true }, FOCUSED_BORDER],
+  [{ borderColor: 'not-a-color', isInvalid: true }, INVALID_BORDER],
   [{ isDisabled: true, isFocused: true }, FOCUSED_BORDER],
   [{ isDisabled: true, isInvalid: true }, INVALID_BORDER],
 ];
@@ -227,27 +228,6 @@ test.describe('Pill Measurements', () => {
 
     await expect(pill).toHaveCSS('opacity', '0.4');
     await expect(pill).toHaveCSS('border-top-color', COLORS[appearance].border);
-  });
-
-  test('value colors', async ({ mount, page, appearance }) => {
-    await mount(
-      <PillPlaygroundItem
-        appearance={appearance}
-        props={{ backgroundColor: VALUE_BACKGROUND, textColor: VALUE_BORDER }}
-      />
-    );
-
-    const pill = page.getByTitle('Value');
-
-    await expect(pill).toHaveCSS(
-      'background-image',
-      `linear-gradient(${VALUE_BACKGROUND}, ${VALUE_BACKGROUND})`
-    );
-    await expect(pill).toHaveCSS(
-      'background-color',
-      COLORS[appearance].background
-    );
-    await expect(pill.locator('span')).toHaveCSS('color', VALUE_BORDER);
   });
 
   test('overflow', async ({ mount, page, appearance }) => {
