@@ -10,6 +10,8 @@ import { Pill, PillPrimaryTheme, type PillProps } from '..';
 const LONG_TEXT_ES = 'Esperando la confirmación del cliente';
 const LONG_TEXT_PT = 'Solicitação de orçamento em andamento';
 const LONG_WORD = 'Otorrinolaringologista';
+/** Has marks above and below the line. */
+const TALL_TEXT = 'ที่นี่ปู่ผู้ใหญ่';
 
 /** Differs from the pill, so a background that shows through is visible. */
 const FIELD_STYLE: React.CSSProperties = {
@@ -87,6 +89,24 @@ export const PillOverflowPlaygroundItem = ({
             {LONG_TEXT_PT}
           </Pill>
         </div>
+      </div>
+    )}
+  </ComponentPlayground>
+);
+
+export const PillTallTextPlaygroundItem = ({
+  appearance,
+  props,
+}: ComponentPlaygroundProps<Partial<PillProps>>) => (
+  <ComponentPlayground<Partial<PillProps>>
+    appearance={appearance}
+    props={props}
+  >
+    {(p) => (
+      <div style={FIELD_STYLE}>
+        <Pill {...p} theme={PillPrimaryTheme}>
+          {TALL_TEXT}
+        </Pill>
       </div>
     )}
   </ComponentPlayground>

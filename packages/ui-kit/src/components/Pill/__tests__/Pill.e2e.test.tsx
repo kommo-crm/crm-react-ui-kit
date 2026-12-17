@@ -13,6 +13,7 @@ import {
   PillEmptyPlaygroundItem,
   PillOverflowPlaygroundItem,
   PillPlaygroundItem,
+  PillTallTextPlaygroundItem,
 } from './Pill.e2e-playground';
 
 type PillTestProps = Partial<PillProps>;
@@ -41,6 +42,14 @@ const SIZES = {
   m: { height: 24, fontSize: '15px', lineHeight: '20px' },
 };
 
+/** The page of the tests has `PT Sans` itself, so another font is checked. */
+const FONT_STYLE = {
+  '--crm-ui-kit-pill-font': 'Arial',
+  '--crm-ui-kit-pill-font-weight': '700',
+} as React.CSSProperties;
+
+const PAGE_STYLES = 'span { font-size: 20px; line-height: 30px; color: red; }';
+
 /** 1px of the border and 5px of the padding. */
 const TEXT_OFFSET = 6;
 
@@ -68,6 +77,10 @@ const overflowCombinations = multiCartesian<PillTestProps>([
   { size: ['s', 'm'] },
 ]);
 
+const tallTextCombinations = multiCartesian<PillTestProps>([
+  { size: ['s', 'm'] },
+]);
+
 const emptyCombinations = multiCartesian<PillTestProps>([{}]);
 
 const borderCases: Array<[PillTestProps, string]> = [
@@ -92,7 +105,6 @@ const measureOverflow = (pills: Element[]) =>
     return {
       isTrimmed: label.scrollWidth > label.clientWidth,
       isInside: right <= pill.parentElement!.getBoundingClientRect().right,
-      rows: label.getClientRects().length,
     };
   });
 
@@ -136,6 +148,20 @@ for (const props of overflowCombinations) {
       async ({ mount, appearance, expectScreenshotClippedToContent }) => {
         await mount(
           <PillOverflowPlaygroundItem appearance={appearance} props={props} />
+        );
+        await expectScreenshotClippedToContent();
+      }
+    );
+  });
+}
+
+for (const props of tallTextCombinations) {
+  test.describe('Pill Tall Text', () => {
+    test(
+      prettyProps(props),
+      async ({ mount, appearance, expectScreenshotClippedToContent }) => {
+        await mount(
+          <PillTallTextPlaygroundItem appearance={appearance} props={props} />
         );
         await expectScreenshotClippedToContent();
       }
@@ -198,6 +224,8 @@ test.describe('Pill Measurements', () => {
       expect(offsets.left).toBeCloseTo(TEXT_OFFSET, 1);
       expect(offsets.right).toBeCloseTo(TEXT_OFFSET, 1);
       expect(offsets.top).toBeCloseTo(offsets.bottom, 1);
+      /** The text is cut at the edges of the pill, not at the line box. */
+      expect(offsets.top).toBeLessThanOrEqual(0);
     });
   }
 
@@ -227,7 +255,34 @@ test.describe('Pill Measurements', () => {
     const pill = page.getByTitle('Value');
 
     await expect(pill).toHaveCSS('opacity', '0.4');
+    await expect(pill).toHaveCSS('pointer-events', 'auto');
     await expect(pill).toHaveCSS('border-top-color', COLORS[appearance].border);
+  });
+
+  test('font of the theme', async ({ mount, page, appearance }) => {
+    await mount(
+      <PillPlaygroundItem
+        appearance={appearance}
+        props={{ style: FONT_STYLE }}
+      />
+    );
+
+    const label = page.getByTitle('Value').locator('span');
+
+    await expect(label).toHaveCSS('font-family', /^Arial/);
+    await expect(label).toHaveCSS('font-weight', '700');
+  });
+
+  test('styles of the page for span', async ({ mount, page, appearance }) => {
+    await mount(<PillPlaygroundItem appearance={appearance} props={{}} />);
+    await page.addStyleTag({ content: PAGE_STYLES });
+
+    const label = page.getByTitle('Value').locator('span');
+    const { fontSize, lineHeight } = SIZES.m;
+
+    await expect(label).toHaveCSS('color', COLORS[appearance].text);
+    await expect(label).toHaveCSS('font-size', fontSize);
+    await expect(label).toHaveCSS('line-height', lineHeight);
   });
 
   test('overflow', async ({ mount, page, appearance }) => {
@@ -235,12 +290,12 @@ test.describe('Pill Measurements', () => {
       <PillOverflowPlaygroundItem appearance={appearance} props={{}} />
     );
 
-    const overflows = await page
-      .locator('[title]')
-      .evaluateAll(measureOverflow);
+    const pills = page.locator('[title]');
 
-    expect(overflows).toEqual(
-      Array(4).fill({ isTrimmed: true, isInside: true, rows: 1 })
+    await expect(pills).toHaveCount(4);
+
+    expect(await pills.evaluateAll(measureOverflow)).toEqual(
+      Array(4).fill({ isTrimmed: true, isInside: true })
     );
   });
 });

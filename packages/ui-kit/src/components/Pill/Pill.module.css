@@ -52,6 +52,14 @@
 }
 
 .label {
+  /* Keeps room for marks above and below the line: `overflow` cuts them off. */
+  margin: -3px 0;
+  padding: 3px 0;
+
+  /* A rule of the page for `span` or `*` is stronger than inheritance. */
+  font: inherit;
+  color: inherit;
+
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

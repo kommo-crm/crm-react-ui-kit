@@ -22,9 +22,11 @@ export interface PillProps
    */
   size?: 's' | 'm';
   /**
-   * Value to show: text or inline elements. It stays on one line and is
-   * trimmed with an ellipsis when it does not fit. Blocks, `Text` is one of
-   * them, are cut without the ellipsis.
+   * Value to show: text or inline elements such as `<b>`. It stays on one line
+   * and is trimmed with an ellipsis when it does not fit. Elements with their
+   * own box, such as `Text`, `Badge` or a block, are cut without the ellipsis.
+   *
+   * Do not put links and buttons inside: focus scrolls the cut text away.
    */
   children?: React.ReactNode;
   /**
