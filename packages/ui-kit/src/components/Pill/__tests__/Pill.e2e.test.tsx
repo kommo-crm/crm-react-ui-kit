@@ -248,6 +248,20 @@ test.describe('Pill Measurements', () => {
     });
   }
 
+  test('border with an unknown color', async ({ mount, page, appearance }) => {
+    await mount(
+      <PillPlaygroundItem
+        appearance={appearance}
+        props={{ borderColor: 'not-a-color' }}
+      />
+    );
+
+    const pill = page.getByTestId(TEST_ID);
+
+    await expect(pill).toHaveCSS('border-top-width', '1px');
+    await expect(pill).toHaveCSS('border-top-color', COLORS[appearance].text);
+  });
+
   test('disabled', async ({ mount, page, appearance }) => {
     await mount(
       <PillPlaygroundItem
