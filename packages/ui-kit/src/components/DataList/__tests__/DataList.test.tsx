@@ -62,6 +62,21 @@ describe('DataList', () => {
     expect(screen.getByRole('term')).toHaveAttribute('title', 'Term');
   });
 
+  it('should not set title when term is not a string', () => {
+    render(
+      <DataList theme={DataListPrimaryTheme}>
+        <DataList.Item>
+          <DataList.Term>
+            <span>Term</span>
+          </DataList.Term>
+          <DataList.Value>Value</DataList.Value>
+        </DataList.Item>
+      </DataList>
+    );
+
+    expect(screen.getByRole('term')).not.toHaveAttribute('title');
+  });
+
   it('should let title override the term text', () => {
     render(
       <DataList theme={DataListPrimaryTheme}>
