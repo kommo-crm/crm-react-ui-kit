@@ -28,6 +28,8 @@ interface ComponentContractOptions<TElement extends Element, TProps> {
   handler?: HandlerContract<TElement>;
   /** Parent that the part needs to render, for example its `Root`. */
   wrapper?: ComponentType<PropsWithChildren>;
+  /** Set when `className` goes to a wrapper of the ref node, not to the node. */
+  isClassNameOnWrapper?: boolean;
 }
 
 const CONTRACT_CLASS_NAME = 'contract-class';
@@ -70,6 +72,7 @@ export const itFollowsComponentContract = <
     trigger: (element) => userEvent.click(element),
   },
   wrapper,
+  isClassNameOnWrapper = false,
 }: ComponentContractOptions<TElement, TProps>) => {
   const renderComponent = (initialProps: Record<string, unknown> = {}) => {
     const ref = createRef<TElement>();
@@ -98,18 +101,26 @@ export const itFollowsComponentContract = <
       expect(renderComponent().element).toBeInstanceOf(Element);
     });
 
-    it('should add className to its own classes on the ref node', () => {
-      const { element, setProps } = renderComponent();
-      const ownClasses = [...element.classList];
+    it(`should add className to the ${isClassNameOnWrapper ? 'wrapper' : 'ref node'} and keep its own classes`, () => {
+      const { element, setProps } = renderComponent({
+        className: CONTRACT_CLASS_NAME,
+      });
+      const styledNodes = [
+        ...document.querySelectorAll(`.${CONTRACT_CLASS_NAME}`),
+      ];
+      const [styledNode] = styledNodes;
 
-      setProps({ className: CONTRACT_CLASS_NAME });
+      expect(styledNodes).toHaveLength(1);
+      expect(styledNode.contains(element)).toBe(true);
+      expect(styledNode !== element).toBe(isClassNameOnWrapper);
 
-      expect([...element.classList].sort()).toEqual(
-        [...ownClasses, CONTRACT_CLASS_NAME].sort()
+      const ownClasses = [...styledNode.classList].filter(
+        (className) => className !== CONTRACT_CLASS_NAME
       );
-      expect([...document.querySelectorAll(`.${CONTRACT_CLASS_NAME}`)]).toEqual(
-        [element]
-      );
+
+      setProps({ className: undefined });
+
+      expect([...styledNode.classList].sort()).toEqual(ownClasses.sort());
     });
 
     it.each(Object.entries(PASSED_ATTRIBUTES))(

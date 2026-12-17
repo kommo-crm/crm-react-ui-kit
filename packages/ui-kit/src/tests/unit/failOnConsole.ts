@@ -24,7 +24,8 @@ const guardConsole = () => {
   });
 };
 
-const failOnUnexpectedCalls = () => {
+/** Throws when the code logged something the test did not expect. */
+export const failOnUnexpectedCalls = () => {
   const calls = unexpectedCalls.splice(0);
 
   if (calls.length > 0) {

@@ -2,6 +2,14 @@ import jsxA11y from 'eslint-plugin-jsx-a11y';
 
 import baseConfig from './eslint.config.mjs';
 
+const forbidTestProperty = (property, message) =>
+  ['describe', 'it', 'test'].map((object) => ({ object, property, message }));
+
+const FOCUSED_TESTS = forbidTestProperty(
+  'only',
+  'A focused test hides the rest of the file.'
+);
+
 /**
  * Rules for the files changed in a branch. They are not part of the base
  * config: the code written before them does not follow them yet.
@@ -25,13 +33,18 @@ export default [
       'react-hooks/exhaustive-deps': 'error',
       'import/no-cycle': 'error',
       '@typescript-eslint/no-explicit-any': 'error',
+      'no-restricted-properties': ['error', ...FOCUSED_TESTS],
+    },
+  },
+  {
+    /** E2e tests skip the platforms where the picture is the same. */
+    files: ['**/*.test.{ts,tsx}'],
+    ignores: ['**/*.e2e.test.tsx'],
+    rules: {
       'no-restricted-properties': [
         'error',
-        ...['describe', 'it', 'test'].map((object) => ({
-          object,
-          property: 'only',
-          message: 'A focused test hides the rest of the file.',
-        })),
+        ...FOCUSED_TESTS,
+        ...forbidTestProperty('skip', 'A skipped test checks nothing.'),
       ],
     },
   },

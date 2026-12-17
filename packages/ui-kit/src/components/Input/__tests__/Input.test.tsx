@@ -2,6 +2,8 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
+
 import { waitForNextFrame } from '@ui-kit/lib/utils';
 
 import { Input } from '../Input';
@@ -28,6 +30,16 @@ const renderInput = (props: Partial<InputProps>) => {
 };
 
 describe('Input', () => {
+  itFollowsComponentContract({
+    component: Input,
+    displayName: 'Input',
+    props: {
+      'theme': InputLightTheme,
+      'aria-label': 'Input',
+    },
+    isClassNameOnWrapper: true,
+  });
+
   it('should be defined', () => {
     expect(Input).toBeDefined();
   });

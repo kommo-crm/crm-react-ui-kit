@@ -2,6 +2,8 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
+
 import { TextArea } from '../TextArea';
 import { TextareaLightTheme } from '../TextArea.themes';
 import { TextAreaProps } from '../TextArea.props';
@@ -26,6 +28,16 @@ const renderTextArea = (props: Partial<TextAreaProps>) => {
 };
 
 describe('TextArea', () => {
+  itFollowsComponentContract({
+    component: TextArea,
+    displayName: 'TextArea',
+    props: {
+      'theme': TextareaLightTheme,
+      'aria-label': 'TextArea',
+    },
+    isClassNameOnWrapper: true,
+  });
+
   it('should be defined', () => {
     expect(TextArea).toBeDefined();
   });

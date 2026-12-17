@@ -2,6 +2,8 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
+
 import { Switcher } from '../Switcher';
 import { SwitcherPrimaryTheme } from '../Switcher.themes';
 import { SwitcherProps } from '../Switcher.props';
@@ -25,6 +27,17 @@ const renderSwitcher = (props: Partial<Omit<SwitcherProps, 'isChecked'>>) => {
 };
 
 describe('Switcher', () => {
+  itFollowsComponentContract({
+    component: Switcher,
+    displayName: 'Switcher',
+    props: {
+      'theme': SwitcherPrimaryTheme,
+      'aria-label': 'Switcher',
+      'isDefaultChecked': false,
+    },
+    isClassNameOnWrapper: true,
+  });
+
   it('should not call onChange function if disabled', async () => {
     const mockFn = renderSwitcher({ isDisabled: true });
 
