@@ -38,15 +38,20 @@ import {
   type SelectSearchTestProps,
 } from './SelectSearch.e2e-constants';
 
+/**
+ * The first seven options and the queries of the cases repeat the design.
+ */
 const CURRENCIES: SelectItem[] = [
   { value: 'usd', option: 'US Dollar' },
   { value: 'eur', option: 'Euro' },
   { value: 'aed', option: 'United Arab Emirates Dirham' },
+  { value: 'afn', option: 'Afghan Afghani' },
+  { value: 'all', option: 'Albanian Lek' },
+  { value: 'amd', option: 'Armenian Dram' },
+  { value: 'ang', option: 'Netherlands Antillean Guilder' },
   { value: 'ars', option: 'Argentine Peso' },
   { value: 'aud', option: 'Australian Dollar' },
-  { value: 'brl', option: 'Brazilian Real' },
   { value: 'cad', option: 'Canadian Dollar' },
-  { value: 'chf', option: 'Swiss Franc' },
 ];
 
 const createItems = (count: number): SelectItem[] =>
@@ -96,7 +101,7 @@ const TestSelect = (props: TestSelectProps) => {
     more,
     empty = EMPTY,
     footer,
-    width,
+    width = 300,
     isOpenedByDefault = true,
     onLoadMore,
   } = props;
@@ -106,7 +111,7 @@ const TestSelect = (props: TestSelectProps) => {
       <Select
         theme={SelectRootTheme}
         className={SEARCH_SELECT_CLASS_NAME}
-        defaultValue={items[1]}
+        defaultValue={items[0]}
         isDefaultOpen={isOpenedByDefault}
       >
         <Select.Button theme={SelectButtonLightTheme}>
@@ -183,7 +188,7 @@ const renderScenario = (scenario: SelectSearchScenario) => {
     case 'opened':
       return <TestSelect />;
     case 'query':
-      return <TestSelect query="Dollar" />;
+      return <TestSelect query="Eur" />;
     case 'longQuery':
       return <TestSelect query={LONG_QUERY} isServer />;
     case 'ownIcons':
@@ -204,13 +209,13 @@ const renderScenario = (scenario: SelectSearchScenario) => {
     case 'narrow':
       return <TestSelect width={150} query="Peso" />;
     case 'nothingFound':
-      return <TestSelect query="Yen" />;
+      return <TestSelect query="Dogecoin" />;
     case 'loading':
-      return <TestSelect query="Dol" isServer states={<Select.Loading />} />;
+      return <TestSelect query="Eur" isServer states={<Select.Loading />} />;
     case 'error':
       return (
         <TestSelect
-          query="Dol"
+          query="Dogecoin"
           isServer
           states={errorRow("Couldn't load data.", 'Try again')}
         />

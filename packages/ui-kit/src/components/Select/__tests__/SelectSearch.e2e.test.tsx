@@ -4,6 +4,7 @@ import { type Page } from '@playwright/test';
 
 import { test } from '@crm-react-ui-kit-e2e/test';
 
+import { Appearance } from '@ui-kit/lib/appearance';
 import { Platform } from '@ui-kit/lib/platform';
 
 import {
@@ -27,6 +28,23 @@ const SNAPSHOT_SCENARIOS: SelectSearchScenario[] = [
   'longEmpty',
   'longError',
 ];
+
+/**
+ * Loads the fonts before the Select mounts: the list opens on mount and
+ * scrolls into view by the height it has at that moment, which a fallback
+ * font changes.
+ */
+test.beforeEach(async ({ page }) => {
+  await page.evaluate(async () => {
+    const loads: Promise<FontFace>[] = [];
+
+    document.fonts.forEach((font) => {
+      loads.push(font.load());
+    });
+
+    await Promise.all(loads);
+  });
+});
 
 /**
  * Waits until floating-ui has chosen the side and the page has scrolled.
@@ -134,7 +152,7 @@ test.describe('Select Search Behaviour', () => {
 
     await page.locator(`.${SEARCH_LIST_CLASS_NAME} button`).click();
 
-    await expect(options).toHaveCount(8);
+    await expect(options).toHaveCount(10);
     await expect(getInput(page)).toHaveValue('');
     await expect(getInput(page)).toBeFocused();
   });
@@ -269,12 +287,188 @@ test.describe('Select Search Touch', () => {
   });
 });
 
+/**
+ * Colors of the field and the state rows from the design.
+ */
+const SEARCH_COLORS: Record<Appearance, Record<string, string>> = {
+  [Appearance.DEFAULT]: {
+    field: 'rgb(255, 255, 255)',
+    divider: 'rgb(197, 197, 197)',
+    placeholder: 'rgb(146, 152, 155)',
+    placeholderHex: '#92989b',
+    text: 'rgb(54, 59, 68)',
+    link: 'rgb(0, 87, 169)',
+  },
+  [Appearance.ALTERNATIVE]: {
+    field: 'rgb(21, 48, 67)',
+    divider: 'rgb(89, 102, 131)',
+    placeholder: 'rgb(127, 139, 164)',
+    placeholderHex: '#7f8ba4',
+    text: 'rgb(242, 242, 242)',
+    link: 'rgb(22, 145, 255)',
+  },
+};
+
+const CLEAR_COLOR = 'rgb(47, 150, 209)';
+
+const ERROR_COLOR = 'rgb(243, 117, 117)';
+
+const SPINNER_COLOR = 'rgb(76, 139, 247)';
+
 test.describe('Select Search Design', () => {
   test.skip(
     ({ platform, browserName }) =>
       platform !== Platform.WEB || browserName !== 'chromium',
     'Sizes of the theme do not depend on the engine'
   );
+
+  test('the field is 36 px high with the icon, the query and the clear button of the design', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectSearchPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'query' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const colors = SEARCH_COLORS[appearance];
+    const box = getBox(page);
+    const field = box.locator('> div').first();
+    const icon = field.locator('> span');
+    const input = getInput(page);
+    const clear = field.locator('> button');
+
+    const boxRect = await box.boundingBox();
+    const fieldRect = await field.boundingBox();
+    const iconRect = await icon.boundingBox();
+    const inputRect = await input.boundingBox();
+    const clearRect = await clear.boundingBox();
+
+    if (!boxRect || !fieldRect || !iconRect || !inputRect || !clearRect) {
+      throw new Error('The field is not rendered');
+    }
+
+    expect(fieldRect.x).toBe(boxRect.x + 1);
+    expect(fieldRect.y).toBe(boxRect.y + 1);
+    expect(fieldRect.width).toBe(boxRect.width - 2);
+    expect(fieldRect.height).toBe(37);
+    await expect(field).toHaveCSS('border-bottom-width', '1px');
+    await expect(field).toHaveCSS('border-top-width', '0px');
+    await expect(field).toHaveCSS('border-bottom-color', colors.divider);
+    await expect(field).toHaveCSS('background-color', colors.field);
+    await expect(field).toHaveCSS('border-top-left-radius', '3px');
+    await expect(field).toHaveCSS('border-top-right-radius', '3px');
+
+    expect(iconRect).toEqual({
+      x: fieldRect.x + 8,
+      y: fieldRect.y + 8,
+      width: 20,
+      height: 20,
+    });
+    await expect(icon).toHaveCSS('color', colors.placeholder);
+
+    expect(inputRect.x).toBe(fieldRect.x + 36);
+    expect(inputRect.height).toBe(20);
+    await expect(input).toHaveCSS('font-size', '15px');
+    await expect(input).toHaveCSS('line-height', '20px');
+    await expect(input).toHaveCSS('font-weight', '400');
+    await expect(input).toHaveCSS('color', colors.text);
+
+    expect(clearRect.width).toBe(20);
+    expect(clearRect.height).toBe(20);
+    expect(clearRect.x + clearRect.width).toBe(
+      fieldRect.x + fieldRect.width - 8
+    );
+    expect(clearRect.y).toBe(fieldRect.y + 8);
+    await expect(clear).toHaveCSS('color', CLEAR_COLOR);
+  });
+
+  test('the placeholder of the empty field has the secondary color', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectSearchPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'opened' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    /**
+     * Chrome gives `getComputedStyle` of `::placeholder` the color of the input,
+     * so we read the variable that the placeholder rule takes.
+     */
+    const placeholder = await getInput(page).evaluate((node) =>
+      getComputedStyle(node)
+        .getPropertyValue('--crm-ui-kit-search-placeholder-color')
+        .trim()
+    );
+
+    expect(placeholder).toBe(SEARCH_COLORS[appearance].placeholderHex);
+    await expect(
+      getBox(page).locator('> div').first().locator('> button')
+    ).toHaveCount(0);
+  });
+
+  test('the error text is red and the link takes the link color', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectSearchPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'error' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const row = page.getByRole('alert');
+    const link = row.getByRole('link');
+
+    await expect(row.locator('> *').first()).toHaveCSS('color', ERROR_COLOR);
+    await expect(row.locator('> *').first()).toHaveCSS('font-size', '15px');
+    await expect(link).toHaveCSS('color', SEARCH_COLORS[appearance].link);
+    await expect(link).toHaveCSS('text-decoration-line', 'underline');
+    await expect(link).toHaveCSS('font-size', '15px');
+    await expect(link).toHaveCSS('line-height', '20px');
+  });
+
+  test('the nothing found text has the primary color', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectSearchPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'nothingFound' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const row = page.getByRole('status');
+    const rowRect = await row.boundingBox();
+    const textRect = await row.locator('> *').first().boundingBox();
+
+    if (!rowRect || !textRect) {
+      throw new Error('The nothing found row is not rendered');
+    }
+
+    expect(rowRect.height).toBe(36);
+    expect(textRect.x - rowRect.x).toBe(8);
+    await expect(row.locator('> *').first()).toHaveCSS(
+      'color',
+      SEARCH_COLORS[appearance].text
+    );
+    await expect(row.locator('> *').first()).toHaveCSS('font-size', '15px');
+  });
 
   test('the state rows are 36 px high with the text 8 px from the edge', async ({
     mount,
@@ -334,6 +528,11 @@ test.describe('Select Search Design', () => {
     expect(partRect.y).toBe(field.y + field.height);
     expect(partRect.y + partRect.height).toBe(boxRect.y + boxRect.height - 1);
     expect(spinner.width).toBe(20);
+    expect(
+      await part
+        .locator('span')
+        .evaluate((node) => getComputedStyle(node, '::before').borderTopColor)
+    ).toBe(SPINNER_COLOR);
     expect(spinner.x + spinner.width / 2).toBeCloseTo(
       partRect.x + partRect.width / 2,
       0

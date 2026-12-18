@@ -10,6 +10,8 @@ import {
   useSelectListContext,
 } from '../Content/Content.context';
 
+import { useContentPart } from '../Content/hooks/useContentPart/useContentPart';
+
 import { type SelectStatusThemeType } from '../Status';
 
 import { SelectEmptyProps } from './Empty.props';
@@ -26,6 +28,7 @@ export const SelectEmpty = forwardRef<HTMLDivElement, SelectEmptyProps>(
   (props, ref) => {
     const { theme, children, className, ...rest } = props;
 
+    useContentPart(EMPTY_DISPLAY_NAME);
     useSelectListContext(EMPTY_DISPLAY_NAME);
 
     const { isLoading, isError, optionsCount } =

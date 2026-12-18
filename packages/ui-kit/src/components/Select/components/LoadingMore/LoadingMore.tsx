@@ -7,6 +7,8 @@ import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 
 import { LOADING_MORE_DISPLAY_NAME } from '../../Select.parts';
 
+import { useContentPart } from '../Content/hooks/useContentPart/useContentPart';
+
 import { useSelectOptionsContext } from '../OptionList/OptionList.context';
 
 import { type SelectStatusThemeType } from '../Status';
@@ -24,6 +26,8 @@ export const SelectLoadingMore = forwardRef<
   SelectLoadingMoreProps
 >((props, ref) => {
   const { theme, children, className, ...rest } = props;
+
+  useContentPart(LOADING_MORE_DISPLAY_NAME);
 
   const { registerLoadingMore } = useSelectOptionsContext(
     LOADING_MORE_DISPLAY_NAME

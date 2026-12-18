@@ -10,6 +10,8 @@ import {
   useSelectListContext,
 } from '../Content/Content.context';
 
+import { useContentPart } from '../Content/hooks/useContentPart/useContentPart';
+
 import { type SelectStatusThemeType } from '../Status';
 
 import { SelectErrorProps } from './Error.props';
@@ -23,6 +25,8 @@ import s from '../Status/SelectStatusRow.module.css';
 export const SelectError = forwardRef<HTMLDivElement, SelectErrorProps>(
   (props, ref) => {
     const { theme, children, className, ...rest } = props;
+
+    useContentPart(ERROR_DISPLAY_NAME);
 
     const { registerStatus } = useSelectListContext(ERROR_DISPLAY_NAME);
 

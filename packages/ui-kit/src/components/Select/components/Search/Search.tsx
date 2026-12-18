@@ -9,6 +9,7 @@ import React, {
   useState,
 } from 'react';
 import { flushSync } from 'react-dom';
+import cx from 'classnames';
 
 import { Search, type SearchInputAriaProps } from '@ui-kit/components/Search';
 
@@ -28,9 +29,13 @@ import {
   useSelectListContext,
 } from '../Content/Content.context';
 
+import { useContentPart } from '../Content/hooks/useContentPart/useContentPart';
+
 import { useAppliedQuery } from './hooks/useAppliedQuery/useAppliedQuery';
 
 import { type SelectSearchProps } from './Search.props';
+
+import s from './SelectSearch.module.css';
 
 type D = HTMLDivElement;
 
@@ -46,10 +51,13 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
     filter = createDefaultFilter,
     onSearch,
     onKeyDown,
+    className,
     ...rest
   } = props;
 
   const { hoveredIndex } = useSelectContext(SEARCH_DISPLAY_NAME);
+
+  useContentPart(SEARCH_DISPLAY_NAME);
 
   const {
     onKeyDown: navigate,
@@ -186,6 +194,7 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
     <Search
       {...rest}
       ref={ref}
+      className={cx(s.select_search, className)}
       value={query}
       onChange={handleChange}
       inputRef={inputRef}

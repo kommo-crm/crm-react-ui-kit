@@ -226,6 +226,44 @@ describe('Select state parts', () => {
       consoleError.mockRestore();
     }
   );
+  it.each([
+    ['Select.Loading', <Select.Loading key="part" />],
+    ['Select.Error', ERROR],
+    ['Select.Empty', EMPTY],
+    [
+      'Select.LoadingMore',
+      <Select.LoadingMore key="part" theme={SelectStatusTheme} />,
+    ],
+    [
+      'Select.Search',
+      <Select.Search key="part" theme={SearchTheme}>
+        <Search.Input aria-label="Inner search" />
+      </Select.Search>,
+    ],
+  ])(
+    'should throw for %s of a Select in the footer without its own Select.Content',
+    (name, part) => {
+      const consoleError = jest
+        .spyOn(console, 'error')
+        .mockImplementation(noop);
+
+      expect(() =>
+        render(
+          <Select theme={SelectRootTheme} isDefaultOpen>
+            <Select.Content theme={SelectListTheme}>
+              <Select.Footer>
+                <Select theme={SelectRootTheme} isDefaultOpen>
+                  {part}
+                </Select>
+              </Select.Footer>
+            </Select.Content>
+          </Select>
+        )
+      ).toThrow(`\`${name}\` must be used within \`Select.Content\``);
+
+      consoleError.mockRestore();
+    }
+  );
 });
 
 describe('Select.Loading', () => {

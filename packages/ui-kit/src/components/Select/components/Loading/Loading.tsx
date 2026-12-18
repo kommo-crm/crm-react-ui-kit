@@ -7,6 +7,8 @@ import { LOADING_DISPLAY_NAME } from '../../Select.parts';
 
 import { useSelectListContext } from '../Content/Content.context';
 
+import { useContentPart } from '../Content/hooks/useContentPart/useContentPart';
+
 import { SelectLoadingProps } from './Loading.props';
 
 import s from './SelectLoading.module.css';
@@ -18,6 +20,8 @@ import s from './SelectLoading.module.css';
 export const SelectLoading = forwardRef<HTMLDivElement, SelectLoadingProps>(
   (props, ref) => {
     const { children, className, ...rest } = props;
+
+    useContentPart(LOADING_DISPLAY_NAME);
 
     const { registerStatus } = useSelectListContext(LOADING_DISPLAY_NAME);
 
