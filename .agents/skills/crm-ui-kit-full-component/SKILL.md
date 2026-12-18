@@ -170,7 +170,7 @@ Fix every lint / test error before starting the Docker snapshot run — lint fai
 
 ### If snapshot generation fails
 
-1. **First response:** clear the stale Docker volumes and retry. There is no dedicated cache-clear script; from `packages/ui-kit/` run `docker compose --env-file=./.env.docker down -v` (removes the `node_modules_cache`, `playwright_cache`, etc. named volumes for this compose project), then re-run `yarn test:e2e:update-snapshots -g "<Name>"`. Stale volumes hold onto old bundler state that references files that no longer exist — clearing them resolves most transient failures (`vite-plugin-svgr` pointing at a deleted asset, `unexpected EOF`, etc.) without any code investigation.
+1. **First response:** clear the stale Docker volumes and retry. There is no dedicated cache-clear script; from `packages/ui-kit/` run `rm -rf playwright/.cache` (the component-test bundle of this checkout) and `docker compose --env-file=./.env.docker down -v` (removes the `node_modules_cache`, etc. named volumes for this compose project), then re-run `yarn test:e2e:update-snapshots -g "<Name>"`. Stale volumes hold onto old bundler state that references files that no longer exist — clearing them resolves most transient failures (`vite-plugin-svgr` pointing at a deleted asset, `unexpected EOF`, etc.) without any code investigation.
 2. **Only if the retry still fails**, investigate the actual error (grep the repo for the missing import, check recent changes to `packages/ui-kit/playwright/`, `packages/storybook/`, or `packages/ui-kit/src/tests/e2e/`).
 
 Do NOT jump straight to grepping the codebase on the first failure — Docker cache staleness is by far the most likely cause and the fix is a single command.
