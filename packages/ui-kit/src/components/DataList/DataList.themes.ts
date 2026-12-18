@@ -17,10 +17,10 @@ export type DataListThemeType = {
 };
 
 export const DataListPrimaryTheme: DataListThemeType = {
-  '--crm-ui-kit-data-list-width': 'fit-content',
+  '--crm-ui-kit-data-list-width': '100%',
   '--crm-ui-kit-data-list-margin': '0',
   '--crm-ui-kit-data-list-item-height': '32px',
-  '--crm-ui-kit-data-list-term-width': '228px',
+  '--crm-ui-kit-data-list-term-width': '38.37%',
   '--crm-ui-kit-data-list-term-spacing': '15px',
   '--crm-ui-kit-data-list-term-color':
     'var(--crm-ui-kit-palette-text-secondary-light)',
