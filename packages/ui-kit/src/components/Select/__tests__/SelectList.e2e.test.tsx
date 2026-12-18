@@ -4,6 +4,7 @@ import { type Page } from '@playwright/test';
 
 import { test } from '@crm-react-ui-kit-e2e/test';
 
+import { Appearance } from '@ui-kit/lib/appearance';
 import { Platform } from '@ui-kit/lib/platform';
 
 import {
@@ -331,5 +332,155 @@ test.describe('Select List Touch', () => {
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height + 30);
 
     await expect(list).toBeHidden();
+  });
+});
+
+/**
+ * Colors of the list in the themes, from the contract: the light theme
+ * is the default appearance, the dark one is the alternative.
+ */
+const LIST_COLORS: Record<Appearance, Record<string, string>> = {
+  [Appearance.DEFAULT]: {
+    border: 'rgb(227, 227, 227)',
+    background: 'rgb(255, 255, 255)',
+    track: 'rgb(234, 234, 234)',
+    thumb: 'rgb(205, 205, 205)',
+    selected: 'rgb(245, 245, 245)',
+    text: 'rgb(54, 59, 68)',
+  },
+  [Appearance.ALTERNATIVE]: {
+    border: 'rgb(40, 72, 96)',
+    background: 'rgb(21, 48, 67)',
+    track: 'rgb(38, 65, 84)',
+    thumb: 'rgb(57, 78, 95)',
+    selected: 'rgb(15, 34, 49)',
+    text: 'rgb(242, 242, 242)',
+  },
+};
+
+test.describe('Select List Design', () => {
+  test.skip(
+    ({ platform, browserName }) =>
+      platform !== Platform.WEB || browserName !== 'chromium',
+    'Sizes and colors of the theme do not depend on the engine'
+  );
+
+  test('the list box, options and scroll bar follow the theme', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'scrolled' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const colors = LIST_COLORS[appearance];
+    const button = page.locator(`.${SELECT_CLASS_NAME} button`);
+    const box = page.locator(`.${LIST_CLASS_NAME}`);
+    const bar = box.locator('[data-orientation="vertical"]');
+    const thumb = bar.locator('> div');
+    const options = box.locator('li');
+    const text = options.nth(1).locator('span span');
+
+    const buttonRect = await button.boundingBox();
+    const boxRect = await box.boundingBox();
+    const barRect = await bar.boundingBox();
+    const optionRect = await options.nth(0).boundingBox();
+    const textRect = await text.boundingBox();
+
+    if (!buttonRect || !boxRect || !barRect || !optionRect || !textRect) {
+      throw new Error('The list is not rendered');
+    }
+
+    /**
+     * The offset −13 and the height 211 differ from the mockup (−16 and 300):
+     * proposal 1 of the contract keeps the released geometry.
+     */
+    expect(boxRect.x - buttonRect.x).toBe(-13);
+    expect(boxRect.width - buttonRect.width).toBe(13);
+    expect(boxRect.height).toBe(213);
+    await expect(box).toHaveCSS('border-top-width', '1px');
+    await expect(box).toHaveCSS('border-top-color', colors.border);
+    await expect(box).toHaveCSS('border-radius', '4px');
+    await expect(box).toHaveCSS('background-color', colors.background);
+
+    expect(barRect.width).toBe(8);
+    expect(barRect.x + barRect.width).toBe(boxRect.x + boxRect.width - 1);
+    expect(barRect.y).toBe(boxRect.y + 1);
+    await expect(bar).toHaveCSS('background-color', colors.track);
+    await expect(bar).toHaveCSS('border-radius', '0px');
+    await expect(thumb).toHaveCSS('background-color', colors.thumb);
+    await expect(thumb).toHaveCSS('border-radius', '30px');
+
+    expect(optionRect.height).toBe(34);
+    expect(textRect.x - buttonRect.x).toBe(10);
+    await expect(options.nth(0)).toHaveCSS('background-color', colors.selected);
+    await expect(text).toHaveCSS('font-size', '15px');
+    await expect(text).toHaveCSS('line-height', '20px');
+    await expect(text).toHaveCSS('font-weight', '400');
+    await expect(text).toHaveCSS('color', colors.text);
+  });
+
+  test('a long option in a narrow parent ends with an ellipsis before the scroll bar', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'narrowParent' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const box = page.locator(`.${LIST_CLASS_NAME}`);
+    const bar = box.locator('[data-orientation="vertical"]');
+    const text = box.locator('li').nth(0).locator('span span');
+    const barRect = await bar.boundingBox();
+    const textRect = await text.boundingBox();
+
+    if (!barRect || !textRect) {
+      throw new Error('The list has no scroll bar');
+    }
+
+    expect(textRect.x + textRect.width).toBeLessThanOrEqual(barRect.x);
+    await expect(text).toHaveCSS('text-overflow', 'ellipsis');
+    expect(
+      await text.evaluate((node) => node.scrollWidth > node.clientWidth)
+    ).toBe(true);
+  });
+
+  test('the footer keeps the inner radius at the bottom corners', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'longContent' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const box = page.locator(`.${LIST_CLASS_NAME}`);
+    const footer = box.locator('> div').last();
+    const boxRect = await box.boundingBox();
+    const footerRect = await footer.boundingBox();
+
+    if (!boxRect || !footerRect) {
+      throw new Error('The list is not rendered');
+    }
+
+    await expect(footer).toHaveCSS('border-radius', '0px 0px 3px 3px');
+    expect(footerRect.width).toBe(boxRect.width - 2);
+    expect(footerRect.y + footerRect.height).toBe(
+      boxRect.y + boxRect.height - 1
+    );
   });
 });

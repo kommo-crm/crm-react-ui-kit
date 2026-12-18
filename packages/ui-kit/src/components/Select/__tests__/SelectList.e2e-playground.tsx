@@ -41,6 +41,7 @@ const longItems: SelectItem[] = [
     option: 'Prazo personalizado para a resposta do agente de inteligência',
   },
   { value: 'word', option: 'Supercalifragilisticexpialidocious-deadline' },
+  ...createItems(9),
 ];
 
 /**
@@ -155,6 +156,7 @@ const renderScenario = (scenario: SelectListScenario) => {
           style={{
             height: 220,
             margin: '0 24px',
+            padding: '0 16px',
             overflow: 'auto',
             border: '1px dashed currentColor',
           }}
@@ -180,7 +182,7 @@ const renderScenario = (scenario: SelectListScenario) => {
       );
     case 'narrowParent':
       return (
-        <div style={{ height: 140, width: 120, margin: '0 24px' }}>
+        <div style={{ height: 240, width: 120, margin: '0 24px' }}>
           <TestSelect items={longItems} />
         </div>
       );
