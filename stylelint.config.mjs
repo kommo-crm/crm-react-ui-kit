@@ -8,6 +8,12 @@ const COLOUR_MESSAGE = 'Take the colour from a theme variable: var(--…)';
 const onlyValues = (pattern) => [new RegExp(`^${pattern}$`)];
 
 /**
+ * Severity of a rule that older code breaks: a warning until that code is fixed.
+ * The component check runs Stylelint with `--max-warnings 0` on new files.
+ */
+const WARN_UNTIL_FIXED = 'warning';
+
+/**
  * Rules for the CSS modules. Themed values come from variables, structural
  * ones (`0`, `auto`, percentages) stay in the module.
  *
@@ -26,11 +32,16 @@ export default {
     ],
     'declaration-no-important': [
       true,
-      { message: 'A consumer overrides styles with a single class' },
+      {
+        message: 'A consumer overrides styles with a single class',
+        severity: WARN_UNTIL_FIXED,
+      },
     ],
     'declaration-property-value-allowed-list': [
       {
-        /** `1` and `2` order the layers inside a component. */
+        /**
+         * `1` and `2` order the layers inside a component.
+         */
         'z-index': onlyValues(`(?:${THEMED}|auto|[0-2])`),
         'font': onlyValues(`(?:${VAR}|inherit)`),
         'font-size': onlyValues(`(?:${THEMED}|0|100%)`),
@@ -42,6 +53,7 @@ export default {
       {
         message: (property, value) =>
           `Take "${property}" from a theme variable instead of "${value}"`,
+        severity: WARN_UNTIL_FIXED,
       },
     ],
   },
