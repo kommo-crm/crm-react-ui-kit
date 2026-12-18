@@ -570,5 +570,28 @@ export default tseslint.config(
     /** Storybook runs `render` as a component, Playwright fixtures call `use`. */
     files: ['**/*.stories.tsx', '**/tests/e2e/**'],
     rules: { 'react-hooks/rules-of-hooks': 'off' },
+  },
+  {
+    /** An `expect` without `await` checks nothing and the test still passes. */
+    files: ['packages/ui-kit/src/**/*.{ts,tsx}'],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: { '@typescript-eslint/no-floating-promises': 'error' },
+  },
+  {
+    files: ['packages/ui-kit/src/components/**/*.props.ts'],
+    rules: {
+      'jsdoc/require-jsdoc': [
+        'error',
+        {
+          contexts: ['TSPropertySignature'],
+          require: { FunctionDeclaration: false },
+        },
+      ],
+    },
   }
 );

@@ -210,6 +210,11 @@
       "count": 1
     }
   },
+  "src/components/TextArea/__tests__/TextArea.e2e-playground.tsx": {
+    "@typescript-eslint/no-floating-promises": {
+      "count": 1
+    }
+  },
   "src/lib/react/createComponentContext/createComponentContext.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 2
