@@ -100,9 +100,14 @@ export const useListPlacement = (
 
         return (cssTopRef.current ?? 0) - state.rects.reference.height;
       }),
+      /**
+       * A box that fits on neither side opens below: the page or the parent
+       * scrolls to its rest. Above the edge nothing scrolls to the box.
+       */
       flip(() => ({
         crossAxis: false,
         boundary: getFlipBoundary(collisionBoundaryRef.current),
+        fallbackStrategy: 'initialPlacement',
       })),
     ],
     whileElementsMounted: autoUpdate,

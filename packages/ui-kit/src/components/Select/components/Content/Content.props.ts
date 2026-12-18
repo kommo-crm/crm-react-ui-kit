@@ -43,11 +43,11 @@ export type ContentProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> &
      */
     collisionBoundary?: CollisionBoundary;
     /**
-     * Lets the list box open above the Select. The box opens below when it
-     * fits there, above when it fits only above, and to the side with more
-     * space when it fits on neither. Turn it off when the box is placed in
-     * a container of its own that cannot show it above: the box then always
-     * opens below.
+     * Lets the list box open above the Select. The box opens above only
+     * when it fits above and not below. A box that fits on neither side
+     * opens below, and the page or the parent scrolls to its rest. Turn
+     * it off when the box is placed in a container of its own that cannot
+     * show it above: the box then always opens below.
      *
      * @default true
      */

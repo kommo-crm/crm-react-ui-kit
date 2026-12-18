@@ -1,5 +1,5 @@
 import React, { type ReactNode } from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
@@ -66,13 +66,19 @@ const renderOptions = () => {
 interface OpenSelectProps {
   children: ReactNode;
   onChange?: (item: SelectItem) => void;
+  onOpenChange?: (isOpened: boolean) => void;
 }
 
 const OpenSelect = (props: OpenSelectProps) => {
-  const { children, onChange } = props;
+  const { children, onChange, onOpenChange } = props;
 
   return (
-    <Select theme={SelectRootTheme} isDefaultOpen onChange={onChange}>
+    <Select
+      theme={SelectRootTheme}
+      isDefaultOpen
+      onChange={onChange}
+      onOpenChange={onOpenChange}
+    >
       <Select.Button theme={SelectButtonLightTheme} aria-label="select">
         <Select.Value placeholder="select" />
       </Select.Button>
@@ -281,6 +287,120 @@ describe('Select.Content', () => {
     expect(error).toEqual(
       new Error('`Select.Content` must be used within `Select`')
     );
+  });
+});
+
+describe('Select.Content keys', () => {
+  const FooterField = () => {
+    const { onKeyDown } = useSelectListContext('FooterField');
+
+    return <input aria-label="field" onKeyDown={onKeyDown} />;
+  };
+
+  it('should close the list on Escape from a part and return the focus to the button', async () => {
+    renderContent({ footer: <input aria-label="field" /> });
+
+    await userEvent.click(screen.getByRole('textbox', { name: 'field' }));
+    await userEvent.keyboard('{Escape}');
+
+    expect(queryBox()).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'select' })).toHaveFocus();
+  });
+
+  it('should report one closing on Escape from the options', async () => {
+    const onOpenChange = jest.fn();
+
+    render(
+      <OpenSelect onOpenChange={onOpenChange}>
+        <Select.Content theme={SelectListTheme} className="box">
+          <Select.Viewport>{renderOptions()}</Select.Viewport>
+        </Select.Content>
+      </OpenSelect>
+    );
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(queryBox()).not.toBeInTheDocument();
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
+  });
+
+  it('should leave Escape to the consumer that prevents its default', async () => {
+    renderContent({
+      footer: <input aria-label="field" />,
+      onKeyDown: (event) => event.preventDefault(),
+    });
+
+    await userEvent.click(screen.getByRole('textbox', { name: 'field' }));
+    await userEvent.keyboard('{Escape}');
+
+    expect(queryBox()).toBeInTheDocument();
+  });
+
+  it('should ignore Escape and Enter that belong to text input through an IME', async () => {
+    const onChange = jest.fn();
+
+    renderContent({ onChange, footer: <FooterField /> });
+
+    const field = screen.getByRole('textbox', { name: 'field' });
+
+    await userEvent.click(field);
+    await userEvent.keyboard('{ArrowDown}');
+
+    fireEvent.keyDown(field, {
+      key: 'Escape',
+      code: 'Escape',
+      isComposing: true,
+    });
+    fireEvent.keyDown(field, {
+      key: 'Enter',
+      code: 'Enter',
+      isComposing: true,
+    });
+    fireEvent.keyDown(field, { key: 'Enter', code: 'Enter', keyCode: 229 });
+
+    expect(queryBox()).toBeInTheDocument();
+    expect(onChange).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(field, { key: 'Enter', code: 'Enter' });
+
+    expect(onChange).toHaveBeenCalledWith(ITEMS[0]);
+  });
+
+  it('should close a Select in the footer first and the outer one on the next Escape', async () => {
+    render(
+      <OpenSelect>
+        <Select.Content theme={SelectListTheme} className="box">
+          <Select.Viewport>{renderOptions()}</Select.Viewport>
+          <Select.Footer>
+            <Select theme={SelectRootTheme} isDefaultOpen>
+              <Select.Button theme={SelectButtonLightTheme} aria-label="inner">
+                <Select.Value placeholder="inner" />
+              </Select.Button>
+              <Select.List theme={SelectListTheme} className="inner">
+                {renderOptions()}
+              </Select.List>
+            </Select>
+          </Select.Footer>
+        </Select.Content>
+      </OpenSelect>
+    );
+
+    const innerList = document.querySelector<HTMLElement>('.inner ul');
+
+    expect(innerList).toHaveFocus();
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(document.querySelector('.inner')).not.toBeInTheDocument();
+    expect(queryBox()).toBeInTheDocument();
+    expect(
+      within(queryBox() as HTMLElement).getByRole('button', { name: 'inner' })
+    ).toHaveFocus();
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(queryBox()).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'select' })).toHaveFocus();
   });
 });
 

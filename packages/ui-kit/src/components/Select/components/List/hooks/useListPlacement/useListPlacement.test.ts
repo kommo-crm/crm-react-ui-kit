@@ -183,7 +183,7 @@ describe('useListPlacement', () => {
     expect(result.current.placement).toBe('top');
   });
 
-  it('should pick "top" when the list fits neither side but overflows less above', async () => {
+  it('should keep "bottom" when the list fits neither side, though it overflows less above', async () => {
     setViewportHeight(500);
     elements = createElements(600);
     /**
@@ -196,7 +196,7 @@ describe('useListPlacement', () => {
     rerender({ isOpened: true });
     await flushPlacement();
 
-    expect(result.current.placement).toBe('top');
+    expect(result.current.placement).toBe('bottom');
   });
 
   it('should keep "bottom" when the list fits neither side but overflows less below', async () => {

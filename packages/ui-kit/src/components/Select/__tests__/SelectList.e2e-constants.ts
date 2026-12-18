@@ -18,6 +18,7 @@ export type SelectListScenario =
   | 'longContent'
   | 'narrowParent'
   | 'pageBottom'
+  | 'pageBottomTall'
   | 'pageBottomWithoutFlip'
   | 'closed'
   | 'footerField'

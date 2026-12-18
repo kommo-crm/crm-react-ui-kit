@@ -32,6 +32,7 @@ const SHORT_VIEWPORT_SCENARIOS: SelectListScenario[] = [
   'consumerTopAtViewportBottom',
   'moreSpaceBelow',
   'pageBottom',
+  'pageBottomTall',
   'pageBottomWithoutFlip',
 ];
 
@@ -185,6 +186,28 @@ test.describe('Select List Measurements', () => {
     const rects = await getRects(page);
 
     expect(rects.style.top).toBe('auto');
+    expect(rects.box.bottom).toBeLessThanOrEqual(VIEWPORT_HEIGHT);
+  });
+
+  test('opens below and scrolls the page when it fits on neither side', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await setShortViewport(page, 'pageBottomTall');
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'pageBottomTall' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const rects = await getRects(page);
+
+    expect(rects.style).toEqual({ top: '', bottom: '' });
+    expect(rects.scrollY).toBeGreaterThan(0);
+    expect(rects.box.top).toBeGreaterThanOrEqual(0);
     expect(rects.box.bottom).toBeLessThanOrEqual(VIEWPORT_HEIGHT);
   });
 

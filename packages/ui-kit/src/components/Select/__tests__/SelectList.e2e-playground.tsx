@@ -211,6 +211,19 @@ const renderScenario = (scenario: SelectListScenario) => {
           <TestSelect items={createItems(5)} />
         </AtPageBottom>
       );
+    case 'pageBottomTall':
+      /**
+       * The list of 12 options is 213 px high. Above the Select stands
+       * about 176 px, below it about 110 px: it fits on neither side,
+       * and above it has more space.
+       */
+      return (
+        <div style={{ margin: '0 24px' }}>
+          <div style={{ height: 112 }} />
+          <TestSelect items={createItems(12)} />
+          <div style={{ height: 400 }} />
+        </div>
+      );
     case 'footerField':
       return (
         <>

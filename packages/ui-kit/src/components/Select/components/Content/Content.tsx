@@ -36,6 +36,15 @@ import { ContentPortalProps, ContentProps } from './Content.props';
 
 type D = HTMLDivElement;
 
+/**
+ * Checks whether the key belongs to text input through an IME. Safari
+ * gives the Enter that ends the input after `compositionend`,
+ * with `isComposing` false and `keyCode` 229.
+ */
+const isComposingKey = (event: KeyboardEvent<HTMLElement>) => {
+  return event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229;
+};
+
 const ContentPortal = (props: ContentPortalProps) => {
   const { container, children } = props;
 
@@ -59,6 +68,7 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
     onFocusCapture,
     onBlurCapture,
     onPointerDownCapture,
+    onKeyDown,
     ...rest
   } = props;
 
@@ -144,8 +154,36 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
    * the options set the navigation behind them when they render.
    */
   const handleKeyDown = useCallback((event: KeyboardEvent<HTMLElement>) => {
-    navigationRef.current?.onKeyDown(event);
+    if (!isComposingKey(event)) {
+      navigationRef.current?.onKeyDown(event);
+    }
   }, []);
+
+  /**
+   * Escape from a part of the box closes the list, the focus returns
+   * to the button. Escape from the options is closed by their navigation.
+   * Both are marked handled, so the box of an outer Select skips them.
+   */
+  const handleBoxKeyDown = (event: KeyboardEvent<D>) => {
+    onKeyDown?.(event);
+
+    if (
+      event.key !== 'Escape' ||
+      event.defaultPrevented ||
+      isComposingKey(event)
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+
+    if (
+      !(event.target instanceof Node) ||
+      !listRef.current?.contains(event.target)
+    ) {
+      onOpen(false);
+    }
+  };
 
   /**
    * The navigation finds an option by `li:nth-child`, which throws
@@ -184,6 +222,7 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
             onFocusCapture={handleFocusCapture}
             onBlurCapture={handleBlurCapture}
             onPointerDownCapture={handlePointerDownCapture}
+            onKeyDown={handleBoxKeyDown}
           >
             <OutsideClickStackEntry boxRef={boxRef} />
             {children}
