@@ -26,6 +26,10 @@ describe('Link', () => {
     },
   });
 
+  it('should be defined', () => {
+    expect(Link).toBeDefined();
+  });
+
   it('should renders as an anchor element', async () => {
     renderLink({});
 
@@ -36,5 +40,21 @@ describe('Link', () => {
     renderLink({});
 
     expect(screen.getByText('Go to Dashboard')).toBeInTheDocument();
+  });
+
+  it('should apply custom anchor properties', async () => {
+    const className = 'my-class';
+
+    renderLink({ className });
+
+    const element = screen.getByRole('link');
+
+    expect(element).toHaveClass(className);
+    /**
+     * 1. Module className
+     * 2. Theme className
+     * 3. Additional class `my-class`
+     */
+    expect(element.classList).toHaveLength(3);
   });
 });

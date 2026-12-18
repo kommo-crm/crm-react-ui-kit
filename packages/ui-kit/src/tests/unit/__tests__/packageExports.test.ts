@@ -12,11 +12,16 @@ const INTERNAL = [
 ];
 
 const components = readdirSync(COMPONENTS_DIR).filter(
-  (name) => !INTERNAL.includes(name) && name !== 'Label'
+  (name) => !INTERNAL.includes(name)
 );
 
-const componentsWithStyles = components.filter((name) =>
-  existsSync(join(COMPONENTS_DIR, name, `${name}.module.css`))
+/**
+ * `Label` has a CSS module and no stylesheet entry in `exports`.
+ */
+const componentsWithStyles = components.filter(
+  (name) =>
+    name !== 'Label' &&
+    existsSync(join(COMPONENTS_DIR, name, `${name}.module.css`))
 );
 
 describe('package.json', () => {
