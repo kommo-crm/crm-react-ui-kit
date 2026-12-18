@@ -7,19 +7,25 @@ type DivProps = React.DetailedHTMLProps<
 
 export interface CalloutProps extends DivProps {
   /**
-   * Block content.
+   * Message text. A link goes inside the text flow.
    */
   children: React.ReactNode;
   /**
-   * Object with CSS theme properties
+   * Object with CSS properties of the theme: `CalloutInfoTheme`,
+   * `CalloutSuccessTheme`, `CalloutWarningTheme` or `CalloutErrorTheme`.
+   * The theme also sets the icon.
    */
   theme: CalloutThemeType;
   /**
-   * Flag determining whether an icon should be present.
+   * Shows the icon of the theme. Turn it off only where the space is narrow:
+   * the text gets 28 px more width.
+   * @default true
    */
   isIconAvailable?: boolean;
   /**
-   * Close handler. When provided, a close button is rendered.
+   * Close handler. When it is passed, a close button is rendered in the top
+   * right corner. Use it only for a non-blocking message that becomes
+   * irrelevant after reading.
    */
   onClose?: (event: React.MouseEvent<HTMLButtonElement>) => void;
 }

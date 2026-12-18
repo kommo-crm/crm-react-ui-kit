@@ -181,4 +181,16 @@ export default {
 
   /* ScrollArea */
   'Long text': 'Long Text',
+
+  /**
+   * Callout
+   */
+  'Without Icon': 'Without Icon',
+  'Without Close Button': 'Without Close Button',
+  'Narrow Parent': 'Narrow Parent',
+  'Callout shared inbox':
+    'Messages from this channel now arrive in the shared inbox.',
+  'Learn more': 'Learn more',
+  'Callout long message':
+    'Messages from this channel now arrive in the shared inbox of the sales team and the technical support.',
 };

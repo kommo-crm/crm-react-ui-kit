@@ -3,9 +3,12 @@ import type { Meta, StoryObj } from '@storybook/react';
 
 import { action } from '@storybook/addon-actions';
 
+import { i18n } from '@i18n';
+
 import { CanvasCentered } from '@storybook-utils/constants';
 
 import { Text, TextPrimaryTheme } from '@ui-kit/components/Text';
+import { Link, LinkPrimaryTheme } from '@ui-kit/components/Link';
 
 import { Callout } from '..';
 
@@ -23,10 +26,12 @@ const themeMap = {
   CalloutErrorTheme,
 };
 
-const USAGE = `
-import { Text, TextPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Text';
+const NARROW_PARENT_STYLE = { width: 240 };
 
+const USAGE = `
 import { Callout, CalloutInfoTheme } from '@kommo-crm/crm-react-ui-kit/Callout';
+import { Text, TextPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Text';
+import { Link, LinkPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Link';
 
 function App() {
   const handleClose = () => {
@@ -36,14 +41,24 @@ function App() {
   return (
     <Callout theme={CalloutInfoTheme} onClose={handleClose}>
       <Text theme={TextPrimaryTheme} size="l">
-        Lorem ipsum dolor sit amet consectetur adipisicing elit. Doloribus ipsam
-        ducimus inventore minima optio error unde incidunt atque. Minima,
-        maxime?
+        ${i18n.t('Callout shared inbox')}{' '}
+        <Link theme={LinkPrimaryTheme} href="#">
+          ${i18n.t('Learn more')}
+        </Link>
       </Text>
     </Callout>
   );
 }
 `;
+
+const SharedInboxMessage = (
+  <Text theme={TextPrimaryTheme} size="l">
+    {i18n.t('Callout shared inbox')}{' '}
+    <Link theme={LinkPrimaryTheme} href="#">
+      {i18n.t('Learn more')}
+    </Link>
+  </Text>
+);
 
 const meta = {
   title: 'Components/Callout',
@@ -66,14 +81,7 @@ const meta = {
   },
   args: {
     theme: CalloutInfoTheme,
-    children: (
-      <Text theme={TextPrimaryTheme} size="l">
-        Lorem ipsum dolor sit amet consectetur adipisicing elit. Doloribus ipsam
-        ducimus inventore minima optio error unde incidunt atque. Minima,
-        maxime?
-      </Text>
-    ),
-    onClose: action('onClose'),
+    children: SharedInboxMessage,
   },
   render: (args) => {
     const [isHidden, setIsHidden] = useState(false);
@@ -84,7 +92,13 @@ const meta = {
       setTimeout(() => setIsHidden(false), 1000);
     };
 
-    return <>{!isHidden && <Callout {...args} onClose={handleClose} />}</>;
+    return (
+      <>
+        {!isHidden && (
+          <Callout {...args} onClose={args.onClose ? handleClose : undefined} />
+        )}
+      </>
+    );
   },
 } satisfies Meta<typeof Callout>;
 
@@ -92,24 +106,69 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  args: {
+    onClose: action('onClose'),
+  },
+};
+
+export const WithoutCloseButton: Story = {};
+
+export const WithoutIcon: Story = {
+  args: {
+    isIconAvailable: false,
+    onClose: action('onClose'),
+  },
+};
+
+export const NarrowParent: Story = {
+  args: {
+    children: (
+      <Text theme={TextPrimaryTheme} size="l">
+        {i18n.t('Callout long message')}
+      </Text>
+    ),
+    onClose: action('onClose'),
+  },
+  render: (args) => (
+    <div style={NARROW_PARENT_STYLE}>
+      <Callout {...args} />
+    </div>
+  ),
+};
 
 export const CalloutInfo: Story = {
   tags: ['!dev'],
-  args: { theme: CalloutInfoTheme },
+  args: {
+    theme: CalloutInfoTheme,
+    children: SharedInboxMessage,
+    onClose: action('onClose'),
+  },
 };
 
 export const CalloutSuccess: Story = {
   tags: ['!dev'],
-  args: { theme: CalloutSuccessTheme },
+  args: {
+    theme: CalloutSuccessTheme,
+    children: SharedInboxMessage,
+    onClose: action('onClose'),
+  },
 };
 
 export const CalloutWarning: Story = {
   tags: ['!dev'],
-  args: { theme: CalloutWarningTheme },
+  args: {
+    theme: CalloutWarningTheme,
+    children: SharedInboxMessage,
+    onClose: action('onClose'),
+  },
 };
 
 export const CalloutError: Story = {
   tags: ['!dev'],
-  args: { theme: CalloutErrorTheme },
+  args: {
+    theme: CalloutErrorTheme,
+    children: SharedInboxMessage,
+    onClose: action('onClose'),
+  },
 };

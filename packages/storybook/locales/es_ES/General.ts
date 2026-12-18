@@ -181,4 +181,16 @@ export default {
 
   /* ScrollArea */
   'Long text': 'Texto largo',
+
+  /**
+   * Callout
+   */
+  'Without Icon': 'Sin icono',
+  'Without Close Button': 'Sin botón de cierre',
+  'Narrow Parent': 'Contenedor estrecho',
+  'Callout shared inbox':
+    'Los mensajes de este canal ahora llegan a la bandeja de entrada compartida.',
+  'Learn more': 'Más información',
+  'Callout long message':
+    'Los mensajes de este canal ahora llegan a la bandeja de entrada compartida del equipo comercial y del soporte técnico.',
 };
