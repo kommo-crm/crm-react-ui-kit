@@ -14,7 +14,7 @@ while [[ $# -gt 0 ]]; do
         ;;
       -g)
         shift
-        echo "GREP_FLAG=-g $1" >> .env.docker
+        echo "GREP_FLAG=-g '$1'" >> .env.docker
         ;;
   esac
   shift

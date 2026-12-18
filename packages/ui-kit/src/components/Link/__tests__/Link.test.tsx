@@ -1,6 +1,8 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 
+import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
+
 import { type LinkProps, Link, LinkPrimaryTheme } from '..';
 
 import '@testing-library/jest-dom';
@@ -14,8 +16,14 @@ const renderLink = (props: Partial<LinkProps>) => {
 };
 
 describe('Link', () => {
-  it('should be defined', () => {
-    expect(Link).toBeDefined();
+  itFollowsComponentContract({
+    component: Link,
+    displayName: 'Link',
+    props: {
+      theme: LinkPrimaryTheme,
+      href: '#dashboard',
+      children: 'Go to Dashboard',
+    },
   });
 
   it('should renders as an anchor element', async () => {
@@ -28,21 +36,5 @@ describe('Link', () => {
     renderLink({});
 
     expect(screen.getByText('Go to Dashboard')).toBeInTheDocument();
-  });
-
-  it('should apply custom anchor properties', async () => {
-    const className = 'my-class';
-
-    renderLink({ className });
-
-    const element = screen.getByRole('link');
-
-    expect(element).toHaveClass(className);
-    /**
-     * 1. Module className
-     * 2. Theme className
-     * 3. Additional class `my-class`
-     */
-    expect(element.classList).toHaveLength(3);
   });
 });

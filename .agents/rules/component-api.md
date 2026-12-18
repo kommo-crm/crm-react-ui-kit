@@ -1,0 +1,20 @@
+---
+paths:
+  - "packages/ui-kit/src/components/**/*.ts"
+  - "packages/ui-kit/src/components/**/*.tsx"
+---
+
+# Component API and behaviour
+
+- When a part renders several nodes, the JSDoc of its props says which one receives `className`, `ref` and the rest props. A form control puts `className` on its wrapper and the rest on the input.
+- A consumer handler is composed with the internal one: both run, and the internal one respects `event.defaultPrevented`. A spread after an internal handler silently replaces it.
+- The props type extends the attributes of the element that is really rendered, through `React.ComponentPropsWithoutRef`.
+- A prop type is as narrow as what the component supports at runtime. Every value the type allows works: `0`, negative numbers, an empty string, an empty array, `null`.
+- A stateful component supports both the controlled and the uncontrolled mode and stays in the mode it was mounted in.
+- A size is a separate theme, `<Component>Theme` and `<Component>SmallTheme`, not a `size` prop, as in `Checkbox` and `ButtonIcon`.
+- Every public prop has JSDoc that tells the consumer what the type does not show, plus `@default` when a default exists.
+- The type of an existing public prop, its default and its DOM output stay backward compatible. A planned breaking change is marked `@uikit-v2 Issue: #<number>` at its place in the code.
+- Code that relies on private behaviour of Radix or of another component carries a comment next to it: what it relies on and what breaks on upgrade.
+- Parts of a compound component share state through `createComponentContext` and set `displayName` to `Root.Part`.
+- An overlay (menu, popup, modal, tooltip) works inside another overlay: an outside click and Escape close the topmost one only, and focus returns to its trigger.
+- Interactive elements are native elements or carry the role, name and keyboard behaviour of the matching WAI-ARIA pattern.

@@ -182,14 +182,14 @@ Then ask one question, listing the categories explicitly rather than a bare
 "anything else?" — a specific prompt is what makes the user remember the Jira
 ticket:
 
-> Кроме ссылок на код — есть что-то ещё для Related links? Тикет в Jira, PR, где
-> это всплыло, обсуждение в Slack, дизайн-док, уже существующая связанная Issue?
+> Besides the code links, is there anything else for Related links? A ticket, the PR
+> where this came up, a chat discussion, a design doc, an existing related Issue?
 
 Rules:
 
 - **Ask even when you already found a PR.** A PR is not a Jira ticket, and a
   Jira ticket is not a discussion thread.
-- **Accept "нет" as a complete answer** and move on with code links only. The
+- **Accept "no" as a complete answer** and move on with code links only. The
   requirement is that the question was asked, not that links exist.
 - **Never fill the field with only self-derived code paths and call it done.**
   A `Related links` section holding nothing but the two files you just edited
@@ -212,9 +212,9 @@ command -v gh >/dev/null && gh auth status 2>&1 | head -3 || echo "no gh"
 
 | Result | Path | Announce |
 | --- | --- | --- |
-| `gh` present and authenticated | 3b | "Создам Issue через `gh`." |
-| No `gh`, but `GH_TOKEN`/`GITHUB_TOKEN` set | 3c | "`gh` нет, создам через API с токеном из env." |
-| Neither | 3d | "Ни `gh`, ни токена — открою предзаполненную форму, останется нажать Create." |
+| `gh` present and authenticated | 3b | "I will create the Issue with `gh`." |
+| No `gh`, but `GH_TOKEN`/`GITHUB_TOKEN` set | 3c | "No `gh`, I will create it through the API with the token from env." |
+| Neither | 3d | "Neither `gh` nor a token: I will open a prefilled form, you only press Create." |
 
 **A token exported in an interactive shell does not reach these commands.** Each
 command runs in a fresh shell initialised from the user's profile, so shell state
@@ -528,7 +528,7 @@ Placement rules:
 Do NOT write:
 
 ```ts
-// ❌ TODO потом переделать потому что API неудобный
+// ❌ TODO redo this later because the API is inconvenient
 // ❌ @uikit-v2 we should probably redesign this whole area, see the discussion
 //    in the PR, roughly the plan is to first deprecate, then in 2.0 remove…
 // ❌ @uikit-v2 Issue: #TBD

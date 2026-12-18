@@ -233,7 +233,11 @@ export const CheckboxGroupPlaygroundItem = ({
     props={props}
   >
     {({ variant, ...restProps }) => (
-      <CheckboxGroup {...restProps} theme={CheckboxGroupTheme}>
+      <CheckboxGroup
+        {...restProps}
+        theme={CheckboxGroupTheme}
+        onChange={() => undefined}
+      >
         {variantChildrenMap[variant]}
       </CheckboxGroup>
     )}

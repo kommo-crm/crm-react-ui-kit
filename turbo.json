@@ -1,12 +1,12 @@
 {
   "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": ["*.config.mjs", "tsconfig.base.json"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]
     },
     "lint": {
-      "inputs": ["**/*.{ts,tsx,js,jsx,mjs,cjs}"],
       "outputs": []
     },
     "test": {
