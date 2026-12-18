@@ -17,15 +17,14 @@ export interface CalloutProps extends DivProps {
    */
   theme: CalloutThemeType;
   /**
-   * Shows the icon of the theme. Turn it off only where the space is narrow:
-   * the text gets 28 px more width.
+   * Shows the icon of the theme. Without the icon the text gets 28 px more
+   * width.
    * @default true
    */
   isIconAvailable?: boolean;
   /**
    * Close handler. When it is passed, a close button is rendered in the top
-   * right corner. Use it only for a non-blocking message that becomes
-   * irrelevant after reading.
+   * right corner.
    */
   onClose?: (event: React.MouseEvent<HTMLButtonElement>) => void;
 }

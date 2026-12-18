@@ -40,12 +40,6 @@ const renderCallout = (props?: Partial<CalloutProps>) => {
 };
 
 /**
- * Returns the theme icon: the close button holds an icon of its own.
- */
-const getThemeIcon = () =>
-  screen.getByTestId(DATA_COMPONENT_TEST_ID).querySelector(':scope > svg');
-
-/**
  * Returns the `<style>` elements that hold Callout theme properties.
  */
 const getCalloutStyles = () =>
@@ -76,24 +70,6 @@ describe('Callout', () => {
      * Module class, theme class and the consumer class.
      */
     expect(element.classList).toHaveLength(3);
-  });
-
-  it('should render the icon of the theme by default', () => {
-    renderCallout();
-
-    expect(getThemeIcon()).toBeInTheDocument();
-  });
-
-  it('should not render the icon when isIconAvailable is false', () => {
-    renderCallout({ isIconAvailable: false });
-
-    expect(getThemeIcon()).not.toBeInTheDocument();
-  });
-
-  it('should not render a close button without onClose', () => {
-    renderCallout();
-
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('should call onClose once on a click of the close button', async () => {

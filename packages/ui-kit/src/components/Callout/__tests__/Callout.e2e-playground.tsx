@@ -119,7 +119,7 @@ export const CalloutErrorPlaygroundItem = ({
 );
 
 /**
- * Consumer theme made before the close icon color key existed.
+ * Consumer theme that does not set the close icon color key.
  */
 const ConsumerThemeWithoutCloseIconColor: CalloutThemeType = omit(
   CalloutInfoTheme,

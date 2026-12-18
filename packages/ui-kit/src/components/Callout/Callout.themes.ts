@@ -27,6 +27,12 @@ export type CalloutThemeType = {
   [K in CalloutOptionalKey]?: string;
 };
 
+/**
+ * Color of the close icon in the kit themes.
+ */
+const CLOSE_ICON_DEFAULT_COLOR =
+  'var(--crm-ui-kit-palette-text-secondary-dark)';
+
 const CalloutBaseValues: Omit<
   CalloutThemeType,
   'Icon' | '--crm-ui-kit-callout-background-color'
@@ -35,8 +41,7 @@ const CalloutBaseValues: Omit<
   '--crm-ui-kit-callout-border-radius':
     'var(--crm-ui-kit-border-radius-default)',
   '--crm-ui-kit-callout-icon-color': 'var(--crm-ui-kit-palette-text-primary)',
-  '--crm-ui-kit-callout-close-icon-color':
-    'var(--crm-ui-kit-palette-text-secondary-dark)',
+  '--crm-ui-kit-callout-close-icon-color': CLOSE_ICON_DEFAULT_COLOR,
 };
 
 export const CalloutInfoTheme: CalloutThemeType = {
@@ -71,8 +76,7 @@ export const CalloutErrorTheme: CalloutThemeType = {
  * Color of the close icon. A consumer theme made without the key gets the
  * color of the kit themes.
  */
-const CLOSE_ICON_COLOR =
-  'var(--crm-ui-kit-callout-close-icon-color, var(--crm-ui-kit-palette-text-secondary-dark))';
+const CLOSE_ICON_COLOR = `var(--crm-ui-kit-callout-close-icon-color, ${CLOSE_ICON_DEFAULT_COLOR})`;
 
 /**
  * Theme of the close button. The icon takes the button color in every state.
