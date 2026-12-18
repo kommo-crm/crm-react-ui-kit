@@ -12,19 +12,14 @@ import * as mdx from 'eslint-plugin-mdx';
 import hooksPlugin from 'eslint-plugin-react-hooks';
 import postCssModules from 'eslint-plugin-postcss-modules';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
+import jest from 'eslint-plugin-jest';
 
-const forbidTestProperty = (property, message) =>
-  ['describe', 'it', 'test'].map((object) => ({ object, property, message }));
-
-const FOCUSED_TESTS = forbidTestProperty(
-  'only',
-  'A focused test hides the rest of the file.'
-);
-
-/** Jest aliases of `only` and `skip`. */
-const TEST_ALIASES = ['fit', 'fdescribe', 'xit', 'xtest', 'xdescribe'].map(
-  (name) => ({ name, message: 'Write a plain test: it must always run.' })
-);
+/** Bans `only` in e2e tests: `eslint-plugin-jest` checks only unit tests. */
+const FOCUSED_TESTS = ['describe', 'it', 'test'].map((object) => ({
+  object,
+  property: 'only',
+  message: 'A focused test hides the rest of the file.',
+}));
 
 /** @type {import{"eslint"}.Linter.FlatConfig[]} */
 export default tseslint.config(
@@ -551,19 +546,30 @@ export default tseslint.config(
       'import/no-cycle': 'error',
       '@typescript-eslint/no-explicit-any': 'error',
       'no-restricted-properties': ['error', ...FOCUSED_TESTS],
-      'no-restricted-globals': ['error', ...TEST_ALIASES],
     },
   },
   {
-    /** E2e tests skip the platforms where the picture is the same. */
+    /** E2e tests run in Playwright and skip the platforms where the picture is the same. */
+    ...jest.configs['flat/recommended'],
     files: ['**/*.test.{ts,tsx}'],
     ignores: ['**/*.e2e.test.tsx'],
     rules: {
-      'no-restricted-properties': [
-        'error',
-        ...FOCUSED_TESTS,
-        ...forbidTestProperty('skip', 'A skipped test checks nothing.'),
-      ],
+      ...jest.configs['flat/recommended'].rules,
+      /** ESLint runs with `--quiet` and hides warnings. */
+      'jest/no-disabled-tests': 'error',
+      'jest/no-focused-tests': 'error',
+      /** `jest/no-focused-tests` checks `only` here. */
+      'no-restricted-properties': 'off',
+    },
+  },
+  {
+    /** Test helpers declare tests too, so they must not focus or skip them. */
+    files: ['**/src/tests/unit/*.{ts,tsx}'],
+    plugins: { jest },
+    rules: {
+      'jest/no-disabled-tests': 'error',
+      'jest/no-focused-tests': 'error',
+      'jest/no-test-prefixes': 'error',
     },
   },
   {

@@ -47,6 +47,11 @@
       "count": 1
     }
   },
+  "src/components/ContextMenu/__tests__/ContextMenu.test.tsx": {
+    "jest/no-conditional-expect": {
+      "count": 9
+    }
+  },
   "src/components/ContextMenu/components/Content/Content.tsx": {
     "import/no-cycle": {
       "count": 1
@@ -151,8 +156,18 @@
       "count": 1
     }
   },
+  "src/components/InlineInput/__tests__/InlineInput.test.tsx": {
+    "jest/no-identical-title": {
+      "count": 1
+    }
+  },
   "src/components/Input/Input.tsx": {
     "jsx-a11y/no-static-element-interactions": {
+      "count": 1
+    }
+  },
+  "src/components/Input/__tests__/Input.test.tsx": {
+    "jest/no-identical-title": {
       "count": 1
     }
   },
@@ -215,6 +230,11 @@
       "count": 1
     }
   },
+  "src/components/TextArea/__tests__/TextArea.test.tsx": {
+    "jest/no-identical-title": {
+      "count": 1
+    }
+  },
   "src/lib/react/createComponentContext/createComponentContext.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 2
@@ -228,6 +248,11 @@
   "src/tests/e2e/utils.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 8
+    }
+  },
+  "src/tests/unit/__tests__/packageExports.test.ts": {
+    "jest/no-conditional-expect": {
+      "count": 1
     }
   }
 }
