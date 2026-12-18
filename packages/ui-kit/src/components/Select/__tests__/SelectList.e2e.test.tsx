@@ -36,6 +36,24 @@ const SHORT_VIEWPORT_SCENARIOS: SelectListScenario[] = [
   'pageBottomWithoutFlip',
 ];
 
+/**
+ * Loads the fonts before the Select mounts. The page scrolls to the open
+ * list once, by the height the list has at that moment: with a fallback
+ * font the options have another height, and the scroll depends on
+ * the time the font takes to load.
+ */
+test.beforeEach(async ({ page }) => {
+  await page.evaluate(async () => {
+    const loads: Promise<FontFace>[] = [];
+
+    document.fonts.forEach((font) => {
+      loads.push(font.load());
+    });
+
+    await Promise.all(loads);
+  });
+});
+
 const setShortViewport = async (page: Page, scenario: SelectListScenario) => {
   const viewportSize = page.viewportSize();
 

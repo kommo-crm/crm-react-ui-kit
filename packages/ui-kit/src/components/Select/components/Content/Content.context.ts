@@ -55,6 +55,11 @@ export interface SelectStatus {
 
 export interface SelectListContextProps extends ListNavigation {
   /**
+   * Passes the keys of a part to the options: the arrows and Enter.
+   * Space and Escape stay with the part.
+   */
+  onKeyDown: KeyboardEventHandler<HTMLElement>;
+  /**
    * The `ul` with the options; null until the options are rendered.
    */
   listRef: RefObject<HTMLUListElement>;

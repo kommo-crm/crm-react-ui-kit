@@ -1,5 +1,5 @@
-import React, { type ReactNode } from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import React, { type CSSProperties, type ReactNode } from 'react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
@@ -44,6 +44,31 @@ beforeEach(() => {
 
 afterEach(() => {
   delete (Element.prototype as Partial<Element>).scrollIntoView;
+});
+
+/**
+ * Style that the placement of the list box gives; undefined – the one
+ * jsdom gives.
+ */
+let mockPlacementStyle: CSSProperties | undefined;
+
+jest.mock('../components/List/hooks', () => {
+  const hooks = jest.requireActual('../components/List/hooks');
+
+  return {
+    ...hooks,
+    useListPlacement: (options: object) => {
+      const placement = hooks.useListPlacement(options);
+
+      return mockPlacementStyle
+        ? { ...placement, style: mockPlacementStyle }
+        : placement;
+    },
+  };
+});
+
+afterEach(() => {
+  mockPlacementStyle = undefined;
 });
 
 const ITEMS: SelectItem[] = [
@@ -173,6 +198,14 @@ describe('Select.Content', () => {
     expect(queryBox()).toHaveStyle({ zIndex: 7 });
   });
 
+  it('should put the placement of the list box over the style of the consumer', () => {
+    mockPlacementStyle = { top: '10px', left: '20px' };
+
+    renderContent({ style: { zIndex: 7, top: '1px' } });
+
+    expect(queryBox()).toHaveStyle({ zIndex: 7, top: '10px', left: '20px' });
+  });
+
   it('should run the click handler of the consumer and keep the list open on a click inside', async () => {
     const onClickCapture = jest.fn();
 
@@ -186,6 +219,50 @@ describe('Select.Content', () => {
     await userEvent.click(screen.getByText('outside'));
 
     expect(queryBox()).not.toBeInTheDocument();
+  });
+
+  it('should run the press handlers of the consumer next to the press handling of the list', async () => {
+    const onPointerDownCapture = jest.fn();
+    const onMouseDown = jest.fn();
+
+    renderContent({ onPointerDownCapture, onMouseDown, footer: 'Footer' });
+
+    await act(() => new Promise((resolve) => setTimeout(resolve)));
+
+    const footer = screen.getByText('Footer');
+
+    fireEvent.pointerDown(footer);
+
+    const isPressLeft = fireEvent.mouseDown(footer);
+
+    fireEvent.click(screen.getByText('outside'), { detail: 1 });
+
+    expect(onPointerDownCapture).toHaveBeenCalledTimes(1);
+    expect(onMouseDown).toHaveBeenCalledTimes(1);
+    expect(isPressLeft).toBe(false);
+    expect(queryBox()).toBeInTheDocument();
+  });
+
+  it('should leave a press to the consumer that prevents its default', async () => {
+    renderContent({
+      onMouseDown: (event) => event.preventDefault(),
+      footer: <button type="button">Apply</button>,
+    });
+
+    const list = screen.getByRole('list');
+    const apply = screen.getByRole('button', { name: 'Apply' });
+
+    act(() => {
+      list.focus();
+    });
+    fireEvent.mouseDown(apply);
+    act(() => {
+      list.blur();
+    });
+    fireEvent.mouseUp(apply);
+    await act(() => new Promise((resolve) => setTimeout(resolve)));
+
+    expect(document.body).toHaveFocus();
   });
 
   it('should run the focus handlers of the consumer and close the list when the focus leaves it', async () => {
@@ -376,6 +453,14 @@ describe('Select.Content keys', () => {
 
     expect(queryBox()).not.toBeInTheDocument();
     expect(onOpenChange.mock.calls).toEqual([[false]]);
+  });
+
+  it('should keep the list open on a key in the place of Escape that is not Escape', () => {
+    renderContent();
+
+    fireEvent.keyDown(screen.getByRole('list'), { key: 'q', code: 'Escape' });
+
+    expect(queryBox()).toBeInTheDocument();
   });
 
   it('should leave Escape unhandled when the open state is controlled', async () => {
@@ -661,6 +746,31 @@ describe('Select.List inside Select.Content', () => {
       )
     );
   });
+
+  it.each([
+    [
+      'Select.Viewport',
+      <Select.Viewport key="viewport">{renderOptions()}</Select.Viewport>,
+    ],
+    ['Select.Footer', <Select.Footer key="footer">Footer</Select.Footer>],
+  ])(
+    'should throw for %s of a Select in the footer without its own Select.Content',
+    (name, part) => {
+      const error = getRenderError(
+        <OpenSelect>
+          <Select.Content theme={SelectListTheme}>
+            <Select.Footer>
+              <OpenSelect>{part}</OpenSelect>
+            </Select.Footer>
+          </Select.Content>
+        </OpenSelect>
+      );
+
+      expect(error).toEqual(
+        new Error(`\`${name}\` must be used within \`Select.Content\``)
+      );
+    }
+  );
 
   it('should render a Select.List of a Select in the footer', async () => {
     render(

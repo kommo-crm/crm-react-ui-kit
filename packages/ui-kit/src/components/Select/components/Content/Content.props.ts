@@ -10,8 +10,8 @@ export type ContentPortalProps = {
    */
   children: ReactElement;
   /**
-   * The element the list box is rendered into; without it the box
-   * stays in place.
+   * The element the list box is rendered into through a portal. Without it
+   * the box is rendered inside the Select.
    */
   container?: Element | DocumentFragment | null;
 };

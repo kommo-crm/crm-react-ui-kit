@@ -2,6 +2,8 @@ import React, { createRef } from 'react';
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
+import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
+
 import { noop } from '@ui-kit/utils';
 
 import {
@@ -49,6 +51,24 @@ const renderDropdownList = (
 };
 
 describe('DropdownList', () => {
+  itFollowsComponentContract({
+    component: DropdownList,
+    displayName: 'DropdownList',
+    props: { theme: DropdownListTheme, isOpened: true, children: 'Item' },
+  });
+
+  itFollowsComponentContract({
+    component: DropdownListHeader,
+    displayName: 'DropdownList.Header',
+    props: { children: 'Header' },
+  });
+
+  itFollowsComponentContract({
+    component: DropdownListFooter,
+    displayName: 'DropdownList.Footer',
+    props: { children: 'Footer' },
+  });
+
   it('should be defined', () => {
     expect(DropdownList).toBeDefined();
   });
@@ -103,37 +123,6 @@ describe('DropdownList', () => {
     expect(viewportRef.current).toContainElement(screen.getByText('Item 1'));
     expect(viewportRef.current).not.toHaveTextContent('Header');
     expect(viewportRef.current).not.toHaveTextContent('Footer');
-  });
-
-  it('should pass ref, className and the rest props to a section', () => {
-    const headerRef = createRef<HTMLDivElement>();
-    const footerRef = createRef<HTMLDivElement>();
-
-    renderDropdownList({
-      children: (
-        <>
-          <DropdownListHeader
-            ref={headerRef}
-            className="header-class"
-            data-testid="header"
-          >
-            Header
-          </DropdownListHeader>
-          <DropdownListFooter
-            ref={footerRef}
-            className="footer-class"
-            data-testid="footer"
-          >
-            Footer
-          </DropdownListFooter>
-        </>
-      ),
-    });
-
-    expect(headerRef.current).toBe(screen.getByTestId('header'));
-    expect(headerRef.current).toHaveClass('header-class');
-    expect(footerRef.current).toBe(screen.getByTestId('footer'));
-    expect(footerRef.current).toHaveClass('footer-class');
   });
 });
 
