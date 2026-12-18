@@ -1,5 +1,6 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
 import { SelectButtonLightTheme } from '@ui-kit/components/SelectButton';
@@ -128,6 +129,24 @@ describe('Select', () => {
       value: 'Option 2',
       option: 'Option 2',
     });
+  });
+
+  it('should select the first value without a React warning', async () => {
+    const consoleErrorSpy = jest
+      .spyOn(console, 'error')
+      .mockImplementation(noop);
+
+    const { container } = renderSelect();
+
+    await userEvent.click(screen.getByRole('button'));
+    await userEvent.click(screen.getAllByRole('option')[1]);
+
+    expect(container.querySelector('input[type="hidden"]')).toHaveValue(
+      'Option 2'
+    );
+    expect(consoleErrorSpy).not.toHaveBeenCalled();
+
+    consoleErrorSpy.mockRestore();
   });
 
   it('should does not open the dropdown list when disabled', () => {
