@@ -1,0 +1,23 @@
+.search_clear {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+
+  width: var(--crm-ui-kit-search-icon-size);
+  height: var(--crm-ui-kit-search-icon-size);
+  margin: 0;
+  padding: 0;
+
+  border: 0;
+  background: none;
+
+  color: var(--crm-ui-kit-search-clear-color);
+
+  cursor: pointer;
+}
+
+.search_clear > svg {
+  width: 100%;
+  height: 100%;
+}

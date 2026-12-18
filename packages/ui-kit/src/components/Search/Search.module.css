@@ -1,0 +1,21 @@
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--crm-ui-kit-search-gap);
+
+  /**
+   * The bottom line lies outside the 36 px of the field, as in the design,
+   * so the height counts only the content and the padding.
+   */
+  box-sizing: content-box;
+  height: calc(
+    var(--crm-ui-kit-search-height) - 2 * var(--crm-ui-kit-search-padding)
+  );
+  padding: var(--crm-ui-kit-search-padding);
+
+  border-width: var(--crm-ui-kit-search-border-width);
+  border-style: solid;
+  border-color: var(--crm-ui-kit-search-border-color);
+
+  background-color: var(--crm-ui-kit-search-background-color);
+}

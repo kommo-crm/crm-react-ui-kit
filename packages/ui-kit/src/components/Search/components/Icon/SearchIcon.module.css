@@ -1,0 +1,16 @@
+.search_icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+
+  width: var(--crm-ui-kit-search-icon-size);
+  height: var(--crm-ui-kit-search-icon-size);
+
+  color: var(--crm-ui-kit-search-icon-color);
+}
+
+.search_icon > svg {
+  width: 100%;
+  height: 100%;
+}
