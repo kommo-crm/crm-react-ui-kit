@@ -35,17 +35,39 @@
   );
 }
 
+.scroll_area:not(:first-child) {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
 .scroll_area:not(:last-child) {
   border-bottom-right-radius: 0;
   border-bottom-left-radius: 0;
 }
 
+/**
+ * The header and the footer span the column of the scrollbar too.
+ */
+.header,
 .footer {
   flex: none;
   margin-right: calc(-1 * var(--crm-ui-kit-list-padding-right));
 }
 
-.listToTop {
-  top: auto;
-  bottom: var(--crm-ui-kit-list-to-top-bottom, var(--crm-ui-kit-list-top));
+.header {
+  border-top-left-radius: calc(
+    var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
+  );
+  border-top-right-radius: calc(
+    var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
+  );
+}
+
+.footer {
+  border-bottom-right-radius: calc(
+    var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
+  );
+  border-bottom-left-radius: calc(
+    var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
+  );
 }

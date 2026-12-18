@@ -1,0 +1,533 @@
+import React, { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useOnOutsideClick } from '@kommo-crm/react-hooks';
+import '@testing-library/jest-dom';
+
+import { SelectButtonLightTheme } from '@ui-kit/components/SelectButton';
+
+import { noop } from '@ui-kit/utils';
+
+import { Select, SelectItemTheme, SelectListTheme } from '..';
+
+import { SelectItem } from '../Select.types';
+import { SelectRootTheme } from '../Select.theme';
+import { type List } from '../components/List';
+import { useSelectListContext } from '../components/List/List.context';
+
+/**
+ * jsdom has no ResizeObserver, Radix ScrollArea inside the list needs one.
+ */
+class ResizeObserverMock {
+  observe = noop;
+
+  unobserve = noop;
+
+  disconnect = noop;
+}
+
+const scrollIntoViewMock = jest.fn();
+
+beforeAll(() => {
+  Object.defineProperty(window, 'ResizeObserver', {
+    configurable: true,
+    value: ResizeObserverMock,
+  });
+});
+
+beforeEach(() => {
+  scrollIntoViewMock.mockClear();
+
+  Object.defineProperty(Element.prototype, 'scrollIntoView', {
+    configurable: true,
+    writable: true,
+    value: scrollIntoViewMock,
+  });
+});
+
+afterEach(() => {
+  delete (Element.prototype as Partial<Element>).scrollIntoView;
+});
+
+const ITEMS: SelectItem[] = [
+  { value: 'Option 1', option: 'Option 1' },
+  { value: 'Option 2', option: 'Option 2' },
+  { value: 'Option 3', option: 'Option 3' },
+];
+
+type TestSelectProps = Omit<
+  Partial<React.ComponentProps<typeof Select.List>>,
+  'children' | 'theme'
+> & {
+  listRef?: React.Ref<HTMLUListElement>;
+  items?: SelectItem[];
+  label?: string;
+  onChange?: (item: SelectItem) => void;
+};
+
+/**
+ * The type of the `Select.List` part has no `ref`, though the part passes it.
+ */
+const SelectList = Select.List as typeof List;
+
+const TestSelect = (props: TestSelectProps) => {
+  const {
+    items = ITEMS,
+    label = 'outer',
+    onChange = noop,
+    className = `${label}-list`,
+    listRef,
+    ...listProps
+  } = props;
+
+  return (
+    <Select.Root theme={SelectRootTheme} onChange={onChange}>
+      <Select.Button theme={SelectButtonLightTheme} aria-label={label}>
+        <Select.Value placeholder={label} />
+      </Select.Button>
+      <SelectList
+        ref={listRef}
+        theme={SelectListTheme}
+        className={className}
+        {...listProps}
+      >
+        {items.map((item, index) => (
+          <Select.Item
+            theme={SelectItemTheme}
+            key={item.value}
+            item={item}
+            index={index}
+          />
+        ))}
+      </SelectList>
+    </Select.Root>
+  );
+};
+
+const renderSelect = (props: TestSelectProps = {}) => {
+  const onChangeMock = jest.fn();
+
+  const result = render(
+    <div>
+      <TestSelect onChange={onChangeMock} {...props} />
+      <span>outside</span>
+    </div>
+  );
+
+  return { ...result, onChangeMock };
+};
+
+/**
+ * `Select.List` does not pass the rest props to the `ul`,
+ * so a list is found by the class of its box.
+ */
+const queryList = (label = 'outer') => {
+  return document.querySelector<HTMLElement>(`.${label}-list ul`);
+};
+
+const getList = (label = 'outer') => {
+  const list = queryList(label);
+
+  if (!list) {
+    throw new Error(`The ${label} list is not rendered`);
+  }
+
+  return list;
+};
+
+const openList = async (label = 'outer') => {
+  await userEvent.click(screen.getByRole('button', { name: label }));
+
+  return getList(label);
+};
+
+const getBox = (list: HTMLElement) => {
+  const box = list.closest('.outer-list');
+
+  if (!(box instanceof HTMLElement)) {
+    throw new Error('The list box is not rendered');
+  }
+
+  return box;
+};
+
+/**
+ * Focuses the field when React attaches it, before the effects of the list.
+ */
+const focusOnMount = (node: HTMLInputElement | null) => {
+  node?.focus();
+};
+
+const clickOutside = async () => {
+  await userEvent.click(screen.getByText('outside'));
+};
+
+describe('Select.List', () => {
+  describe('ref and className', () => {
+    it('should point the ref to the list of the options', async () => {
+      const ref = React.createRef<HTMLUListElement>();
+
+      renderSelect({ listRef: ref });
+
+      const list = await openList();
+
+      expect(ref.current).toBe(list);
+      expect(list).toContainElement(screen.getAllByRole('listitem')[0]);
+    });
+
+    it('should put the className on the list box around the options', async () => {
+      renderSelect();
+
+      const list = await openList();
+
+      expect(getBox(list)).not.toBe(list);
+    });
+  });
+
+  describe('options', () => {
+    it('should take every child as an option', async () => {
+      const { onChangeMock } = renderSelect();
+
+      const list = await openList();
+
+      list.focus();
+      await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{Enter}');
+
+      expect(onChangeMock).toHaveBeenCalledWith(ITEMS[2]);
+    });
+
+    it('should not select a hovered option that is gone from the new children', async () => {
+      const { onChangeMock, rerender } = renderSelect();
+
+      const list = await openList();
+
+      list.focus();
+      await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
+
+      rerender(
+        <div>
+          <TestSelect onChange={onChangeMock} items={ITEMS.slice(0, 1)} />
+          <span>outside</span>
+        </div>
+      );
+
+      await userEvent.keyboard('{Enter}');
+
+      expect(onChangeMock).not.toHaveBeenCalled();
+
+      await userEvent.keyboard('{ArrowDown}{Enter}');
+
+      expect(onChangeMock).toHaveBeenCalledWith(ITEMS[0]);
+    });
+  });
+
+  describe('footer', () => {
+    it('should render the footer in the list box after the options', async () => {
+      renderSelect({
+        footer: <input aria-label="custom value" />,
+      });
+
+      const list = await openList();
+      const box = getBox(list);
+      const footer = screen.getByRole('textbox', { name: 'custom value' });
+
+      expect(list).not.toContainElement(footer);
+      expect(box).toContainElement(footer);
+      expect(box.lastElementChild).toContainElement(footer);
+      expect(box.lastElementChild).not.toContainElement(list);
+      expect(screen.getAllByRole('listitem')).toHaveLength(ITEMS.length);
+    });
+
+    it('should render a component of the consumer as the footer', async () => {
+      const DeadlineFooter = () => <button type="button">Custom date</button>;
+
+      renderSelect({ footer: <DeadlineFooter /> });
+
+      await openList();
+
+      expect(
+        screen.getByRole('button', { name: 'Custom date' })
+      ).toBeInTheDocument();
+      expect(screen.getAllByRole('listitem')).toHaveLength(ITEMS.length);
+    });
+
+    it.each([
+      ['null', null],
+      ['undefined', undefined],
+      ['false', false],
+      ['true', true],
+      ['an empty string', ''],
+    ])('should render no footer for %s', async (_, footer) => {
+      renderSelect({ footer });
+
+      const list = await openList();
+
+      expect(getBox(list).childElementCount).toBe(1);
+    });
+
+    it('should keep the list open on a click inside the footer', async () => {
+      renderSelect({ footer: <input aria-label="custom value" /> });
+
+      await openList();
+      await userEvent.click(
+        screen.getByRole('textbox', { name: 'custom value' })
+      );
+
+      expect(queryList()).toBeInTheDocument();
+    });
+
+    it('should leave the keys of the footer content to it', async () => {
+      const { onChangeMock } = renderSelect({
+        footer: <input aria-label="custom value" />,
+      });
+
+      await openList();
+
+      const input = screen.getByRole('textbox', { name: 'custom value' });
+
+      await userEvent.type(input, ' 1{ArrowDown}{Enter}');
+
+      expect(input).toHaveValue(' 1');
+      expect(onChangeMock).not.toHaveBeenCalled();
+      expect(queryList()).toBeInTheDocument();
+    });
+
+    it('should give the navigation of the list to the content that asks for it', async () => {
+      const SearchField = () => {
+        const { onKeyDown } = useSelectListContext('SearchField');
+
+        return <input aria-label="search" onKeyDown={onKeyDown} />;
+      };
+
+      const { onChangeMock } = renderSelect({ footer: <SearchField /> });
+
+      await openList();
+      await userEvent.click(screen.getByRole('textbox', { name: 'search' }));
+      await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+
+      expect(onChangeMock).toHaveBeenCalledWith(ITEMS[1]);
+    });
+  });
+
+  describe('outside click', () => {
+    it('should close the list on a click outside', async () => {
+      renderSelect();
+
+      await openList();
+      await clickOutside();
+
+      expect(queryList()).not.toBeInTheDocument();
+    });
+
+    it('should keep the list open on a click in a layer the footer renders through a portal', async () => {
+      const FooterWithLayer = () => {
+        return (
+          <>
+            footer
+            {createPortal(<button type="button">layer</button>, document.body)}
+          </>
+        );
+      };
+
+      renderSelect({ footer: <FooterWithLayer /> });
+
+      await openList();
+      await userEvent.click(screen.getByRole('button', { name: 'layer' }));
+
+      expect(queryList()).toBeInTheDocument();
+    });
+
+    it('should keep the list open on a click in the footer content that React does not render', async () => {
+      const appendCalendar = (node: HTMLDivElement | null) => {
+        if (node && !node.hasChildNodes()) {
+          const day = document.createElement('button');
+
+          day.textContent = '18';
+          node.appendChild(day);
+        }
+      };
+
+      renderSelect({ footer: <div ref={appendCalendar} /> });
+
+      await openList();
+      await userEvent.click(screen.getByRole('button', { name: '18' }));
+
+      expect(queryList()).toBeInTheDocument();
+    });
+
+    it('should keep the list open on a click on an option of a Select in the footer', async () => {
+      const onInnerChange = jest.fn();
+
+      renderSelect({
+        footer: <TestSelect label="inner" onChange={onInnerChange} />,
+      });
+
+      await openList();
+
+      const innerList = await openList('inner');
+
+      await userEvent.click(within(innerList).getByText('Option 3'));
+
+      expect(onInnerChange).toHaveBeenCalledWith(ITEMS[2]);
+      expect(queryList('inner')).not.toBeInTheDocument();
+      expect(queryList()).toBeInTheDocument();
+    });
+
+    it('should close only the topmost list on a click outside', async () => {
+      renderSelect({ footer: <TestSelect label="inner" /> });
+
+      await openList();
+      await openList('inner');
+      await clickOutside();
+
+      expect(queryList('inner')).not.toBeInTheDocument();
+      expect(queryList()).toBeInTheDocument();
+
+      await clickOutside();
+
+      expect(queryList()).not.toBeInTheDocument();
+    });
+
+    it('should leave a click outside to a layer of the footer that holds the focus', async () => {
+      const FooterWithPopup = () => {
+        const [isPopupOpen, setIsPopupOpen] = useState(false);
+
+        return (
+          <>
+            <button type="button" onClick={() => setIsPopupOpen(true)}>
+              open popup
+            </button>
+            {isPopupOpen &&
+              createPortal(
+                <input aria-label="popup field" ref={focusOnMount} />,
+                document.body
+              )}
+          </>
+        );
+      };
+
+      renderSelect({ footer: <FooterWithPopup /> });
+
+      await openList();
+      await userEvent.click(screen.getByRole('button', { name: 'open popup' }));
+
+      expect(
+        screen.getByRole('textbox', { name: 'popup field' })
+      ).toHaveFocus();
+
+      await clickOutside();
+
+      expect(queryList()).toBeInTheDocument();
+
+      await clickOutside();
+
+      expect(queryList()).not.toBeInTheDocument();
+    });
+
+    it('should close the list on a click outside when the footer has its own outside click handler', async () => {
+      const onFooterOutsideClick = jest.fn();
+
+      const Calendar = () => {
+        const ref = useRef<HTMLDivElement>(null);
+
+        useOnOutsideClick({ ref, handler: onFooterOutsideClick });
+
+        return <div ref={ref}>calendar</div>;
+      };
+
+      /**
+       * The calendar opens after the list, so its handler is the last one
+       * in the stack of `useOnOutsideClick` and the only one it calls.
+       */
+      const FooterWithCalendar = () => {
+        const [isCalendarShown, setIsCalendarShown] = useState(false);
+
+        return isCalendarShown ? (
+          <Calendar />
+        ) : (
+          <button type="button" onClick={() => setIsCalendarShown(true)}>
+            show calendar
+          </button>
+        );
+      };
+
+      renderSelect({ footer: <FooterWithCalendar /> });
+
+      await openList();
+      await userEvent.click(
+        screen.getByRole('button', { name: 'show calendar' })
+      );
+
+      /**
+       * `useOnOutsideClick` registers the handler on the next tick.
+       */
+      await act(() => new Promise((resolve) => setTimeout(resolve)));
+
+      await clickOutside();
+
+      expect(onFooterOutsideClick).toHaveBeenCalled();
+      expect(queryList()).not.toBeInTheDocument();
+    });
+
+    it('should close only a Select in the footer with Escape', async () => {
+      renderSelect({ footer: <TestSelect label="inner" /> });
+
+      await openList();
+      await openList('inner');
+      await userEvent.keyboard('{Escape}');
+
+      expect(queryList('inner')).not.toBeInTheDocument();
+      expect(queryList()).toBeInTheDocument();
+    });
+  });
+
+  describe('focus and page scroll', () => {
+    it('should focus the list of the options when opened', async () => {
+      renderSelect();
+
+      const list = await openList();
+
+      expect(list).toHaveFocus();
+    });
+
+    it('should keep the focus that the content of the list box took on open', async () => {
+      renderSelect({
+        footer: <input aria-label="search" ref={focusOnMount} />,
+      });
+
+      await openList();
+
+      expect(screen.getByRole('textbox', { name: 'search' })).toHaveFocus();
+    });
+
+    it('should scroll the page to the list once when it opens without flipping', async () => {
+      renderSelect({ avoidCollisions: false });
+
+      const list = await openList();
+
+      expect(scrollIntoViewMock).toHaveBeenCalledTimes(1);
+      expect(scrollIntoViewMock).toHaveBeenCalledWith({ block: 'nearest' });
+      expect(scrollIntoViewMock.mock.contexts[0]).toBe(getBox(list));
+    });
+
+    it('should scroll the page to a flipping list that has no anchor to measure', async () => {
+      renderSelect({ avoidCollisions: true });
+
+      const list = await openList();
+
+      await waitFor(() => {
+        expect(scrollIntoViewMock).toHaveBeenCalledTimes(1);
+      });
+      expect(scrollIntoViewMock.mock.contexts[0]).toBe(getBox(list));
+    });
+
+    it('should open without scrollIntoView in the environment', async () => {
+      delete (Element.prototype as Partial<Element>).scrollIntoView;
+
+      renderSelect({ avoidCollisions: false });
+
+      expect(await openList()).toHaveFocus();
+    });
+  });
+});

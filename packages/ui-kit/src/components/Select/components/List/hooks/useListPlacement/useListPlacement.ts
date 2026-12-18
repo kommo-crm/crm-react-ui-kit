@@ -11,10 +11,15 @@ import { type DropdownListPlacement } from '@ui-kit/components/DropdownList';
 
 import type {
   CollisionBoundary,
-  ListCssOffsets,
+  ListPlacementStyle,
   UseListPlacementOptions,
   UseListPlacementResult,
 } from './useListPlacement.types';
+
+/**
+ * Whether the list flips above when `avoidCollisions` is not passed.
+ */
+export const DEFAULT_AVOID_COLLISIONS = true;
 
 /**
  * Without explicit elements flip checks the clipping ancestors of the list,
@@ -29,18 +34,27 @@ const getFlipBoundary = (collisionBoundary?: CollisionBoundary): Boundary => {
 };
 
 /**
+ * Scrolls the page and the scrollable ancestors just enough to show the list.
+ * jsdom has no `scrollIntoView`: without the check opening a Select
+ * would throw in the unit tests of the consumers.
+ */
+const scrollPageToList = (box: HTMLElement | null) => {
+  if (box && typeof box.scrollIntoView === 'function') {
+    box.scrollIntoView({ block: 'nearest' });
+  }
+};
+
+/**
  * Resolves the vertical placement of the list with floating-ui.
- * The list itself stays positioned by CSS, so the theme offsets keep working:
- * floating-ui only decides whether it fits below or has to flip above.
+ * The list below the anchor is positioned by CSS, so the theme `top`
+ * and a class of the consumer keep working: floating-ui only decides
+ * whether it fits below or has to flip above.
  *
  * The anchor is the offset parent of the list, the box CSS positions it
  * against: the Select root or the positioned ancestor inside the portal.
- * The offset reproduces the CSS geometry for the overflow check: the list
- * starts at the `top` of the rendered 'bottom' placement and ends at the
- * `bottom` of the rendered 'top' placement, whatever sets them (the theme,
- * a consumer class or `auto`). The computed style holds only the rendered
- * placement, so each side is cached once seen; an unseen side falls back
- * to covering the anchor.
+ * The flipped list mirrors the 'bottom' one: its bottom is as far from the
+ * bottom of the anchor as its top is from the top of the anchor.
+ * The computed `top` is read while the list is below and kept for the flip.
  */
 export const useListPlacement = (
   options: UseListPlacementOptions
@@ -48,8 +62,9 @@ export const useListPlacement = (
   const {
     isOpened = false,
     focusRef,
+    boxRef,
     collisionBoundary,
-    avoidCollisions = true,
+    avoidCollisions = DEFAULT_AVOID_COLLISIONS,
   } = options;
 
   /**
@@ -60,9 +75,13 @@ export const useListPlacement = (
 
   collisionBoundaryRef.current = collisionBoundary;
 
-  const [anchor, setAnchor] = useState<Element | null>(null);
+  /**
+   * Offset parent of the list; undefined until the open list is measured,
+   * null when the list has none and nothing can be calculated.
+   */
+  const [anchor, setAnchor] = useState<Element | null | undefined>(undefined);
 
-  const cssOffsetsRef = useRef<ListCssOffsets>({});
+  const cssTopRef = useRef<number | null>(null);
   const renderedPlacementRef = useRef<DropdownListPlacement>('bottom');
 
   const { refs, elements, placement, isPositioned } = useFloating({
@@ -71,22 +90,15 @@ export const useListPlacement = (
     /**
      * Without the reference nothing is calculated and the list stays 'bottom'.
      */
-    elements: { reference: avoidCollisions ? anchor : null },
+    elements: { reference: avoidCollisions ? (anchor ?? null) : null },
     middleware: [
       offset((state) => {
-        const style = getComputedStyle(state.elements.floating);
-        const cssOffsets = cssOffsetsRef.current;
-
-        if (renderedPlacementRef.current === 'top') {
-          cssOffsets.bottom = parseFloat(style.bottom) || 0;
-        } else {
-          cssOffsets.top = parseFloat(style.top) || 0;
+        if (renderedPlacementRef.current === 'bottom') {
+          cssTopRef.current =
+            parseFloat(getComputedStyle(state.elements.floating).top) || 0;
         }
 
-        const cssOffset =
-          state.placement === 'top' ? cssOffsets.bottom : cssOffsets.top;
-
-        return (cssOffset ?? 0) - state.rects.reference.height;
+        return (cssTopRef.current ?? 0) - state.rects.reference.height;
       }),
       flip(() => ({
         crossAxis: false,
@@ -108,27 +120,48 @@ export const useListPlacement = (
   renderedPlacementRef.current = renderedPlacement;
 
   if (!isOpened) {
-    cssOffsetsRef.current = {};
+    cssTopRef.current = null;
   }
+
+  /**
+   * The style goes inline: a class of the consumer that sets `top`
+   * would otherwise keep it next to `bottom` and collapse the list.
+   */
+  const style: ListPlacementStyle | undefined =
+    renderedPlacement === 'top'
+      ? { top: 'auto', bottom: `${cssTopRef.current ?? 0}px` }
+      : undefined;
 
   const listEl = elements.floating;
 
   useLayoutEffect(() => {
-    setAnchor(listEl ? listEl.offsetParent : null);
+    setAnchor(listEl ? listEl.offsetParent : undefined);
   }, [listEl]);
 
   /**
-   * The placement is resolved asynchronously,
-   * focusing the list before it would scroll the page to the wrong side.
+   * The content of the list box may take the focus on open,
+   * e.g. a search field: the list does not take it back.
+   * The page scrolls to the list only after the side is chosen,
+   * otherwise it would scroll to the wrong side.
    */
   useLayoutEffect(() => {
-    if (isOpened) {
+    if (isOpened && !boxRef.current?.contains(document.activeElement)) {
       focusRef.current?.focus({ preventScroll: true });
     }
-  }, [isOpened, focusRef]);
+  }, [isOpened, focusRef, boxRef]);
+
+  const isSideChosen =
+    isOpened && (!avoidCollisions || isPositioned || anchor === null);
+
+  useLayoutEffect(() => {
+    if (isSideChosen) {
+      scrollPageToList(boxRef.current);
+    }
+  }, [isSideChosen, boxRef]);
 
   return {
     placement: renderedPlacement,
+    style,
     setListRef: refs.setFloating,
   };
 };

@@ -1,16 +1,12 @@
 import React, {
   forwardRef,
   MutableRefObject,
-  ReactNode,
   useCallback,
   useMemo,
   useRef,
 } from 'react';
 
-import {
-  useKeyboardListNavigation,
-  useOnOutsideClick,
-} from '@kommo-crm/react-hooks';
+import { useKeyboardListNavigation } from '@kommo-crm/react-hooks';
 
 import { Portal } from '@ui-kit/components/Portal';
 
@@ -24,9 +20,9 @@ import { useSelectContext } from '../../Select.context';
 
 import { SelectItem } from '../../Select.types';
 
-import { ListFooter } from '../ListFooter';
+import { useListOutsideClick, useListPlacement } from './hooks';
 
-import { useListPlacement } from './hooks';
+import { SelectListProvider } from './List.context';
 
 import { ListPortalProps, ListProps } from './List.props';
 
@@ -52,8 +48,9 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
     children,
     theme,
     className,
+    footer,
     collisionBoundary,
-    avoidCollisions = true,
+    avoidCollisions,
   } = props;
 
   const {
@@ -65,44 +62,32 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
     value,
   } = useSelectContext(DISPLAY_NAME);
 
-  const { items, itemsMap, itemElements, footerElements } = useMemo(() => {
+  const { items, itemsMap } = useMemo(() => {
     const map: Record<string, number> = {};
-    const elements: ReactNode[] = [];
-    const footers: ReactNode[] = [];
 
-    React.Children.toArray(children).forEach((child) => {
-      if (React.isValidElement(child) && child.type === ListFooter) {
-        footers.push(child);
-      } else {
-        elements.push(child);
+    const itemsChildren = React.Children.toArray(children).map(
+      (child, index) => {
+        if (React.isValidElement(child)) {
+          map[child.props.item.value] = index;
+
+          return { ...child.props.item };
+        }
+
+        return {};
       }
-    });
+    ) as SelectItem[];
 
-    const itemsChildren = elements.map((child, index) => {
-      if (React.isValidElement(child)) {
-        map[child.props.item.value] = index;
-
-        return { ...child.props.item };
-      }
-
-      return {};
-    }) as SelectItem[];
-
-    return {
-      items: itemsChildren,
-      itemsMap: map,
-      itemElements: elements,
-      footerElements: footers,
-    };
+    return { items: itemsChildren, itemsMap: map };
   }, [children]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
-  const { placement, setListRef } = useListPlacement({
+  const { style, setListRef } = useListPlacement({
     isOpened,
     focusRef: listRef,
+    boxRef: containerRef,
     collisionBoundary,
     avoidCollisions,
   });
@@ -117,14 +102,13 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
   );
 
   const handleOutsideClick = useCallback(() => {
-    if (isOpened) {
-      onOpen(false);
-    }
-  }, [isOpened, onOpen]);
+    onOpen(false);
+  }, [onOpen]);
 
-  useOnOutsideClick({
-    ref: containerRef,
-    handler: handleOutsideClick,
+  const outsideClickHandlers = useListOutsideClick({
+    isOpened,
+    boxRef: containerRef,
+    onOutsideClick: handleOutsideClick,
   });
 
   const handleHoveredIndexChange = (index: number) => {
@@ -162,25 +146,28 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
 
   return (
     <ListPortal container={container}>
-      <BaseList
-        className={className}
-        ref={containerRefs}
-        viewportRef={viewportRef}
-        isOpened={isOpened}
-        placement={placement}
-        theme={theme}
-        footer={footerElements.length > 0 ? footerElements : null}
-      >
-        <ul
-          ref={mergeRefs(listRef, ref)}
-          className={s.list}
-          role="list"
-          tabIndex={0}
-          onKeyDown={onKeyDown}
+      <SelectListProvider onKeyDown={onKeyDown}>
+        <BaseList
+          className={className}
+          ref={containerRefs}
+          viewportRef={viewportRef}
+          isOpened={isOpened}
+          theme={theme}
+          style={style}
+          footer={footer}
+          {...outsideClickHandlers}
         >
-          {itemElements}
-        </ul>
-      </BaseList>
+          <ul
+            ref={mergeRefs(listRef, ref)}
+            className={s.list}
+            role="list"
+            tabIndex={0}
+            onKeyDown={onKeyDown}
+          >
+            {children}
+          </ul>
+        </BaseList>
+      </SelectListProvider>
     </ListPortal>
   );
 });

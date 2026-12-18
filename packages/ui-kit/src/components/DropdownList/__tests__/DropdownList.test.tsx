@@ -79,6 +79,39 @@ describe('DropdownList', () => {
     expect(viewportRef.current).not.toContainElement(footer);
   });
 
+  it('should render the header in the list box above the scrollable viewport', () => {
+    const ref = createRef<HTMLDivElement>();
+    const viewportRef = createRef<HTMLDivElement>();
+
+    renderDropdownList({
+      ref,
+      viewportRef,
+      header: 'Header',
+      footer: 'Footer',
+    });
+
+    const zones = Array.from(ref.current?.children ?? []);
+
+    expect(zones).toHaveLength(3);
+    expect(zones[0]).toHaveTextContent('Header');
+    expect(zones[1]).toContainElement(viewportRef.current);
+    expect(zones[2]).toHaveTextContent('Footer');
+    expect(viewportRef.current).not.toHaveTextContent('Header');
+  });
+
+  it.each([
+    ['null', null],
+    ['false', false],
+    ['true', true],
+    ['an empty string', ''],
+  ])('should render no header and no footer for %s', (_, content) => {
+    const ref = createRef<HTMLDivElement>();
+
+    renderDropdownList({ ref, header: content, footer: content });
+
+    expect(ref.current?.childElementCount).toBe(1);
+  });
+
   it('should render nothing when isOpened is false', () => {
     renderDropdownList({ isOpened: false });
 

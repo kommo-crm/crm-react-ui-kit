@@ -473,7 +473,19 @@ const FooterSelect = (props: BaseSelectProps) => {
           <Select.Arrow theme={SelectArrowTheme} />
         </Select.Button>
 
-        <Select.List theme={SelectListTheme}>
+        <Select.List
+          theme={SelectListTheme}
+          footer={
+            <div style={{ padding: 8 }}>
+              <Input
+                theme={InputLightTheme}
+                value={text}
+                placeholder={i18n.t('Value')}
+                onChange={handleTextChange}
+              />
+            </div>
+          }
+        >
           {DefaultSelectItems.map((item, index) => (
             <Select.Item
               theme={SelectItemTheme}
@@ -482,15 +494,6 @@ const FooterSelect = (props: BaseSelectProps) => {
               index={index}
             />
           ))}
-
-          <Select.ListFooter style={{ padding: 8 }}>
-            <Input
-              theme={InputLightTheme}
-              value={text}
-              placeholder={i18n.t('Value')}
-              onChange={handleTextChange}
-            />
-          </Select.ListFooter>
         </Select.List>
       </Select.Root>
     </div>

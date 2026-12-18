@@ -9,17 +9,18 @@ import { type DropdownListPlacement } from '@ui-kit/components/DropdownList';
 export type CollisionBoundary = Element | null | Array<Element | null>;
 
 /**
- * Offsets of the list from its anchor set by CSS, in pixels.
+ * Inline position of the flipped list.
  */
-export interface ListCssOffsets {
+export interface ListPlacementStyle {
   /**
-   * Computed `top` in the 'bottom' placement.
+   * Always `auto`: the flipped list is held by its bottom.
    */
-  top?: number;
+  top: 'auto';
   /**
-   * Computed `bottom` in the 'top' placement.
+   * Distance from the bottom of the anchor, equal to the `top`
+   * of the list below the anchor.
    */
-  bottom?: number;
+  bottom: string;
 }
 
 /**
@@ -35,11 +36,17 @@ export interface UseListPlacementOptions {
    */
   focusRef: RefObject<HTMLElement>;
   /**
+   * Ref to the list box: the focus inside it stays on open,
+   * the page scrolls to show it.
+   */
+  boxRef: RefObject<HTMLElement>;
+  /**
    * Elements the list has to fit in besides the viewport.
    */
   collisionBoundary?: CollisionBoundary;
   /**
    * Whether the list flips above when it does not fit below.
+   * @default DEFAULT_AVOID_COLLISIONS
    */
   avoidCollisions?: boolean;
 }
@@ -52,6 +59,11 @@ export interface UseListPlacementResult {
    * Vertical placement of the list, 'bottom' while closed.
    */
   placement: DropdownListPlacement;
+  /**
+   * Inline position of the list box; undefined while the list is below
+   * and CSS positions it.
+   */
+  style?: ListPlacementStyle;
   /**
    * Callback ref for the rendered list box.
    */

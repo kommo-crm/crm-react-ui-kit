@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 
 import { noop } from '@ui-kit/utils';
 
-import { useListPlacement } from './useListPlacement';
+import { DEFAULT_AVOID_COLLISIONS, useListPlacement } from './useListPlacement';
 
 type VerticalRect = { top: number; bottom: number };
 
@@ -60,21 +60,39 @@ const createBoundary = (rect: VerticalRect) => {
   return boundary;
 };
 
+/**
+ * Placement of the last render: `result.current` of `renderHook` changes
+ * only after the layout effects of that render.
+ */
+let lastRenderedPlacement: string | null = null;
+
+/**
+ * The list flips in every case that does not say otherwise,
+ * so the cases do not depend on DEFAULT_AVOID_COLLISIONS.
+ */
 const renderUseListPlacement = (
   elements: ReturnType<typeof createElements>,
   collisionBoundary?: Element,
-  avoidCollisions?: boolean
+  avoidCollisions: boolean | 'default' = true
 ) => {
   const focusRef = { current: elements.focusTarget };
+  const boxRef = { current: elements.list };
 
   const hook = renderHook(
-    ({ isOpened }) =>
-      useListPlacement({
+    ({ isOpened }) => {
+      const result = useListPlacement({
         isOpened,
         focusRef,
+        boxRef,
         collisionBoundary,
-        avoidCollisions,
-      }),
+        avoidCollisions:
+          avoidCollisions === 'default' ? undefined : avoidCollisions,
+      });
+
+      lastRenderedPlacement = result.placement;
+
+      return result;
+    },
     { initialProps: { isOpened: false } }
   );
 
@@ -215,6 +233,74 @@ describe('useListPlacement', () => {
     expect(result.current.placement).toBe('top');
   });
 
+  it('should mirror the CSS top of the list when it flips', async () => {
+    setViewportHeight(600);
+    elements = createElements(250);
+    elements.list.style.top = '24px';
+    elements.setAnchorRect({ top: 340, bottom: 360 });
+
+    const { result, rerender } = renderUseListPlacement(elements);
+
+    rerender({ isOpened: true });
+    expect(result.current.style).toBeUndefined();
+
+    await flushPlacement();
+
+    expect(result.current.placement).toBe('top');
+    expect(result.current.style).toEqual({ top: 'auto', bottom: '24px' });
+  });
+
+  it('should leave the position to CSS while the list opens below', async () => {
+    setViewportHeight(600);
+    elements = createElements(250);
+    elements.list.style.top = '24px';
+    elements.setAnchorRect({ top: 40, bottom: 60 });
+
+    const { result, rerender } = renderUseListPlacement(elements);
+
+    rerender({ isOpened: true });
+    await flushPlacement();
+
+    expect(result.current.placement).toBe('bottom');
+    expect(result.current.style).toBeUndefined();
+  });
+
+  it('should flip with avoidCollisions turned on', async () => {
+    setViewportHeight(500);
+    elements = createElements(250);
+    elements.setAnchorRect({ top: 360, bottom: 400 });
+
+    const { result, rerender } = renderUseListPlacement(
+      elements,
+      undefined,
+      true
+    );
+
+    rerender({ isOpened: true });
+    await flushPlacement();
+
+    expect(result.current.placement).toBe('top');
+  });
+
+  it('should take DEFAULT_AVOID_COLLISIONS without avoidCollisions', async () => {
+    setViewportHeight(500);
+    elements = createElements(250);
+    elements.setAnchorRect({ top: 360, bottom: 400 });
+
+    const { result, rerender } = renderUseListPlacement(
+      elements,
+      undefined,
+      'default'
+    );
+
+    rerender({ isOpened: true });
+    await flushPlacement();
+
+    expect(result.current.placement).toBe(
+      DEFAULT_AVOID_COLLISIONS ? 'top' : 'bottom'
+    );
+  });
+
   it('should stay "bottom" with avoidCollisions turned off', async () => {
     setViewportHeight(500);
     elements = createElements(250);
@@ -304,6 +390,65 @@ describe('useListPlacement', () => {
     await flushPlacement();
 
     expect(result.current.placement).toBe('top');
+  });
+
+  it('should scroll the page to the list once, after it flips', async () => {
+    setViewportHeight(500);
+    elements = createElements(250);
+    elements.setAnchorRect({ top: 360, bottom: 400 });
+
+    const placements: Array<string | null> = [];
+
+    const { rerender } = renderUseListPlacement(elements);
+
+    elements.list.scrollIntoView = jest.fn(() => {
+      placements.push(lastRenderedPlacement);
+    });
+
+    rerender({ isOpened: true });
+    expect(elements.list.scrollIntoView).not.toHaveBeenCalled();
+
+    await flushPlacement();
+    window.dispatchEvent(new Event('scroll'));
+    await flushPlacement();
+
+    expect(elements.list.scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(elements.list.scrollIntoView).toHaveBeenCalledWith({
+      block: 'nearest',
+    });
+    expect(placements).toEqual(['top']);
+  });
+
+  it('should scroll the page to the list right away without avoidCollisions', async () => {
+    setViewportHeight(500);
+    elements = createElements(250);
+    elements.list.scrollIntoView = jest.fn();
+
+    const { rerender } = renderUseListPlacement(elements, undefined, false);
+
+    rerender({ isOpened: true });
+
+    expect(elements.list.scrollIntoView).toHaveBeenCalledTimes(1);
+
+    await flushPlacement();
+  });
+
+  it('should keep the focus that went inside the list box on open', async () => {
+    setViewportHeight(500);
+    elements = createElements(250);
+
+    const field = document.createElement('input');
+
+    elements.list.appendChild(field);
+    field.focus();
+
+    const { rerender } = renderUseListPlacement(elements);
+
+    rerender({ isOpened: true });
+
+    expect(document.activeElement).toBe(field);
+
+    await flushPlacement();
   });
 
   it('should focus the list when opened', async () => {

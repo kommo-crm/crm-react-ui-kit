@@ -12,7 +12,6 @@ import { SelectItem } from './Select.types';
 import { Button } from './components/Button';
 import { Item } from './components/Item';
 import { List } from './components/List';
-import { ListFooter } from './components/ListFooter';
 
 import { Value } from './components/Value/Value';
 import { Arrow } from './components/Arrow/Arrow';
@@ -110,7 +109,6 @@ Select.displayName = DISPLAY_NAME;
 
 Select.Root = Select;
 Select.List = List;
-Select.ListFooter = ListFooter;
 Select.Item = Item;
 Select.Button = Button;
 Select.Value = Value;

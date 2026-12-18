@@ -110,7 +110,11 @@ const SelectContent = (props: SelectContentProps) => {
         <Select.Value placeholder="Select option" />
         <Select.Arrow theme={SelectArrowTheme} />
       </Select.Button>
-      <Select.List key="list" theme={ListTheme}>
+      <Select.List
+        key="list"
+        theme={ListTheme}
+        footer={hasFooter ? <div style={{ padding: 8 }}>Footer</div> : null}
+      >
         {listItems.map((item, index) => (
           <Select.Item
             theme={SelectItemTheme}
@@ -119,9 +123,6 @@ const SelectContent = (props: SelectContentProps) => {
             index={index}
           />
         ))}
-        {hasFooter ? (
-          <Select.ListFooter style={{ padding: 8 }}>Footer</Select.ListFooter>
-        ) : null}
       </Select.List>
     </>
   );

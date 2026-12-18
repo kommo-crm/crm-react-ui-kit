@@ -14,6 +14,11 @@ export interface DropdownListProps extends HTMLAttributes<HTMLDivElement> {
    */
   children: React.ReactNode;
   /**
+   * Content above the scrolled one, e.g. a search field.
+   * It stays in place while the content scrolls.
+   */
+  header?: ReactNode;
+  /**
    * Content under the scrolled one, stays in place while it scrolls.
    * It is not clipped by the list, so its popups can go beyond it.
    */
@@ -26,12 +31,6 @@ export interface DropdownListProps extends HTMLAttributes<HTMLDivElement> {
    * Flag indicates whether the component is in the open state.
    */
   isOpened?: boolean;
-  /**
-   * Vertical placement of the list relative to its anchor.
-   * Controlled internally by the consuming component (e.g. Select),
-   * which resolves it from the available viewport space. Defaults to 'bottom'.
-   */
-  placement?: DropdownListPlacement;
   /**
    * Ref to the scrollable viewport of the list.
    */

@@ -1,0 +1,40 @@
+import { type FocusEventHandler, type RefObject } from 'react';
+
+/**
+ * Options for `useListOutsideClick`.
+ */
+export interface UseListOutsideClickOptions {
+  /**
+   * Flag, whether the list is open: only an open list listens to the clicks.
+   */
+  isOpened: boolean;
+  /**
+   * Ref to the list box. The focus on a node of the list content
+   * outside the box marks an open layer of that content.
+   */
+  boxRef: RefObject<HTMLElement>;
+  /**
+   * Callback on a click outside the list box and outside its content
+   * rendered through portals.
+   */
+  onOutsideClick: () => void;
+}
+
+/**
+ * Handlers for the list box. React calls them for the content
+ * rendered through portals too, so they tell its clicks and focus apart.
+ */
+export interface UseListOutsideClickResult {
+  /**
+   * Marks the click as one inside the list.
+   */
+  onClickCapture: () => void;
+  /**
+   * Keeps the element of the list content that holds the focus.
+   */
+  onFocusCapture: FocusEventHandler<HTMLElement>;
+  /**
+   * Forgets the focused element of the list content.
+   */
+  onBlurCapture: FocusEventHandler<HTMLElement>;
+}
