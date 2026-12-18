@@ -27,7 +27,7 @@ export default {
   'Directions': 'Direções',
   'Modes': 'Modos',
   'Vertical Menu': 'Menu vertical',
-  'Value Colors': 'Cores do valor',
+  'Tag Colors': 'Cores das etiquetas',
   'Type': 'Tipo',
 
   /* Used in docs */
@@ -182,4 +182,8 @@ export default {
 
   /* ScrollArea */
   'Long text': 'Texto longo',
+
+  /* Pill */
+  'VIP': 'VIP',
+  'Partner': 'Parceiro',
 };

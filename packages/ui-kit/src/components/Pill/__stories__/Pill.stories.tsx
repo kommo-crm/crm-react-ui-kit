@@ -5,17 +5,42 @@ import { CanvasCentered } from '@storybook-utils/constants';
 
 import { i18n } from '@i18n';
 
-import { Pill, PillPrimaryTheme, type PillProps } from '..';
+import {
+  Pill,
+  PillSmallTheme,
+  PillTheme,
+  type PillProps,
+  type PillThemeType,
+} from '..';
+
+const VipTagTheme: PillThemeType = {
+  ...PillSmallTheme,
+  '--crm-ui-kit-pill-border-color': '#10599D',
+  '--crm-ui-kit-pill-overlay-color': '#10599D4D',
+};
+
+const PartnerTagTheme: PillThemeType = {
+  ...PillSmallTheme,
+  '--crm-ui-kit-pill-border-color': '#6A0F49',
+  '--crm-ui-kit-pill-overlay-color': '#6A0F494D',
+};
 
 const themeMap = {
-  PillPrimaryTheme,
+  PillTheme,
+  PillSmallTheme,
 };
 
 const USAGE = `
-import { Pill, PillPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Pill';
+import { Pill, PillSmallTheme } from '@kommo-crm/crm-react-ui-kit/Pill';
+
+const VipTagTheme = {
+  ...PillSmallTheme,
+  '--crm-ui-kit-pill-border-color': '#10599D',
+  '--crm-ui-kit-pill-overlay-color': '#10599D4D',
+};
 
 function App() {
-  return <Pill theme={PillPrimaryTheme}>${i18n.t('Value')}</Pill>;
+  return <Pill theme={VipTagTheme}>${i18n.t('VIP')}</Pill>;
 }
 `;
 
@@ -25,21 +50,28 @@ const ROW_STYLE: React.CSSProperties = {
   gap: 8,
 };
 
-const NARROW_PARENT_STYLE: React.CSSProperties = {
-  width: 120,
+const COLUMN_STYLE: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 14,
 };
 
-const sizes: Array<PillProps['size']> = ['s', 'm'];
+const NARROW_PARENT_STYLE: React.CSSProperties = {
+  display: 'flex',
+  width: 150,
+  padding: 6,
+  border: '1px dashed var(--crm-ui-kit-palette-border-default)',
+};
 
-const valueColors: Array<Partial<PillProps>> = [
-  { backgroundColor: 'rgba(134, 192, 252, 0.3)', borderColor: '#86c0fc' },
-  { backgroundColor: 'rgba(255, 143, 146, 0.3)', borderColor: '#ff8f92' },
-  {
-    backgroundColor: '#10599d',
-    borderColor: '#10599d',
-    textColor: '#ffffff',
-  },
-];
+/** Default, Focus, Invalid, Disabled: Focus is the pill a field makes focusable. */
+const renderStates = (props: PillProps) => (
+  <div style={ROW_STYLE}>
+    <Pill {...props} />
+    <Pill {...props} tabIndex={-1} />
+    <Pill {...props} isInvalid />
+    <Pill {...props} isDisabled />
+  </div>
+);
 
 const meta = {
   title: 'Components/Pill',
@@ -56,18 +88,11 @@ const meta = {
       options: Object.keys(themeMap),
       mapping: themeMap,
     },
-    size: { control: 'inline-radio', options: sizes },
     children: { control: 'text' },
-    title: { control: 'text' },
-    backgroundColor: { control: 'color' },
-    borderColor: { control: 'color' },
-    textColor: { control: 'color' },
   },
   args: {
-    theme: PillPrimaryTheme,
-    size: 'm',
+    theme: PillTheme,
     children: i18n.t('Value'),
-    isFocused: false,
     isInvalid: false,
     isDisabled: false,
   },
@@ -79,50 +104,63 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const Sizes: Story = {
-  parameters: { controls: { exclude: /size/ } },
-  render: (props) => (
-    <div style={ROW_STYLE}>
-      {sizes.map((size) => (
-        <Pill key={size} {...props} size={size} />
-      ))}
-    </div>
-  ),
-};
-
+/**
+ * One element of a page has focus at a time: the story focuses the pill of
+ * the first row, the one of the second row gets focus on a click.
+ */
 export const States: Story = {
-  parameters: { controls: { exclude: /^is/ } },
+  parameters: { controls: { exclude: /^(theme|is.*)$/ } },
   render: (props) => (
-    <div style={ROW_STYLE}>
-      <Pill {...props} />
-      <Pill {...props} isFocused />
-      <Pill {...props} isInvalid />
-      <Pill {...props} isDisabled />
+    <div style={COLUMN_STYLE}>
+      {renderStates({ ...props, theme: PillTheme })}
+      {renderStates({ ...props, theme: PillSmallTheme })}
     </div>
   ),
+  play: ({ canvasElement }) => {
+    canvasElement.querySelector<HTMLElement>('[tabindex="-1"]')?.focus();
+  },
 };
 
-export const ValueColors: Story = {
-  parameters: { controls: { exclude: /Color$/ } },
+export const TagColors: Story = {
+  parameters: { controls: { exclude: /^(theme|children)$/ } },
   render: (props) => (
     <div style={ROW_STYLE}>
-      {valueColors.map((colors) => (
-        <Pill key={colors.borderColor} {...props} {...colors} />
-      ))}
+      <Pill {...props} theme={VipTagTheme}>
+        {i18n.t('VIP')}
+      </Pill>
+      <Pill {...props} theme={PartnerTagTheme}>
+        {i18n.t('Partner')}
+      </Pill>
+      <Pill {...props} theme={PillSmallTheme}>
+        {i18n.t('Lead')}
+      </Pill>
     </div>
   ),
 };
 
 export const Ellipsis: Story = {
+  parameters: { controls: { exclude: /^theme$/ } },
   args: { children: i18n.t('Long text that will be truncated.') },
   render: (props) => (
-    <div style={NARROW_PARENT_STYLE}>
-      <Pill {...props} />
+    <div style={COLUMN_STYLE}>
+      <div style={NARROW_PARENT_STYLE}>
+        <Pill {...props} theme={PillSmallTheme} />
+      </div>
+      <div style={NARROW_PARENT_STYLE}>
+        <Pill {...props} theme={PillTheme} />
+      </div>
     </div>
   ),
 };
 
-export const PillPrimary: Story = {
+export const PillThemeStory: Story = {
   tags: ['!dev'],
-  args: { theme: PillPrimaryTheme },
+  args: { theme: PillTheme },
+  render: renderStates,
+};
+
+export const PillSmallThemeStory: Story = {
+  tags: ['!dev'],
+  args: { theme: PillSmallTheme },
+  render: renderStates,
 };
