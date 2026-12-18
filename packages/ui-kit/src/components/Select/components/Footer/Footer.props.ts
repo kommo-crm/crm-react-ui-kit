@@ -3,6 +3,10 @@ import { type ComponentPropsWithoutRef, ReactNode } from 'react';
 /**
  * Props of `Select.Footer`. `ref`, `className` and the rest of the props go
  * to the footer element.
+ *
+ * The `--crm-ui-kit-list-max-height` limit of the list theme counts the
+ * footer too: a footer taller than the limit minus one option leaves less
+ * than one option in view. Raise the limit in the theme for such a footer.
  */
 export type FooterProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   /**
