@@ -11,7 +11,9 @@ const LONG_TEXT_ES = 'Esperando la confirmación del cliente';
 const LONG_TEXT_PT = 'Solicitação de orçamento em andamento';
 const LONG_WORD = 'Otorrinolaringologista';
 
-/** Background of the field under the pill, as in the examples of the design. */
+/**
+ * Background of the field under the pill, as in the examples of the design.
+ */
 const FIELD_STYLE: React.CSSProperties = {
   padding: 8,
   background: 'var(--crm-ui-kit-palette-background-primary-disabled)',
@@ -30,7 +32,9 @@ const ROW_STYLE: React.CSSProperties = {
 
 interface PillPlaygroundProps
   extends ComponentPlaygroundProps<Partial<PillProps>> {
-  /** Theme of every pill of the item. */
+  /**
+   * Theme of every pill of the item.
+   */
   theme: PillThemeType;
 }
 

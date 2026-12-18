@@ -23,7 +23,9 @@ type PillTestProps = Partial<PillProps>;
 
 const TEST_ID = 'pill';
 
-/** Makes the pill focusable, as a field does, and lets `setFocusOnElement` find it. */
+/**
+ * Makes the pill focusable, as a field does, and lets `setFocusOnElement` find it.
+ */
 const FOCUS: PillTestProps = { id: FOCUSABLE_ELEMENT_ID, tabIndex: -1 };
 
 const VipTagTheme: PillThemeType = {
@@ -43,7 +45,9 @@ const THEMES: Array<[string, PillThemeType]> = [
   ['PillSmallTheme', PillSmallTheme],
 ];
 
-/** Values of the design. */
+/**
+ * Values of the design.
+ */
 const SIZES: Record<string, { height: number; paddingTop: number }> = {
   PillTheme: { height: 24, paddingTop: 1 },
   PillSmallTheme: { height: 20, paddingTop: 0 },
@@ -70,18 +74,26 @@ const COLORS = {
 const FOCUSED_BORDER = 'rgb(19, 117, 171)';
 const INVALID_BORDER = 'rgb(243, 117, 117)';
 const TAG_BORDER = 'rgb(16, 89, 157)';
-/** `4D` is 77 of 255: browsers round the alpha differently. */
+/**
+ * `4D` is 77 of 255: browsers round the alpha differently.
+ */
 const TAG_OVERLAY =
   /^linear-gradient\(rgba\(16, 89, 157, 0\.3\d*\), rgba\(16, 89, 157, 0\.3\d*\)\)$/;
 const NO_OVERLAY = 'linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0))';
 
-/** 1px of the border and 5px of the padding. */
+/**
+ * 1px of the border and 5px of the padding.
+ */
 const TEXT_OFFSET = 6;
 
-/** Has marks above and below the line. */
+/**
+ * Has marks above and below the line.
+ */
 const TALL_TEXT = 'ที่นี่ปู่ผู้ใหญ่';
 
-/** The page of the tests has `PT Sans` itself, so another font is checked. */
+/**
+ * The page of the tests has `PT Sans` itself, so another font is checked.
+ */
 const FONT_STYLE = {
   '--crm-ui-kit-pill-font': 'Arial',
   '--crm-ui-kit-pill-font-weight': '700',
@@ -109,7 +121,9 @@ const tagCases: Array<[string, PillThemeType, PillTestProps]> = [
   ['vip invalid', VipTagTheme, { children: 'VIP', isInvalid: true }],
 ];
 
-/** Focus and Invalid are drawn by the border only. */
+/**
+ * Focus and Invalid are drawn by the border only.
+ */
 const borderCases: Array<[string, PillThemeType, PillTestProps, string]> = [
   ['focus', PillTheme, FOCUS, FOCUSED_BORDER],
   ['invalid', PillTheme, { isInvalid: true }, INVALID_BORDER],
@@ -126,7 +140,9 @@ const borderCases: Array<[string, PillThemeType, PillTestProps, string]> = [
   ['tag invalid', VipTagTheme, { isInvalid: true }, INVALID_BORDER],
 ];
 
-/** Runs in the browser. */
+/**
+ * Runs in the browser.
+ */
 const measureOverflow = (pills: Element[]) =>
   pills.map((pill) => {
     const label = pill.firstElementChild!;

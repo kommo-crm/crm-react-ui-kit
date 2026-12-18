@@ -63,7 +63,9 @@ const NARROW_PARENT_STYLE: React.CSSProperties = {
   border: '1px dashed var(--crm-ui-kit-palette-border-default)',
 };
 
-/** Default, Focus, Invalid, Disabled: Focus is the pill a field makes focusable. */
+/**
+ * Default, Focus, Invalid, Disabled: Focus is the pill a field makes focusable.
+ */
 const renderStates = (props: PillProps) => (
   <div style={ROW_STYLE}>
     <Pill {...props} />
