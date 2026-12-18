@@ -1,5 +1,7 @@
-import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
+import { type RefObject, useCallback, useLayoutEffect, useRef } from 'react';
 import { useOnOutsideClick } from '@kommo-crm/react-hooks';
+
+import { noop } from '@ui-kit/utils';
 
 import type {
   UseListOutsideClickOptions,
@@ -46,21 +48,9 @@ export const useListOutsideClick = (
   onOutsideClickRef.current = onOutsideClick;
 
   const isClickInsideRef = useRef(false);
+  const isPressInsideRef = useRef(false);
   const focusedElementRef = useRef<EventTarget | null>(null);
   const clickStartRef = useRef<ClickStart | null>(null);
-
-  /**
-   * A new handler on every opening puts the list box on top of the stack
-   * of `useOnOutsideClick`: the handlers under it, e.g. of a modal around
-   * the Select, do not get the clicks outside the open list.
-   * The list closes in its own listener: a handler of the list content
-   * higher in that stack would hide the handler of the list.
-   */
-  const stackHandler = useMemo(() => {
-    return () => isOpened;
-  }, [isOpened]);
-
-  useOnOutsideClick({ ref: boxRef, handler: stackHandler });
 
   useLayoutEffect(() => {
     if (!isOpened) {
@@ -90,14 +80,16 @@ export const useListOutsideClick = (
     const handlePointerDown = () => {
       clickStartRef.current = getClickStart();
       isClickInsideRef.current = false;
+      isPressInsideRef.current = false;
     };
 
     const handleClick = () => {
       const clickStart = clickStartRef.current ?? getClickStart();
-      const isInside = isClickInsideRef.current;
+      const isInside = isClickInsideRef.current || isPressInsideRef.current;
 
       clickStartRef.current = null;
       isClickInsideRef.current = false;
+      isPressInsideRef.current = false;
 
       if (isInside || !clickStart.isTopList || clickStart.isLayerFocused) {
         return;
@@ -137,5 +129,42 @@ export const useListOutsideClick = (
     focusedElementRef.current = null;
   }, []);
 
-  return { onClickCapture, onFocusCapture, onBlurCapture };
+  /**
+   * The document listener resets the flag on `pointerdown` before React
+   * calls this one. A press released outside gives its `click` to the common
+   * ancestor of both nodes, which lies outside the box.
+   */
+  const onPointerDownCapture = useCallback(() => {
+    isPressInsideRef.current = true;
+  }, []);
+
+  return {
+    onClickCapture,
+    onFocusCapture,
+    onBlurCapture,
+    onPointerDownCapture,
+  };
+};
+
+/**
+ * Puts the list box into the stack of `useOnOutsideClick`, which keeps
+ * a layer under the list, such as a modal, from closing on a click outside
+ * the list. Renders nothing. The list closes in its own listener: an entry
+ * of the list content above this one would hide a handler here.
+ *
+ * The stack calls only its last entry, and an entry goes on top a tick after
+ * the effect that adds it. Rendered before the parts of the box, the entry
+ * runs its effect first, so a layer that the parts register with the box
+ * stays above it. It relies on that order inside `@kommo-crm/react-hooks`:
+ * if the hook stops adding entries in effect order, a layer of the footer
+ * content stops getting its clicks outside.
+ */
+export const OutsideClickStackEntry = (props: {
+  boxRef: RefObject<HTMLElement>;
+}) => {
+  const { boxRef } = props;
+
+  useOnOutsideClick({ ref: boxRef, handler: noop });
+
+  return null;
 };

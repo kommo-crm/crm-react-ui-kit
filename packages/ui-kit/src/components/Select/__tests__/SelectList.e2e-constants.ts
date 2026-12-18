@@ -21,7 +21,11 @@ export type SelectListScenario =
   | 'pageBottomWithoutFlip'
   | 'closed'
   | 'footerField'
-  | 'footerFirst';
+  | 'footerHiddenField'
+  | 'rightToLeft'
+  | 'footerFirst'
+  | 'emptyFooter'
+  | 'emptyFooterFirst';
 
 export interface SelectListTestProps {
   scenario: SelectListScenario;

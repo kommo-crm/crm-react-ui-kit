@@ -245,6 +245,32 @@ describe('Select.Content', () => {
     expect(queryBox()).toBeInTheDocument();
   });
 
+  it.each([
+    ['a fraction', 1.5],
+    ['NaN', NaN],
+  ])('should ignore a highlight index that is %s', async (_, index) => {
+    const onChange = jest.fn();
+
+    const Field = () => {
+      const { onKeyDown, highlightOption } = useSelectListContext('Field');
+
+      return (
+        <input
+          aria-label="field"
+          onChange={() => highlightOption(index)}
+          onKeyDown={onKeyDown}
+        />
+      );
+    };
+
+    renderContent({ onChange, footer: <Field /> });
+
+    await userEvent.click(screen.getByRole('textbox', { name: 'field' }));
+    await userEvent.keyboard('x{ArrowDown}{Enter}');
+
+    expect(onChange).toHaveBeenCalledWith(ITEMS[0]);
+  });
+
   it('should throw outside Select', () => {
     const error = getRenderError(
       <Select.Content theme={SelectListTheme}>

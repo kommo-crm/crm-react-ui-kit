@@ -96,7 +96,11 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
        */
       listRef:
         viewportRef as MutableRefObject<HTMLElement> as MutableRefObject<HTMLUListElement>,
-      hoveredIndex: value ? itemsMap[value.value] : hoveredIndex,
+      /**
+       * A value that is gone from the children highlights nothing:
+       * without an index the hook would highlight the first option.
+       */
+      hoveredIndex: value ? (itemsMap[value.value] ?? -1) : hoveredIndex,
       onHoveredIndexChange: handleHoveredIndexChange,
     }
   );

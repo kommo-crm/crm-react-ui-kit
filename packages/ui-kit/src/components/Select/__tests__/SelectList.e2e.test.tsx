@@ -161,6 +161,33 @@ test.describe('Select List Measurements', () => {
     expect(rects.scrollY).toBe(0);
   });
 
+  test('flips above when the box hidden at the opening is shown', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await setShortViewport(page, 'pageBottom');
+
+    const hidingStyle = await page.addStyleTag({
+      content: `.${LIST_CLASS_NAME} { display: none !important; }`,
+    });
+
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'pageBottom' }}
+      />
+    );
+    await waitForPlacement(page);
+    await hidingStyle.evaluate((node) => (node as Element).remove());
+    await waitForPlacement(page);
+
+    const rects = await getRects(page);
+
+    expect(rects.style.top).toBe('auto');
+    expect(rects.box.bottom).toBeLessThanOrEqual(VIEWPORT_HEIGHT);
+  });
+
   test('opens below when there is more space below', async ({
     mount,
     page,
@@ -282,6 +309,157 @@ test.describe('Select List Focus Leave', () => {
     await expect(list).toBeHidden();
     await expect(page.getByRole('button', { name: 'next' })).toBeFocused();
   });
+
+  test('leaves the focus on the field that a fast click moves it to', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'footerField' }}
+      />
+    );
+
+    const list = page.locator(`.${LIST_CLASS_NAME}`);
+    const otherField = page.getByRole('textbox', { name: 'other field' });
+
+    await page.getByRole('textbox', { name: 'custom value' }).click();
+    await otherField.click();
+
+    await expect(list).toBeHidden();
+    await expect(otherField).toBeFocused();
+  });
+
+  test('stays open when Tab leaves it and the footer field is not rendered', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'footerHiddenField' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const list = page.locator(`.${LIST_CLASS_NAME}`);
+
+    await page.keyboard.press('Tab');
+    await waitForPlacement(page);
+
+    await expect(list).toBeVisible();
+  });
+
+  test('stays open when a text selection in the footer field is released outside the list', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'footerField' }}
+      />
+    );
+
+    const list = page.locator(`.${LIST_CLASS_NAME}`);
+    const field = page.getByRole('textbox', { name: 'custom value' });
+
+    await field.fill('custom text');
+
+    const fieldRect = await field.boundingBox();
+    const listRect = await list.boundingBox();
+
+    if (!fieldRect || !listRect) {
+      throw new Error('The list is not rendered');
+    }
+
+    const y = fieldRect.y + fieldRect.height / 2;
+
+    await page.mouse.move(fieldRect.x + fieldRect.width - 4, y);
+    await page.mouse.down();
+    await page.mouse.move(listRect.x + listRect.width + 40, y + 40, {
+      steps: 5,
+    });
+    await page.mouse.up();
+    await waitForPlacement(page);
+
+    await expect(list).toBeVisible();
+    await expect(field).toBeFocused();
+  });
+
+  test('stays open when the scrollbar thumb is released outside the list', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'scrolled' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const list = page.locator(`.${LIST_CLASS_NAME}`);
+    const thumb = list.locator('[data-orientation="vertical"] > div');
+
+    await thumb.hover();
+
+    const thumbRect = await thumb.boundingBox();
+    const listRect = await list.boundingBox();
+
+    if (!thumbRect || !listRect) {
+      throw new Error('The list is not rendered');
+    }
+
+    await page.mouse.down();
+    await page.mouse.move(
+      listRect.x + listRect.width + 40,
+      thumbRect.y + thumbRect.height + 40,
+      { steps: 5 }
+    );
+    await page.mouse.up();
+    await waitForPlacement(page);
+
+    await expect(list).toBeVisible();
+  });
+
+  test('closes on a slow press of the Select button when the footer has a field', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'footerField' }}
+      />
+    );
+
+    /**
+     * The list box covers the button unless it opens below it,
+     * as with the themes of `DashedSelect` and `SelectPlaceholder`.
+     */
+    await page.addStyleTag({
+      content: `.${LIST_CLASS_NAME} { --crm-ui-kit-list-top: 36px !important; }`,
+    });
+
+    const list = page.locator(`.${LIST_CLASS_NAME}`);
+    const button = page.locator('button').first();
+
+    await page.getByRole('textbox', { name: 'custom value' }).click();
+    await button.hover();
+    await page.mouse.down();
+    await page.waitForTimeout(100);
+    await page.mouse.up();
+
+    await expect(list).toBeHidden();
+    await expect(button).toBeFocused();
+  });
 });
 
 test.describe('Select List Touch', () => {
@@ -332,6 +510,28 @@ test.describe('Select List Touch', () => {
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height + 30);
 
     await expect(list).toBeHidden();
+  });
+
+  test('leaves the focus on the field that a tap moves it to', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'footerField' }}
+      />
+    );
+
+    const list = page.locator(`.${LIST_CLASS_NAME}`);
+    const otherField = page.getByRole('textbox', { name: 'other field' });
+
+    await page.getByRole('textbox', { name: 'custom value' }).tap();
+    await otherField.tap();
+
+    await expect(list).toBeHidden();
+    await expect(otherField).toBeFocused();
   });
 });
 
@@ -513,4 +713,46 @@ test.describe('Select List Design', () => {
     expect(partRect.width).toBe(boxRect.width - 2);
     expect(partRect.y).toBe(boxRect.y + 1);
   });
+
+  test('the options take the direction of the page', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'rightToLeft' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const list = page.locator(`.${LIST_CLASS_NAME}`);
+
+    await expect(list.locator('li').first()).toHaveCSS('direction', 'rtl');
+  });
+
+  for (const scenario of ['emptyFooter', 'emptyFooterFirst'] as const) {
+    test(`a part that renders nothing takes no place and leaves the options rounded: ${scenario}`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await mount(
+        <SelectListPlaygroundItem
+          appearance={appearance}
+          props={{ scenario }}
+        />
+      );
+      await waitForPlacement(page);
+
+      const box = page.locator(`.${LIST_CLASS_NAME}`);
+      const scrollArea = box
+        .locator('> div')
+        .filter({ has: page.locator('ul') });
+
+      await expect(box.locator('> div:empty')).toHaveCSS('display', 'none');
+      await expect(scrollArea).toHaveCSS('border-radius', '3px');
+    });
+  }
 });

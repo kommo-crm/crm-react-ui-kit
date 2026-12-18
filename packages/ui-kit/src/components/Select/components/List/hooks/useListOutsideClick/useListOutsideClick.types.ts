@@ -37,4 +37,9 @@ export interface UseListOutsideClickResult {
    * Forgets the focused element of the list content.
    */
   onBlurCapture: FocusEventHandler<HTMLElement>;
+  /**
+   * Notes a press that starts in the list box: its click is not a click
+   * outside wherever the pointer is released.
+   */
+  onPointerDownCapture: () => void;
 }

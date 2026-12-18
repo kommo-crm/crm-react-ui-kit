@@ -26,9 +26,13 @@
  * Spans the right padding of the list, so the scrollbar stays at the border.
  * Rounded itself instead of clipping the list: the footer popups
  * have to go beyond the list.
+ *
+ * Takes the direction of the list: Radix sets `dir="ltr"` on the scroll area
+ * when no `DirectionProvider` is given, and the scrollbar stays on the right.
  */
 .scroll_area {
   min-height: 0;
+  direction: inherit;
   margin-right: calc(-1 * var(--crm-ui-kit-list-padding-right));
   border-radius: calc(
     var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
@@ -52,6 +56,38 @@
 .footer {
   flex: none;
   margin-right: calc(-1 * var(--crm-ui-kit-list-padding-right));
+}
+
+/**
+ * A part whose content renders nothing takes no place.
+ */
+.header:empty,
+.footer:empty {
+  display: none;
+}
+
+/**
+ * The options keep their rounded corners next to an empty part at the edge.
+ * Without `:has` in the browser the lower corners stay square.
+ */
+.header:empty:first-child + .scroll_area,
+.footer:empty:first-child + .scroll_area {
+  border-top-left-radius: calc(
+    var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
+  );
+  border-top-right-radius: calc(
+    var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
+  );
+}
+
+.scroll_area:has(+ .header:empty:last-child),
+.scroll_area:has(+ .footer:empty:last-child) {
+  border-bottom-right-radius: calc(
+    var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
+  );
+  border-bottom-left-radius: calc(
+    var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
+  );
 }
 
 /**

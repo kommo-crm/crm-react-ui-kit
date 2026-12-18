@@ -62,6 +62,13 @@ interface TestSelectProps {
   isFooterFirst?: boolean;
 }
 
+/**
+ * Footer content that renders nothing, as a footer shown on a condition does.
+ */
+const EmptyFooter = () => {
+  return null;
+};
+
 const TestSelect = (props: TestSelectProps) => {
   const {
     items,
@@ -207,12 +214,34 @@ const renderScenario = (scenario: SelectListScenario) => {
     case 'footerField':
       return (
         <>
+          <input aria-label="other field" />
           <TestSelect
             items={createItems(3)}
             footer={<input aria-label="custom value" />}
           />
           <button type="button">next</button>
         </>
+      );
+    case 'footerHiddenField':
+      return (
+        <>
+          <TestSelect
+            items={createItems(3)}
+            footer={
+              <>
+                <span>Footer text</span>
+                <input aria-label="hidden value" style={{ display: 'none' }} />
+              </>
+            }
+          />
+          <button type="button">next</button>
+        </>
+      );
+    case 'rightToLeft':
+      return (
+        <div dir="rtl" style={{ height: 260, margin: '0 24px' }}>
+          <TestSelect items={createItems(5)} />
+        </div>
       );
     case 'closed':
       return <TestSelect items={createItems(5)} isOpenedByDefault={false} />;
@@ -223,6 +252,17 @@ const renderScenario = (scenario: SelectListScenario) => {
             items={longItems}
             isFooterFirst
             footer={<div style={{ padding: 8 }}>Search</div>}
+          />
+        </div>
+      );
+    case 'emptyFooter':
+    case 'emptyFooterFirst':
+      return (
+        <div style={{ height: 260, margin: '0 24px' }}>
+          <TestSelect
+            items={longItems}
+            isFooterFirst={scenario === 'emptyFooterFirst'}
+            footer={<EmptyFooter />}
           />
         </div>
       );

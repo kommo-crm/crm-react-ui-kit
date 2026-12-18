@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -66,6 +66,7 @@ type TestSelectProps = Omit<
   defaultValue?: SelectItem;
   label?: string;
   onChange?: (item: SelectItem) => void;
+  onOpenChange?: (isOpened: boolean) => void;
 } & Pick<ContentProps, 'avoidCollisions' | 'collisionBoundary'>;
 
 /**
@@ -84,6 +85,7 @@ const TestSelect = (props: TestSelectProps) => {
     items = ITEMS,
     label = 'outer',
     onChange = noop,
+    onOpenChange,
     className = `${label}-list`,
     listRef,
     defaultValue,
@@ -109,6 +111,7 @@ const TestSelect = (props: TestSelectProps) => {
       theme={SelectRootTheme}
       defaultValue={defaultValue}
       onChange={onChange}
+      onOpenChange={onOpenChange}
     >
       <Select.Button theme={SelectButtonLightTheme} aria-label={label}>
         <Select.Value placeholder={label} />
@@ -693,6 +696,292 @@ describe('Select.List', () => {
       renderSelect({ avoidCollisions: false });
 
       expect(await openList()).toHaveFocus();
+    });
+  });
+
+  describe('presses that cross the list box', () => {
+    /**
+     * Gives the list a task to close after the focus has left it.
+     */
+    const waitForTask = () => {
+      return act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    };
+
+    const renderWithOtherField = (onOpenChange: jest.Mock) => {
+      render(
+        <div>
+          <TestSelect
+            footer={<input aria-label="custom value" />}
+            onOpenChange={onOpenChange}
+          />
+          <input aria-label="other field" />
+          <span>outside</span>
+        </div>
+      );
+    };
+
+    it('should close the list on a slow press of the Select button when the footer has a field', async () => {
+      const user = userEvent.setup();
+
+      renderSelect({ footer: <input aria-label="custom value" /> });
+
+      await openList();
+
+      const button = screen.getByRole('button', { name: 'outer' });
+
+      await user.pointer({ keys: '[MouseLeft>]', target: button });
+      await waitForTask();
+      await user.pointer({ keys: '[/MouseLeft]', target: button });
+      await waitForTask();
+
+      expect(queryList()).not.toBeInTheDocument();
+      expect(button).toHaveFocus();
+    });
+
+    it('should leave the focus on the field that a fast click moves it to when the footer has a field', async () => {
+      const user = userEvent.setup({ delay: null });
+
+      const onOpenChange = jest.fn();
+
+      renderWithOtherField(onOpenChange);
+
+      await user.click(screen.getByRole('button', { name: 'outer' }));
+      await user.click(screen.getByRole('textbox', { name: 'other field' }));
+      await waitForTask();
+
+      expect(queryList()).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('textbox', { name: 'other field' })
+      ).toHaveFocus();
+      expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+    });
+
+    it('should keep the list open when a press in the footer field is released outside', async () => {
+      const user = userEvent.setup();
+
+      renderSelect({ footer: <input aria-label="custom value" /> });
+
+      await openList();
+      await user.pointer([
+        {
+          keys: '[MouseLeft>]',
+          target: screen.getByRole('textbox', { name: 'custom value' }),
+        },
+        { target: screen.getByText('outside') },
+        { keys: '[/MouseLeft]' },
+      ]);
+      await waitForTask();
+
+      expect(queryList()).toBeInTheDocument();
+    });
+
+    it('should close the list when a press outside is released outside', async () => {
+      const user = userEvent.setup();
+
+      renderSelect({ footer: <input aria-label="custom value" /> });
+
+      await openList();
+      await user.pointer([
+        { keys: '[MouseLeft>]', target: screen.getByText('outside') },
+        { keys: '[/MouseLeft]' },
+      ]);
+      await waitForTask();
+
+      expect(queryList()).not.toBeInTheDocument();
+    });
+  });
+
+  describe('layers of the footer content', () => {
+    it('should keep a layer under the list from its click outside while the list is open', async () => {
+      const onLayerOutsideClick = jest.fn();
+
+      const Layer = (props: { children: React.ReactNode }) => {
+        const ref = useRef<HTMLDivElement>(null);
+
+        useOnOutsideClick({ ref, handler: onLayerOutsideClick });
+
+        return <div ref={ref}>{props.children}</div>;
+      };
+
+      render(
+        <div>
+          <Layer>
+            <TestSelect />
+          </Layer>
+          <span>outside</span>
+        </div>
+      );
+
+      /**
+       * `useOnOutsideClick` registers the handlers on the next tick.
+       */
+      await act(() => new Promise((resolve) => setTimeout(resolve)));
+      await openList();
+      await act(() => new Promise((resolve) => setTimeout(resolve)));
+      await clickOutside();
+
+      expect(queryList()).not.toBeInTheDocument();
+      expect(onLayerOutsideClick).not.toHaveBeenCalled();
+    });
+
+    it('should call the outside click handler that the footer content registers with the list', async () => {
+      const FooterLayer = () => {
+        const [isShown, setIsShown] = useState(false);
+        const ref = useRef<HTMLDivElement>(null);
+
+        const handleOutsideClick = useCallback(() => {
+          setIsShown(false);
+        }, []);
+
+        useOnOutsideClick({ ref, handler: handleOutsideClick });
+
+        return (
+          <>
+            <button type="button" onClick={() => setIsShown(true)}>
+              show layer
+            </button>
+            {isShown && <div ref={ref}>layer</div>}
+            <span>footer text</span>
+          </>
+        );
+      };
+
+      renderSelect({ footer: <FooterLayer /> });
+
+      await openList();
+
+      /**
+       * `useOnOutsideClick` registers the handlers on the next tick.
+       */
+      await act(() => new Promise((resolve) => setTimeout(resolve)));
+
+      await userEvent.click(screen.getByRole('button', { name: 'show layer' }));
+      await userEvent.click(screen.getByText('footer text'));
+
+      expect(screen.queryByText('layer')).not.toBeInTheDocument();
+      expect(queryList()).toBeInTheDocument();
+    });
+  });
+
+  describe('own focusable content', () => {
+    it('should keep the list open when Tab leaves it and the footer has only a hidden field', async () => {
+      render(
+        <div>
+          <TestSelect
+            footer={
+              <>
+                <span>footer text</span>
+                <input type="hidden" name="custom" value="" />
+              </>
+            }
+          />
+          <button type="button">next</button>
+        </div>
+      );
+
+      await openList();
+      await userEvent.tab();
+      await act(() => new Promise((resolve) => setTimeout(resolve)));
+
+      expect(queryList()).toBeInTheDocument();
+    });
+
+    it('should close the list when Tab leaves it and the footer has a field', async () => {
+      render(
+        <div>
+          <TestSelect footer={<input aria-label="custom value" />} />
+          <button type="button">next</button>
+        </div>
+      );
+
+      await openList();
+      await userEvent.tab();
+      await userEvent.tab();
+      await act(() => new Promise((resolve) => setTimeout(resolve)));
+
+      expect(queryList()).not.toBeInTheDocument();
+    });
+  });
+
+  describe('rerenders', () => {
+    it('should open the list from the button after a rerender of the parent while it was open', async () => {
+      const onOpenChange = jest.fn();
+
+      const Parent = () => {
+        const [text, setText] = useState('');
+
+        /**
+         * A new handler on every render of the parent gives the Select
+         * a new `onOpen`, as an inline handler of a consumer does.
+         */
+        const handleOpenChange = (isOpened: boolean) => {
+          onOpenChange(isOpened);
+        };
+
+        return (
+          <Select.Root theme={SelectRootTheme} onOpenChange={handleOpenChange}>
+            <Select.Button theme={SelectButtonLightTheme} aria-label="outer">
+              <Select.Value placeholder="outer" />
+            </Select.Button>
+            <Select.Content theme={SelectListTheme} className="outer-list">
+              <Select.Viewport>
+                {ITEMS.map((item, index) => (
+                  <Select.Item
+                    theme={SelectItemTheme}
+                    key={item.value}
+                    item={item}
+                    index={index}
+                  />
+                ))}
+              </Select.Viewport>
+              <Select.Footer>
+                <input
+                  aria-label="custom value"
+                  value={text}
+                  onChange={(event) => setText(event.target.value)}
+                />
+              </Select.Footer>
+            </Select.Content>
+          </Select.Root>
+        );
+      };
+
+      render(<Parent />);
+
+      await openList();
+      await userEvent.type(
+        screen.getByRole('textbox', { name: 'custom value' }),
+        'x'
+      );
+      await userEvent.click(within(getList()).getByText('Option 1'));
+
+      expect(queryList()).not.toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: 'outer' }));
+
+      expect(queryList()).toBeInTheDocument();
+    });
+
+    it('should not select an option by Enter when the value is gone from the new children', async () => {
+      const onChange = jest.fn();
+
+      const { rerender } = render(
+        <TestSelect defaultValue={ITEMS[2]} onChange={onChange} />
+      );
+
+      await openList();
+
+      rerender(
+        <TestSelect
+          defaultValue={ITEMS[2]}
+          items={ITEMS.slice(0, 2)}
+          onChange={onChange}
+        />
+      );
+
+      await userEvent.keyboard('{Enter}');
+
+      expect(onChange).not.toHaveBeenCalled();
     });
   });
 });

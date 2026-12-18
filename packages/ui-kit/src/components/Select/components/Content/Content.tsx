@@ -3,6 +3,7 @@ import React, {
   forwardRef,
   type KeyboardEvent,
   type MouseEvent,
+  type PointerEvent,
   useCallback,
   useMemo,
   useRef,
@@ -19,6 +20,7 @@ import { useSelectContext } from '../../Select.context';
 import { CONTENT_DISPLAY_NAME } from '../../Select.parts';
 
 import {
+  OutsideClickStackEntry,
   useListFocusLeave,
   useListOutsideClick,
   useListPlacement,
@@ -56,6 +58,7 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
     onClickCapture,
     onFocusCapture,
     onBlurCapture,
+    onPointerDownCapture,
     ...rest
   } = props;
 
@@ -83,21 +86,31 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
     [setListRef, ref]
   );
 
-  const handleOutsideClick = useCallback(() => {
-    onOpen(false);
-  }, [onOpen]);
-
-  const outsideClickHandlers = useListOutsideClick({
-    isOpened,
-    boxRef,
-    onOutsideClick: handleOutsideClick,
-  });
-
   const focusLeaveHandlers = useListFocusLeave({
     isOpened,
     boxRef,
     listRef,
     onFocusLeave,
+  });
+
+  const { isLeftByPress } = focusLeaveHandlers;
+
+  /**
+   * A press that moved the focus out of the box closes the list as a focus
+   * leave: the focus stays on the element the press moved it to.
+   */
+  const handleOutsideClick = useCallback(() => {
+    if (isLeftByPress()) {
+      onFocusLeave();
+    } else {
+      onOpen(false);
+    }
+  }, [isLeftByPress, onFocusLeave, onOpen]);
+
+  const outsideClickHandlers = useListOutsideClick({
+    isOpened,
+    boxRef,
+    onOutsideClick: handleOutsideClick,
   });
 
   /**
@@ -121,6 +134,11 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
     focusLeaveHandlers.onBlurCapture(event);
   };
 
+  const handlePointerDownCapture = (event: PointerEvent<D>) => {
+    onPointerDownCapture?.(event);
+    outsideClickHandlers.onPointerDownCapture();
+  };
+
   /**
    * The parts get these handlers from the first render of the box,
    * the options set the navigation behind them when they render.
@@ -129,8 +147,14 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
     navigationRef.current?.onKeyDown(event);
   }, []);
 
+  /**
+   * The navigation finds an option by `li:nth-child`, which throws
+   * on an index that is not an integer.
+   */
   const highlightOption = useCallback((index: number) => {
-    navigationRef.current?.highlightOption(index);
+    if (Number.isInteger(index)) {
+      navigationRef.current?.highlightOption(index);
+    }
   }, []);
 
   const registerNavigation = useCallback(
@@ -159,7 +183,9 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
             onClickCapture={handleClickCapture}
             onFocusCapture={handleFocusCapture}
             onBlurCapture={handleBlurCapture}
+            onPointerDownCapture={handlePointerDownCapture}
           >
+            <OutsideClickStackEntry boxRef={boxRef} />
             {children}
           </DropdownList>
         </ContentPresenceContext.Provider>

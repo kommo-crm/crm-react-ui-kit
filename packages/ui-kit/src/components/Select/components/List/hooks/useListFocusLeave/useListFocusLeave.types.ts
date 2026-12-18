@@ -36,4 +36,9 @@ export interface UseListFocusLeaveResult {
    * Waits for the focus that leaves the list box.
    */
   onBlurCapture: FocusEventHandler<HTMLElement>;
+  /**
+   * Checks whether a mouse press or a tap has moved the focus out of the
+   * list box. The click of that press closes the list.
+   */
+  isLeftByPress: () => boolean;
 }
