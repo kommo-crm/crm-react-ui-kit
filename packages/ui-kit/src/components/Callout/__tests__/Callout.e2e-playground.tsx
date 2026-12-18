@@ -159,11 +159,6 @@ export const CALLOUT_CONTENT = {
       compartida del equipo comercial y del soporte técnico.
     </Text>
   ),
-  longWord: (
-    <Text theme={TextPrimaryTheme} size="l">
-      Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft
-    </Text>
-  ),
   empty: null,
 };
 

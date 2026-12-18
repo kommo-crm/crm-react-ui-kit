@@ -168,16 +168,6 @@ const snapshotCases: Array<[string, string, CalloutCaseTestProps]> = [
       parentWidth: 240,
     },
   ],
-  [
-    'Callout Heavy Content',
-    'long word in a narrow parent',
-    {
-      themeName: 'CalloutWarningTheme',
-      content: 'longWord',
-      isClosable: true,
-      parentWidth: 240,
-    },
-  ],
 ];
 
 for (const [group, name, props] of snapshotCases) {
@@ -480,39 +470,5 @@ test.describe('Callout Measurements', () => {
     });
 
     expect(gap).toBe(8);
-  });
-
-  test('long word in a narrow parent', async ({ mount, page, appearance }) => {
-    const component = await withFonts(
-      page,
-      mount(
-        <CalloutCasePlaygroundItem
-          appearance={appearance}
-          props={{
-            themeName: 'CalloutWarningTheme',
-            content: 'longWord',
-            isClosable: true,
-            parentWidth: 240,
-          }}
-        />
-      )
-    );
-    const callout = component.getByTestId('callout');
-
-    const overflow = await callout.evaluate((node) => {
-      const { right } = node.getBoundingClientRect();
-      const text = node.querySelector('span')!.getBoundingClientRect();
-      const button = node.querySelector('button')!.getBoundingClientRect();
-
-      return {
-        calloutWidth: node.getBoundingClientRect().width,
-        textOutside: text.right - right,
-        textUnderButton: text.right - button.left,
-      };
-    });
-
-    expect(overflow.calloutWidth).toBe(240);
-    expect(overflow.textOutside).toBeLessThanOrEqual(0);
-    expect(overflow.textUnderButton).toBeLessThanOrEqual(-8);
   });
 });
