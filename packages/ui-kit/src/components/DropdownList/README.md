@@ -13,7 +13,7 @@ An internal compound component: the box of a dropdown list. `Select.Content` ren
 ```
 
 - `DropdownList` – the box: the border, the radius, the background and the theme. Its parts stand in a column in the order they are given.
-- `DropdownListViewport` – the part that scrolls under the kit `ScrollArea`. `ref` points to the scrollable viewport.
+- `DropdownListViewport` – the part that scrolls under the kit `ScrollArea`. `className` goes to the root of the scroll area, `ref` and the rest of the props go to the scrollable viewport.
 - `DropdownListHeader`, `DropdownListFooter` – parts that do not scroll.
 - `isRendered` – tells whether React draws a node for some children, so that a part with nothing to show is not rendered at all.
 
