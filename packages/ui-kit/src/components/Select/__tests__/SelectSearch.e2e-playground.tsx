@@ -1,0 +1,281 @@
+import React, { type ReactNode, useEffect, useState } from 'react';
+
+import {
+  ComponentPlayground,
+  ComponentPlaygroundProps,
+} from '@ui-kit/tests/e2e/ComponentPlayground';
+
+import { Search, SearchTheme } from '@ui-kit/components/Search';
+
+import { SelectButtonLightTheme } from '@ui-kit/components/SelectButton';
+
+import { Link, LinkPrimaryTheme } from '@ui-kit/components/Link';
+
+import {
+  Text,
+  TextErrorTheme,
+  TextPrimaryTheme,
+} from '@ui-kit/components/Text';
+
+import SettingsIcon from '@ui-kit/icons/settings.svg';
+import CloseIcon from '@ui-kit/icons/close.svg';
+
+import {
+  Select,
+  SelectArrowTheme,
+  SelectItemTheme,
+  SelectListTheme,
+  SelectRootTheme,
+  SelectStatusTheme,
+} from '..';
+import { type SelectItem } from '../Select.types';
+
+import {
+  LOADS_ATTRIBUTE,
+  SEARCH_LIST_CLASS_NAME,
+  SEARCH_SELECT_CLASS_NAME,
+  type SelectSearchScenario,
+  type SelectSearchTestProps,
+} from './SelectSearch.e2e-constants';
+
+const CURRENCIES: SelectItem[] = [
+  { value: 'usd', option: 'US Dollar' },
+  { value: 'eur', option: 'Euro' },
+  { value: 'aed', option: 'United Arab Emirates Dirham' },
+  { value: 'ars', option: 'Argentine Peso' },
+  { value: 'aud', option: 'Australian Dollar' },
+  { value: 'brl', option: 'Brazilian Real' },
+  { value: 'cad', option: 'Canadian Dollar' },
+  { value: 'chf', option: 'Swiss Franc' },
+];
+
+const createItems = (count: number): SelectItem[] =>
+  Array.from({ length: count }, (_, index) => ({
+    value: `option${index + 1}`,
+    option: `Option ${index + 1}`,
+  }));
+
+const LONG_QUERY =
+  'Fecha límite personalizada para la respuesta del agente de inteligencia';
+
+interface TestSelectProps {
+  query?: string;
+  isServer?: boolean;
+  field?: ReactNode;
+  states?: ReactNode;
+  items?: SelectItem[];
+  more?: ReactNode;
+  empty?: ReactNode;
+  footer?: ReactNode;
+  width?: number;
+  isOpenedByDefault?: boolean;
+  onLoadMore?: () => void;
+}
+
+const FIELD = [
+  <Search.Icon key="icon" />,
+  <Search.Input key="input" placeholder="Search" aria-label="Search" />,
+  <Search.Clear key="clear" />,
+];
+
+const EMPTY = (
+  <Select.Empty theme={SelectStatusTheme}>
+    <Text theme={TextPrimaryTheme} size="l" isEllipsis>
+      No options found
+    </Text>
+  </Select.Empty>
+);
+
+const TestSelect = (props: TestSelectProps) => {
+  const {
+    query,
+    isServer,
+    field = FIELD,
+    states,
+    items = CURRENCIES,
+    more,
+    empty = EMPTY,
+    footer,
+    width,
+    isOpenedByDefault = true,
+    onLoadMore,
+  } = props;
+
+  return (
+    <div style={{ width, height: 280, margin: '0 24px' }}>
+      <Select
+        theme={SelectRootTheme}
+        className={SEARCH_SELECT_CLASS_NAME}
+        defaultValue={items[1]}
+        isDefaultOpen={isOpenedByDefault}
+      >
+        <Select.Button theme={SelectButtonLightTheme}>
+          <Select.Value placeholder="Currency" />
+          <Select.Arrow theme={SelectArrowTheme} />
+        </Select.Button>
+        <Select.Content
+          theme={SelectListTheme}
+          className={SEARCH_LIST_CLASS_NAME}
+        >
+          <Select.Search
+            theme={SearchTheme}
+            {...(query === undefined ? {} : { value: query })}
+            {...(isServer ? { filter: null } : {})}
+          >
+            {field}
+          </Select.Search>
+          {states}
+          <Select.Viewport onLoadMore={onLoadMore}>
+            {items.map((item) => (
+              <Select.Item
+                theme={SelectItemTheme}
+                key={item.value}
+                item={item}
+              />
+            ))}
+            {more}
+          </Select.Viewport>
+          {empty}
+          {footer && <Select.Footer>{footer}</Select.Footer>}
+        </Select.Content>
+      </Select>
+    </div>
+  );
+};
+
+/**
+ * Adds a portion of ten options on each call and counts the calls
+ * in an attribute of the body for the test.
+ */
+const LoadMoreSelect = () => {
+  const [items, setItems] = useState(() => createItems(10));
+
+  useEffect(() => {
+    document.body.setAttribute(LOADS_ATTRIBUTE, '0');
+  }, []);
+
+  const handleLoadMore = () => {
+    const loads = Number(document.body.getAttribute(LOADS_ATTRIBUTE)) + 1;
+
+    document.body.setAttribute(LOADS_ATTRIBUTE, String(loads));
+    setItems((current) => [
+      ...current,
+      ...createItems(current.length + 10).slice(current.length),
+    ]);
+  };
+
+  return <TestSelect items={items} isServer onLoadMore={handleLoadMore} />;
+};
+
+const errorRow = (text: string, link: string) => (
+  <Select.Error theme={SelectStatusTheme}>
+    <Text theme={TextErrorTheme} size="l" isEllipsis>
+      {text}
+    </Text>
+    <Link theme={LinkPrimaryTheme} href="#retry">
+      {link}
+    </Link>
+  </Select.Error>
+);
+
+const renderScenario = (scenario: SelectSearchScenario) => {
+  switch (scenario) {
+    case 'opened':
+      return <TestSelect />;
+    case 'query':
+      return <TestSelect query="Dollar" />;
+    case 'longQuery':
+      return <TestSelect query={LONG_QUERY} isServer />;
+    case 'ownIcons':
+      return (
+        <TestSelect
+          query="Dollar"
+          field={[
+            <Search.Icon key="icon">
+              <SettingsIcon />
+            </Search.Icon>,
+            <Search.Input key="input" aria-label="Search" />,
+            <Search.Clear key="clear">
+              <CloseIcon />
+            </Search.Clear>,
+          ]}
+        />
+      );
+    case 'narrow':
+      return <TestSelect width={150} query="Peso" />;
+    case 'nothingFound':
+      return <TestSelect query="Yen" />;
+    case 'loading':
+      return <TestSelect query="Dol" isServer states={<Select.Loading />} />;
+    case 'error':
+      return (
+        <TestSelect
+          query="Dol"
+          isServer
+          states={errorRow("Couldn't load data.", 'Try again')}
+        />
+      );
+    case 'loadingMore':
+      return (
+        <TestSelect
+          items={CURRENCIES.slice(0, 3)}
+          more={<Select.LoadingMore theme={SelectStatusTheme} />}
+        />
+      );
+    case 'longEmpty':
+      return (
+        <TestSelect
+          width={150}
+          query="Yen"
+          empty={
+            <Select.Empty theme={SelectStatusTheme}>
+              <Text theme={TextPrimaryTheme} size="l" isEllipsis>
+                No se encontraron opciones
+              </Text>
+            </Select.Empty>
+          }
+        />
+      );
+    case 'longError':
+      return (
+        <TestSelect
+          width={150}
+          query="Dol"
+          isServer
+          states={errorRow(
+            'Não foi possível carregar os dados.',
+            'Tentar novamente'
+          )}
+        />
+      );
+    case 'closed':
+      return <TestSelect isOpenedByDefault={false} />;
+    case 'footer':
+      return (
+        <TestSelect
+          states={errorRow("Couldn't load data.", 'Try again')}
+          isServer
+          footer={<button type="button">Add currency</button>}
+        />
+      );
+    case 'loadMore':
+      return <LoadMoreSelect />;
+    default:
+      return null;
+  }
+};
+
+export const SelectSearchPlaygroundItem = (
+  props: ComponentPlaygroundProps<SelectSearchTestProps>
+) => {
+  const { appearance, props: itemProps } = props;
+
+  return (
+    <ComponentPlayground<SelectSearchTestProps>
+      appearance={appearance}
+      props={itemProps}
+    >
+      {({ scenario }) => renderScenario(scenario)}
+    </ComponentPlayground>
+  );
+};
