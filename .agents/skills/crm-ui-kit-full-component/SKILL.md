@@ -159,12 +159,12 @@ Run, in order, **from `packages/ui-kit/`** (there is NO `lint:fix` script — `y
 
 ```bash
 yarn eslint --fix src/                       # autofix prettier/eslint violations under src/, report the rest
-yarn tslint                                  # type-check (tsc --noEmit -p tsconfig.build.json)
+yarn tslint                                  # type-check (tsc --noEmit: sources, tests and stories)
 yarn test                                    # all unit tests
 yarn test:e2e:update-snapshots -g "<Name>"   # visual snapshots in Docker
 ```
 
-`yarn eslint --fix src/` autofixes every prettier/trailing-comma violation the templates produce AND exits non-zero on any remaining (non-autofixable) eslint error, so a clean exit proves eslint is green. It does NOT run `tslint`, so follow up with `yarn tslint` separately for the type check. (`yarn lint` runs both `eslint src/` + `tslint` concurrently with no autofix — use it as a final verification, not for fixing.)
+`yarn eslint --fix src/` autofixes every prettier/trailing-comma violation the templates produce AND exits non-zero on any remaining (non-autofixable) eslint error, so a clean exit proves eslint is green. It does NOT run `tslint`, so follow up with `yarn tslint` separately for the type check. (`yarn lint` runs `eslint src/`, Stylelint on the CSS modules and `tslint` concurrently with no autofix — use it as a final verification, not for fixing.)
 
 Fix every lint / test error before starting the Docker snapshot run — lint failures there are cheap to resolve, and Docker setup takes minutes.
 
@@ -202,7 +202,7 @@ The templates in the sub-skills already cover every standard component shape. Th
 ## Final checklist
 
 ```
-- [ ] All 5 source files created and `yarn lint`-clean (eslint + tslint)
+- [ ] All 5 source files created and `yarn lint`-clean (eslint + stylelint + tslint)
 - [ ] Unit tests cover handlers + state-transition props
 - [ ] Stories include Default + variant stories + per-theme !dev stories
 - [ ] <Name>.mdx and Themes.mdx render correctly
