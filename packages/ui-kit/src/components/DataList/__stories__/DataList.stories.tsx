@@ -129,6 +129,26 @@ function App() {
 }
 `;
 
+const CONTAINER_MAX_WIDTH = 720;
+
+/**
+ * A centered container grows to both sides from the center, so its resize
+ * handle moves at half the cursor speed. The fixed frame stays centered
+ * instead, and the container grows from its top left corner.
+ */
+const FRAME_STYLE: React.CSSProperties = {
+  width: CONTAINER_MAX_WIDTH,
+};
+
+const CONTAINER_STYLE: React.CSSProperties = {
+  width: 480,
+  minWidth: 120,
+  maxWidth: CONTAINER_MAX_WIDTH,
+  resize: 'horizontal',
+  overflow: 'auto',
+  outline: '1px dashed var(--crm-ui-kit-palette-border-default)',
+};
+
 interface ListProps {
   /**
    * Root props passed from the story args.
@@ -149,85 +169,93 @@ const List = (listProps: ListProps) => {
   const checkId = useId();
 
   return (
-    <DataList {...props}>
-      <DataList.Item isDisabled={isDisabled}>
-        <DataList.Term>{i18n.t('User ID')}</DataList.Term>
-        <DataList.Value>
-          <Text size="l" theme={TextPrimaryTheme}>
-            12345
-          </Text>
-        </DataList.Value>
-      </DataList.Item>
-      <DataList.Item isDisabled={isDisabled}>
-        <DataList.Term>{i18n.t('Profile')}</DataList.Term>
-        <DataList.Value>
-          <Link theme={LinkPrimaryTheme} href="#">
-            {i18n.t('Go to Dashboard')}
-          </Link>
-        </DataList.Value>
-      </DataList.Item>
-      <DataList.Item isDisabled={isDisabled}>
-        <DataList.Term>{i18n.t('Settings')}</DataList.Term>
-        <DataList.Value>
-          <Button
-            theme={ButtonIconSmallGhostTheme}
-            aria-label={i18n.t('Settings')}
-            isDisabled={isDisabled}
-          >
-            <SettingsIcon width={16} height={16} style={{ display: 'flex' }} />
-          </Button>
-        </DataList.Value>
-      </DataList.Item>
-      <DataList.Item isDisabled={isDisabled}>
-        <DataList.Term>
-          <label htmlFor={nameId}>{i18n.t('Name')}</label>
-        </DataList.Term>
-        <DataList.Value>
-          <InlineInput
-            id={nameId}
-            theme={InlineInputPrimaryTheme}
-            placeholder={i18n.t('Plain text')}
-            isDisabled={isDisabled}
-          />
-        </DataList.Value>
-      </DataList.Item>
-      <DataList.Item isDisabled={isDisabled}>
-        <DataList.Term>
-          <label htmlFor={notificationsId}>
-            {i18n.t('Enable notifications')}
-          </label>
-        </DataList.Term>
-        <DataList.Value>
-          <Switcher
-            id={notificationsId}
-            aria-describedby={notificationsHintId}
-            theme={SwitcherPrimaryTheme}
-            isDisabled={isDisabled}
-          />
-        </DataList.Value>
-        <DataList.Hint id={notificationsHintId}>
-          {i18n.t('Minimize chat apps within a single button')}
-        </DataList.Hint>
-      </DataList.Item>
-      <DataList.Item isDisabled={isDisabled}>
-        <DataList.Term>
-          <label htmlFor={checkId}>{i18n.t('Check')}</label>
-        </DataList.Term>
-        <DataList.Value>
-          <Checkbox
-            id={checkId}
-            theme={CheckboxLightTheme}
-            isDisabled={isDisabled}
-          />
-        </DataList.Value>
-      </DataList.Item>
-      <DataList.Item isDisabled={isDisabled}>
-        <DataList.Term>{i18n.t('Theme')}</DataList.Term>
-        <DataList.Value>
-          <Badge theme={BadgeInfoTheme}>{i18n.t('Light')}</Badge>
-        </DataList.Value>
-      </DataList.Item>
-    </DataList>
+    <div style={FRAME_STYLE}>
+      <div style={CONTAINER_STYLE}>
+        <DataList {...props}>
+          <DataList.Item isDisabled={isDisabled}>
+            <DataList.Term>{i18n.t('User ID')}</DataList.Term>
+            <DataList.Value>
+              <Text size="l" theme={TextPrimaryTheme}>
+                12345
+              </Text>
+            </DataList.Value>
+          </DataList.Item>
+          <DataList.Item isDisabled={isDisabled}>
+            <DataList.Term>{i18n.t('Profile')}</DataList.Term>
+            <DataList.Value>
+              <Link theme={LinkPrimaryTheme} href="#">
+                {i18n.t('Go to Dashboard')}
+              </Link>
+            </DataList.Value>
+          </DataList.Item>
+          <DataList.Item isDisabled={isDisabled}>
+            <DataList.Term>{i18n.t('Settings')}</DataList.Term>
+            <DataList.Value>
+              <Button
+                theme={ButtonIconSmallGhostTheme}
+                aria-label={i18n.t('Settings')}
+                isDisabled={isDisabled}
+              >
+                <SettingsIcon
+                  width={16}
+                  height={16}
+                  style={{ display: 'flex' }}
+                />
+              </Button>
+            </DataList.Value>
+          </DataList.Item>
+          <DataList.Item isDisabled={isDisabled}>
+            <DataList.Term>
+              <label htmlFor={nameId}>{i18n.t('Name')}</label>
+            </DataList.Term>
+            <DataList.Value>
+              <InlineInput
+                id={nameId}
+                theme={InlineInputPrimaryTheme}
+                placeholder={i18n.t('Plain text')}
+                isDisabled={isDisabled}
+              />
+            </DataList.Value>
+          </DataList.Item>
+          <DataList.Item isDisabled={isDisabled}>
+            <DataList.Term>
+              <label htmlFor={notificationsId}>
+                {i18n.t('Enable notifications')}
+              </label>
+            </DataList.Term>
+            <DataList.Value>
+              <Switcher
+                id={notificationsId}
+                aria-describedby={notificationsHintId}
+                theme={SwitcherPrimaryTheme}
+                isDisabled={isDisabled}
+              />
+            </DataList.Value>
+            <DataList.Hint id={notificationsHintId}>
+              {i18n.t('Minimize chat apps within a single button')}
+            </DataList.Hint>
+          </DataList.Item>
+          <DataList.Item isDisabled={isDisabled}>
+            <DataList.Term>
+              <label htmlFor={checkId}>{i18n.t('Check')}</label>
+            </DataList.Term>
+            <DataList.Value>
+              <Checkbox
+                id={checkId}
+                theme={CheckboxLightTheme}
+                isDisabled={isDisabled}
+              />
+            </DataList.Value>
+          </DataList.Item>
+          <DataList.Item isDisabled={isDisabled}>
+            <DataList.Term>{i18n.t('Theme')}</DataList.Term>
+            <DataList.Value>
+              <Badge theme={BadgeInfoTheme}>{i18n.t('Light')}</Badge>
+            </DataList.Value>
+          </DataList.Item>
+        </DataList>
+      </div>
+    </div>
   );
 };
 
