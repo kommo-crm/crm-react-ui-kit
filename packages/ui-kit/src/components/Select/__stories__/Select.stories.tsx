@@ -422,6 +422,7 @@ export const SelectButtonLight: StoryObj = {
   tags: ['!dev'],
   args: {
     selectButtonTheme: SelectButtonLightTheme,
+    placeholder: i18n.t('Value'),
   },
 };
 
@@ -429,6 +430,7 @@ export const SelectButtonDark: StoryObj = {
   tags: ['!dev'],
   args: {
     selectButtonTheme: SelectButtonDarkTheme,
+    placeholder: i18n.t('Value'),
   },
 };
 
