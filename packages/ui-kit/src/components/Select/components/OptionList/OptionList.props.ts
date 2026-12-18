@@ -19,4 +19,10 @@ export type OptionListProps = Omit<
    * Custom CSS class of the `ul` with the options.
    */
   className?: string;
+  /**
+   * Callback on scrolling to the end of the options, to load the next
+   * portion. It is called again after the number of options changes,
+   * and not while `Select.LoadingMore` or `Select.Loading` is mounted.
+   */
+  onLoadMore?: () => void;
 };

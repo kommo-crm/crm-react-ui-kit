@@ -81,7 +81,8 @@
 }
 
 .scroll_area:has(+ .header:empty:last-child),
-.scroll_area:has(+ .footer:empty:last-child) {
+.scroll_area:has(+ .footer:empty:last-child),
+.scroll_area:has(+ :empty:last-child) {
   border-bottom-right-radius: calc(
     var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
   );

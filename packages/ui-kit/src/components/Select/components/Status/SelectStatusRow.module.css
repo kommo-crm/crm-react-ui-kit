@@ -1,0 +1,29 @@
+/**
+ * A row of `Select.Empty` or `Select.Error`. It spans the column
+ * of the scrollbar, as the options do.
+ */
+.row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--crm-ui-kit-select-status-gap);
+  height: var(--crm-ui-kit-select-status-height);
+  padding: var(--crm-ui-kit-select-status-padding);
+  margin-right: calc(-1 * var(--crm-ui-kit-list-padding-right));
+  box-sizing: border-box;
+
+  white-space: nowrap;
+}
+
+/**
+ * The first child shrinks, e.g. a text with an ellipsis, the others stay
+ * whole, e.g. a retry link.
+ */
+.row > * {
+  flex: none;
+}
+
+.row > :first-child {
+  flex: 0 1 auto;
+  min-width: 0;
+}

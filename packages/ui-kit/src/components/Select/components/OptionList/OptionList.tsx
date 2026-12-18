@@ -6,6 +6,7 @@ import React, {
   type ReactNode,
   useCallback,
   useContext,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -28,11 +29,13 @@ import { SelectItem } from '../../Select.types';
 
 import {
   SelectSearchStateContext,
+  SelectStatusContext,
   useSelectListContext,
 } from '../Content/Content.context';
 
 import { ItemIndexContext } from '../Item/Item.context';
 
+import { SelectOptionsProvider } from './OptionList.context';
 import { OptionListProps } from './OptionList.props';
 
 import s from '../List/List.module.css';
@@ -53,7 +56,7 @@ const isOption = (child: ReactNode): child is OptionElement => {
 };
 
 export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
-  const { children, className, onKeyDown, ...rest } = props;
+  const { children, className, onKeyDown, onLoadMore, ...rest } = props;
 
   const {
     isOpened,
@@ -64,10 +67,18 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     value,
   } = useSelectContext(OPTIONS_DISPLAY_NAME);
 
-  const { listRef, registerNavigation } =
+  const { listRef, registerNavigation, setOptionsCount, areOptionsHidden } =
     useSelectListContext(OPTIONS_DISPLAY_NAME);
 
   const searchState = useContext(SelectSearchStateContext);
+
+  const { isLoading, isError } = useContext(SelectStatusContext);
+
+  /**
+   * `Select.Loading` and `Select.Error` take the place of the options,
+   * so the scroll area is not rendered and the keys find no options.
+   */
+  const isHidden = isLoading || isError;
 
   const query = searchState?.query ?? '';
   const filter = searchState?.filter ?? null;
@@ -158,13 +169,16 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
 
   /**
    * Sets the navigation of this render before the browser paints,
-   * so the other parts of the box never call a stale one.
+   * so the other parts of the box never call a stale one. Hidden options
+   * have none: the options that show again take the focus as after loading,
+   * unless the content of the box holds it.
    */
   useLayoutEffect(() => {
-    registerNavigation({
-      onKeyDown: navigate,
-      highlightOption: updateListPosition,
-    });
+    registerNavigation(
+      isHidden
+        ? null
+        : { onKeyDown: navigate, highlightOption: updateListPosition }
+    );
   });
 
   useLayoutEffect(() => {
@@ -172,6 +186,92 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       registerNavigation(null);
     };
   }, [registerNavigation]);
+
+  /**
+   * `Select.Empty` shows its row when no option is shown.
+   */
+  useLayoutEffect(() => {
+    setOptionsCount(options.length);
+  }, [options.length, setOptionsCount]);
+
+  useLayoutEffect(() => {
+    return () => {
+      setOptionsCount(null);
+    };
+  }, [setOptionsCount]);
+
+  /**
+   * Number of the mounted `Select.LoadingMore`. A ref, not a state:
+   * a row that mounts with the options registers before the effects
+   * of their render check the end.
+   */
+  const loadingMoreCountRef = useRef(0);
+
+  const registerLoadingMore = useCallback(() => {
+    loadingMoreCountRef.current += 1;
+
+    return () => {
+      loadingMoreCountRef.current -= 1;
+    };
+  }, []);
+
+  const loadMoreRef = useRef({ onLoadMore, count: 0 });
+
+  loadMoreRef.current = { onLoadMore, count: items.length };
+
+  /**
+   * Number of the options when `onLoadMore` was called last; null – it was
+   * not called since the options rendered.
+   */
+  const loadedCountRef = useRef<number | null>(null);
+
+  /**
+   * Calls `onLoadMore` once for each number of the options, when the end
+   * of the scroll area is in view: a list that fits into the area is
+   * at its end too. A rounded scroll position may stop short of the end
+   * by a pixel.
+   */
+  const requestMore = useCallback(() => {
+    const viewport = viewportRef.current;
+    const { onLoadMore: loadMore, count } = loadMoreRef.current;
+
+    if (
+      !loadMore ||
+      !viewport ||
+      loadingMoreCountRef.current > 0 ||
+      areOptionsHidden() ||
+      loadedCountRef.current === count ||
+      viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight > 1
+    ) {
+      return;
+    }
+
+    loadedCountRef.current = count;
+    loadMore();
+  }, [areOptionsHidden]);
+
+  const handleScroll = () => {
+    requestMore();
+  };
+
+  /**
+   * Checks the end after every render: new options, a gone
+   * `Select.LoadingMore` and shown options can leave it in view.
+   */
+  useEffect(() => {
+    requestMore();
+  });
+
+  /**
+   * Options that show again after `Select.Loading` or `Select.Error` are
+   * a new list: `onLoadMore` is called for it even with the same number
+   * of options.
+   */
+  useEffect(() => {
+    if (isHidden) {
+      loadedCountRef.current = null;
+    }
+  }, [isHidden]);
 
   const appliedQueryRef = useRef(query);
 
@@ -205,8 +305,12 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     }
   };
 
+  if (isHidden) {
+    return null;
+  }
+
   return (
-    <DropdownListViewport ref={viewportRef}>
+    <DropdownListViewport ref={viewportRef} onScroll={handleScroll}>
       <ul
         {...rest}
         ref={mergeRefs(listRef, ref)}
@@ -221,7 +325,9 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
           </ItemIndexContext.Provider>
         ))}
       </ul>
-      {restChildren}
+      <SelectOptionsProvider registerLoadingMore={registerLoadingMore}>
+        {restChildren}
+      </SelectOptionsProvider>
     </DropdownListViewport>
   );
 });

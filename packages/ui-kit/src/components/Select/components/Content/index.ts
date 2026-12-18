@@ -4,8 +4,11 @@ export {
   useSelectListContext,
   ContentPresenceContext,
   SelectSearchStateContext,
+  SelectStatusContext,
   type ListNavigation,
   type SelectListContextProps,
   type SelectSearchState,
+  type SelectStatus,
+  type SelectStatusKind,
 } from './Content.context';
 export { type ContentProps } from './Content.props';

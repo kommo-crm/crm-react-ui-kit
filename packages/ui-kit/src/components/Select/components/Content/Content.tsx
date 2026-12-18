@@ -35,6 +35,8 @@ import {
   SelectListProvider,
   type SelectSearchState,
   SelectSearchStateContext,
+  SelectStatusContext,
+  type SelectStatusKind,
 } from './Content.context';
 
 import { ContentPortalProps, ContentProps } from './Content.props';
@@ -62,7 +64,7 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
     children,
     container,
     className,
-    style: styleProp,
+    'style': styleProp,
     collisionBoundary,
     avoidCollisions,
     onClickCapture,
@@ -71,6 +73,7 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
     onPointerDownCapture,
     onMouseDown,
     onKeyDown,
+    'aria-busy': ariaBusy,
     ...rest
   } = props;
 
@@ -83,6 +86,43 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
 
   const [searchState, setSearchState] = useState<SelectSearchState | null>(
     null
+  );
+
+  const [statusCounts, setStatusCounts] = useState<
+    Record<SelectStatusKind, number>
+  >({ loading: 0, error: 0 });
+
+  const [optionsCount, setOptionsCount] = useState<number | null>(null);
+
+  const statusCountsRef = useRef<Record<SelectStatusKind, number>>({
+    loading: 0,
+    error: 0,
+  });
+
+  /**
+   * Counts the mounted parts of a kind: a part that unmounts while another
+   * one of its kind stays mounted keeps the options hidden.
+   */
+  const registerStatus = useCallback((kind: SelectStatusKind) => {
+    statusCountsRef.current[kind] += 1;
+    setStatusCounts({ ...statusCountsRef.current });
+
+    return () => {
+      statusCountsRef.current[kind] -= 1;
+      setStatusCounts({ ...statusCountsRef.current });
+    };
+  }, []);
+
+  const areOptionsHidden = useCallback(() => {
+    return statusCountsRef.current.loading + statusCountsRef.current.error > 0;
+  }, []);
+
+  const isLoading = statusCounts.loading > 0;
+  const isError = statusCounts.error > 0;
+
+  const status = useMemo(
+    () => ({ isLoading, isError, optionsCount }),
+    [isLoading, isError, optionsCount]
   );
 
   const { style, setListRef } = useListPlacement({
@@ -237,27 +277,33 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
         listRef={listRef}
         registerNavigation={registerNavigation}
         setSearchState={setSearchState}
+        registerStatus={registerStatus}
+        areOptionsHidden={areOptionsHidden}
+        setOptionsCount={setOptionsCount}
       >
         <SelectSearchStateContext.Provider value={searchState}>
-          <ContentPresenceContext.Provider value>
-            <DropdownList
-              {...rest}
-              className={className}
-              ref={boxRefs}
-              isOpened={isOpened}
-              theme={theme}
-              style={style ? { ...styleProp, ...style } : styleProp}
-              onClickCapture={handleClickCapture}
-              onFocusCapture={handleFocusCapture}
-              onBlurCapture={handleBlurCapture}
-              onPointerDownCapture={handlePointerDownCapture}
-              onMouseDown={handleMouseDown}
-              onKeyDown={handleBoxKeyDown}
-            >
-              <OutsideClickStackEntry boxRef={boxRef} />
-              {children}
-            </DropdownList>
-          </ContentPresenceContext.Provider>
+          <SelectStatusContext.Provider value={status}>
+            <ContentPresenceContext.Provider value>
+              <DropdownList
+                {...rest}
+                className={className}
+                aria-busy={isLoading || ariaBusy}
+                ref={boxRefs}
+                isOpened={isOpened}
+                theme={theme}
+                style={style ? { ...styleProp, ...style } : styleProp}
+                onClickCapture={handleClickCapture}
+                onFocusCapture={handleFocusCapture}
+                onBlurCapture={handleBlurCapture}
+                onPointerDownCapture={handlePointerDownCapture}
+                onMouseDown={handleMouseDown}
+                onKeyDown={handleBoxKeyDown}
+              >
+                <OutsideClickStackEntry boxRef={boxRef} />
+                {children}
+              </DropdownList>
+            </ContentPresenceContext.Provider>
+          </SelectStatusContext.Provider>
         </SelectSearchStateContext.Provider>
       </SelectListProvider>
     </ContentPortal>

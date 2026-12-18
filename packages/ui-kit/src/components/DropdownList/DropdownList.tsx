@@ -71,10 +71,15 @@ DropdownList.displayName = 'DropdownList';
  */
 export const DropdownListViewport = forwardRef<D, DropdownListViewportProps>(
   (props, ref) => {
-    const { children } = props;
+    const { children, onScroll } = props;
 
     return (
-      <ScrollArea ref={ref} className={s.scroll_area} theme={scrollAreaTheme}>
+      <ScrollArea
+        ref={ref}
+        className={s.scroll_area}
+        theme={scrollAreaTheme}
+        onScroll={onScroll}
+      >
         {children}
       </ScrollArea>
     );

@@ -6,6 +6,10 @@ import { ContentProps } from './components/Content/Content.props';
 import { OptionListProps } from './components/OptionList/OptionList.props';
 import { FooterProps } from './components/Footer/Footer.props';
 import { SelectSearchProps } from './components/Search/Search.props';
+import { SelectLoadingProps } from './components/Loading/Loading.props';
+import { SelectErrorProps } from './components/Error/Error.props';
+import { SelectEmptyProps } from './components/Empty/Empty.props';
+import { SelectLoadingMoreProps } from './components/LoadingMore/LoadingMore.props';
 import { SelectItem } from './Select.types';
 import { ValueProps } from './components/Value/Value.props';
 import { ArrowProps } from './components/Arrow/Arrow.props';
@@ -146,6 +150,30 @@ export type SelectType = React.ForwardRefExoticComponent<
    */
   Search: React.ForwardRefExoticComponent<
     SelectSearchProps & React.RefAttributes<HTMLDivElement>
+  >;
+  /**
+   * Part inside the list box in place of the options while they load.
+   */
+  Loading: React.ForwardRefExoticComponent<
+    SelectLoadingProps & React.RefAttributes<HTMLDivElement>
+  >;
+  /**
+   * Row of a load error inside the list box; the options are hidden.
+   */
+  Error: React.ForwardRefExoticComponent<
+    SelectErrorProps & React.RefAttributes<HTMLDivElement>
+  >;
+  /**
+   * Row inside the list box shown when no option is shown.
+   */
+  Empty: React.ForwardRefExoticComponent<
+    SelectEmptyProps & React.RefAttributes<HTMLDivElement>
+  >;
+  /**
+   * Row after the options while the next portion loads.
+   */
+  LoadingMore: React.ForwardRefExoticComponent<
+    SelectLoadingMoreProps & React.RefAttributes<HTMLDivElement>
   >;
   /**
    * Button component.

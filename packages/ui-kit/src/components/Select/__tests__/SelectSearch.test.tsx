@@ -256,6 +256,62 @@ describe('Select.Search', () => {
     expect(onChange).toHaveBeenCalledWith(CURRENCIES[0]);
   });
 
+  describe('with a value', () => {
+    const OPTIONS = Array.from({ length: 12 }, (_, index) => ({
+      value: `option${index + 1}`,
+      option: `Option ${index + 1}`,
+    }));
+
+    it('should select the first found option on Enter, not the value', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+
+      render(
+        <SearchSelect
+          value={OPTIONS[11]}
+          options={renderItems(OPTIONS)}
+          onChange={onChange}
+        />
+      );
+
+      await user.type(getInput(), '1');
+      wait(150);
+
+      expect(screen.getByText('Option 1').closest('li')).toHaveClass('hovered');
+
+      await user.keyboard('{Enter}');
+
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenCalledWith(OPTIONS[0]);
+    });
+
+    it('should select the highlighted option when the query hides the value', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+
+      render(
+        <SearchSelect
+          value={OPTIONS[1]}
+          options={renderItems(OPTIONS)}
+          onChange={onChange}
+        />
+      );
+
+      await user.type(getInput(), '1');
+      wait(150);
+      await user.keyboard('{ArrowDown}');
+
+      expect(screen.getByText('Option 10').closest('li')).toHaveClass(
+        'hovered'
+      );
+
+      await user.keyboard('{Enter}');
+
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenCalledWith(OPTIONS[9]);
+    });
+  });
+
   it('should create the check of the options once per query', async () => {
     const user = setupUser();
     const filter = jest.fn<ReturnType<SelectFilter>, Parameters<SelectFilter>>(

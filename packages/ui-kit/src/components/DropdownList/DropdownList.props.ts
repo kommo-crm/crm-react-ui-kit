@@ -1,4 +1,4 @@
-import { HTMLAttributes, ReactNode } from 'react';
+import { HTMLAttributes, ReactNode, UIEventHandler } from 'react';
 
 import { DropdownListThemeType } from './DropdownList.theme';
 
@@ -28,6 +28,10 @@ export interface DropdownListViewportProps {
    * Content that scrolls under the scroll bar.
    */
   children: ReactNode;
+  /**
+   * Callback on scrolling of the viewport.
+   */
+  onScroll?: UIEventHandler<HTMLDivElement>;
 }
 
 export type DropdownListSectionProps = HTMLAttributes<HTMLDivElement>;

@@ -7,6 +7,10 @@ export {
 } from './Select.types';
 export { SelectRootTheme, type SelectRootThemeType } from './Select.theme';
 
+export {
+  SelectStatusTheme,
+  type SelectStatusThemeType,
+} from './components/Status';
 export { SelectItemTheme, type SelectItemThemeType } from './components/Item';
 export {
   SelectArrowTheme,

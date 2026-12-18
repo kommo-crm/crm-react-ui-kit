@@ -1,0 +1,13 @@
+/**
+ * Takes the place of the hidden options up to the max height of the list
+ * box and shrinks with the other parts to fit into it.
+ */
+.loading {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: center;
+  height: var(--crm-ui-kit-list-max-height);
+  min-height: 0;
+  margin-right: calc(-1 * var(--crm-ui-kit-list-padding-right));
+}

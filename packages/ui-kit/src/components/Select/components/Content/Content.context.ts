@@ -33,6 +33,26 @@ export interface SelectSearchState {
   filter: SelectFilter | null;
 }
 
+/**
+ * Part of the list box that hides the options while it is mounted.
+ */
+export type SelectStatusKind = 'loading' | 'error';
+
+export interface SelectStatus {
+  /**
+   * Flag, whether `Select.Loading` is mounted.
+   */
+  isLoading: boolean;
+  /**
+   * Flag, whether `Select.Error` is mounted.
+   */
+  isError: boolean;
+  /**
+   * Number of the shown options; null – the options part is not mounted.
+   */
+  optionsCount: number | null;
+}
+
 export interface SelectListContextProps extends ListNavigation {
   /**
    * The `ul` with the options; null until the options are rendered.
@@ -47,6 +67,22 @@ export interface SelectListContextProps extends ListNavigation {
    * is gone.
    */
   setSearchState: (state: SelectSearchState | null) => void;
+  /**
+   * Marks a part that hides the options as mounted; returns the function
+   * that marks it as unmounted.
+   */
+  registerStatus: (kind: SelectStatusKind) => () => void;
+  /**
+   * Checks whether a mounted state part hides the options. Unlike
+   * `SelectStatusContext`, counts the parts mounted in the current commit,
+   * so an effect reads the result before the next render.
+   */
+  areOptionsHidden: () => boolean;
+  /**
+   * Sets the number of the shown options; null when the options part
+   * is gone.
+   */
+  setOptionsCount: (count: number | null) => void;
 }
 
 const [SelectListProvider, useSelectListContext] =
@@ -63,9 +99,19 @@ const ContentPresenceContext = createContext(false);
  */
 const SelectSearchStateContext = createContext<SelectSearchState | null>(null);
 
+/**
+ * Mounted state parts and the number of the shown options.
+ */
+const SelectStatusContext = createContext<SelectStatus>({
+  isLoading: false,
+  isError: false,
+  optionsCount: null,
+});
+
 export {
   SelectListProvider,
   useSelectListContext,
   ContentPresenceContext,
   SelectSearchStateContext,
+  SelectStatusContext,
 };
