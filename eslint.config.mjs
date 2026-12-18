@@ -566,7 +566,7 @@ export default tseslint.config(
      */
     ...jest.configs['flat/recommended'],
     files: ['**/*.test.{ts,tsx}'],
-    ignores: ['**/*.e2e.test.tsx'],
+    ignores: ['**/*.e2e.test.{ts,tsx}'],
     rules: {
       ...jest.configs['flat/recommended'].rules,
       /**
