@@ -60,20 +60,28 @@ export const Select = forwardRef<D, SelectProps>((props, ref) => {
 
   const isFocusLeftRef = useRef(false);
 
+  /**
+   * Returns whether the Select takes the change: a disabled Select and
+   * a Select with `isOpen` keep their state.
+   */
   const changeOpen = useCallback(
     (open: boolean, isFocusLeft: boolean) => {
       if (!isDisabled && !isOpenControlled) {
         isFocusLeftRef.current = isFocusLeft;
         setIsOpened(open);
         onOpenChange(open);
+
+        return true;
       }
+
+      return false;
     },
     [isDisabled, isOpenControlled, onOpenChange]
   );
 
   const handleOpen = useCallback(
     (open: boolean) => {
-      changeOpen(open, false);
+      return changeOpen(open, false);
     },
     [changeOpen]
   );

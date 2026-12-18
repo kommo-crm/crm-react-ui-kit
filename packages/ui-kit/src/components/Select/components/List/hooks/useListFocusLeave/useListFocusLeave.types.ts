@@ -1,4 +1,8 @@
-import { type FocusEventHandler, type RefObject } from 'react';
+import {
+  type FocusEventHandler,
+  type MouseEventHandler,
+  type RefObject,
+} from 'react';
 
 /**
  * Options for `useListFocusLeave`.
@@ -29,13 +33,19 @@ export interface UseListFocusLeaveOptions {
  */
 export interface UseListFocusLeaveResult {
   /**
-   * Keeps the list open when the focus stays in the list content.
+   * Keeps the list open when the focus stays in the list content and notes
+   * the element that has it.
    */
   onFocusCapture: FocusEventHandler<HTMLElement>;
   /**
    * Waits for the focus that leaves the list box.
    */
   onBlurCapture: FocusEventHandler<HTMLElement>;
+  /**
+   * Keeps the focus in place on a press of a part of the box that cannot
+   * take it.
+   */
+  onMouseDown: MouseEventHandler<HTMLElement>;
   /**
    * Checks whether a mouse press or a tap has moved the focus out of the
    * list box. The click of that press closes the list.

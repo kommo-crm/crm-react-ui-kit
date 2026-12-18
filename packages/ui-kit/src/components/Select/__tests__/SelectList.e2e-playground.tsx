@@ -235,6 +235,18 @@ const renderScenario = (scenario: SelectListScenario) => {
           <button type="button">next</button>
         </>
       );
+    case 'footerNote':
+      return (
+        <TestSelect
+          items={createItems(3)}
+          footer={
+            <div style={{ padding: 8 }}>
+              <span>Footer text</span>
+              <input aria-label="custom value" defaultValue="0123456789" />
+            </div>
+          }
+        />
+      );
     case 'footerHiddenField':
       return (
         <>

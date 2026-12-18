@@ -324,6 +324,145 @@ describe('Select.Content keys', () => {
     expect(onOpenChange.mock.calls).toEqual([[false]]);
   });
 
+  it('should report one closing on Escape from a part that passes its keys to the options', async () => {
+    const onOpenChange = jest.fn();
+
+    render(
+      <OpenSelect onOpenChange={onOpenChange}>
+        <Select.Content theme={SelectListTheme} className="box">
+          <Select.Viewport>{renderOptions()}</Select.Viewport>
+          <Select.Footer>
+            <FooterField />
+          </Select.Footer>
+        </Select.Content>
+      </OpenSelect>
+    );
+
+    await userEvent.click(screen.getByRole('textbox', { name: 'field' }));
+    await userEvent.keyboard('{Escape}');
+
+    expect(queryBox()).not.toBeInTheDocument();
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
+  });
+
+  it('should leave Space to a part that passes its keys to the options', async () => {
+    const onChange = jest.fn();
+
+    renderContent({ onChange, footer: <FooterField /> });
+
+    const field = screen.getByRole('textbox', { name: 'field' });
+
+    await userEvent.click(field);
+    await userEvent.keyboard('{ArrowDown}a b');
+
+    expect(field).toHaveValue('a b');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('should close the list on Escape from the options whatever key code it has', async () => {
+    const onOpenChange = jest.fn();
+
+    render(
+      <OpenSelect onOpenChange={onOpenChange}>
+        <Select.Content theme={SelectListTheme} className="box">
+          <Select.Viewport>{renderOptions()}</Select.Viewport>
+        </Select.Content>
+      </OpenSelect>
+    );
+
+    const list = within(queryBox() as HTMLElement).getByRole('list');
+
+    fireEvent.keyDown(list, { key: 'Escape', code: 'CapsLock' });
+
+    expect(queryBox()).not.toBeInTheDocument();
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
+  });
+
+  it('should leave Escape unhandled when the open state is controlled', async () => {
+    const isEscapePrevented = jest.fn();
+
+    const handleDocumentKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        isEscapePrevented(event.defaultPrevented);
+      }
+    };
+
+    document.addEventListener('keydown', handleDocumentKeyDown);
+
+    render(
+      <Select theme={SelectRootTheme} isOpen>
+        <Select.Button theme={SelectButtonLightTheme} aria-label="select">
+          <Select.Value placeholder="select" />
+        </Select.Button>
+        <Select.Content theme={SelectListTheme} className="box">
+          <Select.Viewport>{renderOptions()}</Select.Viewport>
+          <Select.Footer>
+            <input aria-label="field" />
+          </Select.Footer>
+        </Select.Content>
+      </Select>
+    );
+
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(screen.getByRole('textbox', { name: 'field' }));
+    await userEvent.keyboard('{Escape}');
+
+    document.removeEventListener('keydown', handleDocumentKeyDown);
+
+    expect(queryBox()).toBeInTheDocument();
+    expect(isEscapePrevented.mock.calls).toEqual([[false], [false]]);
+  });
+
+  it('should focus the options that render after the list opened', () => {
+    const LateOptions = (props: { isLoaded: boolean; field?: ReactNode }) => {
+      const { isLoaded, field } = props;
+
+      return (
+        <OpenSelect>
+          <Select.Content theme={SelectListTheme} className="box">
+            {isLoaded ? (
+              <Select.Viewport>{renderOptions()}</Select.Viewport>
+            ) : (
+              <span>Loading</span>
+            )}
+            <Select.Footer>{field}</Select.Footer>
+          </Select.Content>
+        </OpenSelect>
+      );
+    };
+
+    const { rerender } = render(<LateOptions isLoaded={false} />);
+
+    rerender(<LateOptions isLoaded />);
+
+    expect(within(queryBox() as HTMLElement).getByRole('list')).toHaveFocus();
+  });
+
+  it('should keep the focus that a part of the box holds when the options render', () => {
+    const LateOptions = (props: { isLoaded: boolean }) => {
+      const { isLoaded } = props;
+
+      return (
+        <OpenSelect>
+          <Select.Content theme={SelectListTheme} className="box">
+            {isLoaded && <Select.Viewport>{renderOptions()}</Select.Viewport>}
+            <Select.Footer>
+              <input aria-label="field" />
+            </Select.Footer>
+          </Select.Content>
+        </OpenSelect>
+      );
+    };
+
+    const { rerender } = render(<LateOptions isLoaded={false} />);
+    const field = screen.getByRole('textbox', { name: 'field' });
+
+    field.focus();
+    rerender(<LateOptions isLoaded />);
+
+    expect(field).toHaveFocus();
+  });
+
   it('should leave Escape to the consumer that prevents its default', async () => {
     renderContent({
       footer: <input aria-label="field" />,

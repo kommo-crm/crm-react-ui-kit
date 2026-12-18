@@ -83,9 +83,17 @@ export const useListOutsideClick = (
       isPressInsideRef.current = false;
     };
 
-    const handleClick = () => {
-      const clickStart = clickStartRef.current ?? getClickStart();
-      const isInside = isClickInsideRef.current || isPressInsideRef.current;
+    /**
+     * A click from the keyboard, such as Enter on a button, has no press
+     * of its own: the notes of a press that ended without a click,
+     * such as a swipe or a right click, do not belong to it.
+     */
+    const handleClick = (event: MouseEvent) => {
+      const isPress = event.detail > 0;
+      const clickStart =
+        (isPress ? clickStartRef.current : null) ?? getClickStart();
+      const isInside =
+        isClickInsideRef.current || (isPress && isPressInsideRef.current);
 
       clickStartRef.current = null;
       isClickInsideRef.current = false;

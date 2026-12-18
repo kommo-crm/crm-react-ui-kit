@@ -451,6 +451,98 @@ test.describe('Select List Focus Leave', () => {
     await expect(list).toBeVisible();
   });
 
+  test('scrolls the options by the thumb and keeps the keys on them', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'scrolled' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const list = page.locator(`.${LIST_CLASS_NAME}`);
+    const options = list.getByRole('list');
+    const viewport = list.locator('[data-radix-scroll-area-viewport]');
+    const thumb = list.locator('[data-orientation="vertical"] > div');
+
+    await thumb.hover();
+
+    const thumbRect = await thumb.boundingBox();
+
+    if (!thumbRect) {
+      throw new Error('The scrollbar thumb is not rendered');
+    }
+
+    await page.mouse.down();
+    await page.mouse.move(
+      thumbRect.x + thumbRect.width / 2,
+      thumbRect.y + thumbRect.height / 2 + 40,
+      { steps: 5 }
+    );
+    await page.mouse.up();
+
+    expect(await viewport.evaluate((node) => node.scrollTop)).toBeGreaterThan(
+      0
+    );
+    await expect(options).toBeFocused();
+
+    await page.keyboard.press('Escape');
+
+    await expect(list).toBeHidden();
+  });
+
+  test('keeps the focus in the footer field on a press of the footer text', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'footerNote' }}
+      />
+    );
+
+    const list = page.locator(`.${LIST_CLASS_NAME}`);
+    const field = page.getByRole('textbox', { name: 'custom value' });
+
+    await field.click();
+    await page.getByText('Footer text').click();
+
+    await expect(field).toBeFocused();
+
+    await page.keyboard.press('Escape');
+
+    await expect(list).toBeHidden();
+  });
+
+  test('puts the caret of the footer field where it is clicked', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'footerNote' }}
+      />
+    );
+
+    const field = page.getByRole('textbox', { name: 'custom value' });
+
+    await field.click();
+    await page.keyboard.press('End');
+    await field.click({ position: { x: 2, y: 8 } });
+
+    expect(
+      await field.evaluate((node: HTMLInputElement) => node.selectionStart)
+    ).toBe(0);
+  });
+
   test('closes on a slow press of the Select button when the footer has a field', async ({
     mount,
     page,

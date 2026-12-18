@@ -45,6 +45,11 @@ const isComposingKey = (event: KeyboardEvent<HTMLElement>) => {
   return event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229;
 };
 
+/**
+ * Keys that a part of the box, such as a search field, passes to the options.
+ */
+const PART_NAVIGATION_KEYS = ['ArrowUp', 'ArrowDown', 'Enter'];
+
 const ContentPortal = (props: ContentPortalProps) => {
   const { container, children } = props;
 
@@ -68,6 +73,7 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
     onFocusCapture,
     onBlurCapture,
     onPointerDownCapture,
+    onMouseDown,
     onKeyDown,
     ...rest
   } = props;
@@ -149,39 +155,42 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
     outsideClickHandlers.onPointerDownCapture();
   };
 
+  const handleMouseDown = (event: MouseEvent<D>) => {
+    onMouseDown?.(event);
+
+    if (!event.defaultPrevented) {
+      focusLeaveHandlers.onMouseDown(event);
+    }
+  };
+
   /**
    * The parts get these handlers from the first render of the box,
    * the options set the navigation behind them when they render.
+   * A part passes only the arrows and Enter: Space types into a text field,
+   * and Escape closes the list in the box.
    */
   const handleKeyDown = useCallback((event: KeyboardEvent<HTMLElement>) => {
-    if (!isComposingKey(event)) {
+    if (!isComposingKey(event) && PART_NAVIGATION_KEYS.includes(event.key)) {
       navigationRef.current?.onKeyDown(event);
     }
   }, []);
 
   /**
-   * Escape from a part of the box closes the list, the focus returns
-   * to the button. Escape from the options is closed by their navigation.
-   * Both are marked handled, so the box of an outer Select skips them.
+   * Escape from any part of the box, the options included, closes the list,
+   * the focus returns to the button. It is marked handled, so the box
+   * of an outer Select skips it. When the Select keeps its state,
+   * as with `isOpen`, Escape is left to the layers outside.
    */
   const handleBoxKeyDown = (event: KeyboardEvent<D>) => {
     onKeyDown?.(event);
 
     if (
-      event.key !== 'Escape' ||
-      event.defaultPrevented ||
-      isComposingKey(event)
+      event.key === 'Escape' &&
+      !event.defaultPrevented &&
+      !isComposingKey(event) &&
+      onOpen(false)
     ) {
-      return;
-    }
-
-    event.preventDefault();
-
-    if (
-      !(event.target instanceof Node) ||
-      !listRef.current?.contains(event.target)
-    ) {
-      onOpen(false);
+      event.preventDefault();
     }
   };
 
@@ -195,9 +204,20 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
     }
   }, []);
 
+  /**
+   * The box renders its parts only while open. Options that render after
+   * it opened, e.g. after loading, take the focus as on open, unless
+   * the content of the box holds it.
+   */
   const registerNavigation = useCallback(
     (navigation: ListNavigation | null) => {
+      const isFirst = navigationRef.current === null && navigation !== null;
+
       navigationRef.current = navigation;
+
+      if (isFirst && !boxRef.current?.contains(document.activeElement)) {
+        listRef.current?.focus({ preventScroll: true });
+      }
     },
     []
   );
@@ -222,6 +242,7 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
             onFocusCapture={handleFocusCapture}
             onBlurCapture={handleBlurCapture}
             onPointerDownCapture={handlePointerDownCapture}
+            onMouseDown={handleMouseDown}
             onKeyDown={handleBoxKeyDown}
           >
             <OutsideClickStackEntry boxRef={boxRef} />

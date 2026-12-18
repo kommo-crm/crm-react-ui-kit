@@ -122,10 +122,15 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     };
   }, [registerNavigation]);
 
+  /**
+   * Escape is left to the list box, which closes the list once for every
+   * part. The navigation would close it by `code`, which differs from `key`
+   * when Escape is mapped to another key.
+   */
   const handleKeyDown = (event: KeyboardEvent<L>) => {
     onKeyDown?.(event);
 
-    if (!event.defaultPrevented) {
+    if (!event.defaultPrevented && event.key !== 'Escape') {
       navigate(event);
     }
   };

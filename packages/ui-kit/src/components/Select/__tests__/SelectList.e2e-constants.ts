@@ -22,6 +22,7 @@ export type SelectListScenario =
   | 'pageBottomWithoutFlip'
   | 'closed'
   | 'footerField'
+  | 'footerNote'
   | 'footerHiddenField'
   | 'rightToLeft'
   | 'footerFirst'

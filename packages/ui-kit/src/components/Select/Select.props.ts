@@ -87,9 +87,10 @@ export type SelectProps = {
 
 export type SelectContextProps = BaseSelectProps & {
   /**
-   * Callback for the opening.
+   * Callback for the opening. Returns whether the Select takes it:
+   * a disabled Select and a Select with `isOpen` keep their state.
    */
-  onOpen: (isOpen: boolean) => void;
+  onOpen: (isOpen: boolean) => boolean;
   /**
    * A callback for changing the selected element.
    */

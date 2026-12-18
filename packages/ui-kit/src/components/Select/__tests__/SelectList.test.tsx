@@ -1,6 +1,13 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useOnOutsideClick } from '@kommo-crm/react-hooks';
 import '@testing-library/jest-dom';
@@ -775,6 +782,205 @@ describe('Select.List', () => {
       expect(queryList()).toBeInTheDocument();
     });
 
+    it('should cancel a press on a part of the box that cannot take the focus', async () => {
+      render(
+        <div tabIndex={-1}>
+          <TestSelect
+            footer={
+              <>
+                <span>footer text</span>
+                <input aria-label="custom value" />
+              </>
+            }
+          />
+        </div>
+      );
+
+      const list = await openList();
+
+      expect(fireEvent.mouseDown(screen.getByText('footer text'))).toBe(false);
+      expect(
+        fireEvent.mouseDown(
+          screen.getByRole('textbox', { name: 'custom value' })
+        )
+      ).toBe(true);
+      expect(fireEvent.mouseDown(within(list).getByText('Option 2'))).toBe(
+        true
+      );
+    });
+
+    it('should move the focus to the options when the focused element is gone from the box', async () => {
+      const SaveForm = () => {
+        const [isSaved, setIsSaved] = useState(false);
+
+        return isSaved ? (
+          <span>Saved</span>
+        ) : (
+          <button type="button" onClick={() => setIsSaved(true)}>
+            Add
+          </button>
+        );
+      };
+
+      renderSelect({ footer: <SaveForm /> });
+
+      const list = await openList();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+
+      await waitFor(() => {
+        expect(list).toHaveFocus();
+      });
+      expect(screen.getByText('Saved')).toBeInTheDocument();
+    });
+
+    it.each([
+      [
+        'an element with a negative tabindex',
+        <div key="panel" tabIndex={-1}>
+          panel
+        </div>,
+      ],
+      [
+        'an editable element',
+        <div key="panel" contentEditable suppressContentEditableWarning>
+          panel
+        </div>,
+      ],
+    ])(
+      'should leave a press on %s in the footer to the browser',
+      async (_, element) => {
+        renderSelect({ footer: element });
+
+        await openList();
+
+        expect(fireEvent.mouseDown(screen.getByText('panel'))).toBe(true);
+      }
+    );
+
+    it('should focus the field of a label in the footer that is clicked', async () => {
+      renderSelect({
+        footer: (
+          <label>
+            Custom value
+            <input />
+          </label>
+        ),
+      });
+
+      await openList();
+      await userEvent.click(screen.getByText('Custom value'));
+
+      expect(
+        screen.getByRole('textbox', { name: 'Custom value' })
+      ).toHaveFocus();
+      expect(queryList()).toBeInTheDocument();
+    });
+
+    it('should keep the focus that the footer moves to its new content', async () => {
+      const SaveForm = () => {
+        const [isSaved, setIsSaved] = useState(false);
+
+        return isSaved ? (
+          <input aria-label="note" ref={focusOnMount} />
+        ) : (
+          <button type="button" onClick={() => setIsSaved(true)}>
+            Add
+          </button>
+        );
+      };
+
+      renderSelect({ footer: <SaveForm /> });
+
+      await openList();
+      await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+      await waitForTask();
+
+      expect(screen.getByRole('textbox', { name: 'note' })).toHaveFocus();
+    });
+
+    it('should leave the focus on the body when the box changes and nothing focused is gone', async () => {
+      const Footer = (props: { text: string }) => {
+        const { text } = props;
+
+        return (
+          <>
+            <span>{text}</span>
+            <input aria-label="custom value" />
+          </>
+        );
+      };
+
+      const { rerender } = render(
+        <div>
+          <TestSelect footer={<Footer text="first" />} />
+        </div>
+      );
+
+      await openList();
+
+      const field = screen.getByRole('textbox', { name: 'custom value' });
+
+      await userEvent.click(field);
+      act(() => {
+        field.blur();
+      });
+      rerender(
+        <div>
+          <TestSelect footer={<Footer text="second" />} />
+        </div>
+      );
+      await waitForTask();
+
+      expect(screen.getByText('second')).toBeInTheDocument();
+      expect(document.body).toHaveFocus();
+    });
+
+    it('should close the list on a keyboard click outside after a press in the box without a click', async () => {
+      renderSelect();
+
+      const list = await openList();
+
+      await waitForTask();
+
+      fireEvent.pointerDown(within(list).getByText('Option 2'));
+      fireEvent.click(screen.getByText('outside'));
+
+      expect(queryList()).not.toBeInTheDocument();
+    });
+
+    it.each([
+      ['a drag', 'dragEnd'],
+      ['a context menu', 'contextMenu'],
+    ] as const)(
+      'should close the list when a press that moved the focus out ends with %s',
+      async (_, endEvent) => {
+        render(
+          <div>
+            <TestSelect footer={<input aria-label="custom value" />} />
+            <a href="#other">other link</a>
+          </div>
+        );
+
+        await openList();
+        await userEvent.click(
+          screen.getByRole('textbox', { name: 'custom value' })
+        );
+
+        const link = screen.getByRole('link', { name: 'other link' });
+
+        fireEvent.mouseDown(link);
+        act(() => {
+          link.focus();
+        });
+        fireEvent[endEvent](link);
+        await waitForTask();
+
+        expect(queryList()).not.toBeInTheDocument();
+        expect(link).toHaveFocus();
+      }
+    );
+
     it('should close the list when a press outside is released outside', async () => {
       const user = userEvent.setup();
 
@@ -885,6 +1091,35 @@ describe('Select.List', () => {
 
       expect(queryList()).toBeInTheDocument();
     });
+
+    it.each([
+      [
+        'a summary',
+        <details key="details">
+          <summary>More</summary>
+          Prices in USD
+        </details>,
+      ],
+      ['an iframe', <iframe key="iframe" title="frame" />],
+    ])(
+      'should close the list when the focus leaves it and the footer has %s',
+      async (_, footer) => {
+        render(
+          <div>
+            <TestSelect footer={footer} />
+            <button type="button">next</button>
+          </div>
+        );
+
+        await openList();
+        act(() => {
+          screen.getByRole('button', { name: 'next' }).focus();
+        });
+        await act(() => new Promise((resolve) => setTimeout(resolve)));
+
+        expect(queryList()).not.toBeInTheDocument();
+      }
+    );
 
     it('should close the list when Tab leaves it and the footer has a field', async () => {
       render(
