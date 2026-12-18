@@ -15,15 +15,6 @@ import jsxA11y from 'eslint-plugin-jsx-a11y';
 import jest from 'eslint-plugin-jest';
 
 /**
- * Bans `only` in e2e tests: `eslint-plugin-jest` checks only unit tests.
- */
-const FOCUSED_TESTS = ['describe', 'it', 'test'].map((object) => ({
-  object,
-  property: 'only',
-  message: 'A focused test hides the rest of the file.',
-}));
-
-/**
  * Severity of a rule that older code breaks: a warning until that code is fixed.
  * The component check runs ESLint with `--max-warnings 0` on new files.
  */
@@ -567,7 +558,6 @@ export default tseslint.config(
       'react-hooks/exhaustive-deps': WARN_UNTIL_FIXED,
       'import/no-cycle': WARN_UNTIL_FIXED,
       '@typescript-eslint/no-explicit-any': WARN_UNTIL_FIXED,
-      'no-restricted-properties': ['error', ...FOCUSED_TESTS],
     },
   },
   {
@@ -576,7 +566,7 @@ export default tseslint.config(
      */
     ...jest.configs['flat/recommended'],
     files: ['**/*.test.{ts,tsx}'],
-    ignores: ['**/*.e2e.test.tsx'],
+    ignores: ['**/*.e2e.test.{ts,tsx}'],
     rules: {
       ...jest.configs['flat/recommended'].rules,
       /**
@@ -586,10 +576,22 @@ export default tseslint.config(
       'jest/no-focused-tests': 'error',
       'jest/no-conditional-expect': WARN_UNTIL_FIXED,
       'jest/no-identical-title': WARN_UNTIL_FIXED,
-      /**
-       * `jest/no-focused-tests` checks `only` here.
-       */
-      'no-restricted-properties': 'off',
+    },
+  },
+  {
+    /**
+     * `eslint-plugin-jest` checks only unit tests. In an e2e test `only` on
+     * any object focuses a test or a group: `test.only`, `test.describe.only`.
+     */
+    files: ['**/*.e2e.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        {
+          property: 'only',
+          message: 'A focused test hides the rest of the file.',
+        },
+      ],
     },
   },
   {
