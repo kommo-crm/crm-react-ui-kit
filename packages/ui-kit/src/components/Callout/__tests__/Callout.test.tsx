@@ -86,6 +86,23 @@ describe('Callout', () => {
     );
   });
 
+  it('should call onClose once on a tap of the close button', async () => {
+    const user = userEvent.setup();
+    const handleClose = jest.fn();
+
+    renderCallout({ onClose: handleClose });
+
+    await user.pointer({
+      keys: '[TouchA]',
+      target: screen.getByRole('button'),
+    });
+
+    expect(handleClose).toHaveBeenCalledTimes(1);
+    expect(handleClose).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'click' })
+    );
+  });
+
   it('should call onClose on Enter and Space on the focused close button', async () => {
     const user = userEvent.setup();
     const handleClose = jest.fn();
@@ -126,6 +143,7 @@ describe('Callout', () => {
     const theme: CalloutThemeType = {
       ...CalloutErrorTheme,
       '--crm-ui-kit-callout-background-color': 'rgb(1, 2, 3)',
+      '--crm-ui-kit-callout-icon-color': 'rgb(7, 8, 9)',
     };
 
     renderCallout({ theme });
@@ -135,6 +153,9 @@ describe('Callout', () => {
     );
     const themeClassName = themeStyle?.textContent?.match(/^\.([\w-]+)/)?.[1];
 
+    expect(themeStyle?.textContent).toContain(
+      '--crm-ui-kit-callout-icon-color: rgb(7, 8, 9)'
+    );
     expect(themeClassName).toBeDefined();
     expect(screen.getByTestId(DATA_COMPONENT_TEST_ID)).toHaveClass(
       themeClassName!

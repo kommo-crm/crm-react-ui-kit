@@ -141,7 +141,6 @@ export const CalloutInfo: Story = {
   tags: ['!dev'],
   args: {
     theme: CalloutInfoTheme,
-    children: SharedInboxMessage,
     onClose: action('onClose'),
   },
 };
@@ -150,7 +149,6 @@ export const CalloutSuccess: Story = {
   tags: ['!dev'],
   args: {
     theme: CalloutSuccessTheme,
-    children: SharedInboxMessage,
     onClose: action('onClose'),
   },
 };
@@ -159,7 +157,6 @@ export const CalloutWarning: Story = {
   tags: ['!dev'],
   args: {
     theme: CalloutWarningTheme,
-    children: SharedInboxMessage,
     onClose: action('onClose'),
   },
 };
@@ -168,7 +165,6 @@ export const CalloutError: Story = {
   tags: ['!dev'],
   args: {
     theme: CalloutErrorTheme,
-    children: SharedInboxMessage,
     onClose: action('onClose'),
   },
 };
