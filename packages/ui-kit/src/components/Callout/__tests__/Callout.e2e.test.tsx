@@ -209,6 +209,52 @@ test.describe('Callout Close Button', () => {
 
     await expectScreenshotClippedToContent();
   });
+
+  test('focus-visible', async ({
+    mount,
+    page,
+    appearance,
+    expectScreenshotClippedToContent,
+  }) => {
+    await mount(
+      <CalloutCasePlaygroundItem
+        appearance={appearance}
+        props={{
+          themeName: 'CalloutInfoTheme',
+          content: 'singleLine',
+          isClosable: true,
+        }}
+      />
+    );
+    await page.getByRole('button').focus();
+
+    await expect(page.getByRole('button')).toBeFocused();
+    await expectScreenshotClippedToContent();
+  });
+
+  test('pressed', async ({
+    mount,
+    page,
+    appearance,
+    expectScreenshotClippedToContent,
+  }) => {
+    await mount(
+      <CalloutCasePlaygroundItem
+        appearance={appearance}
+        props={{
+          themeName: 'CalloutInfoTheme',
+          content: 'singleLine',
+          isClosable: true,
+        }}
+      />
+    );
+    await page.getByRole('button').hover();
+    await page.mouse.down();
+
+    await expectScreenshotClippedToContent();
+
+    await page.mouse.up();
+  });
 });
 
 /**
