@@ -19,6 +19,8 @@ import { noop } from '@ui-kit/utils';
 
 import { useSelectContext } from '../../Select.context';
 
+import { useContentPart } from '../Content/hooks/useContentPart/useContentPart';
+
 import { OPTIONS_DISPLAY_NAME } from '../../Select.parts';
 
 import { SelectItem } from '../../Select.types';
@@ -42,6 +44,8 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     hoveredIndex,
     value,
   } = useSelectContext(OPTIONS_DISPLAY_NAME);
+
+  useContentPart(OPTIONS_DISPLAY_NAME);
 
   const { listRef, registerNavigation } =
     useSelectListContext(OPTIONS_DISPLAY_NAME);
