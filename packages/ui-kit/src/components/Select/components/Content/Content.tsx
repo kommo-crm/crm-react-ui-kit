@@ -207,7 +207,10 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
   /**
    * The box renders its parts only while open. Options that render after
    * it opened, e.g. after loading, take the focus as on open, unless
-   * the content of the box holds it.
+   * the content of the box holds it. Options that mount with the box get
+   * no `boxRef` yet: React sets the ref of the box after the effects of its
+   * children, so the focus on open is left to the placement of the box,
+   * and a search field keeps it.
    */
   const registerNavigation = useCallback(
     (navigation: ListNavigation | null) => {
@@ -215,7 +218,11 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
 
       navigationRef.current = navigation;
 
-      if (isFirst && !boxRef.current?.contains(document.activeElement)) {
+      if (
+        isFirst &&
+        boxRef.current &&
+        !boxRef.current.contains(document.activeElement)
+      ) {
         listRef.current?.focus({ preventScroll: true });
       }
     },
