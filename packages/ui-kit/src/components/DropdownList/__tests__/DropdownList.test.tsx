@@ -4,7 +4,15 @@ import '@testing-library/jest-dom';
 
 import { noop } from '@ui-kit/utils';
 
-import { DropdownList, DropdownListTheme, DropdownListProps } from '..';
+import {
+  DropdownList,
+  DropdownListFooter,
+  DropdownListHeader,
+  DropdownListProps,
+  DropdownListTheme,
+  DropdownListViewport,
+  isRendered,
+} from '..';
 
 /**
  * jsdom has no ResizeObserver, Radix ScrollArea inside the list needs one.
@@ -29,11 +37,13 @@ const renderDropdownList = (
 ) => {
   return render(
     <DropdownList theme={DropdownListTheme} isOpened {...props}>
-      <ul>
-        <li>Item 1</li>
-        <li>Item 2</li>
-        <li>Item 3</li>
-      </ul>
+      {props.children ?? (
+        <ul>
+          <li>Item 1</li>
+          <li>Item 2</li>
+          <li>Item 3</li>
+        </ul>
+      )}
     </DropdownList>
   );
 };
@@ -59,62 +69,90 @@ describe('DropdownList', () => {
     expect(ref.current).toHaveClass('my-custom-class');
   });
 
-  it('should render the children inside the scrollable viewport', () => {
-    const viewportRef = createRef<HTMLDivElement>();
+  it('should render nothing when isOpened is false', () => {
+    renderDropdownList({ isOpened: false });
 
-    renderDropdownList({ viewportRef });
-
-    expect(viewportRef.current).toContainElement(screen.getByText('Item 1'));
+    expect(screen.queryByText('Item 1')).not.toBeInTheDocument();
   });
 
-  it('should render the footer in the list box outside the scrollable viewport', () => {
-    const ref = createRef<HTMLDivElement>();
-    const viewportRef = createRef<HTMLDivElement>();
-
-    renderDropdownList({ ref, viewportRef, footer: 'Footer' });
-
-    const footer = screen.getByText('Footer');
-
-    expect(ref.current).toContainElement(footer);
-    expect(viewportRef.current).not.toContainElement(footer);
-  });
-
-  it('should render the header in the list box above the scrollable viewport', () => {
+  it('should render the parts in the order they are given', () => {
     const ref = createRef<HTMLDivElement>();
     const viewportRef = createRef<HTMLDivElement>();
 
     renderDropdownList({
       ref,
-      viewportRef,
-      header: 'Header',
-      footer: 'Footer',
+      children: (
+        <>
+          <DropdownListHeader>Header</DropdownListHeader>
+          <DropdownListViewport ref={viewportRef}>
+            <ul>
+              <li>Item 1</li>
+            </ul>
+          </DropdownListViewport>
+          <DropdownListFooter>Footer</DropdownListFooter>
+        </>
+      ),
     });
 
-    const zones = Array.from(ref.current?.children ?? []);
+    const parts = Array.from(ref.current?.children ?? []);
 
-    expect(zones).toHaveLength(3);
-    expect(zones[0]).toHaveTextContent('Header');
-    expect(zones[1]).toContainElement(viewportRef.current);
-    expect(zones[2]).toHaveTextContent('Footer');
+    expect(parts).toHaveLength(3);
+    expect(parts[0]).toHaveTextContent('Header');
+    expect(parts[1]).toContainElement(viewportRef.current);
+    expect(parts[2]).toHaveTextContent('Footer');
+    expect(viewportRef.current).toContainElement(screen.getByText('Item 1'));
     expect(viewportRef.current).not.toHaveTextContent('Header');
+    expect(viewportRef.current).not.toHaveTextContent('Footer');
   });
 
+  it('should pass ref, className and the rest props to a section', () => {
+    const headerRef = createRef<HTMLDivElement>();
+    const footerRef = createRef<HTMLDivElement>();
+
+    renderDropdownList({
+      children: (
+        <>
+          <DropdownListHeader
+            ref={headerRef}
+            className="header-class"
+            data-testid="header"
+          >
+            Header
+          </DropdownListHeader>
+          <DropdownListFooter
+            ref={footerRef}
+            className="footer-class"
+            data-testid="footer"
+          >
+            Footer
+          </DropdownListFooter>
+        </>
+      ),
+    });
+
+    expect(headerRef.current).toBe(screen.getByTestId('header'));
+    expect(headerRef.current).toHaveClass('header-class');
+    expect(footerRef.current).toBe(screen.getByTestId('footer'));
+    expect(footerRef.current).toHaveClass('footer-class');
+  });
+});
+
+describe('isRendered', () => {
   it.each([
     ['null', null],
+    ['undefined', undefined],
     ['false', false],
     ['true', true],
     ['an empty string', ''],
-  ])('should render no header and no footer for %s', (_, content) => {
-    const ref = createRef<HTMLDivElement>();
-
-    renderDropdownList({ ref, header: content, footer: content });
-
-    expect(ref.current?.childElementCount).toBe(1);
+  ])('should return false for %s', (_, node) => {
+    expect(isRendered(node)).toBe(false);
   });
 
-  it('should render nothing when isOpened is false', () => {
-    renderDropdownList({ isOpened: false });
-
-    expect(screen.queryByText('Item 1')).not.toBeInTheDocument();
+  it.each([
+    ['zero', 0],
+    ['a string', 'Footer'],
+    ['an element', <span key="span" />],
+  ])('should return true for %s', (_, node) => {
+    expect(isRendered(node)).toBe(true);
   });
 });

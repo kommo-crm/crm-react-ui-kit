@@ -1,33 +1,26 @@
-import { HTMLAttributes, ReactElement, ReactNode } from 'react';
+import { HTMLAttributes, ReactNode } from 'react';
 
 import { type DropdownListThemeType } from '@ui-kit/components/DropdownList';
 
-import { type CollisionBoundary } from './hooks';
+import { type ContentPortalProps } from '../Content/Content.props';
 
-export type ListPortalProps = {
-  /**
-   * Select List.
-   */
-  children: ReactElement;
-  /**
-   * The container in which to define the List.
-   */
-  container?: Element | DocumentFragment | null;
-};
+type ContentPortalContainer = Omit<ContentPortalProps, 'children'>;
 
 /**
- * Props of `Select.List`. The list renders a box with the border and the
- * theme; inside it the options scroll in a `ul`, the footer stays under them.
+ * Props of `Select.List`: a list box with options only. The list renders
+ * a box with the border and the theme; inside it the options scroll in a `ul`.
  * `className` goes to the box, `ref` goes to the `ul` with the options.
  */
 export type ListProps = Omit<
   HTMLAttributes<HTMLUListElement>,
   'onSelect' | 'children'
 > &
-  Omit<ListPortalProps, 'children'> & {
+  ContentPortalContainer & {
     /**
      * Options of the list, each one a `Select.Item`.
      * The index of an option is its position among the children.
+     * For a footer, a search field, `avoidCollisions` or `collisionBoundary`,
+     * use `Select.Content`.
      */
     children: ReactNode;
     /**
@@ -35,29 +28,10 @@ export type ListProps = Omit<
      */
     theme: DropdownListThemeType;
     /**
-     * Content under the options, e.g. a form for a custom value.
-     * It does not scroll with the options, and the keyboard skips it.
-     * Clicks inside it, including its popups, keep the list open.
-     */
-    footer?: ReactNode;
-    /**
      * Custom CSS class of the list box: the element with the border and
-     * the theme that holds the options and the footer.
+     * the theme that holds the options.
      */
     className?: string;
-    /**
-     * Elements the list has to fit in besides the viewport,
-     * e.g. the scrollable body of a modal.
-     * By default these are the ancestors of the list that clip it.
-     */
-    collisionBoundary?: CollisionBoundary;
-    /**
-     * Opens the list above the Select when it does not fit below
-     * and fits above. Turn it off when the list is placed in a container
-     * of its own that cannot show it above.
-     * @default true
-     */
-    avoidCollisions?: boolean;
     // @uikit-v2 Issue: #<number>
     /**
      * @deprecated Has no effect.

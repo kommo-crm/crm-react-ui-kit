@@ -100,9 +100,14 @@ export const useListPlacement = (
 
         return (cssTopRef.current ?? 0) - state.rects.reference.height;
       }),
+      /**
+       * A box that fits on neither side opens below: the page or the parent
+       * scrolls to its rest. Above the edge nothing scrolls to the box.
+       */
       flip(() => ({
         crossAxis: false,
         boundary: getFlipBoundary(collisionBoundaryRef.current),
+        fallbackStrategy: 'initialPlacement',
       })),
     ],
     whileElementsMounted: autoUpdate,
@@ -134,8 +139,35 @@ export const useListPlacement = (
 
   const listEl = elements.floating;
 
+  /**
+   * A box hidden by a class of the consumer, e.g. until the options load,
+   * has no `offsetParent`: the anchor is read again once the box is shown.
+   */
   useLayoutEffect(() => {
-    setAnchor(listEl ? listEl.offsetParent : undefined);
+    if (!listEl) {
+      setAnchor(undefined);
+
+      return undefined;
+    }
+
+    setAnchor(listEl.offsetParent);
+
+    if (listEl.offsetParent !== null || typeof ResizeObserver === 'undefined') {
+      return undefined;
+    }
+
+    const observer = new ResizeObserver(() => {
+      if (listEl.offsetParent !== null) {
+        setAnchor(listEl.offsetParent);
+        observer.disconnect();
+      }
+    });
+
+    observer.observe(listEl);
+
+    return () => {
+      observer.disconnect();
+    };
   }, [listEl]);
 
   /**

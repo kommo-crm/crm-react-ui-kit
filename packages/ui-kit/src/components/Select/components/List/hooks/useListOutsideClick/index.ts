@@ -1,4 +1,7 @@
-export { useListOutsideClick } from './useListOutsideClick';
+export {
+  OutsideClickStackEntry,
+  useListOutsideClick,
+} from './useListOutsideClick';
 export type {
   UseListOutsideClickOptions,
   UseListOutsideClickResult,

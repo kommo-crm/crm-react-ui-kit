@@ -14,16 +14,8 @@ type DropdownListThemeKey =
   | '--crm-ui-kit-list-border-style'
   | '--crm-ui-kit-list-color';
 
-/**
- * `--crm-ui-kit-list-to-top-bottom` is the `bottom` of the list opened upward.
- * Unset, it mirrors `--crm-ui-kit-list-top`, so the default theme leaves it out.
- */
-type DropdownListThemeOptionalKey = '--crm-ui-kit-list-to-top-bottom';
-
 export type DropdownListThemeType = {
   [K in DropdownListThemeKey]: string;
-} & {
-  [K in DropdownListThemeOptionalKey]?: string;
 };
 
 export const DropdownListTheme: DropdownListThemeType = {

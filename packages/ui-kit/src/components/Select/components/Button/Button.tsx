@@ -25,7 +25,7 @@ export const Button = forwardRef<I, ButtonProps>((props, ref) => {
 
   const handleToggle = useCallback(() => {
     onOpen(!isOpened);
-  }, [onOpen]);
+  }, [onOpen, isOpened]);
 
   useEffect(() => {
     return () => {

@@ -2,6 +2,9 @@ import React from 'react';
 
 import { ItemProps } from './components/Item/Item.props';
 import { ListProps } from './components/List/List.props';
+import { ContentProps } from './components/Content/Content.props';
+import { OptionListProps } from './components/OptionList/OptionList.props';
+import { FooterProps } from './components/Footer/Footer.props';
 import { SelectItem } from './Select.types';
 import { ValueProps } from './components/Value/Value.props';
 import { ArrowProps } from './components/Arrow/Arrow.props';
@@ -84,9 +87,10 @@ export type SelectProps = {
 
 export type SelectContextProps = BaseSelectProps & {
   /**
-   * Callback for the opening.
+   * Callback for the opening. Returns whether the Select takes it:
+   * a disabled Select and a Select with `isOpen` keep their state.
    */
-  onOpen: (isOpen: boolean) => void;
+  onOpen: (isOpen: boolean) => boolean;
   /**
    * A callback for changing the selected element.
    */
@@ -117,6 +121,25 @@ export type SelectType = React.ForwardRefExoticComponent<
    * List component.
    */
   List: React.ForwardRefExoticComponent<ListProps>;
+  /**
+   * List box component: the border, the portal, the placement and
+   * the closing on a click outside or a focus leave.
+   */
+  Content: React.ForwardRefExoticComponent<
+    ContentProps & React.RefAttributes<HTMLDivElement>
+  >;
+  /**
+   * Options component inside the list box: the options under the scroll bar.
+   */
+  Viewport: React.ForwardRefExoticComponent<
+    OptionListProps & React.RefAttributes<HTMLUListElement>
+  >;
+  /**
+   * Footer component inside the list box: the content under the options.
+   */
+  Footer: React.ForwardRefExoticComponent<
+    FooterProps & React.RefAttributes<HTMLDivElement>
+  >;
   /**
    * Button component.
    */

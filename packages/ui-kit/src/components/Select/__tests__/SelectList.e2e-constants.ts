@@ -18,9 +18,16 @@ export type SelectListScenario =
   | 'longContent'
   | 'narrowParent'
   | 'pageBottom'
+  | 'pageBottomTall'
   | 'pageBottomWithoutFlip'
   | 'closed'
-  | 'footerField';
+  | 'footerField'
+  | 'footerNote'
+  | 'footerHiddenField'
+  | 'rightToLeft'
+  | 'footerFirst'
+  | 'emptyFooter'
+  | 'emptyFooterFirst';
 
 export interface SelectListTestProps {
   scenario: SelectListScenario;

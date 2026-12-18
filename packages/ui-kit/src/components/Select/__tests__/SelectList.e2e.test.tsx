@@ -4,6 +4,7 @@ import { type Page } from '@playwright/test';
 
 import { test } from '@crm-react-ui-kit-e2e/test';
 
+import { Appearance } from '@ui-kit/lib/appearance';
 import { Platform } from '@ui-kit/lib/platform';
 
 import {
@@ -31,6 +32,7 @@ const SHORT_VIEWPORT_SCENARIOS: SelectListScenario[] = [
   'consumerTopAtViewportBottom',
   'moreSpaceBelow',
   'pageBottom',
+  'pageBottomTall',
   'pageBottomWithoutFlip',
 ];
 
@@ -160,6 +162,55 @@ test.describe('Select List Measurements', () => {
     expect(rects.scrollY).toBe(0);
   });
 
+  test('flips above when the box hidden at the opening is shown', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await setShortViewport(page, 'pageBottom');
+
+    const hidingStyle = await page.addStyleTag({
+      content: `.${LIST_CLASS_NAME} { display: none !important; }`,
+    });
+
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'pageBottom' }}
+      />
+    );
+    await waitForPlacement(page);
+    await hidingStyle.evaluate((node) => (node as Element).remove());
+    await waitForPlacement(page);
+
+    const rects = await getRects(page);
+
+    expect(rects.style.top).toBe('auto');
+    expect(rects.box.bottom).toBeLessThanOrEqual(VIEWPORT_HEIGHT);
+  });
+
+  test('opens below and scrolls the page when it fits on neither side', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await setShortViewport(page, 'pageBottomTall');
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'pageBottomTall' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const rects = await getRects(page);
+
+    expect(rects.style).toEqual({ top: '', bottom: '' });
+    expect(rects.scrollY).toBeGreaterThan(0);
+    expect(rects.box.top).toBeGreaterThanOrEqual(0);
+    expect(rects.box.bottom).toBeLessThanOrEqual(VIEWPORT_HEIGHT);
+  });
+
   test('opens below when there is more space below', async ({
     mount,
     page,
@@ -281,6 +332,249 @@ test.describe('Select List Focus Leave', () => {
     await expect(list).toBeHidden();
     await expect(page.getByRole('button', { name: 'next' })).toBeFocused();
   });
+
+  test('leaves the focus on the field that a fast click moves it to', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'footerField' }}
+      />
+    );
+
+    const list = page.locator(`.${LIST_CLASS_NAME}`);
+    const otherField = page.getByRole('textbox', { name: 'other field' });
+
+    await page.getByRole('textbox', { name: 'custom value' }).click();
+    await otherField.click();
+
+    await expect(list).toBeHidden();
+    await expect(otherField).toBeFocused();
+  });
+
+  test('stays open when Tab leaves it and the footer field is not rendered', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'footerHiddenField' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const list = page.locator(`.${LIST_CLASS_NAME}`);
+
+    await page.keyboard.press('Tab');
+    await waitForPlacement(page);
+
+    await expect(list).toBeVisible();
+  });
+
+  test('stays open when a text selection in the footer field is released outside the list', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'footerField' }}
+      />
+    );
+
+    const list = page.locator(`.${LIST_CLASS_NAME}`);
+    const field = page.getByRole('textbox', { name: 'custom value' });
+
+    await field.fill('custom text');
+
+    const fieldRect = await field.boundingBox();
+    const listRect = await list.boundingBox();
+
+    if (!fieldRect || !listRect) {
+      throw new Error('The list is not rendered');
+    }
+
+    const y = fieldRect.y + fieldRect.height / 2;
+
+    await page.mouse.move(fieldRect.x + fieldRect.width - 4, y);
+    await page.mouse.down();
+    await page.mouse.move(listRect.x + listRect.width + 40, y + 40, {
+      steps: 5,
+    });
+    await page.mouse.up();
+    await waitForPlacement(page);
+
+    await expect(list).toBeVisible();
+    await expect(field).toBeFocused();
+  });
+
+  test('stays open when the scrollbar thumb is released outside the list', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'scrolled' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const list = page.locator(`.${LIST_CLASS_NAME}`);
+    const thumb = list.locator('[data-orientation="vertical"] > div');
+
+    await thumb.hover();
+
+    const thumbRect = await thumb.boundingBox();
+    const listRect = await list.boundingBox();
+
+    if (!thumbRect || !listRect) {
+      throw new Error('The list is not rendered');
+    }
+
+    await page.mouse.down();
+    await page.mouse.move(
+      listRect.x + listRect.width + 40,
+      thumbRect.y + thumbRect.height + 40,
+      { steps: 5 }
+    );
+    await page.mouse.up();
+    await waitForPlacement(page);
+
+    await expect(list).toBeVisible();
+  });
+
+  test('scrolls the options by the thumb and keeps the keys on them', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'scrolled' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const list = page.locator(`.${LIST_CLASS_NAME}`);
+    const options = list.getByRole('list');
+    const viewport = list.locator('[data-radix-scroll-area-viewport]');
+    const thumb = list.locator('[data-orientation="vertical"] > div');
+
+    await thumb.hover();
+
+    const thumbRect = await thumb.boundingBox();
+
+    if (!thumbRect) {
+      throw new Error('The scrollbar thumb is not rendered');
+    }
+
+    await page.mouse.down();
+    await page.mouse.move(
+      thumbRect.x + thumbRect.width / 2,
+      thumbRect.y + thumbRect.height / 2 + 40,
+      { steps: 5 }
+    );
+    await page.mouse.up();
+
+    expect(await viewport.evaluate((node) => node.scrollTop)).toBeGreaterThan(
+      0
+    );
+    await expect(options).toBeFocused();
+
+    await page.keyboard.press('Escape');
+
+    await expect(list).toBeHidden();
+  });
+
+  test('keeps the focus in the footer field on a press of the footer text', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'footerNote' }}
+      />
+    );
+
+    const list = page.locator(`.${LIST_CLASS_NAME}`);
+    const field = page.getByRole('textbox', { name: 'custom value' });
+
+    await field.click();
+    await page.getByText('Footer text').click();
+
+    await expect(field).toBeFocused();
+
+    await page.keyboard.press('Escape');
+
+    await expect(list).toBeHidden();
+  });
+
+  test('puts the caret of the footer field where it is clicked', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'footerNote' }}
+      />
+    );
+
+    const field = page.getByRole('textbox', { name: 'custom value' });
+
+    await field.click();
+    await page.keyboard.press('End');
+    await field.click({ position: { x: 2, y: 8 } });
+
+    expect(
+      await field.evaluate((node: HTMLInputElement) => node.selectionStart)
+    ).toBe(0);
+  });
+
+  test('closes on a slow press of the Select button when the footer has a field', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'footerField' }}
+      />
+    );
+
+    /**
+     * The list box covers the button unless it opens below it,
+     * as with the themes of `DashedSelect` and `SelectPlaceholder`.
+     */
+    await page.addStyleTag({
+      content: `.${LIST_CLASS_NAME} { --crm-ui-kit-list-top: 36px !important; }`,
+    });
+
+    const list = page.locator(`.${LIST_CLASS_NAME}`);
+    const button = page.locator('button').first();
+
+    await page.getByRole('textbox', { name: 'custom value' }).click();
+    await button.hover();
+    await page.mouse.down();
+    await page.waitForTimeout(100);
+    await page.mouse.up();
+
+    await expect(list).toBeHidden();
+    await expect(button).toBeFocused();
+  });
 });
 
 test.describe('Select List Touch', () => {
@@ -332,4 +626,248 @@ test.describe('Select List Touch', () => {
 
     await expect(list).toBeHidden();
   });
+
+  test('leaves the focus on the field that a tap moves it to', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'footerField' }}
+      />
+    );
+
+    const list = page.locator(`.${LIST_CLASS_NAME}`);
+    const otherField = page.getByRole('textbox', { name: 'other field' });
+
+    await page.getByRole('textbox', { name: 'custom value' }).tap();
+    await otherField.tap();
+
+    await expect(list).toBeHidden();
+    await expect(otherField).toBeFocused();
+  });
+});
+
+/**
+ * Colors of the list in the themes, from the contract: the light theme
+ * is the default appearance, the dark one is the alternative.
+ */
+const LIST_COLORS: Record<Appearance, Record<string, string>> = {
+  [Appearance.DEFAULT]: {
+    border: 'rgb(227, 227, 227)',
+    background: 'rgb(255, 255, 255)',
+    track: 'rgb(234, 234, 234)',
+    thumb: 'rgb(205, 205, 205)',
+    selected: 'rgb(245, 245, 245)',
+    text: 'rgb(54, 59, 68)',
+  },
+  [Appearance.ALTERNATIVE]: {
+    border: 'rgb(40, 72, 96)',
+    background: 'rgb(21, 48, 67)',
+    track: 'rgb(38, 65, 84)',
+    thumb: 'rgb(57, 78, 95)',
+    selected: 'rgb(15, 34, 49)',
+    text: 'rgb(242, 242, 242)',
+  },
+};
+
+test.describe('Select List Design', () => {
+  test.skip(
+    ({ platform, browserName }) =>
+      platform !== Platform.WEB || browserName !== 'chromium',
+    'Sizes and colors of the theme do not depend on the engine'
+  );
+
+  test('the list box, options and scroll bar follow the theme', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'scrolled' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const colors = LIST_COLORS[appearance];
+    const button = page.locator(`.${SELECT_CLASS_NAME} button`);
+    const box = page.locator(`.${LIST_CLASS_NAME}`);
+    const bar = box.locator('[data-orientation="vertical"]');
+    const thumb = bar.locator('> div');
+    const options = box.locator('li');
+    const text = options.nth(1).locator('span span');
+
+    const buttonRect = await button.boundingBox();
+    const boxRect = await box.boundingBox();
+    const barRect = await bar.boundingBox();
+    const optionRect = await options.nth(0).boundingBox();
+    const textRect = await text.boundingBox();
+
+    if (!buttonRect || !boxRect || !barRect || !optionRect || !textRect) {
+      throw new Error('The list is not rendered');
+    }
+
+    /**
+     * The offset −13 and the height 211 differ from the mockup (−16 and 300):
+     * proposal 1 of the contract keeps the released geometry.
+     */
+    expect(boxRect.x - buttonRect.x).toBe(-13);
+    expect(boxRect.width - buttonRect.width).toBe(13);
+    expect(boxRect.height).toBe(213);
+    await expect(box).toHaveCSS('border-top-width', '1px');
+    await expect(box).toHaveCSS('border-top-color', colors.border);
+    await expect(box).toHaveCSS('border-radius', '4px');
+    await expect(box).toHaveCSS('background-color', colors.background);
+
+    expect(barRect.width).toBe(8);
+    expect(barRect.x + barRect.width).toBe(boxRect.x + boxRect.width - 1);
+    expect(barRect.y).toBe(boxRect.y + 1);
+    await expect(bar).toHaveCSS('background-color', colors.track);
+    await expect(bar).toHaveCSS('border-radius', '0px');
+    await expect(thumb).toHaveCSS('background-color', colors.thumb);
+    await expect(thumb).toHaveCSS('border-radius', '30px');
+
+    expect(optionRect.height).toBe(34);
+    expect(textRect.x - buttonRect.x).toBe(10);
+    await expect(options.nth(0)).toHaveCSS('background-color', colors.selected);
+    await expect(text).toHaveCSS('font-size', '15px');
+    await expect(text).toHaveCSS('line-height', '20px');
+    await expect(text).toHaveCSS('font-weight', '400');
+    await expect(text).toHaveCSS('color', colors.text);
+  });
+
+  test('a long option in a narrow parent ends with an ellipsis before the scroll bar', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'narrowParent' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const box = page.locator(`.${LIST_CLASS_NAME}`);
+    const bar = box.locator('[data-orientation="vertical"]');
+    const text = box.locator('li').nth(0).locator('span span');
+    const barRect = await bar.boundingBox();
+    const textRect = await text.boundingBox();
+
+    if (!barRect || !textRect) {
+      throw new Error('The list has no scroll bar');
+    }
+
+    expect(textRect.x + textRect.width).toBeLessThanOrEqual(barRect.x);
+    await expect(text).toHaveCSS('text-overflow', 'ellipsis');
+    expect(
+      await text.evaluate((node) => node.scrollWidth > node.clientWidth)
+    ).toBe(true);
+  });
+
+  test('the footer keeps the inner radius at the bottom corners', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'longContent' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const box = page.locator(`.${LIST_CLASS_NAME}`);
+    const footer = box.locator('> div').last();
+    const boxRect = await box.boundingBox();
+    const footerRect = await footer.boundingBox();
+
+    if (!boxRect || !footerRect) {
+      throw new Error('The list is not rendered');
+    }
+
+    await expect(footer).toHaveCSS('border-radius', '0px 0px 3px 3px');
+    expect(footerRect.width).toBe(boxRect.width - 2);
+    expect(footerRect.y + footerRect.height).toBe(
+      boxRect.y + boxRect.height - 1
+    );
+  });
+
+  test('a part above the options keeps the inner radius at the top corners', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'footerFirst' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const box = page.locator(`.${LIST_CLASS_NAME}`);
+    const part = box.locator('> div').first();
+    const scrollArea = box.locator('> div').last();
+    const boxRect = await box.boundingBox();
+    const partRect = await part.boundingBox();
+
+    if (!boxRect || !partRect) {
+      throw new Error('The list is not rendered');
+    }
+
+    await expect(part).toHaveText('Search');
+    await expect(part).toHaveCSS('border-radius', '3px 3px 0px 0px');
+    await expect(scrollArea).toHaveCSS('border-radius', '0px 0px 3px 3px');
+    expect(partRect.width).toBe(boxRect.width - 2);
+    expect(partRect.y).toBe(boxRect.y + 1);
+  });
+
+  test('the options take the direction of the page', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'rightToLeft' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const list = page.locator(`.${LIST_CLASS_NAME}`);
+
+    await expect(list.locator('li').first()).toHaveCSS('direction', 'rtl');
+  });
+
+  for (const scenario of ['emptyFooter', 'emptyFooterFirst'] as const) {
+    test(`a part that renders nothing takes no place and leaves the options rounded: ${scenario}`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await mount(
+        <SelectListPlaygroundItem
+          appearance={appearance}
+          props={{ scenario }}
+        />
+      );
+      await waitForPlacement(page);
+
+      const box = page.locator(`.${LIST_CLASS_NAME}`);
+      const scrollArea = box
+        .locator('> div')
+        .filter({ has: page.locator('ul') });
+
+      await expect(box.locator('> div:empty')).toHaveCSS('display', 'none');
+      await expect(scrollArea).toHaveCSS('border-radius', '3px');
+    });
+  }
 });
