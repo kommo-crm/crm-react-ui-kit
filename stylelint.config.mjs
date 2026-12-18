@@ -9,7 +9,7 @@ const onlyValues = (pattern) => [new RegExp(`^${pattern}$`)];
 
 /**
  * Severity of a rule that older code breaks: a warning until that code is fixed.
- * The component check runs Stylelint with `--max-warnings 0` on new files.
+ * Stylelint exits with zero on warnings, so a warning does not fail `yarn lint`.
  */
 const WARN_UNTIL_FIXED = 'warning';
 
