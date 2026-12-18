@@ -1,50 +1,42 @@
 .pill {
-  --crm-ui-kit-pill-value-background-color: transparent;
-
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;
   min-width: 0;
   max-width: 100%;
+  height: var(--crm-ui-kit-pill-height);
+  padding: var(--crm-ui-kit-pill-padding);
 
   font-family: var(--crm-ui-kit-pill-font), Arial, sans-serif;
+  font-size: var(--crm-ui-kit-pill-font-size);
+  font-style: normal;
   font-weight: var(--crm-ui-kit-pill-font-weight);
+  line-height: var(--crm-ui-kit-pill-line-height);
   color: var(--crm-ui-kit-pill-color);
 
-  /* An unknown color in the shorthand would drop the border with its width. */
+  /* An invalid tag color in the `border` shorthand would drop the whole border. */
   border-width: var(--crm-ui-kit-pill-border-width);
   border-style: solid;
   border-color: var(--crm-ui-kit-pill-border-color);
   border-radius: var(--crm-ui-kit-pill-border-radius);
 
-  /* A translucent color of the value is blended with the color of the theme. */
+  /* The overlay is a second layer: a translucent tag color is laid over the theme background. */
   background-color: var(--crm-ui-kit-pill-background-color);
   background-image: linear-gradient(
-    var(--crm-ui-kit-pill-value-background-color),
-    var(--crm-ui-kit-pill-value-background-color)
+    var(--crm-ui-kit-pill-overlay-color),
+    var(--crm-ui-kit-pill-overlay-color)
   );
+
+  /* The focused state is the border color only, without the outline of the browser. */
+  &:focus {
+    outline: none;
+    border-color: var(--crm-ui-kit-pill-focused-border-color);
+  }
 }
 
-.s {
-  height: var(--crm-ui-kit-pill-size-s-height);
-  padding: var(--crm-ui-kit-pill-size-s-padding);
-  font-size: var(--crm-ui-kit-pill-size-s-font-size);
-  line-height: var(--crm-ui-kit-pill-size-s-line-height);
-}
-
-.m {
-  height: var(--crm-ui-kit-pill-size-m-height);
-  padding: var(--crm-ui-kit-pill-size-m-padding);
-  font-size: var(--crm-ui-kit-pill-size-m-font-size);
-  line-height: var(--crm-ui-kit-pill-size-m-line-height);
-}
-
+/* One class: `.pill:focus` is stronger, so Focus wins over Invalid. */
 .invalid {
   border-color: var(--crm-ui-kit-pill-invalid-border-color);
-}
-
-.focused {
-  border-color: var(--crm-ui-kit-pill-focused-border-color);
 }
 
 .disabled {
