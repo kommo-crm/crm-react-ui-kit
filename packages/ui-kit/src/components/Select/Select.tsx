@@ -1,4 +1,4 @@
-import React, { forwardRef, useCallback, useState } from 'react';
+import React, { forwardRef, useCallback, useRef, useState } from 'react';
 import cx from 'classnames';
 
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
@@ -55,15 +55,33 @@ export const Select = forwardRef<D, SelectProps>((props, ref) => {
   const selected = isControlled ? valueProp : defaultValue;
   const isOpen = isOpenControlled ? isOpenProp : isOpened;
 
-  const handleOpen = useCallback(
-    (open: boolean) => {
+  const isFocusLeftRef = useRef(false);
+
+  const changeOpen = useCallback(
+    (open: boolean, isFocusLeft: boolean) => {
       if (!isDisabled && !isOpenControlled) {
+        isFocusLeftRef.current = isFocusLeft;
         setIsOpened(open);
         onOpenChange(open);
       }
     },
-    [isDisabled, onOpenChange]
+    [isDisabled, isOpenControlled, onOpenChange]
   );
+
+  const handleOpen = useCallback(
+    (open: boolean) => {
+      changeOpen(open, false);
+    },
+    [changeOpen]
+  );
+
+  const handleFocusLeave = useCallback(() => {
+    changeOpen(false, true);
+  }, [changeOpen]);
+
+  const isFocusLeft = useCallback(() => {
+    return isFocusLeftRef.current;
+  }, []);
 
   const handleChange = useCallback(
     (item: SelectItem) => {
@@ -88,6 +106,8 @@ export const Select = forwardRef<D, SelectProps>((props, ref) => {
       onChange={handleChange}
       isOpened={isOpen}
       onOpen={handleOpen}
+      onFocusLeave={handleFocusLeave}
+      isFocusLeft={isFocusLeft}
       isDisabled={isDisabled}
       isInvalid={isInvalid}
       value={selected}

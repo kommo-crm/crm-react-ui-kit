@@ -58,10 +58,11 @@ const ITEMS: SelectItem[] = [
 
 type TestSelectProps = Omit<
   Partial<React.ComponentProps<typeof Select.List>>,
-  'children' | 'theme'
+  'children' | 'theme' | 'defaultValue'
 > & {
   listRef?: React.Ref<HTMLUListElement>;
   items?: SelectItem[];
+  defaultValue?: SelectItem;
   label?: string;
   onChange?: (item: SelectItem) => void;
 };
@@ -78,11 +79,16 @@ const TestSelect = (props: TestSelectProps) => {
     onChange = noop,
     className = `${label}-list`,
     listRef,
+    defaultValue,
     ...listProps
   } = props;
 
   return (
-    <Select.Root theme={SelectRootTheme} onChange={onChange}>
+    <Select.Root
+      theme={SelectRootTheme}
+      defaultValue={defaultValue}
+      onChange={onChange}
+    >
       <Select.Button theme={SelectButtonLightTheme} aria-label={label}>
         <Select.Value placeholder={label} />
       </Select.Button>
@@ -308,6 +314,32 @@ describe('Select.List', () => {
 
       expect(onChangeMock).toHaveBeenCalledWith(ITEMS[1]);
     });
+
+    it('should let the content that asks for it highlight an option', async () => {
+      const SearchField = () => {
+        const { onKeyDown, highlightOption } =
+          useSelectListContext('SearchField');
+
+        return (
+          <input
+            aria-label="search"
+            onChange={() => highlightOption(0)}
+            onKeyDown={onKeyDown}
+          />
+        );
+      };
+
+      const { onChangeMock } = renderSelect({
+        defaultValue: ITEMS[2],
+        footer: <SearchField />,
+      });
+
+      await openList();
+      await userEvent.click(screen.getByRole('textbox', { name: 'search' }));
+      await userEvent.keyboard('x{ArrowDown}{Enter}');
+
+      expect(onChangeMock).toHaveBeenCalledWith(ITEMS[1]);
+    });
   });
 
   describe('outside click', () => {
@@ -479,6 +511,112 @@ describe('Select.List', () => {
 
       expect(queryList('inner')).not.toBeInTheDocument();
       expect(queryList()).toBeInTheDocument();
+    });
+  });
+
+  describe('focus leave', () => {
+    const FooterField = () => {
+      return <input aria-label="custom value" />;
+    };
+
+    const renderWithNextElement = (props: TestSelectProps = {}) => {
+      render(
+        <div>
+          <TestSelect {...props} />
+          <button type="button">next</button>
+          <span>outside</span>
+        </div>
+      );
+
+      return screen.getByRole('button', { name: 'next' });
+    };
+
+    /**
+     * Gives the list a task to close after the focus has left it.
+     */
+    const waitForFocusLeave = () => {
+      return act(() => new Promise((resolve) => setTimeout(resolve)));
+    };
+
+    it('should close the list when Tab leaves the footer for the next element', async () => {
+      const next = renderWithNextElement({ footer: <FooterField /> });
+
+      await openList();
+      await userEvent.click(
+        screen.getByRole('textbox', { name: 'custom value' })
+      );
+      await userEvent.tab();
+      await waitForFocusLeave();
+
+      expect(queryList()).not.toBeInTheDocument();
+      expect(next).toHaveFocus();
+    });
+
+    it('should close the list when Shift+Tab leaves it for the button', async () => {
+      renderWithNextElement({ footer: <FooterField /> });
+
+      await openList();
+      await userEvent.tab({ shift: true });
+      await waitForFocusLeave();
+
+      expect(queryList()).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'outer' })).toHaveFocus();
+    });
+
+    it('should keep a list without focusable content open when Tab leaves it', async () => {
+      const next = renderWithNextElement({ footer: 'footer' });
+
+      await openList();
+      await userEvent.tab();
+      await waitForFocusLeave();
+
+      expect(queryList()).toBeInTheDocument();
+      expect(next).toHaveFocus();
+    });
+
+    it('should keep the list open when the focus moves to a layer of the footer', async () => {
+      const FooterWithLayer = () => {
+        return (
+          <>
+            <FooterField />
+            {createPortal(<input aria-label="layer field" />, document.body)}
+          </>
+        );
+      };
+
+      renderWithNextElement({ footer: <FooterWithLayer /> });
+
+      await openList();
+      await userEvent.click(
+        screen.getByRole('textbox', { name: 'custom value' })
+      );
+      await userEvent.click(
+        screen.getByRole('textbox', { name: 'layer field' })
+      );
+      await waitForFocusLeave();
+
+      expect(queryList()).toBeInTheDocument();
+    });
+
+    it('should return the focus to the button after a click outside from the footer field', async () => {
+      renderWithNextElement({ footer: <FooterField /> });
+
+      await openList();
+      await userEvent.click(
+        screen.getByRole('textbox', { name: 'custom value' })
+      );
+      const outside = screen.getByText('outside');
+      const user = userEvent.setup();
+
+      /**
+       * A browser runs the press and the release of a click in separate tasks.
+       */
+      await user.pointer({ keys: '[MouseLeft>]', target: outside });
+      await waitForFocusLeave();
+      await user.pointer({ keys: '[/MouseLeft]', target: outside });
+
+      expect(queryList()).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'outer' })).toHaveFocus();
     });
   });
 

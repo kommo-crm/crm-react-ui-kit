@@ -99,6 +99,15 @@ export type SelectContextProps = BaseSelectProps & {
    * Flag whether the list is open.
    */
   isOpened: boolean;
+  /**
+   * Callback on the focus leaving the list for an element outside it:
+   * closes the list and leaves the focus on that element.
+   */
+  onFocusLeave: () => void;
+  /**
+   * Checks whether the list has closed because the focus left it.
+   */
+  isFocusLeft: () => boolean;
 };
 
 export type SelectType = React.ForwardRefExoticComponent<

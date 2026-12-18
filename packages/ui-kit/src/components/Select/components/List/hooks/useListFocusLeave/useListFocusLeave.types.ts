@@ -1,0 +1,39 @@
+import { type FocusEventHandler, type RefObject } from 'react';
+
+/**
+ * Options for `useListFocusLeave`.
+ */
+export interface UseListFocusLeaveOptions {
+  /**
+   * Flag, whether the list is open.
+   */
+  isOpened: boolean;
+  /**
+   * Ref to the list box.
+   */
+  boxRef: RefObject<HTMLElement>;
+  /**
+   * Ref to the list of the options: its own focus does not count
+   * as focusable content of the box.
+   */
+  listRef: RefObject<HTMLElement>;
+  /**
+   * Callback on the focus leaving the list box for an element outside it.
+   */
+  onFocusLeave: () => void;
+}
+
+/**
+ * Handlers for the list box. React calls them for the content
+ * rendered through portals too.
+ */
+export interface UseListFocusLeaveResult {
+  /**
+   * Keeps the list open when the focus stays in the list content.
+   */
+  onFocusCapture: FocusEventHandler<HTMLElement>;
+  /**
+   * Waits for the focus that leaves the list box.
+   */
+  onBlurCapture: FocusEventHandler<HTMLElement>;
+}

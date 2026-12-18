@@ -10,6 +10,12 @@ export interface SelectListContextProps {
    * field, passes its keys here.
    */
   onKeyDown: KeyboardEventHandler<HTMLElement>;
+  /**
+   * Highlights the option at the index and scrolls it to the middle
+   * of the options, as the arrows do. A search field highlights
+   * the first match with it.
+   */
+  highlightOption: (index: number) => void;
 }
 
 const [SelectListProvider, useSelectListContext] =

@@ -1,4 +1,5 @@
 import React, {
+  type FocusEvent,
   forwardRef,
   MutableRefObject,
   useCallback,
@@ -20,7 +21,11 @@ import { useSelectContext } from '../../Select.context';
 
 import { SelectItem } from '../../Select.types';
 
-import { useListOutsideClick, useListPlacement } from './hooks';
+import {
+  useListFocusLeave,
+  useListOutsideClick,
+  useListPlacement,
+} from './hooks';
 
 import { SelectListProvider } from './List.context';
 
@@ -56,6 +61,7 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
   const {
     isOpened,
     onOpen,
+    onFocusLeave,
     onHoveredIndexChange,
     onChange = noop,
     hoveredIndex,
@@ -111,6 +117,23 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
     onOutsideClick: handleOutsideClick,
   });
 
+  const focusLeaveHandlers = useListFocusLeave({
+    isOpened,
+    boxRef: containerRef,
+    listRef,
+    onFocusLeave,
+  });
+
+  const handleFocusCapture = (event: FocusEvent<HTMLElement>) => {
+    outsideClickHandlers.onFocusCapture(event);
+    focusLeaveHandlers.onFocusCapture(event);
+  };
+
+  const handleBlurCapture = (event: FocusEvent<HTMLElement>) => {
+    outsideClickHandlers.onBlurCapture(event);
+    focusLeaveHandlers.onBlurCapture(event);
+  };
+
   const handleHoveredIndexChange = (index: number) => {
     onHoveredIndexChange(index);
   };
@@ -129,7 +152,7 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
     [onChange, items]
   );
 
-  const { onKeyDown } = useKeyboardListNavigation({
+  const { onKeyDown, updateListPosition } = useKeyboardListNavigation({
     itemsLength: items.length,
     onSelect: handleItemSelect,
     onToggle: handleListToggle,
@@ -146,7 +169,10 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
 
   return (
     <ListPortal container={container}>
-      <SelectListProvider onKeyDown={onKeyDown}>
+      <SelectListProvider
+        onKeyDown={onKeyDown}
+        highlightOption={updateListPosition}
+      >
         <BaseList
           className={className}
           ref={containerRefs}
@@ -155,7 +181,9 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
           theme={theme}
           style={style}
           footer={footer}
-          {...outsideClickHandlers}
+          onClickCapture={outsideClickHandlers.onClickCapture}
+          onFocusCapture={handleFocusCapture}
+          onBlurCapture={handleBlurCapture}
         >
           <ul
             ref={mergeRefs(listRef, ref)}
