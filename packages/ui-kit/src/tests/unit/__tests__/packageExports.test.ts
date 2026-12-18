@@ -16,7 +16,8 @@ const components = readdirSync(COMPONENTS_DIR).filter(
 );
 
 /**
- * `Label` has a CSS module and no stylesheet entry in `exports`.
+ * `Label` has no stylesheet entry in `exports`: `ContextMenu` has a CSS module
+ * with the same name, so the build emits `Label.css` and `Label2.css`.
  */
 const componentsWithStyles = components.filter(
   (name) =>

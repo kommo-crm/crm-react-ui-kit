@@ -16,7 +16,7 @@ import jest from 'eslint-plugin-jest';
 
 /**
  * Severity of a rule that older code breaks: a warning until that code is fixed.
- * The component check runs ESLint with `--max-warnings 0` on new files.
+ * `yarn lint` runs ESLint with `--quiet`, so a warning does not fail it.
  */
 const WARN_UNTIL_FIXED = 'warn';
 
