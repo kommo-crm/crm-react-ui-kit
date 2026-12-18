@@ -1,0 +1,4 @@
+.value {
+  min-width: 0;
+  margin: var(--crm-ui-kit-data-list-value-margin);
+}
