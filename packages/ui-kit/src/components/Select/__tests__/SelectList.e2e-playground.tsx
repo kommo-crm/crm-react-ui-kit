@@ -59,10 +59,19 @@ interface TestSelectProps {
   footer?: React.ReactNode;
   isFlipAllowed?: boolean;
   isOpenedByDefault?: boolean;
+  isFooterFirst?: boolean;
 }
 
 const TestSelect = (props: TestSelectProps) => {
-  const { items, footer, isFlipAllowed, isOpenedByDefault = true } = props;
+  const {
+    items,
+    footer,
+    isFlipAllowed,
+    isOpenedByDefault = true,
+    isFooterFirst,
+  } = props;
+
+  const footerPart = <Select.Footer>{footer}</Select.Footer>;
 
   return (
     <Select
@@ -80,6 +89,7 @@ const TestSelect = (props: TestSelectProps) => {
         className={LIST_CLASS_NAME}
         avoidCollisions={isFlipAllowed}
       >
+        {isFooterFirst && footerPart}
         <Select.Viewport>
           {items.map((item, index) => (
             <Select.Item
@@ -90,7 +100,7 @@ const TestSelect = (props: TestSelectProps) => {
             />
           ))}
         </Select.Viewport>
-        <Select.Footer>{footer}</Select.Footer>
+        {!isFooterFirst && footerPart}
       </Select.Content>
     </Select>
   );
@@ -206,6 +216,16 @@ const renderScenario = (scenario: SelectListScenario) => {
       );
     case 'closed':
       return <TestSelect items={createItems(5)} isOpenedByDefault={false} />;
+    case 'footerFirst':
+      return (
+        <div style={{ height: 260, margin: '0 24px' }}>
+          <TestSelect
+            items={longItems}
+            isFooterFirst
+            footer={<div style={{ padding: 8 }}>Search</div>}
+          />
+        </div>
+      );
     case 'pageBottomWithoutFlip':
       return (
         <AtPageBottom>

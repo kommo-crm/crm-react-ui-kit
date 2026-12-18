@@ -483,4 +483,34 @@ test.describe('Select List Design', () => {
       boxRect.y + boxRect.height - 1
     );
   });
+
+  test('a part above the options keeps the inner radius at the top corners', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'footerFirst' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const box = page.locator(`.${LIST_CLASS_NAME}`);
+    const part = box.locator('> div').first();
+    const scrollArea = box.locator('> div').last();
+    const boxRect = await box.boundingBox();
+    const partRect = await part.boundingBox();
+
+    if (!boxRect || !partRect) {
+      throw new Error('The list is not rendered');
+    }
+
+    await expect(part).toHaveText('Search');
+    await expect(part).toHaveCSS('border-radius', '3px 3px 0px 0px');
+    await expect(scrollArea).toHaveCSS('border-radius', '0px 0px 3px 3px');
+    expect(partRect.width).toBe(boxRect.width - 2);
+    expect(partRect.y).toBe(boxRect.y + 1);
+  });
 });
