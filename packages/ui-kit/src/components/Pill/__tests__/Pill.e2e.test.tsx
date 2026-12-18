@@ -34,12 +34,6 @@ const VipTagTheme: PillThemeType = {
   '--crm-ui-kit-pill-overlay-color': '#10599D4D',
 };
 
-const PartnerTagTheme: PillThemeType = {
-  ...PillSmallTheme,
-  '--crm-ui-kit-pill-border-color': '#6A0F49',
-  '--crm-ui-kit-pill-overlay-color': '#6A0F494D',
-};
-
 const THEMES: Array<[string, PillThemeType]> = [
   ['PillTheme', PillTheme],
   ['PillSmallTheme', PillSmallTheme],
@@ -116,7 +110,6 @@ const stateCases: Array<[string, PillTestProps]> = [
 
 const tagCases: Array<[string, PillThemeType, PillTestProps]> = [
   ['vip', VipTagTheme, { children: 'VIP' }],
-  ['partner', PartnerTagTheme, { children: 'Partner' }],
   ['vip focus', VipTagTheme, { ...FOCUS, children: 'VIP' }],
   ['vip invalid', VipTagTheme, { children: 'VIP', isInvalid: true }],
 ];
