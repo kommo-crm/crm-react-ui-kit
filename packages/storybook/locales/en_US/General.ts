@@ -186,6 +186,7 @@ export default {
   /**
    * Pill
    */
+  'Focus on click': 'Focus on click',
   'VIP': 'VIP',
   'Partner': 'Partner',
 };

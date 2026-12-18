@@ -2,6 +2,7 @@ import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 
 import { CanvasCentered } from '@storybook-utils/constants';
+import { LabelWrapper } from '@storybook-utils/components';
 
 import { i18n } from '@i18n';
 
@@ -65,13 +66,22 @@ const NARROW_PARENT_STYLE: React.CSSProperties = {
 
 /**
  * Default, Focus, Invalid, Disabled: Focus is the pill a field makes focusable.
+ * One element of a page has focus at a time, so the caption says how to see it.
  */
 const renderStates = (props: PillProps) => (
   <div style={ROW_STYLE}>
-    <Pill {...props} />
-    <Pill {...props} tabIndex={-1} />
-    <Pill {...props} isInvalid />
-    <Pill {...props} isDisabled />
+    <LabelWrapper text={i18n.t('Default')}>
+      <Pill {...props} />
+    </LabelWrapper>
+    <LabelWrapper text={i18n.t('Focus on click')}>
+      <Pill {...props} tabIndex={-1} />
+    </LabelWrapper>
+    <LabelWrapper text={i18n.t('Invalid')}>
+      <Pill {...props} isInvalid />
+    </LabelWrapper>
+    <LabelWrapper text={i18n.t('Disabled')}>
+      <Pill {...props} isDisabled />
+    </LabelWrapper>
   </div>
 );
 
