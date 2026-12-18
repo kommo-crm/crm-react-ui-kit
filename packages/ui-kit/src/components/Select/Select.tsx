@@ -15,6 +15,7 @@ import { List } from './components/List';
 import { Content, ContentPresenceContext } from './components/Content';
 import { OptionList } from './components/OptionList';
 import { Footer } from './components/Footer';
+import { SelectSearch } from './components/Search';
 
 import { Value } from './components/Value/Value';
 import { Arrow } from './components/Arrow/Arrow';
@@ -153,6 +154,7 @@ Select.List = List;
 Select.Content = Content;
 Select.Viewport = OptionList;
 Select.Footer = Footer;
+Select.Search = SelectSearch;
 Select.Item = Item;
 Select.Button = Button;
 Select.Value = Value;

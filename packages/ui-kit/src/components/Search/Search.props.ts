@@ -30,6 +30,11 @@ export interface SearchProps
    * Parts of the field: `Search.Icon`, `Search.Input`, `Search.Clear`.
    */
   children: React.ReactNode;
+  /**
+   * Ref that gets the native input of `Search.Input`, for the component
+   * that renders the field and moves the focus into it.
+   */
+  inputRef?: React.RefObject<HTMLInputElement>;
 }
 
 export interface SearchContextProps {

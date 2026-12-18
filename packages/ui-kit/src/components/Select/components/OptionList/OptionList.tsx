@@ -2,7 +2,10 @@ import React, {
   forwardRef,
   type KeyboardEvent,
   type MutableRefObject,
+  type ReactElement,
+  type ReactNode,
   useCallback,
+  useContext,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -23,13 +26,31 @@ import { OPTIONS_DISPLAY_NAME } from '../../Select.parts';
 
 import { SelectItem } from '../../Select.types';
 
-import { useSelectListContext } from '../Content/Content.context';
+import {
+  SelectSearchStateContext,
+  useSelectListContext,
+} from '../Content/Content.context';
+
+import { ItemIndexContext } from '../Item/Item.context';
 
 import { OptionListProps } from './OptionList.props';
 
 import s from '../List/List.module.css';
 
 type L = HTMLUListElement;
+
+type OptionElement = ReactElement<{ item: SelectItem }>;
+
+/**
+ * Checks whether a child is an option: an element with the prop `item`,
+ * e.g. `Select.Item` or a wrapper that takes `item`.
+ */
+const isOption = (child: ReactNode): child is OptionElement => {
+  return (
+    React.isValidElement<{ item?: SelectItem }>(child) &&
+    child.props.item !== undefined
+  );
+};
 
 export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const { children, className, onKeyDown, ...rest } = props;
@@ -46,23 +67,50 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const { listRef, registerNavigation } =
     useSelectListContext(OPTIONS_DISPLAY_NAME);
 
-  const { items, itemsMap } = useMemo(() => {
+  const searchState = useContext(SelectSearchStateContext);
+
+  const query = searchState?.query ?? '';
+  const filter = searchState?.filter ?? null;
+
+  /**
+   * The filter is created once per query: the consumer prepares layouts
+   * and transliteration for a query, not for each option.
+   */
+  const matches = useMemo(() => {
+    return query && filter ? filter(query) : null;
+  }, [query, filter]);
+
+  /**
+   * The index of an option is its position among the shown options:
+   * the navigation finds an option by `li:nth-child`. Children that are
+   * not options render after the `ul`.
+   */
+  const {
+    options,
+    rest: restChildren,
+    items,
+    itemsMap,
+  } = useMemo(() => {
     const map: Record<string, number> = {};
+    const shown: OptionElement[] = [];
+    const others: ReactNode[] = [];
 
-    const itemsChildren = React.Children.toArray(children).map(
-      (child, index) => {
-        if (React.isValidElement(child)) {
-          map[child.props.item.value] = index;
-
-          return { ...child.props.item };
-        }
-
-        return {};
+    React.Children.toArray(children).forEach((child) => {
+      if (!isOption(child)) {
+        others.push(child);
+      } else if (!matches || matches(child.props.item)) {
+        map[child.props.item.value] = shown.length;
+        shown.push(child);
       }
-    ) as SelectItem[];
+    });
 
-    return { items: itemsChildren, itemsMap: map };
-  }, [children]);
+    return {
+      options: shown,
+      rest: others,
+      items: shown.map((child) => ({ ...child.props.item })),
+      itemsMap: map,
+    };
+  }, [children, matches]);
 
   const viewportRef = useRef<HTMLDivElement>(null);
 
@@ -99,8 +147,11 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       /**
        * A value that is gone from the children highlights nothing:
        * without an index the hook would highlight the first option.
+       * With a query the highlight is the one of the Select: the query
+       * moves it to the first found option, not to the value.
        */
-      hoveredIndex: value ? (itemsMap[value.value] ?? -1) : hoveredIndex,
+      hoveredIndex:
+        value && !query ? (itemsMap[value.value] ?? -1) : hoveredIndex,
       onHoveredIndexChange: handleHoveredIndexChange,
     }
   );
@@ -121,6 +172,25 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       registerNavigation(null);
     };
   }, [registerNavigation]);
+
+  const appliedQueryRef = useRef(query);
+
+  /**
+   * A new query highlights the first found option, an empty one the value,
+   * as on open. It runs before the browser paints, so Enter after
+   * `flushSync` in the search field selects from the new options.
+   */
+  useLayoutEffect(() => {
+    if (appliedQueryRef.current === query) {
+      return;
+    }
+
+    appliedQueryRef.current = query;
+
+    const valueIndex = value ? itemsMap[value.value] : undefined;
+
+    updateListPosition(query || valueIndex === undefined ? 0 : valueIndex);
+  });
 
   /**
    * Escape is left to the list box, which closes the list once for every
@@ -145,8 +215,13 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
         tabIndex={0}
         onKeyDown={handleKeyDown}
       >
-        {children}
+        {options.map((option, index) => (
+          <ItemIndexContext.Provider key={option.key} value={index}>
+            {option}
+          </ItemIndexContext.Provider>
+        ))}
       </ul>
+      {restChildren}
     </DropdownListViewport>
   );
 });

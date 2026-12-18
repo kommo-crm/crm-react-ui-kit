@@ -10,9 +10,10 @@ export interface ItemProps extends HTMLAttributes<HTMLLIElement> {
    */
   item: SelectItem;
   /**
-   * Element's index
+   * @deprecated Has no effect: Select counts the index by the position
+   * of the option among the shown options.
    */
-  index: number;
+  index?: number;
   /**
    * Child elements.
    */

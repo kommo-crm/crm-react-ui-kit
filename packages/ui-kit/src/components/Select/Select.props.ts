@@ -5,6 +5,7 @@ import { ListProps } from './components/List/List.props';
 import { ContentProps } from './components/Content/Content.props';
 import { OptionListProps } from './components/OptionList/OptionList.props';
 import { FooterProps } from './components/Footer/Footer.props';
+import { SelectSearchProps } from './components/Search/Search.props';
 import { SelectItem } from './Select.types';
 import { ValueProps } from './components/Value/Value.props';
 import { ArrowProps } from './components/Arrow/Arrow.props';
@@ -139,6 +140,12 @@ export type SelectType = React.ForwardRefExoticComponent<
    */
   Footer: React.ForwardRefExoticComponent<
     FooterProps & React.RefAttributes<HTMLDivElement>
+  >;
+  /**
+   * Search field inside the list box: applies the query to the options.
+   */
+  Search: React.ForwardRefExoticComponent<
+    SelectSearchProps & React.RefAttributes<HTMLDivElement>
   >;
   /**
    * Button component.

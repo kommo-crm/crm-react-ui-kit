@@ -51,13 +51,14 @@ function ContactsSearch() {
 
 The root component. All other parts must be its descendants. Renders a `div`: `className`, `ref` and the other attributes go to it.
 
-| Prop           | Type                      | Default | Description                                                      |
-| -------------- | ------------------------- | ------- | ---------------------------------------------------------------- |
-| `theme`        | `SearchThemeType`         | —       | **Required.** Object with CSS theme properties                   |
-| `value`        | `string`                  | —       | The query in controlled mode                                     |
-| `defaultValue` | `string`                  | `''`    | The query on the first render in uncontrolled mode               |
-| `onChange`     | `(value: string) => void` | —       | Called when the query changes: on typing and on the clear button |
-| `children`     | `ReactNode`               | —       | **Required.** `Search.Icon`, `Search.Input`, `Search.Clear`      |
+| Prop           | Type                          | Default | Description                                                                                                   |
+| -------------- | ----------------------------- | ------- | ------------------------------------------------------------------------------------------------------------- |
+| `theme`        | `SearchThemeType`             | —       | **Required.** Object with CSS theme properties                                                                |
+| `value`        | `string`                      | —       | The query in controlled mode                                                                                  |
+| `defaultValue` | `string`                      | `''`    | The query on the first render in uncontrolled mode                                                            |
+| `onChange`     | `(value: string) => void`     | —       | Called when the query changes: on typing and on the clear button                                              |
+| `children`     | `ReactNode`                   | —       | **Required.** `Search.Icon`, `Search.Input`, `Search.Clear`                                                   |
+| `inputRef`     | `RefObject<HTMLInputElement>` | —       | Gets the native input of `Search.Input`, for the component that renders the field and moves the focus into it |
 
 `onChange` receives the query directly as a string, not an event object.
 

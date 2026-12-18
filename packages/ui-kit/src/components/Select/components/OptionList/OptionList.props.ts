@@ -9,8 +9,10 @@ export type OptionListProps = Omit<
   'children'
 > & {
   /**
-   * Options of the list, each one a `Select.Item`. The index of an option
-   * is its position among the children.
+   * Options of the list, then other content. A direct child with the prop
+   * `item` is an option: `Select.Item` or a wrapper that takes `item`.
+   * Other children render after the options inside the scroll area.
+   * The index of an option is its position among the shown options.
    */
   children: ReactNode;
   /**

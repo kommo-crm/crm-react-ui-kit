@@ -7,6 +7,7 @@ import React, {
   useCallback,
   useMemo,
   useRef,
+  useState,
 } from 'react';
 
 import { Portal } from '@ui-kit/components/Portal';
@@ -19,6 +20,8 @@ import { useSelectContext } from '../../Select.context';
 
 import { CONTENT_DISPLAY_NAME } from '../../Select.parts';
 
+import { isComposingKey } from '../../utils/isComposingKey';
+
 import {
   OutsideClickStackEntry,
   useListFocusLeave,
@@ -30,20 +33,13 @@ import {
   ContentPresenceContext,
   type ListNavigation,
   SelectListProvider,
+  type SelectSearchState,
+  SelectSearchStateContext,
 } from './Content.context';
 
 import { ContentPortalProps, ContentProps } from './Content.props';
 
 type D = HTMLDivElement;
-
-/**
- * Checks whether the key belongs to text input through an IME. Safari
- * gives the Enter that ends the input after `compositionend`,
- * with `isComposing` false and `keyCode` 229.
- */
-const isComposingKey = (event: KeyboardEvent<HTMLElement>) => {
-  return event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229;
-};
 
 /**
  * Keys that a part of the box, such as a search field, passes to the options.
@@ -84,6 +80,10 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
   const boxRef = useRef<D>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const navigationRef = useRef<ListNavigation | null>(null);
+
+  const [searchState, setSearchState] = useState<SelectSearchState | null>(
+    null
+  );
 
   const { style, setListRef } = useListPlacement({
     isOpened,
@@ -207,7 +207,10 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
   /**
    * The box renders its parts only while open. Options that render after
    * it opened, e.g. after loading, take the focus as on open, unless
-   * the content of the box holds it.
+   * the content of the box holds it. Options that mount with the box get
+   * no `boxRef` yet: React sets the ref of the box after the effects of its
+   * children, so the focus on open is left to the placement of the box,
+   * and a search field keeps it.
    */
   const registerNavigation = useCallback(
     (navigation: ListNavigation | null) => {
@@ -215,7 +218,11 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
 
       navigationRef.current = navigation;
 
-      if (isFirst && !boxRef.current?.contains(document.activeElement)) {
+      if (
+        isFirst &&
+        boxRef.current &&
+        !boxRef.current.contains(document.activeElement)
+      ) {
         listRef.current?.focus({ preventScroll: true });
       }
     },
@@ -229,26 +236,29 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
         highlightOption={highlightOption}
         listRef={listRef}
         registerNavigation={registerNavigation}
+        setSearchState={setSearchState}
       >
-        <ContentPresenceContext.Provider value>
-          <DropdownList
-            {...rest}
-            className={className}
-            ref={boxRefs}
-            isOpened={isOpened}
-            theme={theme}
-            style={style ? { ...styleProp, ...style } : styleProp}
-            onClickCapture={handleClickCapture}
-            onFocusCapture={handleFocusCapture}
-            onBlurCapture={handleBlurCapture}
-            onPointerDownCapture={handlePointerDownCapture}
-            onMouseDown={handleMouseDown}
-            onKeyDown={handleBoxKeyDown}
-          >
-            <OutsideClickStackEntry boxRef={boxRef} />
-            {children}
-          </DropdownList>
-        </ContentPresenceContext.Provider>
+        <SelectSearchStateContext.Provider value={searchState}>
+          <ContentPresenceContext.Provider value>
+            <DropdownList
+              {...rest}
+              className={className}
+              ref={boxRefs}
+              isOpened={isOpened}
+              theme={theme}
+              style={style ? { ...styleProp, ...style } : styleProp}
+              onClickCapture={handleClickCapture}
+              onFocusCapture={handleFocusCapture}
+              onBlurCapture={handleBlurCapture}
+              onPointerDownCapture={handlePointerDownCapture}
+              onMouseDown={handleMouseDown}
+              onKeyDown={handleBoxKeyDown}
+            >
+              <OutsideClickStackEntry boxRef={boxRef} />
+              {children}
+            </DropdownList>
+          </ContentPresenceContext.Provider>
+        </SelectSearchStateContext.Provider>
       </SelectListProvider>
     </ContentPortal>
   );

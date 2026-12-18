@@ -1,0 +1,564 @@
+import React, { type ReactNode, useState } from 'react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import '@testing-library/jest-dom';
+
+import { Search, SearchTheme } from '@ui-kit/components/Search';
+
+import { SelectButtonLightTheme } from '@ui-kit/components/SelectButton';
+
+import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
+
+import { noop } from '@ui-kit/utils';
+
+import { Select, SelectItemTheme, SelectListTheme } from '..';
+
+import { type SelectFilter, type SelectItem } from '../Select.types';
+import { SelectRootTheme } from '../Select.theme';
+import { type SelectSearchProps } from '../components/Search';
+
+/**
+ * jsdom has no ResizeObserver, Radix ScrollArea inside the list needs one.
+ */
+class ResizeObserverMock {
+  observe = noop;
+
+  unobserve = noop;
+
+  disconnect = noop;
+}
+
+beforeAll(() => {
+  Object.defineProperty(window, 'ResizeObserver', {
+    configurable: true,
+    value: ResizeObserverMock,
+  });
+});
+
+beforeEach(() => {
+  jest.useFakeTimers();
+});
+
+afterEach(() => {
+  act(() => {
+    jest.runOnlyPendingTimers();
+  });
+  jest.useRealTimers();
+});
+
+const CURRENCIES: SelectItem[] = [
+  { value: 'usd', option: 'US Dollar' },
+  { value: 'eur', option: 'Euro' },
+  { value: 'aed', option: 'United Arab Emirates Dirham' },
+  { value: 'ars', option: 'Argentine Peso' },
+];
+
+const setupUser = () => {
+  return userEvent.setup({
+    advanceTimers: jest.advanceTimersByTime,
+    delay: null,
+  });
+};
+
+const wait = (ms: number) => {
+  act(() => {
+    jest.advanceTimersByTime(ms);
+  });
+};
+
+const renderItems = (items = CURRENCIES) => {
+  return items.map((item) => (
+    <Select.Item theme={SelectItemTheme} key={item.value} item={item} />
+  ));
+};
+
+const renderField = () => [
+  <Search.Icon key="icon" />,
+  <Search.Input key="input" aria-label="Search currency" />,
+  <Search.Clear key="clear" />,
+];
+
+interface SearchSelectProps {
+  searchProps?: Partial<SelectSearchProps>;
+  options?: ReactNode;
+  value?: SelectItem;
+  isOpen?: boolean;
+  onChange?: (item: SelectItem) => void;
+}
+
+const SearchSelect = (props: SearchSelectProps) => {
+  const {
+    searchProps,
+    options = renderItems(),
+    value,
+    isOpen,
+    onChange,
+  } = props;
+
+  return (
+    <Select
+      theme={SelectRootTheme}
+      isDefaultOpen
+      onChange={onChange}
+      {...(value ? { value } : {})}
+      {...(isOpen === undefined ? {} : { isOpen })}
+    >
+      <Select.Button theme={SelectButtonLightTheme} aria-label="Currency">
+        <Select.Value placeholder="Currency" />
+      </Select.Button>
+      <Select.Content theme={SelectListTheme}>
+        <Select.Search theme={SearchTheme} {...searchProps}>
+          {renderField()}
+        </Select.Search>
+        <Select.Viewport>{options}</Select.Viewport>
+      </Select.Content>
+    </Select>
+  );
+};
+
+const InContent = (props: { children: ReactNode }) => {
+  return (
+    <Select theme={SelectRootTheme} isDefaultOpen>
+      <Select.Button theme={SelectButtonLightTheme} aria-label="Currency">
+        <Select.Value placeholder="Currency" />
+      </Select.Button>
+      <Select.Content theme={SelectListTheme}>
+        {props.children}
+        <Select.Viewport>{renderItems()}</Select.Viewport>
+      </Select.Content>
+    </Select>
+  );
+};
+
+const getInput = () => screen.getByRole('textbox', { name: 'Search currency' });
+
+const getOptionTexts = () => {
+  return screen.queryAllByRole('listitem').map((option) => option.textContent);
+};
+
+describe('Select.Search', () => {
+  itFollowsComponentContract({
+    component: Select.Search,
+    displayName: 'Select.Search',
+    props: {
+      theme: SearchTheme,
+      children: <Search.Input aria-label="Search currency" />,
+    },
+    wrapper: InContent,
+  });
+
+  it('should throw a context error outside Select.Content', () => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(noop);
+
+    expect(() =>
+      render(
+        <Select theme={SelectRootTheme} isDefaultOpen>
+          <Select.Search theme={SearchTheme}>{renderField()}</Select.Search>
+        </Select>
+      )
+    ).toThrow('`Select.Search` must be used within `Select.Content`');
+
+    consoleError.mockRestore();
+  });
+
+  it('should take the focus on open', () => {
+    render(<SearchSelect />);
+
+    expect(getInput()).toHaveFocus();
+  });
+
+  it('should leave the focus to the options on a touch device', () => {
+    Object.defineProperty(window, 'ontouchstart', {
+      configurable: true,
+      value: null,
+    });
+
+    try {
+      render(<SearchSelect />);
+
+      expect(screen.getByRole('list')).toHaveFocus();
+    } finally {
+      delete (window as Partial<Window>).ontouchstart;
+    }
+  });
+
+  it('should filter the options 150 ms after the last key', async () => {
+    const user = setupUser();
+
+    render(<SearchSelect />);
+
+    await user.type(getInput(), 'eur');
+    wait(149);
+
+    expect(getOptionTexts()).toHaveLength(4);
+
+    wait(1);
+
+    expect(getOptionTexts()).toEqual(['Euro']);
+  });
+
+  it('should apply an empty query at once', async () => {
+    const user = setupUser();
+
+    render(<SearchSelect />);
+
+    await user.type(getInput(), 'eur');
+    wait(150);
+    await user.clear(getInput());
+
+    expect(getOptionTexts()).toHaveLength(4);
+  });
+
+  it('should call onSearch once with the trimmed query when it is applied', async () => {
+    const user = setupUser();
+    const onSearch = jest.fn();
+
+    render(<SearchSelect searchProps={{ onSearch }} />);
+
+    await user.type(getInput(), ' eur ');
+    wait(150);
+
+    expect(onSearch).toHaveBeenCalledTimes(1);
+    expect(onSearch).toHaveBeenCalledWith('eur');
+  });
+
+  it('should select the first found option on Enter right after typing', async () => {
+    const user = setupUser();
+    const onChange = jest.fn();
+
+    render(<SearchSelect onChange={onChange} />);
+
+    await user.keyboard('{ArrowDown}');
+    await user.type(getInput(), 'arg{Enter}');
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith(CURRENCIES[3]);
+  });
+
+  it('should highlight the first found option, not the value', async () => {
+    const user = setupUser();
+    const onChange = jest.fn();
+
+    render(<SearchSelect value={CURRENCIES[2]} onChange={onChange} />);
+
+    await user.type(getInput(), 'a');
+    wait(150);
+
+    expect(getOptionTexts()).toEqual([
+      'US Dollar',
+      'United Arab Emirates Dirham',
+      'Argentine Peso',
+    ]);
+    expect(screen.getByText('US Dollar').closest('li')).toHaveClass('hovered');
+
+    await user.keyboard('{Enter}');
+
+    expect(onChange).toHaveBeenCalledWith(CURRENCIES[0]);
+  });
+
+  it('should create the check of the options once per query', async () => {
+    const user = setupUser();
+    const filter = jest.fn<ReturnType<SelectFilter>, Parameters<SelectFilter>>(
+      (query) => (item) => String(item.option).toLowerCase().includes(query)
+    );
+
+    const { rerender } = render(<SearchSelect searchProps={{ filter }} />);
+
+    await user.type(getInput(), 'eu');
+    wait(150);
+    rerender(<SearchSelect searchProps={{ filter }} options={renderItems()} />);
+
+    expect(filter).toHaveBeenCalledTimes(1);
+    expect(filter).toHaveBeenCalledWith('eu');
+    expect(getOptionTexts()).toEqual(['Euro']);
+  });
+
+  describe('with filter={null}', () => {
+    it('should show the options as they are', async () => {
+      const user = setupUser();
+
+      render(<SearchSelect searchProps={{ filter: null }} />);
+
+      await user.type(getInput(), 'zzz');
+      wait(150);
+
+      expect(getOptionTexts()).toHaveLength(4);
+    });
+
+    it('should do nothing more on the key that applied a pending query', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+      const onSearch = jest.fn();
+
+      render(
+        <SearchSelect
+          searchProps={{ filter: null, onSearch }}
+          onChange={onChange}
+        />
+      );
+
+      await user.type(getInput(), 'x{Enter}');
+
+      expect(onSearch).toHaveBeenCalledWith('x');
+      expect(onChange).not.toHaveBeenCalled();
+
+      await user.keyboard('{Enter}');
+
+      expect(onChange).toHaveBeenCalledWith(CURRENCIES[0]);
+    });
+  });
+
+  describe('query modes', () => {
+    const ControlledSearch = (props: {
+      onChange: (value: string) => void;
+      onSearch: (query: string) => void;
+    }) => {
+      const { onChange, onSearch } = props;
+
+      const [query, setQuery] = useState('');
+
+      const handleChange = (nextQuery: string) => {
+        onChange(nextQuery);
+        setQuery(nextQuery);
+      };
+
+      const searchProps = { value: query, onChange: handleChange, onSearch };
+
+      return <SearchSelect searchProps={searchProps} />;
+    };
+
+    it('should show the query of the parent in the controlled mode', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+
+      render(<SearchSelect searchProps={{ value: 'eu', onChange }} />);
+
+      await user.type(getInput(), 'r');
+
+      expect(onChange).toHaveBeenCalledWith('eur');
+      expect(getInput()).toHaveValue('eu');
+    });
+
+    it.each([
+      ['controlled', true],
+      ['uncontrolled', false],
+    ])(
+      'should reset a query when the list closes in the %s mode',
+      async (_, isControlled) => {
+        const user = setupUser();
+        const onChange = jest.fn();
+        const onSearch = jest.fn();
+
+        render(
+          isControlled ? (
+            <ControlledSearch onChange={onChange} onSearch={onSearch} />
+          ) : (
+            <SearchSelect searchProps={{ onChange, onSearch }} />
+          )
+        );
+
+        await user.type(getInput(), 'eur');
+        wait(150);
+        onChange.mockClear();
+        onSearch.mockClear();
+        await user.keyboard('{Escape}');
+
+        expect(onChange).toHaveBeenCalledWith('');
+        expect(onSearch).toHaveBeenCalledWith('');
+
+        await user.click(screen.getByRole('button', { name: 'Currency' }));
+
+        expect(getInput()).toHaveValue('');
+        expect(getOptionTexts()).toHaveLength(4);
+      }
+    );
+
+    it('should not call the callbacks when the list closes without a query', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+      const onSearch = jest.fn();
+
+      render(<SearchSelect searchProps={{ onChange, onSearch }} />);
+
+      await user.type(getInput(), 'e{Backspace}');
+      onChange.mockClear();
+      onSearch.mockClear();
+      await user.keyboard('{Escape}');
+
+      expect(onChange).not.toHaveBeenCalled();
+      expect(onSearch).not.toHaveBeenCalled();
+    });
+  });
+
+  it('should leave a pending query on a key of an IME input', async () => {
+    const user = setupUser();
+    const onSearch = jest.fn();
+
+    render(<SearchSelect searchProps={{ onSearch }} />);
+
+    await user.type(getInput(), 'eur');
+    fireEvent.keyDown(getInput(), { key: 'Enter', isComposing: true });
+
+    expect(onSearch).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(getInput(), { key: 'Enter' });
+
+    expect(onSearch).toHaveBeenCalledWith('eur');
+  });
+
+  it('should pass to the options only the keys of the input', async () => {
+    const user = setupUser();
+    const onChange = jest.fn();
+
+    render(
+      <Select theme={SelectRootTheme} isDefaultOpen onChange={onChange}>
+        <Select.Button theme={SelectButtonLightTheme} aria-label="Currency">
+          <Select.Value placeholder="Currency" />
+        </Select.Button>
+        <Select.Content theme={SelectListTheme}>
+          <Select.Search theme={SearchTheme}>
+            {renderField()}
+            <button type="button">Recent</button>
+          </Select.Search>
+          <Select.Viewport>{renderItems()}</Select.Viewport>
+        </Select.Content>
+      </Select>
+    );
+
+    await user.keyboard('{ArrowDown}');
+    screen.getByRole('button', { name: 'Recent' }).focus();
+    await user.keyboard('{Enter}');
+
+    expect(onChange).not.toHaveBeenCalled();
+
+    getInput().focus();
+    await user.keyboard('{Enter}');
+
+    expect(onChange).toHaveBeenCalledWith(CURRENCIES[0]);
+  });
+
+  it('should run the key handler of the consumer before its own', async () => {
+    const user = setupUser();
+    const onChange = jest.fn();
+    const onKeyDown = jest.fn((event: React.KeyboardEvent) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+      }
+    });
+
+    render(<SearchSelect searchProps={{ onKeyDown }} onChange={onChange} />);
+
+    await user.keyboard('{ArrowDown}{Enter}');
+
+    expect(onKeyDown).toHaveBeenCalledTimes(2);
+    expect(onChange).not.toHaveBeenCalled();
+
+    onKeyDown.mockImplementation(noop);
+    await user.keyboard('{Enter}');
+
+    expect(onChange).toHaveBeenCalledWith(CURRENCIES[0]);
+  });
+});
+
+describe('Select.Viewport with a search', () => {
+  const CurrencyItem = (props: { item: SelectItem }) => {
+    return <Select.Item theme={SelectItemTheme} item={props.item} />;
+  };
+
+  const CurrencyRow = (props: { currency: SelectItem }) => {
+    return <div>{props.currency.option}</div>;
+  };
+
+  it('should render children that are not options after the options', () => {
+    render(
+      <SearchSelect
+        options={[
+          ...renderItems(CURRENCIES.slice(0, 2)),
+          <CurrencyItem key="aed" item={CURRENCIES[2]} />,
+          <CurrencyRow key="ars" currency={CURRENCIES[3]} />,
+          'Loading more',
+        ]}
+      />
+    );
+
+    const list = screen.getByRole('list');
+
+    expect(getOptionTexts()).toEqual([
+      'US Dollar',
+      'Euro',
+      'United Arab Emirates Dirham',
+    ]);
+    expect(list.nextSibling).toHaveTextContent('Argentine Peso');
+    expect(list.parentElement).toHaveTextContent(/Loading more$/);
+  });
+
+  it('should filter a wrapper that takes the prop item as an option', async () => {
+    const user = setupUser();
+
+    render(
+      <SearchSelect
+        options={CURRENCIES.map((item) => (
+          <CurrencyItem key={item.value} item={item} />
+        ))}
+      />
+    );
+
+    await user.type(getInput(), 'peso');
+    wait(150);
+
+    expect(getOptionTexts()).toEqual(['Argentine Peso']);
+  });
+
+  it('should count the index of an option among the shown options', async () => {
+    const user = setupUser();
+    const onChange = jest.fn();
+
+    render(
+      <SearchSelect
+        isOpen
+        onChange={onChange}
+        options={CURRENCIES.map((item, index) => (
+          <Select.Item
+            theme={SelectItemTheme}
+            key={item.value}
+            item={item}
+            index={index + 10}
+          />
+        ))}
+      />
+    );
+
+    await user.type(getInput(), 'peso');
+    wait(150);
+    const option = within(screen.getByRole('list')).getByRole('listitem');
+
+    expect(option).toHaveClass('hovered');
+
+    await user.click(option);
+
+    expect(onChange).toHaveBeenCalledWith(CURRENCIES[3]);
+    expect(option).toHaveTextContent('Argentine Peso');
+    expect(option).toHaveClass('hovered');
+  });
+});
+
+describe('Select.List', () => {
+  it('should render text among the options after them', () => {
+    render(
+      <Select theme={SelectRootTheme} isDefaultOpen>
+        <Select.Button theme={SelectButtonLightTheme} aria-label="Currency">
+          <Select.Value placeholder="Currency" />
+        </Select.Button>
+        <Select.List theme={SelectListTheme}>
+          {renderItems()}
+          {'No more currencies'}
+        </Select.List>
+      </Select>
+    );
+
+    expect(getOptionTexts()).toHaveLength(4);
+    expect(screen.getByRole('list').parentElement).toHaveTextContent(
+      /No more currencies$/
+    );
+  });
+});

@@ -24,6 +24,7 @@ const SearchRoot = forwardRef<El, SearchProps>((props, ref) => {
     defaultValue = '',
     onChange,
     children,
+    inputRef: inputRefProp,
     ...rest
   } = props;
 
@@ -37,7 +38,8 @@ const SearchRoot = forwardRef<El, SearchProps>((props, ref) => {
   const [ownQuery, setOwnQuery] = useState(defaultValue);
   const query = isControlled ? (value ?? '') : ownQuery;
 
-  const inputRef = useRef<HTMLInputElement>(null);
+  const ownInputRef = useRef<HTMLInputElement>(null);
+  const inputRef = inputRefProp ?? ownInputRef;
 
   const changeQuery = useCallback(
     (nextQuery: string) => {

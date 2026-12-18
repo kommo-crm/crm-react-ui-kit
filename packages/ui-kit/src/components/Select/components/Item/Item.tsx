@@ -1,9 +1,9 @@
-import React, { forwardRef, MouseEvent, useCallback } from 'react';
+import React, { forwardRef, MouseEvent, useCallback, useContext } from 'react';
 import cx from 'classnames';
 
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 
-import { noop } from '@ui-kit/utils';
+import { noop, omit } from '@ui-kit/utils';
 
 import { useSelectContext } from '../../Select.context';
 import { getSelectItemTitle } from '../../Select.types';
@@ -11,6 +11,8 @@ import { getSelectItemTitle } from '../../Select.types';
 import Option from '../Option/Option';
 
 import { ItemProps } from './Item.props';
+
+import { ItemIndexContext } from './Item.context';
 
 import { SelectItemThemeType } from './Item.theme';
 
@@ -24,12 +26,17 @@ export const Item = forwardRef<L, ItemProps>((props, ref) => {
   const {
     item,
     children,
-    index,
     className,
     theme,
     title: titleProp,
-    ...rest
+    ...restProps
   } = props;
+
+  /**
+   * The position among the shown options comes from the options part:
+   * the prop `index` is not read and does not reach the `li`.
+   */
+  const rest = omit(restProps, ['index']);
 
   const themeClassName = useThemeClassName<SelectItemThemeType>(theme);
 
@@ -42,6 +49,8 @@ export const Item = forwardRef<L, ItemProps>((props, ref) => {
 
   const { option, value } = item;
 
+  const index = useContext(ItemIndexContext) ?? -1;
+
   const handleClick = useCallback(
     (e: MouseEvent) => {
       e.preventDefault();
@@ -50,7 +59,7 @@ export const Item = forwardRef<L, ItemProps>((props, ref) => {
 
       onChange(item);
     },
-    [onChange, item]
+    [onChange, item, index, onHoveredIndexChange]
   );
 
   const isSelected = selected?.value === value;

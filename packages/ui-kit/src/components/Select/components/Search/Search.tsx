@@ -1,0 +1,170 @@
+import React, {
+  forwardRef,
+  type KeyboardEvent,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import { flushSync } from 'react-dom';
+
+import { Search } from '@ui-kit/components/Search';
+
+import { isTouchableDevice } from '@ui-kit/lib/utils';
+
+import { useSelectContext } from '../../Select.context';
+
+import { SEARCH_DISPLAY_NAME } from '../../Select.parts';
+
+import { createDefaultFilter } from '../../utils/createDefaultFilter/createDefaultFilter';
+
+import { isComposingKey } from '../../utils/isComposingKey';
+
+import { useSelectListContext } from '../Content/Content.context';
+
+import { useAppliedQuery } from './hooks/useAppliedQuery/useAppliedQuery';
+
+import { type SelectSearchProps } from './Search.props';
+
+type D = HTMLDivElement;
+
+/**
+ * Keys that apply a pending query and then go to the options.
+ */
+const NAVIGATION_KEYS = ['ArrowUp', 'ArrowDown', 'Enter'];
+
+export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
+  const {
+    value,
+    onChange,
+    filter = createDefaultFilter,
+    onSearch,
+    onKeyDown,
+    ...rest
+  } = props;
+
+  useSelectContext(SEARCH_DISPLAY_NAME);
+
+  const { onKeyDown: navigate, setSearchState } =
+    useSelectListContext(SEARCH_DISPLAY_NAME);
+
+  /**
+   * The mode is fixed on mount: a field mounted with `value` stays controlled
+   * even when `value` becomes `undefined`.
+   */
+  const { current: isControlled } = useRef('value' in props);
+
+  const [ownQuery, setOwnQuery] = useState('');
+
+  const query = isControlled ? (value ?? '') : ownQuery;
+
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const { appliedQuery, applyPending, reset } = useAppliedQuery({
+    query,
+    onSearch,
+  });
+
+  const handleChange = useCallback(
+    (nextQuery: string) => {
+      if (!isControlled) {
+        setOwnQuery(nextQuery);
+      }
+
+      onChange?.(nextQuery);
+    },
+    [isControlled, onChange]
+  );
+
+  useLayoutEffect(() => {
+    setSearchState({ query: appliedQuery, filter });
+  }, [appliedQuery, filter, setSearchState]);
+
+  useLayoutEffect(() => {
+    return () => {
+      setSearchState(null);
+    };
+  }, [setSearchState]);
+
+  /**
+   * The list box renders its parts only while open, so the field mounts on
+   * open. On a touch device the field does not take the focus: the on-screen
+   * keyboard would cover the list, and the options take the focus instead.
+   */
+  useLayoutEffect(() => {
+    if (!isTouchableDevice()) {
+      inputRef.current?.focus({ preventScroll: true });
+    }
+  }, []);
+
+  const queryRef = useRef(query);
+  const onChangeRef = useRef(onChange);
+
+  useEffect(() => {
+    queryRef.current = query;
+    onChangeRef.current = onChange;
+  });
+
+  /**
+   * The field unmounts when the list closes: a query is reset in both modes,
+   * so a list found on a server returns to the full one before the next
+   * opening.
+   */
+  useEffect(() => {
+    return () => {
+      if (queryRef.current) {
+        onChangeRef.current?.('');
+      }
+
+      reset();
+    };
+  }, [reset]);
+
+  /**
+   * The arrows and Enter apply a pending query first. `flushSync` renders
+   * the options of the query before the key goes to them, so Enter selects
+   * a found option, not one of the previous list. With `filter={null}`
+   * the options of the query come later: the key that applied it does
+   * nothing more.
+   */
+  const handleKeyDown = (event: KeyboardEvent<D>) => {
+    onKeyDown?.(event);
+
+    if (
+      event.defaultPrevented ||
+      event.target !== inputRef.current ||
+      isComposingKey(event) ||
+      !NAVIGATION_KEYS.includes(event.key)
+    ) {
+      return;
+    }
+
+    let isApplied = false;
+
+    flushSync(() => {
+      isApplied = applyPending();
+    });
+
+    if (isApplied && filter === null) {
+      event.preventDefault();
+
+      return;
+    }
+
+    navigate(event);
+  };
+
+  return (
+    <Search
+      {...rest}
+      ref={ref}
+      value={query}
+      onChange={handleChange}
+      inputRef={inputRef}
+      onKeyDown={handleKeyDown}
+    />
+  );
+});
+
+SelectSearch.displayName = SEARCH_DISPLAY_NAME;

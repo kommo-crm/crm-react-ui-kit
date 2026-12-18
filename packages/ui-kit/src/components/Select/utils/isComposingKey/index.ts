@@ -1,0 +1,1 @@
+export { isComposingKey } from './isComposingKey';
