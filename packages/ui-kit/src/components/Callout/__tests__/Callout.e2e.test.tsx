@@ -1,5 +1,6 @@
 import React from 'react';
 import { expect } from '@playwright/experimental-ct-react';
+import { type Page } from '@playwright/test';
 
 import { test } from '@crm-react-ui-kit-e2e/test';
 
@@ -220,19 +221,32 @@ test.describe('Callout Close Button', () => {
   });
 });
 
+/**
+ * Mounts a measured case and waits for the fonts: the text metrics change
+ * once the font loads.
+ */
+const withFonts = async <T,>(page: Page, mounting: Promise<T>) => {
+  const component = await mounting;
+
+  await page.evaluate(() => document.fonts.ready);
+
+  return component;
+};
+
 test.describe('Callout Measurements', () => {
   skipOtherPlatforms();
 
   for (const themeName of KIT_THEMES) {
     test(`background of ${themeName}`, async ({ mount, page, appearance }) => {
-      const component = await mount(
-        <CalloutCasePlaygroundItem
-          appearance={appearance}
-          props={{ themeName, content: 'singleLine' }}
-        />
+      const component = await withFonts(
+        page,
+        mount(
+          <CalloutCasePlaygroundItem
+            appearance={appearance}
+            props={{ themeName, content: 'singleLine' }}
+          />
+        )
       );
-
-      await page.evaluate(() => document.fonts.ready);
 
       await expect(component.getByTestId('callout')).toHaveCSS(
         'background-color',
@@ -250,14 +264,15 @@ test.describe('Callout Measurements', () => {
       page,
       appearance,
     }) => {
-      const component = await mount(
-        <CalloutCasePlaygroundItem
-          appearance={appearance}
-          props={{ themeName, content: 'singleLine', isClosable: true }}
-        />
+      const component = await withFonts(
+        page,
+        mount(
+          <CalloutCasePlaygroundItem
+            appearance={appearance}
+            props={{ themeName, content: 'singleLine', isClosable: true }}
+          />
+        )
       );
-
-      await page.evaluate(() => document.fonts.ready);
       const button = component.getByRole('button');
 
       await expect(button).toHaveCSS('color', CLOSE_ICON_COLORS[appearance]);
@@ -282,18 +297,19 @@ test.describe('Callout Measurements', () => {
     appearance,
   }) => {
     const getHeight = async (isClosable: boolean) => {
-      const component = await mount(
-        <CalloutCasePlaygroundItem
-          appearance={appearance}
-          props={{
-            themeName: 'CalloutInfoTheme',
-            content: 'singleLine',
-            isClosable,
-          }}
-        />
+      const component = await withFonts(
+        page,
+        mount(
+          <CalloutCasePlaygroundItem
+            appearance={appearance}
+            props={{
+              themeName: 'CalloutInfoTheme',
+              content: 'singleLine',
+              isClosable,
+            }}
+          />
+        )
       );
-
-      await page.evaluate(() => document.fonts.ready);
       const { height } = (await component
         .getByTestId('callout')
         .boundingBox())!;
@@ -310,18 +326,19 @@ test.describe('Callout Measurements', () => {
   });
 
   test('close button offsets', async ({ mount, page, appearance }) => {
-    const component = await mount(
-      <CalloutCasePlaygroundItem
-        appearance={appearance}
-        props={{
-          themeName: 'CalloutInfoTheme',
-          content: 'singleLine',
-          isClosable: true,
-        }}
-      />
+    const component = await withFonts(
+      page,
+      mount(
+        <CalloutCasePlaygroundItem
+          appearance={appearance}
+          props={{
+            themeName: 'CalloutInfoTheme',
+            content: 'singleLine',
+            isClosable: true,
+          }}
+        />
+      )
     );
-
-    await page.evaluate(() => document.fonts.ready);
     const callout = (await component.getByTestId('callout').boundingBox())!;
     const button = (await component.getByRole('button').boundingBox())!;
 
@@ -337,18 +354,19 @@ test.describe('Callout Measurements', () => {
       page,
       appearance,
     }) => {
-      const component = await mount(
-        <CalloutCasePlaygroundItem
-          appearance={appearance}
-          props={{
-            themeName: 'CalloutInfoTheme',
-            content: 'singleLine',
-            isIconAvailable,
-          }}
-        />
+      const component = await withFonts(
+        page,
+        mount(
+          <CalloutCasePlaygroundItem
+            appearance={appearance}
+            props={{
+              themeName: 'CalloutInfoTheme',
+              content: 'singleLine',
+              isIconAvailable,
+            }}
+          />
+        )
       );
-
-      await page.evaluate(() => document.fonts.ready);
       const callout = await component.getByTestId('callout').boundingBox();
       const text = await component.getByText('Short text').boundingBox();
 
@@ -357,18 +375,19 @@ test.describe('Callout Measurements', () => {
   }
 
   test('corner radius', async ({ mount, page, appearance }) => {
-    const component = await mount(
-      <CalloutCasePlaygroundItem
-        appearance={appearance}
-        props={{
-          themeName: 'CalloutInfoTheme',
-          content: 'singleLine',
-          isClosable: true,
-        }}
-      />
+    const component = await withFonts(
+      page,
+      mount(
+        <CalloutCasePlaygroundItem
+          appearance={appearance}
+          props={{
+            themeName: 'CalloutInfoTheme',
+            content: 'singleLine',
+            isClosable: true,
+          }}
+        />
+      )
     );
-
-    await page.evaluate(() => document.fonts.ready);
 
     await expect(component.getByTestId('callout')).toHaveCSS(
       'border-radius',
@@ -381,14 +400,15 @@ test.describe('Callout Measurements', () => {
   });
 
   test('theme icon', async ({ mount, page, appearance }) => {
-    const component = await mount(
-      <CalloutCasePlaygroundItem
-        appearance={appearance}
-        props={{ themeName: 'CalloutInfoTheme', content: 'singleLine' }}
-      />
+    const component = await withFonts(
+      page,
+      mount(
+        <CalloutCasePlaygroundItem
+          appearance={appearance}
+          props={{ themeName: 'CalloutInfoTheme', content: 'singleLine' }}
+        />
+      )
     );
-
-    await page.evaluate(() => document.fonts.ready);
     const callout = component.getByTestId('callout');
     const icon = callout.locator(':scope > svg');
     const calloutBox = (await callout.boundingBox())!;
@@ -406,18 +426,19 @@ test.describe('Callout Measurements', () => {
     page,
     appearance,
   }) => {
-    const component = await mount(
-      <CalloutCasePlaygroundItem
-        appearance={appearance}
-        props={{
-          themeName: 'CalloutInfoTheme',
-          content: 'singleLine',
-          isClosable: true,
-        }}
-      />
+    const component = await withFonts(
+      page,
+      mount(
+        <CalloutCasePlaygroundItem
+          appearance={appearance}
+          props={{
+            themeName: 'CalloutInfoTheme',
+            content: 'singleLine',
+            isClosable: true,
+          }}
+        />
+      )
     );
-
-    await page.evaluate(() => document.fonts.ready);
     const button = component.getByRole('button');
     const buttonBox = (await button.boundingBox())!;
     const iconBox = (await button.locator('svg').boundingBox())!;
@@ -432,19 +453,20 @@ test.describe('Callout Measurements', () => {
     page,
     appearance,
   }) => {
-    const component = await mount(
-      <CalloutCasePlaygroundItem
-        appearance={appearance}
-        props={{
-          themeName: 'CalloutInfoTheme',
-          content: 'multiLine',
-          isClosable: true,
-          parentWidth: 592,
-        }}
-      />
+    const component = await withFonts(
+      page,
+      mount(
+        <CalloutCasePlaygroundItem
+          appearance={appearance}
+          props={{
+            themeName: 'CalloutInfoTheme',
+            content: 'multiLine',
+            isClosable: true,
+            parentWidth: 592,
+          }}
+        />
+      )
     );
-
-    await page.evaluate(() => document.fonts.ready);
     const callout = component.getByTestId('callout');
     const gap = await callout.evaluate((node) => {
       const content = node.querySelector(':scope > div')!;
@@ -461,19 +483,20 @@ test.describe('Callout Measurements', () => {
   });
 
   test('long word in a narrow parent', async ({ mount, page, appearance }) => {
-    const component = await mount(
-      <CalloutCasePlaygroundItem
-        appearance={appearance}
-        props={{
-          themeName: 'CalloutWarningTheme',
-          content: 'longWord',
-          isClosable: true,
-          parentWidth: 240,
-        }}
-      />
+    const component = await withFonts(
+      page,
+      mount(
+        <CalloutCasePlaygroundItem
+          appearance={appearance}
+          props={{
+            themeName: 'CalloutWarningTheme',
+            content: 'longWord',
+            isClosable: true,
+            parentWidth: 240,
+          }}
+        />
+      )
     );
-
-    await page.evaluate(() => document.fonts.ready);
     const callout = component.getByTestId('callout');
 
     const overflow = await callout.evaluate((node) => {
