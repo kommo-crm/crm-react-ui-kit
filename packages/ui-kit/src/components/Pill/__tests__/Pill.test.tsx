@@ -3,33 +3,23 @@ import { render, screen } from '@testing-library/react';
 
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
-import { Pill, PillPrimaryTheme, type PillProps } from '..';
+import { Pill, PillTheme, type PillProps } from '..';
 
 import '@testing-library/jest-dom';
 
 const TEST_ID = 'Pill';
 
 const renderPill = (props: Partial<PillProps> = {}) => {
-  const getPill = (nextProps: Partial<PillProps>) => (
-    <Pill theme={PillPrimaryTheme} data-testid={TEST_ID} {...nextProps} />
-  );
+  render(<Pill theme={PillTheme} data-testid={TEST_ID} {...props} />);
 
-  const { rerender } = render(getPill(props));
-
-  return {
-    pill: screen.getByTestId(TEST_ID),
-    update: (nextProps: Partial<PillProps>) => rerender(getPill(nextProps)),
-  };
+  return screen.getByTestId(TEST_ID);
 };
-
-const getVariable = (element: HTMLElement, name: string) =>
-  element.style.getPropertyValue(`--crm-ui-kit-pill-${name}`);
 
 describe('Pill', () => {
   itFollowsComponentContract({
     component: Pill,
     displayName: 'Pill',
-    props: { theme: PillPrimaryTheme, children: 'Value' },
+    props: { theme: PillTheme, children: 'Value' },
   });
 
   describe('title', () => {
@@ -39,7 +29,7 @@ describe('Pill', () => {
       ['zero', 0, '0'],
       ['several text nodes', ['Leads (', 3, ')'], 'Leads (3)'],
     ])('should repeat the text when children is %s', (_, children, title) => {
-      const { pill } = renderPill({ children });
+      const pill = renderPill({ children });
 
       expect(pill).toHaveAttribute('title', title);
     });
@@ -49,93 +39,69 @@ describe('Pill', () => {
       ['an empty string', ''],
       ['an element', <b key="value">Value</b>],
     ])('should not be set when children is %s', (_, children) => {
-      const { pill } = renderPill({ children });
+      const pill = renderPill({ children });
 
       expect(pill).not.toHaveAttribute('title');
     });
 
     it.each<[string, string, React.ReactNode]>([
       ['a string', 'Full value', 'Value'],
-      ['a string, the title is empty', '', 'Value'],
       ['an element', 'Full value', <b key="value">Value</b>],
     ])(
-      'should be taken from the consumer when children is %s',
+      'should be replaced by the title of the consumer when children is %s',
       (_, title, children) => {
-        const { pill } = renderPill({ children, title });
+        const pill = renderPill({ children, title });
 
         expect(pill).toHaveAttribute('title', title);
       }
     );
-  });
 
-  describe('colors of the value', () => {
-    it('should override the colors of the theme', () => {
-      const { pill } = renderPill({
-        backgroundColor: 'rgba(134, 192, 252, 0.3)',
-        borderColor: '#86c0fc',
-        textColor: '#10599d',
-      });
+    it('should be removed by an empty title', () => {
+      const pill = renderPill({ children: 'Value', title: '' });
 
-      expect(getVariable(pill, 'value-background-color')).toBe(
-        'rgba(134, 192, 252, 0.3)'
-      );
-      expect(getVariable(pill, 'border-color')).toBe('#86c0fc');
-      expect(getVariable(pill, 'color')).toBe('#10599d');
-    });
-
-    it.each(['', undefined])('should keep the theme when it is %p', (color) => {
-      const { pill } = renderPill({
-        backgroundColor: color,
-        borderColor: color,
-        textColor: color,
-      });
-
-      expect(pill.style).toHaveLength(0);
-    });
-
-    it('should follow the value without adding new styles to the page', () => {
-      const { pill, update } = renderPill({ backgroundColor: '#ff8f92' });
-      const stylesCount = document.querySelectorAll('style').length;
-
-      update({ backgroundColor: '#c7db8c' });
-
-      expect(getVariable(pill, 'value-background-color')).toBe('#c7db8c');
-      expect(document.querySelectorAll('style')).toHaveLength(stylesCount);
-
-      update({});
-
-      expect(getVariable(pill, 'value-background-color')).toBe('');
-    });
-
-    it('should share the styles of the theme between pills', () => {
-      renderPill({ backgroundColor: '#ff8f92' });
-      const stylesCount = document.querySelectorAll('style').length;
-
-      render(<Pill theme={PillPrimaryTheme} backgroundColor="#c7db8c" />);
-
-      expect(document.querySelectorAll('style')).toHaveLength(stylesCount);
-    });
-
-    it('should give way to style of the consumer', () => {
-      const { pill } = renderPill({
-        borderColor: '#86c0fc',
-        style: {
-          '--crm-ui-kit-pill-border-color': 'red',
-        } as React.CSSProperties,
-      });
-
-      expect(getVariable(pill, 'border-color')).toBe('red');
+      expect(pill).toHaveAttribute('title', '');
     });
   });
 
-  it('should not pass its own props to the node', () => {
-    const { pill } = renderPill({
-      size: 's',
-      isFocused: true,
-      isInvalid: true,
-      isDisabled: true,
+  describe('attributes', () => {
+    it('should have no role and no tabindex by default', () => {
+      const pill = renderPill({ children: 'Value' });
+
+      expect(pill).not.toHaveAttribute('role');
+      expect(pill).not.toHaveAttribute('tabindex');
     });
 
-    expect(pill.getAttributeNames().sort()).toEqual(['class', 'data-testid']);
+    it('should take the role, tabindex and aria attributes of the consumer', () => {
+      const pill = renderPill({
+        'children': 'Value',
+        'role': 'option',
+        'tabIndex': -1,
+        'aria-selected': true,
+      });
+
+      expect(pill).toHaveAttribute('role', 'option');
+      expect(pill).toHaveAttribute('tabindex', '-1');
+      expect(pill).toHaveAttribute('aria-selected', 'true');
+    });
+
+    it('should put style on the root', () => {
+      const pill = renderPill({ children: 'Value', style: { maxWidth: 114 } });
+
+      expect(pill).toHaveStyle({ maxWidth: '114px' });
+    });
+
+    it('should not pass its own props to the node', () => {
+      const pill = renderPill({
+        children: 'Value',
+        isInvalid: true,
+        isDisabled: true,
+      });
+
+      expect(pill.getAttributeNames().sort()).toEqual([
+        'class',
+        'data-testid',
+        'title',
+      ]);
+    });
   });
 });

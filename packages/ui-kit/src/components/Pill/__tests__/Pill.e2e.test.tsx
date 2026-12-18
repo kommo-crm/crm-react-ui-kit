@@ -3,14 +3,19 @@ import { expect } from '@playwright/experimental-ct-react';
 
 import { test } from '@crm-react-ui-kit-e2e/test';
 
-import { multiCartesian, prettyProps } from '@ui-kit/tests/e2e/utils';
+import { FOCUSABLE_ELEMENT_ID } from '@ui-kit/tests/e2e/constants';
 import { Appearance } from '@ui-kit/lib/appearance';
 import { Platform } from '@ui-kit/lib/platform';
 
-import { type PillProps } from '..';
+import {
+  PillSmallTheme,
+  PillTheme,
+  type PillProps,
+  type PillThemeType,
+} from '..';
 
 import {
-  PillOverflowPlaygroundItem,
+  PillEllipsisPlaygroundItem,
   PillPlaygroundItem,
 } from './Pill.e2e-playground';
 
@@ -18,11 +23,36 @@ type PillTestProps = Partial<PillProps>;
 
 const TEST_ID = 'pill';
 
-const VALUE_BACKGROUND = 'rgba(134, 192, 252, 0.3)';
-const VALUE_BORDER = 'rgb(134, 192, 252)';
+/** Makes the pill focusable, as a field does, and lets `setFocusOnElement` find it. */
+const FOCUS: PillTestProps = { id: FOCUSABLE_ELEMENT_ID, tabIndex: -1 };
 
-const FOCUSED_BORDER = 'rgb(19, 117, 171)';
-const INVALID_BORDER = 'rgb(243, 117, 117)';
+const VipTagTheme: PillThemeType = {
+  ...PillSmallTheme,
+  '--crm-ui-kit-pill-border-color': '#10599D',
+  '--crm-ui-kit-pill-overlay-color': '#10599D4D',
+};
+
+const PartnerTagTheme: PillThemeType = {
+  ...PillSmallTheme,
+  '--crm-ui-kit-pill-border-color': '#6A0F49',
+  '--crm-ui-kit-pill-overlay-color': '#6A0F494D',
+};
+
+const THEMES: Array<[string, PillThemeType]> = [
+  ['PillTheme', PillTheme],
+  ['PillSmallTheme', PillSmallTheme],
+];
+
+/** Values of the design. */
+const SIZES: Record<string, { height: number; paddingTop: number }> = {
+  PillTheme: { height: 24, paddingTop: 1 },
+  PillSmallTheme: { height: 20, paddingTop: 0 },
+};
+
+const FONTS: Record<string, { fontSize: string; lineHeight: string }> = {
+  PillTheme: { fontSize: '15px', lineHeight: '20px' },
+  PillSmallTheme: { fontSize: '13px', lineHeight: '18px' },
+};
 
 const COLORS = {
   [Appearance.DEFAULT]: {
@@ -37,10 +67,16 @@ const COLORS = {
   },
 };
 
-const SIZES = {
-  s: { height: 20, fontSize: '13px', lineHeight: '18px' },
-  m: { height: 24, fontSize: '15px', lineHeight: '20px' },
-};
+const FOCUSED_BORDER = 'rgb(19, 117, 171)';
+const INVALID_BORDER = 'rgb(243, 117, 117)';
+const TAG_BORDER = 'rgb(16, 89, 157)';
+/** `4D` is 77 of 255: browsers round the alpha differently. */
+const TAG_OVERLAY =
+  /^linear-gradient\(rgba\(16, 89, 157, 0\.3\d*\), rgba\(16, 89, 157, 0\.3\d*\)\)$/;
+const NO_OVERLAY = 'linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0))';
+
+/** 1px of the border and 5px of the padding. */
+const TEXT_OFFSET = 6;
 
 /** Has marks above and below the line. */
 const TALL_TEXT = 'ที่นี่ปู่ผู้ใหญ่';
@@ -52,49 +88,42 @@ const FONT_STYLE = {
 } as React.CSSProperties;
 
 const PAGE_STYLES = `
-  * { font-family: serif; font-weight: 300; }
+  * { font-family: serif; font-weight: 300; font-style: italic; }
   span { font-size: 20px; line-height: 30px; color: red; }
 `;
 
-/** 1px of the border and 5px of the padding. */
-const TEXT_OFFSET = 6;
+const stateCases: Array<[string, PillTestProps]> = [
+  ['default', {}],
+  ['focus', FOCUS],
+  ['invalid', { isInvalid: true }],
+  ['disabled', { isDisabled: true }],
+  ['disabled focus', { ...FOCUS, isDisabled: true }],
+  ['disabled invalid', { isDisabled: true, isInvalid: true }],
+  ['empty', { children: '' }],
+];
 
-const combinations = multiCartesian<PillTestProps>([
-  { size: ['s', 'm'] },
-  { size: ['s', 'm'], isFocused: [true] },
-  { size: ['s', 'm'], isInvalid: [true] },
-  { size: ['s', 'm'], isDisabled: [true] },
-  { children: [''] },
-]);
+const tagCases: Array<[string, PillThemeType, PillTestProps]> = [
+  ['vip', VipTagTheme, { children: 'VIP' }],
+  ['partner', PartnerTagTheme, { children: 'Partner' }],
+  ['vip focus', VipTagTheme, { ...FOCUS, children: 'VIP' }],
+  ['vip invalid', VipTagTheme, { children: 'VIP', isInvalid: true }],
+];
 
-const colorCombinations = multiCartesian<PillTestProps>([
-  {
-    size: ['s'],
-    backgroundColor: [VALUE_BACKGROUND],
-    borderColor: [VALUE_BORDER],
-  },
-  {
-    backgroundColor: ['#10599d'],
-    borderColor: ['#10599d'],
-    textColor: ['#ffffff'],
-  },
-]);
-
-const overflowCombinations = multiCartesian<PillTestProps>([
-  { size: ['s', 'm'] },
-]);
-
-const borderCases: Array<[PillTestProps, string]> = [
-  [{ isFocused: true }, FOCUSED_BORDER],
-  [{ isInvalid: true }, INVALID_BORDER],
-  [{ isInvalid: true, isFocused: true }, FOCUSED_BORDER],
-  [{ borderColor: VALUE_BORDER }, VALUE_BORDER],
-  [{ borderColor: VALUE_BORDER, isFocused: true }, FOCUSED_BORDER],
-  [{ borderColor: VALUE_BORDER, isInvalid: true }, INVALID_BORDER],
-  [{ borderColor: 'not-a-color', isFocused: true }, FOCUSED_BORDER],
-  [{ borderColor: 'not-a-color', isInvalid: true }, INVALID_BORDER],
-  [{ isDisabled: true, isFocused: true }, FOCUSED_BORDER],
-  [{ isDisabled: true, isInvalid: true }, INVALID_BORDER],
+/** Focus and Invalid are drawn by the border only. */
+const borderCases: Array<[string, PillThemeType, PillTestProps, string]> = [
+  ['focus', PillTheme, FOCUS, FOCUSED_BORDER],
+  ['invalid', PillTheme, { isInvalid: true }, INVALID_BORDER],
+  ['focus invalid', PillTheme, { ...FOCUS, isInvalid: true }, FOCUSED_BORDER],
+  ['disabled focus', PillTheme, { ...FOCUS, isDisabled: true }, FOCUSED_BORDER],
+  [
+    'disabled invalid',
+    PillTheme,
+    { isDisabled: true, isInvalid: true },
+    INVALID_BORDER,
+  ],
+  ['tag', VipTagTheme, {}, TAG_BORDER],
+  ['tag focus', VipTagTheme, FOCUS, FOCUSED_BORDER],
+  ['tag invalid', VipTagTheme, { isInvalid: true }, INVALID_BORDER],
 ];
 
 /** Runs in the browser. */
@@ -114,41 +143,75 @@ test.skip(
   'Pill has no platform-specific styles'
 );
 
-for (const props of combinations) {
-  test.describe('Pill', () => {
+for (const [themeName, theme] of THEMES) {
+  for (const [name, props] of stateCases) {
+    test.describe(themeName === 'PillTheme' ? 'Pill' : 'Pill Small', () => {
+      test(
+        name,
+        async ({
+          mount,
+          appearance,
+          setFocusOnElement,
+          expectScreenshotClippedToContent,
+        }) => {
+          await mount(
+            <PillPlaygroundItem
+              appearance={appearance}
+              props={props}
+              theme={theme}
+            />
+          );
+
+          if (props.id === FOCUSABLE_ELEMENT_ID) {
+            await setFocusOnElement();
+          }
+
+          await expectScreenshotClippedToContent();
+        }
+      );
+    });
+  }
+}
+
+for (const [name, theme, props] of tagCases) {
+  test.describe('Pill Tag Colors', () => {
     test(
-      prettyProps(props),
-      async ({ mount, appearance, expectScreenshotClippedToContent }) => {
+      name,
+      async ({
+        mount,
+        appearance,
+        setFocusOnElement,
+        expectScreenshotClippedToContent,
+      }) => {
         await mount(
-          <PillPlaygroundItem appearance={appearance} props={props} />
+          <PillPlaygroundItem
+            appearance={appearance}
+            props={props}
+            theme={theme}
+          />
         );
+
+        if (props.id === FOCUSABLE_ELEMENT_ID) {
+          await setFocusOnElement();
+        }
+
         await expectScreenshotClippedToContent();
       }
     );
   });
 }
 
-for (const props of colorCombinations) {
-  test.describe('Pill Value Colors', () => {
+for (const [themeName, theme] of THEMES) {
+  test.describe('Pill Ellipsis', () => {
     test(
-      prettyProps(props),
+      themeName,
       async ({ mount, appearance, expectScreenshotClippedToContent }) => {
         await mount(
-          <PillPlaygroundItem appearance={appearance} props={props} />
-        );
-        await expectScreenshotClippedToContent();
-      }
-    );
-  });
-}
-
-for (const props of overflowCombinations) {
-  test.describe('Pill Overflow', () => {
-    test(
-      prettyProps(props),
-      async ({ mount, appearance, expectScreenshotClippedToContent }) => {
-        await mount(
-          <PillOverflowPlaygroundItem appearance={appearance} props={props} />
+          <PillEllipsisPlaygroundItem
+            appearance={appearance}
+            props={{}}
+            theme={theme}
+          />
         );
         await expectScreenshotClippedToContent();
       }
@@ -157,36 +220,39 @@ for (const props of overflowCombinations) {
 }
 
 test.describe('Pill Measurements', () => {
-  test('default', async ({ mount, page, appearance }) => {
-    await mount(<PillPlaygroundItem appearance={appearance} props={{}} />);
-
-    const pill = page.getByTestId(TEST_ID);
-    const label = pill.locator('span');
-    const colors = COLORS[appearance];
-
-    await expect(pill).toHaveCSS('border-top-width', '1px');
-    await expect(pill).toHaveCSS('border-top-left-radius', '4px');
-    await expect(pill).toHaveCSS('border-top-color', colors.border);
-    await expect(pill).toHaveCSS('background-color', colors.background);
-    await expect(pill).toHaveCSS('opacity', '1');
-
-    await expect(label).toHaveCSS('color', colors.text);
-    await expect(label).toHaveCSS('font-family', /PT Sans/);
-    await expect(label).toHaveCSS('font-weight', '400');
-  });
-
-  for (const size of ['s', 'm'] as const) {
-    test(`size ${size}`, async ({ mount, page, appearance }) => {
+  for (const [themeName, theme] of THEMES) {
+    test(`colors ${themeName}`, async ({ mount, page, appearance }) => {
       await mount(
-        <PillPlaygroundItem appearance={appearance} props={{ size }} />
+        <PillPlaygroundItem appearance={appearance} props={{}} theme={theme} />
+      );
+
+      const pill = page.getByTestId(TEST_ID);
+      const colors = COLORS[appearance];
+
+      await expect(pill).toHaveCSS('border-top-color', colors.border);
+      await expect(pill).toHaveCSS('background-color', colors.background);
+      await expect(pill).toHaveCSS('background-image', NO_OVERLAY);
+      await expect(pill).toHaveCSS('opacity', '1');
+      await expect(pill.locator('span')).toHaveCSS('color', colors.text);
+    });
+
+    test(`geometry ${themeName}`, async ({ mount, page, appearance }) => {
+      await mount(
+        <PillPlaygroundItem appearance={appearance} props={{}} theme={theme} />
       );
 
       const pill = page.getByTestId(TEST_ID);
       const label = pill.locator('span');
-      const { height, fontSize, lineHeight } = SIZES[size];
+      const { height, paddingTop } = SIZES[themeName];
+      const { fontSize, lineHeight } = FONTS[themeName];
 
+      await expect(pill).toHaveCSS('border-top-width', '1px');
+      await expect(pill).toHaveCSS('border-top-left-radius', '4px');
+      await expect(pill).toHaveCSS('padding-top', `${paddingTop}px`);
+      await expect(pill).toHaveCSS('padding-left', '5px');
       await expect(label).toHaveCSS('font-size', fontSize);
       await expect(label).toHaveCSS('line-height', lineHeight);
+      await expect(label).toHaveCSS('font-weight', '400');
 
       const offsets = await pill.evaluate((node) => {
         const root = node.getBoundingClientRect();
@@ -204,12 +270,11 @@ test.describe('Pill Measurements', () => {
       expect(offsets.height).toBe(height);
       expect(offsets.left).toBeCloseTo(TEXT_OFFSET, 1);
       expect(offsets.right).toBeCloseTo(TEXT_OFFSET, 1);
-      expect(offsets.top).toBeCloseTo(offsets.bottom, 1);
+      expect(offsets.top).toBeCloseTo(1 + paddingTop, 1);
+      expect(offsets.bottom).toBeCloseTo(1 + paddingTop, 1);
     });
-  }
 
-  for (const size of ['s', 'm'] as const) {
-    test(`parent with a scroll, size ${size}`, async ({
+    test(`parent with a scroll ${themeName}`, async ({
       mount,
       page,
       appearance,
@@ -217,7 +282,8 @@ test.describe('Pill Measurements', () => {
       await mount(
         <PillPlaygroundItem
           appearance={appearance}
-          props={{ size, children: TALL_TEXT }}
+          props={{ children: TALL_TEXT }}
+          theme={theme}
         />
       );
 
@@ -233,33 +299,53 @@ test.describe('Pill Measurements', () => {
     });
   }
 
-  for (const [props, color] of borderCases) {
-    test(`border ${prettyProps(props)}`, async ({
+  for (const [name, theme, props, color] of borderCases) {
+    test(`border ${name}`, async ({
       mount,
       page,
       appearance,
+      setFocusOnElement,
     }) => {
-      await mount(<PillPlaygroundItem appearance={appearance} props={props} />);
+      await mount(
+        <PillPlaygroundItem
+          appearance={appearance}
+          props={props}
+          theme={theme}
+        />
+      );
+
+      if (props.id === FOCUSABLE_ELEMENT_ID) {
+        await setFocusOnElement();
+      }
 
       const pill = page.getByTestId(TEST_ID);
 
       await expect(pill).toHaveCSS('border-top-width', '1px');
       await expect(pill).toHaveCSS('border-top-color', color);
+      await expect(pill).toHaveCSS('outline-style', 'none');
     });
   }
 
-  test('border with an unknown color', async ({ mount, page, appearance }) => {
+  test('tag color', async ({ mount, page, appearance }) => {
     await mount(
       <PillPlaygroundItem
         appearance={appearance}
-        props={{ borderColor: 'not-a-color' }}
+        props={{ children: 'VIP' }}
+        theme={VipTagTheme}
       />
     );
 
     const pill = page.getByTestId(TEST_ID);
 
-    await expect(pill).toHaveCSS('border-top-width', '1px');
-    await expect(pill).toHaveCSS('border-top-color', COLORS[appearance].text);
+    await expect(pill).toHaveCSS('background-image', TAG_OVERLAY);
+    await expect(pill).toHaveCSS(
+      'background-color',
+      COLORS[appearance].background
+    );
+    await expect(pill.locator('span')).toHaveCSS(
+      'color',
+      COLORS[appearance].text
+    );
   });
 
   test('disabled', async ({ mount, page, appearance }) => {
@@ -267,13 +353,13 @@ test.describe('Pill Measurements', () => {
       <PillPlaygroundItem
         appearance={appearance}
         props={{ isDisabled: true }}
+        theme={PillTheme}
       />
     );
 
     const pill = page.getByTestId(TEST_ID);
 
     await expect(pill).toHaveCSS('opacity', '0.4');
-    await expect(pill).toHaveCSS('pointer-events', 'auto');
     await expect(pill).toHaveCSS('border-top-color', COLORS[appearance].border);
   });
 
@@ -286,23 +372,47 @@ test.describe('Pill Measurements', () => {
       <PillPlaygroundItem
         appearance={appearance}
         props={{ style: FONT_STYLE }}
+        theme={PillTheme}
       />
     );
     await page.addStyleTag({ content: PAGE_STYLES });
 
     const label = page.getByTestId(TEST_ID).locator('span');
-    const { fontSize, lineHeight } = SIZES.m;
+    const { fontSize, lineHeight } = FONTS.PillTheme;
 
     await expect(label).toHaveCSS('color', COLORS[appearance].text);
     await expect(label).toHaveCSS('font-family', /^Arial/);
     await expect(label).toHaveCSS('font-weight', '700');
+    await expect(label).toHaveCSS('font-style', 'normal');
     await expect(label).toHaveCSS('font-size', fontSize);
     await expect(label).toHaveCSS('line-height', lineHeight);
   });
 
-  test('overflow', async ({ mount, page, appearance }) => {
+  test('italic parent', async ({ mount, page, appearance }) => {
     await mount(
-      <PillOverflowPlaygroundItem appearance={appearance} props={{}} />
+      <PillPlaygroundItem
+        appearance={appearance}
+        props={{}}
+        theme={PillTheme}
+      />
+    );
+
+    const pill = page.getByTestId(TEST_ID);
+
+    await pill.evaluate((node) => {
+      node.parentElement!.style.fontStyle = 'italic';
+    });
+
+    await expect(pill.locator('span')).toHaveCSS('font-style', 'normal');
+  });
+
+  test('ellipsis', async ({ mount, page, appearance }) => {
+    await mount(
+      <PillEllipsisPlaygroundItem
+        appearance={appearance}
+        props={{}}
+        theme={PillTheme}
+      />
     );
 
     const pills = page.getByTestId(TEST_ID);

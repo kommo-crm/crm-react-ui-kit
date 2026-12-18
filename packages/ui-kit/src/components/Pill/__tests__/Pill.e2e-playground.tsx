@@ -2,16 +2,16 @@ import React from 'react';
 
 import {
   ComponentPlayground,
-  ComponentPlaygroundProps,
+  type ComponentPlaygroundProps,
 } from '@ui-kit/tests/e2e/ComponentPlayground';
 
-import { Pill, PillPrimaryTheme, type PillProps } from '..';
+import { Pill, type PillProps, type PillThemeType } from '..';
 
 const LONG_TEXT_ES = 'Esperando la confirmación del cliente';
 const LONG_TEXT_PT = 'Solicitação de orçamento em andamento';
 const LONG_WORD = 'Otorrinolaringologista';
 
-/** Differs from the pill, so a background that shows through is visible. */
+/** Background of the field under the pill, as in the examples of the design. */
 const FIELD_STYLE: React.CSSProperties = {
   padding: 8,
   background: 'var(--crm-ui-kit-palette-background-primary-disabled)',
@@ -28,17 +28,24 @@ const ROW_STYLE: React.CSSProperties = {
   marginTop: 4,
 };
 
+interface PillPlaygroundProps
+  extends ComponentPlaygroundProps<Partial<PillProps>> {
+  /** Theme of every pill of the item. */
+  theme: PillThemeType;
+}
+
 export const PillPlaygroundItem = ({
   appearance,
   props,
-}: ComponentPlaygroundProps<Partial<PillProps>>) => (
+  theme,
+}: PillPlaygroundProps) => (
   <ComponentPlayground<Partial<PillProps>>
     appearance={appearance}
     props={props}
   >
     {({ children = 'Value', ...p }) => (
       <div style={FIELD_STYLE}>
-        <Pill {...p} theme={PillPrimaryTheme} data-testid="pill">
+        <Pill {...p} theme={theme} data-testid="pill">
           {children}
         </Pill>
       </div>
@@ -46,28 +53,29 @@ export const PillPlaygroundItem = ({
   </ComponentPlayground>
 );
 
-export const PillOverflowPlaygroundItem = ({
+export const PillEllipsisPlaygroundItem = ({
   appearance,
   props,
-}: ComponentPlaygroundProps<Partial<PillProps>>) => (
+  theme,
+}: PillPlaygroundProps) => (
   <ComponentPlayground<Partial<PillProps>>
     appearance={appearance}
     props={props}
   >
     {(p) => (
       <div style={NARROW_FIELD_STYLE}>
-        <Pill {...p} theme={PillPrimaryTheme} data-testid="pill">
+        <Pill {...p} theme={theme} data-testid="pill">
           {LONG_TEXT_ES}
         </Pill>
-        <Pill {...p} theme={PillPrimaryTheme} data-testid="pill">
+        <Pill {...p} theme={theme} data-testid="pill">
           {LONG_WORD}
         </Pill>
 
         <div style={ROW_STYLE}>
-          <Pill {...p} theme={PillPrimaryTheme} data-testid="pill">
+          <Pill {...p} theme={theme} data-testid="pill">
             {LONG_WORD}
           </Pill>
-          <Pill {...p} theme={PillPrimaryTheme} data-testid="pill">
+          <Pill {...p} theme={theme} data-testid="pill">
             {LONG_TEXT_PT}
           </Pill>
         </div>
