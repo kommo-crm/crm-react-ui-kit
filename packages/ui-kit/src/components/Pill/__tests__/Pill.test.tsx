@@ -38,6 +38,7 @@ describe('Pill', () => {
       ['empty', undefined],
       ['an empty string', ''],
       ['an element', <b key="value">Value</b>],
+      ['text and an element', ['Leads ', <b key="count">3</b>]],
     ])('should not be set when children is %s', (_, children) => {
       const pill = renderPill({ children });
 
