@@ -66,6 +66,15 @@ export const useListFocusLeave = (
   const focusedElementRef = useRef<Element | null>(null);
 
   /**
+   * Element of the box that the press in progress started on: the focusable
+   * element under the pointer or the box itself; null – the press started
+   * outside the box.
+   */
+  const pressedElementRef = useRef<HTMLElement | null>(null);
+
+  const restoreTimeoutIdRef = useRef<ReturnType<typeof setTimeout>>();
+
+  /**
    * React passes the focus of the content rendered through a portal
    * through the box after the blur: the list waits for it a task.
    */
@@ -95,13 +104,42 @@ export const useListFocusLeave = (
     const handleMouseDown = () => {
       isPressedRef.current = true;
       isLeftByPressRef.current = false;
+      pressedElementRef.current = null;
+    };
+
+    /**
+     * Safari does not focus a button, a checkbox or a link on a click,
+     * and a disabled button does not take the focus: a press in the box
+     * may leave it on the body, where the keys of the list do not reach.
+     * The pressed element takes it back, else the element that held it.
+     */
+    const restoreFocus = (pressed: HTMLElement) => {
+      [pressed, focusedElementRef.current].some((element) => {
+        if (element instanceof HTMLElement) {
+          element.focus({ preventScroll: true });
+        }
+
+        return document.activeElement !== document.body;
+      });
     };
 
     const handleMouseUp = () => {
+      const pressed = pressedElementRef.current;
+
       isPressedRef.current = false;
+      pressedElementRef.current = null;
 
       if (isLeftByPressRef.current) {
         scheduleFocusLeave();
+      }
+
+      if (pressed) {
+        clearTimeout(restoreTimeoutIdRef.current);
+        restoreTimeoutIdRef.current = setTimeout(() => {
+          if (document.activeElement === document.body) {
+            restoreFocus(pressed);
+          }
+        });
       }
     };
 
@@ -116,6 +154,8 @@ export const useListFocusLeave = (
       document.removeEventListener('dragend', handleMouseUp, true);
       document.removeEventListener('contextmenu', handleMouseUp, true);
       clearTimeout(timeoutIdRef.current);
+      clearTimeout(restoreTimeoutIdRef.current);
+      pressedElementRef.current = null;
       isPressedRef.current = false;
       isLeftByPressRef.current = false;
     };
@@ -166,6 +206,8 @@ export const useListFocusLeave = (
    * A press on a part of the box that cannot take the focus, such as
    * the scrollbar or the text of the footer, would move it to the body.
    * The press keeps it where it is, and the text there is not selected.
+   * A press on a draggable element is left alone: without `mousedown`
+   * the browser does not start the drag.
    */
   const onMouseDown = useCallback<UseListFocusLeaveResult['onMouseDown']>(
     (event) => {
@@ -176,9 +218,13 @@ export const useListFocusLeave = (
         return;
       }
 
-      const focusable = target.closest(FOCUSABLE_SELECTOR);
+      const focusable = target.closest<HTMLElement>(FOCUSABLE_SELECTOR);
+      const draggable = target.closest('[draggable="true"]');
+      const isFocusable = focusable !== null && box.contains(focusable);
 
-      if (!focusable || !box.contains(focusable)) {
+      pressedElementRef.current = isFocusable ? focusable : box;
+
+      if (!isFocusable && (!draggable || !box.contains(draggable))) {
         event.preventDefault();
       }
     },

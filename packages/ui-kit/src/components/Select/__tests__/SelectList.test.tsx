@@ -877,6 +877,94 @@ describe('Select.List', () => {
       expect(queryList()).toBeInTheDocument();
     });
 
+    it('should leave a press on a draggable element in the footer to the browser', async () => {
+      renderSelect({ footer: <div draggable>drag me</div> });
+
+      await openList();
+
+      expect(fireEvent.mouseDown(screen.getByText('drag me'))).toBe(true);
+    });
+
+    it('should give the focus back to the field after a press of a draggable element', async () => {
+      renderSelect({
+        footer: (
+          <>
+            <input aria-label="note" />
+            <div draggable>drag me</div>
+          </>
+        ),
+      });
+
+      await openList();
+
+      const note = screen.getByRole('textbox', { name: 'note' });
+      const draggable = screen.getByText('drag me');
+
+      act(() => {
+        note.focus();
+      });
+      fireEvent.mouseDown(draggable);
+      act(() => {
+        note.blur();
+      });
+      fireEvent.mouseUp(draggable);
+      await waitForTask();
+
+      expect(note).toHaveFocus();
+    });
+
+    it.each([
+      ['a button that does not take the focus on a click', false, 'Apply'],
+      ['a disabled button', true, 'list'],
+    ] as const)(
+      'should give the focus back after a press of %s in the footer',
+      async (_, isDisabled, focused) => {
+        renderSelect({
+          footer: (
+            <button type="button" disabled={isDisabled}>
+              Apply
+            </button>
+          ),
+        });
+
+        const list = await openList();
+        const apply = screen.getByRole('button', { name: 'Apply' });
+
+        fireEvent.mouseDown(apply);
+        act(() => {
+          list.blur();
+        });
+        fireEvent.mouseUp(apply);
+        fireEvent.click(apply);
+        await waitForTask();
+
+        expect(focused === 'list' ? list : apply).toHaveFocus();
+      }
+    );
+
+    it('should keep the focus that a press in the footer moves to another field', async () => {
+      const EditForm = () => {
+        const fieldRef = useRef<HTMLInputElement>(null);
+
+        return (
+          <>
+            <button type="button" onClick={() => fieldRef.current?.focus()}>
+              Edit
+            </button>
+            <input aria-label="note" ref={fieldRef} />
+          </>
+        );
+      };
+
+      renderSelect({ footer: <EditForm /> });
+
+      await openList();
+      await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+      await waitForTask();
+
+      expect(screen.getByRole('textbox', { name: 'note' })).toHaveFocus();
+    });
+
     it('should keep the focus that the footer moves to its new content', async () => {
       const SaveForm = () => {
         const [isSaved, setIsSaved] = useState(false);
