@@ -9,7 +9,11 @@ import {
   type ScrollAreaThemeType,
 } from '@ui-kit/components/ScrollArea';
 
-import { DropdownListProps } from './DropdownList.props';
+import {
+  DropdownListProps,
+  DropdownListSectionProps,
+  DropdownListViewportProps,
+} from './DropdownList.props';
 import { DropdownListThemeType } from './DropdownList.theme';
 
 import s from './DropdownList.module.css';
@@ -28,7 +32,7 @@ const scrollAreaTheme: ScrollAreaThemeType = {
  * Checks whether React renders anything for the node:
  * `null`, booleans and an empty string render nothing.
  */
-const isRendered = (node: ReactNode) => {
+export const isRendered = (node: ReactNode) => {
   return (
     node !== null &&
     node !== undefined &&
@@ -37,17 +41,12 @@ const isRendered = (node: ReactNode) => {
   );
 };
 
+/**
+ * The list box: the border, the radius and the theme. Its parts stand
+ * in a column in the order they are given.
+ */
 export const DropdownList = forwardRef<D, DropdownListProps>((props, ref) => {
-  const {
-    className = '',
-    theme,
-    children,
-    isOpened,
-    viewportRef,
-    header,
-    footer,
-    ...rest
-  } = props;
+  const { className = '', theme, children, isOpened, ...rest } = props;
 
   const themeClassName = useThemeClassName<DropdownListThemeType>(theme);
 
@@ -58,20 +57,54 @@ export const DropdownList = forwardRef<D, DropdownListProps>((props, ref) => {
         className={cx(s.list, themeClassName, className)}
         {...rest}
       >
-        {isRendered(header) && <div className={s.header}>{header}</div>}
-
-        <ScrollArea
-          ref={viewportRef}
-          className={s.scroll_area}
-          theme={scrollAreaTheme}
-        >
-          {children}
-        </ScrollArea>
-
-        {isRendered(footer) && <div className={s.footer}>{footer}</div>}
+        {children}
       </div>
     )
   );
 });
 
 DropdownList.displayName = 'DropdownList';
+
+/**
+ * The part of the list box that scrolls under the scroll bar.
+ * `ref` points to the scrollable viewport.
+ */
+export const DropdownListViewport = forwardRef<D, DropdownListViewportProps>(
+  (props, ref) => {
+    const { children } = props;
+
+    return (
+      <ScrollArea ref={ref} className={s.scroll_area} theme={scrollAreaTheme}>
+        {children}
+      </ScrollArea>
+    );
+  }
+);
+
+DropdownListViewport.displayName = 'DropdownList.Viewport';
+
+/**
+ * A part of the list box above the options that does not scroll.
+ */
+export const DropdownListHeader = forwardRef<D, DropdownListSectionProps>(
+  (props, ref) => {
+    const { className, ...rest } = props;
+
+    return <div ref={ref} className={cx(s.header, className)} {...rest} />;
+  }
+);
+
+DropdownListHeader.displayName = 'DropdownList.Header';
+
+/**
+ * A part of the list box under the options that does not scroll.
+ */
+export const DropdownListFooter = forwardRef<D, DropdownListSectionProps>(
+  (props, ref) => {
+    const { className, ...rest } = props;
+
+    return <div ref={ref} className={cx(s.footer, className)} {...rest} />;
+  }
+);
+
+DropdownListFooter.displayName = 'DropdownList.Footer';

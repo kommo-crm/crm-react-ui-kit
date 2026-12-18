@@ -22,7 +22,7 @@ import { Input, InputLightTheme } from '@ui-kit/components/Input';
 import { Select } from '../Select';
 import { SelectItem } from '../Select.types';
 import { SelectProps } from '../Select.props';
-import { type ListProps } from '../components/List/List.props';
+import { type ContentProps } from '../components/Content';
 
 import {
   SelectArrowTheme,
@@ -184,7 +184,7 @@ const IconsSelect = (props: SelectStoryProps) => {
 
 type BaseSelectProps = Omit<SelectStoryProps, 'description'> & {
   width?: React.CSSProperties['width'];
-  listProps?: Pick<ListProps, 'avoidCollisions' | 'collisionBoundary'>;
+  contentProps?: Pick<ContentProps, 'avoidCollisions' | 'collisionBoundary'>;
 };
 
 const BaseSelect = (props: BaseSelectProps) => {
@@ -192,7 +192,7 @@ const BaseSelect = (props: BaseSelectProps) => {
     placeholder,
     value: valueProp,
     width = '100%',
-    listProps,
+    contentProps,
     ...restProps
   } = props;
 
@@ -212,6 +212,15 @@ const BaseSelect = (props: BaseSelectProps) => {
 
   const controlledProps = isControlled ? { value } : {};
 
+  const options = DefaultSelectItems.map((item, index) => (
+    <Select.Item
+      theme={SelectItemTheme}
+      key={item.value}
+      item={item}
+      index={index}
+    />
+  ));
+
   return (
     <div style={{ width }}>
       <Select.Root {...restProps} {...controlledProps} onChange={handleChange}>
@@ -222,16 +231,13 @@ const BaseSelect = (props: BaseSelectProps) => {
           <Select.Arrow theme={SelectArrowTheme} />
         </Select.Button>
 
-        <Select.List theme={SelectListTheme} {...listProps}>
-          {DefaultSelectItems.map((item, index) => (
-            <Select.Item
-              theme={SelectItemTheme}
-              key={item.value}
-              item={item}
-              index={index}
-            />
-          ))}
-        </Select.List>
+        {contentProps ? (
+          <Select.Content theme={SelectListTheme} {...contentProps}>
+            <Select.Viewport>{options}</Select.Viewport>
+          </Select.Content>
+        ) : (
+          <Select.List theme={SelectListTheme}>{options}</Select.List>
+        )}
       </Select.Root>
     </div>
   );
@@ -449,7 +455,7 @@ export const Directions: StoryObj = {
   render: ({
     avoidCollisions,
     ...props
-  }: Pick<ListProps, 'avoidCollisions'>) => (
+  }: Pick<ContentProps, 'avoidCollisions'>) => (
     <div
       style={{
         display: 'flex',
@@ -466,7 +472,7 @@ export const Directions: StoryObj = {
           width={240}
           theme={SelectRootTheme}
           value={DefaultSelectItems[0]}
-          listProps={{ avoidCollisions }}
+          contentProps={{ avoidCollisions }}
         />
       ))}
     </div>
@@ -495,9 +501,18 @@ const FooterSelect = (props: BaseSelectProps) => {
           <Select.Arrow theme={SelectArrowTheme} />
         </Select.Button>
 
-        <Select.List
-          theme={SelectListTheme}
-          footer={
+        <Select.Content theme={SelectListTheme}>
+          <Select.Viewport>
+            {DefaultSelectItems.map((item, index) => (
+              <Select.Item
+                theme={SelectItemTheme}
+                key={item.value}
+                item={item}
+                index={index}
+              />
+            ))}
+          </Select.Viewport>
+          <Select.Footer>
             <div style={{ padding: 8 }}>
               <Input
                 theme={InputLightTheme}
@@ -506,17 +521,8 @@ const FooterSelect = (props: BaseSelectProps) => {
                 onChange={handleTextChange}
               />
             </div>
-          }
-        >
-          {DefaultSelectItems.map((item, index) => (
-            <Select.Item
-              theme={SelectItemTheme}
-              key={item.value}
-              item={item}
-              index={index}
-            />
-          ))}
-        </Select.List>
+          </Select.Footer>
+        </Select.Content>
       </Select.Root>
     </div>
   );
@@ -563,7 +569,7 @@ const CollisionBoundarySelect = (props: Partial<BaseSelectProps>) => {
         {...props}
         theme={SelectRootTheme}
         value={DefaultSelectItems[0]}
-        listProps={{ collisionBoundary: boundary }}
+        contentProps={{ collisionBoundary: boundary }}
       />
     </div>
   );

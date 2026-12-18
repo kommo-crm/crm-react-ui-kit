@@ -12,6 +12,9 @@ import { SelectItem } from './Select.types';
 import { Button } from './components/Button';
 import { Item } from './components/Item';
 import { List } from './components/List';
+import { Content, ContentPresenceContext } from './components/Content';
+import { OptionList } from './components/OptionList';
+import { Footer } from './components/Footer';
 
 import { Value } from './components/Value/Value';
 import { Arrow } from './components/Arrow/Arrow';
@@ -113,14 +116,20 @@ export const Select = forwardRef<D, SelectProps>((props, ref) => {
       value={selected}
       defaultValue={defaultValue}
     >
-      <div
-        className={cx(s.select, themeClassName, className, {
-          [s.opened]: isOpen,
-        })}
-        ref={ref}
-      >
-        {children}
-      </div>
+      {/**
+       * A Select inside a list box, e.g. in its footer, starts its own
+       * parts: its `Select.List` is not inside a list box.
+       */}
+      <ContentPresenceContext.Provider value={false}>
+        <div
+          className={cx(s.select, themeClassName, className, {
+            [s.opened]: isOpen,
+          })}
+          ref={ref}
+        >
+          {children}
+        </div>
+      </ContentPresenceContext.Provider>
     </SelectProvider>
   );
 }) as SelectType;
@@ -129,6 +138,13 @@ Select.displayName = DISPLAY_NAME;
 
 Select.Root = Select;
 Select.List = List;
+/**
+ * The public names of the list box parts; their display names are
+ * in `Select.parts.ts`.
+ */
+Select.Content = Content;
+Select.Viewport = OptionList;
+Select.Footer = Footer;
 Select.Item = Item;
 Select.Button = Button;
 Select.Value = Value;

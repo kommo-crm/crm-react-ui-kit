@@ -14,7 +14,7 @@ import { Select, SelectItemTheme, SelectListTheme } from '..';
 import { SelectItem } from '../Select.types';
 import { SelectRootTheme } from '../Select.theme';
 import { type List } from '../components/List';
-import { useSelectListContext } from '../components/List/List.context';
+import { type ContentProps, useSelectListContext } from '../components/Content';
 
 /**
  * jsdom has no ResizeObserver, Radix ScrollArea inside the list needs one.
@@ -62,15 +62,22 @@ type TestSelectProps = Omit<
 > & {
   listRef?: React.Ref<HTMLUListElement>;
   items?: SelectItem[];
+  footer?: React.ReactNode;
   defaultValue?: SelectItem;
   label?: string;
   onChange?: (item: SelectItem) => void;
-};
+} & Pick<ContentProps, 'avoidCollisions' | 'collisionBoundary'>;
 
 /**
  * The type of the `Select.List` part has no `ref`, though the part passes it.
  */
 const SelectList = Select.List as typeof List;
+
+/**
+ * Props that only `Select.Content` takes: with any of them the test Select
+ * renders the list box from its parts instead of `Select.List`.
+ */
+const CONTENT_PROPS = ['footer', 'avoidCollisions', 'collisionBoundary'];
 
 const TestSelect = (props: TestSelectProps) => {
   const {
@@ -80,8 +87,22 @@ const TestSelect = (props: TestSelectProps) => {
     className = `${label}-list`,
     listRef,
     defaultValue,
+    footer,
+    avoidCollisions,
+    collisionBoundary,
     ...listProps
   } = props;
+
+  const options = items.map((item, index) => (
+    <Select.Item
+      theme={SelectItemTheme}
+      key={item.value}
+      item={item}
+      index={index}
+    />
+  ));
+
+  const isContent = CONTENT_PROPS.some((name) => name in props);
 
   return (
     <Select.Root
@@ -92,21 +113,27 @@ const TestSelect = (props: TestSelectProps) => {
       <Select.Button theme={SelectButtonLightTheme} aria-label={label}>
         <Select.Value placeholder={label} />
       </Select.Button>
-      <SelectList
-        ref={listRef}
-        theme={SelectListTheme}
-        className={className}
-        {...listProps}
-      >
-        {items.map((item, index) => (
-          <Select.Item
-            theme={SelectItemTheme}
-            key={item.value}
-            item={item}
-            index={index}
-          />
-        ))}
-      </SelectList>
+      {isContent ? (
+        <Select.Content
+          theme={SelectListTheme}
+          className={className}
+          avoidCollisions={avoidCollisions}
+          collisionBoundary={collisionBoundary}
+          container={listProps.container}
+        >
+          <Select.Viewport ref={listRef}>{options}</Select.Viewport>
+          <Select.Footer>{footer}</Select.Footer>
+        </Select.Content>
+      ) : (
+        <SelectList
+          ref={listRef}
+          theme={SelectListTheme}
+          className={className}
+          {...listProps}
+        >
+          {options}
+        </SelectList>
+      )}
     </Select.Root>
   );
 };

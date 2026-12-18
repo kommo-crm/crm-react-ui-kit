@@ -75,21 +75,23 @@ const TestSelect = (props: TestSelectProps) => {
         <Select.Value placeholder="Select option" />
         <Select.Arrow theme={SelectArrowTheme} />
       </Select.Button>
-      <Select.List
+      <Select.Content
         theme={SelectListTheme}
         className={LIST_CLASS_NAME}
-        footer={footer}
         avoidCollisions={isFlipAllowed}
       >
-        {items.map((item, index) => (
-          <Select.Item
-            theme={SelectItemTheme}
-            key={item.value}
-            item={item}
-            index={index}
-          />
-        ))}
-      </Select.List>
+        <Select.Viewport>
+          {items.map((item, index) => (
+            <Select.Item
+              theme={SelectItemTheme}
+              key={item.value}
+              item={item}
+              index={index}
+            />
+          ))}
+        </Select.Viewport>
+        <Select.Footer>{footer}</Select.Footer>
+      </Select.Content>
     </Select>
   );
 };

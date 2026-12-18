@@ -54,7 +54,12 @@
   margin-right: calc(-1 * var(--crm-ui-kit-list-padding-right));
 }
 
-.header {
+/**
+ * The part at the top rounds its upper corners, the part at the bottom
+ * rounds its lower ones: the parts stand in the order they are given.
+ */
+.header:first-child,
+.footer:first-child {
   border-top-left-radius: calc(
     var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
   );
@@ -63,7 +68,8 @@
   );
 }
 
-.footer {
+.header:last-child,
+.footer:last-child {
   border-bottom-right-radius: calc(
     var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
   );

@@ -104,26 +104,33 @@ const SelectContent = (props: SelectContentProps) => {
 
   const listItems = hasFooter ? repeatItems(items) : items;
 
+  const options = listItems.map((item, index) => (
+    <Select.Item
+      theme={SelectItemTheme}
+      key={item.value}
+      item={item}
+      index={index}
+    />
+  ));
+
   return (
     <>
       <Select.Button theme={SelectButtonLightTheme} key="button">
         <Select.Value placeholder="Select option" />
         <Select.Arrow theme={SelectArrowTheme} />
       </Select.Button>
-      <Select.List
-        key="list"
-        theme={ListTheme}
-        footer={hasFooter ? <div style={{ padding: 8 }}>Footer</div> : null}
-      >
-        {listItems.map((item, index) => (
-          <Select.Item
-            theme={SelectItemTheme}
-            key={item.value}
-            item={item}
-            index={index}
-          />
-        ))}
-      </Select.List>
+      {hasFooter ? (
+        <Select.Content key="list" theme={ListTheme}>
+          <Select.Viewport>{options}</Select.Viewport>
+          <Select.Footer>
+            <div style={{ padding: 8 }}>Footer</div>
+          </Select.Footer>
+        </Select.Content>
+      ) : (
+        <Select.List key="list" theme={ListTheme}>
+          {options}
+        </Select.List>
+      )}
     </>
   );
 };
