@@ -438,6 +438,23 @@ describe('Select.Content keys', () => {
     expect(within(queryBox() as HTMLElement).getByRole('list')).toHaveFocus();
   });
 
+  it('should keep the focus that a part above the options takes when the box opens', () => {
+    const focusOnMount = (node: HTMLInputElement | null) => {
+      node?.focus();
+    };
+
+    render(
+      <OpenSelect>
+        <Select.Content theme={SelectListTheme} className="box">
+          <input aria-label="search" ref={focusOnMount} />
+          <Select.Viewport>{renderOptions()}</Select.Viewport>
+        </Select.Content>
+      </OpenSelect>
+    );
+
+    expect(screen.getByRole('textbox', { name: 'search' })).toHaveFocus();
+  });
+
   it('should keep the focus that a part of the box holds when the options render', () => {
     const LateOptions = (props: { isLoaded: boolean }) => {
       const { isLoaded } = props;
