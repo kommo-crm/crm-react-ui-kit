@@ -17,7 +17,8 @@ const DISPLAY_NAME = SEARCH_DISPLAY_NAMES.input;
 export const Input = forwardRef<El, InputProps>((props, ref) => {
   const { className, ...rest } = props;
 
-  const { query, changeQuery, inputRef } = useSearchContext(DISPLAY_NAME);
+  const { query, changeQuery, inputRef, inputAriaProps } =
+    useSearchContext(DISPLAY_NAME);
 
   const handleChange = (event: ChangeEvent<El>) => {
     changeQuery(event.target.value);
@@ -29,6 +30,7 @@ export const Input = forwardRef<El, InputProps>((props, ref) => {
       className={cx(s.search_input, className)}
       autoComplete="off"
       {...rest}
+      {...inputAriaProps}
       type="text"
       value={query}
       onChange={handleChange}

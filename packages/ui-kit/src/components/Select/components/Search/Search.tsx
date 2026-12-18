@@ -2,6 +2,7 @@ import React, {
   forwardRef,
   type KeyboardEvent,
   useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -9,7 +10,7 @@ import React, {
 } from 'react';
 import { flushSync } from 'react-dom';
 
-import { Search } from '@ui-kit/components/Search';
+import { Search, type SearchInputAriaProps } from '@ui-kit/components/Search';
 
 import { isTouchableDevice } from '@ui-kit/lib/utils';
 
@@ -21,7 +22,11 @@ import { createDefaultFilter } from '../../utils/createDefaultFilter/createDefau
 
 import { isComposingKey } from '../../utils/isComposingKey';
 
-import { useSelectListContext } from '../Content/Content.context';
+import {
+  getOptionId,
+  SelectStatusContext,
+  useSelectListContext,
+} from '../Content/Content.context';
 
 import { useAppliedQuery } from './hooks/useAppliedQuery/useAppliedQuery';
 
@@ -44,10 +49,32 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
     ...rest
   } = props;
 
-  useSelectContext(SEARCH_DISPLAY_NAME);
+  const { hoveredIndex } = useSelectContext(SEARCH_DISPLAY_NAME);
 
-  const { onKeyDown: navigate, setSearchState } =
-    useSelectListContext(SEARCH_DISPLAY_NAME);
+  const {
+    onKeyDown: navigate,
+    setSearchState,
+    listId,
+  } = useSelectListContext(SEARCH_DISPLAY_NAME);
+
+  const { isLoading, isError, optionsCount } = useContext(SelectStatusContext);
+
+  /**
+   * The field points to the options only while they are rendered:
+   * `Select.Loading` and `Select.Error` hide them.
+   */
+  const shownCount = isLoading || isError ? 0 : (optionsCount ?? 0);
+
+  const inputAriaProps: SearchInputAriaProps = {
+    'role': 'combobox',
+    'aria-expanded': true,
+    'aria-autocomplete': 'list',
+    'aria-controls': shownCount > 0 ? listId : undefined,
+    'aria-activedescendant':
+      hoveredIndex >= 0 && hoveredIndex < shownCount
+        ? getOptionId(listId, hoveredIndex)
+        : undefined,
+  };
 
   /**
    * The mode is fixed on mount: a field mounted with `value` stays controlled
@@ -162,6 +189,7 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
       value={query}
       onChange={handleChange}
       inputRef={inputRef}
+      inputAriaProps={inputAriaProps}
       onKeyDown={handleKeyDown}
     />
   );

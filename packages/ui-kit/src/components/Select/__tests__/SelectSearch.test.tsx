@@ -130,10 +130,11 @@ const InContent = (props: { children: ReactNode }) => {
   );
 };
 
-const getInput = () => screen.getByRole('textbox', { name: 'Search currency' });
+const getInput = () =>
+  screen.getByRole('combobox', { name: 'Search currency' });
 
 const getOptionTexts = () => {
-  return screen.queryAllByRole('listitem').map((option) => option.textContent);
+  return screen.queryAllByRole('option').map((option) => option.textContent);
 };
 
 describe('Select.Search', () => {
@@ -176,7 +177,7 @@ describe('Select.Search', () => {
     try {
       render(<SearchSelect />);
 
-      expect(screen.getByRole('list')).toHaveFocus();
+      expect(screen.getByRole('listbox')).toHaveFocus();
     } finally {
       delete (window as Partial<Window>).ontouchstart;
     }
@@ -516,6 +517,108 @@ describe('Select.Search', () => {
   });
 });
 
+describe('Select.Search ARIA', () => {
+  it('should make the field a combobox of the listbox with the options', () => {
+    render(<SearchSelect value={CURRENCIES[1]} />);
+
+    const input = getInput();
+    const listbox = screen.getByRole('listbox');
+    const options = screen.getAllByRole('option');
+
+    expect(input).toHaveAttribute('aria-expanded', 'true');
+    expect(input).toHaveAttribute('aria-autocomplete', 'list');
+    expect(input).toHaveAttribute('aria-controls', listbox.id);
+    expect(listbox.id).not.toBe('');
+    expect(listbox).toHaveAttribute('tabindex', '-1');
+    expect(options).toHaveLength(4);
+    expect(new Set(options.map((option) => option.id)).size).toBe(4);
+    expect(
+      options.map((option) => option.getAttribute('aria-selected'))
+    ).toEqual(['false', 'true', 'false', 'false']);
+  });
+
+  it('should point the field to the highlighted option', async () => {
+    const user = setupUser();
+
+    render(<SearchSelect />);
+
+    await user.keyboard('{ArrowDown}{ArrowDown}');
+
+    const highlighted = screen.getByText('Euro').closest('li');
+
+    expect(highlighted).toHaveClass('hovered');
+    expect(getInput()).toHaveAttribute(
+      'aria-activedescendant',
+      highlighted?.id
+    );
+
+    await user.type(getInput(), 'peso');
+    wait(150);
+
+    expect(getInput()).toHaveAttribute(
+      'aria-activedescendant',
+      screen.getByRole('option').id
+    );
+  });
+
+  it('should point the field nowhere when no option is shown', async () => {
+    const user = setupUser();
+
+    const { rerender } = render(<SearchSelect />);
+
+    await user.keyboard('{ArrowDown}');
+    rerender(<SearchSelect options={[]} searchProps={{ filter: null }} />);
+
+    expect(getInput()).not.toHaveAttribute('aria-controls');
+    expect(getInput()).not.toHaveAttribute('aria-activedescendant');
+  });
+
+  it('should keep the options out of the Tab order', async () => {
+    const user = setupUser();
+
+    render(
+      <Select theme={SelectRootTheme} isDefaultOpen>
+        <Select.Button theme={SelectButtonLightTheme} aria-label="Currency">
+          <Select.Value placeholder="Currency" />
+        </Select.Button>
+        <Select.Content theme={SelectListTheme}>
+          <Select.Search theme={SearchTheme}>{renderField()}</Select.Search>
+          <Select.Viewport>{renderItems()}</Select.Viewport>
+          <Select.Footer>
+            <button type="button">Add currency</button>
+          </Select.Footer>
+        </Select.Content>
+      </Select>
+    );
+
+    await user.tab();
+
+    expect(screen.getByRole('button', { name: 'Add currency' })).toHaveFocus();
+  });
+
+  it('should keep the roles of a plain list without a search field', () => {
+    render(
+      <Select theme={SelectRootTheme} isDefaultOpen value={CURRENCIES[1]}>
+        <Select.Button theme={SelectButtonLightTheme} aria-label="Currency">
+          <Select.Value placeholder="Currency" />
+        </Select.Button>
+        <Select.Content theme={SelectListTheme}>
+          <Select.Viewport>{renderItems()}</Select.Viewport>
+        </Select.Content>
+      </Select>
+    );
+
+    const list = screen.getByRole('list');
+
+    expect(list).toHaveAttribute('tabindex', '0');
+    expect(list).not.toHaveAttribute('id');
+    screen.getAllByRole('listitem').forEach((option) => {
+      expect(option).not.toHaveAttribute('id');
+      expect(option).not.toHaveAttribute('aria-selected');
+    });
+  });
+});
+
 describe('Select.Viewport with a search', () => {
   const CurrencyItem = (props: { item: SelectItem }) => {
     return <Select.Item theme={SelectItemTheme} item={props.item} />;
@@ -537,7 +640,7 @@ describe('Select.Viewport with a search', () => {
       />
     );
 
-    const list = screen.getByRole('list');
+    const list = screen.getByRole('listbox');
 
     expect(getOptionTexts()).toEqual([
       'US Dollar',
@@ -586,7 +689,7 @@ describe('Select.Viewport with a search', () => {
 
     await user.type(getInput(), 'peso');
     wait(150);
-    const option = within(screen.getByRole('list')).getByRole('listitem');
+    const option = within(screen.getByRole('listbox')).getByRole('option');
 
     expect(option).toHaveClass('hovered');
 
@@ -612,7 +715,7 @@ describe('Select.List', () => {
       </Select>
     );
 
-    expect(getOptionTexts()).toHaveLength(4);
+    expect(screen.getAllByRole('listitem')).toHaveLength(4);
     expect(screen.getByRole('list').parentElement).toHaveTextContent(
       /No more currencies$/
     );

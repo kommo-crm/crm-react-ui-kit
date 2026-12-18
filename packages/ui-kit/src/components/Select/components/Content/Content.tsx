@@ -5,6 +5,7 @@ import React, {
   type MouseEvent,
   type PointerEvent,
   useCallback,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -82,6 +83,7 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
 
   const boxRef = useRef<D>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const listId = useId();
   const navigationRef = useRef<ListNavigation | null>(null);
 
   const [searchState, setSearchState] = useState<SelectSearchState | null>(
@@ -275,6 +277,7 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
         onKeyDown={handleKeyDown}
         highlightOption={highlightOption}
         listRef={listRef}
+        listId={listId}
         registerNavigation={registerNavigation}
         setSearchState={setSearchState}
         registerStatus={registerStatus}

@@ -82,6 +82,25 @@ describe('Search', () => {
     expect(getInput()).toHaveValue('eu');
   });
 
+  it('should give the input the ARIA attributes of the host over the consumer ones', () => {
+    render(
+      <Search
+        theme={SearchTheme}
+        inputAriaProps={{ 'role': 'combobox', 'aria-autocomplete': 'list' }}
+      >
+        <Search.Input
+          role="searchbox"
+          aria-autocomplete="none"
+          aria-label="Search contacts"
+        />
+      </Search>
+    );
+
+    const input = screen.getByRole('combobox', { name: 'Search contacts' });
+
+    expect(input).toHaveAttribute('aria-autocomplete', 'list');
+  });
+
   it('should start with defaultValue in uncontrolled mode', () => {
     renderSearch({ defaultValue: 'euro' });
 

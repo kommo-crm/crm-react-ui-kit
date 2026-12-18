@@ -290,13 +290,17 @@ describe('Select.Loading', () => {
     );
 
     await user.type(
-      screen.getByRole('textbox', { name: 'Search currency' }),
+      screen.getByRole('combobox', { name: 'Search currency' }),
       'eu{ArrowDown}{Enter}{Enter}'
     );
 
     expect(onSearch).toHaveBeenCalledWith('eu');
     expect(onChange).not.toHaveBeenCalled();
-    expect(screen.getByRole('textbox')).toHaveFocus();
+    expect(screen.getByRole('combobox')).toHaveFocus();
+    expect(screen.getByRole('combobox')).not.toHaveAttribute('aria-controls');
+    expect(screen.getByRole('combobox')).not.toHaveAttribute(
+      'aria-activedescendant'
+    );
   });
 
   it('should give the focus to the options that show after loading', () => {
@@ -375,7 +379,7 @@ describe('Select.Empty', () => {
 
     const region = screen.getByRole('status');
 
-    await user.type(screen.getByRole('textbox'), 'zzz');
+    await user.type(screen.getByRole('combobox'), 'zzz');
     act(() => {
       jest.advanceTimersByTime(150);
     });

@@ -5,6 +5,7 @@ export {
   ContentPresenceContext,
   SelectSearchStateContext,
   SelectStatusContext,
+  getOptionId,
   type ListNavigation,
   type SelectListContextProps,
   type SelectSearchState,

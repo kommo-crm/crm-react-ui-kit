@@ -35,7 +35,20 @@ export interface SearchProps
    * that renders the field and moves the focus into it.
    */
   inputRef?: React.RefObject<HTMLInputElement>;
+  /**
+   * Role and ARIA attributes of the native input that the component
+   * rendering the field sets, e.g. those of a combobox. They replace
+   * the same attributes of `Search.Input`.
+   */
+  inputAriaProps?: SearchInputAriaProps;
 }
+
+export type SearchInputAriaProps = React.AriaAttributes & {
+  /**
+   * Role of the native input.
+   */
+  role?: React.AriaRole;
+};
 
 export interface SearchContextProps {
   /**
@@ -50,4 +63,8 @@ export interface SearchContextProps {
    * Ref of the native input of `Search.Input`; null – no input is rendered.
    */
   inputRef: React.RefObject<HTMLInputElement>;
+  /**
+   * Role and ARIA attributes for the native input; undefined – none.
+   */
+  inputAriaProps?: SearchInputAriaProps;
 }

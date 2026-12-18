@@ -59,6 +59,10 @@ export interface SelectListContextProps extends ListNavigation {
    */
   listRef: RefObject<HTMLUListElement>;
   /**
+   * Id of the `ul` with the options for `aria-controls` of a search field.
+   */
+  listId: string;
+  /**
    * Sets the navigation of the options; null when they are gone.
    */
   registerNavigation: (navigation: ListNavigation | null) => void;
@@ -84,6 +88,13 @@ export interface SelectListContextProps extends ListNavigation {
    */
   setOptionsCount: (count: number | null) => void;
 }
+
+/**
+ * Returns the id of the option at an index among the shown options.
+ */
+const getOptionId = (listId: string, index: number) => {
+  return `${listId}-option-${index}`;
+};
 
 const [SelectListProvider, useSelectListContext] =
   createComponentContext<SelectListContextProps>(CONTENT_DISPLAY_NAME);
@@ -114,4 +125,5 @@ export {
   ContentPresenceContext,
   SelectSearchStateContext,
   SelectStatusContext,
+  getOptionId,
 };

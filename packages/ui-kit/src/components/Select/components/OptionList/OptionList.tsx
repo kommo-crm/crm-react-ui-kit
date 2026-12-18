@@ -28,12 +28,13 @@ import { OPTIONS_DISPLAY_NAME } from '../../Select.parts';
 import { SelectItem } from '../../Select.types';
 
 import {
+  getOptionId,
   SelectSearchStateContext,
   SelectStatusContext,
   useSelectListContext,
 } from '../Content/Content.context';
 
-import { ItemIndexContext } from '../Item/Item.context';
+import { ItemIdContext, ItemIndexContext } from '../Item/Item.context';
 
 import { SelectOptionsProvider } from './OptionList.context';
 import { OptionListProps } from './OptionList.props';
@@ -67,10 +68,22 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     value,
   } = useSelectContext(OPTIONS_DISPLAY_NAME);
 
-  const { listRef, registerNavigation, setOptionsCount, areOptionsHidden } =
-    useSelectListContext(OPTIONS_DISPLAY_NAME);
+  const {
+    listRef,
+    listId,
+    registerNavigation,
+    setOptionsCount,
+    areOptionsHidden,
+  } = useSelectListContext(OPTIONS_DISPLAY_NAME);
 
   const searchState = useContext(SelectSearchStateContext);
+
+  /**
+   * With a search field the options are a listbox: the focus stays
+   * in the field, which points to the highlighted option. Without it
+   * the options keep the roles of a plain list and take the focus.
+   */
+  const isListbox = searchState !== null;
 
   const { isLoading, isError } = useContext(SelectStatusContext);
 
@@ -315,13 +328,18 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
         {...rest}
         ref={mergeRefs(listRef, ref)}
         className={cx(s.list, className)}
-        role="list"
-        tabIndex={0}
+        id={isListbox ? listId : rest.id}
+        role={isListbox ? 'listbox' : 'list'}
+        tabIndex={isListbox ? -1 : 0}
         onKeyDown={handleKeyDown}
       >
         {options.map((option, index) => (
           <ItemIndexContext.Provider key={option.key} value={index}>
-            {option}
+            <ItemIdContext.Provider
+              value={isListbox ? getOptionId(listId, index) : null}
+            >
+              {option}
+            </ItemIdContext.Provider>
           </ItemIndexContext.Provider>
         ))}
       </ul>

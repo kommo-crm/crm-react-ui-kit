@@ -12,7 +12,7 @@ import Option from '../Option/Option';
 
 import { ItemProps } from './Item.props';
 
-import { ItemIndexContext } from './Item.context';
+import { ItemIdContext, ItemIndexContext } from './Item.context';
 
 import { SelectItemThemeType } from './Item.theme';
 
@@ -50,6 +50,7 @@ export const Item = forwardRef<L, ItemProps>((props, ref) => {
   const { option, value } = item;
 
   const index = useContext(ItemIndexContext) ?? -1;
+  const optionId = useContext(ItemIdContext);
 
   const handleClick = useCallback(
     (e: MouseEvent) => {
@@ -86,6 +87,9 @@ export const Item = forwardRef<L, ItemProps>((props, ref) => {
         className,
         themeClassName
       )}
+      {...(optionId === null
+        ? {}
+        : { 'id': optionId, 'role': 'option', 'aria-selected': isSelected })}
       onClick={handleClick}
     >
       {children ? children : <Option>{option}</Option>}

@@ -25,6 +25,7 @@ const SearchRoot = forwardRef<El, SearchProps>((props, ref) => {
     onChange,
     children,
     inputRef: inputRefProp,
+    inputAriaProps,
     ...rest
   } = props;
 
@@ -53,7 +54,12 @@ const SearchRoot = forwardRef<El, SearchProps>((props, ref) => {
   );
 
   return (
-    <SearchProvider query={query} changeQuery={changeQuery} inputRef={inputRef}>
+    <SearchProvider
+      query={query}
+      changeQuery={changeQuery}
+      inputRef={inputRef}
+      inputAriaProps={inputAriaProps}
+    >
       <div
         ref={ref}
         className={cx(s.search, themeClassName, className)}
