@@ -104,7 +104,12 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+/**
+ * Renders the same pill as the usage example in the docs.
+ */
+export const Default: Story = {
+  args: { theme: VipTagTheme, children: i18n.t('VIP') },
+};
 
 /**
  * One element of a page has focus at a time: the story focuses the pill of
