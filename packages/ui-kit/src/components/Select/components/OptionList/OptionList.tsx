@@ -45,8 +45,6 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     value,
   } = useSelectContext(OPTIONS_DISPLAY_NAME);
 
-  useContentPart(OPTIONS_DISPLAY_NAME);
-
   const { listRef, registerNavigation } =
     useSelectListContext(OPTIONS_DISPLAY_NAME);
 
@@ -69,6 +67,8 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   }, [children]);
 
   const viewportRef = useRef<HTMLDivElement>(null);
+
+  useContentPart(OPTIONS_DISPLAY_NAME);
 
   const handleHoveredIndexChange = (index: number) => {
     onHoveredIndexChange(index);
