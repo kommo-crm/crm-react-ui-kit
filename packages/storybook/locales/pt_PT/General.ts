@@ -183,4 +183,13 @@ export default {
 
   /* ScrollArea */
   'Long text': 'Texto longo',
+
+  /**
+   * Search
+   */
+  'Search': 'Pesquisar',
+  'Search contacts': 'Pesquisar contactos',
+  'Search typed query': 'Eur',
+  'Search long query': 'Peso argentino conversível do ano',
+  'Long Texts': 'Textos longos',
 };
