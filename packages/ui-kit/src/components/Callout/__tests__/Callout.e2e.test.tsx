@@ -281,6 +281,29 @@ test.describe('Callout Measurements', () => {
     });
   }
 
+  test('close icon color of a consumer theme', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    const component = await mount(
+      <CalloutCasePlaygroundItem
+        appearance={appearance}
+        props={{
+          themeName: 'ConsumerThemeWithCloseIconColor',
+          content: 'singleLine',
+          isClosable: true,
+        }}
+      />
+    );
+
+    await expect(component.getByRole('button')).toHaveCSS(
+      'color',
+      'rgb(1, 2, 3)'
+    );
+    await expect(page.locator('button path')).toHaveCSS('fill', 'rgb(1, 2, 3)');
+  });
+
   test('close button keeps the height of a single line', async ({
     mount,
     page,

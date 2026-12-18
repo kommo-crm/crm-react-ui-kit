@@ -126,12 +126,21 @@ const ConsumerThemeWithoutCloseIconColor: CalloutThemeType = omit(
   ['--crm-ui-kit-callout-close-icon-color']
 );
 
+/**
+ * Consumer theme that sets its own close icon color.
+ */
+const ConsumerThemeWithCloseIconColor: CalloutThemeType = {
+  ...CalloutInfoTheme,
+  '--crm-ui-kit-callout-close-icon-color': 'rgb(1, 2, 3)',
+};
+
 export const CALLOUT_THEMES = {
   CalloutInfoTheme,
   CalloutSuccessTheme,
   CalloutWarningTheme,
   CalloutErrorTheme,
   ConsumerThemeWithoutCloseIconColor,
+  ConsumerThemeWithCloseIconColor,
 };
 
 export type CalloutThemeName = keyof typeof CALLOUT_THEMES;
