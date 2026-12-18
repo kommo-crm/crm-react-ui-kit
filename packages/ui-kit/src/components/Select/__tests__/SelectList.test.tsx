@@ -80,9 +80,17 @@ type TestSelectProps = Omit<
   footer?: React.ReactNode;
   defaultValue?: SelectItem;
   label?: string;
+  isDefaultOpen?: boolean;
   onChange?: (item: SelectItem) => void;
   onOpenChange?: (isOpened: boolean) => void;
 } & Pick<ContentProps, 'avoidCollisions' | 'collisionBoundary'>;
+
+const createItems = (count: number): SelectItem[] => {
+  return Array.from({ length: count }, (_, index) => ({
+    value: `Option ${index + 1}`,
+    option: `Option ${index + 1}`,
+  }));
+};
 
 /**
  * The type of the `Select.List` part has no `ref`, though the part passes it.
@@ -99,6 +107,7 @@ const TestSelect = (props: TestSelectProps) => {
   const {
     items = ITEMS,
     label = 'outer',
+    isDefaultOpen,
     onChange = noop,
     onOpenChange,
     className = `${label}-list`,
@@ -125,6 +134,7 @@ const TestSelect = (props: TestSelectProps) => {
     <Select.Root
       theme={SelectRootTheme}
       defaultValue={defaultValue}
+      isDefaultOpen={isDefaultOpen}
       onChange={onChange}
       onOpenChange={onOpenChange}
     >
@@ -237,6 +247,30 @@ describe('Select.List', () => {
   });
 
   describe('options', () => {
+    it.each([
+      [0, '{ArrowDown}{Enter}', []],
+      [1, '{ArrowDown}{Enter}', [[{ value: 'Option 1', option: 'Option 1' }]]],
+      [
+        1000,
+        '{ArrowUp}{Enter}',
+        [[{ value: 'Option 1000', option: 'Option 1000' }]],
+      ],
+    ])(
+      'should render %s options and select by the keys among them',
+      async (count, keys, calls) => {
+        const { onChangeMock } = renderSelect({ items: createItems(count) });
+
+        const list = await openList();
+
+        expect(list.children).toHaveLength(count);
+
+        list.focus();
+        await userEvent.keyboard(keys);
+
+        expect(onChangeMock.mock.calls).toEqual(calls);
+      }
+    );
+
     it('should take every child as an option', async () => {
       const { onChangeMock } = renderSelect();
 
@@ -437,6 +471,22 @@ describe('Select.List', () => {
       await clickOutside();
 
       expect(queryList()).not.toBeInTheDocument();
+    });
+
+    it('should close every list on a click outside when the lists do not lie one in another', async () => {
+      render(
+        <div>
+          <TestSelect label="first" footer={null} isDefaultOpen />
+          <TestSelect label="second" footer={null} isDefaultOpen />
+          <span>outside</span>
+        </div>
+      );
+
+      await waitForTask();
+      await clickOutside();
+
+      expect(queryList('first')).not.toBeInTheDocument();
+      expect(queryList('second')).not.toBeInTheDocument();
     });
 
     it('should leave a click outside to a layer of the footer that holds the focus', async () => {

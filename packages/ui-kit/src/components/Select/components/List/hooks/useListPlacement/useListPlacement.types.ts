@@ -28,7 +28,7 @@ export interface ListPlacementStyle {
  */
 export interface UseListPlacementOptions {
   /**
-   * Whether the list is currently open.
+   * Flag, whether the list is currently open.
    */
   isOpened?: boolean;
   /**
@@ -45,7 +45,7 @@ export interface UseListPlacementOptions {
    */
   collisionBoundary?: CollisionBoundary;
   /**
-   * Whether the list flips above when it does not fit below.
+   * Flag, whether the list flips above when it does not fit below.
    * @default DEFAULT_AVOID_COLLISIONS
    */
   avoidCollisions?: boolean;

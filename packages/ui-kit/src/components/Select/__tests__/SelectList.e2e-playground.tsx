@@ -162,6 +162,18 @@ const renderScenario = (scenario: SelectListScenario) => {
           </AtViewportBottom>
         </>
       );
+    case 'pageScroll':
+      /**
+       * The list of 4 options does not fit under the Select and opens
+       * above it. A scroll of the page by 150 px leaves room below.
+       */
+      return (
+        <div style={{ margin: '0 24px' }}>
+          <div style={{ height: 140 }} />
+          <TestSelect items={createItems(4)} />
+          <div style={{ height: 400 }} />
+        </div>
+      );
     case 'moreSpaceBelow':
       return (
         <div style={{ height: VIEWPORT_HEIGHT, margin: '0 24px' }}>

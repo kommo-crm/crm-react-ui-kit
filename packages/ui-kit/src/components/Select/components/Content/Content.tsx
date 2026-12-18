@@ -13,6 +13,8 @@ import { Portal } from '@ui-kit/components/Portal';
 
 import { DropdownList } from '@ui-kit/components/DropdownList';
 
+import { KeyboardKey } from '@ui-kit/lib/keyboard';
+
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { useSelectContext } from '../../Select.context';
@@ -20,6 +22,7 @@ import { useSelectContext } from '../../Select.context';
 import { CONTENT_DISPLAY_NAME } from '../../Select.parts';
 
 import {
+  OuterListContext,
   OutsideClickStackEntry,
   useListFocusLeave,
   useListOutsideClick,
@@ -48,7 +51,11 @@ const isComposingKey = (event: KeyboardEvent<HTMLElement>) => {
 /**
  * Keys that a part of the box, such as a search field, passes to the options.
  */
-const PART_NAVIGATION_KEYS = ['ArrowUp', 'ArrowDown', 'Enter'];
+const PART_NAVIGATION_KEYS: string[] = [
+  KeyboardKey.ARROW_UP,
+  KeyboardKey.ARROW_DOWN,
+  KeyboardKey.ENTER,
+];
 
 const ContentPortal = (props: ContentPortalProps) => {
   const { container, children } = props;
@@ -185,7 +192,7 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
     onKeyDown?.(event);
 
     if (
-      event.key === 'Escape' &&
+      event.key === KeyboardKey.ESCAPE &&
       !event.defaultPrevented &&
       !isComposingKey(event) &&
       onOpen(false)
@@ -196,7 +203,8 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
 
   /**
    * The navigation finds an option by `li:nth-child`, which throws
-   * on an index that is not an integer.
+   * on an index that is not an integer. A hook update that finds options
+   * another way leaves the check harmless.
    */
   const highlightOption = useCallback((index: number) => {
     if (Number.isInteger(index)) {
@@ -253,7 +261,9 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
             onKeyDown={handleBoxKeyDown}
           >
             <OutsideClickStackEntry boxRef={boxRef} />
-            {children}
+            <OuterListContext.Provider value={outsideClickHandlers.list}>
+              {children}
+            </OuterListContext.Provider>
           </DropdownList>
         </ContentPresenceContext.Provider>
       </SelectListProvider>

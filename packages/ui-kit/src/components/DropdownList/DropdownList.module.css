@@ -59,10 +59,12 @@
 }
 
 /**
- * A part whose content renders nothing takes no place.
+ * A part whose content renders nothing takes no place. The position
+ * of a part is checked inside `:where`: a class of the consumer
+ * on the part overrides these styles.
  */
-.header:empty,
-.footer:empty {
+.header:where(:empty),
+.footer:where(:empty) {
   display: none;
 }
 
@@ -94,8 +96,8 @@
  * The part at the top rounds its upper corners, the part at the bottom
  * rounds its lower ones: the parts stand in the order they are given.
  */
-.header:first-child,
-.footer:first-child {
+.header:where(:first-child),
+.footer:where(:first-child) {
   border-top-left-radius: calc(
     var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
   );
@@ -104,8 +106,8 @@
   );
 }
 
-.header:last-child,
-.footer:last-child {
+.header:where(:last-child),
+.footer:where(:last-child) {
   border-bottom-right-radius: calc(
     var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
   );

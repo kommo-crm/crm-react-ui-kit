@@ -1,6 +1,6 @@
 import React from 'react';
 import { expect } from '@playwright/experimental-ct-react';
-import { type Page } from '@playwright/test';
+import { type Locator, type Page } from '@playwright/test';
 
 import { test } from '@crm-react-ui-kit-e2e/test';
 
@@ -34,6 +34,7 @@ const SHORT_VIEWPORT_SCENARIOS: SelectListScenario[] = [
   'pageBottom',
   'pageBottomTall',
   'pageBottomWithoutFlip',
+  'pageScroll',
 ];
 
 /**
@@ -75,6 +76,10 @@ const waitForPlacement = (page: Page) => {
         requestAnimationFrame(() => requestAnimationFrame(resolve));
       })
   );
+};
+
+const getScrollTop = (locator: Locator) => {
+  return locator.evaluate((node) => node.scrollTop);
 };
 
 const getRects = (page: Page) => {
@@ -249,6 +254,33 @@ test.describe('Select List Measurements', () => {
     expect(rects.box.top).toBeCloseTo(rects.select.top, 0);
   });
 
+  test('takes the side again when the page scrolls under the open list', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await setShortViewport(page, 'pageScroll');
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'pageScroll' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const above = await getRects(page);
+
+    expect(above.style.top).toBe('auto');
+
+    await page.evaluate(() => window.scrollBy(0, 150));
+    await waitForPlacement(page);
+
+    const below = await getRects(page);
+
+    expect(below.style).toEqual({ top: '', bottom: '' });
+    expect(below.box.top).toBeCloseTo(below.select.top, 0);
+  });
+
   test('flips inside the scrollable body of a modal', async ({
     mount,
     page,
@@ -349,6 +381,35 @@ test.describe('Select List Focus Leave', () => {
 
     await expect(list).toBeHidden();
     await expect(page.getByRole('button', { name: 'next' })).toBeFocused();
+  });
+
+  test('closes when Shift+Tab leaves the options for the Select button', async ({
+    mount,
+    page,
+    appearance,
+    browserName,
+  }) => {
+    test.skip(
+      browserName === 'webkit',
+      'WebKit leaves buttons out of the Tab order, as Safari does'
+    );
+
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'footerField' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const list = page.locator(`.${LIST_CLASS_NAME}`);
+
+    await expect(list.locator('ul')).toBeFocused();
+
+    await page.keyboard.press('Shift+Tab');
+
+    await expect(list).toBeHidden();
+    await expect(page.locator(`.${SELECT_CLASS_NAME} button`)).toBeFocused();
   });
 
   test('leaves the focus on the field that a fast click moves it to', async ({
@@ -621,6 +682,60 @@ test.describe('Select List Touch', () => {
     await expect(list).toBeVisible();
   });
 
+  test('scrolls the options by a swipe and stays open', async ({
+    mount,
+    page,
+    appearance,
+    browserName,
+  }) => {
+    test.skip(
+      browserName !== 'chromium',
+      'Playwright gives a touch scroll gesture only in Chromium'
+    );
+
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'moreSpaceBelow' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const list = page.locator(`.${LIST_CLASS_NAME}`);
+    const viewport = list.locator('[data-radix-scroll-area-viewport]');
+    const rect = await viewport.boundingBox();
+
+    if (!rect) {
+      throw new Error('The list is not rendered');
+    }
+
+    const session = await page.context().newCDPSession(page);
+    const x = rect.x + rect.width / 2;
+    const steps = [0, 20, 40, 60, 80, 100].map(
+      (shift) => rect.y + rect.height - 20 - shift
+    );
+
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x, y: steps[0] }],
+    });
+
+    for (const y of steps.slice(1)) {
+      await session.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x, y }],
+      });
+    }
+
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
+    });
+
+    await expect.poll(() => getScrollTop(viewport)).toBeGreaterThan(0);
+    await expect(list).toBeVisible();
+  });
+
   test('closes on a tap outside', async ({ mount, page, appearance }) => {
     await mount(
       <SelectListPlaygroundItem
@@ -755,6 +870,15 @@ test.describe('Select List Design', () => {
     await expect(text).toHaveCSS('font-size', '15px');
     await expect(text).toHaveCSS('line-height', '20px');
     await expect(text).toHaveCSS('font-weight', '400');
+
+    /**
+     * 400 is also the weight of the page: a weight set through the theme
+     * variable shows that the option reads it.
+     */
+    await options.nth(1).evaluate((node) => {
+      node.style.setProperty('--crm-ui-kit-select-item-font-weight', '700');
+    });
+    await expect(text).toHaveCSS('font-weight', '700');
     await expect(text).toHaveCSS('color', colors.text);
   });
 
@@ -815,6 +939,29 @@ test.describe('Select List Design', () => {
     expect(footerRect.y + footerRect.height).toBe(
       boxRect.y + boxRect.height - 1
     );
+  });
+
+  test('a class of the consumer on the footer overrides its corners', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectListPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'longContent' }}
+      />
+    );
+    await waitForPlacement(page);
+    await page.addStyleTag({
+      content: '.consumer-footer { border-radius: 0; }',
+    });
+
+    const footer = page.locator(`.${LIST_CLASS_NAME} > div`).last();
+
+    await footer.evaluate((node) => node.classList.add('consumer-footer'));
+
+    await expect(footer).toHaveCSS('border-radius', '0px');
   });
 
   test('a part above the options keeps the inner radius at the top corners', async ({

@@ -1,6 +1,17 @@
 import { type FocusEventHandler, type RefObject } from 'react';
 
 /**
+ * An open list in the stack of `useListOutsideClick`.
+ */
+export interface OpenList {
+  /**
+   * The list whose content holds this one; null for a list
+   * outside other lists.
+   */
+  outerList: OpenList | null;
+}
+
+/**
  * Options for `useListOutsideClick`.
  */
 export interface UseListOutsideClickOptions {
@@ -25,6 +36,10 @@ export interface UseListOutsideClickOptions {
  * rendered through portals too, so they tell its clicks and focus apart.
  */
 export interface UseListOutsideClickResult {
+  /**
+   * The list for `OuterListContext` around the list content.
+   */
+  list: OpenList;
   /**
    * Marks the click as one inside the list.
    */

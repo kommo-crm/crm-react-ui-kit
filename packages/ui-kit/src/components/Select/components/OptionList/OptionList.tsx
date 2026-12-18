@@ -13,6 +13,8 @@ import { useKeyboardListNavigation } from '@kommo-crm/react-hooks';
 
 import { DropdownListViewport } from '@ui-kit/components/DropdownList';
 
+import { KeyboardKey } from '@ui-kit/lib/keyboard';
+
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { noop } from '@ui-kit/utils';
@@ -29,7 +31,7 @@ import { useSelectListContext } from '../Content/Content.context';
 
 import { OptionListProps } from './OptionList.props';
 
-import s from '../List/List.module.css';
+import s from './OptionList.module.css';
 
 type L = HTMLUListElement;
 
@@ -102,7 +104,8 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       isOpened,
       /**
        * The hook scrolls the element it gets and uses only its HTMLElement
-       * API, so the viewport fits despite the HTMLUListElement type.
+       * API, so the viewport fits despite the HTMLUListElement type. A hook
+       * update that calls an API of `ul` on it breaks the scroll by the keys.
        */
       listRef:
         viewportRef as MutableRefObject<HTMLElement> as MutableRefObject<HTMLUListElement>,
@@ -136,13 +139,14 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
    * Escape is left to the list box, which closes the list once for every
    * part and knows Escape by `key`. The navigation knows it by `code`,
    * so it gets neither Escape nor another key in the place of Escape.
+   * A hook update that reads `key` instead still gets no Escape.
    */
   const handleKeyDown = (event: KeyboardEvent<L>) => {
     onKeyDown?.(event);
 
     if (
       !event.defaultPrevented &&
-      event.key !== 'Escape' &&
+      event.key !== KeyboardKey.ESCAPE &&
       event.code !== 'Escape'
     ) {
       navigate(event);

@@ -17,7 +17,7 @@ import type {
 } from './useListPlacement.types';
 
 /**
- * Whether the list flips above when `avoidCollisions` is not passed.
+ * Flag, whether the list flips above when `avoidCollisions` is not passed.
  */
 export const DEFAULT_AVOID_COLLISIONS = true;
 
