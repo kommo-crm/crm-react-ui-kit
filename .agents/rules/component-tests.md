@@ -14,5 +14,7 @@ paths:
 - Combinations that render the same picture are collapsed into one. A component without platform-specific rendering is snapshotted on one platform, the rest are skipped with `test.skip`.
 - Unit tests cover what neither a snapshot nor `itFollowsComponentContract` can: the internal handler that runs next to the consumer one, keyboard, the controlled and the uncontrolled mode, edge values.
 - A bug fix comes with a test that fails without the fix.
+- Every test and every measurement fails when the behaviour in its title breaks: break the source once, see it fail, then revert. A "does not call X" test also shows a case where X is called.
+- A font measurement expects a font the test page does not set: `playwright/index.css` gives every element `font-family: PT Sans`, so a check for `PT Sans` passes whatever the component does.
 - The `USAGE` snippet renders the same result as the Default story and imports from the public entry point.
 - A label shown in a story has a key in every locale of `packages/storybook/locales`.
