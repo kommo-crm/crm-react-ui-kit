@@ -165,6 +165,23 @@ describe('Callout', () => {
     );
   });
 
+  it('should leave out a theme key whose value is undefined', () => {
+    const theme: CalloutThemeType = {
+      ...CalloutInfoTheme,
+      '--crm-ui-kit-callout-background-color': 'rgb(4, 5, 6)',
+      '--crm-ui-kit-callout-close-icon-color': undefined,
+    };
+
+    renderCallout({ theme, onClose: jest.fn() });
+
+    const themeStyle = getCalloutStyles().find((style) =>
+      style.textContent?.includes('rgb(4, 5, 6)')
+    );
+
+    expect(themeStyle?.textContent).toBeDefined();
+    expect(themeStyle?.textContent).not.toContain('undefined');
+  });
+
   it.each(THEMES)('%s should set the close icon color', (_, theme) => {
     expect(theme['--crm-ui-kit-callout-close-icon-color']).toBe(
       'var(--crm-ui-kit-palette-text-secondary-dark)'

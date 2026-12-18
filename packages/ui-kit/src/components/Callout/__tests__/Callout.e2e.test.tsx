@@ -126,6 +126,11 @@ const CLOSE_HOVER_BACKGROUNDS: Record<Appearance, string> = {
   [Appearance.ALTERNATIVE]: 'rgb(16, 37, 53)',
 };
 
+const ICON_COLORS: Record<Appearance, string> = {
+  [Appearance.DEFAULT]: 'rgb(54, 59, 68)',
+  [Appearance.ALTERNATIVE]: 'rgb(242, 242, 242)',
+};
+
 const snapshotCases: Array<[string, string, CalloutCaseTestProps]> = [
   [
     'Callout States',
@@ -219,13 +224,15 @@ test.describe('Callout Measurements', () => {
   skipOtherPlatforms();
 
   for (const themeName of KIT_THEMES) {
-    test(`background of ${themeName}`, async ({ mount, appearance }) => {
+    test(`background of ${themeName}`, async ({ mount, page, appearance }) => {
       const component = await mount(
         <CalloutCasePlaygroundItem
           appearance={appearance}
           props={{ themeName, content: 'singleLine' }}
         />
       );
+
+      await page.evaluate(() => document.fonts.ready);
 
       await expect(component.getByTestId('callout')).toHaveCSS(
         'background-color',
@@ -249,6 +256,8 @@ test.describe('Callout Measurements', () => {
           props={{ themeName, content: 'singleLine', isClosable: true }}
         />
       );
+
+      await page.evaluate(() => document.fonts.ready);
       const button = component.getByRole('button');
 
       await expect(button).toHaveCSS('color', CLOSE_ICON_COLORS[appearance]);
@@ -269,6 +278,7 @@ test.describe('Callout Measurements', () => {
 
   test('close button keeps the height of a single line', async ({
     mount,
+    page,
     appearance,
   }) => {
     const getHeight = async (isClosable: boolean) => {
@@ -282,6 +292,8 @@ test.describe('Callout Measurements', () => {
           }}
         />
       );
+
+      await page.evaluate(() => document.fonts.ready);
       const { height } = (await component
         .getByTestId('callout')
         .boundingBox())!;
@@ -297,7 +309,7 @@ test.describe('Callout Measurements', () => {
     expect(heightWithClose).toBe(heightWithoutClose);
   });
 
-  test('close button offsets', async ({ mount, appearance }) => {
+  test('close button offsets', async ({ mount, page, appearance }) => {
     const component = await mount(
       <CalloutCasePlaygroundItem
         appearance={appearance}
@@ -308,6 +320,8 @@ test.describe('Callout Measurements', () => {
         }}
       />
     );
+
+    await page.evaluate(() => document.fonts.ready);
     const callout = (await component.getByTestId('callout').boundingBox())!;
     const button = (await component.getByRole('button').boundingBox())!;
 
@@ -320,6 +334,7 @@ test.describe('Callout Measurements', () => {
   for (const isIconAvailable of [true, false]) {
     test(`text offset ${isIconAvailable ? 'with' : 'without'} icon`, async ({
       mount,
+      page,
       appearance,
     }) => {
       const component = await mount(
@@ -332,6 +347,8 @@ test.describe('Callout Measurements', () => {
           }}
         />
       );
+
+      await page.evaluate(() => document.fonts.ready);
       const callout = await component.getByTestId('callout').boundingBox();
       const text = await component.getByText('Short text').boundingBox();
 
@@ -339,7 +356,111 @@ test.describe('Callout Measurements', () => {
     });
   }
 
-  test('long word in a narrow parent', async ({ mount, appearance }) => {
+  test('corner radius', async ({ mount, page, appearance }) => {
+    const component = await mount(
+      <CalloutCasePlaygroundItem
+        appearance={appearance}
+        props={{
+          themeName: 'CalloutInfoTheme',
+          content: 'singleLine',
+          isClosable: true,
+        }}
+      />
+    );
+
+    await page.evaluate(() => document.fonts.ready);
+
+    await expect(component.getByTestId('callout')).toHaveCSS(
+      'border-radius',
+      '4px'
+    );
+    await expect(component.getByRole('button')).toHaveCSS(
+      'border-radius',
+      '4px'
+    );
+  });
+
+  test('theme icon', async ({ mount, page, appearance }) => {
+    const component = await mount(
+      <CalloutCasePlaygroundItem
+        appearance={appearance}
+        props={{ themeName: 'CalloutInfoTheme', content: 'singleLine' }}
+      />
+    );
+
+    await page.evaluate(() => document.fonts.ready);
+    const callout = component.getByTestId('callout');
+    const icon = callout.locator(':scope > svg');
+    const calloutBox = (await callout.boundingBox())!;
+    const iconBox = (await icon.boundingBox())!;
+
+    expect(iconBox.width).toBe(20);
+    expect(iconBox.height).toBe(20);
+    expect(iconBox.x - calloutBox.x).toBe(12);
+    expect(iconBox.y - calloutBox.y).toBe(12);
+    await expect(icon).toHaveCSS('color', ICON_COLORS[appearance]);
+  });
+
+  test('close icon size and horizontal position', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    const component = await mount(
+      <CalloutCasePlaygroundItem
+        appearance={appearance}
+        props={{
+          themeName: 'CalloutInfoTheme',
+          content: 'singleLine',
+          isClosable: true,
+        }}
+      />
+    );
+
+    await page.evaluate(() => document.fonts.ready);
+    const button = component.getByRole('button');
+    const buttonBox = (await button.boundingBox())!;
+    const iconBox = (await button.locator('svg').boundingBox())!;
+
+    expect(iconBox.width).toBe(16);
+    expect(iconBox.height).toBe(16);
+    expect(iconBox.x - buttonBox.x).toBe(4);
+  });
+
+  test('gap between text and close button', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    const component = await mount(
+      <CalloutCasePlaygroundItem
+        appearance={appearance}
+        props={{
+          themeName: 'CalloutInfoTheme',
+          content: 'multiLine',
+          isClosable: true,
+          parentWidth: 592,
+        }}
+      />
+    );
+
+    await page.evaluate(() => document.fonts.ready);
+    const callout = component.getByTestId('callout');
+    const gap = await callout.evaluate((node) => {
+      const content = node.querySelector(':scope > div')!;
+      const textRight =
+        content.getBoundingClientRect().right -
+        parseFloat(getComputedStyle(content).paddingRight);
+
+      return (
+        node.querySelector('button')!.getBoundingClientRect().left - textRight
+      );
+    });
+
+    expect(gap).toBe(8);
+  });
+
+  test('long word in a narrow parent', async ({ mount, page, appearance }) => {
     const component = await mount(
       <CalloutCasePlaygroundItem
         appearance={appearance}
@@ -351,6 +472,8 @@ test.describe('Callout Measurements', () => {
         }}
       />
     );
+
+    await page.evaluate(() => document.fonts.ready);
     const callout = component.getByTestId('callout');
 
     const overflow = await callout.evaluate((node) => {

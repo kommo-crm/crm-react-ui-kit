@@ -32,7 +32,15 @@ const getThemeStyles = (theme: CalloutThemeType) => {
   let styles = themeStylesCache.get(theme);
 
   if (!styles) {
-    styles = omit(theme, ['Icon']);
+    /**
+     * Leave out keys set to `undefined`: `useThemeClassName` would write the
+     * word `undefined` as the value, and the fallback of `var()` would not apply.
+     */
+    styles = Object.fromEntries(
+      Object.entries(omit(theme, ['Icon'])).filter(
+        ([, value]) => value !== undefined
+      )
+    ) as CalloutThemeStyles;
     themeStylesCache.set(theme, styles);
   }
 
