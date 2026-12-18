@@ -10,17 +10,27 @@ import {
 import { render } from '@testing-library/react';
 
 interface ComponentContractOptions {
-  /** Component or a part of a compound component. */
+  /**
+   * Component or a part of a compound component.
+   */
   component: ElementType & { displayName?: string };
-  /** Expected `displayName`; `Root.Part` for a part of a compound component. */
+  /**
+   * Expected `displayName`; `Root.Part` for a part of a compound component.
+   */
   displayName: string;
-  /** Props that make a valid usage example. */
+  /**
+   * Props that make a valid usage example.
+   */
   props: object;
-  /** Parent that the part needs to render, for example its `Root`. */
+  /**
+   * Parent that the part needs to render, for example its `Root`.
+   */
   wrapper?: JSXElementConstructor<{ children: ReactNode }>;
 }
 
-/** Checks where `ref`, `className` and the rest props of the component land. */
+/**
+ * Checks where `ref`, `className` and the rest props of the component land.
+ */
 export const itFollowsComponentContract = ({
   component,
   displayName,
@@ -40,7 +50,9 @@ export const itFollowsComponentContract = ({
       ref.current,
     ]);
     expect(styledNode).toContainElement(ref.current);
-    /** Own classes of the component are still there. */
+    /**
+     * Own classes of the component are still there.
+     */
     expect(styledNode?.classList.length).toBeGreaterThan(1);
   });
 };

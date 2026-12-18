@@ -42,7 +42,9 @@ export async function screenshotWithClipToContent(
 
   const viewportSize = page.viewportSize() ?? { width: 0, height: 0 };
 
-  /** An empty page is a failed mount: its blank screenshot would become a baseline. */
+  /**
+   * An empty page is a failed mount: its blank screenshot would become a baseline.
+   */
   if (
     !isFinite(clip.x) ||
     !isFinite(clip.y) ||
