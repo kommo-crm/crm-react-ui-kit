@@ -25,6 +25,8 @@ export default {
   'Custom Themes': 'Custom Themes',
   'Autosize': 'Autosize',
   'Directions': 'Directions',
+  'With Footer': 'With Footer',
+  'Collision Boundary': 'Collision Boundary',
   'Modes': 'Modes',
   'Vertical Menu': 'Vertical Menu',
   'Type': 'Type',

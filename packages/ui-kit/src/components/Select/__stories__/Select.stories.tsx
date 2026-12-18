@@ -22,6 +22,7 @@ import { Input, InputLightTheme } from '@ui-kit/components/Input';
 import { Select } from '../Select';
 import { SelectItem } from '../Select.types';
 import { SelectProps } from '../Select.props';
+import { type ListProps } from '../components/List/List.props';
 
 import {
   SelectArrowTheme,
@@ -183,10 +184,17 @@ const IconsSelect = (props: SelectStoryProps) => {
 
 type BaseSelectProps = Omit<SelectStoryProps, 'description'> & {
   width?: React.CSSProperties['width'];
+  listProps?: Pick<ListProps, 'avoidCollisions' | 'collisionBoundary'>;
 };
 
 const BaseSelect = (props: BaseSelectProps) => {
-  const { placeholder, value: valueProp, width = '100%', ...restProps } = props;
+  const {
+    placeholder,
+    value: valueProp,
+    width = '100%',
+    listProps,
+    ...restProps
+  } = props;
 
   const isControlled = 'value' in props;
 
@@ -214,7 +222,7 @@ const BaseSelect = (props: BaseSelectProps) => {
           <Select.Arrow theme={SelectArrowTheme} />
         </Select.Button>
 
-        <Select.List theme={SelectListTheme}>
+        <Select.List theme={SelectListTheme} {...listProps}>
           {DefaultSelectItems.map((item, index) => (
             <Select.Item
               theme={SelectItemTheme}
@@ -428,7 +436,18 @@ export const Directions: StoryObj = {
   parameters: {
     layout: 'fullscreen',
   },
-  render: (props) => (
+  args: {
+    avoidCollisions: true,
+  },
+  argTypes: {
+    avoidCollisions: {
+      control: 'boolean',
+    },
+  },
+  render: ({
+    avoidCollisions,
+    ...props
+  }: Pick<ListProps, 'avoidCollisions'>) => (
     <div
       style={{
         display: 'flex',
@@ -445,6 +464,7 @@ export const Directions: StoryObj = {
           width={240}
           theme={SelectRootTheme}
           value={DefaultSelectItems[0]}
+          listProps={{ avoidCollisions }}
         />
       ))}
     </div>
@@ -519,4 +539,34 @@ export const WithFooter: StoryObj = {
       ))}
     </div>
   ),
+};
+
+const CollisionBoundarySelect = (props: Partial<BaseSelectProps>) => {
+  const [boundary, setBoundary] = useState<HTMLDivElement | null>(null);
+
+  return (
+    <div
+      ref={setBoundary}
+      style={{
+        display: 'flex',
+        alignItems: 'flex-end',
+        width: 280,
+        height: 320,
+        padding: 16,
+        boxSizing: 'border-box',
+        border: '1px dashed currentColor',
+      }}
+    >
+      <BaseSelect
+        {...props}
+        theme={SelectRootTheme}
+        value={DefaultSelectItems[0]}
+        listProps={{ collisionBoundary: boundary }}
+      />
+    </div>
+  );
+};
+
+export const CollisionBoundary: StoryObj = {
+  render: (props) => <CollisionBoundarySelect {...props} />,
 };

@@ -1,0 +1,229 @@
+import React from 'react';
+
+import {
+  ComponentPlayground,
+  ComponentPlaygroundProps,
+} from '@ui-kit/tests/e2e/ComponentPlayground';
+
+import { SelectButtonLightTheme } from '@ui-kit/components/SelectButton';
+
+import {
+  Select,
+  SelectArrowTheme,
+  SelectItemTheme,
+  SelectListTheme,
+  SelectRootTheme,
+} from '..';
+import { SelectItem } from '../Select.types';
+
+import {
+  CONSUMER_TOP,
+  LIST_CLASS_NAME,
+  SELECT_CLASS_NAME,
+  type SelectListScenario,
+  type SelectListTestProps,
+  VIEWPORT_HEIGHT,
+} from './SelectList.e2e-constants';
+
+const createItems = (count: number): SelectItem[] =>
+  Array.from({ length: count }, (_, index) => ({
+    value: `option${index + 1}`,
+    option: `Option ${index + 1}`,
+  }));
+
+const longItems: SelectItem[] = [
+  {
+    value: 'es',
+    option: 'Fecha límite personalizada para la respuesta del agente',
+  },
+  {
+    value: 'pt',
+    option: 'Prazo personalizado para a resposta do agente de inteligência',
+  },
+  { value: 'word', option: 'Supercalifragilisticexpialidocious-deadline' },
+];
+
+/**
+ * Two classes, like the consumer rules that move the list under the button:
+ * they outweigh the single class of the list.
+ */
+const consumerStyles = `
+  .${SELECT_CLASS_NAME} .${LIST_CLASS_NAME} {
+    top: ${CONSUMER_TOP}px;
+  }
+`;
+
+interface TestSelectProps {
+  items: SelectItem[];
+  footer?: React.ReactNode;
+  isFlipAllowed?: boolean;
+  isOpenedByDefault?: boolean;
+}
+
+const TestSelect = (props: TestSelectProps) => {
+  const { items, footer, isFlipAllowed, isOpenedByDefault = true } = props;
+
+  return (
+    <Select
+      theme={SelectRootTheme}
+      className={SELECT_CLASS_NAME}
+      defaultValue={items[0]}
+      isDefaultOpen={isOpenedByDefault}
+    >
+      <Select.Button theme={SelectButtonLightTheme}>
+        <Select.Value placeholder="Select option" />
+        <Select.Arrow theme={SelectArrowTheme} />
+      </Select.Button>
+      <Select.List
+        theme={SelectListTheme}
+        className={LIST_CLASS_NAME}
+        footer={footer}
+        avoidCollisions={isFlipAllowed}
+      >
+        {items.map((item, index) => (
+          <Select.Item
+            theme={SelectItemTheme}
+            key={item.value}
+            item={item}
+            index={index}
+          />
+        ))}
+      </Select.List>
+    </Select>
+  );
+};
+
+/**
+ * Fixes the Select to the bottom of the viewport: the list above it fits,
+ * so the page does not scroll and the snapshot stays the same.
+ */
+const AtViewportBottom = (props: { children: React.ReactNode }) => {
+  const { children } = props;
+
+  return (
+    <div style={{ height: VIEWPORT_HEIGHT }}>
+      <div style={{ position: 'fixed', left: 32, right: 32, bottom: 8 }}>
+        {children}
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Puts the Select near the bottom of the viewport with page content under it:
+ * the list does not fit below, and the page can scroll.
+ */
+const AtPageBottom = (props: { children: React.ReactNode }) => {
+  const { children } = props;
+
+  return (
+    <div style={{ margin: '0 24px' }}>
+      <div style={{ height: 150 }} />
+      {children}
+      <div style={{ height: 400 }} />
+    </div>
+  );
+};
+
+const renderScenario = (scenario: SelectListScenario) => {
+  switch (scenario) {
+    case 'scrolled':
+      return (
+        <div style={{ height: 260, margin: '0 24px' }}>
+          <TestSelect items={createItems(12)} />
+        </div>
+      );
+    case 'consumerTopAtViewportBottom':
+      return (
+        <>
+          <style>{consumerStyles}</style>
+          <AtViewportBottom>
+            <TestSelect items={createItems(5)} />
+          </AtViewportBottom>
+        </>
+      );
+    case 'moreSpaceBelow':
+      return (
+        <div style={{ height: VIEWPORT_HEIGHT, margin: '0 24px' }}>
+          <div style={{ height: 40 }} />
+          <TestSelect items={createItems(12)} />
+        </div>
+      );
+    case 'modalBodyBottom':
+      return (
+        <div
+          style={{
+            height: 220,
+            margin: '0 24px',
+            overflow: 'auto',
+            border: '1px dashed currentColor',
+          }}
+        >
+          <div style={{ height: 160 }} />
+          <TestSelect items={createItems(5)} />
+          <div style={{ height: 20 }} />
+        </div>
+      );
+    case 'longContent':
+      return (
+        <div style={{ height: 240, width: 260, margin: '0 24px' }}>
+          <TestSelect
+            items={longItems}
+            footer={
+              <div style={{ padding: 8 }}>
+                Escriba una fecha límite propia: la respuesta del agente
+                esperará hasta esa hora.
+              </div>
+            }
+          />
+        </div>
+      );
+    case 'narrowParent':
+      return (
+        <div style={{ height: 140, width: 120, margin: '0 24px' }}>
+          <TestSelect items={longItems} />
+        </div>
+      );
+    case 'pageBottom':
+      return (
+        <AtPageBottom>
+          <TestSelect items={createItems(5)} />
+        </AtPageBottom>
+      );
+    case 'footerField':
+      return (
+        <>
+          <TestSelect
+            items={createItems(3)}
+            footer={<input aria-label="custom value" />}
+          />
+          <button type="button">next</button>
+        </>
+      );
+    case 'closed':
+      return <TestSelect items={createItems(5)} isOpenedByDefault={false} />;
+    case 'pageBottomWithoutFlip':
+      return (
+        <AtPageBottom>
+          <TestSelect items={createItems(5)} isFlipAllowed={false} />
+        </AtPageBottom>
+      );
+    default:
+      return null;
+  }
+};
+
+export const SelectListPlaygroundItem = (
+  props: ComponentPlaygroundProps<SelectListTestProps>
+) => {
+  const { appearance, props: itemProps } = props;
+
+  return (
+    <ComponentPlayground<SelectListTestProps>
+      appearance={appearance}
+      props={itemProps}
+    >
+      {({ scenario }) => renderScenario(scenario)}
+    </ComponentPlayground>
+  );
+};
