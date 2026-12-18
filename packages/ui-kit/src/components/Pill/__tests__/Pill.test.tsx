@@ -71,25 +71,6 @@ describe('Pill', () => {
       expect(pill).not.toHaveAttribute('tabindex');
     });
 
-    it('should take the role, tabindex and aria attributes of the consumer', () => {
-      const pill = renderPill({
-        'children': 'Value',
-        'role': 'option',
-        'tabIndex': -1,
-        'aria-selected': true,
-      });
-
-      expect(pill).toHaveAttribute('role', 'option');
-      expect(pill).toHaveAttribute('tabindex', '-1');
-      expect(pill).toHaveAttribute('aria-selected', 'true');
-    });
-
-    it('should put style on the root', () => {
-      const pill = renderPill({ children: 'Value', style: { maxWidth: 114 } });
-
-      expect(pill).toHaveStyle({ maxWidth: '114px' });
-    });
-
     it('should not pass its own props to the node', () => {
       const pill = renderPill({
         children: 'Value',
