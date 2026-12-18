@@ -16,6 +16,7 @@ services:
       "
     volumes:
       # Mount monorepo root so workspace resolution and @storybook-utils alias work.
+      # `playwright/.cache` stays in this mount: a named volume is shared by all worktrees.
       - ../../:/app
       # Per-workspace node_modules: prevent host dirs from leaking in, persist between runs.
       - yarn_cache:/yarn
@@ -23,7 +24,6 @@ services:
       - ui_kit_node_modules_cache:/app/packages/ui-kit/node_modules
       - storybook_node_modules_cache:/app/packages/storybook/node_modules
       - tokens_node_modules_cache:/app/packages/tokens/node_modules
-      - playwright_cache:/app/packages/ui-kit/playwright/.cache
       # Exclude build artifacts that don't belong in the container.
       - /app/packages/ui-kit/.cache
       - /app/packages/ui-kit/.swc
@@ -34,4 +34,3 @@ volumes:
   ui_kit_node_modules_cache:
   storybook_node_modules_cache:
   tokens_node_modules_cache:
-  playwright_cache:

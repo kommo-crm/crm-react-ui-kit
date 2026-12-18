@@ -11,6 +11,7 @@ paths:
 - The props type extends the attributes of the element that is really rendered, through `React.ComponentPropsWithoutRef`.
 - A prop type is as narrow as what the component supports at runtime. Every value the type allows works: `0`, negative numbers, an empty string, an empty array, `null`.
 - A stateful component supports both the controlled and the uncontrolled mode and stays in the mode it was mounted in.
+- A size is a separate theme, `<Component>Theme` and `<Component>SmallTheme`, not a `size` prop, as in `Checkbox` and `ButtonIcon`.
 - Every public prop has JSDoc that tells the consumer what the type does not show, plus `@default` when a default exists.
 - The type of an existing public prop, its default and its DOM output stay backward compatible. A planned breaking change is marked `@uikit-v2 Issue: #<number>` at its place in the code.
 - Code that relies on private behaviour of Radix or of another component carries a comment next to it: what it relies on and what breaks on upgrade.

@@ -14,6 +14,9 @@ export type ControlledVisuallyHiddenInputProps<T> =
      * Used for a controlled checkbox along with `onChange`.
      */
     isChecked: boolean;
+    /**
+     * Not allowed together with `isChecked`.
+     */
     isDefaultChecked?: never;
   };
 
@@ -25,6 +28,9 @@ export type UncontrolledVisuallyHiddenInputProps<T> =
      * Used for uncontrolled checkbox.
      */
     isDefaultChecked?: boolean;
+    /**
+     * Not allowed together with `isDefaultChecked`.
+     */
     isChecked?: never;
   };
 

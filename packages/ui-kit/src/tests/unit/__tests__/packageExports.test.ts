@@ -21,11 +21,20 @@ describe('package.json', () => {
       join(COMPONENTS_DIR, name, `${name}.module.css`)
     );
 
-    expect(manifest.exports).toHaveProperty([`./${name}`]);
-    expect(manifest.typesVersions['*']).toHaveProperty([name]);
+    expect(manifest.exports).toHaveProperty(
+      [`./${name}`],
+      `./dist/components/${name}/index.js`
+    );
+    expect(manifest.typesVersions['*']).toHaveProperty(
+      [name],
+      [`./dist/components/${name}/index.d.ts`]
+    );
 
     if (hasStyles) {
-      expect(manifest.exports).toHaveProperty([`./assets/${name}.css`]);
+      expect(manifest.exports).toHaveProperty(
+        [`./assets/${name}.css`],
+        `./dist/assets/${name}.css`
+      );
     }
   });
 });
