@@ -37,6 +37,10 @@ describe('TextArea', () => {
     },
   });
 
+  it('should be defined', () => {
+    expect(TextArea).toBeDefined();
+  });
+
   it('should not call onChange function if disabled', async () => {
     const mockFn = renderTextArea({ isDisabled: true });
 
