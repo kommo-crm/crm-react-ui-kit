@@ -34,14 +34,30 @@ const themeMap = {
 const USAGE = `
 import { Pill, PillSmallTheme } from '@kommo-crm/crm-react-ui-kit/Pill';
 
-const VipTagTheme = {
-  ...PillSmallTheme,
-  '--crm-ui-kit-pill-border-color': '#10599D',
-  '--crm-ui-kit-pill-overlay-color': '#10599D4D',
+const tagThemes = new Map();
+
+/**
+ * Creates the theme of a tag color once. A color from data is checked
+ * first: theme values go into a style element as is.
+ */
+const getTagTheme = (color) => {
+  if (!/^[\\da-f]{6}$/i.test(color)) {
+    return PillSmallTheme;
+  }
+
+  if (!tagThemes.has(color)) {
+    tagThemes.set(color, {
+      ...PillSmallTheme,
+      '--crm-ui-kit-pill-border-color': \`#\${color}\`,
+      '--crm-ui-kit-pill-overlay-color': \`#\${color}4D\`,
+    });
+  }
+
+  return tagThemes.get(color);
 };
 
 function App() {
-  return <Pill theme={VipTagTheme}>${i18n.t('VIP')}</Pill>;
+  return <Pill theme={getTagTheme('10599D')}>${i18n.t('VIP')}</Pill>;
 }
 `;
 
