@@ -563,6 +563,16 @@ export default tseslint.config(
     },
   },
   {
+    /** Test helpers declare tests too, so they must not focus or skip them. */
+    files: ['**/src/tests/unit/*.{ts,tsx}'],
+    plugins: { jest },
+    rules: {
+      'jest/no-disabled-tests': 'error',
+      'jest/no-focused-tests': 'error',
+      'jest/no-test-prefixes': 'error',
+    },
+  },
+  {
     /** Storybook runs `render` as a component, Playwright fixtures call `use`. */
     files: ['**/*.stories.tsx', '**/tests/e2e/**'],
     rules: { 'react-hooks/rules-of-hooks': 'off' },
