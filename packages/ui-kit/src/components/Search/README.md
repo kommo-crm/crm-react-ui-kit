@@ -1,11 +1,12 @@
 # `Search` Component Usage Documentation
 
-A compound component for a search field: a magnifier, a text input and a clear button. `Search` stores the query and shows the clear button while the query is not empty.
+An internal compound component for a search field: a magnifier, a text input and a clear button. `Search` stores the query and shows the clear button while the query is not empty.
+
+`Search` is not exported from the package. A component of the kit that needs a search field renders it and exposes it through its own parts and theme, as `Select` exposes the internal `SelectButton` as `Select.Button` and `DropdownListTheme` as `SelectListTheme`. For the same reason `Search` has no stories and no e2e snapshots of its own: the stories and snapshots of the component that renders it cover the field.
 
 ## Table of Contents
 
 - [Overview](#overview)
-- [Installation](#installation)
 - [Basic Usage](#basic-usage)
 - [Component API](#component-api)
 - [Controlled and Uncontrolled Modes](#controlled-and-uncontrolled-modes)
@@ -25,17 +26,11 @@ A compound component for a search field: a magnifier, a text input and a clear b
 
 `Search.Icon` and `Search.Clear` render the kit icons. Pass `children` to show your own icon instead.
 
-## Installation
-
-```typescript
-import { Search, SearchTheme } from '@kommo-crm/crm-react-ui-kit/Search';
-```
-
 ## Basic Usage
 
 ```tsx
 import { useState } from 'react';
-import { Search, SearchTheme } from '@kommo-crm/crm-react-ui-kit/Search';
+import { Search, SearchTheme } from '@ui-kit/components/Search';
 
 function ContactsSearch() {
   const [query, setQuery] = useState('');
@@ -109,7 +104,7 @@ import {
   Search,
   SearchTheme,
   type SearchThemeType,
-} from '@kommo-crm/crm-react-ui-kit/Search';
+} from '@ui-kit/components/Search';
 
 const BorderlessSearchTheme: SearchThemeType = {
   ...SearchTheme,

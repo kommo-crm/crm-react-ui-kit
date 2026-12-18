@@ -183,13 +183,4 @@ export default {
 
   /* ScrollArea */
   'Long text': 'Long Text',
-
-  /**
-   * Search
-   */
-  'Search': 'Search',
-  'Search contacts': 'Search contacts',
-  'Search typed query': 'Eur',
-  'Search long query': 'Argentine convertible peso of the year',
-  'Long Texts': 'Long Texts',
 };

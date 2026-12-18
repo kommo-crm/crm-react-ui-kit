@@ -7,6 +7,7 @@ const COMPONENTS_DIR = join(__dirname, '../../../components');
 const INTERNAL = [
   'BaseInput',
   'DropdownList',
+  'Search',
   'SelectButton',
   'VisuallyHiddenInput',
 ];
