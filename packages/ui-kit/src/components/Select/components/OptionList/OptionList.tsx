@@ -70,11 +70,17 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     onHoveredIndexChange(index);
   };
 
+  /**
+   * Enter without a highlighted option asks to open the list, which
+   * is open already: the Select is told only of a change.
+   */
   const handleListToggle = useCallback(
     (toggle: boolean) => {
-      onOpen(toggle);
+      if (toggle !== isOpened) {
+        onOpen(toggle);
+      }
     },
-    [onOpen]
+    [onOpen, isOpened]
   );
 
   const handleItemSelect = useCallback(
@@ -124,13 +130,17 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
 
   /**
    * Escape is left to the list box, which closes the list once for every
-   * part. The navigation would close it by `code`, which differs from `key`
-   * when Escape is mapped to another key.
+   * part and knows Escape by `key`. The navigation knows it by `code`,
+   * so it gets neither Escape nor another key in the place of Escape.
    */
   const handleKeyDown = (event: KeyboardEvent<L>) => {
     onKeyDown?.(event);
 
-    if (!event.defaultPrevented && event.key !== 'Escape') {
+    if (
+      !event.defaultPrevented &&
+      event.key !== 'Escape' &&
+      event.code !== 'Escape'
+    ) {
       navigate(event);
     }
   };

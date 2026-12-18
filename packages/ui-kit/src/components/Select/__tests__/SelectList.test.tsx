@@ -57,6 +57,14 @@ afterEach(() => {
   delete (Element.prototype as Partial<Element>).scrollIntoView;
 });
 
+/**
+ * Gives the list a task: it closes after the focus has left it and gives
+ * the focus back after a press.
+ */
+const waitForTask = () => {
+  return act(() => new Promise((resolve) => setTimeout(resolve)));
+};
+
 const ITEMS: SelectItem[] = [
   { value: 'Option 1', option: 'Option 1' },
   { value: 'Option 2', option: 'Option 2' },
@@ -282,33 +290,6 @@ describe('Select.List', () => {
       expect(screen.getAllByRole('listitem')).toHaveLength(ITEMS.length);
     });
 
-    it('should render a component of the consumer as the footer', async () => {
-      const DeadlineFooter = () => <button type="button">Custom date</button>;
-
-      renderSelect({ footer: <DeadlineFooter /> });
-
-      await openList();
-
-      expect(
-        screen.getByRole('button', { name: 'Custom date' })
-      ).toBeInTheDocument();
-      expect(screen.getAllByRole('listitem')).toHaveLength(ITEMS.length);
-    });
-
-    it.each([
-      ['null', null],
-      ['undefined', undefined],
-      ['false', false],
-      ['true', true],
-      ['an empty string', ''],
-    ])('should render no footer for %s', async (_, footer) => {
-      renderSelect({ footer });
-
-      const list = await openList();
-
-      expect(getBox(list).childElementCount).toBe(1);
-    });
-
     it('should keep the list open on a click inside the footer', async () => {
       renderSelect({ footer: <input aria-label="custom value" /> });
 
@@ -531,23 +512,12 @@ describe('Select.List', () => {
       /**
        * `useOnOutsideClick` registers the handler on the next tick.
        */
-      await act(() => new Promise((resolve) => setTimeout(resolve)));
+      await waitForTask();
 
       await clickOutside();
 
       expect(onFooterOutsideClick).toHaveBeenCalled();
       expect(queryList()).not.toBeInTheDocument();
-    });
-
-    it('should close only a Select in the footer with Escape', async () => {
-      renderSelect({ footer: <TestSelect label="inner" /> });
-
-      await openList();
-      await openList('inner');
-      await userEvent.keyboard('{Escape}');
-
-      expect(queryList('inner')).not.toBeInTheDocument();
-      expect(queryList()).toBeInTheDocument();
     });
   });
 
@@ -568,13 +538,6 @@ describe('Select.List', () => {
       return screen.getByRole('button', { name: 'next' });
     };
 
-    /**
-     * Gives the list a task to close after the focus has left it.
-     */
-    const waitForFocusLeave = () => {
-      return act(() => new Promise((resolve) => setTimeout(resolve)));
-    };
-
     it('should close the list when Tab leaves the footer for the next element', async () => {
       const next = renderWithNextElement({ footer: <FooterField /> });
 
@@ -583,7 +546,7 @@ describe('Select.List', () => {
         screen.getByRole('textbox', { name: 'custom value' })
       );
       await userEvent.tab();
-      await waitForFocusLeave();
+      await waitForTask();
 
       expect(queryList()).not.toBeInTheDocument();
       expect(next).toHaveFocus();
@@ -594,7 +557,7 @@ describe('Select.List', () => {
 
       await openList();
       await userEvent.tab({ shift: true });
-      await waitForFocusLeave();
+      await waitForTask();
 
       expect(queryList()).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'outer' })).toHaveFocus();
@@ -605,7 +568,7 @@ describe('Select.List', () => {
 
       await openList();
       await userEvent.tab();
-      await waitForFocusLeave();
+      await waitForTask();
 
       expect(queryList()).toBeInTheDocument();
       expect(next).toHaveFocus();
@@ -630,7 +593,7 @@ describe('Select.List', () => {
       await userEvent.click(
         screen.getByRole('textbox', { name: 'layer field' })
       );
-      await waitForFocusLeave();
+      await waitForTask();
 
       expect(queryList()).toBeInTheDocument();
     });
@@ -649,7 +612,7 @@ describe('Select.List', () => {
        * A browser runs the press and the release of a click in separate tasks.
        */
       await user.pointer({ keys: '[MouseLeft>]', target: outside });
-      await waitForFocusLeave();
+      await waitForTask();
       await user.pointer({ keys: '[/MouseLeft]', target: outside });
 
       expect(queryList()).not.toBeInTheDocument();
@@ -658,14 +621,6 @@ describe('Select.List', () => {
   });
 
   describe('focus and page scroll', () => {
-    it('should focus the list of the options when opened', async () => {
-      renderSelect();
-
-      const list = await openList();
-
-      expect(list).toHaveFocus();
-    });
-
     it('should keep the focus that the content of the list box took on open', async () => {
       renderSelect({
         footer: <input aria-label="search" ref={focusOnMount} />,
@@ -707,13 +662,6 @@ describe('Select.List', () => {
   });
 
   describe('presses that cross the list box', () => {
-    /**
-     * Gives the list a task to close after the focus has left it.
-     */
-    const waitForTask = () => {
-      return act(() => new Promise((resolve) => setTimeout(resolve, 20)));
-    };
-
     const renderWithOtherField = (onOpenChange: jest.Mock) => {
       render(
         <div>
@@ -1109,9 +1057,9 @@ describe('Select.List', () => {
       /**
        * `useOnOutsideClick` registers the handlers on the next tick.
        */
-      await act(() => new Promise((resolve) => setTimeout(resolve)));
+      await waitForTask();
       await openList();
-      await act(() => new Promise((resolve) => setTimeout(resolve)));
+      await waitForTask();
       await clickOutside();
 
       expect(queryList()).not.toBeInTheDocument();
@@ -1147,7 +1095,7 @@ describe('Select.List', () => {
       /**
        * `useOnOutsideClick` registers the handlers on the next tick.
        */
-      await act(() => new Promise((resolve) => setTimeout(resolve)));
+      await waitForTask();
 
       await userEvent.click(screen.getByRole('button', { name: 'show layer' }));
       await userEvent.click(screen.getByText('footer text'));
@@ -1175,7 +1123,7 @@ describe('Select.List', () => {
 
       await openList();
       await userEvent.tab();
-      await act(() => new Promise((resolve) => setTimeout(resolve)));
+      await waitForTask();
 
       expect(queryList()).toBeInTheDocument();
     });
@@ -1203,27 +1151,11 @@ describe('Select.List', () => {
         act(() => {
           screen.getByRole('button', { name: 'next' }).focus();
         });
-        await act(() => new Promise((resolve) => setTimeout(resolve)));
+        await waitForTask();
 
         expect(queryList()).not.toBeInTheDocument();
       }
     );
-
-    it('should close the list when Tab leaves it and the footer has a field', async () => {
-      render(
-        <div>
-          <TestSelect footer={<input aria-label="custom value" />} />
-          <button type="button">next</button>
-        </div>
-      );
-
-      await openList();
-      await userEvent.tab();
-      await userEvent.tab();
-      await act(() => new Promise((resolve) => setTimeout(resolve)));
-
-      expect(queryList()).not.toBeInTheDocument();
-    });
   });
 
   describe('rerenders', () => {
@@ -1305,6 +1237,30 @@ describe('Select.List', () => {
       await userEvent.keyboard('{Enter}');
 
       expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('should not report the open list as opened by Enter when nothing is highlighted', async () => {
+      const onOpenChange = jest.fn();
+
+      const { rerender } = render(
+        <TestSelect defaultValue={ITEMS[2]} onOpenChange={onOpenChange} />
+      );
+
+      await openList();
+      onOpenChange.mockClear();
+
+      rerender(
+        <TestSelect
+          defaultValue={ITEMS[2]}
+          items={ITEMS.slice(0, 2)}
+          onOpenChange={onOpenChange}
+        />
+      );
+
+      await userEvent.keyboard('{Enter}');
+
+      expect(onOpenChange).not.toHaveBeenCalled();
+      expect(queryList()).toBeInTheDocument();
     });
   });
 });

@@ -206,7 +206,10 @@ describe('Select', () => {
       renderSelect();
 
       fireEvent.click(screen.getByRole('button'));
-      fireEvent.keyDown(screen.getByRole('list'), { code: 'Escape' });
+      fireEvent.keyDown(screen.getByRole('list'), {
+        key: 'Escape',
+        code: 'Escape',
+      });
 
       expect(screen.queryByRole('list')).not.toBeInTheDocument();
     });
