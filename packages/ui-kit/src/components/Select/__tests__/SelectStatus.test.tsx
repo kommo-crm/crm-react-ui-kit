@@ -651,4 +651,35 @@ describe('Select.Viewport onLoadMore', () => {
 
     expect(onLoadMore).toHaveBeenCalledTimes(2);
   });
+  it('should be called for the options of a new query even with the same number', () => {
+    const onLoadMore = jest.fn();
+    const renderSearch = (query: string) => (
+      <Select.Search theme={SearchTheme} filter={null} value={query}>
+        <Search.Input aria-label="Search" />
+      </Select.Search>
+    );
+
+    const { rerender } = render(
+      <StatusSelect
+        search={renderSearch('eu')}
+        options={renderItems(ITEMS)}
+        onLoadMore={onLoadMore}
+      />
+    );
+
+    expect(onLoadMore).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <StatusSelect
+        search={renderSearch('us')}
+        options={renderItems(ITEMS)}
+        onLoadMore={onLoadMore}
+      />
+    );
+    act(() => {
+      jest.advanceTimersByTime(150);
+    });
+
+    expect(onLoadMore).toHaveBeenCalledTimes(2);
+  });
 });

@@ -125,6 +125,45 @@ describe('Search', () => {
     expect(getInput()).toHaveValue('');
   });
 
+  it('should stay controlled when the value is gone after the mount', async () => {
+    const handleChange = jest.fn();
+    const renderWith = (props: Partial<SearchProps>) => (
+      <Search theme={SearchTheme} onChange={handleChange} {...props}>
+        <Search.Input aria-label="Search contacts" />
+      </Search>
+    );
+
+    const { rerender } = render(renderWith({ value: 'eu' }));
+
+    rerender(renderWith({}));
+
+    expect(getInput()).toHaveValue('');
+
+    await userEvent.type(getInput(), 'r');
+
+    expect(handleChange).toHaveBeenCalledWith('r');
+    expect(getInput()).toHaveValue('');
+  });
+
+  it('should stay uncontrolled when a value comes after the mount', async () => {
+    const handleChange = jest.fn();
+    const renderWith = (props: Partial<SearchProps>) => (
+      <Search theme={SearchTheme} onChange={handleChange} {...props}>
+        <Search.Input aria-label="Search contacts" />
+      </Search>
+    );
+
+    const { rerender } = render(renderWith({}));
+
+    rerender(renderWith({ value: 'eu' }));
+
+    expect(getInput()).toHaveValue('');
+
+    await userEvent.type(getInput(), 'r');
+
+    expect(getInput()).toHaveValue('r');
+  });
+
   it('should follow the value of the parent in controlled mode', async () => {
     const ControlledSearch = () => {
       const [query, setQuery] = useState('');

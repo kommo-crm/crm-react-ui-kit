@@ -90,6 +90,22 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
     null
   );
 
+  const searchFieldsRef = useRef<object[]>([]);
+
+  const [searchOwner, setSearchOwner] = useState<object | null>(null);
+
+  const registerSearch = useCallback((field: object) => {
+    searchFieldsRef.current = [...searchFieldsRef.current, field];
+    setSearchOwner(field);
+
+    return () => {
+      searchFieldsRef.current = searchFieldsRef.current.filter(
+        (mountedField) => mountedField !== field
+      );
+      setSearchOwner(searchFieldsRef.current.at(-1) ?? null);
+    };
+  }, []);
+
   const [statusCounts, setStatusCounts] = useState<
     Record<SelectStatusKind, number>
   >({ loading: 0, error: 0 });
@@ -280,6 +296,8 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
         listId={listId}
         registerNavigation={registerNavigation}
         setSearchState={setSearchState}
+        registerSearch={registerSearch}
+        searchOwner={searchOwner}
         registerStatus={registerStatus}
         areOptionsHidden={areOptionsHidden}
         setOptionsCount={setOptionsCount}

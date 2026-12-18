@@ -46,6 +46,15 @@ describe('createDefaultFilter', () => {
     expect(matches('a ab', item('ab a'))).toBe(true);
   });
 
+  it('should check a long query of words found in many option words without trying every order', () => {
+    const title = Array.from({ length: 14 }, (_, index) => `a${index}`).join(
+      ' '
+    );
+
+    expect(matches(`${'a '.repeat(13)}z`, item(title))).toBe(false);
+    expect(matches(`${'a '.repeat(13)}a13`, item(title))).toBe(true);
+  }, 1000);
+
   it('should treat special characters of the query as text', () => {
     expect(matches('(eu', item('Euro (EU)'))).toBe(true);
     expect(matches('+1', item('Phone +1'))).toBe(true);

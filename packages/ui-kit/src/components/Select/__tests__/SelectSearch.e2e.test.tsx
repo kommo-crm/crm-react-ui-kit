@@ -75,6 +75,37 @@ const trackListFocus = (page: Page) => {
   });
 };
 
+/**
+ * Returns the color of the `::placeholder` rule of an input, or null without
+ * the rule. Chrome gives `getComputedStyle` of `::placeholder` the color of
+ * the input, so we resolve the rule color on an element next to the input.
+ */
+const readPlaceholderColor = (node: Element) => {
+  const rule = Array.from(document.styleSheets)
+    .flatMap((sheet) => Array.from(sheet.cssRules))
+    .find(
+      (cssRule): cssRule is CSSStyleRule =>
+        cssRule instanceof CSSStyleRule &&
+        cssRule.selectorText.endsWith('::placeholder') &&
+        node.matches(cssRule.selectorText.replace('::placeholder', ''))
+    );
+
+  if (!rule) {
+    return null;
+  }
+
+  const probe = document.createElement('span');
+
+  probe.style.color = rule.style.color;
+  node.parentElement?.append(probe);
+
+  const { color } = getComputedStyle(probe);
+
+  probe.remove();
+
+  return color;
+};
+
 const getBox = (page: Page) => page.locator(`.${SEARCH_LIST_CLASS_NAME}`);
 
 const getInput = (page: Page) => page.getByRole('combobox', { name: 'Search' });
@@ -128,6 +159,15 @@ test.describe('Select Search Behaviour', () => {
     expect(
       await page.evaluate(() => document.body.dataset.listFocused)
     ).toBeUndefined();
+
+    /**
+     * Shows that the tracker marks a focused list.
+     */
+    await getBox(page).locator('ul').focus();
+
+    expect(await page.evaluate(() => document.body.dataset.listFocused)).toBe(
+      'true'
+    );
   });
 
   test('typing filters the options and the clear button brings them back', async ({
@@ -295,7 +335,6 @@ const SEARCH_COLORS: Record<Appearance, Record<string, string>> = {
     field: 'rgb(255, 255, 255)',
     divider: 'rgb(197, 197, 197)',
     placeholder: 'rgb(146, 152, 155)',
-    placeholderHex: '#92989b',
     text: 'rgb(54, 59, 68)',
     link: 'rgb(0, 87, 169)',
   },
@@ -303,7 +342,6 @@ const SEARCH_COLORS: Record<Appearance, Record<string, string>> = {
     field: 'rgb(21, 48, 67)',
     divider: 'rgb(89, 102, 131)',
     placeholder: 'rgb(127, 139, 164)',
-    placeholderHex: '#7f8ba4',
     text: 'rgb(242, 242, 242)',
     link: 'rgb(22, 145, 255)',
   },
@@ -322,7 +360,7 @@ test.describe('Select Search Design', () => {
     'Sizes of the theme do not depend on the engine'
   );
 
-  test('the field is 36 px high with the icon, the query and the clear button of the design', async ({
+  test('the field is 36 px high plus its bottom line, with the icon, the query and the clear button of the design', async ({
     mount,
     page,
     appearance,
@@ -400,17 +438,9 @@ test.describe('Select Search Design', () => {
     );
     await waitForPlacement(page);
 
-    /**
-     * Chrome gives `getComputedStyle` of `::placeholder` the color of the input,
-     * so we read the variable that the placeholder rule takes.
-     */
-    const placeholder = await getInput(page).evaluate((node) =>
-      getComputedStyle(node)
-        .getPropertyValue('--crm-ui-kit-search-placeholder-color')
-        .trim()
-    );
+    const placeholder = await getInput(page).evaluate(readPlaceholderColor);
 
-    expect(placeholder).toBe(SEARCH_COLORS[appearance].placeholderHex);
+    expect(placeholder).toBe(SEARCH_COLORS[appearance].placeholder);
     await expect(
       getBox(page).locator('> div').first().locator('> button')
     ).toHaveCount(0);

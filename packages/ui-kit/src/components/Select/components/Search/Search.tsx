@@ -62,22 +62,37 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
   const {
     onKeyDown: navigate,
     setSearchState,
+    registerSearch,
+    searchOwner,
     listId,
   } = useSelectListContext(SEARCH_DISPLAY_NAME);
+
+  const { current: field } = useRef({});
+
+  useLayoutEffect(() => registerSearch(field), [registerSearch, field]);
+
+  /**
+   * Of several fields in one list box the last mounted one is shown: the
+   * others keep their state but render nothing and leave the query alone.
+   */
+  const isShown = searchOwner === null || searchOwner === field;
 
   const { isLoading, isError, optionsCount } = useContext(SelectStatusContext);
 
   /**
-   * The field points to the options only while they are rendered:
-   * `Select.Loading` and `Select.Error` hide them.
+   * The field points to the listbox only while it is rendered:
+   * `Select.Loading` and `Select.Error` hide it. With no option found
+   * the listbox stays, empty.
    */
-  const shownCount = isLoading || isError ? 0 : (optionsCount ?? 0);
+  const isListShown = !isLoading && !isError;
+
+  const shownCount = isListShown ? (optionsCount ?? 0) : 0;
 
   const inputAriaProps: SearchInputAriaProps = {
     'role': 'combobox',
     'aria-expanded': true,
     'aria-autocomplete': 'list',
-    'aria-controls': shownCount > 0 ? listId : undefined,
+    'aria-controls': isListShown ? listId : undefined,
     'aria-activedescendant':
       hoveredIndex >= 0 && hoveredIndex < shownCount
         ? getOptionId(listId, hoveredIndex)
@@ -112,15 +127,25 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
     [isControlled, onChange]
   );
 
+  /**
+   * Sets the query again when the shown field changes: the field that stops
+   * being shown clears it on the way out.
+   */
   useLayoutEffect(() => {
-    setSearchState({ query: appliedQuery, filter });
-  }, [appliedQuery, filter, setSearchState]);
+    if (isShown) {
+      setSearchState({ query: appliedQuery, filter });
+    }
+  }, [isShown, searchOwner, appliedQuery, filter, setSearchState]);
 
   useLayoutEffect(() => {
+    if (!isShown) {
+      return undefined;
+    }
+
     return () => {
       setSearchState(null);
     };
-  }, [setSearchState]);
+  }, [isShown, setSearchState]);
 
   /**
    * The list box renders its parts only while open, so the field mounts on
@@ -189,6 +214,10 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
 
     navigate(event);
   };
+
+  if (!isShown) {
+    return null;
+  }
 
   return (
     <Search

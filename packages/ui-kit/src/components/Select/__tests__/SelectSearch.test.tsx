@@ -396,6 +396,24 @@ describe('Select.Search', () => {
       expect(getInput()).toHaveValue('eu');
     });
 
+    it('should stay controlled when the value is gone after the mount', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+
+      const { rerender } = render(
+        <SearchSelect searchProps={{ value: 'eu', onChange }} />
+      );
+
+      rerender(<SearchSelect searchProps={{ onChange }} />);
+
+      expect(getInput()).toHaveValue('');
+
+      await user.type(getInput(), 'r');
+
+      expect(onChange).toHaveBeenCalledWith('r');
+      expect(getInput()).toHaveValue('');
+    });
+
     it.each([
       ['controlled', true],
       ['uncontrolled', false],
@@ -517,6 +535,53 @@ describe('Select.Search', () => {
   });
 });
 
+describe('Select.Search twice in a list box', () => {
+  const TwoFields = (props: {
+    isSecondShown: boolean;
+    firstQuery?: string;
+  }) => {
+    const { isSecondShown, firstQuery } = props;
+
+    return (
+      <InContent>
+        <Select.Search
+          theme={SearchTheme}
+          {...(firstQuery === undefined ? {} : { value: firstQuery })}
+        >
+          <Search.Input aria-label="First" />
+        </Select.Search>
+        {isSecondShown && (
+          <Select.Search theme={SearchTheme}>
+            <Search.Input aria-label="Second" />
+          </Select.Search>
+        )}
+      </InContent>
+    );
+  };
+
+  it('should show the last mounted field', () => {
+    render(<TwoFields isSecondShown />);
+
+    expect(
+      screen.getByRole('combobox', { name: 'Second' })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('combobox', { name: 'First' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('should show the first field with its query again when the last one unmounts', () => {
+    const { rerender } = render(<TwoFields isSecondShown firstQuery="peso" />);
+
+    expect(getOptionTexts()).toHaveLength(CURRENCIES.length);
+
+    rerender(<TwoFields isSecondShown={false} firstQuery="peso" />);
+
+    expect(screen.getByRole('combobox', { name: 'First' })).toHaveValue('peso');
+    expect(getOptionTexts()).toEqual(['Argentine Peso']);
+  });
+});
+
 describe('Select.Search ARIA', () => {
   it('should make the field a combobox of the listbox with the options', () => {
     render(<SearchSelect value={CURRENCIES[1]} />);
@@ -561,7 +626,7 @@ describe('Select.Search ARIA', () => {
     );
   });
 
-  it('should point the field nowhere when no option is shown', async () => {
+  it('should point the field to the empty listbox and to no option when no option is shown', async () => {
     const user = setupUser();
 
     const { rerender } = render(<SearchSelect />);
@@ -569,7 +634,10 @@ describe('Select.Search ARIA', () => {
     await user.keyboard('{ArrowDown}');
     rerender(<SearchSelect options={[]} searchProps={{ filter: null }} />);
 
-    expect(getInput()).not.toHaveAttribute('aria-controls');
+    expect(getInput()).toHaveAttribute(
+      'aria-controls',
+      screen.getByRole('listbox').id
+    );
     expect(getInput()).not.toHaveAttribute('aria-activedescendant');
   });
 

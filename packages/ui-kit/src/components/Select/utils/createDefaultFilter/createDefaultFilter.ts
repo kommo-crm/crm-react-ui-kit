@@ -5,37 +5,46 @@ const splitIntoWords = (text: string) =>
 
 /**
  * Checks that every query word is found inside its own word of the text.
- * Tries the next text word when a match leaves no word for the rest of the
- * query: "a ab" matches "ab a" only with "a" taken by the second word.
+ * A query word whose match leaves no word for another one takes another
+ * word: "a ab" matches "ab a" only with "a" taken by the second word.
+ *
+ * Pairs the words by augmenting paths: each query word searches the text
+ * words once, so a long query stays fast. Trying every order of the words
+ * would take seconds on a query of ten short words.
  */
-const matchesWords = (
-  textWords: string[],
-  queryWords: string[],
-  usedTextWords = new Set<number>(),
-  queryIndex = 0
-): boolean => {
-  if (queryIndex === queryWords.length) {
-    return true;
+const matchesWords = (textWords: string[], queryWords: string[]) => {
+  if (queryWords.length > textWords.length) {
+    return false;
   }
 
-  return textWords.some((textWord, textIndex) => {
-    if (
-      usedTextWords.has(textIndex) ||
-      !textWord.includes(queryWords[queryIndex])
-    ) {
+  /**
+   * Index of the query word that holds each text word; -1 — the word is free.
+   */
+  const holders = textWords.map(() => -1);
+
+  const takeWord = (queryIndex: number, visited: boolean[]): boolean =>
+    textWords.some((textWord, textIndex) => {
+      if (visited[textIndex] || !textWord.includes(queryWords[queryIndex])) {
+        return false;
+      }
+
+      visited[textIndex] = true;
+
+      if (holders[textIndex] === -1 || takeWord(holders[textIndex], visited)) {
+        holders[textIndex] = queryIndex;
+
+        return true;
+      }
+
       return false;
-    }
+    });
 
-    usedTextWords.add(textIndex);
-
-    if (matchesWords(textWords, queryWords, usedTextWords, queryIndex + 1)) {
-      return true;
-    }
-
-    usedTextWords.delete(textIndex);
-
-    return false;
-  });
+  return queryWords.every((_, queryIndex) =>
+    takeWord(
+      queryIndex,
+      textWords.map(() => false)
+    )
+  );
 };
 
 /**

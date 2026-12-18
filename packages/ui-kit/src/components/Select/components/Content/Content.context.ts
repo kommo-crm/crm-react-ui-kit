@@ -77,6 +77,15 @@ export interface SelectListContextProps extends ListNavigation {
    */
   setSearchState: (state: SelectSearchState | null) => void;
   /**
+   * Marks a `Select.Search` as mounted; returns the function that marks it
+   * as unmounted. Of several fields the last mounted one is shown.
+   */
+  registerSearch: (field: object) => () => void;
+  /**
+   * The `Select.Search` that is shown; null – no field has registered yet.
+   */
+  searchOwner: object | null;
+  /**
    * Marks a part that hides the options as mounted; returns the function
    * that marks it as unmounted.
    */

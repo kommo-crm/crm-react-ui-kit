@@ -298,17 +298,31 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
 
   const appliedQueryRef = useRef(query);
 
+  const hasSearchRef = useRef(searchState !== null);
+
   /**
    * A new query highlights the first found option, an empty one the value,
    * as on open. It runs before the browser paints, so Enter after
    * `flushSync` in the search field selects from the new options.
+   *
+   * The options of a new query are a new list for `onLoadMore` too. The query
+   * of a field that has just mounted is not: the field registers it after
+   * the options rendered, and the options stay the same.
    */
   useLayoutEffect(() => {
+    const hadSearch = hasSearchRef.current;
+
+    hasSearchRef.current = searchState !== null;
+
     if (appliedQueryRef.current === query) {
       return;
     }
 
     appliedQueryRef.current = query;
+
+    if (hadSearch) {
+      loadedCountRef.current = null;
+    }
 
     const valueIndex = value ? itemsMap[value.value] : undefined;
 

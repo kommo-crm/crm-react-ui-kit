@@ -83,6 +83,20 @@ describe('useAppliedQuery', () => {
     expect(handleSearch).toHaveBeenCalledTimes(1);
   });
 
+  it('should drop a pending query when the field returns to the applied one', () => {
+    const { result, rerender, handleSearch } = setup();
+
+    rerender({ query: 'eur' });
+    act(() => jest.advanceTimersByTime(SEARCH_DELAY));
+    rerender({ query: 'euro' });
+    act(() => jest.advanceTimersByTime(100));
+    rerender({ query: 'eur' });
+    act(() => jest.advanceTimersByTime(SEARCH_DELAY));
+
+    expect(result.current.appliedQuery).toBe('eur');
+    expect(handleSearch).toHaveBeenCalledTimes(1);
+  });
+
   it('should drop a pending query when the field is cleared before the delay', () => {
     const { result, rerender, handleSearch } = setup();
 
