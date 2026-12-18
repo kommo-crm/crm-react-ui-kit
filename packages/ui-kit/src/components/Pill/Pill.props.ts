@@ -17,8 +17,9 @@ export interface PillProps extends React.ComponentPropsWithoutRef<'span'> {
    */
   theme: PillThemeType;
   /**
-   * Value to show. It stays on one line. When it does not fit, it is trimmed
-   * with an ellipsis and the full text is shown in the browser tooltip.
+   * Value to show. It stays on one line and is trimmed with an ellipsis when
+   * it does not fit. When it is text, the browser tooltip always shows it in
+   * full.
    */
   children?: React.ReactNode;
   /**
