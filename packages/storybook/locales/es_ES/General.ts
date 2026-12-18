@@ -183,7 +183,9 @@ export default {
   /* ScrollArea */
   'Long text': 'Texto largo',
 
-  /* Pill */
+  /**
+   * Pill
+   */
   'VIP': 'VIP',
   'Partner': 'Socio',
 };
