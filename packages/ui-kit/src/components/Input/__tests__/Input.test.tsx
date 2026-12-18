@@ -39,6 +39,10 @@ describe('Input', () => {
     },
   });
 
+  it('should be defined', () => {
+    expect(Input).toBeDefined();
+  });
+
   it('should not call onChange function if disabled', async () => {
     const mockFn = renderInput({ isDisabled: true });
 
