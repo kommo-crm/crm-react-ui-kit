@@ -9,15 +9,21 @@ const FOCUSABLE_SELECTOR =
   'a[href], button, input, select, textarea, iframe, summary, [tabindex], [contenteditable]';
 
 /**
- * Checks whether Tab can reach the element. A hidden input and an element
- * that is not rendered keep `tabIndex` 0, so they are checked apart.
- * Without `checkVisibility` in the environment the element counts as shown.
+ * An editing host is tabbable by default even though its tabIndex is -1.
+ * Conversely, a hidden or inert field keeps its tabIndex but Tab skips it.
  */
 const isTabbable = (element: HTMLElement) => {
+  const isEditingHost =
+    element.isContentEditable &&
+    !element.parentElement?.isContentEditable &&
+    !element.hasAttribute('tabindex');
+
   return (
-    element.tabIndex >= 0 &&
+    (element.tabIndex >= 0 || isEditingHost) &&
     !element.matches(':disabled, input[type="hidden"]') &&
-    (typeof element.checkVisibility !== 'function' || element.checkVisibility())
+    !element.closest('[inert]') &&
+    (typeof element.checkVisibility !== 'function' ||
+      element.checkVisibility({ checkVisibilityCSS: true }))
   );
 };
 
@@ -231,8 +237,19 @@ export const useListFocusLeave = (
     [boxRef]
   );
 
-  const isLeftByPress = useCallback(() => {
-    return isLeftByPressRef.current;
+  const hasFocusInContent = useCallback(() => {
+    return focusedElementRef.current === document.activeElement;
+  }, []);
+
+  const consumeFocusLeaveByPress = useCallback(() => {
+    const leftByPress = isLeftByPressRef.current;
+
+    if (leftByPress) {
+      clearTimeout(timeoutIdRef.current);
+      isLeftByPressRef.current = false;
+    }
+
+    return leftByPress;
   }, []);
 
   const onBlurCapture = useCallback<UseListFocusLeaveResult['onBlurCapture']>(
@@ -260,5 +277,11 @@ export const useListFocusLeave = (
     [boxRef, listRef, scheduleFocusLeave]
   );
 
-  return { onFocusCapture, onBlurCapture, onMouseDown, isLeftByPress };
+  return {
+    hasFocusInContent,
+    onFocusCapture,
+    onBlurCapture,
+    onMouseDown,
+    consumeFocusLeaveByPress,
+  };
 };

@@ -484,8 +484,10 @@ const FooterSelect = (props: BaseSelectProps) => {
     DefaultSelectItems[0]
   );
   const [text, setText] = useState('');
+  const [isOpen, setIsOpen] = useState(false);
 
   const handleChange = (item: SelectItem) => {
+    props.onChange?.(item);
     setValue(item);
   };
 
@@ -493,9 +495,25 @@ const FooterSelect = (props: BaseSelectProps) => {
     setText(event.target.value);
   };
 
+  const handleOpenChange = (open: boolean) => {
+    props.onOpenChange?.(open);
+    setIsOpen(open);
+  };
+
+  const handleApply = () => {
+    handleChange({ value: text, option: text });
+    setIsOpen(false);
+  };
+
   return (
     <div style={{ width: 240 }}>
-      <Select.Root {...props} value={value} onChange={handleChange}>
+      <Select.Root
+        {...props}
+        value={value}
+        onChange={handleChange}
+        isOpen={isOpen}
+        onOpenChange={handleOpenChange}
+      >
         <Select.Button theme={SelectButtonLightTheme}>
           <Select.Value />
           <Select.Arrow theme={SelectArrowTheme} />
@@ -520,6 +538,13 @@ const FooterSelect = (props: BaseSelectProps) => {
                 placeholder={i18n.t('Value')}
                 onChange={handleTextChange}
               />
+              <button
+                type="button"
+                disabled={!text.trim()}
+                onClick={handleApply}
+              >
+                {i18n.t('Apply')}
+              </button>
             </div>
           </Select.Footer>
         </Select.Content>

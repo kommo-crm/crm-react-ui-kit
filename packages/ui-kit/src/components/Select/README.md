@@ -5,34 +5,53 @@ A compound component that picks one option from a list. The list opens in a box 
 ## Anatomy
 
 ```tsx
+import { useState } from 'react';
 import {
   Select,
+  type SelectItem,
   SelectRootTheme,
   SelectListTheme,
   SelectItemTheme,
+  SelectArrowTheme,
+  SelectButtonLightTheme,
 } from '@kommo-crm/crm-react-ui-kit/Select';
 
-<Select theme={SelectRootTheme} onChange={setValue}>
-  <Select.Button theme={buttonTheme}>
-    <Select.Value placeholder="Choose" />
-    <Select.Arrow theme={arrowTheme} />
-  </Select.Button>
-  <Select.Content theme={SelectListTheme}>
-    <Select.Viewport>
-      {items.map((item, index) => (
-        <Select.Item
-          key={item.value}
-          theme={SelectItemTheme}
-          item={item}
-          index={index}
-        />
-      ))}
-    </Select.Viewport>
-    <Select.Footer>
-      <ApplyButton />
-    </Select.Footer>
-  </Select.Content>
-</Select>;
+function PeriodSelect({ items }: { items: SelectItem[] }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [value, setValue] = useState<SelectItem>();
+
+  return (
+    <Select
+      theme={SelectRootTheme}
+      value={value}
+      onChange={setValue}
+      isOpen={isOpen}
+      onOpenChange={setIsOpen}
+    >
+      <Select.Button theme={SelectButtonLightTheme}>
+        <Select.Value placeholder="Choose a period" />
+        <Select.Arrow theme={SelectArrowTheme} />
+      </Select.Button>
+      <Select.Content theme={SelectListTheme}>
+        <Select.Viewport>
+          {items.map((item, index) => (
+            <Select.Item
+              key={item.value}
+              theme={SelectItemTheme}
+              item={item}
+              index={index}
+            />
+          ))}
+        </Select.Viewport>
+        <Select.Footer>
+          <button type="button" onClick={() => setIsOpen(false)}>
+            Done
+          </button>
+        </Select.Footer>
+      </Select.Content>
+    </Select>
+  );
+}
 ```
 
 - `Select` – the root: the value, the open state and the theme.
@@ -44,6 +63,10 @@ import {
 - `Select.List` – the list box with the options only, with the props of version 1.25. It is `Select.Content` with one `Select.Viewport` inside, and it throws inside `Select.Content`.
 
 `Select.Viewport` and `Select.Footer` throw outside a `Select.Content` of their own Select. A Select in the footer of another one starts its own parts, so they never reach the box of the outer Select.
+
+## Controlling the list
+
+Pass `isOpen` and `onOpenChange` together to keep the list state in the parent. The trigger requests a toggle. Escape, outside clicks, leaving a focusable footer and selecting an option request a close. The list follows the next `isOpen` prop. The footer can close it directly with the same state setter. Updating the prop does not itself call `onOpenChange`. The selected value is controlled separately with `value` and `onChange`.
 
 ## Decisions
 

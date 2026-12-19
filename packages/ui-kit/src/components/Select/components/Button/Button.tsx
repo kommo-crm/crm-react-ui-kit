@@ -18,10 +18,22 @@ type I = HTMLButtonElement;
 
 export const Button = forwardRef<I, ButtonProps>((props, ref) => {
   const { theme, ...rest } = props;
-  const { isDisabled, onOpen, isOpened, isInvalid, value, isFocusLeft } =
-    useSelectContext(DISPLAY_NAME);
+  const {
+    isDisabled,
+    onOpen,
+    isOpened,
+    isInvalid,
+    value,
+    isFocusLeft,
+    buttonRef,
+  } = useSelectContext(DISPLAY_NAME);
 
   const selectButtonRef = useRef<HTMLButtonElement>(null);
+  /**
+   * Only the built-in click handler already requests the toggle.
+   * A trigger with a custom handler still participates in outside dismissal.
+   */
+  const toggleRef = rest.onClick || rest.onToggle ? null : buttonRef;
 
   const handleToggle = useCallback(() => {
     onOpen(!isOpened);
@@ -49,7 +61,7 @@ export const Button = forwardRef<I, ButtonProps>((props, ref) => {
 
   return (
     <SelectButton
-      ref={mergeRefs(selectButtonRef, ref)}
+      ref={mergeRefs(selectButtonRef, toggleRef, ref)}
       onToggle={handleToggle}
       title={title}
       theme={theme}

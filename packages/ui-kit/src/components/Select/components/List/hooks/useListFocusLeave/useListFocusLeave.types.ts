@@ -33,6 +33,10 @@ export interface UseListFocusLeaveOptions {
  */
 export interface UseListFocusLeaveResult {
   /**
+   * Whether a React descendant, including a part in a portal, holds focus.
+   */
+  hasFocusInContent: () => boolean;
+  /**
    * Keeps the list open when the focus stays in the list content and notes
    * the element that has it.
    */
@@ -47,8 +51,8 @@ export interface UseListFocusLeaveResult {
    */
   onMouseDown: MouseEventHandler<HTMLElement>;
   /**
-   * Checks whether a mouse press or a tap has moved the focus out of the
-   * list box. The click of that press closes the list.
+   * Consumes the focus leave for this click and cancels the pending
+   * fallback for a press that ended without a click.
    */
-  isLeftByPress: () => boolean;
+  consumeFocusLeaveByPress: () => boolean;
 }

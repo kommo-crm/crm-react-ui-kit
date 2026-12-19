@@ -36,6 +36,10 @@ export interface UseListPlacementOptions {
    */
   focusRef: RefObject<HTMLElement>;
   /**
+   * Whether focus has reached a part of the box, including a portal.
+   */
+  hasFocusInContent?: () => boolean;
+  /**
    * Ref to the list box: the focus inside it stays on open,
    * the page scrolls to show it.
    */

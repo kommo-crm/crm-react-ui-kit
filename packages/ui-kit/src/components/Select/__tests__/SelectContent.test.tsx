@@ -537,7 +537,7 @@ describe('Select.Content keys', () => {
     expect(queryBox()).toBeInTheDocument();
   });
 
-  it('should leave Escape unhandled when the open state is controlled', async () => {
+  it('should leave Escape unhandled when isOpen has no change handler', async () => {
     const isEscapePrevented = jest.fn();
 
     const handleDocumentKeyDown = (event: KeyboardEvent) => {
@@ -716,6 +716,375 @@ describe('Select.Content keys', () => {
 
     expect(queryBox()).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'select' })).toHaveFocus();
+  });
+});
+
+describe('Select controlled open state', () => {
+  type ControlledSelectProps = Pick<
+    React.ComponentProps<typeof Select>,
+    'onOpenChange' | 'onChange' | 'isDisabled' | 'value' | 'defaultValue'
+  > & {
+    isOpen: boolean;
+    footer?: ReactNode;
+    container?: ContentProps['container'];
+    buttonProps?: Pick<
+      React.ComponentProps<typeof Select.Button>,
+      'onClick' | 'onToggle'
+    >;
+  };
+
+  const ControlledSelect = (props: ControlledSelectProps) => {
+    const { footer, container, buttonProps, ...selectProps } = props;
+
+    return (
+      <Select theme={SelectRootTheme} {...selectProps}>
+        <Select.Button
+          theme={SelectButtonLightTheme}
+          aria-label="controlled"
+          {...buttonProps}
+        >
+          <Select.Value placeholder="Choose" />
+        </Select.Button>
+        <Select.Content theme={SelectListTheme} container={container}>
+          <Select.Viewport aria-label="controlled options">
+            {renderOptions()}
+          </Select.Viewport>
+          <Select.Footer>{footer}</Select.Footer>
+        </Select.Content>
+      </Select>
+    );
+  };
+
+  it('should request each toggle once and wait for the parent to change isOpen', async () => {
+    const onOpenChange = jest.fn();
+    const { rerender } = render(
+      <ControlledSelect isOpen={false} onOpenChange={onOpenChange} />
+    );
+    const trigger = screen.getByRole('button', { name: 'controlled' });
+
+    await userEvent.click(trigger);
+    expect(onOpenChange.mock.calls).toEqual([[true]]);
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+
+    rerender(<ControlledSelect isOpen onOpenChange={onOpenChange} />);
+    await userEvent.click(trigger);
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+    expect(screen.getByRole('list')).toBeInTheDocument();
+
+    rerender(<ControlledSelect isOpen={false} onOpenChange={onOpenChange} />);
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it.each(['onClick', 'onToggle'] as const)(
+    'should request a close once when clicking the trigger with a custom %s handler',
+    async (handler) => {
+      const trackClick = jest.fn();
+      const onOpenChange = jest.fn();
+
+      render(
+        <ControlledSelect
+          isOpen
+          onOpenChange={onOpenChange}
+          buttonProps={{ [handler]: trackClick }}
+        />
+      );
+
+      await userEvent.click(screen.getByRole('button', { name: 'controlled' }));
+
+      expect(trackClick).toHaveBeenCalledTimes(1);
+      expect(onOpenChange.mock.calls).toEqual([[false]]);
+      expect(screen.getByRole('list')).toBeInTheDocument();
+    }
+  );
+
+  it('should keep the focus in an initially open portal without requesting a close on mount', async () => {
+    const onOpenChange = jest.fn();
+
+    render(
+      <OpenSelect>
+        <Select.Content theme={SelectListTheme}>
+          <Select.Viewport>{renderOptions()}</Select.Viewport>
+          <Select.Footer>
+            <ControlledSelect
+              isOpen
+              container={document.body}
+              footer={<input aria-label="portal field" />}
+              onOpenChange={onOpenChange}
+            />
+          </Select.Footer>
+        </Select.Content>
+      </OpenSelect>
+    );
+
+    await act(() => new Promise((resolve) => setTimeout(resolve)));
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole('list', { name: 'controlled options' })
+    ).toHaveFocus();
+  });
+
+  it('should send Escape only to the controlled list in a footer portal', async () => {
+    const acceptInnerRequest = jest.fn((open: boolean) => open);
+    const onOuterOpenChange = jest.fn();
+
+    const InnerSelect = () => {
+      const [isOpen, setIsOpen] = React.useState(false);
+
+      return (
+        <ControlledSelect
+          isOpen={isOpen}
+          container={document.body}
+          footer={<input aria-label="portal field" />}
+          onOpenChange={(open) => {
+            if (acceptInnerRequest(open)) {
+              setIsOpen(open);
+            }
+          }}
+        />
+      );
+    };
+
+    render(
+      <OpenSelect onOpenChange={onOuterOpenChange}>
+        <Select.Content theme={SelectListTheme}>
+          <Select.Viewport>{renderOptions()}</Select.Viewport>
+          <Select.Footer>
+            <InnerSelect />
+          </Select.Footer>
+        </Select.Content>
+      </OpenSelect>
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'controlled' }));
+    const field = screen.getByRole('textbox', { name: 'portal field' });
+
+    await userEvent.click(field);
+    expect(acceptInnerRequest.mock.calls).toEqual([[true]]);
+    await userEvent.keyboard('{Escape}');
+
+    expect(acceptInnerRequest.mock.calls).toEqual([[true], [false]]);
+    expect(onOuterOpenChange).not.toHaveBeenCalled();
+    expect(screen.getAllByRole('list')).toHaveLength(2);
+    expect(field).toHaveFocus();
+
+    acceptInnerRequest.mockReturnValue(true);
+    await userEvent.keyboard('{Escape}');
+
+    expect(
+      screen.queryByRole('list', { name: 'controlled options' })
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'controlled' })).toHaveFocus();
+    expect(acceptInnerRequest.mock.calls).toEqual([[true], [false], [false]]);
+    expect(onOuterOpenChange).not.toHaveBeenCalled();
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    expect(onOuterOpenChange.mock.calls).toEqual([[false]]);
+    expect(screen.getByRole('button', { name: 'select' })).toHaveFocus();
+  });
+
+  it.each(['outside click', 'Tab from the footer'])(
+    'should report one close on %s and keep focus on the outside field',
+    async (action) => {
+      const onOpenChange = jest.fn();
+
+      const Parent = () => {
+        const [isOpen, setIsOpen] = React.useState(true);
+
+        return (
+          <>
+            <ControlledSelect
+              isOpen={isOpen}
+              footer={<input aria-label="footer" />}
+              onOpenChange={(open) => {
+                onOpenChange(open);
+                setIsOpen(open);
+              }}
+            />
+            <input aria-label="outside field" />
+          </>
+        );
+      };
+
+      render(<Parent />);
+      const outside = screen.getByRole('textbox', { name: 'outside field' });
+
+      await userEvent.click(screen.getByRole('textbox', { name: 'footer' }));
+
+      if (action === 'outside click') {
+        await userEvent.click(outside);
+      } else {
+        await userEvent.tab();
+      }
+
+      expect(onOpenChange.mock.calls).toEqual([[false]]);
+      expect(screen.queryByRole('list')).not.toBeInTheDocument();
+      expect(outside).toHaveFocus();
+    }
+  );
+
+  it.each(['button', 'textbox'] as const)(
+    'should send a single request when a click on the %s leaves the footer and the parent keeps the list open',
+    async (role) => {
+      const user = userEvent.setup({ delay: null });
+      const onOpenChange = jest.fn();
+
+      render(
+        <>
+          <ControlledSelect
+            isOpen
+            onOpenChange={onOpenChange}
+            footer={<input aria-label="footer" />}
+          />
+          <input aria-label="outside field" />
+        </>
+      );
+
+      await user.click(screen.getByRole('textbox', { name: 'footer' }));
+      const target = screen.getByRole(role, {
+        name: role === 'button' ? 'controlled' : 'outside field',
+      });
+
+      await user.click(target);
+      await act(() => new Promise((resolve) => setTimeout(resolve)));
+
+      expect(onOpenChange.mock.calls).toEqual([[false]]);
+      expect(screen.getByRole('list')).toBeInTheDocument();
+      expect(target).toHaveFocus();
+    }
+  );
+
+  it('should let the parent close with OK without another open change', async () => {
+    const onOpenChange = jest.fn();
+
+    const Parent = () => {
+      const [isOpen, setIsOpen] = React.useState(false);
+
+      return (
+        <ControlledSelect
+          isOpen={isOpen}
+          onOpenChange={(open) => {
+            onOpenChange(open);
+            setIsOpen(open);
+          }}
+          footer={
+            <button type="button" onClick={() => setIsOpen(false)}>
+              OK
+            </button>
+          }
+        />
+      );
+    };
+
+    render(<Parent />);
+    await userEvent.click(screen.getByRole('button', { name: 'controlled' }));
+    await userEvent.click(screen.getByRole('button', { name: 'OK' }));
+
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    expect(onOpenChange.mock.calls).toEqual([[true]]);
+  });
+
+  it('should return focus to the trigger when OK closes the list after a rejected focus leave', async () => {
+    const onOpenChange = jest.fn();
+
+    const Parent = () => {
+      const [isOpen, setIsOpen] = React.useState(true);
+
+      return (
+        <>
+          <ControlledSelect
+            isOpen={isOpen}
+            onOpenChange={onOpenChange}
+            footer={
+              <>
+                <button type="button" onClick={() => setIsOpen(false)}>
+                  OK
+                </button>
+                <input aria-label="footer" />
+              </>
+            }
+          />
+          <input aria-label="outside field" />
+        </>
+      );
+    };
+
+    render(<Parent />);
+    const footer = screen.getByRole('textbox', { name: 'footer' });
+
+    await userEvent.click(footer);
+    await userEvent.tab();
+    expect(
+      screen.getByRole('textbox', { name: 'outside field' })
+    ).toHaveFocus();
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
+
+    await userEvent.click(footer);
+    await userEvent.click(screen.getByRole('button', { name: 'OK' }));
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'controlled' })).toHaveFocus();
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
+  });
+
+  it.each([
+    {
+      action: 'click',
+      selection: { value: ITEMS[0] },
+      expectedValue: 'Option 1',
+    },
+    {
+      action: 'Enter',
+      selection: { defaultValue: ITEMS[0] },
+      expectedValue: 'Option 2',
+    },
+  ])(
+    'should report the selected option and request one close on $action',
+    async ({ action, selection, expectedValue }) => {
+      const onOpenChange = jest.fn();
+      const onChange = jest.fn();
+
+      render(
+        <ControlledSelect
+          isOpen
+          {...selection}
+          onOpenChange={onOpenChange}
+          onChange={onChange}
+        />
+      );
+
+      if (action === 'click') {
+        await userEvent.click(screen.getByText('Option 2'));
+      } else {
+        await userEvent.keyboard('{ArrowDown}{Enter}');
+      }
+
+      expect(onChange.mock.calls).toEqual([[ITEMS[1]]]);
+      expect(onOpenChange.mock.calls).toEqual([[false]]);
+      expect(screen.getByRole('list')).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: 'controlled' })
+      ).toHaveTextContent(expectedValue);
+    }
+  );
+
+  it('should ignore the trigger and options while disabled', async () => {
+    const onOpenChange = jest.fn();
+    const onChange = jest.fn();
+    const props = { isDisabled: true, onOpenChange, onChange };
+    const { rerender } = render(<ControlledSelect {...props} isOpen={false} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'controlled' }));
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+
+    rerender(<ControlledSelect {...props} isOpen />);
+    await userEvent.click(screen.getByText('Option 2'));
+    await userEvent.keyboard('{ArrowDown}{Enter}{Escape}');
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('list')).toBeInTheDocument();
   });
 });
 
