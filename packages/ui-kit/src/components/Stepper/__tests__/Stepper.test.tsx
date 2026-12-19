@@ -54,6 +54,15 @@ describe('Stepper', () => {
     await user.click(screen.getByText('Second'));
     await user.click(screen.getByText('Fourth'));
     await user.click(screen.getByText('3'));
+    const separator = screen
+      .getAllByRole('listitem')[2]
+      .querySelector('svg[aria-hidden="true"]');
+
+    if (!separator) {
+      throw new Error('Missing step separator');
+    }
+
+    await user.click(separator);
     expect(onStepChange).not.toHaveBeenCalled();
     await user.tab();
     expect(screen.getByRole('button', { name: 'First' })).toHaveFocus();
@@ -63,6 +72,9 @@ describe('Stepper', () => {
     await user.keyboard(' ');
     expect(onStepChange.mock.calls).toEqual([[steps[0]], [steps[2]]]);
     expect(onStepChange.mock.calls[1][0]).toBe(steps[2]);
+    await user.click(screen.getByRole('button', { name: 'First' }));
+    expect(onStepChange).toHaveBeenCalledTimes(3);
+    expect(onStepChange.mock.calls[2][0]).toBe(steps[0]);
     expect(onSubmit).not.toHaveBeenCalled();
     expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent(
       'Second step'
@@ -79,7 +91,9 @@ describe('Stepper', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('shows progress without navigation when the callback is omitted', () => {
+  it('shows progress without navigation when the callback is omitted', async () => {
+    const user = userEvent.setup();
+
     render(<Stepper {...props} />);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     const items = screen.getAllByRole('listitem');
@@ -87,6 +101,8 @@ describe('Stepper', () => {
     expect(items).toHaveLength(4);
     expect(items[0]).toHaveTextContent(/^First$/);
     expect(items[1]).toHaveTextContent(/^2Second step$/);
+    await user.tab();
+    expect(document.body).toHaveFocus();
   });
 
   it('handles empty lists, unknown IDs and changes to the ordered steps', () => {
@@ -107,6 +123,9 @@ describe('Stepper', () => {
     ).not.toBeInTheDocument();
     expect(screen.getAllByRole('button')).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'First' })).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('listitem').map((item) => item.textContent)
+    ).toEqual(['1First', '2Second step', '3Third', '4Fourth']);
     rerender(<Stepper {...props} steps={[steps[2]]} step="three" />);
     expect(
       within(screen.getByRole('list')).getAllByRole('listitem')

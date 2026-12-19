@@ -7,13 +7,17 @@ import { Stepper, StepperTheme, type StepperStep } from '..';
 
 import '@ui-kit/stylesheets/playwright/index.css';
 
-type Example = 'states' | 'long' | 'full' | 'static' | 'formatted';
+type Example = 'states' | 'long' | 'full' | 'static' | 'formatted' | 'heavy';
 
 const labels = ['Step', 'Step', 'Step', 'Step'];
 const longLabels = [
   'Información de facturación',
   'Confirmação dos dados de pagamento',
   'Review information',
+];
+const heavyLabels = [
+  'Donaudampfschifffahrtsgesellschaft',
+  'Line one\nLine two',
 ];
 const visited = new Set(['0', '1', '2']);
 
@@ -28,7 +32,9 @@ export const StepperExample = ({
 }) => {
   const [step, setStep] = React.useState('1');
   const isLong = example === 'long' || example === 'full';
-  const steps = (isLong ? longLabels : labels).map((title, index) => ({
+  const standardTitles = isLong ? longLabels : labels;
+  const titles = example === 'heavy' ? heavyLabels : standardTitles;
+  const steps = titles.map((title, index) => ({
     title:
       example === 'formatted' ? (
         <>

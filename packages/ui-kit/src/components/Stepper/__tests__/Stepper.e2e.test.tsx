@@ -32,11 +32,24 @@ test.describe('Stepper', () => {
     await expect(indicator).toHaveCSS('width', '20px');
     await expect(indicator).toHaveCSS('font-size', '13px');
     await expect(indicator).toHaveCSS('line-height', '15px');
-    await expect(indicator).toHaveCSS('margin-inline-end', '8px');
+
     const separator = items.nth(1).locator('svg').first();
 
     await expect(separator).toHaveCSS('width', '20px');
-    await expect(separator).toHaveCSS('margin-inline-start', '12px');
+    const gaps = await items.nth(1).evaluate((item) => {
+      const chevron = item.children[0].getBoundingClientRect();
+      const number = item.children[1].getBoundingClientRect();
+      const label = item.children[2].getBoundingClientRect();
+      const previous = item.previousElementSibling!.getBoundingClientRect();
+
+      return [
+        chevron.left - previous.right,
+        number.left - chevron.right,
+        label.left - number.right,
+      ];
+    });
+
+    expect(gaps).toEqual([12, 12, 8]);
     await expect(items.first().locator('svg')).toHaveCSS('width', '16px');
     await expectScreenshotClippedToContent();
   });
@@ -95,10 +108,11 @@ test.describe('Stepper', () => {
     expectScreenshotClippedToContent,
   }) => {
     const content = await mount(
-      <StepperExample appearance={appearance} example="states" />
+      <StepperExample appearance={appearance} example="formatted" />
     );
     const visited = content.getByRole('button').last();
 
+    await expect(visited).toHaveAccessibleName(/Step.*!/);
     await visited.hover();
     await expect(visited).toHaveCSS('cursor', 'pointer');
     await expect(visited).toHaveCSS('text-decoration-line', 'underline');
@@ -108,6 +122,53 @@ test.describe('Stepper', () => {
       'aria-current',
       'step'
     );
+  });
+
+  test('returns from the third step to the first', async ({
+    mount,
+    appearance,
+    expectScreenshotClippedToContent,
+  }) => {
+    const content = await mount(
+      <StepperExample appearance={appearance} example="states" />
+    );
+
+    await content.getByRole('button').last().click();
+    await content.getByRole('button').first().click();
+    const items = content.getByRole('listitem');
+
+    await expect(items.first()).toHaveAttribute('aria-current', 'step');
+    await expect(items.nth(1).getByRole('button')).toHaveCount(1);
+    await expect(items.nth(2).getByRole('button')).toHaveCount(1);
+    await expectScreenshotClippedToContent();
+  });
+
+  test('keeps long words and text with a newline on one line', async ({
+    mount,
+    appearance,
+  }) => {
+    const content = await mount(
+      <StepperExample appearance={appearance} example="heavy" />
+    );
+    const labels = [
+      content.getByText('Donaudampfschifffahrtsgesellschaft'),
+      content.getByText('Line one Line two'),
+    ];
+
+    for (const label of labels) {
+      const lines = await label.evaluate((el) => {
+        const range = document.createRange();
+
+        range.selectNodeContents(el);
+
+        return range.getClientRects().length;
+      });
+
+      expect(lines).toBe(1);
+      expect(
+        await label.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)
+      ).toBe(true);
+    }
   });
 
   test('static progress', async ({
