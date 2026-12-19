@@ -32,7 +32,6 @@ export type ListProps = Omit<
      * the theme that holds the options.
      */
     className?: string;
-    // @uikit-v2 Issue: #<number>
     /**
      * @deprecated Has no effect.
      */

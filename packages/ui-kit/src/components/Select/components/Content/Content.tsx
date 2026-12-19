@@ -85,7 +85,7 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
     ...rest
   } = props;
 
-  const { isOpened, onOpen, onFocusLeave } =
+  const { isOpened, onOpen, onFocusLeave, buttonRef } =
     useSelectContext(CONTENT_DISPLAY_NAME);
 
   const boxRef = useRef<D>(null);
@@ -150,9 +150,19 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
     [isLoading, isError, optionsCount]
   );
 
+  const focusLeaveHandlers = useListFocusLeave({
+    isOpened,
+    boxRef,
+    listRef,
+    onFocusLeave,
+  });
+
+  const { consumeFocusLeaveByPress, hasFocusInContent } = focusLeaveHandlers;
+
   const { style, setListRef } = useListPlacement({
     isOpened,
     focusRef: listRef,
+    hasFocusInContent,
     boxRef,
     collisionBoundary,
     avoidCollisions,
@@ -167,26 +177,29 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
     [setListRef, ref]
   );
 
-  const focusLeaveHandlers = useListFocusLeave({
-    isOpened,
-    boxRef,
-    listRef,
-    onFocusLeave,
-  });
-
-  const { isLeftByPress } = focusLeaveHandlers;
-
   /**
    * A press that moved the focus out of the box closes the list as a focus
    * leave: the focus stays on the element the press moved it to.
    */
-  const handleOutsideClick = useCallback(() => {
-    if (isLeftByPress()) {
-      onFocusLeave();
-    } else {
-      onOpen(false);
-    }
-  }, [isLeftByPress, onFocusLeave, onOpen]);
+  const handleOutsideClick = useCallback(
+    (event: globalThis.MouseEvent) => {
+      const leftByPress = consumeFocusLeaveByPress();
+
+      if (
+        event.target instanceof Node &&
+        buttonRef.current?.contains(event.target)
+      ) {
+        return;
+      }
+
+      if (leftByPress) {
+        onFocusLeave();
+      } else {
+        onOpen(false);
+      }
+    },
+    [buttonRef, consumeFocusLeaveByPress, onFocusLeave, onOpen]
+  );
 
   const outsideClickHandlers = useListOutsideClick({
     isOpened,
@@ -243,8 +256,8 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
   /**
    * Escape from any part of the box, the options included, closes the list,
    * the focus returns to the button. It is marked handled, so the box
-   * of an outer Select skips it. When the Select keeps its state,
-   * as with `isOpen`, Escape is left to the layers outside.
+   * of an outer Select skips it. A controlled Select with a listener
+   * handles Escape even if its parent keeps the list open.
    */
   const handleBoxKeyDown = (event: KeyboardEvent<D>) => {
     onKeyDown?.(event);
@@ -287,12 +300,13 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
       if (
         isFirst &&
         boxRef.current &&
+        !hasFocusInContent() &&
         !boxRef.current.contains(document.activeElement)
       ) {
         listRef.current?.focus({ preventScroll: true });
       }
     },
-    []
+    [hasFocusInContent]
   );
 
   return (

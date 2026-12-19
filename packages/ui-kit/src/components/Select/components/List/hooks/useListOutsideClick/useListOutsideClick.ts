@@ -124,7 +124,7 @@ export const useListOutsideClick = (
         return;
       }
 
-      onOutsideClickRef.current();
+      onOutsideClickRef.current(event);
     };
 
     /**

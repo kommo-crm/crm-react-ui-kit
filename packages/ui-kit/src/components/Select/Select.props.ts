@@ -72,7 +72,9 @@ export type SelectProps = {
    */
   onChange?: (item: SelectItem) => void;
   /**
-   * A callback that works out when opening/closing a select.
+   * Reports a request to open or close the list. With `isOpen`, the parent
+   * applies the request by updating the prop. Selecting an option in a
+   * controlled list also requests a close.
    */
   onOpenChange?: (open: boolean) => void;
   /**
@@ -84,7 +86,7 @@ export type SelectProps = {
    */
   children?: React.ReactNode;
   /**
-   * Flag whether the list is open.
+   * Controls whether the list is open.
    */
   isOpen?: boolean;
   /**
@@ -95,10 +97,13 @@ export type SelectProps = {
 
 export type SelectContextProps = BaseSelectProps & {
   /**
-   * Callback for the opening. Returns whether the Select takes it:
-   * a disabled Select and a Select with `isOpen` keep their state.
+   * Requests an open state change and returns whether the event was handled.
    */
   onOpen: (isOpen: boolean) => boolean;
+  /**
+   * The trigger handles its own clicks, including when it keeps the list open.
+   */
+  buttonRef: React.RefObject<HTMLButtonElement>;
   /**
    * A callback for changing the selected element.
    */

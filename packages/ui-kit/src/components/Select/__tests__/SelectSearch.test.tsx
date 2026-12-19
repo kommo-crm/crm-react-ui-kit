@@ -86,6 +86,7 @@ interface SearchSelectProps {
   options?: ReactNode;
   value?: SelectItem;
   isOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
   onChange?: (item: SelectItem) => void;
 }
 
@@ -95,6 +96,7 @@ const SearchSelect = (props: SearchSelectProps) => {
     options = renderItems(),
     value,
     isOpen,
+    onOpenChange,
     onChange,
   } = props;
 
@@ -102,6 +104,7 @@ const SearchSelect = (props: SearchSelectProps) => {
     <Select
       theme={SelectRootTheme}
       isDefaultOpen
+      onOpenChange={onOpenChange}
       onChange={onChange}
       {...(value ? { value } : {})}
       {...(isOpen === undefined ? {} : { isOpen })}
@@ -204,6 +207,32 @@ describe('Select.Search', () => {
     ).toThrow('`Select.Search` must be used within `Select.Content`');
 
     consoleError.mockRestore();
+  });
+
+  it('should keep the query until the parent accepts Escape and then restore focus', async () => {
+    const user = setupUser();
+    const onOpenChange = jest.fn();
+    const { rerender } = render(
+      <SearchSelect isOpen={false} onOpenChange={onOpenChange} />
+    );
+    const trigger = screen.getByRole('button', { name: 'Currency' });
+
+    await user.click(trigger);
+    expect(onOpenChange).toHaveBeenLastCalledWith(true);
+    expect(screen.queryByRole('combobox')).toBeNull();
+
+    rerender(<SearchSelect isOpen onOpenChange={onOpenChange} />);
+    expect(getInput()).toHaveFocus();
+    await user.type(getInput(), 'eur{Escape}');
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+    expect(getInput()).toHaveValue('eur');
+    expect(getInput()).toHaveFocus();
+
+    rerender(<SearchSelect isOpen={false} onOpenChange={onOpenChange} />);
+    expect(screen.queryByRole('combobox')).toBeNull();
+    expect(trigger).toHaveFocus();
+    rerender(<SearchSelect isOpen onOpenChange={onOpenChange} />);
+    expect(getInput()).toHaveValue('');
   });
 
   it('should take the focus on open', () => {

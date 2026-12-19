@@ -62,6 +62,7 @@ export const useListPlacement = (
   const {
     isOpened = false,
     focusRef,
+    hasFocusInContent,
     boxRef,
     collisionBoundary,
     avoidCollisions = DEFAULT_AVOID_COLLISIONS,
@@ -177,10 +178,14 @@ export const useListPlacement = (
    * otherwise it would scroll to the wrong side.
    */
   useLayoutEffect(() => {
-    if (isOpened && !boxRef.current?.contains(document.activeElement)) {
+    if (
+      isOpened &&
+      !hasFocusInContent?.() &&
+      !boxRef.current?.contains(document.activeElement)
+    ) {
       focusRef.current?.focus({ preventScroll: true });
     }
-  }, [isOpened, focusRef, boxRef]);
+  }, [isOpened, focusRef, boxRef, hasFocusInContent]);
 
   const isSideChosen =
     isOpened && (!avoidCollisions || isPositioned || anchor === null);

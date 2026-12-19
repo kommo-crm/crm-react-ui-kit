@@ -28,7 +28,7 @@ export interface UseListOutsideClickOptions {
    * Callback on a click outside the list box and outside its content
    * rendered through portals.
    */
-  onOutsideClick: () => void;
+  onOutsideClick: (event: MouseEvent) => void;
 }
 
 /**

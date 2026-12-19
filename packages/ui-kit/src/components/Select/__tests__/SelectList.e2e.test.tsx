@@ -45,13 +45,10 @@ const SHORT_VIEWPORT_SCENARIOS: SelectListScenario[] = [
  */
 test.beforeEach(async ({ page }) => {
   await page.evaluate(async () => {
-    const loads: Promise<FontFace>[] = [];
-
-    document.fonts.forEach((font) => {
-      loads.push(font.load());
-    });
-
-    await Promise.all(loads);
+    await Promise.all([
+      document.fonts.load('400 15px "PT Sans"'),
+      document.fonts.load('700 15px "PT Sans"'),
+    ]);
   });
 });
 
@@ -434,7 +431,37 @@ test.describe('Select List Focus Leave', () => {
     await expect(otherField).toBeFocused();
   });
 
-  test('stays open when Tab leaves it and the footer field is not rendered', async ({
+  for (const scenario of [
+    'footerHiddenField',
+    'footerInvisibleField',
+    'footerInertField',
+  ] as const) {
+    test(`stays open when Tab skips an unavailable footer field: ${scenario}`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await mount(
+        <SelectListPlaygroundItem
+          appearance={appearance}
+          props={{ scenario }}
+        />
+      );
+
+      const list = page.locator(`.${LIST_CLASS_NAME}`);
+
+      await expect(list.getByRole('list')).toBeFocused();
+      await page.keyboard.press('Tab');
+
+      await expect(
+        page.getByRole('textbox', { name: 'next field' })
+      ).toBeFocused();
+      await waitForPlacement(page);
+      await expect(list).toBeVisible();
+    });
+  }
+
+  test('closes when Tab leaves an editable footer without a tab index', async ({
     mount,
     page,
     appearance,
@@ -442,17 +469,20 @@ test.describe('Select List Focus Leave', () => {
     await mount(
       <SelectListPlaygroundItem
         appearance={appearance}
-        props={{ scenario: 'footerHiddenField' }}
+        props={{ scenario: 'footerEditor' }}
       />
     );
-    await waitForPlacement(page);
 
     const list = page.locator(`.${LIST_CLASS_NAME}`);
 
+    await expect(list.getByRole('list')).toBeFocused();
     await page.keyboard.press('Tab');
-    await waitForPlacement(page);
-
-    await expect(list).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'editor' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(
+      page.getByRole('textbox', { name: 'next field' })
+    ).toBeFocused();
+    await expect(list).toBeHidden();
   });
 
   test('stays open when a text selection in the footer field is released outside the list', async ({

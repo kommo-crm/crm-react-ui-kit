@@ -259,19 +259,47 @@ const renderScenario = (scenario: SelectListScenario) => {
           }
         />
       );
+    case 'footerEditor':
+      return (
+        <>
+          <TestSelect
+            items={createItems(3)}
+            footer={<div contentEditable role="textbox" aria-label="editor" />}
+          />
+          <input aria-label="next field" />
+        </>
+      );
     case 'footerHiddenField':
+    case 'footerInvisibleField':
+    case 'footerInertField':
       return (
         <>
           <TestSelect
             items={createItems(3)}
             footer={
-              <>
+              <div
+                ref={(element) => {
+                  if (element) {
+                    element.inert = scenario === 'footerInertField';
+                  }
+                }}
+              >
                 <span>Footer text</span>
-                <input aria-label="hidden value" style={{ display: 'none' }} />
-              </>
+                <input
+                  aria-label="hidden value"
+                  style={{
+                    display:
+                      scenario === 'footerHiddenField' ? 'none' : undefined,
+                    visibility:
+                      scenario === 'footerInvisibleField'
+                        ? 'hidden'
+                        : undefined,
+                  }}
+                />
+              </div>
             }
           />
-          <button type="button">next</button>
+          <input aria-label="next field" />
         </>
       );
     case 'rightToLeft':

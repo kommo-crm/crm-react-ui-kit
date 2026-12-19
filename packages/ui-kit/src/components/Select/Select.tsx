@@ -47,7 +47,7 @@ export const Select = forwardRef<D, SelectProps>((props, ref) => {
     value: valueProp,
     defaultValue: defaultValueProp,
     onChange = noop,
-    onOpenChange = noop,
+    onOpenChange,
     className,
     children,
     isDisabled = false,
@@ -69,22 +69,27 @@ export const Select = forwardRef<D, SelectProps>((props, ref) => {
   const isOpen = isOpenControlled ? isOpenProp : isOpened;
 
   const isFocusLeftRef = useRef(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   /**
-   * Returns whether the Select takes the change: a disabled Select and
-   * a Select with `isOpen` keep their state.
+   * A controlled Select reports the request and waits for its parent.
+   * Without a listener it leaves the event available to the enclosing layer.
    */
   const changeOpen = useCallback(
     (open: boolean, isFocusLeft: boolean) => {
-      if (!isDisabled && !isOpenControlled) {
-        isFocusLeftRef.current = isFocusLeft;
-        setIsOpened(open);
-        onOpenChange(open);
-
-        return true;
+      if (isDisabled || (isOpenControlled && !onOpenChange)) {
+        return false;
       }
 
-      return false;
+      isFocusLeftRef.current = isFocusLeft;
+
+      if (!isOpenControlled) {
+        setIsOpened(open);
+      }
+
+      onOpenChange?.(open);
+
+      return true;
     },
     [isDisabled, isOpenControlled, onOpenChange]
   );
@@ -100,20 +105,33 @@ export const Select = forwardRef<D, SelectProps>((props, ref) => {
     changeOpen(false, true);
   }, [changeOpen]);
 
+  const handleFocusCapture = () => {
+    isFocusLeftRef.current = false;
+  };
+
   const isFocusLeft = useCallback(() => {
     return isFocusLeftRef.current;
   }, []);
 
   const handleChange = useCallback(
     (item: SelectItem) => {
+      if (isDisabled) {
+        return;
+      }
+
       if (!isControlled) {
         setDefaultValue(item);
       }
 
       onChange(item);
-      setIsOpened(false);
+
+      if (isOpenControlled) {
+        changeOpen(false, false);
+      } else {
+        setIsOpened(false);
+      }
     },
-    [isControlled, onChange]
+    [changeOpen, isControlled, isDisabled, isOpenControlled, onChange]
   );
 
   const handleHoveredIndexChange = useCallback((index: number) => {
@@ -129,6 +147,7 @@ export const Select = forwardRef<D, SelectProps>((props, ref) => {
       onOpen={handleOpen}
       onFocusLeave={handleFocusLeave}
       isFocusLeft={isFocusLeft}
+      buttonRef={buttonRef}
       isDisabled={isDisabled}
       isInvalid={isInvalid}
       value={selected}
@@ -144,6 +163,7 @@ export const Select = forwardRef<D, SelectProps>((props, ref) => {
             [s.opened]: isOpen,
           })}
           ref={ref}
+          onFocusCapture={handleFocusCapture}
         >
           {children}
         </div>
