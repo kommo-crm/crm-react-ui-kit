@@ -60,6 +60,10 @@
   color: var(--crm-ui-kit-stepper-label-color);
 }
 
+.label :where(*) {
+  letter-spacing: inherit;
+}
+
 .unvisited {
   color: var(--crm-ui-kit-stepper-unvisited-label-color);
 }

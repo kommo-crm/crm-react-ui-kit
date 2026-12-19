@@ -48,7 +48,7 @@ test.describe('Stepper', () => {
   }) => {
     await page.addStyleTag({ content: '* { letter-spacing: 2px; }' });
     const content = await mount(
-      <StepperExample appearance={appearance} example="states" />
+      <StepperExample appearance={appearance} example="formatted" />
     );
     const currentItem = content.getByRole('listitem').nth(1);
 
@@ -60,6 +60,7 @@ test.describe('Stepper', () => {
       'letter-spacing',
       /^(normal|0px)$/
     );
+    await expect(currentItem.getByText('!')).toHaveCSS('letter-spacing', '3px');
     await expect(content.getByRole('button').first()).toHaveCSS(
       'letter-spacing',
       /^(normal|0px)$/
@@ -155,6 +156,10 @@ test.describe('Stepper', () => {
     const first = await labels.first().boundingBox();
     const last = await labels.last().boundingBox();
 
+    await list
+      .getByText('Confirmação dos dados de pagamento')
+      .click({ trial: true });
+    await list.getByText('Review information').click({ trial: true });
     expect(last?.y).toBe(first?.y);
     expect((await list.boundingBox())?.width).toBeGreaterThan(240);
     await expectScreenshotClippedToContent();
@@ -167,8 +172,15 @@ test.describe('Stepper touch navigation', () => {
     'Requires a touchscreen'
   );
   test('selects a visited step', async ({ mount, appearance }) => {
+    const requests: string[] = [];
     const content = await mount(
-      <StepperExample appearance={appearance} example="states" />
+      <StepperExample
+        appearance={appearance}
+        example="states"
+        onNavigate={(id) => {
+          requests.push(id);
+        }}
+      />
     );
 
     await content.getByRole('button').last().tap();
@@ -176,5 +188,6 @@ test.describe('Stepper touch navigation', () => {
       'aria-current',
       'step'
     );
+    expect(requests).toEqual(['2']);
   });
 });

@@ -8,7 +8,8 @@ export interface StepperStep<Id extends string = string> {
    */
   id: Id;
   /**
-   * Label displayed beside the indicator. Use non-interactive content.
+   * Label displayed beside the indicator. Provide non-interactive content
+   * that gives a selectable step an accessible name.
    */
   title: ReactNode;
 }
@@ -33,6 +34,7 @@ export interface StepperProps<Id extends string = string>
   step: Id;
   /**
    * Previously visited steps that can also be selected after the current step.
+   * @default No additional visited steps.
    */
   visitedStepIds?: ReadonlySet<Id>;
   /**

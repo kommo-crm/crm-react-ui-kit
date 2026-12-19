@@ -7,7 +7,7 @@ import { Stepper, StepperTheme, type StepperStep } from '..';
 
 import '@ui-kit/stylesheets/playwright/index.css';
 
-type Example = 'states' | 'long' | 'full' | 'static';
+type Example = 'states' | 'long' | 'full' | 'static' | 'formatted';
 
 const labels = ['Step', 'Step', 'Step', 'Step'];
 const longLabels = [
@@ -20,21 +20,34 @@ const visited = new Set(['0', '1', '2']);
 export const StepperExample = ({
   appearance,
   example,
+  onNavigate,
 }: {
   appearance: Appearance;
   example: Example;
+  onNavigate?: (id: string) => void;
 }) => {
   const [step, setStep] = React.useState('1');
   const isLong = example === 'long' || example === 'full';
   const steps = (isLong ? longLabels : labels).map((title, index) => ({
-    title,
+    title:
+      example === 'formatted' ? (
+        <>
+          <strong>{title}</strong>
+          <span style={{ letterSpacing: 3 }}>!</span>
+        </>
+      ) : (
+        title
+      ),
     id: String(index),
   }));
 
   const onStepChange =
     example === 'static'
       ? undefined
-      : (selected: StepperStep) => setStep(selected.id);
+      : (selected: StepperStep) => {
+          onNavigate?.(selected.id);
+          setStep(selected.id);
+        };
 
   return (
     <ConfigProvider appearance={appearance}>

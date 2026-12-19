@@ -14,6 +14,11 @@ const steps = [
   { id: 'settings', title: i18n.t('Settings') },
   { id: 'automation', title: i18n.t('Automation') },
 ];
+const longSteps = [
+  { id: 'general', title: i18n.t('General information') },
+  { id: 'team', title: i18n.t('Review team preferences') },
+  { id: 'settings', title: i18n.t('Confirm the final details') },
+];
 const visitedStepIds = new Set(['general', 'team', 'settings']);
 
 const USAGE = `
@@ -90,13 +95,10 @@ export const ReadOnly: Story = {
 
 export const LongLabels: Story = {
   name: i18n.t('Long step labels'),
+  argTypes: { step: { options: longSteps.map(({ id }) => id) } },
   args: {
     visitedStepIds: undefined,
-    steps: [
-      { id: 'general', title: i18n.t('General information') },
-      { id: 'team', title: i18n.t('Review team preferences') },
-      { id: 'settings', title: i18n.t('Confirm the final details') },
-    ],
+    steps: longSteps,
   },
 };
 
