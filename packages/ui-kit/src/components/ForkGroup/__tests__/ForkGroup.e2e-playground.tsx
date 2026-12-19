@@ -29,7 +29,7 @@ export const ForkGroupPlayground = ({
     >
       <ForkGroup theme={ForkGroupTheme}>
         <ForkGroup.Item isDisabled={isDisabled}>
-          <ForkGroup.Icon>
+          <ForkGroup.Icon data-testid="action-icon">
             <svg
               width="40"
               height="40"

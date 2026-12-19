@@ -2,6 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { Badge, BadgeNeutralTheme } from '@ui-kit/components/Badge';
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
 import { ForkGroup, ForkGroupTheme } from '..';
@@ -22,6 +23,25 @@ describe('ForkGroup', () => {
       props: {},
     });
   }
+
+  it.each([0, 1, 6, 7])(
+    'renders all %i actions in their supplied order',
+    (count) => {
+      const names = Array.from({ length: count }, (_, index) => String(index));
+
+      render(
+        <ForkGroup theme={ForkGroupTheme}>
+          {names.map((name) => (
+            <ForkGroup.Item key={name}>{name}</ForkGroup.Item>
+          ))}
+        </ForkGroup>
+      );
+      expect(screen.getByRole('list')).toBeInTheDocument();
+      expect(
+        screen.queryAllByRole('button').map((button) => button.textContent)
+      ).toEqual(names);
+    }
+  );
 
   it('composes touch handlers and clears feedback when a gesture is cancelled', () => {
     const onTouchStart = jest.fn();
@@ -62,6 +82,43 @@ describe('ForkGroup', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps each action highlighted until all its own contacts end or cancel', () => {
+    render(
+      <ForkGroup theme={ForkGroupTheme}>
+        <ForkGroup.Item className="consumer-card">
+          <ForkGroup.Title>Primary</ForkGroup.Title>
+          <ForkGroup.Description>Details</ForkGroup.Description>
+        </ForkGroup.Item>
+        <ForkGroup.Item>Other</ForkGroup.Item>
+      </ForkGroup>
+    );
+    const first = screen.getByRole('button', { name: 'Primary Details' });
+    const other = screen.getByRole('button', { name: 'Other' });
+    const title = screen.getByText('Primary');
+    const description = screen.getByText('Details');
+    const remaining = [{ target: description }, { target: other }];
+    const resting = first.className;
+    const otherResting = other.className;
+
+    expect(first).toHaveClass('consumer-card');
+    fireEvent.touchStart(title);
+    fireEvent.touchStart(description);
+    fireEvent.touchStart(other);
+    fireEvent.touchEnd(title, { targetTouches: [], touches: remaining });
+    expect(first.className).not.toBe(resting);
+    fireEvent.touchStart(title);
+    fireEvent.touchCancel(title, { targetTouches: [], touches: remaining });
+    expect(first.className).not.toBe(resting);
+    fireEvent.touchEnd(description, {
+      targetTouches: [],
+      touches: [{ target: other }],
+    });
+    expect(first.className).toBe(resting);
+    expect(other.className).not.toBe(otherResting);
+    fireEvent.touchEnd(other, { targetTouches: [], touches: [] });
+    expect(other.className).toBe(otherResting);
+  });
+
   it('activates each action independently and keeps the containing form open', async () => {
     const onFirst = jest.fn();
     const onSecond = jest.fn();
@@ -74,7 +131,9 @@ describe('ForkGroup', () => {
         <ForkGroup theme={ForkGroupTheme} aria-label="Actions">
           <ForkGroup.Item onClick={onFirst}>
             <ForkGroup.Icon>Decorative</ForkGroup.Icon>
-            <ForkGroup.Title>First</ForkGroup.Title>
+            <ForkGroup.Title>
+              First <Badge theme={BadgeNeutralTheme}>Recommended</Badge>
+            </ForkGroup.Title>
             <ForkGroup.Description>Details</ForkGroup.Description>
           </ForkGroup.Item>
           <ForkGroup.Item isDisabled onClick={onSecond}>
@@ -82,11 +141,17 @@ describe('ForkGroup', () => {
           </ForkGroup.Item>
           <ForkGroup.Item onClick={onSecond}>{0}</ForkGroup.Item>
         </ForkGroup>
+        <ForkGroup theme={ForkGroupTheme}>
+          <ForkGroup.Item type="submit">Submit</ForkGroup.Item>
+        </ForkGroup>
       </form>
     );
 
-    const button = screen.getByRole('button', { name: 'First Details' });
+    const button = screen.getByRole('button', {
+      name: 'First Recommended Details',
+    });
 
+    expect(button).toContainElement(screen.getByText('Recommended'));
     await userEvent.tab();
     expect(button).toHaveFocus();
     await userEvent.keyboard('{Enter}');
@@ -100,5 +165,7 @@ describe('ForkGroup', () => {
     await userEvent.keyboard(' ');
     expect(onSecond).toHaveBeenCalledTimes(1);
     expect(onSubmit).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 });

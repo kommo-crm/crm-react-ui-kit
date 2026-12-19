@@ -24,6 +24,17 @@ export const Item = forwardRef<HTMLButtonElement, ItemProps>(
      */
     const [isTouched, setIsTouched] = useState(false);
 
+    const releaseTouch = (event: React.TouchEvent<HTMLButtonElement>) => {
+      const button = event.currentTarget;
+      const hasContact = Array.from(event.touches).some((touch) =>
+        button.contains(touch.target as Node)
+      );
+
+      if (!hasContact) {
+        setIsTouched(false);
+      }
+    };
+
     return (
       <li>
         <button
@@ -44,14 +55,11 @@ export const Item = forwardRef<HTMLButtonElement, ItemProps>(
             }
           }}
           onTouchEnd={(event) => {
-            if (event.targetTouches.length === 0) {
-              setIsTouched(false);
-            }
-
+            releaseTouch(event);
             onTouchEnd?.(event);
           }}
           onTouchCancel={(event) => {
-            setIsTouched(false);
+            releaseTouch(event);
             onTouchCancel?.(event);
           }}
         />

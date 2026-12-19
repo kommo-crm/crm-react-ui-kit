@@ -72,7 +72,10 @@ test.describe('ForkGroup', () => {
         if (state === 'Default') {
           await expect(button).toHaveCSS('width', '344px');
           await expect(button).toHaveCSS('height', '96px');
-          await expect(button.locator('svg')).toHaveCSS('width', '40px');
+          await expect(button.getByTestId('action-icon')).toHaveCSS(
+            'width',
+            '40px'
+          );
           const title = button.getByText('Dynamic', { exact: true });
           const description = button.getByText('Automatically add', {
             exact: false,
@@ -93,7 +96,9 @@ test.describe('ForkGroup', () => {
           await expect(title).toHaveCSS('font-size', '15px');
           await expect(description).toHaveCSS('line-height', '20px');
           const cardBounds = await button.boundingBox();
-          const iconBounds = await button.locator('svg').boundingBox();
+          const iconBounds = await button
+            .getByTestId('action-icon')
+            .boundingBox();
           const titleBounds = await title.boundingBox();
           const descriptionBounds = await description.boundingBox();
 
@@ -162,9 +167,40 @@ test.describe('ForkGroup touch', () => {
     const normal = alternative ? 'rgb(40, 72, 96)' : 'rgb(227, 227, 227)';
     const selected = alternative ? 'rgb(38, 75, 121)' : 'rgb(76, 139, 247)';
 
+    expect(
+      await page.evaluate(() => matchMedia('(hover: hover)').matches)
+    ).toBe(false);
+    await page.mouse.move(bounds.x + 10, bounds.y + 10);
+    await expect(button).toHaveCSS('border-top-color', normal);
+    await page.mouse.down();
+    await expect(button).toHaveCSS('border-top-color', selected);
+    await page.mouse.up();
+    await expect(button).toHaveCSS('border-top-color', normal);
+
+    const title = await button.getByText('Dynamic').boundingBox();
+    const description = await button
+      .getByText('Automatically add', { exact: false })
+      .boundingBox();
+
+    if (!title || !description) {
+      throw new Error('The title and description must be available for touch');
+    }
+
+    const first = { x: title.x + 2, y: title.y + 2, id: 1 };
+    const second = { x: description.x + 2, y: description.y + 2, id: 2 };
+
     await touch.send('Input.dispatchTouchEvent', {
       type: 'touchStart',
-      touchPoints: [{ x: bounds.x + 10, y: bounds.y + 10 }],
+      touchPoints: [first],
+    });
+    await expect(button).toHaveCSS('border-top-color', selected);
+    await touch.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [first, second],
+    });
+    await touch.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [second],
     });
     await expect(button).toHaveCSS('border-top-color', selected);
     await touch.send('Input.dispatchTouchEvent', {
