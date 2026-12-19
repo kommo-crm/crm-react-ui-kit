@@ -1,5 +1,5 @@
 export default {
-  Apply: 'Aplicar',
+  'Apply': 'Aplicar',
   /* Used in sidebar */
   'Docs': 'Documentos',
   'Usage': 'Uso',
