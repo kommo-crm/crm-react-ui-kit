@@ -181,6 +181,16 @@ export default {
   'Tabs automation content':
     'Gatilhos e bots que movem leads e criam tarefas automaticamente.',
 
+  /* Select search */
+  'Search': 'Pesquisar',
+  'Bot': 'Bot',
+  'Currency': 'Moeda',
+  "Couldn't load data.": 'Não foi possível carregar os dados.',
+  'No bot selected': 'Nenhum bot selecionado',
+  'No options found': 'Nenhuma opção encontrada',
+  'Try again': 'Tentar novamente',
+  'Long currency query': 'Moeda utilizada para transferências internacionais',
+
   /* ScrollArea */
   'Long text': 'Texto longo',
 };

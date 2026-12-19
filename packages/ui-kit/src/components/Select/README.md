@@ -58,3 +58,46 @@ import {
 **Height.** The `--crm-ui-kit-list-max-height` limit of the list theme counts the footer too: a footer taller than the limit minus one option leaves less than one option in view. Raise the limit in the theme for such a footer.
 
 **Scroll bar.** The options scroll inside the kit `ScrollArea`. It does not take the direction of the page, so in a right-to-left page the scroll bar stays on the right.
+
+## Search
+
+Place the field above the viewport. Use the same Select package entry point for its parts and themes.
+
+```tsx
+import {
+  Select,
+  SelectButtonLightTheme,
+  SelectItemTheme,
+  SelectListTheme,
+  SelectRootTheme,
+  SelectSearchTheme,
+  SelectStatusTheme,
+} from '@kommo-crm/crm-react-ui-kit/Select';
+
+<Select.Root theme={SelectRootTheme}>
+  <Select.Button theme={SelectButtonLightTheme}>
+    <Select.Value placeholder="Bot" />
+  </Select.Button>
+  <Select.Content theme={SelectListTheme}>
+    <Select.Search theme={SelectSearchTheme}>
+      <Select.SearchIcon />
+      <Select.SearchInput aria-label="Search bots" placeholder="Search" />
+      <Select.SearchClear />
+    </Select.Search>
+    <Select.Viewport>
+      <Select.EmptyValueItem
+        item={{ value: 0, option: 'No bot selected' }}
+        theme={SelectItemTheme}
+      />
+      {bots.map((item) => (
+        <Select.Item key={item.value} item={item} theme={SelectItemTheme} />
+      ))}
+    </Select.Viewport>
+    <Select.Empty theme={SelectStatusTheme}>No options found</Select.Empty>
+  </Select.Content>
+</Select.Root>;
+```
+
+The field applies a trimmed query after 150 ms. Clearing, Enter and arrow keys apply a pending change immediately. Pass `value` and `onChange` to control the text. Use `filter={null}` with `onSearch` when the server supplies the results. Mount `Select.Loading` during a request or `Select.Error` on failure. For pagination, pass `onLoadMore` to the viewport while another page is available and mount `Select.LoadingMore` after its items while that page loads.
+
+Place `Select.EmptyValueItem` directly inside the viewport to offer a selectable empty value. It accepts the same item, theme and children as `Select.Item`. An applied non-empty query hides it even in server mode. `Select.Empty` displays a message when there are zero visible options.

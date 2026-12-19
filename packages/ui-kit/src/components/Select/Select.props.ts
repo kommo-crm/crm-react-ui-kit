@@ -1,5 +1,8 @@
 import React from 'react';
 
+import type { SearchClear, SearchIcon, SearchInput } from './components/Search';
+import type { EmptyValueItem } from './components/Item';
+
 import { ItemProps } from './components/Item/Item.props';
 import { ListProps } from './components/List/List.props';
 import { ContentProps } from './components/Content/Content.props';
@@ -151,6 +154,22 @@ export type SelectType = React.ForwardRefExoticComponent<
   Search: React.ForwardRefExoticComponent<
     SelectSearchProps & React.RefAttributes<HTMLDivElement>
   >;
+  /**
+   * Decorative icon before the search input.
+   */
+  SearchIcon: typeof SearchIcon;
+  /**
+   * Native input that owns the query and combobox focus.
+   */
+  SearchInput: typeof SearchInput;
+  /**
+   * Button that clears the query and returns focus to the input.
+   */
+  SearchClear: typeof SearchClear;
+  /**
+   * Selectable empty value, visible while the applied query is empty.
+   */
+  EmptyValueItem: typeof EmptyValueItem;
   /**
    * Part inside the list box in place of the options while they load.
    */

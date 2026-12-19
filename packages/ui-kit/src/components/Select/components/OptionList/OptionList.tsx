@@ -38,6 +38,7 @@ import {
   useSelectListContext,
 } from '../Content/Content.context';
 
+import { EmptyValueItem } from '../Item';
 import { ItemIdContext, ItemIndexContext } from '../Item/Item.context';
 
 import { SelectOptionsProvider } from './OptionList.context';
@@ -98,6 +99,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const isHidden = isLoading || isError;
 
   const query = searchState?.query ?? '';
+  const hasQuery = Boolean(query);
   const filter = searchState?.filter ?? null;
 
   /**
@@ -126,7 +128,10 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     React.Children.toArray(children).forEach((child) => {
       if (!isOption(child)) {
         others.push(child);
-      } else if (!matches || matches(child.props.item)) {
+      } else if (
+        !(hasQuery && child.type === EmptyValueItem) &&
+        (!matches || matches(child.props.item))
+      ) {
         map[child.props.item.value] = shown.length;
         shown.push(child);
       }
@@ -138,7 +143,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       items: shown.map((child) => ({ ...child.props.item })),
       itemsMap: map,
     };
-  }, [children, matches]);
+  }, [children, hasQuery, matches]);
 
   const viewportRef = useRef<HTMLDivElement>(null);
 

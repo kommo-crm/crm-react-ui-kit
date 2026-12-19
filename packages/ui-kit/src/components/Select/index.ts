@@ -19,6 +19,11 @@ export {
 export { SelectIconTheme, type SelectIconThemeType } from './components/Icon';
 
 export {
+  SearchTheme as SelectSearchTheme,
+  type SearchThemeType as SelectSearchThemeType,
+} from '../Search';
+
+export {
   DropdownListTheme as SelectListTheme,
   type DropdownListThemeType as SelectListThemeType,
 } from '../DropdownList';

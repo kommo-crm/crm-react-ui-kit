@@ -10,12 +10,17 @@ import { DISPLAY_NAME, SelectProvider } from './Select.context';
 import { SelectItem } from './Select.types';
 
 import { Button } from './components/Button';
-import { Item } from './components/Item';
+import { EmptyValueItem, Item } from './components/Item';
 import { List } from './components/List';
 import { Content, ContentPresenceContext } from './components/Content';
 import { OptionList } from './components/OptionList';
 import { Footer } from './components/Footer';
-import { SelectSearch } from './components/Search';
+import {
+  SearchClear,
+  SearchIcon,
+  SearchInput,
+  SelectSearch,
+} from './components/Search';
 import { SelectLoading } from './components/Loading';
 import { SelectError } from './components/Error';
 import { SelectEmpty } from './components/Empty';
@@ -159,6 +164,10 @@ Select.Content = Content;
 Select.Viewport = OptionList;
 Select.Footer = Footer;
 Select.Search = SelectSearch;
+Select.SearchIcon = SearchIcon;
+Select.SearchInput = SearchInput;
+Select.SearchClear = SearchClear;
+Select.EmptyValueItem = EmptyValueItem;
 Select.Loading = SelectLoading;
 Select.Error = SelectError;
 Select.Empty = SelectEmpty;

@@ -3,15 +3,18 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
-import { Search, SearchTheme } from '@ui-kit/components/Search';
-
 import { SelectButtonLightTheme } from '@ui-kit/components/SelectButton';
 
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
 import { noop } from '@ui-kit/utils';
 
-import { Select, SelectItemTheme, SelectListTheme } from '..';
+import {
+  Select,
+  SelectItemTheme,
+  SelectListTheme,
+  SelectSearchTheme,
+} from '..';
 
 import { type SelectFilter, type SelectItem } from '../Select.types';
 import { SelectRootTheme } from '../Select.theme';
@@ -73,9 +76,9 @@ const renderItems = (items = CURRENCIES) => {
 };
 
 const renderField = () => [
-  <Search.Icon key="icon" />,
-  <Search.Input key="input" aria-label="Search currency" />,
-  <Search.Clear key="clear" />,
+  <Select.SearchIcon key="icon" />,
+  <Select.SearchInput key="input" aria-label="Search currency" />,
+  <Select.SearchClear key="clear" />,
 ];
 
 interface SearchSelectProps {
@@ -107,7 +110,7 @@ const SearchSelect = (props: SearchSelectProps) => {
         <Select.Value placeholder="Currency" />
       </Select.Button>
       <Select.Content theme={SelectListTheme}>
-        <Select.Search theme={SearchTheme} {...searchProps}>
+        <Select.Search theme={SelectSearchTheme} {...searchProps}>
           {renderField()}
         </Select.Search>
         <Select.Viewport>{options}</Select.Viewport>
@@ -142,10 +145,49 @@ describe('Select.Search', () => {
     component: Select.Search,
     displayName: 'Select.Search',
     props: {
-      theme: SearchTheme,
-      children: <Search.Input aria-label="Search currency" />,
+      theme: SelectSearchTheme,
+      children: <Select.SearchInput aria-label="Search currency" />,
     },
     wrapper: InContent,
+  });
+
+  const InSearch = ({ children }: { children: ReactNode }) => (
+    <InContent>
+      <Select.Search theme={SelectSearchTheme} value="usd">
+        {children}
+      </Select.Search>
+    </InContent>
+  );
+
+  itFollowsComponentContract({
+    component: Select.SearchIcon,
+    displayName: 'Select.SearchIcon',
+    props: {},
+    wrapper: InSearch,
+  });
+
+  itFollowsComponentContract({
+    component: Select.SearchInput,
+    displayName: 'Select.SearchInput',
+    props: {},
+    wrapper: InSearch,
+  });
+
+  itFollowsComponentContract({
+    component: Select.SearchClear,
+    displayName: 'Select.SearchClear',
+    props: {},
+    wrapper: InSearch,
+  });
+
+  itFollowsComponentContract({
+    component: Select.EmptyValueItem,
+    displayName: 'Select.EmptyValueItem',
+    props: {
+      item: { value: 0, option: 'Not selected' },
+      theme: SelectItemTheme,
+    },
+    wrapper: ({ children }) => <SearchSelect options={children} />,
   });
 
   it('should throw a context error outside Select.Content', () => {
@@ -154,7 +196,9 @@ describe('Select.Search', () => {
     expect(() =>
       render(
         <Select theme={SelectRootTheme} isDefaultOpen>
-          <Select.Search theme={SearchTheme}>{renderField()}</Select.Search>
+          <Select.Search theme={SelectSearchTheme}>
+            {renderField()}
+          </Select.Search>
         </Select>
       )
     ).toThrow('`Select.Search` must be used within `Select.Content`');
@@ -310,6 +354,56 @@ describe('Select.Search', () => {
 
       expect(onChange).toHaveBeenCalledTimes(1);
       expect(onChange).toHaveBeenCalledWith(OPTIONS[9]);
+    });
+  });
+
+  describe('Select.EmptyValueItem', () => {
+    const empty = { value: 0, option: 'No bot selected' };
+    const bot = { value: 1, option: 'Salesbot' };
+    const options = [
+      <Select.EmptyValueItem
+        key="empty"
+        item={empty}
+        theme={SelectItemTheme}
+      />,
+      <Select.Item key="bot" item={bot} theme={SelectItemTheme} />,
+    ];
+
+    it.each([undefined, null, () => () => true])(
+      'should exclude the empty value from results and keyboard selection (filter %p)',
+      async (filter) => {
+        const user = setupUser();
+        const onChange = jest.fn();
+
+        render(
+          <SearchSelect
+            searchProps={{ filter }}
+            options={options}
+            onChange={onChange}
+          />
+        );
+
+        expect(getOptionTexts()).toEqual([empty.option, bot.option]);
+        await user.type(getInput(), 'bot');
+        wait(150);
+        expect(getOptionTexts()).toEqual([bot.option]);
+        await user.keyboard('{Enter}');
+        expect(onChange).toHaveBeenCalledWith(bot);
+      }
+    );
+
+    it('should restore the selectable empty value when the query clears', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+
+      render(<SearchSelect options={options} onChange={onChange} />);
+
+      await user.type(getInput(), 'No bot selected');
+      wait(150);
+      expect(getOptionTexts()).toEqual([]);
+      await user.clear(getInput());
+      await user.click(screen.getByRole('option', { name: empty.option }));
+      expect(onChange).toHaveBeenCalledWith(empty);
     });
   });
 
@@ -547,7 +641,7 @@ describe('Select.Search', () => {
           <Select.Value placeholder="Currency" />
         </Select.Button>
         <Select.Content theme={SelectListTheme}>
-          <Select.Search theme={SearchTheme}>
+          <Select.Search theme={SelectSearchTheme}>
             {renderField()}
             <button type="button">Recent</button>
           </Select.Search>
@@ -601,14 +695,14 @@ describe('Select.Search twice in a list box', () => {
     return (
       <InContent>
         <Select.Search
-          theme={SearchTheme}
+          theme={SelectSearchTheme}
           {...(firstQuery === undefined ? {} : { value: firstQuery })}
         >
-          <Search.Input aria-label="First" />
+          <Select.SearchInput aria-label="First" />
         </Select.Search>
         {isSecondShown && (
-          <Select.Search theme={SearchTheme}>
-            <Search.Input aria-label="Second" />
+          <Select.Search theme={SelectSearchTheme}>
+            <Select.SearchInput aria-label="Second" />
           </Select.Search>
         )}
         <Select.Footer>
@@ -735,7 +829,9 @@ describe('Select.Search ARIA', () => {
           <Select.Value placeholder="Currency" />
         </Select.Button>
         <Select.Content theme={SelectListTheme}>
-          <Select.Search theme={SearchTheme}>{renderField()}</Select.Search>
+          <Select.Search theme={SelectSearchTheme}>
+            {renderField()}
+          </Select.Search>
           <Select.Viewport>{renderItems()}</Select.Viewport>
           <Select.Footer>
             <button type="button">Add currency</button>

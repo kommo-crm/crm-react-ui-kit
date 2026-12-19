@@ -28,7 +28,8 @@ export interface SelectSearchProps
    * effect with the next query. By default every word of the query has
    * to be found inside its own word of the option, case-insensitive and
    * in any order. `null` shows the options as they are, for options found
-   * elsewhere, e.g. on a server.
+   * elsewhere, e.g. on a server. Select.EmptyValueItem is hidden in every
+   * mode while the applied query is non-empty.
    * @default createDefaultFilter
    */
   filter?: SelectFilter | null;

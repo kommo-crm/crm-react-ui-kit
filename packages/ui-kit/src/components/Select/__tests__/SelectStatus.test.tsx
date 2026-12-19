@@ -3,8 +3,6 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
-import { Search, SearchTheme } from '@ui-kit/components/Search';
-
 import { SelectButtonLightTheme } from '@ui-kit/components/SelectButton';
 
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
@@ -16,6 +14,7 @@ import {
   SelectItemTheme,
   SelectListTheme,
   SelectStatusTheme,
+  SelectSearchTheme,
 } from '..';
 
 import { type SelectItem } from '../Select.types';
@@ -70,8 +69,8 @@ const renderItems = (items = CURRENCIES) => {
 };
 
 const renderField = () => (
-  <Select.Search theme={SearchTheme}>
-    <Search.Input aria-label="Search currency" />
+  <Select.Search theme={SelectSearchTheme}>
+    <Select.SearchInput aria-label="Search currency" />
   </Select.Search>
 );
 
@@ -236,8 +235,8 @@ describe('Select state parts', () => {
     ],
     [
       'Select.Search',
-      <Select.Search key="part" theme={SearchTheme}>
-        <Search.Input aria-label="Inner search" />
+      <Select.Search key="part" theme={SelectSearchTheme}>
+        <Select.SearchInput aria-label="Inner search" />
       </Select.Search>,
     ],
   ])(
@@ -317,8 +316,12 @@ describe('Select.Loading', () => {
     render(
       <StatusSelect
         search={
-          <Select.Search theme={SearchTheme} filter={null} onSearch={onSearch}>
-            <Search.Input aria-label="Search currency" />
+          <Select.Search
+            theme={SelectSearchTheme}
+            filter={null}
+            onSearch={onSearch}
+          >
+            <Select.SearchInput aria-label="Search currency" />
           </Select.Search>
         }
         loading={<Select.Loading />}
@@ -348,8 +351,8 @@ describe('Select.Loading', () => {
     const renderServerSelect = (isLoading: boolean, items: SelectItem[]) => (
       <StatusSelect
         search={
-          <Select.Search theme={SearchTheme} filter={null}>
-            <Search.Input aria-label="Search currency" />
+          <Select.Search theme={SelectSearchTheme} filter={null}>
+            <Select.SearchInput aria-label="Search currency" />
           </Select.Search>
         }
         loading={isLoading && <Select.Loading />}
@@ -685,8 +688,8 @@ describe('Select.Viewport onLoadMore', () => {
   it('should be called for the options of a new query even with the same number', () => {
     const onLoadMore = jest.fn();
     const renderSearch = (query: string) => (
-      <Select.Search theme={SearchTheme} filter={null} value={query}>
-        <Search.Input aria-label="Search" />
+      <Select.Search theme={SelectSearchTheme} filter={null} value={query}>
+        <Select.SearchInput aria-label="Search" />
       </Select.Search>
     );
 

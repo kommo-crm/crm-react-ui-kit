@@ -5,8 +5,6 @@ import {
   ComponentPlaygroundProps,
 } from '@ui-kit/tests/e2e/ComponentPlayground';
 
-import { Search, SearchTheme } from '@ui-kit/components/Search';
-
 import { SelectButtonLightTheme } from '@ui-kit/components/SelectButton';
 
 import { Link, LinkPrimaryTheme } from '@ui-kit/components/Link';
@@ -27,6 +25,7 @@ import {
   SelectListTheme,
   SelectRootTheme,
   SelectStatusTheme,
+  SelectSearchTheme,
 } from '..';
 import { type SelectItem } from '../Select.types';
 
@@ -78,9 +77,9 @@ interface TestSelectProps {
 }
 
 const FIELD = [
-  <Search.Icon key="icon" />,
-  <Search.Input key="input" placeholder="Search" aria-label="Search" />,
-  <Search.Clear key="clear" />,
+  <Select.SearchIcon key="icon" />,
+  <Select.SearchInput key="input" placeholder="Search" aria-label="Search" />,
+  <Select.SearchClear key="clear" />,
 ];
 
 const EMPTY = (
@@ -123,7 +122,7 @@ const TestSelect = (props: TestSelectProps) => {
           className={SEARCH_LIST_CLASS_NAME}
         >
           <Select.Search
-            theme={SearchTheme}
+            theme={SelectSearchTheme}
             {...(query === undefined ? {} : { value: query })}
             {...(isServer ? { filter: null } : {})}
           >
@@ -196,13 +195,13 @@ const renderScenario = (scenario: SelectSearchScenario) => {
         <TestSelect
           query="Dollar"
           field={[
-            <Search.Icon key="icon">
+            <Select.SearchIcon key="icon">
               <SettingsIcon />
-            </Search.Icon>,
-            <Search.Input key="input" aria-label="Search" />,
-            <Search.Clear key="clear">
+            </Select.SearchIcon>,
+            <Select.SearchInput key="input" aria-label="Search" />,
+            <Select.SearchClear key="clear">
               <CloseIcon />
-            </Search.Clear>,
+            </Select.SearchClear>,
           ]}
         />
       );

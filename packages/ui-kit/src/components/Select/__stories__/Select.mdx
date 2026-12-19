@@ -17,3 +17,35 @@ import ReactMarkdown from 'react-markdown';
 <ReactMarkdown>{'## ' + i18n.t('Props')}</ReactMarkdown>
 
 <Controls />
+
+## Select.Search
+
+<Canvas of={SelectStories.Search} />
+
+```tsx
+import {
+  Select,
+  SelectItemTheme,
+  SelectListTheme,
+  SelectSearchTheme,
+  SelectStatusTheme,
+} from '@kommo-crm/crm-react-ui-kit/Select';
+
+<Select.Content theme={SelectListTheme}>
+  <Select.Search theme={SelectSearchTheme}>
+    <Select.SearchIcon />
+    <Select.SearchInput aria-label="Search bots" />
+    <Select.SearchClear />
+  </Select.Search>
+  <Select.Viewport>
+    <Select.EmptyValueItem
+      item={{ value: 0, option: 'No bot selected' }}
+      theme={SelectItemTheme}
+    />
+    {bots.map((item) => (
+      <Select.Item key={item.value} item={item} theme={SelectItemTheme} />
+    ))}
+  </Select.Viewport>
+  <Select.Empty theme={SelectStatusTheme}>No options found</Select.Empty>
+</Select.Content>;
+```

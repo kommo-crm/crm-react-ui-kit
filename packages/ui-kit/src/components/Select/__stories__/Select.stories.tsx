@@ -1,11 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Meta, StoryObj } from '@storybook/react';
 import { action } from '@storybook/addon-actions';
 
 import { CanvasCentered } from '@storybook-utils/constants';
 import { i18n } from '@i18n';
 
-import { Text, TextPrimaryTheme } from '@ui-kit/components/Text';
+import { Link, LinkPrimaryTheme } from '@ui-kit/components/Link';
+import CloseIcon from '@ui-kit/icons/close.svg';
+import {
+  Text,
+  TextPrimaryTheme,
+  TextErrorTheme,
+} from '@ui-kit/components/Text';
 import {
   SelectButtonDarkTheme,
   SelectButtonLightTheme,
@@ -26,6 +32,9 @@ import { type ContentProps } from '../components/Content';
 
 import {
   SelectArrowTheme,
+  SelectSearchTheme,
+  SelectStatusTheme,
+  type StringSelectItem,
   SelectItemTheme,
   SelectListTheme,
   SelectIconTheme,
@@ -577,4 +586,260 @@ const CollisionBoundarySelect = (props: Partial<BaseSelectProps>) => {
 
 export const CollisionBoundary: StoryObj = {
   render: (props) => <CollisionBoundarySelect {...props} />,
+};
+
+const currencies =
+  'USD EUR AED AFN ALL AMD ANG ARS AUD CAD BGN BOB BRL CHF CNY COP CZK DKK GBP JPY'.split(
+    ' '
+  );
+
+const getCurrencies = (codes: string[]) => {
+  const names = new Intl.DisplayNames(i18n.language.replace('_', '-'), {
+    type: 'currency',
+  });
+
+  return codes.map((value) => ({ value, option: names.of(value) ?? value }));
+};
+
+type SearchState =
+  | 'Default'
+  | 'Typing'
+  | 'Loading'
+  | 'Empty'
+  | 'Error'
+  | 'Loading more'
+  | 'Custom icons';
+
+interface ExampleProps
+  extends Pick<SelectProps, 'onChange' | 'isDisabled' | 'isInvalid'> {
+  items?: StringSelectItem[];
+  state?: SearchState;
+  initialQuery?: string;
+  hasEmptyValue?: boolean;
+  width?: number;
+  language?: string;
+  onSearch?: (query: string) => void;
+  onLoadMore?: () => void;
+  onRetry?: () => void;
+}
+
+const SearchExample = ({
+  items = getCurrencies(currencies),
+  state = 'Default',
+  initialQuery = '',
+  hasEmptyValue,
+  width = 300,
+  language,
+  onSearch,
+  onLoadMore,
+  onRetry,
+  ...rootProps
+}: ExampleProps) => {
+  const [query, setQuery] = useState(initialQuery);
+  const filter = onSearch ? null : undefined;
+  const t = (key: string) => i18n.t(key, { lng: language });
+  const label = t(hasEmptyValue ? 'Bot' : 'Currency');
+
+  return (
+    <div style={{ width }}>
+      <Select.Root {...rootProps} theme={SelectRootTheme} isDefaultOpen>
+        <Select.Button theme={SelectButtonLightTheme}>
+          <Select.Value placeholder={label} />
+          <Select.Arrow theme={SelectArrowTheme} />
+        </Select.Button>
+        <Select.Content theme={SelectListTheme}>
+          <Select.Search
+            theme={SelectSearchTheme}
+            value={query}
+            onChange={(next) => setQuery(next)}
+            onSearch={onSearch}
+            filter={filter}
+          >
+            <Select.SearchIcon>
+              {state === 'Custom icons' ? <SettingsIcon /> : undefined}
+            </Select.SearchIcon>
+            <Select.SearchInput
+              aria-label={t('Search')}
+              placeholder={t('Search')}
+            />
+            <Select.SearchClear>
+              {state === 'Custom icons' ? <CloseIcon /> : undefined}
+            </Select.SearchClear>
+          </Select.Search>
+          {state === 'Loading' && <Select.Loading />}
+          {state === 'Error' && (
+            <Select.Error theme={SelectStatusTheme}>
+              <Text theme={TextErrorTheme} size="l" isEllipsis>
+                {t("Couldn't load data.")}
+              </Text>
+              {onRetry && (
+                <Link
+                  href="#retry"
+                  theme={LinkPrimaryTheme}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    onRetry();
+                  }}
+                >
+                  {t('Try again')}
+                </Link>
+              )}
+            </Select.Error>
+          )}
+          <Select.Viewport onLoadMore={onLoadMore}>
+            {hasEmptyValue && (
+              <Select.EmptyValueItem
+                theme={SelectItemTheme}
+                item={{ value: 0, option: t('No bot selected') }}
+              />
+            )}
+            {items.map((item) => (
+              <Select.Item
+                key={item.value}
+                item={item}
+                theme={SelectItemTheme}
+              />
+            ))}
+            {state === 'Loading more' && (
+              <Select.LoadingMore theme={SelectStatusTheme} />
+            )}
+          </Select.Viewport>
+          <Select.Empty theme={SelectStatusTheme}>
+            <Text theme={TextPrimaryTheme} size="l" isEllipsis>
+              {t('No options found')}
+            </Text>
+          </Select.Empty>
+        </Select.Content>
+      </Select.Root>
+    </div>
+  );
+};
+
+const pageSize = 50;
+
+const ServerSearchExample = (
+  props: Pick<SelectProps, 'onChange' | 'isDisabled' | 'isInvalid'>
+) => {
+  const all = getCurrencies(Intl.supportedValuesOf('currency'));
+  const [query, setQuery] = useState('');
+  const [limit, setLimit] = useState(pageSize);
+  const [state, setState] = useState<SearchState>('Default');
+  const requestCount = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const handleSearch = (next: string) => {
+    clearTimeout(timer.current);
+    setQuery(next);
+    setLimit(pageSize);
+    requestCount.current += 1;
+    setState('Loading');
+    timer.current = setTimeout(() => {
+      setState(requestCount.current % 3 === 0 ? 'Error' : 'Default');
+    }, 400);
+  };
+
+  const found = all.filter(({ option, value }) =>
+    (option + ' ' + value).toLowerCase().includes(query.toLowerCase())
+  );
+
+  const handleLoadMore = () => {
+    setState('Loading more');
+    timer.current = setTimeout(() => {
+      setLimit((current) => current + pageSize);
+      setState('Default');
+    }, 400);
+  };
+
+  const onLoadMore =
+    limit < found.length && state === 'Default' ? handleLoadMore : undefined;
+
+  return (
+    <SearchExample
+      {...props}
+      state={state}
+      items={found.slice(0, limit)}
+      onSearch={handleSearch}
+      onLoadMore={onLoadMore}
+      onRetry={() => handleSearch(query)}
+    />
+  );
+};
+
+export const Search: SelectStory = {
+  render: (props) => <SearchExample {...props} />,
+};
+
+const stateQueries: Partial<Record<SearchState, string>> = {
+  'Empty': 'XYZ',
+  'Typing': 'a',
+  'Custom icons': 'a',
+};
+
+export const SearchStates: StoryObj<{ state: SearchState }> = {
+  args: { state: 'Default' },
+  argTypes: {
+    state: {
+      control: 'select',
+      options: [
+        'Default',
+        'Typing',
+        'Loading',
+        'Empty',
+        'Error',
+        'Loading more',
+        'Custom icons',
+      ],
+    },
+  },
+  render: ({ state, ...props }) => (
+    <SearchExample
+      key={state}
+      {...props}
+      state={state}
+      initialQuery={stateQueries[state]}
+      items={
+        state === 'Loading more' ? [{ value: 'EUR', option: 'EUR' }] : undefined
+      }
+    />
+  ),
+};
+
+export const ServerSearch: SelectStory = {
+  render: (props) => <ServerSearchExample {...props} />,
+};
+
+export const EmptyValueOption: SelectStory = {
+  render: (props) => (
+    <SearchExample
+      {...props}
+      hasEmptyValue
+      items={[
+        { value: 1, option: 'Salesbot 1' },
+        { value: 2, option: 'Salesbot 2' },
+      ]}
+    />
+  ),
+};
+
+export const LongTexts: StoryObj<{
+  state: 'Empty' | 'Error';
+  language: 'es_ES' | 'pt_PT';
+}> = {
+  args: { state: 'Empty', language: 'es_ES' },
+  argTypes: {
+    state: { control: 'select', options: ['Empty', 'Error'] },
+    language: { control: 'select', options: ['es_ES', 'pt_PT'] },
+  },
+  render: ({ state, language, ...props }) => (
+    <SearchExample
+      {...props}
+      key={language}
+      state={state}
+      language={language}
+      width={150}
+      initialQuery={i18n.t('Long currency query', { lng: language })}
+    />
+  ),
 };

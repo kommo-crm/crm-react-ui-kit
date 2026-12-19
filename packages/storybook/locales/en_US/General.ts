@@ -181,6 +181,16 @@ export default {
   'Tabs automation content':
     'Triggers and bots that automatically move leads and create tasks.',
 
+  /* Select search */
+  'Search': 'Search',
+  'Bot': 'Bot',
+  'Currency': 'Currency',
+  "Couldn't load data.": "Couldn't load data.",
+  'No bot selected': 'No bot selected',
+  'No options found': 'No options found',
+  'Try again': 'Try again',
+  'Long currency query': 'Currency used for international transfers',
+
   /* ScrollArea */
   'Long text': 'Long Text',
 };

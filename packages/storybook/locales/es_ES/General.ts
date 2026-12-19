@@ -181,6 +181,16 @@ export default {
   'Tabs automation content':
     'Disparadores y bots que mueven leads y crean tareas automáticamente.',
 
+  /* Select search */
+  'Search': 'Buscar',
+  'Bot': 'Bot',
+  'Currency': 'Moneda',
+  "Couldn't load data.": 'No se pudieron cargar los datos.',
+  'No bot selected': 'Ningún bot seleccionado',
+  'No options found': 'No se encontraron opciones',
+  'Try again': 'Volver a intentar',
+  'Long currency query': 'Moneda utilizada para transferencias internacionales',
+
   /* ScrollArea */
   'Long text': 'Texto largo',
 };
