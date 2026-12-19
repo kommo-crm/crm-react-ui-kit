@@ -1,10 +1,13 @@
 .stepper {
-  display: inline-flex;
   align-items: center;
   margin: 0;
   padding: 0;
   list-style: none;
   font-family: var(--crm-ui-kit-stepper-font), Arial, sans-serif;
+}
+
+.stepper:where(:not([hidden])) {
+  display: inline-flex;
 }
 
 .item {

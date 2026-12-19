@@ -39,6 +39,7 @@ export interface StepperProps<Id extends string = string>
   visitedStepIds?: ReadonlySet<Id>;
   /**
    * Requests navigation with the original step object. Omit to show read-only progress.
+   * To cancel activation before this callback, prevent the click during capture.
    */
   onStepChange?: (step: StepperStep<Id>) => void;
 }

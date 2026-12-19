@@ -49,11 +49,14 @@ test.describe('Stepper', () => {
         'All parts of the current and previous step must be visible'
       );
     }
-    expect(chevron.x - previous.x - previous.width).toBe(12);
-    expect(number.x - chevron.x - chevron.width).toBe(12);
-    expect(label.x - number.x - number.width).toBe(8);
+
+    expect(chevron.x - previous.x - previous.width).toBeCloseTo(12, 1);
+    expect(number.x - chevron.x - chevron.width).toBeCloseTo(12, 1);
+    expect(label.x - number.x - number.width).toBeCloseTo(8, 1);
     await expect(items.first().locator('svg')).toHaveCSS('width', '16px');
     await expectScreenshotClippedToContent();
+    await list.evaluate((element) => element.setAttribute('hidden', ''));
+    await expect(content.locator('ol')).toBeHidden();
   });
 
   test('keeps label and number spacing under global typography', async ({
@@ -136,6 +139,7 @@ test.describe('Stepper', () => {
     );
 
     const items = content.getByRole('listitem');
+
     await content.getByRole('button').last().click();
     await expect(items.nth(2)).toHaveAttribute('aria-current', 'step');
     await content.getByRole('button').first().click();

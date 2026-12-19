@@ -91,7 +91,7 @@ describe('Stepper', () => {
       screen.getByRole('button', { name: 'Second step' })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Third' }).parentElement
+      screen.getByRole('button', { name: 'Third' }).closest('li')
     ).toHaveTextContent('3Third');
     expect(
       screen.queryByRole('button', { name: 'Fourth' })
@@ -102,7 +102,7 @@ describe('Stepper', () => {
     const ref = React.createRef<HTMLOListElement>();
     const user = userEvent.setup();
     const onStepChange = jest.fn();
-    const capture = jest.fn((event: React.MouseEvent) =>
+    const handleClickCapture = jest.fn((event: React.MouseEvent) =>
       event.preventDefault()
     );
     const { rerender } = render(
@@ -111,16 +111,17 @@ describe('Stepper', () => {
         ref={ref}
         className="consumer"
         aria-label="Progress"
-        onClickCapture={capture}
+        onClickCapture={handleClickCapture}
         onStepChange={onStepChange}
       />
     );
     const list = screen.getByRole('list', { name: 'Progress' });
+
     expect(list.tagName).toBe('OL');
     expect(ref.current).toBe(list);
     expect(list).toHaveClass('consumer');
     await user.click(screen.getByRole('button', { name: 'First' }));
-    expect(capture).toHaveBeenCalledTimes(1);
+    expect(handleClickCapture).toHaveBeenCalledTimes(1);
     expect(onStepChange).not.toHaveBeenCalled();
     rerender(<Stepper {...props} onStepChange={onStepChange} />);
     await user.click(screen.getByRole('button', { name: 'First' }));
