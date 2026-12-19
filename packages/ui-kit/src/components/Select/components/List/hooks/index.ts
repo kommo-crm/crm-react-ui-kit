@@ -4,6 +4,7 @@ export {
   type CollisionBoundary,
 } from './useListPlacement';
 export {
+  OuterListContext,
   OutsideClickStackEntry,
   useListOutsideClick,
 } from './useListOutsideClick';

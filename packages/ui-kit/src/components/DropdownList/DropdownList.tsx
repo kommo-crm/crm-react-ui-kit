@@ -67,21 +67,18 @@ DropdownList.displayName = 'DropdownList';
 
 /**
  * The part of the list box that scrolls under the scroll bar.
- * `ref` points to the scrollable viewport.
  */
 export const DropdownListViewport = forwardRef<D, DropdownListViewportProps>(
   (props, ref) => {
-    const { children, onScroll } = props;
+    const { className, ...rest } = props;
 
     return (
       <ScrollArea
         ref={ref}
-        className={s.scroll_area}
+        className={cx(s.scroll_area, className)}
         theme={scrollAreaTheme}
-        onScroll={onScroll}
-      >
-        {children}
-      </ScrollArea>
+        {...rest}
+      />
     );
   }
 );

@@ -58,6 +58,12 @@ describe('DropdownList', () => {
   });
 
   itFollowsComponentContract({
+    component: DropdownListViewport,
+    displayName: 'DropdownList.Viewport',
+    props: { children: 'Options' },
+  });
+
+  itFollowsComponentContract({
     component: DropdownListHeader,
     displayName: 'DropdownList.Header',
     props: { children: 'Header' },

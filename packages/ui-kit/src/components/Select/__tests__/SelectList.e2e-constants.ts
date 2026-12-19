@@ -20,6 +20,7 @@ export type SelectListScenario =
   | 'pageBottom'
   | 'pageBottomTall'
   | 'pageBottomWithoutFlip'
+  | 'pageScroll'
   | 'closed'
   | 'footerField'
   | 'footerNote'

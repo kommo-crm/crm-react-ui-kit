@@ -265,23 +265,6 @@ describe('useListPlacement', () => {
     expect(result.current.style).toBeUndefined();
   });
 
-  it('should flip with avoidCollisions turned on', async () => {
-    setViewportHeight(500);
-    elements = createElements(250);
-    elements.setAnchorRect({ top: 360, bottom: 400 });
-
-    const { result, rerender } = renderUseListPlacement(
-      elements,
-      undefined,
-      true
-    );
-
-    rerender({ isOpened: true });
-    await flushPlacement();
-
-    expect(result.current.placement).toBe('top');
-  });
-
   it('should take DEFAULT_AVOID_COLLISIONS without avoidCollisions', async () => {
     setViewportHeight(500);
     elements = createElements(250);

@@ -1,9 +1,18 @@
-import { type RefObject, useCallback, useLayoutEffect, useRef } from 'react';
+import {
+  createContext,
+  type RefObject,
+  useCallback,
+  useContext,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from 'react';
 import { useOnOutsideClick } from '@kommo-crm/react-hooks';
 
 import { noop } from '@ui-kit/utils';
 
 import type {
+  OpenList,
   UseListOutsideClickOptions,
   UseListOutsideClickResult,
 } from './useListOutsideClick.types';
@@ -14,9 +23,11 @@ import type {
  */
 interface ClickStart {
   /**
-   * Flag, whether the list is the last one opened.
+   * Flag, whether an open list lies inside this one: the click
+   * outside is left to that list. A list inside the inner one is open
+   * only while the inner one is.
    */
-  isTopList: boolean;
+  hasOpenInnerList: boolean;
   /**
    * Flag, whether a layer of the list content outside the list box,
    * such as a popover rendered through a portal, holds the focus.
@@ -25,24 +36,32 @@ interface ClickStart {
 }
 
 /**
- * Open lists of all Selects in the order they opened:
- * a click outside closes only the last one.
+ * Open lists of all Selects on the page.
  */
-let openLists: object[] = [];
+let openLists: OpenList[] = [];
+
+/**
+ * The list whose content renders the children: a Select there
+ * lies inside it, a portal included.
+ */
+export const OuterListContext = createContext<OpenList | null>(null);
 
 /**
  * Closes the list on a click outside it. A click is inside when React
  * passes it through the list box: a click in the box, in its content
  * rendered through a portal, or on a node that is gone from the DOM
  * by the time the click reaches the document, as an option of a nested
- * Select is. A click outside closes only the topmost layer: the last opened
- * list, or a layer of the list content that holds the focus.
+ * Select is. A click outside closes only the topmost layer: the innermost
+ * open list, or a layer of the list content that holds the focus. Lists
+ * that do not lie one in another close together.
  */
 export const useListOutsideClick = (
   options: UseListOutsideClickOptions
 ): UseListOutsideClickResult => {
   const { isOpened, boxRef, onOutsideClick } = options;
 
+  const outerList = useContext(OuterListContext);
+  const list = useMemo<OpenList>(() => ({ outerList }), [outerList]);
   const onOutsideClickRef = useRef(onOutsideClick);
 
   onOutsideClickRef.current = onOutsideClick;
@@ -57,8 +76,6 @@ export const useListOutsideClick = (
       return undefined;
     }
 
-    const list = {};
-
     openLists.push(list);
     isClickInsideRef.current = false;
     clickStartRef.current = null;
@@ -68,7 +85,7 @@ export const useListOutsideClick = (
       const focused = focusedElementRef.current;
 
       return {
-        isTopList: openLists[openLists.length - 1] === list,
+        hasOpenInnerList: openLists.some((item) => item.outerList === list),
         isLayerFocused:
           box !== null &&
           focused instanceof Node &&
@@ -99,7 +116,11 @@ export const useListOutsideClick = (
       isClickInsideRef.current = false;
       isPressInsideRef.current = false;
 
-      if (isInside || !clickStart.isTopList || clickStart.isLayerFocused) {
+      if (
+        isInside ||
+        clickStart.hasOpenInnerList ||
+        clickStart.isLayerFocused
+      ) {
         return;
       }
 
@@ -121,7 +142,7 @@ export const useListOutsideClick = (
       document.removeEventListener('click', handleClick);
       openLists = openLists.filter((item) => item !== list);
     };
-  }, [isOpened, boxRef]);
+  }, [isOpened, boxRef, list]);
 
   const onClickCapture = useCallback(() => {
     isClickInsideRef.current = true;
@@ -147,6 +168,7 @@ export const useListOutsideClick = (
   }, []);
 
   return {
+    list,
     onClickCapture,
     onFocusCapture,
     onBlurCapture,

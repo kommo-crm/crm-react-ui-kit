@@ -1,4 +1,6 @@
-import { HTMLAttributes, ReactNode, UIEventHandler } from 'react';
+import { HTMLAttributes, ReactNode } from 'react';
+
+import { type ScrollAreaProps } from '@ui-kit/components/ScrollArea';
 
 import { DropdownListThemeType } from './DropdownList.theme';
 
@@ -23,15 +25,18 @@ export interface DropdownListProps extends HTMLAttributes<HTMLDivElement> {
   isOpened?: boolean;
 }
 
-export interface DropdownListViewportProps {
+/**
+ * Props of `DropdownList.Viewport`. `className` goes to the root of the scroll
+ * area, `ref` and the rest of the props go to the scrollable viewport.
+ */
+export type DropdownListViewportProps = Omit<
+  ScrollAreaProps,
+  'theme' | 'children'
+> & {
   /**
    * Content that scrolls under the scroll bar.
    */
   children: ReactNode;
-  /**
-   * Callback on scrolling of the viewport.
-   */
-  onScroll?: UIEventHandler<HTMLDivElement>;
-}
+};
 
 export type DropdownListSectionProps = HTMLAttributes<HTMLDivElement>;

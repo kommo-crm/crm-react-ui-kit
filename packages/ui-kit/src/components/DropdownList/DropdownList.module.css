@@ -19,6 +19,13 @@
   border-color: var(--crm-ui-kit-list-border-color);
   border-radius: var(--crm-ui-kit-list-border-radius);
   outline: var(--crm-ui-kit-list-outline);
+
+  /**
+   * Radius of the parts inside the border.
+   */
+  --crm-ui-kit-list-inner-border-radius: calc(
+    var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
+  );
 }
 
 /**
@@ -34,9 +41,7 @@
   min-height: 0;
   direction: inherit;
   margin-right: calc(-1 * var(--crm-ui-kit-list-padding-right));
-  border-radius: calc(
-    var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
-  );
+  border-radius: var(--crm-ui-kit-list-inner-border-radius);
 }
 
 .scroll_area:not(:first-child) {
@@ -59,10 +64,12 @@
 }
 
 /**
- * A part whose content renders nothing takes no place.
+ * A part whose content renders nothing takes no place. The position
+ * of a part is checked inside `:where`: a class of the consumer
+ * on the part overrides these styles.
  */
-.header:empty,
-.footer:empty {
+.header:where(:empty),
+.footer:where(:empty) {
   display: none;
 }
 
@@ -72,45 +79,29 @@
  */
 .header:empty:first-child + .scroll_area,
 .footer:empty:first-child + .scroll_area {
-  border-top-left-radius: calc(
-    var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
-  );
-  border-top-right-radius: calc(
-    var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
-  );
+  border-top-left-radius: var(--crm-ui-kit-list-inner-border-radius);
+  border-top-right-radius: var(--crm-ui-kit-list-inner-border-radius);
 }
 
 .scroll_area:has(+ .header:empty:last-child),
 .scroll_area:has(+ .footer:empty:last-child),
 .scroll_area:has(+ :empty:last-child) {
-  border-bottom-right-radius: calc(
-    var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
-  );
-  border-bottom-left-radius: calc(
-    var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
-  );
+  border-bottom-right-radius: var(--crm-ui-kit-list-inner-border-radius);
+  border-bottom-left-radius: var(--crm-ui-kit-list-inner-border-radius);
 }
 
 /**
  * The part at the top rounds its upper corners, the part at the bottom
  * rounds its lower ones: the parts stand in the order they are given.
  */
-.header:first-child,
-.footer:first-child {
-  border-top-left-radius: calc(
-    var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
-  );
-  border-top-right-radius: calc(
-    var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
-  );
+.header:where(:first-child),
+.footer:where(:first-child) {
+  border-top-left-radius: var(--crm-ui-kit-list-inner-border-radius);
+  border-top-right-radius: var(--crm-ui-kit-list-inner-border-radius);
 }
 
-.header:last-child,
-.footer:last-child {
-  border-bottom-right-radius: calc(
-    var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
-  );
-  border-bottom-left-radius: calc(
-    var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
-  );
+.header:where(:last-child),
+.footer:where(:last-child) {
+  border-bottom-right-radius: var(--crm-ui-kit-list-inner-border-radius);
+  border-bottom-left-radius: var(--crm-ui-kit-list-inner-border-radius);
 }

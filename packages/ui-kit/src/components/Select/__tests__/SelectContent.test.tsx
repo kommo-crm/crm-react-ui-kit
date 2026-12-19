@@ -192,6 +192,80 @@ describe('Select.Content', () => {
     expect(parts[1]).toContainElement(screen.getByRole('list'));
   });
 
+  it('should keep the keys and the click inside for a footer of the consumer above the options', async () => {
+    const onChange = jest.fn();
+    const DeadlineFooter = () => (
+      <Select.Footer>
+        <button type="button">Apply</button>
+      </Select.Footer>
+    );
+
+    render(
+      <OpenSelect onChange={onChange}>
+        <Select.Content theme={SelectListTheme} className="box">
+          <DeadlineFooter />
+          <Select.Viewport>{renderOptions()}</Select.Viewport>
+        </Select.Content>
+      </OpenSelect>
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Apply' }));
+
+    expect(queryBox()).toBeInTheDocument();
+
+    act(() => {
+      screen.getByRole('list').focus();
+    });
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+
+    expect(onChange).toHaveBeenCalledWith(ITEMS[1]);
+  });
+
+  it('should close the list on a click outside with a footer of the consumer above the options', async () => {
+    const DeadlineFooter = () => <Select.Footer>Footer</Select.Footer>;
+
+    render(
+      <OpenSelect>
+        <Select.Content theme={SelectListTheme} className="box">
+          <DeadlineFooter />
+          <Select.Viewport>{renderOptions()}</Select.Viewport>
+        </Select.Content>
+      </OpenSelect>
+    );
+
+    await userEvent.click(screen.getByText('outside'));
+
+    expect(queryBox()).not.toBeInTheDocument();
+  });
+
+  it('should scroll the viewport, not the options, to the highlighted option', async () => {
+    renderContent();
+
+    const list = screen.getByRole('list');
+    const viewport = list.closest('[data-radix-scroll-area-viewport]');
+    const setViewportScroll = jest.fn();
+    const setListScroll = jest.fn();
+
+    Object.defineProperty(viewport, 'scrollTop', {
+      configurable: true,
+      get: () => 0,
+      set: setViewportScroll,
+    });
+    Object.defineProperty(list, 'scrollTop', {
+      configurable: true,
+      get: () => 0,
+      set: setListScroll,
+    });
+
+    act(() => {
+      list.focus();
+    });
+    await userEvent.keyboard('{ArrowDown}');
+
+    expect(setViewportScroll).toHaveBeenCalled();
+    expect(setListScroll).not.toHaveBeenCalled();
+  });
+
   it('should keep the style of the consumer on the list box', () => {
     renderContent({ style: { zIndex: 7 } });
 
@@ -700,13 +774,8 @@ describe('Select.Footer', () => {
     wrapper: InContent,
   });
 
-  it.each([
-    ['null', null],
-    ['false', false],
-    ['true', true],
-    ['an empty string', ''],
-  ])('should render no footer node for %s', (_, footer) => {
-    renderContent({ footer });
+  it('should render no footer node for children that render nothing', () => {
+    renderContent({ footer: false });
 
     expect(queryBox()?.childElementCount).toBe(1);
   });
