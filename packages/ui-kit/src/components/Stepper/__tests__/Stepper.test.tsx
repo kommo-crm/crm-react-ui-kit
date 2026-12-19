@@ -79,6 +79,10 @@ describe('Stepper', () => {
     expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent(
       'Second step'
     );
+    rerender(view('three'));
+    expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent(
+      '3Third'
+    );
     rerender(view('one'));
     expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent(
       '1First'
@@ -87,8 +91,40 @@ describe('Stepper', () => {
       screen.getByRole('button', { name: 'Second step' })
     ).toBeInTheDocument();
     expect(
+      screen.getByRole('button', { name: 'Third' }).parentElement
+    ).toHaveTextContent('3Third');
+    expect(
       screen.queryByRole('button', { name: 'Fourth' })
     ).not.toBeInTheDocument();
+  });
+
+  it('forwards root attributes and respects a cancelled click during capture', async () => {
+    const ref = React.createRef<HTMLOListElement>();
+    const user = userEvent.setup();
+    const onStepChange = jest.fn();
+    const capture = jest.fn((event: React.MouseEvent) =>
+      event.preventDefault()
+    );
+    const { rerender } = render(
+      <Stepper
+        {...props}
+        ref={ref}
+        className="consumer"
+        aria-label="Progress"
+        onClickCapture={capture}
+        onStepChange={onStepChange}
+      />
+    );
+    const list = screen.getByRole('list', { name: 'Progress' });
+    expect(list.tagName).toBe('OL');
+    expect(ref.current).toBe(list);
+    expect(list).toHaveClass('consumer');
+    await user.click(screen.getByRole('button', { name: 'First' }));
+    expect(capture).toHaveBeenCalledTimes(1);
+    expect(onStepChange).not.toHaveBeenCalled();
+    rerender(<Stepper {...props} onStepChange={onStepChange} />);
+    await user.click(screen.getByRole('button', { name: 'First' }));
+    expect(onStepChange).toHaveBeenCalledTimes(1);
   });
 
   it('shows progress without navigation when the callback is omitted', async () => {

@@ -36,20 +36,22 @@ test.describe('Stepper', () => {
     const separator = items.nth(1).locator('svg').first();
 
     await expect(separator).toHaveCSS('width', '20px');
-    const gaps = await items.nth(1).evaluate((item) => {
-      const chevron = item.children[0].getBoundingClientRect();
-      const number = item.children[1].getBoundingClientRect();
-      const label = item.children[2].getBoundingClientRect();
-      const previous = item.previousElementSibling!.getBoundingClientRect();
+    const boxes = await Promise.all([
+      items.first().boundingBox(),
+      separator.boundingBox(),
+      indicator.boundingBox(),
+      items.nth(1).getByText('Step').boundingBox(),
+    ]);
+    const [previous, chevron, number, label] = boxes;
 
-      return [
-        chevron.left - previous.right,
-        number.left - chevron.right,
-        label.left - number.right,
-      ];
-    });
-
-    expect(gaps).toEqual([12, 12, 8]);
+    if (!previous || !chevron || !number || !label) {
+      throw new Error(
+        'All parts of the current and previous step must be visible'
+      );
+    }
+    expect(chevron.x - previous.x - previous.width).toBe(12);
+    expect(number.x - chevron.x - chevron.width).toBe(12);
+    expect(label.x - number.x - number.width).toBe(8);
     await expect(items.first().locator('svg')).toHaveCSS('width', '16px');
     await expectScreenshotClippedToContent();
   });
@@ -133,9 +135,10 @@ test.describe('Stepper', () => {
       <StepperExample appearance={appearance} example="states" />
     );
 
-    await content.getByRole('button').last().click();
-    await content.getByRole('button').first().click();
     const items = content.getByRole('listitem');
+    await content.getByRole('button').last().click();
+    await expect(items.nth(2)).toHaveAttribute('aria-current', 'step');
+    await content.getByRole('button').first().click();
 
     await expect(items.first()).toHaveAttribute('aria-current', 'step');
     await expect(items.nth(1).getByRole('button')).toHaveCount(1);

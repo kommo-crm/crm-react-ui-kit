@@ -56,7 +56,11 @@ const StepperRoot = forwardRef(function StepperRoot<Id extends string>(
               <button
                 type="button"
                 className={cx(s.label, s.button)}
-                onClick={() => onStepChange(item)}
+                onClick={(event) => {
+                  if (!event.defaultPrevented) {
+                    onStepChange(item);
+                  }
+                }}
               >
                 {item.title}
               </button>
