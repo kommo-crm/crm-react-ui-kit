@@ -83,8 +83,6 @@
   border-top-right-radius: var(--crm-ui-kit-list-inner-border-radius);
 }
 
-.scroll_area:has(+ .header:empty:last-child),
-.scroll_area:has(+ .footer:empty:last-child),
 .scroll_area:has(+ :empty:last-child) {
   border-bottom-right-radius: var(--crm-ui-kit-list-inner-border-radius);
   border-bottom-left-radius: var(--crm-ui-kit-list-inner-border-radius);

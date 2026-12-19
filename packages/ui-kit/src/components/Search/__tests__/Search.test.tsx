@@ -235,12 +235,16 @@ describe('Search', () => {
     expect(document.body).toHaveFocus();
   });
 
-  it('should run consumer handlers of the clear button after the internal ones', async () => {
-    const handleClick = jest.fn();
-    const handleMouseDown = jest.fn();
+  it('should run consumer handlers of the clear button before the internal ones', async () => {
+    const calls: string[] = [];
+    const handleChange = jest.fn(() => calls.push('change'));
+    const handleClick = jest.fn(() => calls.push('click'));
+    const handleMouseDown = jest.fn((event: React.MouseEvent) =>
+      calls.push(`mousedown, prevented: ${event.defaultPrevented}`)
+    );
 
     render(
-      <Search theme={SearchTheme} defaultValue="euro">
+      <Search theme={SearchTheme} defaultValue="euro" onChange={handleChange}>
         <Search.Input aria-label="Search contacts" />
         <Search.Clear onClick={handleClick} onMouseDown={handleMouseDown} />
       </Search>
@@ -249,10 +253,25 @@ describe('Search', () => {
     getInput().focus();
     await userEvent.click(queryClear() as HTMLButtonElement);
 
-    expect(handleMouseDown).toHaveBeenCalledTimes(1);
-    expect(handleMouseDown.mock.calls[0][0].defaultPrevented).toBe(true);
-    expect(handleClick).toHaveBeenCalledTimes(1);
+    expect(calls).toEqual(['mousedown, prevented: false', 'click', 'change']);
     expect(getInput()).toHaveValue('');
+    expect(getInput()).toHaveFocus();
+  });
+
+  it('should keep the query when the consumer prevents the click of the clear button', async () => {
+    const handleChange = jest.fn();
+
+    render(
+      <Search theme={SearchTheme} defaultValue="euro" onChange={handleChange}>
+        <Search.Input aria-label="Search contacts" />
+        <Search.Clear onClick={(event) => event.preventDefault()} />
+      </Search>
+    );
+
+    await userEvent.click(queryClear() as HTMLButtonElement);
+
+    expect(handleChange).not.toHaveBeenCalled();
+    expect(getInput()).toHaveValue('euro');
   });
 
   it('should turn autocomplete off by default and let the consumer turn it on', () => {

@@ -24,14 +24,22 @@ export const Clear = forwardRef<El, ClearProps>((props, ref) => {
    * on `mousedown`.
    */
   const handleMouseDown = (event: MouseEvent<El>) => {
-    event.preventDefault();
     onMouseDown?.(event);
+    event.preventDefault();
   };
 
+  /**
+   * The consumer cancels the clearing with `preventDefault`.
+   */
   const handleClick = (event: MouseEvent<El>) => {
+    onClick?.(event);
+
+    if (event.defaultPrevented) {
+      return;
+    }
+
     changeQuery('');
     inputRef.current?.focus();
-    onClick?.(event);
   };
 
   if (!query) {

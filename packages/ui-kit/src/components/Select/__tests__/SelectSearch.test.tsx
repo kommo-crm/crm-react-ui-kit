@@ -330,6 +330,62 @@ describe('Select.Search', () => {
     expect(getOptionTexts()).toEqual(['Euro']);
   });
 
+  it('should create the check once per query from a new function on each render', async () => {
+    const user = setupUser();
+    const queries: string[] = [];
+
+    const InlineFilter = () => {
+      const [query, setQuery] = useState('');
+
+      return (
+        <SearchSelect
+          searchProps={{
+            value: query,
+            onChange: setQuery,
+            filter: (appliedQuery) => {
+              queries.push(appliedQuery);
+
+              return (item) =>
+                String(item.option).toLowerCase().includes(appliedQuery);
+            },
+          }}
+        />
+      );
+    };
+
+    render(<InlineFilter />);
+
+    await user.type(getInput(), 'eu');
+    wait(150);
+    await user.type(getInput(), 'r');
+    wait(150);
+
+    expect(queries).toEqual(['eu', 'eur']);
+    expect(getOptionTexts()).toEqual(['Euro']);
+  });
+
+  it('should check the next query with the filter of the last render', async () => {
+    const user = setupUser();
+    const byTitle: SelectFilter = (query) => (item) =>
+      String(item.option).toLowerCase().includes(query);
+    const onlyDollar: SelectFilter = () => (item) => item.value === 'usd';
+
+    const { rerender } = render(
+      <SearchSelect searchProps={{ filter: byTitle }} />
+    );
+
+    await user.type(getInput(), 'eu');
+    wait(150);
+    rerender(<SearchSelect searchProps={{ filter: onlyDollar }} />);
+
+    expect(getOptionTexts()).toEqual(['Euro']);
+
+    await user.type(getInput(), 'r');
+    wait(150);
+
+    expect(getOptionTexts()).toEqual(['US Dollar']);
+  });
+
   describe('with filter={null}', () => {
     it('should show the options as they are', async () => {
       const user = setupUser();
@@ -555,9 +611,38 @@ describe('Select.Search twice in a list box', () => {
             <Search.Input aria-label="Second" />
           </Select.Search>
         )}
+        <Select.Footer>
+          <button type="button">Add currency</button>
+        </Select.Footer>
       </InContent>
     );
   };
+
+  it('should give the focus of the field to the field shown in its place', () => {
+    const { rerender } = render(<TwoFields isSecondShown={false} />);
+
+    expect(screen.getByRole('combobox', { name: 'First' })).toHaveFocus();
+
+    rerender(<TwoFields isSecondShown />);
+
+    expect(screen.getByRole('combobox', { name: 'Second' })).toHaveFocus();
+
+    rerender(<TwoFields isSecondShown={false} />);
+
+    expect(screen.getByRole('combobox', { name: 'First' })).toHaveFocus();
+  });
+
+  it('should leave the focus in the footer when another field is shown', () => {
+    const { rerender } = render(<TwoFields isSecondShown={false} />);
+    const footerButton = screen.getByRole('button', { name: 'Add currency' });
+
+    act(() => {
+      footerButton.focus();
+    });
+    rerender(<TwoFields isSecondShown />);
+
+    expect(footerButton).toHaveFocus();
+  });
 
   it('should show the last mounted field', () => {
     render(<TwoFields isSecondShown />);

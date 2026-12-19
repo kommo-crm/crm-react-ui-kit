@@ -304,9 +304,17 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const hasSearchRef = useRef(searchState !== null);
 
   /**
+   * Flag, the highlight of a new query waits for the options: they are
+   * hidden while `Select.Loading` or `Select.Error` is mounted.
+   */
+  const isHighlightPendingRef = useRef(false);
+
+  /**
    * A new query highlights the first found option, an empty one the value,
    * as on open. It runs before the browser paints, so Enter after
    * `flushSync` in the search field selects from the new options.
+   * Under `Select.Loading` the highlight waits for the options of
+   * the answer: the navigation has no list to highlight in.
    *
    * The options of a new query are a new list for `onLoadMore` too. The query
    * of a field that has just mounted is not: the field registers it after
@@ -317,15 +325,20 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
 
     hasSearchRef.current = searchState !== null;
 
-    if (appliedQueryRef.current === query) {
+    if (appliedQueryRef.current !== query) {
+      appliedQueryRef.current = query;
+      isHighlightPendingRef.current = true;
+
+      if (hadSearch) {
+        loadedCountRef.current = null;
+      }
+    }
+
+    if (!isHighlightPendingRef.current || isHidden) {
       return;
     }
 
-    appliedQueryRef.current = query;
-
-    if (hadSearch) {
-      loadedCountRef.current = null;
-    }
+    isHighlightPendingRef.current = false;
 
     const valueIndex = value ? itemsMap[value.value] : undefined;
 

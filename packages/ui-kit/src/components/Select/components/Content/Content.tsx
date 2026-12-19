@@ -97,19 +97,18 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
     null
   );
 
-  const searchFieldsRef = useRef<object[]>([]);
+  const [searchFields, setSearchFields] = useState<object[]>([]);
 
-  const [searchOwner, setSearchOwner] = useState<object | null>(null);
+  const searchOwner = searchFields.at(-1) ?? null;
 
   const registerSearch = useCallback((field: object) => {
-    searchFieldsRef.current = [...searchFieldsRef.current, field];
-    setSearchOwner(field);
+    const removeField = (fields: object[]) =>
+      fields.filter((mountedField) => mountedField !== field);
+
+    setSearchFields((fields) => [...fields, field]);
 
     return () => {
-      searchFieldsRef.current = searchFieldsRef.current.filter(
-        (mountedField) => mountedField !== field
-      );
-      setSearchOwner(searchFieldsRef.current.at(-1) ?? null);
+      setSearchFields(removeField);
     };
   }, []);
 
@@ -119,23 +118,24 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
 
   const [optionsCount, setOptionsCount] = useState<number | null>(null);
 
-  const statusCountsRef = useRef<Record<SelectStatusKind, number>>({
-    loading: 0,
-    error: 0,
-  });
-
   /**
-   * Counts the mounted parts of a kind: a part that unmounts while another
-   * one of its kind stays mounted keeps the options hidden.
+   * Registration runs in a layout effect. An initial load-more effect can
+   * run before the resulting render, so it reads the latest snapshot here.
    */
-  const registerStatus = useCallback((kind: SelectStatusKind) => {
-    statusCountsRef.current[kind] += 1;
-    setStatusCounts({ ...statusCountsRef.current });
+  const statusCountsRef = useRef(statusCounts);
 
-    return () => {
-      statusCountsRef.current[kind] -= 1;
-      setStatusCounts({ ...statusCountsRef.current });
+  const registerStatus = useCallback((kind: SelectStatusKind) => {
+    const updateCount = (delta: number) => {
+      const current = statusCountsRef.current;
+      const next = { ...current, [kind]: current[kind] + delta };
+
+      statusCountsRef.current = next;
+      setStatusCounts(next);
     };
+
+    updateCount(1);
+
+    return () => updateCount(-1);
   }, []);
 
   const areOptionsHidden = useCallback(() => {

@@ -341,6 +341,37 @@ describe('Select.Loading', () => {
     );
   });
 
+  it('should highlight the first found option of a query applied under it', async () => {
+    const user = setupUser();
+    const onChange = jest.fn();
+    const found = CURRENCIES.slice(1);
+    const renderServerSelect = (isLoading: boolean, items: SelectItem[]) => (
+      <StatusSelect
+        search={
+          <Select.Search theme={SearchTheme} filter={null}>
+            <Search.Input aria-label="Search currency" />
+          </Select.Search>
+        }
+        loading={isLoading && <Select.Loading />}
+        options={renderItems(items)}
+        value={CURRENCIES[2]}
+        onChange={onChange}
+      />
+    );
+
+    const { rerender } = render(renderServerSelect(false, CURRENCIES));
+
+    rerender(renderServerSelect(true, CURRENCIES));
+    await user.type(screen.getByRole('combobox'), 'e');
+    act(() => {
+      jest.advanceTimersByTime(150);
+    });
+    rerender(renderServerSelect(false, found));
+    await user.keyboard('{Enter}');
+
+    expect(onChange).toHaveBeenCalledWith(found[0]);
+  });
+
   it('should give the focus to the options that show after loading', () => {
     const { rerender } = render(<StatusSelect loading={<Select.Loading />} />);
 

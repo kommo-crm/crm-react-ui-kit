@@ -1,10 +1,11 @@
-import React, { forwardRef, useCallback, useRef, useState } from 'react';
+import React, { forwardRef, useRef } from 'react';
 import cx from 'classnames';
 
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 
 import { type SearchProps } from './Search.props';
 import { type SearchThemeType } from './Search.themes';
+import { useSearchQuery } from './useSearchQuery';
 import { SearchProvider } from './Search.context';
 import { SEARCH_DISPLAY_NAMES } from './Search.constants';
 
@@ -21,7 +22,7 @@ const SearchRoot = forwardRef<El, SearchProps>((props, ref) => {
     className,
     theme,
     value,
-    defaultValue = '',
+    defaultValue,
     onChange,
     children,
     inputRef: inputRefProp,
@@ -31,27 +32,17 @@ const SearchRoot = forwardRef<El, SearchProps>((props, ref) => {
 
   const themeClassName = useThemeClassName<SearchThemeType>(theme);
 
-  /**
-   * The mode is fixed on mount: a field mounted with `value` stays controlled
-   * even when `value` becomes `undefined`.
-   */
-  const { current: isControlled } = useRef('value' in props);
-  const [ownQuery, setOwnQuery] = useState(defaultValue);
-  const query = isControlled ? (value ?? '') : ownQuery;
+  const { query, changeQuery } = useSearchQuery(
+    {
+      value,
+      defaultValue,
+      onChange,
+    },
+    'value' in props
+  );
 
   const ownInputRef = useRef<HTMLInputElement>(null);
   const inputRef = inputRefProp ?? ownInputRef;
-
-  const changeQuery = useCallback(
-    (nextQuery: string) => {
-      if (!isControlled) {
-        setOwnQuery(nextQuery);
-      }
-
-      onChange?.(nextQuery);
-    },
-    [isControlled, onChange]
-  );
 
   return (
     <SearchProvider

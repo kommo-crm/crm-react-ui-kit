@@ -67,6 +67,15 @@ describe('createDefaultFilter', () => {
     expect(matches('aoa', item('AOA', 'Angolan Kwanza'))).toBe(false);
   });
 
+  it('should check the new title when an option changes under the same query', () => {
+    const currency = item('GBP', 'British Pound');
+    const check = createDefaultFilter('sterling');
+
+    expect(check(currency)).toBe(false);
+    currency.title = 'Pound sterling';
+    expect(check(currency)).toBe(true);
+  });
+
   it('should search by title for an option that is an element', () => {
     expect(matches('wel', elementItem('Welcome bot'))).toBe(true);
     expect(matches('visible', elementItem('Welcome bot'))).toBe(false);

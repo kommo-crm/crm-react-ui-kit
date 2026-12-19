@@ -73,7 +73,7 @@ The query field. Renders a native `input` of type `text`: `className`, `ref` and
 
 ### [Search.Clear](./components/Clear/Clear.tsx)
 
-The clear button, rendered while the query is not empty. Renders a `button` of type `button`: `className`, `ref` and the other attributes go to it. A click clears the query, calls `onChange('')` and keeps the focus in the input. Your `onClick` and `onMouseDown` run after the internal ones. `children` replace the kit cross.
+The clear button, rendered while the query is not empty. Renders a `button` of type `button`: `className`, `ref` and the other attributes go to it. A click clears the query, calls `onChange('')` and keeps the focus in the input. Your `onClick` and `onMouseDown` run before the internal ones: `preventDefault` in your `onClick` keeps the query. `children` replace the kit cross.
 
 ## Controlled and Uncontrolled Modes
 

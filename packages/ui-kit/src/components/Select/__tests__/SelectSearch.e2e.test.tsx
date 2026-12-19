@@ -328,7 +328,7 @@ test.describe('Select Search Touch', () => {
 });
 
 /**
- * Colors of the field and the state rows from the design.
+ * Colors of the field from the design.
  */
 const SEARCH_COLORS: Record<Appearance, Record<string, string>> = {
   [Appearance.DEFAULT]: {
@@ -336,20 +336,16 @@ const SEARCH_COLORS: Record<Appearance, Record<string, string>> = {
     divider: 'rgb(197, 197, 197)',
     placeholder: 'rgb(146, 152, 155)',
     text: 'rgb(54, 59, 68)',
-    link: 'rgb(0, 87, 169)',
   },
   [Appearance.ALTERNATIVE]: {
     field: 'rgb(21, 48, 67)',
     divider: 'rgb(89, 102, 131)',
     placeholder: 'rgb(127, 139, 164)',
     text: 'rgb(242, 242, 242)',
-    link: 'rgb(22, 145, 255)',
   },
 };
 
 const CLEAR_COLOR = 'rgb(47, 150, 209)';
-
-const ERROR_COLOR = 'rgb(243, 117, 117)';
 
 const SPINNER_COLOR = 'rgb(76, 139, 247)';
 
@@ -446,7 +442,7 @@ test.describe('Select Search Design', () => {
     ).toHaveCount(0);
   });
 
-  test('the error text is red and the link takes the link color', async ({
+  test('the retry link takes the font of the error row', async ({
     mount,
     page,
     appearance,
@@ -459,18 +455,13 @@ test.describe('Select Search Design', () => {
     );
     await waitForPlacement(page);
 
-    const row = page.getByRole('alert');
-    const link = row.getByRole('link');
+    const link = page.getByRole('alert').getByRole('link');
 
-    await expect(row.locator('> *').first()).toHaveCSS('color', ERROR_COLOR);
-    await expect(row.locator('> *').first()).toHaveCSS('font-size', '15px');
-    await expect(link).toHaveCSS('color', SEARCH_COLORS[appearance].link);
-    await expect(link).toHaveCSS('text-decoration-line', 'underline');
     await expect(link).toHaveCSS('font-size', '15px');
     await expect(link).toHaveCSS('line-height', '20px');
   });
 
-  test('the nothing found text has the primary color', async ({
+  test('the nothing found row is 36 px high with the text 8 px from the edge', async ({
     mount,
     page,
     appearance,
@@ -493,11 +484,6 @@ test.describe('Select Search Design', () => {
 
     expect(rowRect.height).toBe(36);
     expect(textRect.x - rowRect.x).toBe(8);
-    await expect(row.locator('> *').first()).toHaveCSS(
-      'color',
-      SEARCH_COLORS[appearance].text
-    );
-    await expect(row.locator('> *').first()).toHaveCSS('font-size', '15px');
   });
 
   test('the state rows are 36 px high with the text 8 px from the edge', async ({

@@ -1,4 +1,8 @@
-import { getSelectItemTitle, type SelectFilter } from '../../Select.types';
+import {
+  getSelectItemTitle,
+  type SelectFilter,
+  type SelectItem,
+} from '../../Select.types';
 
 const splitIntoWords = (text: string) =>
   text.toLowerCase().split(/\s+/).filter(Boolean);
@@ -54,6 +58,10 @@ const matchesWords = (textWords: string[], queryWords: string[]) => {
  */
 export const createDefaultFilter: SelectFilter = (query) => {
   const queryWords = splitIntoWords(query);
+  const results = new WeakMap<
+    SelectItem,
+    { title: string; matches: boolean }
+  >();
 
   return (item) => {
     if (queryWords.length === 0) {
@@ -62,8 +70,20 @@ export const createDefaultFilter: SelectFilter = (query) => {
 
     const title = getSelectItemTitle(item);
 
-    return (
-      title !== undefined && matchesWords(splitIntoWords(title), queryWords)
-    );
+    if (title === undefined) {
+      return false;
+    }
+
+    const previous = results.get(item);
+
+    if (previous && previous.title === title) {
+      return previous.matches;
+    }
+
+    const matches = matchesWords(splitIntoWords(title), queryWords);
+
+    results.set(item, { title, matches });
+
+    return matches;
   };
 };

@@ -6,18 +6,21 @@ import React, {
   useEffect,
   useLayoutEffect,
   useRef,
-  useState,
 } from 'react';
 import { flushSync } from 'react-dom';
 import cx from 'classnames';
 
 import { Search, type SearchInputAriaProps } from '@ui-kit/components/Search';
 
+import { useSearchQuery } from '@ui-kit/components/Search/useSearchQuery';
+
 import { isTouchableDevice } from '@ui-kit/lib/utils';
 
 import { useSelectContext } from '../../Select.context';
 
 import { SEARCH_DISPLAY_NAME } from '../../Select.parts';
+
+import { type SelectFilter } from '../../Select.types';
 
 import { createDefaultFilter } from '../../utils/createDefaultFilter/createDefaultFilter';
 
@@ -99,15 +102,13 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
         : undefined,
   };
 
-  /**
-   * The mode is fixed on mount: a field mounted with `value` stays controlled
-   * even when `value` becomes `undefined`.
-   */
-  const { current: isControlled } = useRef('value' in props);
-
-  const [ownQuery, setOwnQuery] = useState('');
-
-  const query = isControlled ? (value ?? '') : ownQuery;
+  const { query, changeQuery: handleChange } = useSearchQuery(
+    {
+      value,
+      onChange,
+    },
+    'value' in props
+  );
 
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -116,16 +117,22 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
     onSearch,
   });
 
-  const handleChange = useCallback(
-    (nextQuery: string) => {
-      if (!isControlled) {
-        setOwnQuery(nextQuery);
-      }
+  const filterRef = useRef(filter);
 
-      onChange?.(nextQuery);
-    },
-    [isControlled, onChange]
-  );
+  filterRef.current = filter;
+
+  /**
+   * Calls the `filter` of the last render. The options create their check
+   * once per query, so a new function on each render of the consumer
+   * creates no check for the same query.
+   */
+  const callFilter = useCallback<SelectFilter>((checkedQuery) => {
+    const currentFilter = filterRef.current;
+
+    return currentFilter ? currentFilter(checkedQuery) : () => true;
+  }, []);
+
+  const isFiltered = filter !== null;
 
   /**
    * Sets the query again when the shown field changes: the field that stops
@@ -133,9 +140,19 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
    */
   useLayoutEffect(() => {
     if (isShown) {
-      setSearchState({ query: appliedQuery, filter });
+      setSearchState({
+        query: appliedQuery,
+        filter: isFiltered ? callFilter : null,
+      });
     }
-  }, [isShown, searchOwner, appliedQuery, filter, setSearchState]);
+  }, [
+    isShown,
+    searchOwner,
+    appliedQuery,
+    isFiltered,
+    callFilter,
+    setSearchState,
+  ]);
 
   useLayoutEffect(() => {
     if (!isShown) {
@@ -147,16 +164,29 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
     };
   }, [isShown, setSearchState]);
 
+  const isMountedRef = useRef(false);
+
   /**
    * The list box renders its parts only while open, so the field mounts on
-   * open. On a touch device the field does not take the focus: the on-screen
-   * keyboard would cover the list, and the options take the focus instead.
+   * open and takes the focus. A field shown in place of another takes
+   * the focus only from the input of the other, which leaves the page with
+   * it: the focus in the footer stays there. On a touch device the field
+   * does not take the focus: the on-screen keyboard would cover the list,
+   * and the options take the focus instead.
    */
   useLayoutEffect(() => {
-    if (!isTouchableDevice()) {
+    const isMount = !isMountedRef.current;
+
+    isMountedRef.current = true;
+
+    if (!isShown || isTouchableDevice()) {
+      return;
+    }
+
+    if (isMount || document.activeElement === document.body) {
       inputRef.current?.focus({ preventScroll: true });
     }
-  }, []);
+  }, [isShown]);
 
   const queryRef = useRef(query);
   const onChangeRef = useRef(onChange);

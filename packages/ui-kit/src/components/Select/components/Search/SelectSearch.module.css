@@ -12,10 +12,6 @@
  * the footer popups have to go beyond the list.
  */
 .select_search:first-child {
-  border-top-left-radius: calc(
-    var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
-  );
-  border-top-right-radius: calc(
-    var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
-  );
+  border-top-left-radius: var(--crm-ui-kit-list-inner-border-radius);
+  border-top-right-radius: var(--crm-ui-kit-list-inner-border-radius);
 }
