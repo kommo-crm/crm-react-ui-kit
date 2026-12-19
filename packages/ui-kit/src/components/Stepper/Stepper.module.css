@@ -1,0 +1,83 @@
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--crm-ui-kit-stepper-font), Arial, sans-serif;
+  letter-spacing: 0;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+.indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--crm-ui-kit-stepper-indicator-size);
+  height: var(--crm-ui-kit-stepper-indicator-size);
+  margin-inline-end: var(--crm-ui-kit-stepper-label-spacing);
+  border-radius: var(--crm-ui-kit-stepper-indicator-border-radius);
+  background-color: var(--crm-ui-kit-stepper-indicator-background-color);
+  color: var(--crm-ui-kit-stepper-indicator-color);
+  font-family: var(--crm-ui-kit-stepper-font), Arial, sans-serif;
+  font-size: var(--crm-ui-kit-stepper-indicator-font-size);
+  line-height: var(--crm-ui-kit-stepper-indicator-line-height);
+  font-weight: var(--crm-ui-kit-stepper-indicator-font-weight);
+}
+
+.completed {
+  background-color: transparent;
+}
+
+.check {
+  width: var(--crm-ui-kit-stepper-check-size);
+  height: var(--crm-ui-kit-stepper-check-size);
+  color: var(--crm-ui-kit-stepper-completed-indicator-color);
+}
+
+.separator {
+  flex: none;
+  width: var(--crm-ui-kit-stepper-separator-size);
+  height: var(--crm-ui-kit-stepper-separator-size);
+  margin-inline: var(--crm-ui-kit-stepper-separator-spacing);
+  color: var(--crm-ui-kit-stepper-separator-color);
+}
+
+.label {
+  min-width: 0;
+  white-space: nowrap;
+  font-family: var(--crm-ui-kit-stepper-font), Arial, sans-serif;
+  font-size: var(--crm-ui-kit-stepper-label-font-size);
+  line-height: var(--crm-ui-kit-stepper-label-line-height);
+  font-weight: var(--crm-ui-kit-stepper-label-font-weight);
+  color: var(--crm-ui-kit-stepper-label-color);
+}
+
+.unvisited {
+  color: var(--crm-ui-kit-stepper-unvisited-label-color);
+}
+
+.button {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-skip-ink: none;
+
+  &:focus-visible {
+    outline: var(--crm-ui-kit-stepper-focus-visible-outline-width)
+      var(--crm-ui-kit-stepper-focus-visible-outline-style)
+      var(--crm-ui-kit-stepper-focus-visible-outline-color);
+    outline-offset: var(--crm-ui-kit-stepper-focus-visible-outline-offset);
+    border-radius: var(--crm-ui-kit-stepper-focus-visible-border-radius);
+  }
+}
