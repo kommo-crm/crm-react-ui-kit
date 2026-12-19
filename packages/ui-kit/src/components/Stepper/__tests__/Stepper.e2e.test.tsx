@@ -41,6 +41,31 @@ test.describe('Stepper', () => {
     await expectScreenshotClippedToContent();
   });
 
+  test('keeps label and number spacing under global typography', async ({
+    mount,
+    appearance,
+    page,
+  }) => {
+    await page.addStyleTag({ content: '* { letter-spacing: 2px; }' });
+    const content = await mount(
+      <StepperExample appearance={appearance} example="states" />
+    );
+    const currentItem = content.getByRole('listitem').nth(1);
+
+    await expect(currentItem.locator('span[aria-hidden]')).toHaveCSS(
+      'letter-spacing',
+      /^(normal|0px)$/
+    );
+    await expect(currentItem.getByText('Step')).toHaveCSS(
+      'letter-spacing',
+      /^(normal|0px)$/
+    );
+    await expect(content.getByRole('button').first()).toHaveCSS(
+      'letter-spacing',
+      /^(normal|0px)$/
+    );
+  });
+
   test('keyboard focus and return', async ({
     mount,
     page,
@@ -94,6 +119,26 @@ test.describe('Stepper', () => {
     );
 
     await expect(content.getByRole('button')).toHaveCount(0);
+    await expectScreenshotClippedToContent();
+  });
+
+  test('full row of long labels', async ({
+    mount,
+    appearance,
+    expectScreenshotClippedToContent,
+  }) => {
+    const content = await mount(
+      <StepperExample appearance={appearance} example="full" />
+    );
+    const lastLabel = content.getByText('Review information');
+    const label = await lastLabel.boundingBox();
+    const frame = await content.boundingBox();
+
+    if (!label || !frame) {
+      throw new Error('The frame and last label must be visible');
+    }
+
+    expect(label.x + label.width).toBeLessThanOrEqual(frame.x + frame.width);
     await expectScreenshotClippedToContent();
   });
 

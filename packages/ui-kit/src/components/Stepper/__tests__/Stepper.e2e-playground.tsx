@@ -7,7 +7,7 @@ import { Stepper, StepperTheme, type StepperStep } from '..';
 
 import '@ui-kit/stylesheets/playwright/index.css';
 
-type Example = 'states' | 'long' | 'static';
+type Example = 'states' | 'long' | 'full' | 'static';
 
 const labels = ['Step', 'Step', 'Step', 'Step'];
 const longLabels = [
@@ -25,7 +25,7 @@ export const StepperExample = ({
   example: Example;
 }) => {
   const [step, setStep] = React.useState('1');
-  const isLong = example === 'long';
+  const isLong = example === 'long' || example === 'full';
   const steps = (isLong ? longLabels : labels).map((title, index) => ({
     title,
     id: String(index),
@@ -45,11 +45,11 @@ export const StepperExample = ({
           backgroundColor: 'var(--crm-ui-kit-palette-background-primary)',
         }}
       >
-        <div style={{ width: isLong ? 240 : undefined }}>
+        <div style={{ width: example === 'long' ? 240 : undefined }}>
           <Stepper
             steps={steps}
             step={step}
-            visitedStepIds={visited}
+            visitedStepIds={isLong ? undefined : visited}
             theme={StepperTheme}
             onStepChange={onStepChange}
           />

@@ -91,6 +91,7 @@ export const ReadOnly: Story = {
 export const LongLabels: Story = {
   name: i18n.t('Long step labels'),
   args: {
+    visitedStepIds: undefined,
     steps: [
       { id: 'general', title: i18n.t('General information') },
       { id: 'team', title: i18n.t('Review team preferences') },
