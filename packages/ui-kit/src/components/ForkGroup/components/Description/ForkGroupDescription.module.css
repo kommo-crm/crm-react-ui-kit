@@ -1,0 +1,5 @@
+.description {
+  grid-column: 2;
+  min-width: 0;
+  font-weight: var(--crm-ui-kit-fork-group-description-font-weight);
+}

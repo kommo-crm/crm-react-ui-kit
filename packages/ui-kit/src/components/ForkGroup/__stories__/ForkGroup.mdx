@@ -1,0 +1,109 @@
+import { Title, Meta, Canvas, Controls } from '@storybook/blocks';
+import { CodeBlock } from '@storybook-utils/components';
+import ReactMarkdown from 'react-markdown';
+import { i18n } from '@i18n';
+import * as Stories from './ForkGroup.stories';
+
+<Meta of={Stories} />
+
+<Title>ForkGroup</Title>
+
+<Canvas of={Stories.Default} />
+
+<ReactMarkdown>{'## ' + i18n.t('Usage')}</ReactMarkdown>
+
+<CodeBlock of={Stories.Default} />
+
+<ReactMarkdown>{'## ' + i18n.t('Props')}</ReactMarkdown>
+
+<Controls />
+
+## ForkGroup.Item
+
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>children</td>
+      <td>ReactNode</td>
+      <td>—</td>
+      <td>Renders the card contents.</td>
+    </tr>
+    <tr>
+      <td>isDisabled</td>
+      <td>boolean</td>
+      <td>false</td>
+      <td>Prevents activation and skips the button when tabbing.</td>
+    </tr>
+  </tbody>
+</table>
+
+## ForkGroup.Icon
+
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>children</td>
+      <td>ReactNode</td>
+      <td>—</td>
+      <td>Displays a decorative graphic in the icon field.</td>
+    </tr>
+  </tbody>
+</table>
+
+## ForkGroup.Title
+
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>children</td>
+      <td>ReactNode</td>
+      <td>—</td>
+      <td>Labels the action and can include a badge.</td>
+    </tr>
+  </tbody>
+</table>
+
+## ForkGroup.Description
+
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>children</td>
+      <td>ReactNode</td>
+      <td>—</td>
+      <td>Provides supporting text below the title.</td>
+    </tr>
+  </tbody>
+</table>

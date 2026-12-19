@@ -1,0 +1,176 @@
+import React from 'react';
+import { expect } from '@playwright/experimental-ct-react';
+
+import { test } from '@crm-react-ui-kit-e2e/test';
+import { Platform } from '@ui-kit/lib/platform';
+import { Appearance } from '@ui-kit/lib/appearance';
+
+import { ForkGroupPlayground } from './ForkGroup.e2e-playground';
+
+/**
+ * Headless Firefox on Linux reports no pointing device. Emulate a desktop
+ * pointer with the fine (2) and hover (4) capabilities for these cases.
+ */
+test.use({
+  launchOptions: { firefoxUserPrefs: { 'ui.primaryPointerCapabilities': 6 } },
+});
+
+test.describe('ForkGroup', () => {
+  test.skip(({ platform }) => platform !== Platform.WEB, 'Shared card styles');
+
+  for (const state of [
+    'Default',
+    'Hover',
+    'Active',
+    'Disabled',
+    'Focus',
+    'Narrow',
+  ] as const) {
+    test(
+      state,
+      async ({ mount, page, appearance, expectScreenshotClippedToContent }) => {
+        await mount(
+          <ForkGroupPlayground
+            appearance={appearance}
+            isDisabled={state === 'Disabled'}
+            isNarrow={state === 'Narrow'}
+            isPadded={state === 'Focus'}
+          />
+        );
+        await page.evaluate(() => document.fonts.ready);
+        await page.mouse.move(500, 400);
+        const button = page.getByRole('button').first();
+        const alternative = appearance === Appearance.ALTERNATIVE;
+        const normal = alternative ? 'rgb(40, 72, 96)' : 'rgb(227, 227, 227)';
+        const selected = alternative ? 'rgb(38, 75, 121)' : 'rgb(76, 139, 247)';
+
+        await expect(button).toHaveCSS('border-top-color', normal);
+
+        if (state === 'Hover' || state === 'Disabled' || state === 'Active') {
+          await button.hover();
+        }
+
+        if (state === 'Focus') {
+          await page.keyboard.press('Tab');
+          await expect(button).toBeFocused();
+        }
+
+        if (state === 'Active') {
+          await page.mouse.down();
+        }
+
+        if (state === 'Focus') {
+          await expect(button).toHaveCSS('outline-style', 'solid');
+          await expect(button).toHaveCSS('outline-width', '2px');
+        }
+
+        if (state === 'Disabled') {
+          await expect(button).toBeDisabled();
+          await expect(button).toHaveCSS('opacity', '0.6');
+        }
+
+        if (state === 'Default') {
+          await expect(button).toHaveCSS('width', '344px');
+          await expect(button).toHaveCSS('height', '96px');
+          await expect(button.locator('svg')).toHaveCSS('width', '40px');
+          const title = button.getByText('Dynamic', { exact: true });
+          const description = button.getByText('Automatically add', {
+            exact: false,
+          });
+
+          await expect(button).toHaveCSS('border-top-width', '1px');
+          await expect(button).toHaveCSS('border-radius', '4px');
+          await expect(button).toHaveCSS(
+            'background-color',
+            alternative ? 'rgb(21, 48, 67)' : 'rgb(255, 255, 255)'
+          );
+          await expect(title).toHaveCSS(
+            'color',
+            alternative ? 'rgb(242, 242, 242)' : 'rgb(54, 59, 68)'
+          );
+          await expect(title).toHaveCSS('font-weight', '700');
+          await expect(description).toHaveCSS('font-weight', '400');
+          await expect(title).toHaveCSS('font-size', '15px');
+          await expect(description).toHaveCSS('line-height', '20px');
+          const cardBounds = await button.boundingBox();
+          const iconBounds = await button.locator('svg').boundingBox();
+          const titleBounds = await title.boundingBox();
+          const descriptionBounds = await description.boundingBox();
+
+          if (
+            !cardBounds ||
+            !iconBounds ||
+            !titleBounds ||
+            !descriptionBounds
+          ) {
+            throw new Error('Card parts must have measurable bounds');
+          }
+
+          expect(iconBounds.x - cardBounds.x).toBe(16);
+          expect(iconBounds.y - cardBounds.y).toBe(16);
+          expect(titleBounds.x - (iconBounds.x + iconBounds.width)).toBe(16);
+          expect(
+            descriptionBounds.y - (titleBounds.y + titleBounds.height)
+          ).toBe(4);
+        }
+
+        if (state === 'Narrow') {
+          await expect(page.getByRole('list')).toHaveCSS('row-gap', '20px');
+          expect(
+            await button.evaluate((el) => el.scrollWidth <= el.clientWidth)
+          ).toBe(true);
+        }
+
+        await expect(button).toHaveCSS(
+          'border-top-color',
+          state === 'Active' || state === 'Hover' ? selected : normal
+        );
+        await expectScreenshotClippedToContent();
+
+        if (state === 'Active') {
+          await page.mouse.up();
+        }
+
+        await page.mouse.move(500, 400);
+        await expect(button).toHaveCSS('border-top-color', normal);
+      }
+    );
+  }
+});
+
+test.describe('ForkGroup touch', () => {
+  test.skip(
+    ({ platform }) => platform !== Platform.ANDROID,
+    'Uses Chromium touch input'
+  );
+
+  test('highlights only while a finger is on the card', async ({
+    page,
+    mount,
+    appearance,
+  }) => {
+    await mount(<ForkGroupPlayground appearance={appearance} />);
+    const button = page.getByRole('button');
+    const touch = await page.context().newCDPSession(page);
+    const bounds = await button.boundingBox();
+
+    if (!bounds) {
+      throw new Error('The action must be visible before touch input');
+    }
+
+    const alternative = appearance === Appearance.ALTERNATIVE;
+    const normal = alternative ? 'rgb(40, 72, 96)' : 'rgb(227, 227, 227)';
+    const selected = alternative ? 'rgb(38, 75, 121)' : 'rgb(76, 139, 247)';
+
+    await touch.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: bounds.x + 10, y: bounds.y + 10 }],
+    });
+    await expect(button).toHaveCSS('border-top-color', selected);
+    await touch.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
+    });
+    await expect(button).toHaveCSS('border-top-color', normal);
+  });
+});

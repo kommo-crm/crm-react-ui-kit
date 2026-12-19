@@ -1,0 +1,65 @@
+import React from 'react';
+
+import { ConfigProvider } from '@ui-kit/components/ConfigProvider';
+import { Badge, BadgeNeutralTheme } from '@ui-kit/components/Badge';
+import type { Appearance } from '@ui-kit/lib/appearance';
+
+import { ForkGroup, ForkGroupTheme } from '..';
+
+interface PlaygroundProps {
+  appearance: Appearance;
+  isDisabled?: boolean;
+  isNarrow?: boolean;
+  isPadded?: boolean;
+}
+
+export const ForkGroupPlayground = ({
+  appearance,
+  isDisabled,
+  isNarrow,
+  isPadded,
+}: PlaygroundProps) => (
+  <ConfigProvider appearance={appearance}>
+    <div
+      style={{
+        width: isNarrow ? 180 : 344,
+        padding: isPadded ? 4 : 0,
+        background: 'var(--crm-ui-kit-palette-background-default)',
+      }}
+    >
+      <ForkGroup theme={ForkGroupTheme}>
+        <ForkGroup.Item isDisabled={isDisabled}>
+          <ForkGroup.Icon>
+            <svg
+              width="40"
+              height="40"
+              viewBox="0 0 40 40"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <rect x="16.5" y="6" width="7" height="7" rx="1" />
+              <path d="M20 13v7m-10 7v-4a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v4" />
+              <rect x="6" y="27" width="7" height="7" rx="1" />
+              <rect x="27" y="27" width="7" height="7" rx="1" />
+            </svg>
+          </ForkGroup.Icon>
+          <ForkGroup.Title>
+            {isNarrow ? 'Configurar notificaciones' : 'Dynamic'}
+            {isNarrow && <Badge theme={BadgeNeutralTheme}>New</Badge>}
+          </ForkGroup.Title>
+          <ForkGroup.Description>
+            {isNarrow
+              ? 'Confirmação de configurações: atualizaçõesautomáticas'
+              : 'Automatically add or remove leads based on conditions'}
+          </ForkGroup.Description>
+        </ForkGroup.Item>
+        {isNarrow && (
+          <ForkGroup.Item>
+            <ForkGroup.Title>Manual</ForkGroup.Title>
+          </ForkGroup.Item>
+        )}
+      </ForkGroup>
+    </div>
+  </ConfigProvider>
+);

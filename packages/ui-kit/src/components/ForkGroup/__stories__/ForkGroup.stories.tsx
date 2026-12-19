@@ -1,0 +1,97 @@
+import React from 'react';
+import type { Meta, StoryObj } from '@storybook/react';
+import { action } from '@storybook/addon-actions';
+
+import { CanvasCentered, IconsMap } from '@storybook-utils/constants';
+import { i18n } from '@i18n';
+
+import { Badge, BadgeNeutralTheme } from '@ui-kit/components/Badge';
+
+import { ForkGroup, ForkGroupTheme, type ForkGroupProps } from '..';
+
+type StoryArgs = ForkGroupProps & { isDisabled?: boolean };
+
+const recommendedBadgeTheme = {
+  ...BadgeNeutralTheme,
+  '--crm-ui-kit-badge-color': 'var(--crm-ui-kit-palette-text-primary)',
+};
+
+const USAGE = `
+import { Badge, BadgeNeutralTheme } from '@kommo-crm/crm-react-ui-kit/Badge';
+import { ForkGroup, ForkGroupTheme } from '@kommo-crm/crm-react-ui-kit/ForkGroup';
+
+const recommendedBadgeTheme = {
+  ...BadgeNeutralTheme,
+  '--crm-ui-kit-badge-color': 'var(--crm-ui-kit-palette-text-primary)',
+};
+
+<ForkGroup theme={ForkGroupTheme} aria-label="${i18n.t('Create a reminder')}" style={{ width: 344 }}>
+  <ForkGroup.Item onClick={openCalendar}>
+    <ForkGroup.Icon><CalendarIcon /></ForkGroup.Icon>
+    <ForkGroup.Title>
+      ${i18n.t('Schedule a reminder')}
+      <Badge theme={recommendedBadgeTheme}>${i18n.t('Recommended')}</Badge>
+    </ForkGroup.Title>
+    <ForkGroup.Description>${i18n.t('Choose a date on your calendar.')}</ForkGroup.Description>
+  </ForkGroup.Item>
+  <ForkGroup.Item onClick={duplicateReminder}>
+    <ForkGroup.Icon><CopyIcon width={16} height={16} /></ForkGroup.Icon>
+    <ForkGroup.Title>${i18n.t('Duplicate a reminder')}</ForkGroup.Title>
+    <ForkGroup.Description>${i18n.t('Start with an existing reminder.')}</ForkGroup.Description>
+  </ForkGroup.Item>
+</ForkGroup>`;
+
+const onOpenCalendar = action('openCalendar');
+const onDuplicateReminder = action('duplicateReminder');
+
+const renderForkGroup = ({ isDisabled, ...props }: StoryArgs) => (
+  <ForkGroup
+    aria-label={i18n.t('Create a reminder')}
+    style={{ width: 344, maxWidth: '100%' }}
+    {...props}
+  >
+    <ForkGroup.Item onClick={onOpenCalendar}>
+      <ForkGroup.Icon>{IconsMap.CalendarIcon}</ForkGroup.Icon>
+      <ForkGroup.Title>
+        {i18n.t('Schedule a reminder')}
+        <Badge theme={recommendedBadgeTheme}>{i18n.t('Recommended')}</Badge>
+      </ForkGroup.Title>
+      <ForkGroup.Description>
+        {i18n.t('Choose a date on your calendar.')}
+      </ForkGroup.Description>
+    </ForkGroup.Item>
+    <ForkGroup.Item isDisabled={isDisabled} onClick={onDuplicateReminder}>
+      <ForkGroup.Icon>{IconsMap.CopyIcon}</ForkGroup.Icon>
+      <ForkGroup.Title>{i18n.t('Duplicate a reminder')}</ForkGroup.Title>
+      <ForkGroup.Description>
+        {i18n.t('Start with an existing reminder.')}
+      </ForkGroup.Description>
+    </ForkGroup.Item>
+  </ForkGroup>
+);
+
+const meta = {
+  title: 'Components/ForkGroup',
+  component: ForkGroup,
+  parameters: {
+    ...CanvasCentered,
+    docs: { source: { code: USAGE, language: 'jsx' } },
+  },
+  args: { theme: ForkGroupTheme, isDisabled: false },
+  argTypes: {
+    theme: {
+      control: 'select',
+      options: ['ForkGroupTheme'],
+      mapping: { ForkGroupTheme },
+    },
+    isDisabled: { control: 'boolean' },
+  },
+  render: renderForkGroup,
+} satisfies Meta<StoryArgs>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};
+export const Disabled: Story = { args: { isDisabled: true } };
+export const Theme: Story = { tags: ['!dev'] };
