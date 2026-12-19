@@ -182,7 +182,6 @@ export default {
   'Tabs automation content':
     'Triggers and bots that automatically move leads and create tasks.',
 
-  /* Select search */
   'Search': 'Search',
   'Bot': 'Bot',
   'Currency': 'Currency',

@@ -182,7 +182,6 @@ export default {
   'Tabs automation content':
     'Gatilhos e bots que movem leads e criam tarefas automaticamente.',
 
-  /* Select search */
   'Search': 'Pesquisar',
   'Bot': 'Bot',
   'Currency': 'Moeda',

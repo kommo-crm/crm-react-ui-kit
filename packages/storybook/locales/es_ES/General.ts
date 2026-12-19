@@ -182,7 +182,6 @@ export default {
   'Tabs automation content':
     'Disparadores y bots que mueven leads y crean tareas automáticamente.',
 
-  /* Select search */
   'Search': 'Buscar',
   'Bot': 'Bot',
   'Currency': 'Moneda',
