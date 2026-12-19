@@ -5,7 +5,10 @@ import { test } from '@crm-react-ui-kit-e2e/test';
 import { Platform } from '@ui-kit/lib/platform';
 import { Appearance } from '@ui-kit/lib/appearance';
 
-import { ForkGroupPlayground } from './ForkGroup.e2e-playground';
+import {
+  ForkGroupPlayground,
+  TitleOnlyPlayground,
+} from './ForkGroup.e2e-playground';
 
 /**
  * Headless Firefox on Linux reports no pointing device. Emulate a desktop
@@ -143,11 +146,81 @@ test.describe('ForkGroup', () => {
   }
 });
 
+test.describe('ForkGroup optional content', () => {
+  test.use({ deviceScaleFactor: 4 });
+  test.skip(({ platform }) => platform !== Platform.WEB, 'Shared layout');
+  test('uses only the title height when the description is omitted', async ({
+    page,
+    mount,
+    appearance,
+    expectScreenshotClippedToContent,
+  }) => {
+    await mount(<TitleOnlyPlayground appearance={appearance} />);
+    const button = page.getByRole('button');
+    const title = button.getByTestId('wrapping-title');
+    const box = await title.boundingBox();
+
+    if (!box) {
+      throw new Error('The action title must be visible');
+    }
+
+    expect(box.height).toBeGreaterThan(40);
+    await expect(button).toHaveCSS('height', box.height + 32 + 'px');
+    const scroller = page.getByTestId('scroller');
+
+    expect(
+      await scroller.evaluate(
+        (el) =>
+          el.scrollHeight === el.clientHeight &&
+          el.scrollWidth === el.clientWidth
+      )
+    ).toBe(true);
+    await expectScreenshotClippedToContent();
+  });
+});
+
 test.describe('ForkGroup touch', () => {
   test.skip(
     ({ platform }) => platform !== Platform.ANDROID,
     'Uses Chromium touch input'
   );
+
+  test('keeps the ordinary border when disabled by a fieldset', async ({
+    page,
+    mount,
+    appearance,
+  }) => {
+    await mount(
+      <fieldset disabled>
+        <ForkGroupPlayground appearance={appearance} />
+      </fieldset>
+    );
+    const button = page.getByRole('button');
+
+    await expect(button).toBeDisabled();
+    const bounds = await button.boundingBox();
+
+    if (!bounds) {
+      throw new Error('The disabled action must be visible');
+    }
+
+    const touch = await page.context().newCDPSession(page);
+
+    await touch.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: bounds.x + 10, y: bounds.y + 10 }],
+    });
+    const normal =
+      appearance === Appearance.ALTERNATIVE
+        ? 'rgb(40, 72, 96)'
+        : 'rgb(227, 227, 227)';
+
+    await expect(button).toHaveCSS('border-top-color', normal);
+    await touch.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
+    });
+  });
 
   test('highlights only while a finger is on the card', async ({
     page,

@@ -63,3 +63,24 @@ export const ForkGroupPlayground = ({
     </div>
   </ConfigProvider>
 );
+
+export const TitleOnlyPlayground = ({
+  appearance,
+}: Pick<PlaygroundProps, 'appearance'>) => (
+  <ConfigProvider appearance={appearance}>
+    <div
+      data-testid="scroller"
+      dir="rtl"
+      style={{ width: 180, display: 'flex', overflow: 'auto' }}
+    >
+      <ForkGroup theme={ForkGroupTheme} style={{ minWidth: 0, width: '100%' }}>
+        <ForkGroup.Item>
+          <ForkGroup.Icon>+</ForkGroup.Icon>
+          <ForkGroup.Title data-testid="wrapping-title">
+            Configure an automatic reminder for each upcoming appointment
+          </ForkGroup.Title>
+        </ForkGroup.Item>
+      </ForkGroup>
+    </div>
+  </ConfigProvider>
+);

@@ -50,7 +50,10 @@ export const Item = forwardRef<HTMLButtonElement, ItemProps>(
           onTouchStart={(event) => {
             onTouchStart?.(event);
 
-            if (!event.defaultPrevented && !isDisabled) {
+            if (
+              !event.defaultPrevented &&
+              event.currentTarget.matches(':enabled')
+            ) {
               setIsTouched(true);
             }
           }}

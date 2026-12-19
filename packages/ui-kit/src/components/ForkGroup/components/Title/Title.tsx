@@ -7,7 +7,12 @@ import s from './ForkGroupTitle.module.css';
 
 export const Title = forwardRef<HTMLSpanElement, TitleProps>(
   ({ className, ...rest }, ref) => (
-    <span {...rest} ref={ref} className={cx(s.title, className)} />
+    <span
+      {...rest}
+      data-fork-group-title=""
+      ref={ref}
+      className={cx(s.title, className)}
+    />
   )
 );
 

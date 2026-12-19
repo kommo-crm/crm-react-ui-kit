@@ -1,7 +1,6 @@
 .item {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  row-gap: var(--crm-ui-kit-fork-group-description-spacing);
   align-content: start;
   align-items: start;
   box-sizing: border-box;
@@ -30,7 +29,7 @@
     border-color: var(--crm-ui-kit-fork-group-item-selected-border-color);
   }
 }
-.touched,
+.touched:where(:enabled),
 .item:where(:enabled):active {
   border-color: var(--crm-ui-kit-fork-group-item-selected-border-color);
 }
