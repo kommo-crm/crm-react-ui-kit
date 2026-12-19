@@ -1114,6 +1114,10 @@ describe('Select.List', () => {
 
       expect(queryList()).not.toBeInTheDocument();
       expect(onLayerOutsideClick).not.toHaveBeenCalled();
+
+      await clickOutside();
+
+      expect(onLayerOutsideClick).toHaveBeenCalledTimes(1);
     });
 
     it('should call the outside click handler that the footer content registers with the list', async () => {
@@ -1267,6 +1271,27 @@ describe('Select.List', () => {
       expect(queryList()).toBeInTheDocument();
     });
 
+    it('should wait for navigation when the initial value has no matching option', async () => {
+      const onChange = jest.fn();
+
+      render(
+        <TestSelect
+          defaultValue={ITEMS[2]}
+          items={ITEMS.slice(0, 2)}
+          onChange={onChange}
+        />
+      );
+
+      await openList();
+      await userEvent.keyboard('{Enter}');
+
+      expect(onChange).not.toHaveBeenCalled();
+
+      await userEvent.keyboard('{ArrowDown}{Enter}');
+
+      expect(onChange).toHaveBeenCalledWith(ITEMS[0]);
+    });
+
     it('should not select an option by Enter when the value is gone from the new children', async () => {
       const onChange = jest.fn();
 
@@ -1287,6 +1312,10 @@ describe('Select.List', () => {
       await userEvent.keyboard('{Enter}');
 
       expect(onChange).not.toHaveBeenCalled();
+
+      await userEvent.keyboard('{ArrowDown}{Enter}');
+
+      expect(onChange).toHaveBeenCalledWith(ITEMS[0]);
     });
 
     it('should not report the open list as opened by Enter when nothing is highlighted', async () => {
@@ -1311,6 +1340,11 @@ describe('Select.List', () => {
 
       expect(onOpenChange).not.toHaveBeenCalled();
       expect(queryList()).toBeInTheDocument();
+
+      await userEvent.keyboard('{Escape}');
+
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+      expect(queryList()).not.toBeInTheDocument();
     });
   });
 });

@@ -23,6 +23,6 @@ An internal compound component: the box of a dropdown list. `Select.Content` ren
 
 **Empty parts.** A part whose content renders nothing, e.g. a component of the consumer that returns `null`, is hidden by `:empty`, and the options next to it keep their rounded corners. Above the options a sibling selector does it; below them it takes `:has`, and without `:has` in the browser the lower corners stay square.
 
-**Classes of the consumer.** The position and emptiness of a part are checked inside `:where`, so a class of the consumer on a part overrides these styles with one class.
+**Classes of the consumer.** The header and footer check their position and emptiness inside `:where`, so a consumer class can override their corner styles. The scroll area uses sibling selectors for its corners. `Select.Viewport.className` styles the options list inside the scroll area.
 
 **Scroll bar.** The viewport spans the right padding of the box, so the scroll bar stands at the border. `ScrollArea` does not take the direction of the page: in a right-to-left page the options turn, and the scroll bar stays on the right.
