@@ -39,7 +39,7 @@ export const ForkGroupPlayground = ({
               strokeWidth="2"
             >
               <rect x="16.5" y="6" width="7" height="7" rx="1" />
-              <path d="M20 13v7m-10 7v-4a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v4" />
+              <path d="M20 13v7m-10.5 7v-4a3 3 0 0 1 3-3h15a3 3 0 0 1 3 3v4" />
               <rect x="6" y="27" width="7" height="7" rx="1" />
               <rect x="27" y="27" width="7" height="7" rx="1" />
             </svg>
