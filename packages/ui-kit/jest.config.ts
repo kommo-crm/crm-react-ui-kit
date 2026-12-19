@@ -9,6 +9,7 @@ const config: Config.InitialOptions = {
   clearMocks: true,
   preset: 'ts-jest',
   testEnvironment: 'jsdom',
+  setupFilesAfterEnv: ['<rootDir>/src/tests/unit/failOnConsole.ts'],
   coverageDirectory: 'coverage',
   testMatch: ['<rootDir>/src/**/*.test.(ts|tsx)'],
   testPathIgnorePatterns: ['<rootDir>/src/.*\\.e2e\\.test\\.(ts|tsx)$'],

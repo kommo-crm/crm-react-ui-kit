@@ -10,6 +10,11 @@ type SpanAttributes = React.DetailedHTMLProps<
 export type TextSizes = 's' | 'm' | 'ms' | 'l' | 'xl';
 
 export interface TextProps extends SpanAttributes {
+  /**
+   * Element or component that renders the text.
+   *
+   * @default 'span'
+   */
   as?: React.ElementType;
   /**
    * Text size.

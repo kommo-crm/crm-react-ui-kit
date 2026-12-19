@@ -159,18 +159,18 @@ Run, in order, **from `packages/ui-kit/`** (there is NO `lint:fix` script — `y
 
 ```bash
 yarn eslint --fix src/                       # autofix prettier/eslint violations under src/, report the rest
-yarn tslint                                  # type-check (tsc --noEmit -p tsconfig.build.json)
+yarn tslint                                  # type-check (tsc --noEmit: sources, tests and stories)
 yarn test                                    # all unit tests
 yarn test:e2e:update-snapshots -g "<Name>"   # visual snapshots in Docker
 ```
 
-`yarn eslint --fix src/` autofixes every prettier/trailing-comma violation the templates produce AND exits non-zero on any remaining (non-autofixable) eslint error, so a clean exit proves eslint is green. It does NOT run `tslint`, so follow up with `yarn tslint` separately for the type check. (`yarn lint` runs both `eslint src/` + `tslint` concurrently with no autofix — use it as a final verification, not for fixing.)
+`yarn eslint --fix src/` autofixes every prettier/trailing-comma violation the templates produce AND exits non-zero on any remaining (non-autofixable) eslint error, so a clean exit proves eslint is green. It does NOT run `tslint`, so follow up with `yarn tslint` separately for the type check. (`yarn lint` runs `eslint src/`, Stylelint on the CSS modules and `tslint` concurrently with no autofix — use it as a final verification, not for fixing.)
 
 Fix every lint / test error before starting the Docker snapshot run — lint failures there are cheap to resolve, and Docker setup takes minutes.
 
 ### If snapshot generation fails
 
-1. **First response:** clear the stale Docker volumes and retry. There is no dedicated cache-clear script; from `packages/ui-kit/` run `docker compose --env-file=./.env.docker down -v` (removes the `node_modules_cache`, `playwright_cache`, etc. named volumes for this compose project), then re-run `yarn test:e2e:update-snapshots -g "<Name>"`. Stale volumes hold onto old bundler state that references files that no longer exist — clearing them resolves most transient failures (`vite-plugin-svgr` pointing at a deleted asset, `unexpected EOF`, etc.) without any code investigation.
+1. **First response:** clear the stale Docker volumes and retry. There is no dedicated cache-clear script; from `packages/ui-kit/` run `rm -rf playwright/.cache` (the component-test bundle of this checkout) and `docker compose --env-file=./.env.docker down -v` (removes the `node_modules_cache`, etc. named volumes for this compose project), then re-run `yarn test:e2e:update-snapshots -g "<Name>"`. Stale volumes hold onto old bundler state that references files that no longer exist — clearing them resolves most transient failures (`vite-plugin-svgr` pointing at a deleted asset, `unexpected EOF`, etc.) without any code investigation.
 2. **Only if the retry still fails**, investigate the actual error (grep the repo for the missing import, check recent changes to `packages/ui-kit/playwright/`, `packages/storybook/`, or `packages/ui-kit/src/tests/e2e/`).
 
 Do NOT jump straight to grepping the codebase on the first failure — Docker cache staleness is by far the most likely cause and the fix is a single command.
@@ -202,7 +202,7 @@ The templates in the sub-skills already cover every standard component shape. Th
 ## Final checklist
 
 ```
-- [ ] All 5 source files created and `yarn lint`-clean (eslint + tslint)
+- [ ] All 5 source files created and `yarn lint`-clean (eslint + stylelint + tslint)
 - [ ] Unit tests cover handlers + state-transition props
 - [ ] Stories include Default + variant stories + per-theme !dev stories
 - [ ] <Name>.mdx and Themes.mdx render correctly

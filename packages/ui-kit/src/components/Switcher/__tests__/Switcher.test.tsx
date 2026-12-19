@@ -2,13 +2,15 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
+
 import { Switcher } from '../Switcher';
 import { SwitcherPrimaryTheme } from '../Switcher.themes';
 import { SwitcherProps } from '../Switcher.props';
 
 import '@testing-library/jest-dom';
 
-const renderSwitcher = (props: Partial<SwitcherProps>) => {
+const renderSwitcher = (props: Partial<Omit<SwitcherProps, 'isChecked'>>) => {
   const handleMockFn = jest.fn();
 
   render(
@@ -25,6 +27,16 @@ const renderSwitcher = (props: Partial<SwitcherProps>) => {
 };
 
 describe('Switcher', () => {
+  itFollowsComponentContract({
+    component: Switcher,
+    displayName: 'Switcher',
+    props: {
+      'theme': SwitcherPrimaryTheme,
+      'aria-label': 'Switcher',
+      'isDefaultChecked': false,
+    },
+  });
+
   it('should not call onChange function if disabled', async () => {
     const mockFn = renderSwitcher({ isDisabled: true });
 

@@ -47,6 +47,9 @@ export type RadioContextProps = {
 
 export type RadioGroupProps = RadioGroupBaseProps &
   Omit<RadioContextProps, 'onChange'> & {
+    /**
+     * Handler called with the `value` of the selected Radio.
+     */
     onChange: (value: string) => void;
     /**
      * Object with CSS theme properties.

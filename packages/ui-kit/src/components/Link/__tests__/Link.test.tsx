@@ -1,6 +1,8 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 
+import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
+
 import { type LinkProps, Link, LinkPrimaryTheme } from '..';
 
 import '@testing-library/jest-dom';
@@ -14,6 +16,16 @@ const renderLink = (props: Partial<LinkProps>) => {
 };
 
 describe('Link', () => {
+  itFollowsComponentContract({
+    component: Link,
+    displayName: 'Link',
+    props: {
+      theme: LinkPrimaryTheme,
+      href: '#dashboard',
+      children: 'Go to Dashboard',
+    },
+  });
+
   it('should be defined', () => {
     expect(Link).toBeDefined();
   });

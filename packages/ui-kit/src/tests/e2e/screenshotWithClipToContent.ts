@@ -42,13 +42,18 @@ export async function screenshotWithClipToContent(
 
   const viewportSize = page.viewportSize() ?? { width: 0, height: 0 };
 
+  /**
+   * An empty page is a failed mount: its blank screenshot would become a baseline.
+   */
   if (
     !isFinite(clip.x) ||
     !isFinite(clip.y) ||
     clip.width <= 0 ||
     clip.height <= 0
   ) {
-    return page.screenshot({ fullPage: true, animations: 'disabled' });
+    throw new Error(
+      `Nothing to screenshot: "${DEFAULT_CROP_TO_CONTENT_SELECTOR}" has no content`
+    );
   }
 
   await page.setViewportSize({
