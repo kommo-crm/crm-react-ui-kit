@@ -88,17 +88,20 @@ const skipOtherPlatforms = () => {
   );
 };
 
-const KIT_THEMES: CalloutThemeName[] = [
+const KIT_THEMES = [
   'CalloutInfoTheme',
   'CalloutSuccessTheme',
   'CalloutWarningTheme',
   'CalloutErrorTheme',
-];
+] as const satisfies readonly CalloutThemeName[];
 
 /**
  * Background colors of the design, in the default and the alternative appearance.
  */
-const BACKGROUNDS: Record<string, Record<Appearance, string>> = {
+const BACKGROUNDS: Record<
+  (typeof KIT_THEMES)[number],
+  Record<Appearance, string>
+> = {
   CalloutInfoTheme: {
     [Appearance.DEFAULT]: 'rgb(229, 238, 255)',
     [Appearance.ALTERNATIVE]: 'rgb(38, 75, 121)',
