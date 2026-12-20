@@ -28,7 +28,7 @@ export const Popup = forwardRef<HTMLDivElement, DatePickerPopupProps>(
   ({ children, className, style, id, ...props }, ref) => {
     const { popup, themeClass } = useDatePicker('DatePicker.Popup');
     const { anchor, open, request, setId, defaultId, surface } = popup;
-    const { refs, floatingStyles } = useFloating({
+    const { refs, strategy, x, y } = useFloating({
       elements: { reference: anchor },
       placement: 'bottom-start',
       strategy: 'fixed',
@@ -82,7 +82,7 @@ export const Popup = forwardRef<HTMLDivElement, DatePickerPopupProps>(
         id={id ?? defaultId}
         ref={mergedRef}
         className={cx(s.popup, themeClass, className)}
-        style={{ ...floatingStyles, ...style }}
+        style={{ position: strategy, left: x, top: y, ...style }}
       >
         <InDatePickerPopup.Provider value>
           {children}
