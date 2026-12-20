@@ -179,6 +179,12 @@ test.describe('DatePicker', () => {
     await picker.update(
       <DatePickerPlayground {...props} locale="fr-FR" weekStart={1} />
     );
+    await expect(
+      page.getByRole('grid').getByRole('button').first()
+    ).toHaveAttribute('data-day', '2026-09-28');
+    await expect(
+      page.getByRole('button', { name: '10 octobre 2026', exact: true })
+    ).toBeFocused();
     await page.keyboard.press('Home');
     await expect(
       page.getByRole('button', { name: '5 octobre 2026', exact: true })
