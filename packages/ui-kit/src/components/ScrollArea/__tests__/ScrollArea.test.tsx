@@ -19,17 +19,17 @@ class ResizeObserverMock {
     this.callback = callback;
   }
 
-  observe() {
+  observe = () => {
     resizeCallbacks.add(this.callback);
-  }
+  };
 
-  unobserve() {
+  unobserve = () => {
     resizeCallbacks.delete(this.callback);
-  }
+  };
 
-  disconnect() {
+  disconnect = () => {
     resizeCallbacks.delete(this.callback);
-  }
+  };
 }
 
 /**
