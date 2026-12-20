@@ -39,6 +39,6 @@ Render Calendar directly inside the root to keep it visible after selection. Set
 
 ## Calendar labels
 
-Pass `monthNames` (January first) and `weekdayNames` (Sunday first) on DatePicker to use your application's translations. Month names appear in the caption and accessible date labels. Weekday names appear as supplied above the grid. Set `weekStart` to reorder the columns. The calendar uses `locale` to format dates and fill in missing names.
+Pass `monthNames` (January first) for the month caption and `weekdayNames` (Sunday first) for the column headings. Set `weekStart` to reorder the columns. The calendar uses `locale` for missing headings and for each day button's full date. In the example below, the October heading uses “Octubre” and the selected day is announced as “6 de octubre de 2026”.
 
 <Canvas of={Stories.CalendarLabels} />

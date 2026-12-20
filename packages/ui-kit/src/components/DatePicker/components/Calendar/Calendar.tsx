@@ -167,14 +167,14 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
       };
     }, [locale, weekStart, weekdayNames]);
 
-    function formatDate(date: Date, formatter: Intl.DateTimeFormat) {
+    function formatMonthAndYear(date: Date) {
       const month = monthNames?.[date.getUTCMonth()];
 
       if (!month) {
-        return formatter.format(date);
+        return labels.month.format(date);
       }
 
-      return formatter
+      return labels.month
         .formatToParts(date)
         .map((part, index, parts) => {
           if (part.type === 'month') {
@@ -198,7 +198,7 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
     }
 
     const firstDate = parseDay(first);
-    const monthAndYear = formatDate(firstDate, labels.month);
+    const monthAndYear = formatMonthAndYear(firstDate);
 
     const hasAvailableDates = Boolean(bounds);
 
@@ -346,7 +346,7 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
               (isStart || isEnd) && s.selected,
               isToday && s.today
             )}
-            aria-label={formatDate(date, labels.day)}
+            aria-label={labels.day.format(date)}
             aria-current={isToday ? 'date' : undefined}
             disabled={disabled}
             tabIndex={!disabled && day === active ? 0 : -1}

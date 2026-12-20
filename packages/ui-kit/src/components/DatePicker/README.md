@@ -56,7 +56,7 @@ Single selection uses a Gregorian calendar date in `YYYY-MM-DD` format. Range mo
 
 `locale` sets the language of calendar labels. `weekStart` sets the first column independently, from 0 (Sunday) through 6 (Saturday), and defaults to 1 (Monday). The caption shows the month and year by default. With `captionFormat="month"`, the grid's accessible name still includes the year.
 
-Supply `monthNames` and `weekdayNames` on the root to use your translation catalog. Both accept a readonly array of strings. Index months from January and weekdays from Sunday, whatever the value of `weekStart`. Month names also appear in accessible date labels. Weekday headings display the exact strings supplied. An omitted or empty entry falls back to `locale`, which also sets the order of the month, day and year.
+Supply `monthNames` and `weekdayNames` on the root to customize the calendar headings. Both accept a readonly array of strings. Index months from January and weekdays from Sunday, whatever the value of `weekStart`. An omitted or empty entry falls back to `locale`. Day buttons use `locale` to announce the full date. For example, with `locale="es-ES"` a custom January heading of “Enero” pairs with the day label “5 de enero de 2026”.
 
 `minDate` and `maxDate` are inclusive. In range mode, `maxRangeDays` counts both endpoints. With the limits above, choosing October 10 allows October 5 through 16 for the second day.
 

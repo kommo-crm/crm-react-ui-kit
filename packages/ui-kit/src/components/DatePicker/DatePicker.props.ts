@@ -44,7 +44,7 @@ export type DatePickerProps = Omit<
    */
   locale?: string;
   /**
-   * Month names from January to December. Missing entries use the locale.
+   * Month headings from January to December. Missing entries use the locale.
    */
   monthNames?: readonly string[];
   /**

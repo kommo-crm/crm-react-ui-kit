@@ -14,6 +14,23 @@ const day = (number: number) =>
   screen.getByLabelText(`October ${number}, 2026`, { selector: 'button' });
 
 describe('DatePicker.Calendar', () => {
+  it('uses the supplied Spanish heading and formats full dates with the locale', () => {
+    render(
+      <DatePicker
+        {...base}
+        defaultValue="2026-01-05"
+        locale="es-ES"
+        monthNames={['Enero']}
+      >
+        <DatePicker.Calendar captionFormat="month" />
+      </DatePicker>
+    );
+    expect(screen.getByText('Enero')).toBeVisible();
+    expect(
+      screen.getByRole('button', { name: '5 de enero de 2026' })
+    ).toBeEnabled();
+  });
+
   it('keeps the month suffix once when the translation includes it', () => {
     render(
       <DatePicker
@@ -27,7 +44,7 @@ describe('DatePicker.Calendar', () => {
     );
     expect(screen.getByText('一月')).toBeVisible();
     expect(screen.getByRole('grid', { name: '2026年一月' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '2026年一月7日' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: '2026年1月7日' })).toBeEnabled();
   });
 
   it('applies supplied names by calendar index and preserves the locale for missing entries', async () => {
@@ -64,7 +81,7 @@ describe('DatePicker.Calendar', () => {
     expect(screen.getByText('Month 12')).toBeVisible();
     expect(screen.getByRole('grid', { name: 'Month 12 2026' })).toBeVisible();
     expect(
-      screen.getByRole('button', { name: '31 Month 12 2026' })
+      screen.getByRole('button', { name: '31 December 2026' })
     ).toBeEnabled();
     await userEvent
       .setup()
