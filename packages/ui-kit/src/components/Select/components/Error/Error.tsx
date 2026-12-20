@@ -43,7 +43,7 @@ export const SelectError = forwardRef<HTMLDivElement, SelectErrorProps>(
     return (
       <div
         ref={ref}
-        className={cx(s.row, s.error, themeClassName, className)}
+        className={cx(s.row, themeClassName, className)}
         {...rest}
         role="alert"
       >

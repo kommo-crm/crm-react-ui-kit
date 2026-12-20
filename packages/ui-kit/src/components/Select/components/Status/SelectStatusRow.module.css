@@ -30,6 +30,6 @@
   min-width: 0;
 }
 
-.error {
+.row:where([role='alert']) {
   color: var(--crm-ui-kit-palette-select-error-text);
 }
