@@ -3,10 +3,10 @@ import { useGlobals } from 'storybook/internal/preview-api';
 
 import { Appearance } from '@ui-kit/lib/appearance';
 
-export function useStoryLabel(
+export const useStoryLabel = (
   text: string,
   options?: { style?: React.CSSProperties; className?: 'string' }
-) {
+) => {
   const [{ appearance }] = useGlobals();
   const labelColor = appearance === Appearance.ALTERNATIVE ? 'white' : 'black';
 
@@ -18,4 +18,4 @@ export function useStoryLabel(
       {text}
     </span>
   );
-}
+};

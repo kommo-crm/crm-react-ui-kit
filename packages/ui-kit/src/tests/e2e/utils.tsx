@@ -3,7 +3,9 @@ import { isValidElement } from 'react';
 type TestProps<Props> = Array<Props>;
 type PropDesc<Props> = { [K in keyof Props]?: Array<Props[K]> };
 
-export function cartesian<Props>(propDesc: PropDesc<Props>): TestProps<Props> {
+export const cartesian = <Props,>(
+  propDesc: PropDesc<Props>
+): TestProps<Props> => {
   return Object.entries(propDesc).reduce<TestProps<Props>>(
     (acc, [prop, values]: [string, any]) => {
       const res: any[] = [];
@@ -18,11 +20,11 @@ export function cartesian<Props>(propDesc: PropDesc<Props>): TestProps<Props> {
     },
     [{}] as TestProps<Props>
   );
-}
+};
 
-export function multiCartesian<Props>(
+export const multiCartesian = <Props,>(
   propSets: Array<PropDesc<Props>>
-): TestProps<Props> {
+): TestProps<Props> => {
   if (propSets.length === 0) {
     return [{} as any];
   }
@@ -31,17 +33,17 @@ export function multiCartesian<Props>(
     (acc, ortho) => acc.concat(cartesian(ortho) as any),
     []
   );
-}
+};
 
-function isPlaywrightWrappedComponent(object: Record<string, any>) {
+const isPlaywrightWrappedComponent = (object: Record<string, any>) => {
   return (
     typeof object === 'object' &&
     object !== null &&
     Object.hasOwn(object, '__pw_type')
   );
-}
+};
 
-export function prettyProps(props: any) {
+export const prettyProps = (props: any) => {
   return Object.entries(props)
     .sort(([key1], [key2]) => Number(key1 > key2))
     .map(([prop, value]: [string, any]) => {
@@ -86,4 +88,4 @@ export function prettyProps(props: any) {
       return `${prop}=${JSON.stringify(value)}`;
     })
     .join(' ');
-}
+};
