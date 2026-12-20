@@ -9,20 +9,20 @@ import {
  * Keep the existing CSS placement when the list fits. Above the anchor,
  * mirror the CSS top inset so the list keeps its alignment with the button.
  */
-export const positionList = (list: HTMLUListElement) => {
-  const reference = list.offsetParent ?? list.parentElement;
+export const positionList = (popup: HTMLDivElement, list: HTMLUListElement) => {
+  const reference = popup.offsetParent ?? popup.parentElement;
 
   if (!reference) {
     return undefined;
   }
 
-  const { top, bottom, visibility } = list.style;
+  const { top, bottom, visibility } = popup.style;
   let revision = 0;
   let needsFocus = true;
 
   const update = async () => {
     const current = ++revision;
-    const anchor = list.offsetParent;
+    const anchor = popup.offsetParent;
 
     if (!anchor) {
       /**
@@ -34,23 +34,23 @@ export const positionList = (list: HTMLUListElement) => {
     }
 
     if (needsFocus) {
-      list.style.visibility = 'hidden';
+      popup.style.visibility = 'hidden';
     }
 
-    const previousTop = list.style.top;
-    const previousBottom = list.style.bottom;
+    const previousTop = popup.style.top;
+    const previousBottom = popup.style.bottom;
 
     /**
      * Read the consumer's current CSS inset, including responsive overrides.
      */
-    list.style.top = top;
-    list.style.bottom = bottom;
-    const inset = parseFloat(getComputedStyle(list).top) || 0;
+    popup.style.top = top;
+    popup.style.bottom = bottom;
+    const inset = parseFloat(getComputedStyle(popup).top) || 0;
 
-    list.style.top = previousTop;
-    list.style.bottom = previousBottom;
+    popup.style.top = previousTop;
+    popup.style.bottom = previousBottom;
 
-    const { placement } = await computePosition(anchor, list, {
+    const { placement } = await computePosition(anchor, popup, {
       placement: 'bottom',
       middleware: [
         offset(({ rects }) => inset - rects.reference.height),
@@ -59,9 +59,9 @@ export const positionList = (list: HTMLUListElement) => {
     });
 
     if (current === revision) {
-      list.style.top = placement === 'top' ? 'auto' : top;
-      list.style.bottom = placement === 'top' ? `${inset}px` : bottom;
-      list.style.visibility = visibility;
+      popup.style.top = placement === 'top' ? 'auto' : top;
+      popup.style.bottom = placement === 'top' ? `${inset}px` : bottom;
+      popup.style.visibility = visibility;
 
       if (needsFocus) {
         needsFocus = false;
@@ -70,15 +70,15 @@ export const positionList = (list: HTMLUListElement) => {
     }
   };
 
-  const stop = autoUpdate(reference, list, () => {
+  const stop = autoUpdate(reference, popup, () => {
     void update();
   });
 
   return () => {
     ++revision;
     stop();
-    list.style.top = top;
-    list.style.bottom = bottom;
-    list.style.visibility = visibility;
+    popup.style.top = top;
+    popup.style.bottom = bottom;
+    popup.style.visibility = visibility;
   };
 };

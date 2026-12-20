@@ -1,26 +1,17 @@
-.list {
-  display: none;
-  z-index: 'auto';
-  -webkit-overflow-scrolling: touch;
-
-  padding: 0;
-  margin: 0;
-  color: var(--crm-ui-kit-list-color);
-}
-
-.opened {
+.popup {
   position: absolute;
   top: var(--crm-ui-kit-list-top);
   left: var(--crm-ui-kit-list-left);
-  overflow: auto;
 
-  display: block;
+  display: flex;
+  flex-direction: column;
   width: var(--crm-ui-kit-list-width);
   max-height: var(--crm-ui-kit-list-max-height);
   padding-right: var(--crm-ui-kit-list-padding-right);
   margin-right: var(--crm-ui-kit-list-margin-right);
   box-sizing: content-box;
 
+  color: var(--crm-ui-kit-list-color);
   background-color: var(--crm-ui-kit-list-background-color);
   border-width: var(--crm-ui-kit-list-border-width);
   border-style: var(--crm-ui-kit-list-border-style);
@@ -30,4 +21,19 @@
   outline: var(--crm-ui-kit-list-outline);
 
   z-index: var(--crm-ui-kit-list-z-index);
+}
+
+.scroll_area {
+  min-height: 0;
+  margin-right: calc(-1 * var(--crm-ui-kit-list-padding-right));
+  direction: inherit;
+  border-radius: calc(
+    var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
+  );
+}
+
+.list {
+  margin: 0;
+  padding: 0 var(--crm-ui-kit-list-padding-right) 0 0;
+  outline: var(--crm-ui-kit-list-outline);
 }

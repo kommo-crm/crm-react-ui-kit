@@ -7,6 +7,7 @@ import { multiCartesian, prettyProps } from '@ui-kit/tests/e2e/utils';
 
 import {
   SelectPlacementPlayground,
+  SelectScrollablePlayground,
   SelectPlaygroundItem,
   SelectPlaygroundItemWithJsxOptions,
   type SelectTestProps,
@@ -98,7 +99,7 @@ test.describe('Select placement', () => {
         () =>
           new Promise<number>((resolve) => {
             const read = () => {
-              const node = document.querySelector<HTMLElement>('[role="list"]');
+              const node = document.querySelector<HTMLElement>('.select-popup');
 
               if (node && getComputedStyle(node).visibility === 'visible') {
                 resolve(node.getBoundingClientRect().bottom);
@@ -114,6 +115,7 @@ test.describe('Select placement', () => {
       await button.click();
       expect(await firstFrame).toBeCloseTo(initial.y + initial.height, 0);
       await expect(list).toBeFocused();
+      await expect(page.locator('[data-orientation="vertical"]')).toBeHidden();
       expect(await button.boundingBox()).toEqual(initial);
       expect(await page.evaluate(() => window.scrollY)).toBe(0);
       expect(await bounds.evaluate((node) => node.scrollTop)).toBe(0);
@@ -124,7 +126,7 @@ test.describe('Select placement', () => {
       await expect
         .poll(async () => {
           const trigger = await button.boundingBox();
-          const menu = await list.boundingBox();
+          const menu = await page.locator('.select-popup').boundingBox();
 
           return trigger && menu && Math.abs(menu.y - trigger.y);
         })
@@ -133,4 +135,39 @@ test.describe('Select placement', () => {
       await expect(button).toHaveText('Option 2');
     });
   }
+});
+
+test('scrolls long options with the kit scrollbar and the keyboard', async ({
+  page,
+  mount,
+  appearance,
+}) => {
+  await mount(
+    <SelectScrollablePlayground appearance={appearance} props={{}} />
+  );
+  const button = page.getByRole('button');
+
+  await button.click();
+
+  const viewport = page.locator('[data-radix-scroll-area-viewport]');
+  const track = page.locator('[data-orientation="vertical"]');
+  const list = page.getByRole('list');
+
+  await expect(list).toBeFocused();
+  await expect(track).toBeVisible();
+  await track.click({ position: { x: 3, y: 155 } });
+  await expect
+    .poll(() => viewport.evaluate((el) => el.scrollTop))
+    .toBeGreaterThan(0);
+
+  /**
+   * ArrowUp from the initial highlight wraps to the last option.
+   */
+  await page.keyboard.press('ArrowUp');
+  const last = list.getByText('Option 30');
+
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Enter');
+  await expect(button).toHaveText('Option 30');
+  await expect(list).toBeHidden();
 });

@@ -2,7 +2,11 @@ import React, { useRef } from 'react';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
-import { DropdownList, DropdownListTheme, DropdownListProps } from '..';
+import '@ui-kit/tests/unit/resizeObserver';
+
+import { DropdownList, DropdownListTheme } from '..';
+
+type DropdownListProps = React.ComponentPropsWithoutRef<typeof DropdownList>;
 
 const DropdownListWithRef = (props: DropdownListProps) => {
   const listRef = useRef<HTMLUListElement>(null);
@@ -49,9 +53,9 @@ describe('DropdownList', () => {
 
     renderDropdownList({ className: customClass });
 
-    const element = screen.getByRole('list');
-
-    expect(element).toHaveClass(customClass);
+    expect(
+      screen.getByRole('list').closest('.my-custom-class')
+    ).toBeInTheDocument();
   });
 
   it('should call onScroll callback when scrolled', () => {
@@ -61,7 +65,7 @@ describe('DropdownList', () => {
 
     const element = screen.getByRole('list');
 
-    fireEvent.scroll(element);
+    fireEvent.scroll(element.closest('[data-radix-scroll-area-viewport]')!);
 
     expect(onScroll).toHaveBeenCalled();
   });
