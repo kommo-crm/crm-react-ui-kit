@@ -75,37 +75,6 @@ const trackListFocus = (page: Page) => {
   });
 };
 
-/**
- * Returns the color of the `::placeholder` rule of an input, or null without
- * the rule. Chrome gives `getComputedStyle` of `::placeholder` the color of
- * the input, so we resolve the rule color on an element next to the input.
- */
-const readPlaceholderColor = (node: Element) => {
-  const rule = Array.from(document.styleSheets)
-    .flatMap((sheet) => Array.from(sheet.cssRules))
-    .find(
-      (cssRule): cssRule is CSSStyleRule =>
-        cssRule instanceof CSSStyleRule &&
-        cssRule.selectorText.endsWith('::placeholder') &&
-        node.matches(cssRule.selectorText.replace('::placeholder', ''))
-    );
-
-  if (!rule) {
-    return null;
-  }
-
-  const probe = document.createElement('span');
-
-  probe.style.color = rule.style.color;
-  node.parentElement?.append(probe);
-
-  const { color } = getComputedStyle(probe);
-
-  probe.remove();
-
-  return color;
-};
-
 const getBox = (page: Page) => page.locator(`.${SEARCH_LIST_CLASS_NAME}`);
 
 const getInput = (page: Page) => page.getByRole('combobox', { name: 'Search' });
@@ -350,12 +319,14 @@ test.describe('Select Search Touch', () => {
 const SEARCH_COLORS: Record<Appearance, Record<string, string>> = {
   [Appearance.DEFAULT]: {
     field: 'rgb(255, 255, 255)',
+    error: 'rgb(206, 57, 66)',
     divider: 'rgb(197, 197, 197)',
     placeholder: 'rgb(146, 152, 155)',
     text: 'rgb(54, 59, 68)',
   },
   [Appearance.ALTERNATIVE]: {
     field: 'rgb(21, 48, 67)',
+    error: 'rgb(243, 117, 117)',
     divider: 'rgb(89, 102, 131)',
     placeholder: 'rgb(127, 139, 164)',
     text: 'rgb(242, 242, 242)',
@@ -451,15 +422,21 @@ test.describe('Select Search Design', () => {
     );
     await waitForPlacement(page);
 
-    const placeholder = await getInput(page).evaluate(readPlaceholderColor);
+    const input = getInput(page);
 
-    expect(placeholder).toBe(SEARCH_COLORS[appearance].placeholder);
+    await expect(input).toHaveAttribute('placeholder', 'Search');
+    const rendered = await input.screenshot();
+
+    await page.addStyleTag({
+      content: `input[role="combobox"][placeholder]::placeholder { color: ${SEARCH_COLORS[appearance].placeholder} !important; opacity: 1 !important }`,
+    });
+    expect((await input.screenshot()).equals(rendered)).toBe(true);
     await expect(
       getBox(page).locator('> div').first().locator('> button')
     ).toHaveCount(0);
   });
 
-  test('the retry link takes the font of the error row', async ({
+  test('the error text uses its theme color and the retry link inherits the row font', async ({
     mount,
     page,
     appearance,
@@ -472,7 +449,13 @@ test.describe('Select Search Design', () => {
     );
     await waitForPlacement(page);
 
-    const link = page.getByRole('alert').getByRole('link');
+    const row = page.getByRole('alert');
+    const link = row.getByRole('link');
+
+    await expect(row.locator('> :first-child')).toHaveCSS(
+      'color',
+      SEARCH_COLORS[appearance].error
+    );
 
     await expect(link).toHaveCSS('font-size', '15px');
     await expect(link).toHaveCSS('line-height', '20px');

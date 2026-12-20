@@ -63,6 +63,8 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
     container,
     className,
     onBlur,
+    onFocusCapture,
+    onClickCapture,
     onKeyDown,
     'aria-busy': ariaBusy,
     ...rest
@@ -72,10 +74,14 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
     useSelectContext(CONTENT_DISPLAY_NAME);
 
   const boxRef = useRef<D>(null);
+  const focusedPart = useRef<EventTarget | null>(null);
+  const tabbing = useRef(false);
+  const insideClicks = useMemo(() => new WeakSet<Event>(), []);
   const themeClass = useThemeClassName(theme);
   const refs = useMemo(() => mergeRefs(boxRef, ref), [ref]);
   const listRef = useRef<HTMLUListElement>(null);
-  const listId = useId();
+  const generatedListId = useId();
+  const [viewportId, setViewportId] = useState<string>();
   const navigationRef = useRef<ListNavigation | null>(null);
 
   const [searchState, setSearchState] = useState<SelectSearchState | null>(
@@ -143,7 +149,10 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
     }
 
     return positionList(box, () => {
-      if (box.contains(document.activeElement)) {
+      if (
+        box.contains(document.activeElement) ||
+        focusedPart.current === document.activeElement
+      ) {
         return;
       }
 
@@ -156,12 +165,32 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
     });
   }, [isOpened, container]);
 
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    const previous = focusedPart.current;
+
+    if (
+      box &&
+      previous instanceof HTMLElement &&
+      !previous.isConnected &&
+      box.ownerDocument.activeElement === box.ownerDocument.body
+    ) {
+      const target = isTouchableDevice()
+        ? listRef.current
+        : (box.querySelector<HTMLElement>('input[role="combobox"]') ??
+          listRef.current);
+
+      target?.focus({ preventScroll: true });
+    }
+  }, [isOpened, isLoading, isError]);
+
   useOnOutsideClick({
     ref: boxRef,
     handler: (event) => {
       if (
         isOpened &&
         boxRef.current &&
+        !insideClicks.has(event) &&
         !event.composedPath().includes(boxRef.current) &&
         !(
           event.target instanceof Node &&
@@ -181,7 +210,11 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
    */
   const handleKeyDown = useCallback((event: KeyboardEvent<HTMLElement>) => {
     if (!isComposingKey(event) && PART_NAVIGATION_KEYS.includes(event.key)) {
-      navigationRef.current?.onKeyDown(event);
+      if (navigationRef.current) {
+        navigationRef.current.onKeyDown(event);
+      } else if (event.key === KeyboardKey.ENTER) {
+        event.preventDefault();
+      }
     }
   }, []);
 
@@ -191,6 +224,9 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
    * of an outer Select skips it.
    */
   const handleBoxKeyDown = (event: KeyboardEvent<D>) => {
+    onKeyDown?.(event);
+    tabbing.current = !event.defaultPrevented && event.key === 'Tab';
+
     if (
       !event.defaultPrevented &&
       event.key !== KeyboardKey.ESCAPE &&
@@ -200,8 +236,6 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
     ) {
       navigationRef.current?.onKeyDown(event);
     }
-
-    onKeyDown?.(event);
 
     if (
       event.key === KeyboardKey.ESCAPE &&
@@ -260,7 +294,8 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
         onKeyDown={handleKeyDown}
         highlightOption={highlightOption}
         listRef={listRef}
-        listId={listId}
+        listId={viewportId ?? generatedListId}
+        setViewportId={setViewportId}
         registerNavigation={registerNavigation}
         setSearchState={setSearchState}
         registerSearch={registerSearch}
@@ -279,17 +314,38 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
                 className={cx(s.content, themeClass, className)}
                 aria-busy={isLoading || ariaBusy}
                 onKeyDown={handleBoxKeyDown}
+                onFocusCapture={(event) => {
+                  focusedPart.current = event.target;
+                  tabbing.current = false;
+                  onFocusCapture?.(event);
+                }}
+                onClickCapture={(event) => {
+                  insideClicks.add(event.nativeEvent);
+                  onClickCapture?.(event);
+                }}
                 onBlur={(event) => {
                   onBlur?.(event);
                   const next = event.relatedTarget;
+                  const box = event.currentTarget;
+                  const from = event.target;
 
                   if (
                     !event.defaultPrevented &&
                     next instanceof Node &&
                     !event.currentTarget.contains(next) &&
-                    !buttonRef.current?.contains(next)
+                    (tabbing.current || !buttonRef.current?.contains(next))
                   ) {
-                    keepOutsideFocus.current = onOpen(false);
+                    /**
+                     * A portalled descendant receives React focus after this blur.
+                     */
+                    void Promise.resolve().then(() => {
+                      if (
+                        boxRef.current === box &&
+                        focusedPart.current === from
+                      ) {
+                        keepOutsideFocus.current = onOpen(false);
+                      }
+                    });
                   }
                 }}
               >

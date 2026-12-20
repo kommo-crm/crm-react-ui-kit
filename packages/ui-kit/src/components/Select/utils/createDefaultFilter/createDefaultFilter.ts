@@ -8,47 +8,53 @@ const splitIntoWords = (text: string) =>
   text.toLowerCase().split(/\s+/).filter(Boolean);
 
 /**
- * Checks that every query word is found inside its own word of the text.
- * A query word whose match leaves no word for another one takes another
- * word: "a ab" matches "ab a" only with "a" taken by the second word.
- *
- * Pairs the words by augmenting paths: each query word searches the text
- * words once, so a long query stays fast. Trying every order of the words
- * would take seconds on a query of ten short words.
+ * Assigns each query word to a distinct option word that contains it.
  */
 const matchesWords = (textWords: string[], queryWords: string[]) => {
   if (queryWords.length > textWords.length) {
     return false;
   }
 
-  /**
-   * Index of the query word that holds each text word; -1 — the word is free.
-   */
-  const holders = textWords.map(() => -1);
+  const assigned = new Map<number, string>();
+  const nextFree = new Map<string, number>();
 
-  const takeWord = (queryIndex: number, visited: boolean[]): boolean =>
-    textWords.some((textWord, textIndex) => {
-      if (visited[textIndex] || !textWord.includes(queryWords[queryIndex])) {
-        return false;
-      }
-
-      visited[textIndex] = true;
-
-      if (holders[textIndex] === -1 || takeWord(holders[textIndex], visited)) {
-        holders[textIndex] = queryIndex;
+  const takeWord = (word: string, visited: Set<number>): boolean => {
+    /**
+     * An occupied position stays occupied when its match moves.
+     */
+    for (let i = nextFree.get(word) ?? 0; i < textWords.length; i++) {
+      if (!assigned.has(i) && textWords[i].includes(word)) {
+        nextFree.set(word, i + 1);
+        assigned.set(i, word);
 
         return true;
       }
+    }
 
-      return false;
-    });
+    nextFree.set(word, textWords.length);
 
-  return queryWords.every((_, queryIndex) =>
-    takeWord(
-      queryIndex,
-      textWords.map(() => false)
-    )
-  );
+    for (const [index, other] of assigned) {
+      if (
+        other === word ||
+        visited.has(index) ||
+        !textWords[index].includes(word)
+      ) {
+        continue;
+      }
+
+      visited.add(index);
+
+      if (takeWord(other, visited)) {
+        assigned.set(index, word);
+
+        return true;
+      }
+    }
+
+    return false;
+  };
+
+  return queryWords.every((word) => takeWord(word, new Set()));
 };
 
 /**

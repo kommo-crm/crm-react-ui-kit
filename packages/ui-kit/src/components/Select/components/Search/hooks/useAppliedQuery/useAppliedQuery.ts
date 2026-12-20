@@ -8,6 +8,10 @@ export const SEARCH_DELAY = 150;
 
 interface UseAppliedQueryOptions {
   /**
+   * Whether this field supplies the query for the visible options.
+   */
+  isActive?: boolean;
+  /**
    * Current query of the field.
    */
   query: string;
@@ -25,6 +29,7 @@ interface UseAppliedQueryOptions {
 export const useAppliedQuery = ({
   query,
   onSearch,
+  isActive = true,
 }: UseAppliedQueryOptions) => {
   const [appliedQuery, setAppliedQuery] = useState(() => query.trim());
 
@@ -46,9 +51,11 @@ export const useAppliedQuery = ({
 
   const apply = useCallback(
     (nextQuery: string) => {
+      const clearedPendingQuery = nextQuery === '' && timerRef.current !== null;
+
       cancelPending();
 
-      if (nextQuery === appliedQueryRef.current) {
+      if (nextQuery === appliedQueryRef.current && !clearedPendingQuery) {
         return;
       }
 
@@ -61,6 +68,12 @@ export const useAppliedQuery = ({
 
   useEffect(() => {
     queryRef.current = query;
+
+    if (!isActive) {
+      cancelPending();
+
+      return;
+    }
 
     const trimmedQuery = query.trim();
 
@@ -75,7 +88,7 @@ export const useAppliedQuery = ({
       timerRef.current = null;
       apply(trimmedQuery);
     }, SEARCH_DELAY);
-  }, [query, apply, cancelPending]);
+  }, [query, isActive, apply, cancelPending]);
 
   useEffect(() => cancelPending, [cancelPending]);
 

@@ -10,7 +10,7 @@ import CloseIcon from '@ui-kit/icons/close.svg';
 import {
   Text,
   TextPrimaryTheme,
-  TextErrorTheme,
+  TextInheritColorTheme,
 } from '@ui-kit/components/Text';
 import {
   SelectButtonDarkTheme,
@@ -527,7 +527,7 @@ const SearchExample = ({
           {state === 'Loading' && <Select.Loading />}
           {state === 'Error' && (
             <Select.Error theme={SelectStatusTheme}>
-              <Text theme={TextErrorTheme} size="l" isEllipsis>
+              <Text theme={TextInheritColorTheme} size="l" isEllipsis>
                 {t("Couldn't load data.")}
               </Text>
               {onRetry && (

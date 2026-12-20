@@ -25,7 +25,11 @@
   flex: none;
 }
 
-.row > :first-child {
+.row > :where(:first-child) {
   flex: 0 1 auto;
   min-width: 0;
+}
+
+.error {
+  color: var(--crm-ui-kit-palette-select-error-text);
 }

@@ -51,9 +51,22 @@ describe('createDefaultFilter', () => {
       ' '
     );
 
+    const start = performance.now();
+
     expect(matches(`${'a '.repeat(13)}z`, item(title))).toBe(false);
     expect(matches(`${'a '.repeat(13)}a13`, item(title))).toBe(true);
-  }, 1000);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
+  it('should count repeated words in a long query', () => {
+    const repeated = 'a '.repeat(800);
+    const check = createDefaultFilter(repeated + 'other');
+    const start = performance.now();
+
+    expect(check(item('other ' + 'ab '.repeat(800)))).toBe(true);
+    expect(check(item('other ' + 'ab '.repeat(799) + 'z'))).toBe(false);
+    expect(performance.now() - start).toBeLessThan(250);
+  });
 
   it('should treat special characters of the query as text', () => {
     expect(matches('(eu', item('Euro (EU)'))).toBe(true);

@@ -97,16 +97,17 @@ describe('useAppliedQuery', () => {
     expect(handleSearch).toHaveBeenCalledTimes(1);
   });
 
-  it('should drop a pending query when the field is cleared before the delay', () => {
+  it('should notify the consumer immediately when a pending query is cleared', () => {
     const { result, rerender, handleSearch } = setup();
 
     rerender({ query: 'eur' });
     act(() => jest.advanceTimersByTime(100));
     rerender({ query: '' });
+    expect(handleSearch.mock.calls).toEqual([['']]);
     act(() => jest.advanceTimersByTime(SEARCH_DELAY));
 
     expect(result.current.appliedQuery).toBe('');
-    expect(handleSearch).not.toHaveBeenCalled();
+    expect(handleSearch).toHaveBeenCalledTimes(1);
   });
 
   it('should apply a pending query at once on applyPending and report it', () => {

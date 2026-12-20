@@ -11,7 +11,7 @@ import { Link, LinkPrimaryTheme } from '@ui-kit/components/Link';
 
 import {
   Text,
-  TextErrorTheme,
+  TextInheritColorTheme,
   TextPrimaryTheme,
 } from '@ui-kit/components/Text';
 
@@ -182,7 +182,7 @@ const LoadMoreSelect = () => {
 
 const errorRow = (text: string, link: string) => (
   <Select.Error theme={SelectStatusTheme}>
-    <Text theme={TextErrorTheme} size="l" isEllipsis>
+    <Text theme={TextInheritColorTheme} size="l" isEllipsis>
       {text}
     </Text>
     <Link theme={LinkPrimaryTheme} href="#retry">

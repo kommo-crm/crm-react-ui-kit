@@ -15,6 +15,8 @@ import { useKeyboardListNavigation } from '@kommo-crm/react-hooks';
 
 import { CustomScrollClassName } from '@ui-kit/stylesheets/utils/BaseClasses';
 
+import { KeyboardKey } from '@ui-kit/lib/keyboard';
+
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { noop } from '@ui-kit/utils';
@@ -26,6 +28,7 @@ import { useContentPart } from '../Content/hooks/useContentPart/useContentPart';
 import { OPTIONS_DISPLAY_NAME } from '../../Select.parts';
 
 import { SelectItem } from '../../Select.types';
+import { isComposingKey } from '../../utils/isComposingKey';
 
 import {
   getOptionId,
@@ -58,7 +61,7 @@ const isOption = (child: ReactNode): child is OptionElement => {
 };
 
 export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
-  const { children, className, onLoadMore, ...rest } = props;
+  const { children, className, id, onLoadMore, ...rest } = props;
 
   const {
     isOpened,
@@ -72,10 +75,17 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const {
     listRef,
     listId,
+    setViewportId,
     registerNavigation,
     setOptionsCount,
     areOptionsHidden,
   } = useSelectListContext(OPTIONS_DISPLAY_NAME);
+
+  useLayoutEffect(() => {
+    setViewportId(id);
+
+    return () => setViewportId(undefined);
+  }, [id, setViewportId]);
 
   const viewportRef = useRef<HTMLDivElement>(null);
   const searchState = useContext(SelectSearchStateContext);
@@ -118,18 +128,18 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     items,
     itemsMap,
   } = useMemo(() => {
-    const map: Record<string, number> = {};
+    const map = new Map<SelectItem['value'], number>();
     const shown: OptionElement[] = [];
     const others: ReactNode[] = [];
 
-    React.Children.toArray(children).forEach((child) => {
+    React.Children.toArray(isHidden ? null : children).forEach((child) => {
       if (!isOption(child)) {
         others.push(child);
       } else if (
         !(hasQuery && child.type === EmptyValueItem) &&
         (!matches || matches(child.props.item))
       ) {
-        map[child.props.item.value] = shown.length;
+        map.set(child.props.item.value, shown.length);
         shown.push(child);
       }
     });
@@ -140,7 +150,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       items: shown.map((child) => ({ ...child.props.item })),
       itemsMap: map,
     };
-  }, [children, hasQuery, matches]);
+  }, [children, hasQuery, isHidden, matches]);
 
   useContentPart(OPTIONS_DISPLAY_NAME);
 
@@ -180,27 +190,47 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     [onChange, items]
   );
 
-  const { onKeyDown: navigate, updateListPosition } = useKeyboardListNavigation(
-    {
-      itemsLength: items.length,
-      onSelect: handleItemSelect,
-      onToggle: handleListToggle,
-      isOpened,
-      /**
-       * Look up options only in this list.
-       */
-      listRef,
-      /**
-       * A value that is gone from the children highlights nothing:
-       * without an index the hook would highlight the first option.
-       * With a query the highlight is the one of the Select: the query
-       * moves it to the first found option, not to the value.
-       */
-      hoveredIndex:
-        value && !query ? (itemsMap[value.value] ?? -1) : hoveredIndex,
-      onHoveredIndexChange: handleHoveredIndexChange,
+  const {
+    onKeyDown: navigate,
+    updateListPosition,
+    currentHoveredIndex,
+  } = useKeyboardListNavigation({
+    itemsLength: items.length,
+    onSelect: handleItemSelect,
+    onToggle: handleListToggle,
+    isOpened,
+    /**
+     * Look up options only in this list.
+     */
+    listRef,
+    /**
+     * A value that is gone from the children highlights nothing:
+     * without an index the hook would highlight the first option.
+     * With a query the highlight is the one of the Select: the query
+     * moves it to the first found option, not to the value.
+     */
+    hoveredIndex:
+      value && !query ? (itemsMap.get(value.value) ?? -1) : hoveredIndex,
+    onHoveredIndexChange: handleHoveredIndexChange,
+  });
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (isComposingKey(event)) {
+      return;
     }
-  );
+
+    if (event.key === KeyboardKey.ENTER) {
+      event.preventDefault();
+
+      if (items[currentHoveredIndex]) {
+        handleItemSelect(currentHoveredIndex);
+      }
+
+      return;
+    }
+
+    navigate(event);
+  };
 
   /**
    * Sets the navigation of this render before the browser paints,
@@ -212,7 +242,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     registerNavigation(
       isHidden
         ? null
-        : { onKeyDown: navigate, highlightOption: updateListPosition }
+        : { onKeyDown: handleKeyDown, highlightOption: updateListPosition }
     );
   });
 
@@ -345,10 +375,24 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
 
     isHighlightPendingRef.current = false;
 
-    const valueIndex = value ? itemsMap[value.value] : undefined;
+    const valueIndex = value ? itemsMap.get(value.value) : undefined;
 
     updateListPosition(query || valueIndex === undefined ? 0 : valueIndex);
   });
+
+  const optionElements = useMemo(
+    () =>
+      options.map((option, index) => (
+        <ItemIndexContext.Provider key={option.key} value={index}>
+          <ItemIdContext.Provider
+            value={isListbox ? getOptionId(listId, index) : null}
+          >
+            {option}
+          </ItemIdContext.Provider>
+        </ItemIndexContext.Provider>
+      )),
+    [options, isListbox, listId]
+  );
 
   if (isHidden) {
     return null;
@@ -365,19 +409,11 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
         {...rest}
         ref={mergeRefs(listRef, ref)}
         className={cx(s.list, className)}
-        id={isListbox ? listId : rest.id}
+        id={isListbox ? listId : id}
         role={isListbox ? 'listbox' : 'list'}
         tabIndex={isListbox ? -1 : 0}
       >
-        {options.map((option, index) => (
-          <ItemIndexContext.Provider key={option.key} value={index}>
-            <ItemIdContext.Provider
-              value={isListbox ? getOptionId(listId, index) : null}
-            >
-              {option}
-            </ItemIdContext.Provider>
-          </ItemIndexContext.Provider>
-        ))}
+        {optionElements}
       </ul>
       <SelectOptionsProvider registerLoadingMore={registerLoadingMore}>
         {restChildren}

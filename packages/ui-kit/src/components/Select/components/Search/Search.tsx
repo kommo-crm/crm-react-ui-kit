@@ -5,6 +5,7 @@ import React, {
   useContext,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
 } from 'react';
 import { flushSync } from 'react-dom';
@@ -14,7 +15,7 @@ import { Search, type SearchInputAriaProps } from '@ui-kit/components/Search';
 
 import { useSearchQuery } from '@ui-kit/components/Search/useSearchQuery';
 
-import { isTouchableDevice } from '@ui-kit/lib/utils';
+import { isTouchableDevice, mergeRefs } from '@ui-kit/lib/utils';
 
 import { useSelectContext } from '../../Select.context';
 
@@ -87,13 +88,13 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
    * `Select.Loading` and `Select.Error` hide it. With no option found
    * the listbox stays, empty.
    */
-  const isListShown = !isLoading && !isError;
+  const isListShown = optionsCount !== null && !isLoading && !isError;
 
   const shownCount = isListShown ? (optionsCount ?? 0) : 0;
 
   const inputAriaProps: SearchInputAriaProps = {
     'role': 'combobox',
-    'aria-expanded': true,
+    'aria-expanded': isListShown,
     'aria-autocomplete': 'list',
     'aria-controls': isListShown ? listId : undefined,
     'aria-activedescendant':
@@ -111,10 +112,19 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
   );
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const isAttached = useRef(false);
+  const refs = useMemo(
+    () =>
+      mergeRefs<D>((node) => {
+        isAttached.current = node !== null;
+      }, ref),
+    [ref]
+  );
 
   const { appliedQuery, applyPending, reset } = useAppliedQuery({
     query,
     onSearch,
+    isActive: isShown,
   });
 
   const filterRef = useRef(filter);
@@ -188,23 +198,25 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
     }
   }, [isShown]);
 
-  const queryRef = useRef(query);
-  const onChangeRef = useRef(onChange);
+  const closeState = useRef({ query, onChange, isShown });
 
   useEffect(() => {
-    queryRef.current = query;
-    onChangeRef.current = onChange;
+    closeState.current = { query, onChange, isShown };
   });
 
   /**
-   * The field unmounts when the list closes: a query is reset in both modes,
-   * so a list found on a server returns to the full one before the next
-   * opening.
+   * React 18 keeps the DOM ref attached during StrictMode's effect replay.
    */
   useEffect(() => {
     return () => {
-      if (queryRef.current) {
-        onChangeRef.current?.('');
+      const fieldState = closeState.current;
+
+      if (isAttached.current || !fieldState.isShown) {
+        return;
+      }
+
+      if (fieldState.query) {
+        fieldState.onChange?.('');
       }
 
       reset();
@@ -252,7 +264,7 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
   return (
     <Search
       {...rest}
-      ref={ref}
+      ref={refs}
       className={cx(s.select_search, className)}
       value={query}
       onChange={handleChange}

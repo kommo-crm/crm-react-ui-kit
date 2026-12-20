@@ -1,4 +1,4 @@
-.select_search:first-child {
+.select_search:where(:first-child) {
   border-top-left-radius: var(--crm-ui-kit-list-inner-border-radius);
   border-top-right-radius: var(--crm-ui-kit-list-inner-border-radius);
 }

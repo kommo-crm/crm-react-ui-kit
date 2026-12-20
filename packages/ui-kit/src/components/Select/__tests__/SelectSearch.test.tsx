@@ -618,21 +618,56 @@ describe('Select.Search', () => {
     });
   });
 
-  it('should leave a pending query on a key of an IME input', async () => {
+  it('should keep a controlled query through StrictMode effect replay until the panel closes', async () => {
     const user = setupUser();
+    const onChange = jest.fn();
     const onSearch = jest.fn();
 
-    render(<SearchSelect searchProps={{ onSearch }} />);
+    render(
+      <React.StrictMode>
+        <SearchSelect searchProps={{ value: 'Euro', onChange, onSearch }} />
+      </React.StrictMode>
+    );
 
-    await user.type(getInput(), 'eur');
-    fireEvent.keyDown(getInput(), { key: 'Enter', isComposing: true });
-
+    expect(onChange).not.toHaveBeenCalled();
     expect(onSearch).not.toHaveBeenCalled();
+    expect(getOptionTexts()).toEqual(['Euro']);
 
-    fireEvent.keyDown(getInput(), { key: 'Enter' });
+    await user.keyboard('{Escape}');
 
-    expect(onSearch).toHaveBeenCalledWith('eur');
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith('');
+    expect(onSearch).toHaveBeenCalledTimes(1);
+    expect(onSearch).toHaveBeenCalledWith('');
   });
+
+  it('should select the highlighted result with the numeric keypad Enter', () => {
+    const onChange = jest.fn();
+
+    render(<SearchSelect onChange={onChange} value={CURRENCIES[1]} />);
+    fireEvent.keyDown(getInput(), { key: 'Enter', code: 'NumpadEnter' });
+
+    expect(onChange).toHaveBeenCalledWith(CURRENCIES[1]);
+  });
+
+  it.each([{ isComposing: true }, { isComposing: false, keyCode: 229 }])(
+    'should leave a pending query on a key of an IME input (%j)',
+    async (ime) => {
+      const user = setupUser();
+      const onSearch = jest.fn();
+
+      render(<SearchSelect searchProps={{ onSearch }} />);
+
+      await user.type(getInput(), 'eur');
+      fireEvent.keyDown(getInput(), { key: 'Enter', ...ime });
+
+      expect(onSearch).not.toHaveBeenCalled();
+
+      fireEvent.keyDown(getInput(), { key: 'Enter' });
+
+      expect(onSearch).toHaveBeenCalledWith('eur');
+    }
+  );
 
   it('should pass to the options only the keys of the input', async () => {
     const user = setupUser();
@@ -692,13 +727,15 @@ describe('Select.Search twice in a list box', () => {
   const TwoFields = (props: {
     isSecondShown: boolean;
     firstQuery?: string;
+    onFirstSearch?: (query: string) => void;
   }) => {
-    const { isSecondShown, firstQuery } = props;
+    const { isSecondShown, firstQuery, onFirstSearch } = props;
 
     return (
       <InContent>
         <Select.Search
           theme={SelectSearchTheme}
+          onSearch={onFirstSearch}
           {...(firstQuery === undefined ? {} : { value: firstQuery })}
         >
           <Select.SearchInput aria-label="First" />
@@ -739,6 +776,35 @@ describe('Select.Search twice in a list box', () => {
     rerender(<TwoFields isSecondShown />);
 
     expect(otherButton).toHaveFocus();
+  });
+
+  it('should apply a changed query only when its field is shown again', () => {
+    const onFirstSearch = jest.fn();
+    const { rerender } = render(
+      <TwoFields isSecondShown firstQuery="" onFirstSearch={onFirstSearch} />
+    );
+
+    rerender(
+      <TwoFields
+        isSecondShown
+        firstQuery="peso"
+        onFirstSearch={onFirstSearch}
+      />
+    );
+    wait(150);
+    expect(onFirstSearch).not.toHaveBeenCalled();
+
+    rerender(
+      <TwoFields
+        isSecondShown={false}
+        firstQuery="peso"
+        onFirstSearch={onFirstSearch}
+      />
+    );
+    wait(150);
+    expect(onFirstSearch).toHaveBeenCalledTimes(1);
+    expect(onFirstSearch).toHaveBeenCalledWith('peso');
+    expect(getOptionTexts()).toEqual(['Argentine Peso']);
   });
 
   it('should show the last mounted field', () => {

@@ -68,6 +68,10 @@ export interface SelectListContextProps extends ListNavigation {
    */
   listId: string;
   /**
+   * Registers the id supplied by the viewport.
+   */
+  setViewportId: (id: string | undefined) => void;
+  /**
    * Sets the navigation of the options; null when they are gone.
    */
   registerNavigation: (navigation: ListNavigation | null) => void;
