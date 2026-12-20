@@ -541,15 +541,11 @@ describe('Select.Viewport onLoadMore', () => {
   beforeAll(() => {
     Object.defineProperty(HTMLElement.prototype, 'scrollHeight', {
       configurable: true,
-      get() {
-        return sizes.scrollHeight;
-      },
+      get: () => sizes.scrollHeight,
     });
     Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
       configurable: true,
-      get() {
-        return sizes.clientHeight;
-      },
+      get: () => sizes.clientHeight,
     });
   });
 
