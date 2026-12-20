@@ -1,0 +1,26 @@
+import { Title, Meta, Canvas, Controls } from '@storybook/blocks';
+import { CodeBlock } from '@storybook-utils/components';
+import { i18n } from '@i18n';
+import * as Stories from './DatePicker.stories';
+
+<Meta of={Stories} />
+
+<Title>DatePicker</Title>
+
+<Canvas of={Stories.Default} />
+
+<h2>{i18n.t('Usage')}</h2>
+
+<CodeBlock of={Stories.Default} />
+
+<h2>{i18n.t('Props')}</h2>
+
+<Controls />
+
+## DatePicker.Input
+
+Pass an accessible name or associate a label using the input's id. The ref targets the text input. Enter or leaving the picker commits a valid date or range.
+
+## DatePicker.Calendar
+
+The inline calendar shares the root's selection. Arrow keys move between days, Home and End move within the week, and Page Up and Page Down change the month.

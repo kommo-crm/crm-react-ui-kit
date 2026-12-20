@@ -1,0 +1,107 @@
+.calendar {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: var(--crm-ui-kit-date-picker-calendar-width);
+  height: var(--crm-ui-kit-date-picker-calendar-height);
+  padding: var(--crm-ui-kit-date-picker-calendar-padding);
+  gap: var(--crm-ui-kit-date-picker-calendar-gap);
+  border-style: solid;
+  border-width: var(--crm-ui-kit-date-picker-calendar-border-width);
+  border-color: var(--crm-ui-kit-date-picker-calendar-border-color);
+  border-radius: var(--crm-ui-kit-date-picker-calendar-border-radius);
+  background: var(--crm-ui-kit-date-picker-calendar-background-color);
+}
+.filled {
+  border-radius: var(--crm-ui-kit-date-picker-calendar-selected-border-radius);
+}
+.caption {
+  display: grid;
+  grid-template-columns: var(--crm-ui-kit-date-picker-arrow-size) 1fr var(
+      --crm-ui-kit-date-picker-arrow-size
+    );
+  height: var(--crm-ui-kit-date-picker-caption-height);
+  gap: var(--crm-ui-kit-date-picker-caption-gap);
+  font-size: var(--crm-ui-kit-date-picker-caption-font-size);
+  line-height: var(--crm-ui-kit-date-picker-caption-line-height);
+  color: var(--crm-ui-kit-date-picker-caption-color);
+  text-align: center;
+}
+.arrow {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--crm-ui-kit-date-picker-arrow-color);
+  width: var(--crm-ui-kit-date-picker-arrow-size);
+  height: var(--crm-ui-kit-date-picker-arrow-size);
+  cursor: pointer;
+}
+.chevron {
+  width: var(--crm-ui-kit-date-picker-arrow-icon-width);
+  height: var(--crm-ui-kit-date-picker-arrow-icon-height);
+  stroke-width: var(--crm-ui-kit-date-picker-arrow-stroke-width);
+  overflow: visible;
+}
+.weekdays,
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, var(--crm-ui-kit-date-picker-day-width));
+}
+.weekdays {
+  padding-bottom: var(--crm-ui-kit-date-picker-weekday-row-padding-bottom);
+}
+.weekday {
+  padding: var(--crm-ui-kit-date-picker-weekday-padding);
+  font-size: var(--crm-ui-kit-date-picker-weekday-font-size);
+  line-height: var(--crm-ui-kit-date-picker-weekday-line-height);
+  color: var(--crm-ui-kit-date-picker-weekday-color);
+  text-align: center;
+}
+.cell {
+  height: var(--crm-ui-kit-date-picker-day-height);
+}
+.in_range {
+  background: var(--crm-ui-kit-date-picker-range-background-color);
+  border-radius: var(--crm-ui-kit-date-picker-range-middle-radius);
+}
+.start {
+  border-radius: var(--crm-ui-kit-date-picker-range-endpoint-radius) 0 0
+    var(--crm-ui-kit-date-picker-range-endpoint-radius);
+}
+.end {
+  border-radius: 0 var(--crm-ui-kit-date-picker-range-endpoint-radius)
+    var(--crm-ui-kit-date-picker-range-endpoint-radius) 0;
+}
+.day {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: var(--crm-ui-kit-date-picker-day-padding);
+  border: 0;
+  border-radius: var(--crm-ui-kit-date-picker-day-border-radius);
+  font: inherit;
+  font-size: var(--crm-ui-kit-date-picker-day-font-size);
+  line-height: var(--crm-ui-kit-date-picker-day-line-height);
+  color: var(--crm-ui-kit-date-picker-day-color);
+  background: transparent;
+  cursor: pointer;
+}
+.day:disabled {
+  color: var(--crm-ui-kit-date-picker-day-disabled-color);
+  cursor: default;
+}
+.selected {
+  background: var(--crm-ui-kit-date-picker-day-selected-background-color);
+  font-weight: var(--crm-ui-kit-date-picker-day-emphasis-font-weight);
+}
+.today {
+  color: var(--crm-ui-kit-date-picker-day-today-color);
+  font-weight: var(--crm-ui-kit-date-picker-day-emphasis-font-weight);
+}
+@media (hover: hover) {
+  .day:enabled:hover {
+    background: var(--crm-ui-kit-date-picker-day-hovered-background-color);
+  }
+}

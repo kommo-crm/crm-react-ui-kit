@@ -1,0 +1,5 @@
+.date_picker {
+  font-family: var(--crm-ui-kit-date-picker-font-family);
+  font-weight: var(--crm-ui-kit-date-picker-font-weight);
+  width: fit-content;
+}

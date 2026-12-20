@@ -1,4 +1,7 @@
 export default {
+  'Date range': 'Intervalo de fechas',
+  'Travel calendar': 'Calendario del viaje',
+  'Travel date': 'Fecha del viaje',
   /* Used in sidebar */
   'Docs': 'Documentos',
   'Usage': 'Uso',

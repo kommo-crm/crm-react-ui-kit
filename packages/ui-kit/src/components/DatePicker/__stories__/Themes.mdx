@@ -1,0 +1,17 @@
+import { Title, Meta } from '@storybook/blocks';
+import * as DatePickerStories from './DatePicker.stories';
+import { ThemeVisualization } from '@storybook-utils/components';
+import { DatePickerTheme } from '..';
+import { i18n } from '@i18n';
+
+<Meta title="Components/DatePicker/Themes" of={DatePickerStories} />
+
+<Title>{i18n.t('Themes')}</Title>
+
+## DatePickerTheme
+
+```jsx
+import { DatePickerTheme } from '@kommo-crm/crm-react-ui-kit/DatePicker';
+```
+
+<ThemeVisualization theme={DatePickerTheme} of={DatePickerStories.Theme} />
