@@ -19,6 +19,7 @@ import { isTouchableDevice, mergeRefs } from '@ui-kit/lib/utils';
 import { useSelectContext } from '../../Select.context';
 import { CONTENT_DISPLAY_NAME } from '../../Select.parts';
 import { isComposingKey } from '../../utils/isComposingKey';
+import { isNavigationKey } from '../../utils/isNavigationKey';
 import { positionList } from '../List/positionList';
 
 import {
@@ -36,15 +37,6 @@ import { ContentPortalProps, ContentProps } from './Content.props';
 import s from './Content.module.css';
 
 type D = HTMLDivElement;
-
-/**
- * Keys that a part of the box, such as a search field, passes to the options.
- */
-const PART_NAVIGATION_KEYS: string[] = [
-  KeyboardKey.ARROW_UP,
-  KeyboardKey.ARROW_DOWN,
-  KeyboardKey.ENTER,
-];
 
 const ContentPortal = (props: ContentPortalProps) => {
   const { container, children } = props;
@@ -209,7 +201,7 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
    * and Escape closes the list in the box.
    */
   const handleKeyDown = useCallback((event: KeyboardEvent<HTMLElement>) => {
-    if (!isComposingKey(event) && PART_NAVIGATION_KEYS.includes(event.key)) {
+    if (!isComposingKey(event) && isNavigationKey(event.key)) {
       if (navigationRef.current) {
         navigationRef.current.onKeyDown(event);
       } else if (event.key === KeyboardKey.ENTER) {

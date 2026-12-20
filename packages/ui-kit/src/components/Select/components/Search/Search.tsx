@@ -26,6 +26,7 @@ import { type SelectFilter } from '../../Select.types';
 import { createDefaultFilter } from '../../utils/createDefaultFilter/createDefaultFilter';
 
 import { isComposingKey } from '../../utils/isComposingKey';
+import { isNavigationKey } from '../../utils/isNavigationKey';
 
 import {
   getOptionId,
@@ -42,11 +43,6 @@ import { type SelectSearchProps } from './Search.props';
 import s from './SelectSearch.module.css';
 
 type D = HTMLDivElement;
-
-/**
- * Keys that apply a pending query and then go to the options.
- */
-const NAVIGATION_KEYS = ['ArrowUp', 'ArrowDown', 'Enter'];
 
 export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
   const {
@@ -237,7 +233,7 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
       event.defaultPrevented ||
       event.target !== inputRef.current ||
       isComposingKey(event) ||
-      !NAVIGATION_KEYS.includes(event.key)
+      !isNavigationKey(event.key)
     ) {
       return;
     }

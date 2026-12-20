@@ -280,6 +280,8 @@ const renderScenario = (scenario: SelectSearchScenario) => {
     case 'loadMore':
       return <LoadMoreSelect />;
     default:
+      scenario satisfies never;
+
       return null;
   }
 };
