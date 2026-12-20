@@ -11,7 +11,10 @@ import React, {
 
 import { Portal } from '@ui-kit/components/Portal';
 
-import { DropdownList } from '@ui-kit/components/DropdownList';
+import {
+  DropdownList,
+  DropdownListViewport,
+} from '@ui-kit/components/DropdownList';
 
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
 
@@ -89,6 +92,7 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
     useSelectContext(CONTENT_DISPLAY_NAME);
 
   const boxRef = useRef<D>(null);
+  const viewportRef = useRef<D>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const navigationRef = useRef<ListNavigation | null>(null);
 
@@ -257,6 +261,7 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
         onKeyDown={handleKeyDown}
         highlightOption={highlightOption}
         listRef={listRef}
+        viewportRef={viewportRef}
         registerNavigation={registerNavigation}
       >
         <ContentPresenceContext.Provider value>
@@ -276,7 +281,9 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
           >
             <OutsideClickStackEntry boxRef={boxRef} />
             <OuterListContext.Provider value={outsideClickHandlers.list}>
-              {children}
+              <DropdownListViewport ref={viewportRef}>
+                {children}
+              </DropdownListViewport>
             </OuterListContext.Provider>
           </DropdownList>
         </ContentPresenceContext.Provider>

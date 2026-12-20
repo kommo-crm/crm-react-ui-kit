@@ -185,11 +185,12 @@ describe('Select.Content', () => {
       </OpenSelect>
     );
 
-    const parts = Array.from(queryBox()?.children ?? []);
+    const list = screen.getByRole('list');
+    const footer = screen.getByText('Footer');
+    const viewport = list.closest('[data-radix-scroll-area-viewport]');
 
-    expect(parts).toHaveLength(2);
-    expect(parts[0]).toHaveTextContent('Footer');
-    expect(parts[1]).toContainElement(screen.getByRole('list'));
+    expect(viewport).toContainElement(footer);
+    expect(footer.nextElementSibling).toBe(list);
   });
 
   it('should keep the keys and the click inside for a footer of the consumer above the options', async () => {
@@ -238,32 +239,27 @@ describe('Select.Content', () => {
     expect(queryBox()).not.toBeInTheDocument();
   });
 
-  it('should scroll the viewport, not the options, to the highlighted option', async () => {
+  it('should center the highlighted option in the shared viewport', async () => {
     renderContent();
 
     const list = screen.getByRole('list');
     const viewport = list.closest('[data-radix-scroll-area-viewport]');
     const setViewportScroll = jest.fn();
-    const setListScroll = jest.fn();
 
     Object.defineProperty(viewport, 'scrollTop', {
       configurable: true,
       get: () => 0,
       set: setViewportScroll,
     });
-    Object.defineProperty(list, 'scrollTop', {
-      configurable: true,
-      get: () => 0,
-      set: setListScroll,
-    });
+    Object.defineProperty(viewport, 'clientHeight', { value: 100 });
+    Object.defineProperty(list.children[0], 'offsetHeight', { value: 20 });
 
     act(() => {
       list.focus();
     });
     await userEvent.keyboard('{ArrowDown}');
 
-    expect(setViewportScroll).toHaveBeenCalled();
-    expect(setListScroll).not.toHaveBeenCalled();
+    expect(setViewportScroll).toHaveBeenCalledWith(-40);
   });
 
   it('should keep the style of the consumer on the list box', () => {
@@ -1146,13 +1142,13 @@ describe('Select.Footer', () => {
   it('should render no footer node for children that render nothing', () => {
     renderContent({ footer: false });
 
-    expect(queryBox()?.childElementCount).toBe(1);
+    expect(screen.getByRole('list').nextElementSibling).toBeNull();
   });
 
   it('should render a footer node for zero', () => {
     renderContent({ footer: 0 });
 
-    expect(queryBox()?.childElementCount).toBe(2);
+    expect(screen.getByRole('list').nextElementSibling).toHaveTextContent('0');
   });
 
   it('should throw outside Select.Content', () => {

@@ -1,17 +1,13 @@
 import React, {
   forwardRef,
   type KeyboardEvent,
-  type MutableRefObject,
   useCallback,
   useLayoutEffect,
   useMemo,
-  useRef,
 } from 'react';
 import cx from 'classnames';
 
 import { useKeyboardListNavigation } from '@kommo-crm/react-hooks';
-
-import { DropdownListViewport } from '@ui-kit/components/DropdownList';
 
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
 
@@ -47,7 +43,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     value,
   } = useSelectContext(OPTIONS_DISPLAY_NAME);
 
-  const { listRef, registerNavigation } =
+  const { listRef, viewportRef, registerNavigation } =
     useSelectListContext(OPTIONS_DISPLAY_NAME);
 
   const { items, itemsMap } = useMemo(() => {
@@ -68,11 +64,21 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     return { items: itemsChildren, itemsMap: map };
   }, [children]);
 
-  const viewportRef = useRef<HTMLDivElement>(null);
-
   useContentPart(OPTIONS_DISPLAY_NAME);
 
   const handleHoveredIndexChange = (index: number) => {
+    const viewport = viewportRef.current;
+    const option = listRef.current?.children[index];
+
+    if (viewport && option instanceof HTMLElement) {
+      const offset =
+        option.getBoundingClientRect().top -
+        viewport.getBoundingClientRect().top;
+
+      viewport.scrollTop +=
+        offset - (viewport.clientHeight - option.offsetHeight) / 2;
+    }
+
     onHoveredIndexChange(index);
   };
 
@@ -103,12 +109,9 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       onToggle: handleListToggle,
       isOpened,
       /**
-       * The hook scrolls the element it gets and uses only its HTMLElement
-       * API, so the viewport fits despite the HTMLUListElement type. A hook
-       * update that calls an API of `ul` on it breaks the scroll by the keys.
+       * Look up options only in this list. A footer can contain a list of its own.
        */
-      listRef:
-        viewportRef as MutableRefObject<HTMLElement> as MutableRefObject<HTMLUListElement>,
+      listRef,
       /**
        * A value that is gone from the children highlights nothing:
        * without an index the hook would highlight the first option.
@@ -154,18 +157,16 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   };
 
   return (
-    <DropdownListViewport ref={viewportRef}>
-      <ul
-        {...rest}
-        ref={mergeRefs(listRef, ref)}
-        className={cx(s.list, className)}
-        role="list"
-        tabIndex={0}
-        onKeyDown={handleKeyDown}
-      >
-        {children}
-      </ul>
-    </DropdownListViewport>
+    <ul
+      {...rest}
+      ref={mergeRefs(listRef, ref)}
+      className={cx(s.list, className)}
+      role="list"
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+    >
+      {children}
+    </ul>
   );
 });
 

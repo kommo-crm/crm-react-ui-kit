@@ -128,6 +128,11 @@ test.describe('Select List', () => {
           />
         );
         await waitForPlacement(page);
+
+        if (scenario === 'longContent') {
+          await page.getByTestId('select-footer').scrollIntoViewIfNeeded();
+        }
+
         await expectScreenshotClippedToContent();
       }
     );
@@ -942,7 +947,7 @@ test.describe('Select List Design', () => {
     ).toBe(true);
   });
 
-  test('the footer keeps the inner radius at the bottom corners', async ({
+  test('the options and footer scroll together along one full-height track', async ({
     mount,
     page,
     appearance,
@@ -956,19 +961,46 @@ test.describe('Select List Design', () => {
     await waitForPlacement(page);
 
     const box = page.locator(`.${LIST_CLASS_NAME}`);
-    const footer = box.locator('> div').last();
-    const boxRect = await box.boundingBox();
-    const footerRect = await footer.boundingBox();
+    const viewport = box.locator('[data-radix-scroll-area-viewport]');
+    const bar = box.locator('[data-orientation="vertical"]');
+    const footer = viewport.getByTestId('select-footer');
+    const option = viewport.getByRole('listitem').first();
 
-    if (!boxRect || !footerRect) {
-      throw new Error('The list is not rendered');
+    await expect(viewport).toHaveCount(1);
+    await expect(bar).toHaveCount(1);
+    await expect(footer).toHaveCSS('border-radius', '0px 0px 3px 3px');
+
+    const visible = await viewport.boundingBox();
+    const track = await bar.boundingBox();
+    const before = await footer.boundingBox();
+    const first = await option.boundingBox();
+
+    if (!visible || !track || !before || !first) {
+      throw new Error('The options, footer and track must be rendered');
     }
 
-    await expect(footer).toHaveCSS('border-radius', '0px 0px 3px 3px');
-    expect(footerRect.width).toBe(boxRect.width - 2);
-    expect(footerRect.y + footerRect.height).toBe(
-      boxRect.y + boxRect.height - 1
+    expect(track.y).toBe(visible.y);
+    expect(track.height).toBe(visible.height);
+    expect(before.y + before.height).toBeGreaterThan(
+      visible.y + visible.height
     );
+    await viewport.evaluate((node) => {
+      node.scrollTop = node.scrollHeight;
+    });
+
+    const distance = await getScrollTop(viewport);
+    const after = await footer.boundingBox();
+    const scrolledFirst = await option.boundingBox();
+
+    if (!after || !scrolledFirst) {
+      throw new Error('The list closed while scrolling');
+    }
+
+    expect(distance).toBeGreaterThan(0);
+    expect(before.y - after.y).toBeCloseTo(distance, 0);
+    expect(first.y - scrolledFirst.y).toBeCloseTo(distance, 0);
+    expect(after.y + after.height).toBeCloseTo(visible.y + visible.height, 0);
+    expect(after.x + after.width).toBeLessThanOrEqual(track.x);
   });
 
   test('a class of the consumer on the footer overrides its corners', async ({
@@ -987,7 +1019,7 @@ test.describe('Select List Design', () => {
       content: '.consumer-footer { border-radius: 0; }',
     });
 
-    const footer = page.locator(`.${LIST_CLASS_NAME} > div`).last();
+    const footer = page.getByTestId('select-footer');
 
     await footer.evaluate((node) => node.classList.add('consumer-footer'));
 
@@ -1008,7 +1040,7 @@ test.describe('Select List Design', () => {
     await waitForPlacement(page);
 
     const box = page.locator(`.${LIST_CLASS_NAME}`);
-    const part = box.locator('> div').first();
+    const part = box.getByTestId('select-footer');
     const scrollArea = box.locator('> div').last();
     const boxRect = await box.boundingBox();
     const partRect = await part.boundingBox();
@@ -1019,8 +1051,12 @@ test.describe('Select List Design', () => {
 
     await expect(part).toHaveText('Search');
     await expect(part).toHaveCSS('border-radius', '3px 3px 0px 0px');
-    await expect(scrollArea).toHaveCSS('border-radius', '0px 0px 3px 3px');
-    expect(partRect.width).toBe(boxRect.width - 2);
+    await expect(scrollArea).toHaveCSS('border-radius', '3px');
+    expect(partRect.width).toBe(
+      await box
+        .getByRole('list')
+        .evaluate((node) => node.getBoundingClientRect().width)
+    );
     expect(partRect.y).toBe(boxRect.y + 1);
   });
 
@@ -1061,7 +1097,10 @@ test.describe('Select List Design', () => {
         .locator('> div')
         .filter({ has: page.locator('ul') });
 
-      await expect(box.locator('> div:empty')).toHaveCSS('display', 'none');
+      await expect(box.getByTestId('select-footer')).toHaveCSS(
+        'display',
+        'none'
+      );
       await expect(scrollArea).toHaveCSS('border-radius', '3px');
     });
   }

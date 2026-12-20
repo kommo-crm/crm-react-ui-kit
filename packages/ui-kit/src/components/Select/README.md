@@ -58,7 +58,7 @@ function PeriodSelect({ items }: { items: SelectItem[] }) {
 - `Select.Button`, `Select.Value`, `Select.Arrow` – the button that opens the list and shows the value.
 - `Select.Content` – the list box: the border, the theme, the placement and the portal. Its children are its parts, shown from top to bottom in the order they are given.
 - `Select.Viewport` – the options under a scroll bar. Every direct child is an option and has the prop `item`.
-- `Select.Footer` – a part under or above the options that does not scroll. It may be wrapped in a component of the consumer.
+- `Select.Footer` – a part under or above the options that scrolls with the options. It may be wrapped in a component of the consumer.
 - `Select.Item` – one option.
 - `Select.List` – the list box with the options only, with the props of version 1.25. It is `Select.Content` with one `Select.Viewport` inside, and it throws inside `Select.Content`.
 
@@ -78,6 +78,6 @@ Pass `isOpen` and `onOpenChange` together to keep the list state in the parent. 
 
 **Keys.** Escape from any part closes the list once and gives the focus to the button, unless the event is `defaultPrevented`. It is marked as handled, so a Select in the footer closes first and the outer one on the next Escape. A part passes the arrows and Enter to the options; Space and Escape stay with it. Keys that finish an IME composition do not reach the options.
 
-**Height.** The `--crm-ui-kit-list-max-height` limit of the list theme counts the footer too: a footer taller than the limit minus one option leaves less than one option in view. Raise the limit in the theme for such a footer.
+**Height.** The `--crm-ui-kit-list-max-height` limit of the list theme applies to the whole box. Scroll to reach the footer after the final option, including when the footer itself is taller than the limit.
 
-**Scroll bar.** The options scroll inside the kit `ScrollArea`. It does not take the direction of the page, so in a right-to-left page the scroll bar stays on the right.
+**Scroll bar.** The options and footer share one `ScrollArea`. It does not take the direction of the page, so in a right-to-left page the scroll bar stays on the right.

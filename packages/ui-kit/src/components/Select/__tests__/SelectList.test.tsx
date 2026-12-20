@@ -319,8 +319,10 @@ describe('Select.List', () => {
 
       expect(list).not.toContainElement(footer);
       expect(box).toContainElement(footer);
-      expect(box.lastElementChild).toContainElement(footer);
-      expect(box.lastElementChild).not.toContainElement(list);
+      expect(list.nextElementSibling).toContainElement(footer);
+      expect(
+        list.closest('[data-radix-scroll-area-viewport]')
+      ).toContainElement(footer);
       expect(screen.getAllByRole('listitem')).toHaveLength(ITEMS.length);
     });
 

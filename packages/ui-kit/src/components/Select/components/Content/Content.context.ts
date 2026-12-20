@@ -30,6 +30,10 @@ export interface SelectListContextProps extends ListNavigation {
    */
   listRef: RefObject<HTMLUListElement>;
   /**
+   * The scrollable element shared by all parts of the list box.
+   */
+  viewportRef: RefObject<HTMLDivElement>;
+  /**
    * Sets the navigation of the options; null when they are gone.
    */
   registerNavigation: (navigation: ListNavigation | null) => void;

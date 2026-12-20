@@ -31,8 +31,7 @@
 /**
  * Shrinks to the list max-height, the viewport inside scrolls the rest.
  * Spans the right padding of the list, so the scrollbar stays at the border.
- * Rounded itself instead of clipping the list: the footer popups
- * have to go beyond the list.
+ * Clips its contents to the inner radius of the box.
  *
  * Takes the direction of the list: Radix sets `dir="ltr"` on the scroll area
  * when no `DirectionProvider` is given, and the scrollbar stays on the right.
@@ -60,6 +59,10 @@
 .header,
 .footer {
   flex: none;
+}
+
+.list > .header,
+.list > .footer {
   margin-right: calc(-1 * var(--crm-ui-kit-list-padding-right));
 }
 

@@ -92,7 +92,7 @@ interface SelectContentProps {
 
 /**
  * Three copies overflow the list max-height,
- * so the items scroll while the footer stays under them.
+ * so the footer is reached by scrolling past the items.
  */
 const repeatItems = (items: SelectItem[]): SelectItem[] =>
   [0, 1, 2].flatMap((copy) =>
