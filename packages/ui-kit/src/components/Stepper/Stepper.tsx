@@ -9,7 +9,7 @@ import type { StepperProps } from './Stepper.props';
 
 import s from './Stepper.module.css';
 
-const StepperRoot = forwardRef(function StepperRoot<Id extends string>(
+const StepperRender = <Id extends string>(
   {
     theme,
     steps,
@@ -21,7 +21,7 @@ const StepperRoot = forwardRef(function StepperRoot<Id extends string>(
     ...rest
   }: StepperProps<Id>,
   ref: React.ForwardedRef<HTMLOListElement>
-) {
+) => {
   const themeClassName = useThemeClassName(theme);
   const currentIndex = steps.findIndex(({ id }) => id === step);
 
@@ -79,7 +79,9 @@ const StepperRoot = forwardRef(function StepperRoot<Id extends string>(
       })}
     </ol>
   );
-});
+};
+
+const StepperRoot = forwardRef(StepperRender);
 
 StepperRoot.displayName = 'Stepper';
 
