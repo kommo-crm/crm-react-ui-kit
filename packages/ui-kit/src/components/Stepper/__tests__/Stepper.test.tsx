@@ -5,7 +5,7 @@ import '@testing-library/jest-dom';
 
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
-import { Stepper, StepperTheme } from '..';
+import { Stepper, StepperPrimaryTheme } from '..';
 
 const steps = [
   { id: 'one', title: 'First' },
@@ -20,7 +20,7 @@ const steps = [
   { id: 'three', title: 'Third' },
   { id: 'four', title: 'Fourth' },
 ];
-const props = { steps, step: 'two', theme: StepperTheme };
+const props = { steps, step: 'two', theme: StepperPrimaryTheme };
 
 describe('Stepper', () => {
   itFollowsComponentContract({
@@ -180,7 +180,7 @@ describe('Stepper', () => {
         title: 'Label',
       }));
 
-      render(<Stepper steps={ordered} step="0" theme={StepperTheme} />);
+      render(<Stepper steps={ordered} step="0" theme={StepperPrimaryTheme} />);
 
       const items = screen.getAllByRole('listitem');
 

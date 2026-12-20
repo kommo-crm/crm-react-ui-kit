@@ -6,7 +6,7 @@ import { action } from '@storybook/addon-actions';
 import { CanvasCentered } from '@storybook-utils/constants';
 import { i18n } from '@i18n';
 
-import { Stepper, StepperTheme, type StepperProps } from '..';
+import { Stepper, StepperPrimaryTheme, type StepperProps } from '..';
 
 const steps = [
   { id: 'general', title: i18n.t('General') },
@@ -23,7 +23,7 @@ const visitedStepIds = new Set(['general', 'team', 'settings']);
 
 const USAGE = `
 import { useState } from 'react';
-import { Stepper, StepperTheme } from '@kommo-crm/crm-react-ui-kit/Stepper';
+import { Stepper, StepperPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Stepper';
 
 const steps = [
   { id: 'general', title: '${i18n.t('General')}' },
@@ -36,7 +36,7 @@ const visitedStepIds = new Set(['general', 'team', 'settings']);
 function App() {
   const [step, setStep] = useState('team');
   return (
-    <Stepper theme={StepperTheme} steps={steps} step={step}
+    <Stepper theme={StepperPrimaryTheme} steps={steps} step={step}
       visitedStepIds={visitedStepIds} onStepChange={(next) => setStep(next.id)} />
   );
 }
@@ -50,7 +50,7 @@ const meta = {
     docs: { source: { code: USAGE, language: 'tsx' } },
   },
   args: {
-    theme: StepperTheme,
+    theme: StepperPrimaryTheme,
     steps,
     step: 'team',
     visitedStepIds,
@@ -59,8 +59,8 @@ const meta = {
   argTypes: {
     theme: {
       control: 'select',
-      options: ['StepperTheme'],
-      mapping: { StepperTheme },
+      options: ['StepperPrimaryTheme'],
+      mapping: { StepperPrimaryTheme },
     },
     step: { control: 'select', options: steps.map(({ id }) => id) },
     visitedStepIds: { control: false },

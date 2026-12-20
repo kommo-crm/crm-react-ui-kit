@@ -26,7 +26,7 @@ type StepperThemeKey =
 
 export type StepperThemeType = Record<StepperThemeKey, string>;
 
-export const StepperTheme: StepperThemeType = {
+export const StepperPrimaryTheme: StepperThemeType = {
   '--crm-ui-kit-stepper-label-color': 'var(--crm-ui-kit-palette-text-primary)',
   '--crm-ui-kit-stepper-unvisited-label-color':
     'var(--crm-ui-kit-palette-text-secondary-light)',

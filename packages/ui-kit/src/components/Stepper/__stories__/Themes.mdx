@@ -1,17 +1,20 @@
 import { Title, Meta } from '@storybook/blocks';
 import * as StepperStories from './Stepper.stories';
 import { ThemeVisualization } from '@storybook-utils/components';
-import { StepperTheme } from '..';
+import { StepperPrimaryTheme } from '..';
 import { i18n } from '@i18n';
 
 <Meta title="Components/Stepper/Themes" of={StepperStories} />
 
 <Title>{i18n.t('Themes')}</Title>
 
-## StepperTheme
+## StepperPrimaryTheme
 
 ```jsx
-import { StepperTheme } from '@kommo-crm/crm-react-ui-kit/Stepper';
+import { StepperPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Stepper';
 ```
 
-<ThemeVisualization theme={StepperTheme} of={StepperStories.StandardTheme} />
+<ThemeVisualization
+  theme={StepperPrimaryTheme}
+  of={StepperStories.StandardTheme}
+/>

@@ -3,7 +3,7 @@ import React from 'react';
 import { ConfigProvider } from '@ui-kit/components/ConfigProvider';
 import type { Appearance } from '@ui-kit/lib/appearance';
 
-import { Stepper, StepperTheme, type StepperStep } from '..';
+import { Stepper, StepperPrimaryTheme, type StepperStep } from '..';
 
 import '@ui-kit/stylesheets/playwright/index.css';
 
@@ -69,7 +69,7 @@ export const StepperExample = ({
             steps={steps}
             step={step}
             visitedStepIds={isLong ? undefined : visited}
-            theme={StepperTheme}
+            theme={StepperPrimaryTheme}
             onStepChange={onStepChange}
           />
         </div>
