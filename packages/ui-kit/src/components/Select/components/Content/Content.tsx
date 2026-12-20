@@ -191,6 +191,16 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
    * of an outer Select skips it.
    */
   const handleBoxKeyDown = (event: KeyboardEvent<D>) => {
+    if (
+      !event.defaultPrevented &&
+      event.key !== KeyboardKey.ESCAPE &&
+      event.code !== 'Escape' &&
+      event.target instanceof Node &&
+      listRef.current?.contains(event.target)
+    ) {
+      navigationRef.current?.onKeyDown(event);
+    }
+
     onKeyDown?.(event);
 
     if (
@@ -263,6 +273,7 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
           <SelectStatusContext.Provider value={status}>
             <ContentPresenceContext.Provider value>
               <div
+                role="presentation"
                 {...rest}
                 ref={refs}
                 className={cx(s.content, themeClass, className)}

@@ -49,3 +49,9 @@ import {
   <Select.Empty theme={SelectStatusTheme}>No options found</Select.Empty>
 </Select.Content>;
 ```
+
+Pass a custom search engine through `Select.Search`'s `filter` prop. It takes
+the trimmed query and returns a predicate for the options. For example,
+`filter={(query) => (item) => String(item.value).includes(query)}` searches
+the option values. For server results, use `filter={null}` and fetch the
+options in `onSearch`.

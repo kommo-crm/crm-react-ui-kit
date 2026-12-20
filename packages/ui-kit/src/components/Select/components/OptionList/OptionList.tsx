@@ -1,6 +1,5 @@
 import React, {
   forwardRef,
-  type KeyboardEvent,
   type ReactElement,
   type ReactNode,
   useCallback,
@@ -15,8 +14,6 @@ import cx from 'classnames';
 import { useKeyboardListNavigation } from '@kommo-crm/react-hooks';
 
 import { CustomScrollClassName } from '@ui-kit/stylesheets/utils/BaseClasses';
-
-import { KeyboardKey } from '@ui-kit/lib/keyboard';
 
 import { mergeRefs } from '@ui-kit/lib/utils';
 
@@ -61,7 +58,7 @@ const isOption = (child: ReactNode): child is OptionElement => {
 };
 
 export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
-  const { children, className, onKeyDown, onLoadMore, ...rest } = props;
+  const { children, className, onLoadMore, ...rest } = props;
 
   const {
     isOpened,
@@ -353,24 +350,6 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     updateListPosition(query || valueIndex === undefined ? 0 : valueIndex);
   });
 
-  /**
-   * Escape is left to the list box, which closes the list once for every
-   * part and knows Escape by `key`. The navigation knows it by `code`,
-   * so it gets neither Escape nor another key in the place of Escape.
-   * A hook update that reads `key` instead still gets no Escape.
-   */
-  const handleKeyDown = (event: KeyboardEvent<L>) => {
-    onKeyDown?.(event);
-
-    if (
-      !event.defaultPrevented &&
-      event.key !== KeyboardKey.ESCAPE &&
-      event.code !== 'Escape'
-    ) {
-      navigate(event);
-    }
-  };
-
   if (isHidden) {
     return null;
   }
@@ -389,7 +368,6 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
         id={isListbox ? listId : rest.id}
         role={isListbox ? 'listbox' : 'list'}
         tabIndex={isListbox ? -1 : 0}
-        onKeyDown={handleKeyDown}
       >
         {options.map((option, index) => (
           <ItemIndexContext.Provider key={option.key} value={index}>
