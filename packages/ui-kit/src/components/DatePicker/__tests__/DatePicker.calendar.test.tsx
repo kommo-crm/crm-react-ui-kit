@@ -14,6 +14,68 @@ const day = (number: number) =>
   screen.getByLabelText(`October ${number}, 2026`, { selector: 'button' });
 
 describe('DatePicker.Calendar', () => {
+  it('keeps the month suffix once when the translation includes it', () => {
+    render(
+      <DatePicker
+        {...base}
+        defaultValue="2026-01-07"
+        locale="ja"
+        monthNames={['一月']}
+      >
+        <DatePicker.Calendar captionFormat="month" />
+      </DatePicker>
+    );
+    expect(screen.getByText('一月')).toBeVisible();
+    expect(screen.getByRole('grid', { name: '2026年一月' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '2026年一月7日' })).toBeEnabled();
+  });
+
+  it('applies supplied names by calendar index and preserves the locale for missing entries', async () => {
+    const weekdays = ['Sun.', 'Mon.', 'Tue.', 'Wed.', 'Thu.', 'Fri.', 'Sat.'];
+    const months = Array.from({ length: 12 }, (_, i) => `Month ${i + 1}`);
+    const view = (weekStart: 1 | 6, monthNames: string[]) => (
+      <DatePicker
+        {...base}
+        defaultValue="2026-12-31"
+        locale="en-GB"
+        monthNames={monthNames}
+        weekdayNames={weekdays}
+        weekStart={weekStart}
+      >
+        <DatePicker.Calendar captionFormat="month" />
+      </DatePicker>
+    );
+    const { rerender } = render(view(6, months));
+    const headers = () =>
+      Array.from(
+        screen.getByText('Sun.').parentElement!.children,
+        (el) => el.textContent
+      );
+
+    expect(headers()).toEqual([
+      'Sat.',
+      'Sun.',
+      'Mon.',
+      'Tue.',
+      'Wed.',
+      'Thu.',
+      'Fri.',
+    ]);
+    expect(screen.getByText('Month 12')).toBeVisible();
+    expect(screen.getByRole('grid', { name: 'Month 12 2026' })).toBeVisible();
+    expect(
+      screen.getByRole('button', { name: '31 Month 12 2026' })
+    ).toBeEnabled();
+    await userEvent
+      .setup()
+      .click(screen.getByRole('button', { name: 'Next month' }));
+    expect(screen.getByRole('grid', { name: 'Month 1 2027' })).toBeVisible();
+
+    rerender(view(1, []));
+    expect(headers()).toEqual([...weekdays.slice(1), weekdays[0]]);
+    expect(screen.getByRole('grid', { name: 'January 2027' })).toBeVisible();
+  });
+
   it('includes both limits and blocks navigation outside the available months', async () => {
     const onChange = jest.fn();
 

@@ -78,6 +78,8 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
       maxDate,
       maxRangeDays,
       locale: pickerLocale,
+      monthNames,
+      weekdayNames,
       weekStart,
     } = useDatePicker(DISPLAY_NAME);
     const start = typeof value === 'string' ? value : value?.start;
@@ -154,13 +156,49 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
         month: format({ month: 'long', year: 'numeric' }),
         shortMonth: format({ month: 'long' }),
         day: format({ month: 'long', day: 'numeric', year: 'numeric' }),
-        weekdays: Array.from({ length: 7 }, (_, i) =>
-          weekday
-            .format(parseDay(offsetDay('2023-12-31', i + weekStart)))
-            .slice(0, 2)
-        ),
+        weekdays: Array.from({ length: 7 }, (_, i) => {
+          const index = (weekStart + i) % 7;
+
+          return (
+            weekdayNames?.[index] ||
+            weekday.format(parseDay(offsetDay('2023-12-31', index))).slice(0, 2)
+          );
+        }),
       };
-    }, [locale, weekStart]);
+    }, [locale, weekStart, weekdayNames]);
+
+    function formatDate(date: Date, formatter: Intl.DateTimeFormat) {
+      const month = monthNames?.[date.getUTCMonth()];
+
+      if (!month) {
+        return formatter.format(date);
+      }
+
+      return formatter
+        .formatToParts(date)
+        .map((part, index, parts) => {
+          if (part.type === 'month') {
+            return month;
+          }
+
+          /**
+           * Some locales emit the month suffix as a separate literal.
+           */
+          if (part.type === 'literal' && parts[index - 1]?.type === 'month') {
+            const suffix = part.value.trimEnd();
+
+            if (suffix && month.endsWith(suffix)) {
+              return part.value.slice(suffix.length);
+            }
+          }
+
+          return part.value;
+        })
+        .join('');
+    }
+
+    const firstDate = parseDay(first);
+    const monthAndYear = formatDate(firstDate, labels.month);
 
     const hasAvailableDates = Boolean(bounds);
 
@@ -308,7 +346,7 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
               (isStart || isEnd) && s.selected,
               isToday && s.today
             )}
-            aria-label={labels.day.format(date)}
+            aria-label={formatDate(date, labels.day)}
             aria-current={isToday ? 'date' : undefined}
             disabled={disabled}
             tabIndex={!disabled && day === active ? 0 : -1}
@@ -331,10 +369,10 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
         <div className={s.caption}>
           {arrow(-1)}
           <span id={caption} aria-live="polite">
-            {(captionFormat === 'month'
-              ? labels.shortMonth
-              : labels.month
-            ).format(parseDay(first))}
+            {captionFormat === 'month'
+              ? monthNames?.[firstDate.getUTCMonth()] ||
+                labels.shortMonth.format(firstDate)
+              : monthAndYear}
           </span>
           {arrow(1)}
         </div>
@@ -359,11 +397,7 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
           role="grid"
           ref={grid}
           aria-labelledby={captionFormat === 'month' ? undefined : caption}
-          aria-label={
-            captionFormat === 'month'
-              ? labels.month.format(parseDay(first))
-              : undefined
-          }
+          aria-label={captionFormat === 'month' ? monthAndYear : undefined}
           aria-multiselectable={range || undefined}
         >
           {Array.from({ length: 6 }, (_, week) => (

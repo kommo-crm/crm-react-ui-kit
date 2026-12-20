@@ -36,3 +36,9 @@ Enter and Space open the calendar. Selecting a date or completing a range closes
 Render Calendar directly inside the root to keep it visible after selection. Set weekStart independently of locale. Home and End use the configured start of week. The month-only caption keeps the year in the grid's accessible name. Set minDate and maxDate to limit the selectable dates. In range mode maxRangeDays counts both endpoints.
 
 <Canvas of={Stories.InlineRange} />
+
+## Calendar labels
+
+Pass `monthNames` (January first) and `weekdayNames` (Sunday first) on DatePicker to use your application's translations. Month names appear in the caption and accessible date labels. Weekday names appear as supplied above the grid. Set `weekStart` to reorder the columns. The calendar uses `locale` to format dates and fill in missing names.
+
+<Canvas of={Stories.CalendarLabels} />

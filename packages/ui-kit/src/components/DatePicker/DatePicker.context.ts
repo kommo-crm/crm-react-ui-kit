@@ -15,6 +15,14 @@ interface PickerState {
   setPending: (day: string | null) => void;
   commit: (value: Selection) => void;
   locale?: string;
+  /**
+   * Month names indexed from January.
+   */
+  monthNames?: readonly string[];
+  /**
+   * Weekday headings indexed from Sunday.
+   */
+  weekdayNames?: readonly string[];
   weekStart: DatePickerWeekStart;
   minDate?: string;
   maxDate?: string;

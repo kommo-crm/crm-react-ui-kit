@@ -5,6 +5,15 @@ import { useArgs } from '@storybook/preview-api';
 import { CanvasCentered } from '@storybook-utils/constants';
 import { i18n } from '@i18n';
 
+import { Button, ButtonPrimaryTheme } from '../../Button';
+import {
+  Select,
+  SelectArrowTheme,
+  SelectButtonLightTheme,
+  SelectItemTheme,
+  SelectListTheme,
+  SelectRootTheme,
+} from '../../Select';
 import {
   DatePicker,
   DatePickerPrimaryTheme,
@@ -81,7 +90,9 @@ export const CustomTrigger: Story = {
   render: (props) => (
     <DatePicker {...props}>
       <DatePicker.Trigger asChild>
-        <button type="button">{i18n.t('Reschedule meeting')}</button>
+        <Button theme={ButtonPrimaryTheme}>
+          {i18n.t('Reschedule meeting')}
+        </Button>
       </DatePicker.Trigger>
       <DatePicker.Popup aria-label={i18n.t('Choose a meeting date')}>
         <DatePicker.Calendar />
@@ -99,29 +110,76 @@ const masks: DatePickerMask[] = [
 ];
 
 function DateMaskExample(props: DatePickerProps) {
+  const id = React.useId();
   const [mask, setMask] = React.useState<DatePickerMask>('MM/DD/YYYY');
 
   return (
-    <>
-      <label>
-        {i18n.t('Date format')}
-        <select
-          value={mask}
-          onChange={(event) => setMask(event.target.value as DatePickerMask)}
+    <div style={{ display: 'grid', gap: 8 }}>
+      <div>
+        <label htmlFor={id}>{i18n.t('Date format')}</label>
+        <Select.Root
+          theme={SelectRootTheme}
+          value={{ value: mask, option: mask }}
+          onChange={(item) => {
+            const next = masks.find((format) => format === item.value);
+
+            if (next) {
+              setMask(next);
+            }
+          }}
         >
-          {masks.map((format) => (
-            <option key={format}>{format}</option>
-          ))}
-        </select>
-      </label>
+          <Select.Button id={id} theme={SelectButtonLightTheme}>
+            <Select.Value />
+            <Select.Arrow theme={SelectArrowTheme} />
+          </Select.Button>
+          <Select.List theme={SelectListTheme}>
+            {masks.map((format, index) => (
+              <Select.Item
+                key={format}
+                theme={SelectItemTheme}
+                item={{ value: format, option: format }}
+                index={index}
+              />
+            ))}
+          </Select.List>
+        </Select.Root>
+      </div>
       {renderPicker(props, mask)}
-    </>
+    </div>
   );
 }
 
 export const DateMask: Story = {
   args: Default.args,
   render: (props) => <DateMaskExample {...props} />,
+};
+
+export const CalendarLabels: Story = {
+  args: {
+    ...Default.args,
+    locale: 'es-ES',
+    monthNames: [
+      'Enero',
+      'Febrero',
+      'Marzo',
+      'Abril',
+      'Mayo',
+      'Junio',
+      'Julio',
+      'Agosto',
+      'Septiembre',
+      'Octubre',
+      'Noviembre',
+      'Diciembre',
+    ],
+    weekdayNames: ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá'],
+    weekStart: 1,
+  },
+  render: (props) => (
+    <DatePicker {...props}>
+      <DatePicker.Calendar />
+    </DatePicker>
+  ),
 };
 
 export const InlineRange: Story = {

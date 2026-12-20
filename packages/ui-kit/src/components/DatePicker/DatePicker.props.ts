@@ -44,6 +44,14 @@ export type DatePickerProps = Omit<
    */
   locale?: string;
   /**
+   * Month names from January to December. Missing entries use the locale.
+   */
+  monthNames?: readonly string[];
+  /**
+   * Weekday headings from Sunday to Saturday. Missing entries use the locale.
+   */
+  weekdayNames?: readonly string[];
+  /**
    * First weekday, starting at zero for Sunday.
    * @default 1
    */
