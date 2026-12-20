@@ -24,7 +24,9 @@ export function DatePickerPlayground({
       {() => (
         <DatePicker theme={DatePickerTheme} {...initial}>
           <DatePicker.Input aria-label="Date" />
-          <DatePicker.Calendar lang="en" />
+          <DatePicker.Popup>
+            <DatePicker.Calendar lang="en" />
+          </DatePicker.Popup>
         </DatePicker>
       )}
     </ComponentPlayground>

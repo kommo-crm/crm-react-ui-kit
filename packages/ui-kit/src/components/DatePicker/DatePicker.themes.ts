@@ -43,6 +43,7 @@ export const DatePickerTheme = {
   '--crm-ui-kit-date-picker-input-icon-size': '11px',
   '--crm-ui-kit-date-picker-input-gap': '8px',
   '--crm-ui-kit-date-picker-input-empty-content-height': '19px',
+  '--crm-ui-kit-date-picker-calendar-offset': '2px',
   '--crm-ui-kit-date-picker-calendar-height': '237px',
   '--crm-ui-kit-date-picker-calendar-padding': '10px',
   '--crm-ui-kit-date-picker-calendar-gap': '4px',

@@ -12,14 +12,18 @@ import { DatePicker, DatePickerTheme } from '@kommo-crm/crm-react-ui-kit/DatePic
 
 <DatePicker theme={DatePickerTheme} defaultValue="2026-10-06">
   <DatePicker.Input aria-label="Travel date" />
-  <DatePicker.Calendar aria-label="Travel calendar" />
+  <DatePicker.Popup>
+    <DatePicker.Calendar aria-label="Travel calendar" />
+  </DatePicker.Popup>
 </DatePicker>`;
 
 function renderPicker(props: DatePickerProps) {
   return (
     <DatePicker {...props}>
       <DatePicker.Input aria-label={i18n.t('Travel date')} />
-      <DatePicker.Calendar aria-label={i18n.t('Travel calendar')} />
+      <DatePicker.Popup>
+        <DatePicker.Calendar aria-label={i18n.t('Travel calendar')} />
+      </DatePicker.Popup>
     </DatePicker>
   );
 }

@@ -31,6 +31,75 @@ describe('DatePicker', () => {
     wrapper,
   });
 
+  it('allows a controlled popup to stay open and cancels the pending range on dismissal', async () => {
+    const user = userEvent.setup();
+    const onOpen = jest.fn();
+    const onChange = jest.fn();
+
+    function field(open: boolean) {
+      return (
+        <DatePicker
+          theme={DatePickerTheme}
+          mode="range"
+          isOpen={open}
+          defaultValue={{ start: '2024-02-01', end: '2024-02-02' }}
+          onOpen={onOpen}
+          onChange={onChange}
+        >
+          <DatePicker.Input aria-label="Period" />
+          <DatePicker.Popup id="period-dialog">
+            <DatePicker.Calendar lang="en" />
+          </DatePicker.Popup>
+        </DatePicker>
+      );
+    }
+
+    const { rerender } = render(field(true));
+    const toggle = screen.getByRole('button', { name: 'Toggle calendar' });
+
+    expect(toggle).toHaveAttribute('aria-controls', 'period-dialog');
+    await user.click(screen.getByRole('button', { name: 'February 12, 2024' }));
+    await user.keyboard('{Escape}');
+    expect(onOpen.mock.calls).toEqual([[false]]);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog')).toBeVisible();
+    rerender(field(false));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('textbox')).toHaveFocus();
+    await user.click(toggle);
+    expect(onOpen).toHaveBeenLastCalledWith(true);
+    rerender(field(true));
+    await user.click(screen.getByRole('button', { name: 'February 15, 2024' }));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('dismisses only the nested picker on Escape', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <DatePicker theme={DatePickerTheme} isDefaultOpen>
+        <DatePicker.Input aria-label="Outer" />
+        <DatePicker.Popup aria-label="Outer calendar">
+          <DatePicker theme={DatePickerTheme}>
+            <DatePicker.Input aria-label="Inner" />
+            <DatePicker.Popup aria-label="Inner calendar">
+              <DatePicker.Calendar />
+            </DatePicker.Popup>
+          </DatePicker>
+        </DatePicker.Popup>
+      </DatePicker>
+    );
+    await user.click(screen.getByRole('textbox', { name: 'Inner' }));
+    expect(screen.getAllByRole('dialog')).toHaveLength(2);
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog', { name: 'Inner calendar' })).toBeNull();
+    expect(
+      screen.getByRole('dialog', { name: 'Outer calendar' })
+    ).toBeVisible();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('commits a sorted range only after the second day and keeps a controlled value', async () => {
     const user = userEvent.setup();
     const onChange = jest.fn();

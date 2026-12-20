@@ -38,6 +38,18 @@ export type DatePickerProps = Omit<
    */
   theme: DatePickerThemeType;
   /**
+   * Controls whether the popup is open.
+   */
+  isOpen?: boolean;
+  /**
+   * Opens the popup initially in uncontrolled mode.
+   */
+  isDefaultOpen?: boolean;
+  /**
+   * Reports a request to open or close the popup.
+   */
+  onOpen?: (open: boolean) => void;
+  /**
    * Field, calendar and any adjacent application controls.
    */
   children: ReactNode;

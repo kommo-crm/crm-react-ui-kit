@@ -1,8 +1,13 @@
+import { createContext } from 'react';
+
 import { createComponentContext } from '@ui-kit/lib/react/createComponentContext';
 
+import type { usePickerPopup } from './usePickerPopup';
 import type { Selection } from './dates';
 
 interface PickerState {
+  popup: ReturnType<typeof usePickerPopup>;
+  themeClass: string;
   range: boolean;
   value: Selection;
   pending: string | null;
@@ -15,3 +20,5 @@ interface PickerState {
 
 export const [DatePickerProvider, useDatePicker] =
   createComponentContext<PickerState>('DatePicker');
+
+export const InDatePickerPopup = createContext(false);

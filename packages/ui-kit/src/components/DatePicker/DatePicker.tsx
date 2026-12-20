@@ -6,6 +6,8 @@ import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 import { DatePickerProvider } from './DatePicker.context';
 import type { DatePickerProps } from './DatePicker.props';
 import { Calendar } from './components/Calendar/Calendar';
+import { Popup } from './components/Popup/Popup';
+import { usePickerPopup } from './usePickerPopup';
 import { Input } from './components/Input/Input';
 import {
   isDay,
@@ -26,6 +28,9 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
     value,
     onChange,
     onBlur,
+    isOpen,
+    isDefaultOpen = false,
+    onOpen,
     defaultValue = null,
     ...rest
   } = props;
@@ -35,7 +40,8 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
   const range = mode === 'range';
   const selected = (range ? isRange(raw) : isDay(raw)) ? (raw ?? null) : null;
   const display = formatSelection(selected);
-  const signature = (mode ?? 'single') + display;
+  const popup = usePickerPopup(isOpen, isDefaultOpen, onOpen);
+  const signature = String(popup.open) + (mode ?? 'single') + display;
   const [draft, setDraft] = useState<{
     signature: string;
     day: string | null;
@@ -79,6 +85,8 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
 
   return (
     <DatePickerProvider
+      popup={popup}
+      themeClass={themeClass}
       value={selected}
       range={range}
       pending={draft.day}
@@ -96,7 +104,8 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
 
           if (
             !e.defaultPrevented &&
-            !e.currentTarget.contains(e.relatedTarget)
+            !e.currentTarget.contains(e.relatedTarget) &&
+            !popup.surface.current?.contains(e.relatedTarget)
           ) {
             applyText();
           }
@@ -111,4 +120,4 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
 });
 
 Root.displayName = 'DatePicker';
-export const DatePicker = Object.assign(Root, { Input, Calendar });
+export const DatePicker = Object.assign(Root, { Input, Popup, Calendar });

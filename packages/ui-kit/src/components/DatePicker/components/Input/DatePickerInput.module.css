@@ -15,6 +15,14 @@
 .empty {
   --crm-ui-kit-date-picker-icon-row-height: var(--crm-ui-kit-date-picker-input-empty-content-height);
 }
+.toggle {
+  display: flex;
+  align-items: flex-start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
 .icon {
   margin-top: calc((var(--crm-ui-kit-date-picker-icon-row-height, var(--crm-ui-kit-date-picker-input-line-height)) - var(--crm-ui-kit-date-picker-input-icon-size)) / 2);
   flex: none;

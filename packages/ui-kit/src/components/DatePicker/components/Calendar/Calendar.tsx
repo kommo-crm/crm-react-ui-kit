@@ -1,5 +1,6 @@
 import React, {
   forwardRef,
+  useContext,
   useId,
   useLayoutEffect,
   useMemo,
@@ -10,7 +11,7 @@ import React, {
 } from 'react';
 import cx from 'classnames';
 
-import { useDatePicker } from '../../DatePicker.context';
+import { InDatePickerPopup, useDatePicker } from '../../DatePicker.context';
 import { isDay, offsetDay, offsetMonth, parseDay, todayKey } from '../../dates';
 
 import s from './DatePickerCalendar.module.css';
@@ -48,7 +49,8 @@ function keyboardTarget(day: string, key: string) {
 
 export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
   ({ className, lang, ...props }, ref) => {
-    const { range, value, pending, setPending, commit } =
+    const inPopup = useContext(InDatePickerPopup);
+    const { range, value, pending, setPending, commit, popup } =
       useDatePicker(DISPLAY_NAME);
     const start = typeof value === 'string' ? value : value?.start;
     const end = typeof value === 'string' ? value : value?.end;
@@ -115,6 +117,10 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
       if (!range) {
         commit(day);
 
+        if (inPopup) {
+          popup.request(false, true);
+        }
+
         return;
       }
 
@@ -127,6 +133,10 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
       const [from, to] = [pending, day].sort();
 
       commit({ start: from, end: to });
+
+      if (inPopup) {
+        popup.request(false, true);
+      }
     }
 
     function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -134,7 +144,7 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
         return;
       }
 
-      if (event.key === 'Escape' && pending) {
+      if (event.key === 'Escape' && pending && !inPopup) {
         event.preventDefault();
         setPending(null);
 
