@@ -12,7 +12,7 @@ import {
 /**
  * Scrolls the trigger's ancestors to reveal the portalled calendar.
  */
-function revealBelow(anchor: HTMLElement, popup: HTMLElement) {
+const revealBelow = (anchor: HTMLElement, popup: HTMLElement) => {
   const doc = anchor.ownerDocument;
   const ancestors = getOverflowAncestors(anchor);
   const gap = parseFloat(getComputedStyle(popup).scrollMarginTop) || 0;
@@ -41,12 +41,12 @@ function revealBelow(anchor: HTMLElement, popup: HTMLElement) {
       target.scrollTop += overflow;
     }
   }
-}
+};
 
 /**
  * Keeps the opening side while the portalled surface tracks its trigger.
  */
-export function usePopupPosition(anchor: HTMLElement | null, open: boolean) {
+export const usePopupPosition = (anchor: HTMLElement | null, open: boolean) => {
   const [side, setSide] = useState<Placement | null>(null);
   const floating = useFloating({
     open,
@@ -84,4 +84,4 @@ export function usePopupPosition(anchor: HTMLElement | null, open: boolean) {
   }, [open, isPositioned, side, placement, anchor, elements.floating]);
 
   return floating;
-}
+};

@@ -9,19 +9,19 @@ import {
 
 import { pageLayers } from '@ui-kit/lib/layers/pageLayers';
 
-function focusDay(surface: HTMLDivElement | null) {
+const focusDay = (surface: HTMLDivElement | null) => {
   const target =
     surface?.querySelector<HTMLElement>('button[data-day][tabindex="0"]') ??
     surface?.querySelector<HTMLElement>('[role="grid"]');
 
   target?.focus({ preventScroll: true });
-}
+};
 
-export function usePickerPopup(
+export const usePickerPopup = (
   isOpen: boolean | undefined,
   isDefaultOpen: boolean,
   onOpen: ((next: boolean) => void) | undefined
-) {
+) => {
   const [localOpen, setLocalOpen] = useState(isDefaultOpen);
   const controlled = useRef(isOpen !== undefined).current;
   const open = controlled ? Boolean(isOpen) : localOpen;
@@ -74,7 +74,7 @@ export function usePickerPopup(
     const doc = trigger.ownerDocument;
     let tabFromInside = false;
 
-    function handleKey(event: KeyboardEvent) {
+    const handleKey = (event: KeyboardEvent) => {
       const top = pageLayers(doc).snapshot().slice(-1)[0];
       const path = event.composedPath();
 
@@ -83,9 +83,9 @@ export function usePickerPopup(
         !!surface.current &&
         top?.surface === surface.current &&
         (path.includes(surface.current) || path.includes(trigger));
-    }
+    };
 
-    function handleExit(event: FocusEvent) {
+    const handleExit = (event: FocusEvent) => {
       if (!tabFromInside) {
         return;
       }
@@ -96,11 +96,11 @@ export function usePickerPopup(
       if (!trigger.contains(next) && !surface.current?.contains(next)) {
         request(false);
       }
-    }
+    };
 
-    function reset() {
+    const reset = () => {
       tabFromInside = false;
-    }
+    };
 
     doc.addEventListener('keydown', handleKey, true);
     doc.addEventListener('focusout', handleExit, true);
@@ -114,4 +114,4 @@ export function usePickerPopup(
   }, [anchor, open, request]);
 
   return { id, open, defaultId, setId, anchor, setAnchor, surface, request };
-}
+};

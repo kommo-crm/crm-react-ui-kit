@@ -36,7 +36,7 @@ describe('DatePicker', () => {
     const onOpen = jest.fn();
     const onChange = jest.fn();
 
-    function field(open: boolean) {
+    const field = (open: boolean) => {
       return (
         <DatePicker
           theme={DatePickerPrimaryTheme}
@@ -54,7 +54,7 @@ describe('DatePicker', () => {
           </DatePicker.Popup>
         </DatePicker>
       );
-    }
+    };
 
     const { rerender } = render(field(true));
     const toggle = screen.getByRole('button', { name: 'Period' });

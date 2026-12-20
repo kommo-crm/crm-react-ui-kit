@@ -56,7 +56,7 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
     setDraft({ signature, day: null });
   }
 
-  function commit(next: Selection) {
+  const commit = (next: Selection) => {
     setDraft({ signature, day: null });
 
     if (!controlled) {
@@ -70,7 +70,7 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
     } else if (next === null || typeof next === 'string') {
       onChange?.(next);
     }
-  }
+  };
 
   return (
     <DatePickerProvider

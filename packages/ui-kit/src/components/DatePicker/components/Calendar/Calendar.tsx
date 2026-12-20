@@ -27,11 +27,11 @@ import s from './DatePickerCalendar.module.css';
 
 const DISPLAY_NAME = 'DatePicker.Calendar';
 
-function keyboardTarget(
+const keyboardTarget = (
   day: string,
   key: string,
   weekStart: DatePickerWeekStart
-) {
+) => {
   const weekday = (parseDay(day).getUTCDay() + 7 - weekStart) % 7;
 
   switch (key) {
@@ -54,7 +54,7 @@ function keyboardTarget(
     default:
       return undefined;
   }
-}
+};
 
 export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
   ({ className, lang, captionFormat = 'month-year', ...props }, ref) => {
@@ -159,7 +159,7 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
       };
     }, [locale, weekStart, weekdayNames]);
 
-    function formatMonthAndYear(date: Date) {
+    const formatMonthAndYear = (date: Date) => {
       const month = monthNames?.[date.getUTCMonth()];
 
       if (!month) {
@@ -187,7 +187,7 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
           return part.value;
         })
         .join('');
-    }
+    };
 
     const firstDate = parseDay(first);
     const monthAndYear = formatMonthAndYear(firstDate);
@@ -215,7 +215,7 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
       }
     }, [pending, bounds, setPending]);
 
-    function select(day: string) {
+    const select = (day: string) => {
       setCursor(day);
 
       if (!range) {
@@ -241,9 +241,9 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
       if (inPopup) {
         popup.request(false, true);
       }
-    }
+    };
 
-    function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
       if (event.defaultPrevented) {
         return;
       }
@@ -276,9 +276,9 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
         restoreFocus.current = true;
         setCursor(clamp(next));
       }
-    }
+    };
 
-    function arrow(direction: -1 | 1) {
+    const arrow = (direction: -1 | 1) => {
       const target = offsetMonth(first, direction);
       const next = clamp(target);
 
@@ -303,12 +303,12 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
           </svg>
         </button>
       );
-    }
+    };
 
     const from = pending ?? start;
     const to = pending ?? end;
 
-    function cell(day: string) {
+    const cell = (day: string) => {
       const date = parseDay(day);
       const inMonth = day.slice(0, 7) === first.slice(0, 7);
       const disabled =
@@ -348,7 +348,7 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
           </button>
         </div>
       );
-    }
+    };
 
     return (
       <div

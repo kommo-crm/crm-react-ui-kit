@@ -15,7 +15,7 @@ interface PlaygroundProps {
   withBounds?: boolean;
 }
 
-export function DatePickerPlayground({
+export const DatePickerPlayground = ({
   appearance,
   isRange,
   mask,
@@ -23,7 +23,7 @@ export function DatePickerPlayground({
   weekStart = 1,
   withCustomTrigger,
   withBounds,
-}: PlaygroundProps) {
+}: PlaygroundProps) => {
   const initial = isRange
     ? {
         mode: 'range' as const,
@@ -62,9 +62,13 @@ export function DatePickerPlayground({
       )}
     </ComponentPlayground>
   );
-}
+};
 
-export function ScrollablePicker({ appearance }: { appearance: Appearance }) {
+export const ScrollablePicker = ({
+  appearance,
+}: {
+  appearance: Appearance;
+}) => {
   return (
     <ComponentPlayground appearance={appearance} props={{}}>
       {() => (
@@ -94,4 +98,4 @@ export function ScrollablePicker({ appearance }: { appearance: Appearance }) {
       )}
     </ComponentPlayground>
   );
-}
+};

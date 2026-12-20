@@ -66,12 +66,12 @@ const LAST_DAY = '9999-12-31';
 /**
  * Returns the selectable interval, or null for invalid limits.
  */
-export function calendarBounds(
+export const calendarBounds = (
   minimum = FIRST_DAY,
   maximum = LAST_DAY,
   maxRangeDays?: number,
   pending?: string | null
-) {
+) => {
   if (
     !isDay(minimum) ||
     !isDay(maximum) ||
@@ -102,4 +102,4 @@ export function calendarBounds(
       new Date(Math.min(parseDay(maximum).valueOf(), start + span))
     ),
   };
-}
+};

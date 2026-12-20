@@ -33,7 +33,7 @@ import { DatePicker, DatePickerPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/
   </DatePicker.Popup>
 </DatePicker>`;
 
-function renderPicker(props: DatePickerProps, mask?: DatePickerMask) {
+const renderPicker = (props: DatePickerProps, mask?: DatePickerMask) => {
   return (
     <DatePicker {...props}>
       <DatePicker.Trigger asChild>
@@ -44,7 +44,7 @@ function renderPicker(props: DatePickerProps, mask?: DatePickerMask) {
       </DatePicker.Popup>
     </DatePicker>
   );
-}
+};
 
 const meta = {
   title: 'Components/DatePicker',
@@ -109,7 +109,7 @@ const masks: DatePickerMask[] = [
   'YYYY-MM-DD',
 ];
 
-function DateMaskExample(props: DatePickerProps) {
+const DateMaskExample = (props: DatePickerProps) => {
   const id = React.useId();
   const [mask, setMask] = React.useState<DatePickerMask>('MM/DD/YYYY');
 
@@ -147,7 +147,7 @@ function DateMaskExample(props: DatePickerProps) {
       {renderPicker(props, mask)}
     </div>
   );
-}
+};
 
 export const DateMask: Story = {
   args: Default.args,

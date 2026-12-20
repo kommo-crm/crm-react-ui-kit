@@ -2,7 +2,7 @@ import type { Selection } from '../../dates';
 
 import type { DatePickerMask } from './Input.props';
 
-function formatDay(date: string, mask: DatePickerMask) {
+const formatDay = (date: string, mask: DatePickerMask) => {
   const [year, month, day] = date.split('-');
 
   switch (mask) {
@@ -17,9 +17,9 @@ function formatDay(date: string, mask: DatePickerMask) {
     default:
       return [day, month, year].join('.');
   }
-}
+};
 
-export function formatSelection(value: Selection, mask: DatePickerMask) {
+export const formatSelection = (value: Selection, mask: DatePickerMask) => {
   if (!value) {
     return '';
   }
@@ -27,4 +27,4 @@ export function formatSelection(value: Selection, mask: DatePickerMask) {
   return typeof value === 'string'
     ? formatDay(value, mask)
     : formatDay(value.start, mask) + ' - ' + formatDay(value.end, mask);
-}
+};

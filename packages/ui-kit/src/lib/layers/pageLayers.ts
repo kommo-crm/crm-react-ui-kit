@@ -14,7 +14,7 @@ interface Layer extends Registration {
   parentId: number | null;
 }
 
-function createRegistry(doc: Document) {
+const createRegistry = (doc: Document) => {
   let layers: Layer[] = [];
   let nextId = 1;
   const observers = new Set<() => void>();
@@ -125,7 +125,7 @@ function createRegistry(doc: Document) {
   return {
     register,
     snapshot: () => layers as readonly Layer[],
-    subscribe(observer: () => void) {
+    subscribe: (observer: () => void) => {
       observers.add(observer);
 
       return () => {
@@ -133,10 +133,10 @@ function createRegistry(doc: Document) {
       };
     },
   };
-}
+};
 
-export function pageLayers(doc: Document) {
+export const pageLayers = (doc: Document) => {
   const page = doc as Document & { [key]?: ReturnType<typeof createRegistry> };
 
   return (page[key] ??= createRegistry(doc));
-}
+};

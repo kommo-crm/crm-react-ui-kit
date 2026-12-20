@@ -9,7 +9,7 @@ import {
   ScrollablePicker,
 } from './DatePicker.e2e-playground';
 
-async function measureGap(anchor: Locator, dialog: Locator, above = false) {
+const measureGap = async (anchor: Locator, dialog: Locator, above = false) => {
   const field = await anchor.boundingBox();
   const panel = await dialog.boundingBox();
 
@@ -21,7 +21,7 @@ async function measureGap(anchor: Locator, dialog: Locator, above = false) {
     panel.x - field.x,
     above ? field.y - panel.y - panel.height : panel.y - field.y - field.height,
   ];
-}
+};
 
 test.skip(
   ({ platform }) => platform !== Platform.WEB,
