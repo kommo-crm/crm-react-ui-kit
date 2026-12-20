@@ -1,90 +1,92 @@
-import React, { forwardRef, type ComponentPropsWithoutRef } from 'react';
+import React, {
+  createContext,
+  forwardRef,
+  useContext,
+  useId,
+  type ComponentPropsWithoutRef,
+} from 'react';
 import cx from 'classnames';
-
-import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { useDatePicker } from '../../DatePicker.context';
 
 import CalendarIcon from './CalendarIcon.svg';
+import { formatSelection, type DatePickerMask } from './formatSelection';
 
 import s from './DatePickerInput.module.css';
 
-export type DatePickerInputProps = Omit<
-  ComponentPropsWithoutRef<'input'>,
-  'type' | 'children' | 'value' | 'defaultValue' | 'onChange'
->;
+export type { DatePickerMask } from './formatSelection';
 
-const DISPLAY_NAME = 'DatePicker.Input';
+export interface DatePickerInputProps
+  extends Omit<
+    ComponentPropsWithoutRef<'button'>,
+    'type' | 'value' | 'defaultValue' | 'onChange'
+  > {
+  /**
+   * Format used for each confirmed date.
+   * @default 'DD.MM.YYYY'
+   */
+  mask?: DatePickerMask;
+}
 
-/**
- * className styles the wrapper. The ref and native attributes target the input.
- */
-export const Input = forwardRef<HTMLInputElement, DatePickerInputProps>(
-  ({ className, onClick, onKeyDown, ...props }, ref) => {
-    const { text, setText, applyText, popup } = useDatePicker(DISPLAY_NAME);
+const DisplayValue = createContext('');
 
-    const popupId = popup.id ?? undefined;
+export function Icon() {
+  return (
+    <CalendarIcon className={s.icon} aria-hidden="true" focusable="false" />
+  );
+}
+
+export function Value() {
+  const text = useContext(DisplayValue);
+
+  return <span className={s.input}>{text}</span>;
+}
+
+const Root = forwardRef<HTMLButtonElement, DatePickerInputProps>(
+  (
+    {
+      mask = 'DD.MM.YYYY',
+      children,
+      className,
+      'aria-describedby': describedBy,
+      ...props
+    },
+    ref
+  ) => {
+    const { value } = useDatePicker('DatePicker.Input');
+    const text = formatSelection(value, mask);
+    const descriptionId = useId();
 
     return (
-      <div
-        ref={popup.setAnchor}
-        className={cx(s.input_wrapper, !text && s.empty, className)}
+      <button
+        {...props}
+        ref={ref}
+        type="button"
+        className={cx(s.input_wrapper, !value && s.empty, className)}
+        aria-describedby={
+          [describedBy, text && descriptionId].filter(Boolean).join(' ') ||
+          undefined
+        }
       >
-        {popupId ? (
-          <button
-            type="button"
-            className={s.toggle}
-            aria-label="Toggle calendar"
-            aria-haspopup="dialog"
-            aria-expanded={popup.open}
-            aria-controls={popup.open ? popupId : undefined}
-            disabled={props.disabled}
-            onClick={() => popup.request(!popup.open, true)}
-          >
-            <CalendarIcon className={s.icon} aria-hidden="true" />
-          </button>
-        ) : (
-          <CalendarIcon className={s.icon} aria-hidden="true" />
+        <DisplayValue.Provider value={text}>
+          {children ?? (
+            <>
+              <Icon />
+              <Value />
+            </>
+          )}
+        </DisplayValue.Provider>
+        {text && (
+          <span hidden id={descriptionId}>
+            {text}
+          </span>
         )}
-        <input
-          {...props}
-          ref={mergeRefs(popup.input, ref)}
-          onClick={(e) => {
-            onClick?.(e);
-
-            if (!e.defaultPrevented) {
-              popup.request(true);
-            }
-          }}
-          className={s.input}
-          type="text"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => {
-            onKeyDown?.(e);
-
-            if (e.defaultPrevented) {
-              return;
-            }
-
-            if (e.altKey && e.key === 'ArrowDown' && popupId) {
-              e.preventDefault();
-              popup.request(true, true);
-            }
-
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              applyText();
-              popup.request(false, true);
-            }
-
-            if (e.key === 'Escape') {
-              setText(null);
-            }
-          }}
-        />
-      </div>
+      </button>
     );
   }
 );
-Input.displayName = DISPLAY_NAME;
+
+Root.displayName = 'DatePicker.Input';
+Icon.displayName = 'DatePicker.Input.Icon';
+Value.displayName = 'DatePicker.Input.Value';
+export const Input = Object.assign(Root, { Icon, Value });

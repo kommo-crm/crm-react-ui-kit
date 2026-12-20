@@ -5,13 +5,6 @@ import React, {
   useRef,
   type ComponentPropsWithoutRef,
 } from 'react';
-import {
-  autoUpdate,
-  flip,
-  offset,
-  shift,
-  useFloating,
-} from '@floating-ui/react-dom';
 import cx from 'classnames';
 
 import { Portal } from '@ui-kit/components/Portal';
@@ -19,6 +12,8 @@ import { pageLayers } from '@ui-kit/lib/layers/pageLayers';
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { InDatePickerPopup, useDatePicker } from '../../DatePicker.context';
+
+import { usePopupPosition } from './usePopupPosition';
 
 import s from './DatePickerPopup.module.css';
 
@@ -28,20 +23,7 @@ export const Popup = forwardRef<HTMLDivElement, DatePickerPopupProps>(
   ({ children, className, style, id, ...props }, ref) => {
     const { popup, themeClass } = useDatePicker('DatePicker.Popup');
     const { anchor, open, request, setId, defaultId, surface } = popup;
-    const { refs, strategy, x, y } = useFloating({
-      elements: { reference: anchor },
-      placement: 'bottom-start',
-      strategy: 'fixed',
-      whileElementsMounted: autoUpdate,
-      middleware: [
-        offset(
-          ({ elements }) =>
-            parseFloat(getComputedStyle(elements.floating).scrollMarginTop) || 0
-        ),
-        flip(),
-        shift(),
-      ],
-    });
+    const { refs, strategy, x, y } = usePopupPosition(anchor, open);
     const mergedRef = useMemo(
       () => mergeRefs<HTMLDivElement>(surface, refs.setFloating, ref),
       [surface, refs.setFloating, ref]

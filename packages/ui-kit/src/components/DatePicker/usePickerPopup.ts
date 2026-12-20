@@ -1,4 +1,21 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+
+import { pageLayers } from '@ui-kit/lib/layers/pageLayers';
+
+function focusDay(surface: HTMLDivElement | null) {
+  const target =
+    surface?.querySelector<HTMLElement>('button[data-day][tabindex="0"]') ??
+    surface?.querySelector<HTMLElement>('[role="grid"]');
+
+  target?.focus({ preventScroll: true });
+}
 
 export function usePickerPopup(
   isOpen: boolean | undefined,
@@ -10,61 +27,91 @@ export function usePickerPopup(
   const open = controlled ? Boolean(isOpen) : localOpen;
   const defaultId = useId();
   const [id, setId] = useState<string | null>(null);
-  const [anchor, setAnchor] = useState<HTMLDivElement | null>(null);
-  const input = useRef<HTMLInputElement>(null);
+  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   const surface = useRef<HTMLDivElement>(null);
-  const focusOnOpen = useRef(false);
   const focusOnClose = useRef(false);
 
-  function focusDay() {
-    surface.current
-      ?.querySelector<HTMLElement>('button[data-day][tabindex="0"]')
-      ?.focus();
-  }
-
-  function request(next: boolean, focus = false) {
-    if (id === null) {
-      return;
-    }
-
-    if (open === next) {
-      if (next && focus) {
-        focusDay();
+  const request = useCallback(
+    (next: boolean, focus = false) => {
+      if (id === null) {
+        return;
       }
 
+      if (open === next) {
+        if (next && focus) {
+          focusDay(surface.current);
+        }
+
+        return;
+      }
+
+      focusOnClose.current = !next && focus;
+
+      if (!controlled) {
+        setLocalOpen(next);
+      }
+
+      onOpen?.(next);
+    },
+    [id, open, controlled, onOpen]
+  );
+
+  useLayoutEffect(() => {
+    if (open && anchor) {
+      focusDay(surface.current);
+    } else if (!open && focusOnClose.current) {
+      anchor?.focus({ preventScroll: true });
+      focusOnClose.current = false;
+    }
+  }, [open, anchor]);
+
+  useEffect(() => {
+    if (!open || !anchor) {
       return;
     }
 
-    focusOnOpen.current = next && focus;
-    focusOnClose.current = !next && focus;
+    const trigger = anchor;
+    const doc = trigger.ownerDocument;
+    let tabFromInside = false;
 
-    if (!controlled) {
-      setLocalOpen(next);
+    function handleKey(event: KeyboardEvent) {
+      const top = pageLayers(doc).snapshot().slice(-1)[0];
+      const path = event.composedPath();
+
+      tabFromInside =
+        event.key === 'Tab' &&
+        !!surface.current &&
+        top?.surface === surface.current &&
+        (path.includes(surface.current) || path.includes(trigger));
     }
 
-    onOpen?.(next);
-  }
+    function handleExit(event: FocusEvent) {
+      if (!tabFromInside) {
+        return;
+      }
 
-  useLayoutEffect(() => {
-    if (open && focusOnOpen.current) {
-      focusDay();
-    } else if (!open && focusOnClose.current) {
-      input.current?.focus();
+      tabFromInside = false;
+      const next = event.relatedTarget as Node | null;
+
+      if (!trigger.contains(next) && !surface.current?.contains(next)) {
+        request(false);
+      }
     }
 
-    focusOnOpen.current = false;
-    focusOnClose.current = false;
-  }, [open]);
+    function reset() {
+      tabFromInside = false;
+    }
 
-  return {
-    id,
-    open,
-    defaultId,
-    setId,
-    anchor,
-    setAnchor,
-    input,
-    surface,
-    request,
-  };
+    doc.addEventListener('keydown', handleKey, true);
+    doc.addEventListener('focusout', handleExit, true);
+    doc.addEventListener('keyup', reset, true);
+
+    return () => {
+      doc.removeEventListener('keydown', handleKey, true);
+      doc.removeEventListener('focusout', handleExit, true);
+      doc.removeEventListener('keyup', reset, true);
+    };
+  }, [anchor, open, request]);
+
+  return { id, open, defaultId, setId, anchor, setAnchor, surface, request };
 }

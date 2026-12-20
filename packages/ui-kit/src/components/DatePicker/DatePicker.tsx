@@ -8,14 +8,9 @@ import type { DatePickerProps } from './DatePicker.props';
 import { Calendar } from './components/Calendar/Calendar';
 import { Popup } from './components/Popup/Popup';
 import { usePickerPopup } from './usePickerPopup';
+import { Trigger } from './components/Trigger/Trigger';
 import { Input } from './components/Input/Input';
-import {
-  isDay,
-  isRange,
-  formatSelection,
-  parseSelection,
-  type Selection,
-} from './dates';
+import { isDay, isRange, type Selection } from './dates';
 
 import s from './DatePicker.module.css';
 
@@ -27,7 +22,11 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
     className,
     value,
     onChange,
-    onBlur,
+    weekStart = 1,
+    locale,
+    minDate,
+    maxDate,
+    maxRangeDays,
     isOpen,
     isDefaultOpen = false,
     onOpen,
@@ -39,22 +38,24 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
   const raw = controlled ? value : local;
   const range = mode === 'range';
   const selected = (range ? isRange(raw) : isDay(raw)) ? (raw ?? null) : null;
-  const display = formatSelection(selected);
   const popup = usePickerPopup(isOpen, isDefaultOpen, onOpen);
-  const signature = String(popup.open) + (mode ?? 'single') + display;
-  const [draft, setDraft] = useState<{
-    signature: string;
-    day: string | null;
-    text: string | null;
-  }>({ signature, day: null, text: null });
+  const start = typeof selected === 'string' ? selected : selected?.start;
+  const end = typeof selected === 'string' ? undefined : selected?.end;
+  const signature = [popup.open, range, start, end].join('/');
+  const [draft, setDraft] = useState<{ signature: string; day: string | null }>(
+    {
+      signature,
+      day: null,
+    }
+  );
   const themeClass = useThemeClassName(theme);
 
   if (draft.signature !== signature) {
-    setDraft({ signature, day: null, text: null });
+    setDraft({ signature, day: null });
   }
 
   function commit(next: Selection) {
-    setDraft({ signature, day: null, text: null });
+    setDraft({ signature, day: null });
 
     if (!controlled) {
       setLocal(next);
@@ -69,20 +70,6 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
     }
   }
 
-  function applyText() {
-    if (draft.text === null) {
-      return;
-    }
-
-    const next = parseSelection(draft.text, range);
-
-    if (next !== undefined && formatSelection(next) !== display) {
-      commit(next);
-    } else {
-      setDraft({ signature, day: null, text: null });
-    }
-  }
-
   return (
     <DatePickerProvider
       popup={popup}
@@ -90,26 +77,21 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
       value={selected}
       range={range}
       pending={draft.day}
-      setPending={(day) => setDraft({ signature, day, text: null })}
+      setPending={(day) => setDraft({ signature, day })}
       commit={commit}
-      text={draft.text ?? display}
-      setText={(text) => setDraft({ signature, day: null, text })}
-      applyText={applyText}
+      weekStart={
+        Number.isInteger(weekStart) && weekStart >= 0 && weekStart <= 6
+          ? weekStart
+          : 1
+      }
+      locale={locale}
+      minDate={minDate}
+      maxDate={maxDate}
+      maxRangeDays={maxRangeDays}
     >
       <div
         role="presentation"
         {...rest}
-        onBlur={(e) => {
-          onBlur?.(e);
-
-          if (
-            !e.defaultPrevented &&
-            !e.currentTarget.contains(e.relatedTarget) &&
-            !popup.surface.current?.contains(e.relatedTarget)
-          ) {
-            applyText();
-          }
-        }}
         ref={ref}
         className={cx(s.date_picker, themeClass, className)}
       >
@@ -120,4 +102,9 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
 });
 
 Root.displayName = 'DatePicker';
-export const DatePicker = Object.assign(Root, { Input, Popup, Calendar });
+export const DatePicker = Object.assign(Root, {
+  Trigger,
+  Input,
+  Popup,
+  Calendar,
+});

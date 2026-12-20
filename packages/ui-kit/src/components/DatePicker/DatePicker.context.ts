@@ -2,6 +2,7 @@ import { createContext } from 'react';
 
 import { createComponentContext } from '@ui-kit/lib/react/createComponentContext';
 
+import type { DatePickerWeekStart } from './DatePicker.props';
 import type { usePickerPopup } from './usePickerPopup';
 import type { Selection } from './dates';
 
@@ -13,9 +14,11 @@ interface PickerState {
   pending: string | null;
   setPending: (day: string | null) => void;
   commit: (value: Selection) => void;
-  text: string;
-  setText: (text: string | null) => void;
-  applyText: () => void;
+  locale?: string;
+  weekStart: DatePickerWeekStart;
+  minDate?: string;
+  maxDate?: string;
+  maxRangeDays?: number;
 }
 
 export const [DatePickerProvider, useDatePicker] =

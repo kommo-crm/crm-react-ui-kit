@@ -2,6 +2,8 @@ import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 
 import type { DatePickerThemeType } from './DatePicker.themes';
 
+export type DatePickerWeekStart = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
 export interface DatePickerRange {
   /**
    * First included day in YYYY-MM-DD format.
@@ -38,6 +40,23 @@ export type DatePickerProps = Omit<
    */
   theme: DatePickerThemeType;
   /**
+   * Language used for month names, day labels and announcements.
+   */
+  locale?: string;
+  /**
+   * First weekday, starting at zero for Sunday.
+   * @default 1
+   */
+  weekStart?: DatePickerWeekStart;
+  /**
+   * Earliest selectable day, inclusive, in YYYY-MM-DD format.
+   */
+  minDate?: string;
+  /**
+   * Latest selectable day, inclusive, in YYYY-MM-DD format.
+   */
+  maxDate?: string;
+  /**
    * Controls whether the popup is open.
    */
   isOpen?: boolean;
@@ -60,11 +79,19 @@ export type DatePickerProps = Omit<
          * @default 'single'
          */
         mode?: 'single';
+        /**
+         * Range length applies only in range mode.
+         */
+        maxRangeDays?: never;
       } & SelectionProps<string>)
     | ({
         /**
          * Selects an inclusive pair of calendar days.
          */
         mode: 'range';
+        /**
+         * Maximum number of calendar days, counting both endpoints.
+         */
+        maxRangeDays?: number;
       } & SelectionProps<DatePickerRange>)
   );

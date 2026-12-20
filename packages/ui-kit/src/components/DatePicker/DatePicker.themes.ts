@@ -1,4 +1,4 @@
-export const DatePickerTheme = {
+export const DatePickerPrimaryTheme = {
   '--crm-ui-kit-date-picker-input-background-color':
     'var(--crm-ui-kit-palette-background-primary)',
   '--crm-ui-kit-date-picker-calendar-background-color':
@@ -74,4 +74,4 @@ export const DatePickerTheme = {
   '--crm-ui-kit-date-picker-day-emphasis-font-weight': '700',
 };
 
-export type DatePickerThemeType = typeof DatePickerTheme;
+export type DatePickerThemeType = typeof DatePickerPrimaryTheme;

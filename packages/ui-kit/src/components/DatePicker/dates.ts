@@ -39,45 +39,6 @@ export const isRange = (
   isDay(value.end) &&
   value.start <= value.end;
 
-export const formatSelection = (value: Selection) => {
-  if (!value) {
-    return '';
-  }
-
-  const days = typeof value === 'string' ? [value] : [value.start, value.end];
-
-  return days.map((day) => day.split('-').reverse().join('.')).join(' - ');
-};
-
-export const parseSelection = (
-  text: string,
-  range: boolean
-): Selection | undefined => {
-  if (!text.trim()) {
-    return null;
-  }
-
-  const parts = text.trim().split(/\s+-\s+/);
-
-  if (!parts.every((part) => /^\d{2}\.\d{2}\.\d{4}$/.test(part))) {
-    return undefined;
-  }
-
-  const days = parts.map((part) => part.split('.').reverse().join('-'));
-
-  if (days.length !== (range ? 2 : 1) || !days.every(isDay)) {
-    return undefined;
-  }
-
-  if (!range) {
-    return days[0];
-  }
-
-  const [start, end] = days.sort();
-
-  return { start, end };
-};
-
 export const offsetDay = (key: string, count: number) => {
   const date = parseDay(key);
 
@@ -98,3 +59,47 @@ export const offsetMonth = (key: string, count: number) => {
 
   return dayKey(date);
 };
+
+const FIRST_DAY = '0001-01-01';
+const LAST_DAY = '9999-12-31';
+
+/**
+ * Returns the selectable interval, or null for invalid limits.
+ */
+export function calendarBounds(
+  minimum = FIRST_DAY,
+  maximum = LAST_DAY,
+  maxRangeDays?: number,
+  pending?: string | null
+) {
+  if (
+    !isDay(minimum) ||
+    !isDay(maximum) ||
+    minimum > maximum ||
+    (maxRangeDays !== undefined &&
+      (!Number.isInteger(maxRangeDays) || maxRangeDays < 1))
+  ) {
+    return null;
+  }
+
+  if (
+    maxRangeDays === undefined ||
+    !pending ||
+    pending < minimum ||
+    pending > maximum
+  ) {
+    return { minimum, maximum };
+  }
+
+  const start = parseDay(pending).valueOf();
+  const span = (maxRangeDays - 1) * 86400000;
+
+  return {
+    minimum: dayKey(
+      new Date(Math.max(parseDay(minimum).valueOf(), start - span))
+    ),
+    maximum: dayKey(
+      new Date(Math.min(parseDay(maximum).valueOf(), start + span))
+    ),
+  };
+}

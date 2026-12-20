@@ -11,19 +11,36 @@ import React, {
 } from 'react';
 import cx from 'classnames';
 
+import type { DatePickerWeekStart } from '../../DatePicker.props';
 import { InDatePickerPopup, useDatePicker } from '../../DatePicker.context';
-import { isDay, offsetDay, offsetMonth, parseDay, todayKey } from '../../dates';
+import {
+  calendarBounds,
+  isDay,
+  offsetDay,
+  offsetMonth,
+  parseDay,
+  todayKey,
+} from '../../dates';
 
 import s from './DatePickerCalendar.module.css';
 
 export type DatePickerCalendarProps = Omit<
   ComponentPropsWithoutRef<'div'>,
   'children'
->;
+> & {
+  /**
+   * Controls whether the visible month caption includes its year.
+   */
+  captionFormat?: 'month-year' | 'month';
+};
 const DISPLAY_NAME = 'DatePicker.Calendar';
 
-function keyboardTarget(day: string, key: string) {
-  const weekday = (parseDay(day).getUTCDay() + 6) % 7;
+function keyboardTarget(
+  day: string,
+  key: string,
+  weekStart: DatePickerWeekStart
+) {
+  const weekday = (parseDay(day).getUTCDay() + 7 - weekStart) % 7;
 
   switch (key) {
     case 'ArrowRight':
@@ -48,34 +65,75 @@ function keyboardTarget(day: string, key: string) {
 }
 
 export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
-  ({ className, lang, ...props }, ref) => {
+  ({ className, lang, captionFormat = 'month-year', ...props }, ref) => {
     const inPopup = useContext(InDatePickerPopup);
-    const { range, value, pending, setPending, commit, popup } =
-      useDatePicker(DISPLAY_NAME);
+    const {
+      range,
+      value,
+      pending,
+      setPending,
+      commit,
+      popup,
+      minDate,
+      maxDate,
+      maxRangeDays,
+      locale: pickerLocale,
+      weekStart,
+    } = useDatePicker(DISPLAY_NAME);
     const start = typeof value === 'string' ? value : value?.start;
     const end = typeof value === 'string' ? value : value?.end;
     const signature = [range, start, end].join(':');
     const today = todayKey();
-    const [active, setActive] = useState(start ?? today);
+    const bounds = calendarBounds(
+      minDate,
+      maxDate,
+      range ? maxRangeDays : undefined,
+      pending
+    );
+
+    const clamp = (day: string) => {
+      if (!bounds) {
+        return day;
+      }
+
+      if (day < bounds.minimum) {
+        return bounds.minimum;
+      }
+
+      if (day > bounds.maximum) {
+        return bounds.maximum;
+      }
+
+      return day;
+    };
+
+    const [cursor, setCursor] = useState(start ?? today);
     const [previous, setPrevious] = useState(signature);
+
+    const active = clamp(cursor);
+
+    if (active !== cursor) {
+      setCursor(active);
+    }
 
     if (previous !== signature) {
       setPrevious(signature);
 
       if (active !== start && active !== end) {
-        setActive(start ?? today);
+        setCursor(clamp(start ?? today));
       }
     }
 
     const first = active.slice(0, 7) + '-01';
     const firstCell = offsetDay(
       first,
-      -((parseDay(first).getUTCDay() + 6) % 7)
+      -((parseDay(first).getUTCDay() + 7 - weekStart) % 7)
     );
     const caption = useId();
     const grid = useRef<HTMLDivElement>(null);
     const restoreFocus = useRef(false);
     const locale =
+      pickerLocale ||
       lang ||
       (typeof document !== 'undefined' && document.documentElement.lang) ||
       undefined;
@@ -94,25 +152,41 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
 
       return {
         month: format({ month: 'long', year: 'numeric' }),
+        shortMonth: format({ month: 'long' }),
         day: format({ month: 'long', day: 'numeric', year: 'numeric' }),
         weekdays: Array.from({ length: 7 }, (_, i) =>
-          weekday.format(parseDay(offsetDay('2024-01-01', i))).slice(0, 2)
+          weekday
+            .format(parseDay(offsetDay('2023-12-31', i + weekStart)))
+            .slice(0, 2)
         ),
       };
-    }, [locale]);
+    }, [locale, weekStart]);
+
+    const hasAvailableDates = Boolean(bounds);
 
     useLayoutEffect(() => {
-      if (restoreFocus.current) {
-        grid.current
-          ?.querySelector<HTMLButtonElement>('button[tabindex="0"]')
-          ?.focus();
-      }
+      const container = grid.current;
 
-      restoreFocus.current = false;
-    }, [active]);
+      if (restoreFocus.current && container) {
+        const day = container.querySelector<HTMLButtonElement>(
+          'button[tabindex="0"]'
+        );
+
+        (day ?? container).focus();
+      }
+    }, [active, weekStart, hasAvailableDates]);
+
+    useLayoutEffect(() => {
+      if (
+        pending &&
+        (!bounds || pending < bounds.minimum || pending > bounds.maximum)
+      ) {
+        setPending(null);
+      }
+    }, [pending, bounds, setPending]);
 
     function select(day: string) {
-      setActive(day);
+      setCursor(day);
 
       if (!range) {
         commit(day);
@@ -153,11 +227,14 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
 
       const target = event.target;
 
-      if (!(target instanceof HTMLButtonElement) || !target.dataset.day) {
+      if (
+        !(target instanceof HTMLButtonElement) ||
+        !isDay(target.dataset.day)
+      ) {
         return;
       }
 
-      const next = keyboardTarget(target.dataset.day, event.key);
+      const next = keyboardTarget(target.dataset.day, event.key, weekStart);
 
       if (!next) {
         return;
@@ -165,22 +242,25 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
 
       event.preventDefault();
 
-      if (isDay(next) && next !== active) {
+      if (bounds && isDay(next) && clamp(next) !== active) {
         restoreFocus.current = true;
-        setActive(next);
+        setCursor(clamp(next));
       }
     }
 
     function arrow(direction: -1 | 1) {
       const target = offsetMonth(first, direction);
+      const next = clamp(target);
 
       return (
         <button
           type="button"
           className={s.arrow}
           aria-label={direction === -1 ? 'Previous month' : 'Next month'}
-          disabled={!isDay(target)}
-          onClick={() => setActive(target)}
+          disabled={
+            !bounds || !isDay(target) || next.slice(0, 7) !== target.slice(0, 7)
+          }
+          onClick={() => setCursor(next)}
         >
           <svg className={s.chevron} aria-hidden="true" viewBox="0 0 4 9">
             <path
@@ -200,8 +280,10 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
 
     function cell(day: string) {
       const date = parseDay(day);
-      const disabled = day.slice(0, 7) !== first.slice(0, 7);
-      const selected = !!from && !!to && !disabled && day >= from && day <= to;
+      const inMonth = day.slice(0, 7) === first.slice(0, 7);
+      const disabled =
+        !inMonth || !bounds || day < bounds.minimum || day > bounds.maximum;
+      const selected = !!from && !!to && inMonth && day >= from && day <= to;
       const isStart = selected && day === from;
       const isEnd = selected && day === to;
       const isToday = day === today && !disabled;
@@ -229,7 +311,7 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
             aria-label={labels.day.format(date)}
             aria-current={isToday ? 'date' : undefined}
             disabled={disabled}
-            tabIndex={day === active ? 0 : -1}
+            tabIndex={!disabled && day === active ? 0 : -1}
             onClick={() => select(day)}
           >
             {date.getUTCDate()}
@@ -241,7 +323,7 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
     return (
       <div
         {...props}
-        lang={lang}
+        lang={locale}
         ref={ref}
         role="group"
         className={cx(s.calendar, value && s.filled, className)}
@@ -249,7 +331,10 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
         <div className={s.caption}>
           {arrow(-1)}
           <span id={caption} aria-live="polite">
-            {labels.month.format(parseDay(first))}
+            {(captionFormat === 'month'
+              ? labels.shortMonth
+              : labels.month
+            ).format(parseDay(first))}
           </span>
           {arrow(1)}
         </div>
@@ -261,11 +346,24 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
           ))}
         </div>
         <div
+          onFocus={() => {
+            restoreFocus.current = true;
+          }}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) {
+              restoreFocus.current = false;
+            }
+          }}
           onKeyDown={handleKeyDown}
           tabIndex={-1}
           role="grid"
           ref={grid}
-          aria-labelledby={caption}
+          aria-labelledby={captionFormat === 'month' ? undefined : caption}
+          aria-label={
+            captionFormat === 'month'
+              ? labels.month.format(parseDay(first))
+              : undefined
+          }
           aria-multiselectable={range || undefined}
         >
           {Array.from({ length: 6 }, (_, week) => (

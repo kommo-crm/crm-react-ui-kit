@@ -1,10 +1,27 @@
 import React from 'react';
-import { expect } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
 
 import { test } from '@crm-react-ui-kit-e2e/test';
 import { Platform } from '@ui-kit/lib/platform';
 
-import { DatePickerPlayground } from './DatePicker.e2e-playground';
+import {
+  DatePickerPlayground,
+  ScrollablePicker,
+} from './DatePicker.e2e-playground';
+
+async function measureGap(anchor: Locator, dialog: Locator, above = false) {
+  const field = await anchor.boundingBox();
+  const panel = await dialog.boundingBox();
+
+  if (!field || !panel) {
+    return null;
+  }
+
+  return [
+    panel.x - field.x,
+    above ? field.y - panel.y - panel.height : panel.y - field.y - field.height,
+  ];
+}
 
 test.skip(
   ({ platform }) => platform !== Platform.WEB,
@@ -26,25 +43,12 @@ test.describe('DatePicker', () => {
         await mount(
           <DatePickerPlayground isRange={isRange} appearance={appearance} />
         );
-        const input = page.getByRole('textbox');
+        const field = page.getByRole('button', { name: 'Date', exact: true });
         const dialog = page.getByRole('dialog');
 
         await expect(dialog).toHaveCount(0);
-        await input.click();
-        const field = input.locator('..');
-        const gap = () =>
-          page.evaluate(() => {
-            const anchor = document
-              .querySelector('input')!
-              .parentElement!.getBoundingClientRect();
-            const calendar = document
-              .querySelector('[role="group"]')!
-              .getBoundingClientRect();
-
-            return [calendar.left - anchor.left, calendar.top - anchor.bottom];
-          });
-
-        await expect.poll(gap).toEqual([0, 2]);
+        await field.click();
+        await expect.poll(() => measureGap(field, dialog)).toEqual([0, 2]);
         await expect(page.getByRole('row')).toHaveCount(6);
         await expect(page.getByRole('gridcell').first()).toHaveCSS(
           'width',
@@ -74,11 +78,11 @@ test.describe('DatePicker', () => {
         }
 
         await expect(dialog).toHaveCount(0);
-        await expect(input).toHaveValue(
+        await expect(field).toContainText(
           isRange ? '12.10.2026 - 15.10.2026' : '12.10.2026'
         );
-        await expect(input).toBeFocused();
-        await input.press('Alt+ArrowDown');
+        await expect(field).toBeFocused();
+        await field.press('Space');
         await expect(day).toBeFocused();
 
         if (isRange) {
@@ -87,11 +91,132 @@ test.describe('DatePicker', () => {
 
         await page.keyboard.press('Escape');
         await expect(dialog).toHaveCount(0);
-        await expect(input).toBeFocused();
-        await input.click();
+        await expect(field).toBeFocused();
+        await field.click();
         await page.mouse.click(1, 1);
         await expect(dialog).toHaveCount(0);
       }
     );
   }
+
+  test('mask, inclusive range limits and the month caption', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    const picker = await mount(
+      <DatePickerPlayground
+        isRange
+        appearance={appearance}
+        withBounds
+        mask="MM/DD/YYYY"
+      />
+    );
+    const trigger = page.getByRole('button', { name: 'Date', exact: true });
+
+    await expect(trigger).toContainText('10/06/2026 - 10/10/2026');
+    await trigger.focus();
+    await page.keyboard.type('letters123');
+    await expect(trigger).toContainText('10/06/2026 - 10/10/2026');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await picker.update(
+      <DatePickerPlayground
+        isRange
+        appearance={appearance}
+        withBounds
+        mask="YYYY/MM/DD"
+      />
+    );
+    await expect(trigger).toContainText('2026/10/06 - 2026/10/10');
+    await trigger.press('Enter');
+    await expect(
+      page.getByRole('grid', { name: 'October 2026' })
+    ).toBeVisible();
+    await expect(page.getByText('October', { exact: true })).toBeVisible();
+    const day = (date: number) =>
+      page.getByRole('button', { name: 'October ' + date + ', 2026' });
+
+    await expect(day(4)).toBeDisabled();
+    await expect(day(21)).toBeDisabled();
+    await day(10).click();
+    await expect(day(5)).toBeEnabled();
+    await expect(day(16)).toBeEnabled();
+    await expect(day(17)).toBeDisabled();
+    await day(16).click();
+    await expect(trigger).toContainText('2026/10/10 - 2026/10/16');
+    await expect(trigger).toBeFocused();
+  });
+
+  test('custom trigger and independent language and week start', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    const props = { appearance, withCustomTrigger: true, isRange: false };
+    const picker = await mount(
+      <DatePickerPlayground {...props} locale="en-US" weekStart={0} />
+    );
+    const trigger = page.getByRole('button', { name: 'Reschedule' });
+
+    await trigger.press('Enter');
+    await expect(
+      page.getByRole('button', { name: 'October 6, 2026' })
+    ).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(
+      page.getByRole('button', { name: 'October 4, 2026' })
+    ).toBeFocused();
+    await picker.update(
+      <DatePickerPlayground {...props} locale="fr-FR" weekStart={0} />
+    );
+    await expect(
+      page.getByRole('grid', { name: 'octobre 2026' })
+    ).toBeVisible();
+    await page.keyboard.press('End');
+    await expect(
+      page.getByRole('button', { name: '10 octobre 2026', exact: true })
+    ).toBeFocused();
+    await picker.update(
+      <DatePickerPlayground {...props} locale="fr-FR" weekStart={1} />
+    );
+    await page.keyboard.press('Home');
+    await expect(
+      page.getByRole('button', { name: '5 octobre 2026', exact: true })
+    ).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+  });
+
+  test('places the popup below, above or below with scrolling', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(<ScrollablePicker appearance={appearance} />);
+    const trigger = page.getByRole('button', { name: 'Choose day' });
+    const dialog = page.getByRole('dialog');
+    const scrollport = page.getByTestId('scrollport');
+    const readScroll = () =>
+      scrollport.evaluate((element) => element.scrollTop);
+
+    for (const offset of [360, 20, 165]) {
+      await scrollport.evaluate((element, top) => {
+        element.scrollTop = top;
+      }, offset);
+      await trigger.click();
+      await expect
+        .poll(() => measureGap(trigger, dialog, offset === 20))
+        .toEqual([0, 2]);
+
+      if (offset === 165) {
+        await expect.poll(readScroll).toBeGreaterThan(offset);
+      } else {
+        await expect.poll(readScroll).toBe(offset);
+      }
+
+      await page.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0);
+      await expect(trigger).toBeFocused();
+    }
+  });
 });

@@ -1,30 +1,65 @@
 # DatePicker
 
-Compose a text field and a calendar popup under one root. The root owns the selection and theme. Mount DatePicker.Calendar directly under the root for an always-visible editor.
+Use a button to open a calendar for a single date or an inclusive range. The root owns the selection, popup visibility and theme. Render the calendar directly inside the root for an inline picker.
 
 ```tsx
 import {
   DatePicker,
-  DatePickerTheme,
+  DatePickerPrimaryTheme,
 } from '@kommo-crm/crm-react-ui-kit/DatePicker';
 
-<DatePicker theme={DatePickerTheme} mode="range" defaultValue={null}>
-  <DatePicker.Input aria-label="Travel dates" />
-  <DatePicker.Popup>
-    <DatePicker.Calendar aria-label="Travel calendar" />
+<DatePicker theme={DatePickerPrimaryTheme} defaultValue="2026-10-06">
+  <DatePicker.Trigger asChild>
+    <DatePicker.Input aria-label="Travel date" mask="MM/DD/YYYY" />
+  </DatePicker.Trigger>
+  <DatePicker.Popup aria-label="Choose a travel date">
+    <DatePicker.Calendar />
   </DatePicker.Popup>
 </DatePicker>;
 ```
 
-Click the field or use Alt+ArrowDown to open the popup. A day selection closes it. In range mode it stays open until both dates are selected. Escape dismisses unfinished selection and returns focus to the field. Supply isOpen and onOpen to control visibility or isDefaultOpen to start open.
+## Trigger and field
 
-Single selection uses a Gregorian date string in YYYY-MM-DD format. A range has inclusive start and end dates. Null clears the selection. Supply value and onChange for a controlled editor or defaultValue to initialize an uncontrolled editor. A range is reported after the second selection, including when both ends are the same day.
+`DatePicker.Trigger` renders a button. Pass text, an icon or both as children. With `asChild`, supply one focusable button component that forwards its props and ref. An icon-only trigger needs an accessible name. The trigger anchors the dialog and receives focus after selection or Escape.
 
-The field displays DD.MM.YYYY dates. Enter or leaving the editor applies valid input. Escape discards unfinished input. The calendar begins its week on Monday. Its lang attribute sets the language of month and weekday labels. Arrow keys move by day or week. Home and End move to the ends of the week. Page Up and Page Down move by month. Escape cancels a pending range.
+`DatePicker.Input` is the supplied button styled as a field. Activate it to pick from the calendar. Typing and pasting leave the value unchanged. Its default contents are a decorative icon and the formatted selection. Use the parts to change their order or omit the icon.
 
-| Part                | Ref and native attributes            | Applies to                                   |
-| ------------------- | ------------------------------------ | -------------------------------------------- |
-| DatePicker          | Wrapper div                          | Theme and selection for the subtree          |
-| DatePicker.Input    | Text input, className on its wrapper | Field, icon and entered date                 |
-| DatePicker.Popup    | Portalled dialog                     | Calendar position and dismissal              |
-| DatePicker.Calendar | Calendar div                         | Caption, weekdays, days and range highlights |
+```tsx
+<DatePicker.Trigger asChild>
+  <DatePicker.Input aria-label="Reporting period" mask="YYYY-MM-DD">
+    <DatePicker.Input.Value />
+    <DatePicker.Input.Icon />
+  </DatePicker.Input>
+</DatePicker.Trigger>
+```
+
+Pass the user's date format to `Input.mask`. Supported masks are `DD.MM.YYYY` (default), `DD/MM/YYYY`, `MM/DD/YYYY`, `YYYY/MM/DD` and `YYYY-MM-DD`. Changing the mask reformats both ends of a range and preserves the selection. A range uses the separator `-`. The field is visually empty when its value is null.
+
+## Selection and calendar
+
+Single selection uses a Gregorian calendar date in `YYYY-MM-DD` format. Range mode uses an object with inclusive `start` and `end` dates. Use `value` and `onChange` for a controlled picker or `defaultValue` for an uncontrolled one. Pass `null` for an empty selection. The first day of a range starts a draft. The second commits the ordered range, including a one-day range if both dates match.
+
+```tsx
+<DatePicker
+  theme={DatePickerPrimaryTheme}
+  mode="range"
+  locale="en-US"
+  weekStart={0}
+  minDate="2026-10-05"
+  maxDate="2026-10-20"
+  maxRangeDays={7}
+  defaultValue={{ start: '2026-10-06', end: '2026-10-10' }}
+>
+  <DatePicker.Calendar captionFormat="month" />
+</DatePicker>
+```
+
+`locale` sets the language of calendar labels. `weekStart` sets the first column independently, from 0 (Sunday) through 6 (Saturday), and defaults to 1 (Monday). The caption shows the month and year by default. With `captionFormat="month"`, the grid's accessible name still includes the year.
+
+`minDate` and `maxDate` are inclusive. In range mode, `maxRangeDays` counts both endpoints. With the limits above, choosing October 10 allows October 5 through 16 for the second day.
+
+## Popup and keyboard
+
+Place one trigger and one popup in the same root. Supply `isOpen` and `onOpen` to control visibility or `isDefaultOpen` to start open. The non-modal dialog aligns to the trigger with a 2 px gap. It prefers the space below, then the space above. When neither side fits the whole calendar, it opens below and scrolls the nearest scrollable container as far as needed and available.
+
+Enter or Space opens the calendar. Arrow keys move by day or week, Home and End move to the bounds of the configured week, and Page Up and Page Down change the month. Selecting a date or completing a range closes the popup. Escape discards an unfinished range and restores focus to the trigger. Clicking outside dismisses the calendar and leaves focus with the clicked control. An inline calendar stays visible after selection.
