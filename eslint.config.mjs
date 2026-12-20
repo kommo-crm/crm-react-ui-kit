@@ -48,7 +48,7 @@ export default tseslint.config(
       'storybook-static',
       '**/storybook-static',
       '__diff_output__',
-      'playwright/.cache',
+      '**/playwright/.cache',
       '**/playwright-report',
       'coverage',
     ],
