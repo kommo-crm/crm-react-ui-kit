@@ -6,21 +6,21 @@ Ready-to-use React components that implement the design of [Kommo](https://www.k
 
 ## Installation
 
-| npm | yarn | pnpm |
-| --- | --- | --- |
+| npm                                 | yarn                                   | pnpm                                   |
+| ----------------------------------- | -------------------------------------- | -------------------------------------- |
 | `npm i @kommo-crm/crm-react-ui-kit` | `yarn add @kommo-crm/crm-react-ui-kit` | `pnpm add @kommo-crm/crm-react-ui-kit` |
 
 ## Commands
 
 Run from the monorepo root or from this package directory:
 
-| Command | Description |
-| --- | --- |
-| `yarn build` | Build the library |
-| `yarn lint` | Lint the source |
-| `yarn test` | Run unit tests |
-| `yarn test:e2e` | Run Playwright screenshot tests (requires Docker) |
-| `yarn test:e2e:update-snapshots` | Regenerate screenshots |
+| Command                          | Description                                       |
+| -------------------------------- | ------------------------------------------------- |
+| `yarn build`                     | Build the library                                 |
+| `yarn lint`                      | Lint the source                                   |
+| `yarn test`                      | Run unit tests                                    |
+| `yarn test:e2e`                  | Run Playwright screenshot tests (requires Docker) |
+| `yarn test:e2e:update-snapshots` | Regenerate screenshots                            |
 
 ## Testing
 
