@@ -3,12 +3,9 @@ import type { Meta, StoryObj } from '@storybook/react';
 
 import { action } from '@storybook/addon-actions';
 
-import { i18n } from '@i18n';
-
 import { CanvasCentered } from '@storybook-utils/constants';
 
 import { Text, TextPrimaryTheme } from '@ui-kit/components/Text';
-import { Link, LinkPrimaryTheme } from '@ui-kit/components/Link';
 
 import { Callout } from '..';
 
@@ -26,12 +23,10 @@ const themeMap = {
   CalloutErrorTheme,
 };
 
-const NARROW_PARENT_STYLE = { width: 240 };
-
 const USAGE = `
-import { Callout, CalloutInfoTheme } from '@kommo-crm/crm-react-ui-kit/Callout';
 import { Text, TextPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Text';
-import { Link, LinkPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Link';
+
+import { Callout, CalloutInfoTheme } from '@kommo-crm/crm-react-ui-kit/Callout';
 
 function App() {
   const handleClose = () => {
@@ -41,24 +36,14 @@ function App() {
   return (
     <Callout theme={CalloutInfoTheme} onClose={handleClose}>
       <Text theme={TextPrimaryTheme} size="l">
-        ${i18n.t('Callout shared inbox')}{' '}
-        <Link theme={LinkPrimaryTheme} href="#">
-          ${i18n.t('Learn more')}
-        </Link>
+        Lorem ipsum dolor sit amet consectetur adipisicing elit. Doloribus ipsam
+        ducimus inventore minima optio error unde incidunt atque. Minima,
+        maxime?
       </Text>
     </Callout>
   );
 }
 `;
-
-const SharedInboxMessage = (
-  <Text theme={TextPrimaryTheme} size="l">
-    {i18n.t('Callout shared inbox')}{' '}
-    <Link theme={LinkPrimaryTheme} href="#">
-      {i18n.t('Learn more')}
-    </Link>
-  </Text>
-);
 
 const meta = {
   title: 'Components/Callout',
@@ -81,7 +66,14 @@ const meta = {
   },
   args: {
     theme: CalloutInfoTheme,
-    children: SharedInboxMessage,
+    children: (
+      <Text theme={TextPrimaryTheme} size="l">
+        Lorem ipsum dolor sit amet consectetur adipisicing elit. Doloribus ipsam
+        ducimus inventore minima optio error unde incidunt atque. Minima,
+        maxime?
+      </Text>
+    ),
+    onClose: action('onClose'),
   },
   render: (args) => {
     const [isHidden, setIsHidden] = useState(false);
@@ -92,13 +84,7 @@ const meta = {
       setTimeout(() => setIsHidden(false), 1000);
     };
 
-    return (
-      <>
-        {!isHidden && (
-          <Callout {...args} onClose={args.onClose ? handleClose : undefined} />
-        )}
-      </>
-    );
+    return <>{!isHidden && <Callout {...args} onClose={handleClose} />}</>;
   },
 } satisfies Meta<typeof Callout>;
 
@@ -106,65 +92,24 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
-  args: {
-    onClose: action('onClose'),
-  },
-};
-
-export const WithoutCloseButton: Story = {};
-
-export const WithoutIcon: Story = {
-  args: {
-    isIconAvailable: false,
-    onClose: action('onClose'),
-  },
-};
-
-export const NarrowParent: Story = {
-  args: {
-    children: (
-      <Text theme={TextPrimaryTheme} size="l">
-        {i18n.t('Callout long message')}
-      </Text>
-    ),
-    onClose: action('onClose'),
-  },
-  render: (args) => (
-    <div style={NARROW_PARENT_STYLE}>
-      <Callout {...args} />
-    </div>
-  ),
-};
+export const Default: Story = {};
 
 export const CalloutInfo: Story = {
   tags: ['!dev'],
-  args: {
-    theme: CalloutInfoTheme,
-    onClose: action('onClose'),
-  },
+  args: { theme: CalloutInfoTheme },
 };
 
 export const CalloutSuccess: Story = {
   tags: ['!dev'],
-  args: {
-    theme: CalloutSuccessTheme,
-    onClose: action('onClose'),
-  },
+  args: { theme: CalloutSuccessTheme },
 };
 
 export const CalloutWarning: Story = {
   tags: ['!dev'],
-  args: {
-    theme: CalloutWarningTheme,
-    onClose: action('onClose'),
-  },
+  args: { theme: CalloutWarningTheme },
 };
 
 export const CalloutError: Story = {
   tags: ['!dev'],
-  args: {
-    theme: CalloutErrorTheme,
-    onClose: action('onClose'),
-  },
+  args: { theme: CalloutErrorTheme },
 };
