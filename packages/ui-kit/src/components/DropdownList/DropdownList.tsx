@@ -1,112 +1,67 @@
-import React, { forwardRef, type ReactNode } from 'react';
+import React, { forwardRef, MutableRefObject } from 'react';
 import cx from 'classnames';
+import { useKeyboardListNavigation } from '@kommo-crm/react-hooks';
 
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 
-import {
-  ScrollArea,
-  ScrollAreaSurfaceTheme,
-  type ScrollAreaThemeType,
-} from '@ui-kit/components/ScrollArea';
+import { CustomScrollClassName } from '@ui-kit/stylesheets/utils/BaseClasses';
 
-import {
-  DropdownListProps,
-  DropdownListSectionProps,
-  DropdownListViewportProps,
-} from './DropdownList.props';
+import { noop } from '@ui-kit/utils';
+
+import { DropdownListProps } from './DropdownList.props';
 import { DropdownListThemeType } from './DropdownList.theme';
 
 import s from './DropdownList.module.css';
 
-type D = HTMLDivElement;
+type L = HTMLUListElement;
 
-/**
- * Surface scrollbar with a square track, as in the opened Select of the design.
- */
-const scrollAreaTheme: ScrollAreaThemeType = {
-  ...ScrollAreaSurfaceTheme,
-  '--crm-ui-kit-scroll-area-track-border-radius': '0',
-};
-
-/**
- * Checks whether React renders anything for the node:
- * `null`, booleans and an empty string render nothing.
- */
-export const isRendered = (node: ReactNode) => {
-  return (
-    node !== null &&
-    node !== undefined &&
-    node !== '' &&
-    typeof node !== 'boolean'
-  );
-};
-
-/**
- * The list box: the border, the radius and the theme. Its parts stand
- * in a column in the order they are given.
- */
-export const DropdownList = forwardRef<D, DropdownListProps>((props, ref) => {
-  const { className = '', theme, children, isOpened, ...rest } = props;
+export const DropdownList = forwardRef<L, DropdownListProps>((props, ref) => {
+  const {
+    className = '',
+    theme,
+    children,
+    isOpened,
+    hoveredIndex = 0,
+    onSelect = noop,
+    onToggle = noop,
+    onHoveredIndexChange = noop,
+    ...rest
+  } = props;
 
   const themeClassName = useThemeClassName<DropdownListThemeType>(theme);
 
+  const { onKeyDown } = useKeyboardListNavigation({
+    itemsLength: React.Children.toArray(children).length,
+    onSelect,
+    onToggle,
+    isOpened,
+    listRef: ref as MutableRefObject<HTMLUListElement>,
+    hoveredIndex,
+    onHoveredIndexChange,
+  });
+
   return (
     isOpened && (
-      <div
+      <ul
+        onKeyDown={onKeyDown}
         ref={ref}
-        className={cx(s.list, themeClassName, className)}
+        tabIndex={0}
+        className={cx(
+          CustomScrollClassName,
+          s.list,
+          themeClassName,
+          {
+            [s.opened]: isOpened,
+          },
+          className
+        )}
+        role="list"
         {...rest}
       >
         {children}
-      </div>
+      </ul>
     )
   );
 });
 
 DropdownList.displayName = 'DropdownList';
-
-/**
- * The part of the list box that scrolls under the scroll bar.
- */
-export const DropdownListViewport = forwardRef<D, DropdownListViewportProps>(
-  (props, ref) => {
-    const { className, ...rest } = props;
-
-    return (
-      <ScrollArea
-        ref={ref}
-        className={cx(s.scroll_area, className)}
-        theme={scrollAreaTheme}
-        {...rest}
-      />
-    );
-  }
-);
-
-DropdownListViewport.displayName = 'DropdownList.Viewport';
-
-/**
- * A part of the list box above the options.
- */
-export const DropdownListHeader = forwardRef<D, DropdownListSectionProps>(
-  (props, ref) => {
-    const { className, ...rest } = props;
-
-    return <div ref={ref} className={cx(s.header, className)} {...rest} />;
-  }
-);
-
-DropdownListHeader.displayName = 'DropdownList.Header';
-
-/**
- * A part of the list box under the options.
- */
-export const DropdownListFooter = forwardRef<D, DropdownListSectionProps>(
-  (props, ref) => {
-    const { className, ...rest } = props;
-
-    return <div ref={ref} className={cx(s.footer, className)} {...rest} />;
-  }
-);
-
-DropdownListFooter.displayName = 'DropdownList.Footer';

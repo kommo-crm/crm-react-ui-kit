@@ -25,8 +25,6 @@ export default {
   'Custom Themes': 'Custom Themes',
   'Autosize': 'Autosize',
   'Directions': 'Directions',
-  'With Footer': 'With Footer',
-  'Collision Boundary': 'Collision Boundary',
   'Modes': 'Modes',
   'Vertical Menu': 'Vertical Menu',
   'Type': 'Type',
@@ -86,15 +84,6 @@ export default {
     'Minimize chat apps within a single button',
 
   /* Select */
-  'Never auto-close': 'Never auto-close',
-  '1 hour': '1 hour',
-  '1 day': '1 day',
-  '3 days': '3 days',
-  '1 week': '1 week',
-  'Hours': 'Hours',
-  'Minutes': 'Minutes',
-  'h': 'h',
-  'm': 'm',
   'Really very long option':
     'Really very loooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooong option',
   'Custom items with icons': 'Custom items with icons',

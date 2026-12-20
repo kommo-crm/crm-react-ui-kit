@@ -2,9 +2,6 @@ import React from 'react';
 
 import { ItemProps } from './components/Item/Item.props';
 import { ListProps } from './components/List/List.props';
-import { ContentProps } from './components/Content/Content.props';
-import { OptionListProps } from './components/OptionList/OptionList.props';
-import { FooterProps } from './components/Footer/Footer.props';
 import { SelectItem } from './Select.types';
 import { ValueProps } from './components/Value/Value.props';
 import { ArrowProps } from './components/Arrow/Arrow.props';
@@ -64,9 +61,7 @@ export type SelectProps = {
    */
   onChange?: (item: SelectItem) => void;
   /**
-   * Reports a request to open or close the list. With `isOpen`, the parent
-   * applies the request by updating the prop. Selecting an option in a
-   * controlled list also requests a close.
+   * A callback that works out when opening/closing a select.
    */
   onOpenChange?: (open: boolean) => void;
   /**
@@ -78,7 +73,7 @@ export type SelectProps = {
    */
   children?: React.ReactNode;
   /**
-   * Controls whether the list is open.
+   * Flag whether the list is open.
    */
   isOpen?: boolean;
   /**
@@ -89,13 +84,9 @@ export type SelectProps = {
 
 export type SelectContextProps = BaseSelectProps & {
   /**
-   * Requests an open state change and returns whether the event was handled.
+   * Callback for the opening.
    */
-  onOpen: (isOpen: boolean) => boolean;
-  /**
-   * The trigger handles its own clicks, including when it keeps the list open.
-   */
-  buttonRef: React.RefObject<HTMLButtonElement>;
+  onOpen: (isOpen: boolean) => void;
   /**
    * A callback for changing the selected element.
    */
@@ -108,15 +99,6 @@ export type SelectContextProps = BaseSelectProps & {
    * Flag whether the list is open.
    */
   isOpened: boolean;
-  /**
-   * Callback on the focus leaving the list for an element outside it:
-   * closes the list and leaves the focus on that element.
-   */
-  onFocusLeave: () => void;
-  /**
-   * Checks whether the list has closed because the focus left it.
-   */
-  isFocusLeft: () => boolean;
 };
 
 export type SelectType = React.ForwardRefExoticComponent<
@@ -126,25 +108,6 @@ export type SelectType = React.ForwardRefExoticComponent<
    * List component.
    */
   List: React.ForwardRefExoticComponent<ListProps>;
-  /**
-   * List box component: the border, the portal, the placement and
-   * the closing on a click outside or a focus leave.
-   */
-  Content: React.ForwardRefExoticComponent<
-    ContentProps & React.RefAttributes<HTMLDivElement>
-  >;
-  /**
-   * Options component inside the list box: the options under the scroll bar.
-   */
-  Viewport: React.ForwardRefExoticComponent<
-    OptionListProps & React.RefAttributes<HTMLUListElement>
-  >;
-  /**
-   * Footer component inside the list box: the content under the options.
-   */
-  Footer: React.ForwardRefExoticComponent<
-    FooterProps & React.RefAttributes<HTMLDivElement>
-  >;
   /**
    * Button component.
    */

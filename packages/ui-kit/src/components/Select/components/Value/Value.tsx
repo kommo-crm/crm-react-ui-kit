@@ -38,11 +38,7 @@ export const Value = forwardRef<S, ValueProps>((props, ref) => {
     <>
       {getContent()}
 
-      <VisuallyHiddenInput
-        name={name}
-        type="hidden"
-        value={value?.value ?? ''}
-      />
+      <VisuallyHiddenInput name={name} type="hidden" value={value?.value} />
     </>
   );
 });

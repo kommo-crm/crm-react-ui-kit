@@ -18,39 +18,26 @@ type I = HTMLButtonElement;
 
 export const Button = forwardRef<I, ButtonProps>((props, ref) => {
   const { theme, ...rest } = props;
-  const {
-    isDisabled,
-    onOpen,
-    isOpened,
-    isInvalid,
-    value,
-    isFocusLeft,
-    buttonRef,
-  } = useSelectContext(DISPLAY_NAME);
+  const { isDisabled, onOpen, isOpened, isInvalid, value } =
+    useSelectContext(DISPLAY_NAME);
 
   const selectButtonRef = useRef<HTMLButtonElement>(null);
-  /**
-   * Only the built-in click handler already requests the toggle.
-   * A trigger with a custom handler still participates in outside dismissal.
-   */
-  const toggleRef = rest.onClick || rest.onToggle ? null : buttonRef;
 
   const handleToggle = useCallback(() => {
     onOpen(!isOpened);
-  }, [onOpen, isOpened]);
+  }, [onOpen]);
 
   useEffect(() => {
     return () => {
       /**
        * This is necessary so that after closing the list,
-       * the focus remains on the button. The focus that has left the list
-       * for another element stays there.
+       * the focus remains on the button.
        */
-      if (isOpened && !isFocusLeft()) {
+      if (isOpened) {
         selectButtonRef.current?.focus();
       }
     };
-  }, [isOpened, isFocusLeft]);
+  }, [isOpened]);
 
   /**
    *  Native tooltip for the trigger reflects the currently selected item so the
@@ -61,7 +48,7 @@ export const Button = forwardRef<I, ButtonProps>((props, ref) => {
 
   return (
     <SelectButton
-      ref={mergeRefs(selectButtonRef, toggleRef, ref)}
+      ref={mergeRefs(selectButtonRef, ref)}
       onToggle={handleToggle}
       title={title}
       theme={theme}

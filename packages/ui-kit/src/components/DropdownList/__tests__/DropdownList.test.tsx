@@ -1,82 +1,39 @@
-import React, { createRef } from 'react';
-import { render, screen } from '@testing-library/react';
+import React, { useRef } from 'react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
-import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
+import { DropdownList, DropdownListTheme, DropdownListProps } from '..';
 
-import { noop } from '@ui-kit/utils';
+const DropdownListWithRef = (props: DropdownListProps) => {
+  const listRef = useRef<HTMLUListElement>(null);
 
-import {
-  DropdownList,
-  DropdownListFooter,
-  DropdownListHeader,
-  DropdownListProps,
-  DropdownListTheme,
-  DropdownListViewport,
-  isRendered,
-} from '..';
+  return <DropdownList {...props} ref={listRef} />;
+};
 
-/**
- * jsdom has no ResizeObserver, Radix ScrollArea inside the list needs one.
- */
-class ResizeObserverMock {
-  observe = noop;
-
-  unobserve = noop;
-
-  disconnect = noop;
-}
-
-beforeAll(() => {
-  Object.defineProperty(window, 'ResizeObserver', {
-    configurable: true,
-    value: ResizeObserverMock,
-  });
-});
-
-const renderDropdownList = (
-  props: Partial<DropdownListProps> & React.RefAttributes<HTMLDivElement>
-) => {
+const renderDropdownList = (props: Partial<DropdownListProps>) => {
   return render(
-    <DropdownList theme={DropdownListTheme} isOpened {...props}>
-      {props.children ?? (
-        <ul>
-          <li>Item 1</li>
-          <li>Item 2</li>
-          <li>Item 3</li>
-        </ul>
-      )}
-    </DropdownList>
+    <DropdownListWithRef
+      role="list"
+      theme={DropdownListTheme}
+      isOpened
+      {...props}
+    >
+      <li>Item 1</li>
+      <li>Item 2</li>
+      <li>Item 3</li>
+    </DropdownListWithRef>
   );
 };
 
 describe('DropdownList', () => {
-  itFollowsComponentContract({
-    component: DropdownList,
-    displayName: 'DropdownList',
-    props: { theme: DropdownListTheme, isOpened: true, children: 'Item' },
-  });
-
-  itFollowsComponentContract({
-    component: DropdownListViewport,
-    displayName: 'DropdownList.Viewport',
-    props: { children: 'Options' },
-  });
-
-  itFollowsComponentContract({
-    component: DropdownListHeader,
-    displayName: 'DropdownList.Header',
-    props: { children: 'Header' },
-  });
-
-  itFollowsComponentContract({
-    component: DropdownListFooter,
-    displayName: 'DropdownList.Footer',
-    props: { children: 'Footer' },
-  });
-
   it('should be defined', () => {
     expect(DropdownList).toBeDefined();
+  });
+
+  it('should render as a list element', () => {
+    renderDropdownList({});
+
+    expect(screen.getByRole('list')).toBeInTheDocument();
   });
 
   it('should render children correctly', () => {
@@ -87,67 +44,99 @@ describe('DropdownList', () => {
     expect(screen.getByText('Item 3')).toBeInTheDocument();
   });
 
-  it('should apply custom className to the list box', () => {
-    const ref = createRef<HTMLDivElement>();
+  it('should apply custom className', () => {
+    const customClass = 'my-custom-class';
 
-    renderDropdownList({ className: 'my-custom-class', ref });
+    renderDropdownList({ className: customClass });
 
-    expect(ref.current).toHaveClass('my-custom-class');
+    const element = screen.getByRole('list');
+
+    expect(element).toHaveClass(customClass);
   });
 
-  it('should render nothing when isOpened is false', () => {
-    renderDropdownList({ isOpened: false });
+  it('should call onScroll callback when scrolled', () => {
+    const onScroll = jest.fn();
 
-    expect(screen.queryByText('Item 1')).not.toBeInTheDocument();
+    renderDropdownList({ onScroll });
+
+    const element = screen.getByRole('list');
+
+    fireEvent.scroll(element);
+
+    expect(onScroll).toHaveBeenCalled();
   });
 
-  it('should render the parts in the order they are given', () => {
-    const ref = createRef<HTMLDivElement>();
-    const viewportRef = createRef<HTMLDivElement>();
+  it('should handle keyboard navigation', () => {
+    const onSelect = jest.fn();
+    const onToggle = jest.fn();
 
-    renderDropdownList({
-      ref,
-      children: (
-        <>
-          <DropdownListHeader>Header</DropdownListHeader>
-          <DropdownListViewport ref={viewportRef}>
-            <ul>
-              <li>Item 1</li>
-            </ul>
-          </DropdownListViewport>
-          <DropdownListFooter>Footer</DropdownListFooter>
-        </>
-      ),
+    renderDropdownList({ onSelect, onToggle });
+
+    const element = screen.getByRole('list');
+
+    element.focus();
+
+    fireEvent.keyDown(element, { code: 'Enter' });
+
+    expect(onSelect).toHaveBeenCalledTimes(1);
+
+    fireEvent.keyDown(element, { code: 'Escape' });
+
+    expect(onToggle).toHaveBeenCalledTimes(1);
+  });
+
+  it('should call onHoveredIndexChange when hoveredIndex changes', () => {
+    const onHoveredIndexChange = jest.fn();
+
+    renderDropdownList({ onHoveredIndexChange });
+
+    const element = screen.getByRole('list');
+
+    element.focus();
+
+    act(() => {
+      fireEvent.keyDown(element, { code: 'ArrowDown' });
     });
 
-    const parts = Array.from(ref.current?.children ?? []);
+    expect(onHoveredIndexChange).toHaveBeenCalledWith(1);
 
-    expect(parts).toHaveLength(3);
-    expect(parts[0]).toHaveTextContent('Header');
-    expect(parts[1]).toContainElement(viewportRef.current);
-    expect(parts[2]).toHaveTextContent('Footer');
-    expect(viewportRef.current).toContainElement(screen.getByText('Item 1'));
-    expect(viewportRef.current).not.toHaveTextContent('Header');
-    expect(viewportRef.current).not.toHaveTextContent('Footer');
-  });
-});
+    act(() => {
+      fireEvent.keyDown(element, { code: 'ArrowUp' });
+    });
 
-describe('isRendered', () => {
-  it.each([
-    ['null', null],
-    ['undefined', undefined],
-    ['false', false],
-    ['true', true],
-    ['an empty string', ''],
-  ])('should return false for %s', (_, node) => {
-    expect(isRendered(node)).toBe(false);
+    expect(onHoveredIndexChange).toHaveBeenCalledWith(1);
   });
 
-  it.each([
-    ['zero', 0],
-    ['a string', 'Footer'],
-    ['an element', <span key="span" />],
-  ])('should return true for %s', (_, node) => {
-    expect(isRendered(node)).toBe(true);
+  it('should call onSelect with the correct index', () => {
+    const onSelect = jest.fn();
+
+    renderDropdownList({ onSelect });
+
+    const element = screen.getByRole('list');
+
+    element.focus();
+
+    fireEvent.keyDown(element, { code: 'ArrowDown' });
+    fireEvent.keyDown(element, { code: 'ArrowDown' });
+    fireEvent.keyDown(element, { code: 'Enter' });
+
+    expect(onSelect).toHaveBeenCalledWith(2);
+
+    fireEvent.keyDown(element, { code: 'ArrowUp' });
+    fireEvent.keyDown(element, { code: 'ArrowUp' });
+    fireEvent.keyDown(element, { code: 'Enter' });
+
+    expect(onSelect).toHaveBeenCalledWith(0);
+  });
+
+  it('should not apply the opened styles when isOpened is false', () => {
+    const onSelect = jest.fn();
+    const onHoveredIndexChange = jest.fn();
+
+    renderDropdownList({ isOpened: false, onSelect, onHoveredIndexChange });
+
+    const element = screen.queryByRole('list');
+
+    expect(element).not.toBeInTheDocument();
   });
 });
