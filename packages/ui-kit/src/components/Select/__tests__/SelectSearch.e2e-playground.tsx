@@ -168,7 +168,16 @@ const LoadMoreSelect = () => {
     ]);
   };
 
-  return <TestSelect items={items} isServer onLoadMore={handleLoadMore} />;
+  const onLoadMore = items.length < 30 ? handleLoadMore : undefined;
+
+  return (
+    <TestSelect
+      items={items}
+      isServer
+      onLoadMore={onLoadMore}
+      footer={<button type="button">Add currency</button>}
+    />
+  );
 };
 
 const errorRow = (text: string, link: string) => (

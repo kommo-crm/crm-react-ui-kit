@@ -278,22 +278,43 @@ test.describe('Select Search Behaviour', () => {
         LOADS_ATTRIBUTE
       );
     const viewport = getBox(page).locator('[data-radix-scroll-area-viewport]');
-    const scrollToEnd = () =>
-      viewport.evaluate((node) => {
-        node.scrollTop = node.scrollHeight;
+    const field = getInput(page);
+    const footer = viewport.getByRole('button', { name: 'Add currency' });
+    const options = viewport.getByRole('listbox');
+    const scrollToLastOption = () =>
+      options.evaluate((list) => {
+        list.lastElementChild?.scrollIntoView({ block: 'end' });
       });
+
+    await expect(viewport).toHaveCount(1);
+    await expect(viewport.getByRole('combobox')).toHaveCount(0);
+    await expect(footer).toHaveCount(1);
+    await expect(field).toBeFocused();
+
+    const before = await field.boundingBox();
 
     expect(await loads()).toBe('0');
 
-    await scrollToEnd();
-
-    await expect(getBox(page).getByRole('option')).toHaveCount(20);
+    await scrollToLastOption();
+    await expect(options.getByRole('option')).toHaveCount(20);
     expect(await loads()).toBe('1');
 
-    await scrollToEnd();
-
-    await expect(getBox(page).getByRole('option')).toHaveCount(30);
+    await scrollToLastOption();
+    await expect(options.getByRole('option')).toHaveCount(30);
     expect(await loads()).toBe('2');
+    expect(await viewport.evaluate((node) => node.scrollTop)).toBeGreaterThan(
+      0
+    );
+    expect(await field.boundingBox()).toEqual(before);
+    await expect(field).toBeFocused();
+
+    await field.press('Tab');
+    await expect(footer).toBeFocused();
+    await footer.press('Escape');
+    await expect(getBox(page)).toBeHidden();
+    await expect(
+      page.locator(`.${SEARCH_SELECT_CLASS_NAME} button`)
+    ).toBeFocused();
   });
 });
 
@@ -371,7 +392,7 @@ test.describe('Select Search Design', () => {
 
     const colors = SEARCH_COLORS[appearance];
     const box = getBox(page);
-    const field = box.locator('> div').first();
+    const field = getInput(page).locator('..');
     const icon = field.locator('> span');
     const input = getInput(page);
     const clear = field.locator('> button');
@@ -531,8 +552,11 @@ test.describe('Select Search Design', () => {
 
     const box = getBox(page);
     const boxRect = await box.boundingBox();
-    const field = await box.locator('> div').first().boundingBox();
-    const part = box.locator('> div').nth(1);
+    const field = await getInput(page).locator('..').boundingBox();
+    const part = box
+      .locator('[data-radix-scroll-area-viewport] > div > div')
+      .filter({ has: page.locator('span') })
+      .first();
     const partRect = await part.boundingBox();
     const spinner = await part.locator('span').boundingBox();
 

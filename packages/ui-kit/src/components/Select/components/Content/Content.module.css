@@ -1,0 +1,11 @@
+/**
+ * The loading row fills the space below the fixed field. The same viewport
+ * can still scroll to a footer after that row.
+ */
+.loading_viewport {
+  height: var(--crm-ui-kit-list-max-height);
+}
+
+.loading_viewport > [data-radix-scroll-area-viewport] > div {
+  height: 100%;
+}

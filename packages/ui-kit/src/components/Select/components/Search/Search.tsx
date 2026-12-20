@@ -7,7 +7,7 @@ import React, {
   useLayoutEffect,
   useRef,
 } from 'react';
-import { flushSync } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import cx from 'classnames';
 
 import { Search, type SearchInputAriaProps } from '@ui-kit/components/Search';
@@ -67,6 +67,7 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
     setSearchState,
     registerSearch,
     searchOwner,
+    searchHeader,
     listId,
   } = useSelectListContext(SEARCH_DISPLAY_NAME);
 
@@ -175,6 +176,10 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
    * and the options take the focus instead.
    */
   useLayoutEffect(() => {
+    if (!searchHeader) {
+      return;
+    }
+
     const isMount = !isMountedRef.current;
 
     isMountedRef.current = true;
@@ -186,7 +191,7 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
     if (isMount || document.activeElement === document.body) {
       inputRef.current?.focus({ preventScroll: true });
     }
-  }, [isShown]);
+  }, [isShown, searchHeader]);
 
   const queryRef = useRef(query);
   const onChangeRef = useRef(onChange);
@@ -245,11 +250,11 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
     navigate(event);
   };
 
-  if (!isShown) {
+  if (!isShown || !searchHeader) {
     return null;
   }
 
-  return (
+  return createPortal(
     <Search
       {...rest}
       ref={ref}
@@ -259,7 +264,8 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
       inputRef={inputRef}
       inputAriaProps={inputAriaProps}
       onKeyDown={handleKeyDown}
-    />
+    />,
+    searchHeader
   );
 });
 

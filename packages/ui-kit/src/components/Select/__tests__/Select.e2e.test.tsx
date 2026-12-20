@@ -64,6 +64,13 @@ for (const props of combinations) {
         await mount(
           <SelectPlaygroundItem appearance={appearance} props={props} />
         );
+
+        if (props.hasFooter) {
+          await page
+            .getByText('Footer', { exact: true })
+            .scrollIntoViewIfNeeded();
+        }
+
         await expectScreenshotClippedToContent();
       }
     );
@@ -90,6 +97,13 @@ for (const props of combinations) {
             props={props}
           />
         );
+
+        if (props.hasFooter) {
+          await page
+            .getByText('Footer', { exact: true })
+            .scrollIntoViewIfNeeded();
+        }
+
         await expectScreenshotClippedToContent();
       }
     );

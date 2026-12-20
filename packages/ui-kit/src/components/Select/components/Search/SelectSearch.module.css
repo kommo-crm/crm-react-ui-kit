@@ -1,13 +1,4 @@
 /**
- * The field spans the column of the scrollbar, as the footer does,
- * so its bottom line and the clear button reach the right border.
- */
-.select_search {
-  flex: none;
-  margin-right: calc(-1 * var(--crm-ui-kit-list-padding-right));
-}
-
-/**
  * The field at the top rounds its own corners instead of a clip on the list:
  * the footer popups have to go beyond the list.
  */

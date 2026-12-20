@@ -10,7 +10,6 @@
   gap: var(--crm-ui-kit-select-status-gap);
   height: var(--crm-ui-kit-select-status-height);
   padding: var(--crm-ui-kit-select-status-padding);
-  margin-right: calc(-1 * var(--crm-ui-kit-list-padding-right));
   box-sizing: border-box;
 
   font-size: var(--crm-ui-kit-select-status-font-size);

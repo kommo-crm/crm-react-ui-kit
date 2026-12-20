@@ -1,7 +1,6 @@
 import React, {
   forwardRef,
   type KeyboardEvent,
-  type MutableRefObject,
   type ReactElement,
   type ReactNode,
   useCallback,
@@ -14,8 +13,6 @@ import React, {
 import cx from 'classnames';
 
 import { useKeyboardListNavigation } from '@kommo-crm/react-hooks';
-
-import { DropdownListViewport } from '@ui-kit/components/DropdownList';
 
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
 
@@ -61,6 +58,20 @@ const isOption = (child: ReactNode): child is OptionElement => {
   );
 };
 
+/**
+ * A tall footer can extend past the end of the visible options.
+ */
+const isOptionsEndVisible = (viewport: HTMLElement, list: L | null) => {
+  const bounds = list?.getBoundingClientRect();
+
+  return (
+    bounds &&
+    bounds.height > 0 &&
+    bounds.bottom <=
+      viewport.getBoundingClientRect().top + viewport.clientHeight + 1
+  );
+};
+
 export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const { children, className, onKeyDown, onLoadMore, ...rest } = props;
 
@@ -75,6 +86,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
 
   const {
     listRef,
+    viewportRef,
     listId,
     registerNavigation,
     setOptionsCount,
@@ -94,7 +106,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
 
   /**
    * `Select.Loading` and `Select.Error` take the place of the options,
-   * so the scroll area is not rendered and the keys find no options.
+   * so the keys find no options in the shared scroll area.
    */
   const isHidden = isLoading || isError;
 
@@ -145,11 +157,21 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     };
   }, [children, hasQuery, matches]);
 
-  const viewportRef = useRef<HTMLDivElement>(null);
-
   useContentPart(OPTIONS_DISPLAY_NAME);
 
   const handleHoveredIndexChange = (index: number) => {
+    const viewport = viewportRef.current;
+    const option = listRef.current?.children[index];
+
+    if (viewport && option instanceof HTMLElement) {
+      const offset =
+        option.getBoundingClientRect().top -
+        viewport.getBoundingClientRect().top;
+
+      viewport.scrollTop +=
+        offset - (viewport.clientHeight - option.offsetHeight) / 2;
+    }
+
     onHoveredIndexChange(index);
   };
 
@@ -180,12 +202,9 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       onToggle: handleListToggle,
       isOpened,
       /**
-       * The hook scrolls the element it gets and uses only its HTMLElement
-       * API, so the viewport fits despite the HTMLUListElement type. A hook
-       * update that calls an API of `ul` on it breaks the scroll by the keys.
+       * Look up options only in this list. A footer can contain a list of its own.
        */
-      listRef:
-        viewportRef as MutableRefObject<HTMLElement> as MutableRefObject<HTMLUListElement>,
+      listRef,
       /**
        * A value that is gone from the children highlights nothing:
        * without an index the hook would highlight the first option.
@@ -272,18 +291,23 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       loadingMoreCountRef.current > 0 ||
       areOptionsHidden() ||
       loadedCountRef.current === count ||
-      viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight > 1
+      (viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight > 1 &&
+        !isOptionsEndVisible(viewport, listRef.current))
     ) {
       return;
     }
 
     loadedCountRef.current = count;
     loadMore();
-  }, [areOptionsHidden]);
+  }, [areOptionsHidden, listRef, viewportRef]);
 
-  const handleScroll = () => {
-    requestMore();
-  };
+  useEffect(() => {
+    const viewport = viewportRef.current;
+
+    viewport?.addEventListener('scroll', requestMore);
+
+    return () => viewport?.removeEventListener('scroll', requestMore);
+  }, [requestMore, viewportRef]);
 
   /**
    * Checks the end after every render: new options, a gone
@@ -373,7 +397,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   }
 
   return (
-    <DropdownListViewport ref={viewportRef} onScroll={handleScroll}>
+    <>
       <ul
         {...rest}
         ref={mergeRefs(listRef, ref)}
@@ -396,7 +420,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       <SelectOptionsProvider registerLoadingMore={registerLoadingMore}>
         {restChildren}
       </SelectOptionsProvider>
-    </DropdownListViewport>
+    </>
   );
 });
 

@@ -28,7 +28,7 @@ export type ContentProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> &
     theme: DropdownListThemeType;
     /**
      * Parts of the list box from top to bottom, e.g. `Select.Viewport`
-     * and `Select.Footer`. They are shown in the order they are given.
+     * and `Select.Footer`. The search field stays above the shared scroll area.
      */
     children: ReactNode;
     /**

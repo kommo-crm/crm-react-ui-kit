@@ -6,6 +6,7 @@ import React, {
   type PointerEvent,
   useCallback,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -13,11 +14,15 @@ import React, {
 
 import { Portal } from '@ui-kit/components/Portal';
 
-import { DropdownList } from '@ui-kit/components/DropdownList';
+import {
+  DropdownList,
+  DropdownListHeader,
+  DropdownListViewport,
+} from '@ui-kit/components/DropdownList';
 
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
 
-import { mergeRefs } from '@ui-kit/lib/utils';
+import { isTouchableDevice, mergeRefs } from '@ui-kit/lib/utils';
 
 import { useSelectContext } from '../../Select.context';
 
@@ -44,6 +49,8 @@ import {
 } from './Content.context';
 
 import { ContentPortalProps, ContentProps } from './Content.props';
+
+import s from './Content.module.css';
 
 type D = HTMLDivElement;
 
@@ -89,8 +96,10 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
     useSelectContext(CONTENT_DISPLAY_NAME);
 
   const boxRef = useRef<D>(null);
+  const viewportRef = useRef<D>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const listId = useId();
+  const [searchHeader, setSearchHeader] = useState<D | null>(null);
   const navigationRef = useRef<ListNavigation | null>(null);
 
   const [searchState, setSearchState] = useState<SelectSearchState | null>(
@@ -101,10 +110,13 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
 
   const searchOwner = searchFields.at(-1) ?? null;
 
+  const searchWillFocus = useRef(false);
+
   const registerSearch = useCallback((field: object) => {
     const removeField = (fields: object[]) =>
       fields.filter((mountedField) => mountedField !== field);
 
+    searchWillFocus.current = !isTouchableDevice();
     setSearchFields((fields) => [...fields, field]);
 
     return () => {
@@ -159,13 +171,26 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
 
   const { consumeFocusLeaveByPress, hasFocusInContent } = focusLeaveHandlers;
 
+  /**
+   * A desktop field registers before its header portal is ready. Leave focus
+   * with the trigger until the field can take it in the next layout effect.
+   */
+  const keepFocusOnOpen = useCallback(
+    () => searchWillFocus.current || hasFocusInContent(),
+    [hasFocusInContent]
+  );
+
   const { style, setListRef } = useListPlacement({
     isOpened,
     focusRef: listRef,
-    hasFocusInContent,
+    hasFocusInContent: keepFocusOnOpen,
     boxRef,
     collisionBoundary,
     avoidCollisions,
+  });
+
+  useLayoutEffect(() => {
+    searchWillFocus.current = false;
   });
 
   /**
@@ -316,6 +341,8 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
         highlightOption={highlightOption}
         listRef={listRef}
         listId={listId}
+        viewportRef={viewportRef}
+        searchHeader={searchHeader}
         registerNavigation={registerNavigation}
         setSearchState={setSearchState}
         registerSearch={registerSearch}
@@ -344,7 +371,14 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
               >
                 <OutsideClickStackEntry boxRef={boxRef} />
                 <OuterListContext.Provider value={outsideClickHandlers.list}>
-                  {children}
+                  <DropdownListHeader ref={setSearchHeader} />
+                  <DropdownListViewport
+                    ref={viewportRef}
+                    tabIndex={searchOwner ? -1 : undefined}
+                    className={isLoading ? s.loading_viewport : undefined}
+                  >
+                    {children}
+                  </DropdownListViewport>
                 </OuterListContext.Provider>
               </DropdownList>
             </ContentPresenceContext.Provider>

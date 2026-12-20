@@ -5,13 +5,12 @@ import { type ComponentPropsWithoutRef, ReactNode } from 'react';
  * to the footer element.
  *
  * The `--crm-ui-kit-list-max-height` limit of the list theme counts the
- * footer too: a footer taller than the limit minus one option leaves less
- * than one option in view. Raise the limit in the theme for such a footer.
+ * options and footer together.
  */
 export type FooterProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   /**
-   * Content under the options, e.g. a form for a custom value. It does not
-   * scroll with the options, and the keyboard of the options skips it.
+   * Content under the options, e.g. a form for a custom value. It scrolls
+   * with the options. Arrow navigation only visits options.
    * Clicks inside it, including its popups, keep the list open.
    */
   children?: ReactNode;

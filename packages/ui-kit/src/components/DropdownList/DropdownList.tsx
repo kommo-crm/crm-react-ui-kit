@@ -86,7 +86,7 @@ export const DropdownListViewport = forwardRef<D, DropdownListViewportProps>(
 DropdownListViewport.displayName = 'DropdownList.Viewport';
 
 /**
- * A part of the list box above the options that does not scroll.
+ * A part of the list box above the options.
  */
 export const DropdownListHeader = forwardRef<D, DropdownListSectionProps>(
   (props, ref) => {
@@ -99,7 +99,7 @@ export const DropdownListHeader = forwardRef<D, DropdownListSectionProps>(
 DropdownListHeader.displayName = 'DropdownList.Header';
 
 /**
- * A part of the list box under the options that does not scroll.
+ * A part of the list box under the options.
  */
 export const DropdownListFooter = forwardRef<D, DropdownListSectionProps>(
   (props, ref) => {

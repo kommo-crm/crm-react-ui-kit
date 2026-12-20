@@ -78,7 +78,9 @@ const TestSelect = (props: TestSelectProps) => {
     isFooterFirst,
   } = props;
 
-  const footerPart = <Select.Footer>{footer}</Select.Footer>;
+  const footerPart = (
+    <Select.Footer data-testid="select-footer">{footer}</Select.Footer>
+  );
 
   return (
     <Select
