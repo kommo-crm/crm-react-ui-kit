@@ -1,108 +1,33 @@
 .list {
+  display: none;
+  z-index: 'auto';
+  -webkit-overflow-scrolling: touch;
+
+  padding: 0;
+  margin: 0;
+  color: var(--crm-ui-kit-list-color);
+}
+
+.opened {
   position: absolute;
   top: var(--crm-ui-kit-list-top);
   left: var(--crm-ui-kit-list-left);
-  z-index: var(--crm-ui-kit-list-z-index);
+  overflow: auto;
 
-  display: flex;
-  flex-direction: column;
+  display: block;
   width: var(--crm-ui-kit-list-width);
   max-height: var(--crm-ui-kit-list-max-height);
   padding-right: var(--crm-ui-kit-list-padding-right);
   margin-right: var(--crm-ui-kit-list-margin-right);
   box-sizing: content-box;
 
-  color: var(--crm-ui-kit-list-color);
   background-color: var(--crm-ui-kit-list-background-color);
   border-width: var(--crm-ui-kit-list-border-width);
   border-style: var(--crm-ui-kit-list-border-style);
   border-color: var(--crm-ui-kit-list-border-color);
+
   border-radius: var(--crm-ui-kit-list-border-radius);
   outline: var(--crm-ui-kit-list-outline);
 
-  /**
-   * Radius of the parts inside the border.
-   */
-  --crm-ui-kit-list-inner-border-radius: calc(
-    var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
-  );
-}
-
-/**
- * Shrinks to the list max-height, the viewport inside scrolls the rest.
- * Spans the right padding of the list, so the scrollbar stays at the border.
- * Clips its contents to the inner radius of the box.
- *
- * Takes the direction of the list: Radix sets `dir="ltr"` on the scroll area
- * when no `DirectionProvider` is given, and the scrollbar stays on the right.
- */
-.scroll_area {
-  min-height: 0;
-  direction: inherit;
-  margin-right: calc(-1 * var(--crm-ui-kit-list-padding-right));
-  border-radius: var(--crm-ui-kit-list-inner-border-radius);
-}
-
-.scroll_area:not(:first-child) {
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
-}
-
-.scroll_area:not(:last-child) {
-  border-bottom-right-radius: 0;
-  border-bottom-left-radius: 0;
-}
-
-/**
- * The header and the footer span the column of the scrollbar too.
- */
-.header,
-.footer {
-  flex: none;
-}
-
-.list > .header,
-.list > .footer {
-  margin-right: calc(-1 * var(--crm-ui-kit-list-padding-right));
-}
-
-/**
- * A part whose content renders nothing takes no place. The position
- * of a part is checked inside `:where`: a class of the consumer
- * on the part overrides these styles.
- */
-.header:where(:empty),
-.footer:where(:empty) {
-  display: none;
-}
-
-/**
- * The options keep their rounded corners next to an empty part at the edge.
- * Without `:has` in the browser the lower corners stay square.
- */
-.header:empty:first-child + .scroll_area,
-.footer:empty:first-child + .scroll_area {
-  border-top-left-radius: var(--crm-ui-kit-list-inner-border-radius);
-  border-top-right-radius: var(--crm-ui-kit-list-inner-border-radius);
-}
-
-.scroll_area:has(+ :empty:last-child) {
-  border-bottom-right-radius: var(--crm-ui-kit-list-inner-border-radius);
-  border-bottom-left-radius: var(--crm-ui-kit-list-inner-border-radius);
-}
-
-/**
- * The part at the top rounds its upper corners, the part at the bottom
- * rounds its lower ones: the parts stand in the order they are given.
- */
-.header:where(:first-child),
-.footer:where(:first-child) {
-  border-top-left-radius: var(--crm-ui-kit-list-inner-border-radius);
-  border-top-right-radius: var(--crm-ui-kit-list-inner-border-radius);
-}
-
-.header:where(:last-child),
-.footer:where(:last-child) {
-  border-bottom-right-radius: var(--crm-ui-kit-list-inner-border-radius);
-  border-bottom-left-radius: var(--crm-ui-kit-list-inner-border-radius);
+  z-index: var(--crm-ui-kit-list-z-index);
 }

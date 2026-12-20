@@ -240,7 +240,7 @@ describe('Select state parts', () => {
       </Select.Search>,
     ],
   ])(
-    'should throw for %s of a Select in the footer without its own Select.Content',
+    'should throw for %s of a Select nested without its own Select.Content',
     (name, part) => {
       const consoleError = jest
         .spyOn(console, 'error')
@@ -250,11 +250,11 @@ describe('Select state parts', () => {
         render(
           <Select theme={SelectRootTheme} isDefaultOpen>
             <Select.Content theme={SelectListTheme}>
-              <Select.Footer>
+              <>
                 <Select theme={SelectRootTheme} isDefaultOpen>
                   {part}
                 </Select>
-              </Select.Footer>
+              </>
             </Select.Content>
           </Select>
         )
@@ -528,9 +528,7 @@ describe('Select.Viewport onLoadMore', () => {
   const sizes = { scrollHeight: 0, clientHeight: 0 };
 
   const getViewport = () => {
-    return screen
-      .getByRole('list')
-      .closest('[data-radix-scroll-area-viewport]') as HTMLElement;
+    return screen.getByRole('list').parentElement as HTMLElement;
   };
 
   const scrollTo = (scrollTop: number) => {

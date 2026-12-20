@@ -2,8 +2,6 @@ import { type ComponentPropsWithoutRef, ReactElement, ReactNode } from 'react';
 
 import { type DropdownListThemeType } from '@ui-kit/components/DropdownList';
 
-import { type CollisionBoundary } from '../List/hooks';
-
 export type ContentPortalProps = {
   /**
    * The list box to render.
@@ -28,7 +26,7 @@ export type ContentProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> &
     theme: DropdownListThemeType;
     /**
      * Parts of the list box from top to bottom, e.g. `Select.Viewport`
-     * and `Select.Footer`. The search field stays above the shared scroll area.
+     * and `Select.Search`. Place the field above the scrollable options.
      */
     children: ReactNode;
     /**
@@ -36,20 +34,4 @@ export type ContentProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> &
      * and the theme.
      */
     className?: string;
-    /**
-     * Elements the list box has to fit in besides the viewport, e.g. the
-     * scrollable body of a modal. By default these are the ancestors
-     * of the box that clip it.
-     */
-    collisionBoundary?: CollisionBoundary;
-    /**
-     * Lets the list box open above the Select. The box opens above only
-     * when it fits above and not below. A box that fits on neither side
-     * opens below, and the page or the parent scrolls to its rest. Turn
-     * it off when the box is placed in a container of its own that cannot
-     * show it above: the box then always opens below.
-     *
-     * @default true
-     */
-    avoidCollisions?: boolean;
   };

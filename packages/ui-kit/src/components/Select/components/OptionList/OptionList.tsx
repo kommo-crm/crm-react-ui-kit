@@ -14,6 +14,8 @@ import cx from 'classnames';
 
 import { useKeyboardListNavigation } from '@kommo-crm/react-hooks';
 
+import { CustomScrollClassName } from '@ui-kit/stylesheets/utils/BaseClasses';
+
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
 
 import { mergeRefs } from '@ui-kit/lib/utils';
@@ -58,20 +60,6 @@ const isOption = (child: ReactNode): child is OptionElement => {
   );
 };
 
-/**
- * A tall footer can extend past the end of the visible options.
- */
-const isOptionsEndVisible = (viewport: HTMLElement, list: L | null) => {
-  const bounds = list?.getBoundingClientRect();
-
-  return (
-    bounds &&
-    bounds.height > 0 &&
-    bounds.bottom <=
-      viewport.getBoundingClientRect().top + viewport.clientHeight + 1
-  );
-};
-
 export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const { children, className, onKeyDown, onLoadMore, ...rest } = props;
 
@@ -86,13 +74,13 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
 
   const {
     listRef,
-    viewportRef,
     listId,
     registerNavigation,
     setOptionsCount,
     areOptionsHidden,
   } = useSelectListContext(OPTIONS_DISPLAY_NAME);
 
+  const viewportRef = useRef<HTMLDivElement>(null);
   const searchState = useContext(SelectSearchStateContext);
 
   /**
@@ -202,7 +190,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       onToggle: handleListToggle,
       isOpened,
       /**
-       * Look up options only in this list. A footer can contain a list of its own.
+       * Look up options only in this list.
        */
       listRef,
       /**
@@ -281,7 +269,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
    * at its end too. A rounded scroll position may stop short of the end
    * by a pixel.
    */
-  const requestMore = useCallback(() => {
+  const handleLoadMore = useCallback(() => {
     const viewport = viewportRef.current;
     const { onLoadMore: loadMore, count } = loadMoreRef.current;
 
@@ -291,30 +279,21 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       loadingMoreCountRef.current > 0 ||
       areOptionsHidden() ||
       loadedCountRef.current === count ||
-      (viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight > 1 &&
-        !isOptionsEndVisible(viewport, listRef.current))
+      viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight > 1
     ) {
       return;
     }
 
     loadedCountRef.current = count;
     loadMore();
-  }, [areOptionsHidden, listRef, viewportRef]);
-
-  useEffect(() => {
-    const viewport = viewportRef.current;
-
-    viewport?.addEventListener('scroll', requestMore);
-
-    return () => viewport?.removeEventListener('scroll', requestMore);
-  }, [requestMore, viewportRef]);
+  }, [areOptionsHidden]);
 
   /**
    * Checks the end after every render: new options, a gone
    * `Select.LoadingMore` and shown options can leave it in view.
    */
   useEffect(() => {
-    requestMore();
+    handleLoadMore();
   });
 
   /**
@@ -397,7 +376,12 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   }
 
   return (
-    <>
+    <div
+      ref={viewportRef}
+      className={cx(s.viewport, CustomScrollClassName)}
+      tabIndex={-1}
+      onScroll={handleLoadMore}
+    >
       <ul
         {...rest}
         ref={mergeRefs(listRef, ref)}
@@ -420,7 +404,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       <SelectOptionsProvider registerLoadingMore={registerLoadingMore}>
         {restChildren}
       </SelectOptionsProvider>
-    </>
+    </div>
   );
 });
 

@@ -11,11 +11,6 @@ export const CONTENT_DISPLAY_NAME = 'Select.Content';
 export const OPTIONS_DISPLAY_NAME = 'Select.Viewport';
 
 /**
- * Display name of the part under the options, inside the list box.
- */
-export const FOOTER_DISPLAY_NAME = 'Select.Footer';
-
-/**
  * Display name of the search field inside the list box.
  */
 export const SEARCH_DISPLAY_NAME = 'Select.Search';

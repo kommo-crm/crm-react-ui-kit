@@ -21,7 +21,7 @@ import { SelectRootTheme } from '../Select.theme';
 import { type SelectSearchProps } from '../components/Search';
 
 /**
- * jsdom has no ResizeObserver, Radix ScrollArea inside the list needs one.
+ * jsdom has no ResizeObserver for the dropdown placement observer.
  */
 class ResizeObserverMock {
   observe = noop;
@@ -207,32 +207,6 @@ describe('Select.Search', () => {
     ).toThrow('`Select.Search` must be used within `Select.Content`');
 
     consoleError.mockRestore();
-  });
-
-  it('should keep the query until the parent accepts Escape and then restore focus', async () => {
-    const user = setupUser();
-    const onOpenChange = jest.fn();
-    const { rerender } = render(
-      <SearchSelect isOpen={false} onOpenChange={onOpenChange} />
-    );
-    const trigger = screen.getByRole('button', { name: 'Currency' });
-
-    await user.click(trigger);
-    expect(onOpenChange).toHaveBeenLastCalledWith(true);
-    expect(screen.queryByRole('combobox')).toBeNull();
-
-    rerender(<SearchSelect isOpen onOpenChange={onOpenChange} />);
-    expect(getInput()).toHaveFocus();
-    await user.type(getInput(), 'eur{Escape}');
-    expect(onOpenChange).toHaveBeenLastCalledWith(false);
-    expect(getInput()).toHaveValue('eur');
-    expect(getInput()).toHaveFocus();
-
-    rerender(<SearchSelect isOpen={false} onOpenChange={onOpenChange} />);
-    expect(screen.queryByRole('combobox')).toBeNull();
-    expect(trigger).toHaveFocus();
-    rerender(<SearchSelect isOpen onOpenChange={onOpenChange} />);
-    expect(getInput()).toHaveValue('');
   });
 
   it('should take the focus on open', () => {
@@ -734,9 +708,9 @@ describe('Select.Search twice in a list box', () => {
             <Select.SearchInput aria-label="Second" />
           </Select.Search>
         )}
-        <Select.Footer>
+        <>
           <button type="button">Add currency</button>
-        </Select.Footer>
+        </>
       </InContent>
     );
   };
@@ -755,16 +729,16 @@ describe('Select.Search twice in a list box', () => {
     expect(screen.getByRole('combobox', { name: 'First' })).toHaveFocus();
   });
 
-  it('should leave the focus in the footer when another field is shown', () => {
+  it('should leave the focus on the other control when another field is shown', () => {
     const { rerender } = render(<TwoFields isSecondShown={false} />);
-    const footerButton = screen.getByRole('button', { name: 'Add currency' });
+    const otherButton = screen.getByRole('button', { name: 'Add currency' });
 
     act(() => {
-      footerButton.focus();
+      otherButton.focus();
     });
     rerender(<TwoFields isSecondShown />);
 
-    expect(footerButton).toHaveFocus();
+    expect(otherButton).toHaveFocus();
   });
 
   it('should show the last mounted field', () => {
@@ -862,9 +836,9 @@ describe('Select.Search ARIA', () => {
             {renderField()}
           </Select.Search>
           <Select.Viewport>{renderItems()}</Select.Viewport>
-          <Select.Footer>
+          <>
             <button type="button">Add currency</button>
-          </Select.Footer>
+          </>
         </Select.Content>
       </Select>
     );
@@ -980,22 +954,27 @@ describe('Select.Viewport with a search', () => {
 });
 
 describe('Select.List', () => {
-  it('should render text among the options after them', () => {
+  it('should use the supplied item index in a plain list', async () => {
+    const user = setupUser();
+    const onChange = jest.fn();
+
     render(
-      <Select theme={SelectRootTheme} isDefaultOpen>
-        <Select.Button theme={SelectButtonLightTheme} aria-label="Currency">
-          <Select.Value placeholder="Currency" />
-        </Select.Button>
+      <Select theme={SelectRootTheme} isOpen onChange={onChange}>
         <Select.List theme={SelectListTheme}>
-          {renderItems()}
-          {'No more currencies'}
+          <Select.Item item={CURRENCIES[0]} index={2} theme={SelectItemTheme} />
+          <Select.Item item={CURRENCIES[1]} index={0} theme={SelectItemTheme} />
         </Select.List>
       </Select>
     );
+    const options = screen.getAllByRole('listitem');
 
-    expect(screen.getAllByRole('listitem')).toHaveLength(4);
-    expect(screen.getByRole('list').parentElement).toHaveTextContent(
-      /No more currencies$/
-    );
+    expect(options[0]).not.toHaveAttribute('role', 'option');
+    await user.click(options[0]);
+    expect(onChange).toHaveBeenLastCalledWith(CURRENCIES[0]);
+    expect(options[0]).toHaveClass('hovered');
+    expect(options[1]).not.toHaveClass('hovered');
+    await user.click(options[1]);
+    expect(options[0]).not.toHaveClass('hovered');
+    expect(options[1]).toHaveClass('hovered');
   });
 });

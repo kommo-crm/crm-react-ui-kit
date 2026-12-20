@@ -6,7 +6,7 @@ import { ContentPresenceContext } from '../../Content.context';
 
 /**
  * Checks that a part stands inside a list box of its own Select. A Select
- * inside the box, e.g. in its footer, starts its own parts: the context
+ * inside the box starts its own parts: the context
  * of the outer box does not reach them.
  */
 export const useContentPart = (consumerName: string) => {

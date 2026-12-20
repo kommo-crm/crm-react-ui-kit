@@ -1,42 +1,43 @@
-import { HTMLAttributes, ReactNode } from 'react';
-
-import { type ScrollAreaProps } from '@ui-kit/components/ScrollArea';
+import { HTMLAttributes } from 'react';
 
 import { DropdownListThemeType } from './DropdownList.theme';
 
-export type DropdownListPlacement = 'top' | 'bottom';
-
-export interface DropdownListProps extends HTMLAttributes<HTMLDivElement> {
+export interface DropdownListProps
+  extends Omit<HTMLAttributes<HTMLUListElement>, 'onSelect'> {
   /**
    * Object with CSS theme properties.
    */
   theme: DropdownListThemeType;
   /**
-   * Parts of the list box from top to bottom.
+   * Child elements that will be displayed inside the component.
    */
-  children: ReactNode;
+  children: React.ReactNode;
   /**
-   * Custom CSS class of the list box.
+   * Custom CSS class for component.
    */
   className?: string;
   /**
-   * Flag that renders the list box.
+   * Custom CSS class for a list item.
+   */
+  itemClassName?: string;
+  /**
+   * Flag indicates whether the component is in the open state.
    */
   isOpened?: boolean;
-}
-
-/**
- * Props of `DropdownList.Viewport`. `className` goes to the root of the scroll
- * area, `ref` and the rest of the props go to the scrollable viewport.
- */
-export type DropdownListViewportProps = Omit<
-  ScrollAreaProps,
-  'theme' | 'children'
-> & {
   /**
-   * Content that scrolls under the scroll bar.
+   * A callback that works on selecting a list item.
    */
-  children: ReactNode;
-};
-
-export type DropdownListSectionProps = HTMLAttributes<HTMLDivElement>;
+  onSelect?: (index: number) => void;
+  /**
+   * A callback that works on opening/closing a component.
+   */
+  onToggle?: (toggle: boolean) => void;
+  /**
+   * A callback that works on changing the active element in the list.
+   */
+  onHoveredIndexChange?: (index: number) => void;
+  /**
+   * Index of the hovered element.
+   */
+  hoveredIndex?: number;
+}

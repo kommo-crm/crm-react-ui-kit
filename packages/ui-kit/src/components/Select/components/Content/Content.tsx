@@ -1,9 +1,6 @@
 import React, {
-  type FocusEvent,
   forwardRef,
   type KeyboardEvent,
-  type MouseEvent,
-  type PointerEvent,
   useCallback,
   useId,
   useLayoutEffect,
@@ -11,32 +8,18 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import cx from 'classnames';
+import { useOnOutsideClick } from '@kommo-crm/react-hooks';
 
 import { Portal } from '@ui-kit/components/Portal';
-
-import {
-  DropdownList,
-  DropdownListHeader,
-  DropdownListViewport,
-} from '@ui-kit/components/DropdownList';
-
+import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
-
 import { isTouchableDevice, mergeRefs } from '@ui-kit/lib/utils';
 
 import { useSelectContext } from '../../Select.context';
-
 import { CONTENT_DISPLAY_NAME } from '../../Select.parts';
-
 import { isComposingKey } from '../../utils/isComposingKey';
-
-import {
-  OuterListContext,
-  OutsideClickStackEntry,
-  useListFocusLeave,
-  useListOutsideClick,
-  useListPlacement,
-} from '../List/hooks';
+import { positionList } from '../List/positionList';
 
 import {
   ContentPresenceContext,
@@ -79,27 +62,20 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
     children,
     container,
     className,
-    'style': styleProp,
-    collisionBoundary,
-    avoidCollisions,
-    onClickCapture,
-    onFocusCapture,
-    onBlurCapture,
-    onPointerDownCapture,
-    onMouseDown,
+    onBlur,
     onKeyDown,
     'aria-busy': ariaBusy,
     ...rest
   } = props;
 
-  const { isOpened, onOpen, onFocusLeave, buttonRef } =
+  const { isOpened, onOpen, keepOutsideFocus, buttonRef } =
     useSelectContext(CONTENT_DISPLAY_NAME);
 
   const boxRef = useRef<D>(null);
-  const viewportRef = useRef<D>(null);
+  const themeClass = useThemeClassName(theme);
+  const refs = useMemo(() => mergeRefs(boxRef, ref), [ref]);
   const listRef = useRef<HTMLUListElement>(null);
   const listId = useId();
-  const [searchHeader, setSearchHeader] = useState<D | null>(null);
   const navigationRef = useRef<ListNavigation | null>(null);
 
   const [searchState, setSearchState] = useState<SelectSearchState | null>(
@@ -110,13 +86,10 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
 
   const searchOwner = searchFields.at(-1) ?? null;
 
-  const searchWillFocus = useRef(false);
-
   const registerSearch = useCallback((field: object) => {
     const removeField = (fields: object[]) =>
       fields.filter((mountedField) => mountedField !== field);
 
-    searchWillFocus.current = !isTouchableDevice();
     setSearchFields((fields) => [...fields, field]);
 
     return () => {
@@ -162,109 +135,43 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
     [isLoading, isError, optionsCount]
   );
 
-  const focusLeaveHandlers = useListFocusLeave({
-    isOpened,
-    boxRef,
-    listRef,
-    onFocusLeave,
-  });
-
-  const { consumeFocusLeaveByPress, hasFocusInContent } = focusLeaveHandlers;
-
-  /**
-   * A desktop field registers before its header portal is ready. Leave focus
-   * with the trigger until the field can take it in the next layout effect.
-   */
-  const keepFocusOnOpen = useCallback(
-    () => searchWillFocus.current || hasFocusInContent(),
-    [hasFocusInContent]
-  );
-
-  const { style, setListRef } = useListPlacement({
-    isOpened,
-    focusRef: listRef,
-    hasFocusInContent: keepFocusOnOpen,
-    boxRef,
-    collisionBoundary,
-    avoidCollisions,
-  });
-
   useLayoutEffect(() => {
-    searchWillFocus.current = false;
-  });
+    const box = boxRef.current;
 
-  /**
-   * A new callback ref on every render would reset the floating element
-   * and rerender the list again.
-   */
-  const boxRefs = useMemo(
-    () => mergeRefs<D>(boxRef, setListRef, ref),
-    [setListRef, ref]
-  );
+    if (!isOpened || !box) {
+      return undefined;
+    }
 
-  /**
-   * A press that moved the focus out of the box closes the list as a focus
-   * leave: the focus stays on the element the press moved it to.
-   */
-  const handleOutsideClick = useCallback(
-    (event: globalThis.MouseEvent) => {
-      const leftByPress = consumeFocusLeaveByPress();
-
-      if (
-        event.target instanceof Node &&
-        buttonRef.current?.contains(event.target)
-      ) {
+    return positionList(box, () => {
+      if (box.contains(document.activeElement)) {
         return;
       }
 
-      if (leftByPress) {
-        onFocusLeave();
-      } else {
+      const field = box.querySelector<HTMLInputElement>(
+        'input[role="combobox"]'
+      );
+      const target = !isTouchableDevice() && field ? field : listRef.current;
+
+      target?.focus({ preventScroll: true });
+    });
+  }, [isOpened, container]);
+
+  useOnOutsideClick({
+    ref: boxRef,
+    handler: (event) => {
+      if (
+        isOpened &&
+        boxRef.current &&
+        !event.composedPath().includes(boxRef.current) &&
+        !(
+          event.target instanceof Node &&
+          buttonRef.current?.contains(event.target)
+        )
+      ) {
         onOpen(false);
       }
     },
-    [buttonRef, consumeFocusLeaveByPress, onFocusLeave, onOpen]
-  );
-
-  const outsideClickHandlers = useListOutsideClick({
-    isOpened,
-    boxRef,
-    onOutsideClick: handleOutsideClick,
   });
-
-  /**
-   * The internal capture handlers only note where the event happened,
-   * so they run after the consumer ones whatever those do.
-   */
-  const handleClickCapture = (event: MouseEvent<D>) => {
-    onClickCapture?.(event);
-    outsideClickHandlers.onClickCapture();
-  };
-
-  const handleFocusCapture = (event: FocusEvent<D>) => {
-    onFocusCapture?.(event);
-    outsideClickHandlers.onFocusCapture(event);
-    focusLeaveHandlers.onFocusCapture(event);
-  };
-
-  const handleBlurCapture = (event: FocusEvent<D>) => {
-    onBlurCapture?.(event);
-    outsideClickHandlers.onBlurCapture(event);
-    focusLeaveHandlers.onBlurCapture(event);
-  };
-
-  const handlePointerDownCapture = (event: PointerEvent<D>) => {
-    onPointerDownCapture?.(event);
-    outsideClickHandlers.onPointerDownCapture();
-  };
-
-  const handleMouseDown = (event: MouseEvent<D>) => {
-    onMouseDown?.(event);
-
-    if (!event.defaultPrevented) {
-      focusLeaveHandlers.onMouseDown(event);
-    }
-  };
 
   /**
    * The parts get these handlers from the first render of the box,
@@ -281,8 +188,7 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
   /**
    * Escape from any part of the box, the options included, closes the list,
    * the focus returns to the button. It is marked handled, so the box
-   * of an outer Select skips it. A controlled Select with a listener
-   * handles Escape even if its parent keeps the list open.
+   * of an outer Select skips it.
    */
   const handleBoxKeyDown = (event: KeyboardEvent<D>) => {
     onKeyDown?.(event);
@@ -325,14 +231,18 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
       if (
         isFirst &&
         boxRef.current &&
-        !hasFocusInContent() &&
+        !boxRef.current.querySelector('input[role="combobox"]') &&
         !boxRef.current.contains(document.activeElement)
       ) {
         listRef.current?.focus({ preventScroll: true });
       }
     },
-    [hasFocusInContent]
+    []
   );
+
+  if (!isOpened) {
+    return null;
+  }
 
   return (
     <ContentPortal container={container}>
@@ -341,8 +251,6 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
         highlightOption={highlightOption}
         listRef={listRef}
         listId={listId}
-        viewportRef={viewportRef}
-        searchHeader={searchHeader}
         registerNavigation={registerNavigation}
         setSearchState={setSearchState}
         registerSearch={registerSearch}
@@ -354,33 +262,28 @@ export const Content = forwardRef<D, ContentProps>((props, ref) => {
         <SelectSearchStateContext.Provider value={searchState}>
           <SelectStatusContext.Provider value={status}>
             <ContentPresenceContext.Provider value>
-              <DropdownList
+              <div
                 {...rest}
-                className={className}
+                ref={refs}
+                className={cx(s.content, themeClass, className)}
                 aria-busy={isLoading || ariaBusy}
-                ref={boxRefs}
-                isOpened={isOpened}
-                theme={theme}
-                style={style ? { ...styleProp, ...style } : styleProp}
-                onClickCapture={handleClickCapture}
-                onFocusCapture={handleFocusCapture}
-                onBlurCapture={handleBlurCapture}
-                onPointerDownCapture={handlePointerDownCapture}
-                onMouseDown={handleMouseDown}
                 onKeyDown={handleBoxKeyDown}
+                onBlur={(event) => {
+                  onBlur?.(event);
+                  const next = event.relatedTarget;
+
+                  if (
+                    !event.defaultPrevented &&
+                    next instanceof Node &&
+                    !event.currentTarget.contains(next) &&
+                    !buttonRef.current?.contains(next)
+                  ) {
+                    keepOutsideFocus.current = onOpen(false);
+                  }
+                }}
               >
-                <OutsideClickStackEntry boxRef={boxRef} />
-                <OuterListContext.Provider value={outsideClickHandlers.list}>
-                  <DropdownListHeader ref={setSearchHeader} />
-                  <DropdownListViewport
-                    ref={viewportRef}
-                    tabIndex={searchOwner ? -1 : undefined}
-                    className={isLoading ? s.loading_viewport : undefined}
-                  >
-                    {children}
-                  </DropdownListViewport>
-                </OuterListContext.Provider>
-              </DropdownList>
+                {children}
+              </div>
             </ContentPresenceContext.Provider>
           </SelectStatusContext.Provider>
         </SelectSearchStateContext.Provider>

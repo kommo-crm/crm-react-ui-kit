@@ -70,7 +70,7 @@ interface TestSelectProps {
   items?: SelectItem[];
   more?: ReactNode;
   empty?: ReactNode;
-  footer?: ReactNode;
+  afterSelect?: ReactNode;
   width?: number;
   isOpenedByDefault?: boolean;
   onLoadMore?: () => void;
@@ -99,7 +99,7 @@ const TestSelect = (props: TestSelectProps) => {
     items = CURRENCIES,
     more,
     empty = EMPTY,
-    footer,
+    afterSelect,
     width = 300,
     isOpenedByDefault = true,
     onLoadMore,
@@ -140,9 +140,9 @@ const TestSelect = (props: TestSelectProps) => {
             {more}
           </Select.Viewport>
           {empty}
-          {footer && <Select.Footer>{footer}</Select.Footer>}
         </Select.Content>
       </Select>
+      {afterSelect}
     </div>
   );
 };
@@ -175,7 +175,7 @@ const LoadMoreSelect = () => {
       items={items}
       isServer
       onLoadMore={onLoadMore}
-      footer={<button type="button">Add currency</button>}
+      afterSelect={<button type="button">Add currency</button>}
     />
   );
 };
@@ -219,7 +219,13 @@ const renderScenario = (scenario: SelectSearchScenario) => {
     case 'nothingFound':
       return <TestSelect query="Dogecoin" />;
     case 'loading':
-      return <TestSelect query="Eur" isServer states={<Select.Loading />} />;
+      return (
+        <TestSelect
+          query="Eur"
+          isServer
+          states={<Select.Loading data-testid="loading" />}
+        />
+      );
     case 'error':
       return (
         <TestSelect
@@ -263,12 +269,12 @@ const renderScenario = (scenario: SelectSearchScenario) => {
       );
     case 'closed':
       return <TestSelect isOpenedByDefault={false} />;
-    case 'footer':
+    case 'retry':
       return (
         <TestSelect
           states={errorRow("Couldn't load data.", 'Try again')}
           isServer
-          footer={<button type="button">Add currency</button>}
+          afterSelect={<button type="button">Add currency</button>}
         />
       );
     case 'loadMore':

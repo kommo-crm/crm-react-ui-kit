@@ -5,3 +5,14 @@
   list-style-type: none;
   outline: var(--crm-ui-kit-list-outline);
 }
+
+.viewport {
+  min-height: 0;
+  overflow: auto;
+  border-bottom-right-radius: var(--crm-ui-kit-list-inner-border-radius);
+  border-bottom-left-radius: var(--crm-ui-kit-list-inner-border-radius);
+}
+
+.viewport > .list {
+  padding-right: var(--crm-ui-kit-list-padding-right);
+}

@@ -7,6 +7,6 @@
   flex: 0 1 auto;
   align-items: center;
   justify-content: center;
-  height: 100%;
+  height: var(--crm-ui-kit-list-max-height);
   min-height: 0;
 }

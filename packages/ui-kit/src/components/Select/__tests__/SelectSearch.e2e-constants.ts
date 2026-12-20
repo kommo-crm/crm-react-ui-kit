@@ -23,7 +23,7 @@ export type SelectSearchScenario =
   | 'longEmpty'
   | 'longError'
   | 'closed'
-  | 'footer'
+  | 'retry'
   | 'loadMore';
 
 export interface SelectSearchTestProps {

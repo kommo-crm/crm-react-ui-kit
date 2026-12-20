@@ -23,12 +23,10 @@ import CopyIcon from '@ui-kit/icons/copy.svg';
 import DeleteIcon from '@ui-kit/icons/delete.svg';
 
 import { Badge, BadgeSafetyTheme } from '@ui-kit/components/Badge';
-import { Input, InputDarkTheme } from '@ui-kit/components/Input';
 
 import { Select } from '../Select';
 import { SelectItem } from '../Select.types';
 import { SelectProps } from '../Select.props';
-import { type ContentProps } from '../components/Content';
 
 import {
   SelectArrowTheme,
@@ -40,8 +38,6 @@ import {
   SelectIconTheme,
 } from '..';
 import { SelectRootTheme } from '../Select.theme';
-
-import footerStyles from './WithFooter.module.css';
 
 const getOptionLabel = (index: number) => `${i18n.t('Option')} ${index}`;
 
@@ -193,69 +189,8 @@ const IconsSelect = (props: SelectStoryProps) => {
   );
 };
 
-type BaseSelectProps = Omit<SelectStoryProps, 'description'> & {
-  width?: React.CSSProperties['width'];
-  contentProps?: Pick<ContentProps, 'avoidCollisions' | 'collisionBoundary'>;
-};
-
-const BaseSelect = (props: BaseSelectProps) => {
-  const {
-    placeholder,
-    value: valueProp,
-    width = '100%',
-    contentProps,
-    ...restProps
-  } = props;
-
-  const isControlled = 'value' in props;
-
-  const [value, setValue] = useState<SelectProps['value'] | undefined>(
-    valueProp
-  );
-
-  const handleChange = (item: SelectItem) => {
-    props.onChange?.(item);
-
-    if (isControlled) {
-      setValue(item);
-    }
-  };
-
-  const controlledProps = isControlled ? { value } : {};
-
-  const options = DefaultSelectItems.map((item, index) => (
-    <Select.Item
-      theme={SelectItemTheme}
-      key={item.value}
-      item={item}
-      index={index}
-    />
-  ));
-
-  return (
-    <div style={{ width }}>
-      <Select.Root {...restProps} {...controlledProps} onChange={handleChange}>
-        <Select.Button
-          theme={props.selectButtonTheme || SelectButtonLightTheme}
-        >
-          <Select.Value placeholder={placeholder} />
-          <Select.Arrow theme={SelectArrowTheme} />
-        </Select.Button>
-
-        {contentProps ? (
-          <Select.Content theme={SelectListTheme} {...contentProps}>
-            <Select.Viewport>{options}</Select.Viewport>
-          </Select.Content>
-        ) : (
-          <Select.List theme={SelectListTheme}>{options}</Select.List>
-        )}
-      </Select.Root>
-    </div>
-  );
-};
-
 const USAGE = `
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   Select,
   SelectArrowTheme,
@@ -340,10 +275,6 @@ const meta = {
   },
   decorators: [
     (Story, context) =>
-      /**
-       * A fullscreen story fills the canvas itself,
-       * the space below would only add a page scroll.
-       */
       context.parameters.layout === 'fullscreen' ? (
         <Story />
       ) : (
@@ -360,9 +291,53 @@ const meta = {
     theme: SelectRootTheme,
   },
   component: Select,
-  render: (props: Omit<SelectStoryProps, 'description'>) => (
-    <BaseSelect {...props} />
-  ),
+  render: (props: Omit<SelectStoryProps, 'description'>) => {
+    const { placeholder, value: valueProp, ...restProps } = props;
+
+    const isControlled = 'value' in props;
+
+    const [value, setValue] = useState<SelectProps['value'] | undefined>(
+      valueProp
+    );
+
+    const handleChange = (item: SelectItem) => {
+      props.onChange!(item);
+
+      if (isControlled) {
+        setValue(item);
+      }
+    };
+
+    const controlledProps = isControlled ? { value } : {};
+
+    return (
+      <div style={{ width: '100%' }}>
+        <Select.Root
+          {...restProps}
+          {...controlledProps}
+          onChange={handleChange}
+        >
+          <Select.Button
+            theme={props.selectButtonTheme || SelectButtonLightTheme}
+          >
+            <Select.Value placeholder={placeholder} />
+            <Select.Arrow theme={SelectArrowTheme} />
+          </Select.Button>
+
+          <Select.List theme={SelectListTheme}>
+            {DefaultSelectItems.map((item, index) => (
+              <Select.Item
+                theme={SelectItemTheme}
+                key={item.value}
+                item={item}
+                index={index}
+              />
+            ))}
+          </Select.List>
+        </Select.Root>
+      </div>
+    );
+  },
 } satisfies Meta<typeof Select>;
 
 export default meta;
@@ -373,6 +348,28 @@ export const Default: SelectStory = {
   args: {
     value: DefaultSelectItems[0],
   },
+};
+
+export const Directions: SelectStory = {
+  ...Default,
+  parameters: { layout: 'fullscreen' },
+  decorators: [
+    (Story) => (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          width: 'min(240px, 90%)',
+          height: '100dvh',
+          margin: 'auto',
+        }}
+      >
+        <Story />
+        <Story />
+      </div>
+    ),
+  ],
 };
 
 export const Uncontrolled: SelectStory = {
@@ -439,7 +436,6 @@ export const SelectButtonLight: StoryObj = {
   tags: ['!dev'],
   args: {
     selectButtonTheme: SelectButtonLightTheme,
-    placeholder: i18n.t('Value'),
   },
 };
 
@@ -447,227 +443,7 @@ export const SelectButtonDark: StoryObj = {
   tags: ['!dev'],
   args: {
     selectButtonTheme: SelectButtonDarkTheme,
-    placeholder: i18n.t('Value'),
   },
-};
-
-export const Directions: StoryObj = {
-  parameters: {
-    layout: 'fullscreen',
-  },
-  args: {
-    avoidCollisions: true,
-  },
-  argTypes: {
-    avoidCollisions: {
-      control: 'boolean',
-    },
-  },
-  render: ({
-    avoidCollisions,
-    ...props
-  }: Pick<ContentProps, 'avoidCollisions'>) => (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        height: '100vh',
-      }}
-    >
-      {[0, 1, 2].map((key) => (
-        <BaseSelect
-          key={key}
-          {...props}
-          width={240}
-          theme={SelectRootTheme}
-          value={DefaultSelectItems[0]}
-          contentProps={{ avoidCollisions }}
-        />
-      ))}
-    </div>
-  ),
-};
-
-const autoClosePresets = [
-  { value: 'never', option: i18n.t('Never auto-close') },
-  { value: 'hour', option: i18n.t('1 hour') },
-  { value: 'day', option: i18n.t('1 day') },
-  { value: 'three-days', option: i18n.t('3 days') },
-  { value: 'week', option: i18n.t('1 week') },
-];
-
-const durationInputTheme = {
-  ...InputDarkTheme,
-  '--crm-ui-kit-input-after-min-width': '0px',
-  '--crm-ui-kit-input-border-radius': '3px',
-  '--crm-ui-kit-input-padding-left': '7px',
-};
-
-const footerListTheme = {
-  ...SelectListTheme,
-  '--crm-ui-kit-list-left': '0px',
-  '--crm-ui-kit-list-width': 'calc(100% - 2px)',
-  '--crm-ui-kit-list-padding-right': '0px',
-  '--crm-ui-kit-list-margin-right': '0px',
-  '--crm-ui-kit-list-max-height': 'min(220px, calc(100dvh - 80px))',
-};
-
-const FooterSelect = (props: SelectProps) => {
-  const [value, setValue] = useState<SelectItem>(autoClosePresets[0]);
-  const [isOpen, setIsOpen] = useState(true);
-  const [hours, setHours] = useState('0');
-  const [minutes, setMinutes] = useState('0');
-
-  const handleChange = (item: SelectItem) => {
-    setValue(item);
-    props.onChange?.(item);
-  };
-
-  const handleOpenChange = (open: boolean) => {
-    if (open) {
-      const total = typeof value.value === 'number' ? value.value : 0;
-
-      setHours(String(Math.floor(total / 60)));
-      setMinutes(String(total % 60));
-    }
-
-    setIsOpen(open);
-    props.onOpenChange?.(open);
-  };
-
-  /**
-   * The example uses the design frame for the fields and presets. Enter or
-   * the Option row confirms the draft. Zero restores Never auto-close.
-   */
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const total = Number(hours) * 60 + Number(minutes);
-
-    if (!Number.isSafeInteger(total)) {
-      return;
-    }
-
-    handleChange(
-      total === 0
-        ? autoClosePresets[0]
-        : {
-            value: total,
-            option: `${Number(hours)} ${i18n.t('h')} ${Number(minutes)} ${i18n.t('m')}`,
-          }
-    );
-    handleOpenChange(false);
-  };
-
-  return (
-    <div className={footerStyles.example}>
-      <Select.Root
-        {...props}
-        className={footerStyles.select}
-        value={value}
-        onChange={handleChange}
-        isOpen={isOpen && !props.isDisabled}
-        onOpenChange={handleOpenChange}
-      >
-        <Select.Button theme={SelectButtonLightTheme}>
-          <Select.Value />
-          <Select.Arrow theme={SelectArrowTheme} />
-        </Select.Button>
-        <Select.Content theme={footerListTheme}>
-          <Select.Viewport>
-            {autoClosePresets.map((item, index) => (
-              <Select.Item
-                key={item.value}
-                item={item}
-                index={index}
-                theme={SelectItemTheme}
-              />
-            ))}
-          </Select.Viewport>
-          <Select.Footer>
-            <form
-              className={footerStyles.duration}
-              data-selected={typeof value.value === 'number' || undefined}
-              onSubmit={handleSubmit}
-            >
-              <button type="submit" className={footerStyles.option}>
-                {i18n.t('Option')}
-              </button>
-              <div className={footerStyles.hours}>
-                <Input
-                  theme={durationInputTheme}
-                  aria-label={i18n.t('Hours')}
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  value={hours}
-                  onChange={(event) => setHours(event.target.value)}
-                  after={
-                    <span className={footerStyles.unit}>{i18n.t('h')}</span>
-                  }
-                />
-              </div>
-              <div className={footerStyles.minutes}>
-                <Input
-                  theme={durationInputTheme}
-                  aria-label={i18n.t('Minutes')}
-                  inputMode="numeric"
-                  pattern="[0-5]?[0-9]"
-                  value={minutes}
-                  onChange={(event) => setMinutes(event.target.value)}
-                  after={
-                    <span className={footerStyles.unit}>{i18n.t('m')}</span>
-                  }
-                />
-              </div>
-            </form>
-          </Select.Footer>
-        </Select.Content>
-      </Select.Root>
-    </div>
-  );
-};
-
-export const WithFooter: StoryObj<typeof meta> = {
-  parameters: {
-    layout: 'fullscreen',
-    design: {
-      type: 'figma',
-      url: 'https://www.figma.com/design/acKdu6iKcHmxEWzUi0eNJq/?node-id=7871-115727',
-    },
-  },
-  render: (props) => <FooterSelect {...props} />,
-};
-
-const CollisionBoundarySelect = (props: Partial<BaseSelectProps>) => {
-  const [boundary, setBoundary] = useState<HTMLDivElement | null>(null);
-
-  return (
-    <div
-      ref={setBoundary}
-      style={{
-        display: 'flex',
-        alignItems: 'flex-end',
-        width: 280,
-        height: 320,
-        padding: 16,
-        boxSizing: 'border-box',
-        border: '1px dashed currentColor',
-      }}
-    >
-      <BaseSelect
-        {...props}
-        theme={SelectRootTheme}
-        value={DefaultSelectItems[0]}
-        contentProps={{ collisionBoundary: boundary }}
-      />
-    </div>
-  );
-};
-
-export const CollisionBoundary: StoryObj = {
-  render: (props) => <CollisionBoundarySelect {...props} />,
 };
 
 const currencies =

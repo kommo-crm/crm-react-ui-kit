@@ -234,7 +234,7 @@ test.describe('Select Search Behaviour', () => {
     ).toBeFocused();
   });
 
-  test('Tab goes from the field to the error link, then to the footer', async ({
+  test('Tab goes from the field to the error link, then out of the panel', async ({
     mount,
     page,
     appearance,
@@ -242,7 +242,7 @@ test.describe('Select Search Behaviour', () => {
     await mount(
       <SelectSearchPlaygroundItem
         appearance={appearance}
-        props={{ scenario: 'footer' }}
+        props={{ scenario: 'retry' }}
       />
     );
     await waitForPlacement(page);
@@ -256,7 +256,7 @@ test.describe('Select Search Behaviour', () => {
     await expect(
       page.getByRole('button', { name: 'Add currency' })
     ).toBeFocused();
-    await expect(getBox(page)).toBeVisible();
+    await expect(getBox(page)).toBeHidden();
   });
 
   test('scrolling to the end loads the next portion once', async ({
@@ -277,10 +277,9 @@ test.describe('Select Search Behaviour', () => {
         (name) => document.body.getAttribute(name),
         LOADS_ATTRIBUTE
       );
-    const viewport = getBox(page).locator('[data-radix-scroll-area-viewport]');
+    const options = getBox(page).getByRole('listbox');
+    const viewport = options.locator('..');
     const field = getInput(page);
-    const footer = viewport.getByRole('button', { name: 'Add currency' });
-    const options = viewport.getByRole('listbox');
     const scrollToLastOption = () =>
       options.evaluate((list) => {
         list.lastElementChild?.scrollIntoView({ block: 'end' });
@@ -288,7 +287,6 @@ test.describe('Select Search Behaviour', () => {
 
     await expect(viewport).toHaveCount(1);
     await expect(viewport.getByRole('combobox')).toHaveCount(0);
-    await expect(footer).toHaveCount(1);
     await expect(field).toBeFocused();
 
     const before = await field.boundingBox();
@@ -308,9 +306,7 @@ test.describe('Select Search Behaviour', () => {
     expect(await field.boundingBox()).toEqual(before);
     await expect(field).toBeFocused();
 
-    await field.press('Tab');
-    await expect(footer).toBeFocused();
-    await footer.press('Escape');
+    await field.press('Escape');
     await expect(getBox(page)).toBeHidden();
     await expect(
       page.locator(`.${SEARCH_SELECT_CLASS_NAME} button`)
@@ -553,10 +549,7 @@ test.describe('Select Search Design', () => {
     const box = getBox(page);
     const boxRect = await box.boundingBox();
     const field = await getInput(page).locator('..').boundingBox();
-    const part = box
-      .locator('[data-radix-scroll-area-viewport] > div > div')
-      .filter({ has: page.locator('span') })
-      .first();
+    const part = box.getByTestId('loading');
     const partRect = await part.boundingBox();
     const spinner = await part.locator('span').boundingBox();
 

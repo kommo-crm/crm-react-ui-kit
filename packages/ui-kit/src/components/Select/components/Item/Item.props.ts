@@ -10,8 +10,7 @@ export interface ItemProps extends HTMLAttributes<HTMLLIElement> {
    */
   item: SelectItem;
   /**
-   * @deprecated Has no effect: Select counts the index by the position
-   * of the option among the shown options.
+   * Index in Select.List. Select.Viewport calculates the visible index.
    */
   index?: number;
   /**

@@ -1,7 +1,3 @@
-/**
- * The field at the top rounds its own corners instead of a clip on the list:
- * the footer popups have to go beyond the list.
- */
 .select_search:first-child {
   border-top-left-radius: var(--crm-ui-kit-list-inner-border-radius);
   border-top-right-radius: var(--crm-ui-kit-list-inner-border-radius);

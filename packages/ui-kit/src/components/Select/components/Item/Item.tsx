@@ -3,11 +3,12 @@ import cx from 'classnames';
 
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 
-import { noop, omit } from '@ui-kit/utils';
+import { noop } from '@ui-kit/utils';
 
 import { useSelectContext } from '../../Select.context';
 import { getSelectItemTitle } from '../../Select.types';
 
+import { ContentPresenceContext } from '../Content/Content.context';
 import Option from '../Option/Option';
 
 import { ItemProps } from './Item.props';
@@ -29,14 +30,9 @@ export const Item = forwardRef<L, ItemProps>((props, ref) => {
     className,
     theme,
     title: titleProp,
-    ...restProps
+    index: indexProp,
+    ...rest
   } = props;
-
-  /**
-   * The position among the shown options comes from the options part:
-   * the prop `index` is not read and does not reach the `li`.
-   */
-  const rest = omit(restProps, ['index']);
 
   const themeClassName = useThemeClassName<SelectItemThemeType>(theme);
 
@@ -49,14 +45,19 @@ export const Item = forwardRef<L, ItemProps>((props, ref) => {
 
   const { option, value } = item;
 
-  const index = useContext(ItemIndexContext) ?? -1;
-  const optionId = useContext(ItemIdContext);
+  const inContent = useContext(ContentPresenceContext);
+  const visibleIndex = useContext(ItemIndexContext);
+  const visibleId = useContext(ItemIdContext);
+  const index = inContent ? (visibleIndex ?? indexProp) : indexProp;
+  const optionId = inContent ? visibleId : null;
 
   const handleClick = useCallback(
     (e: MouseEvent) => {
       e.preventDefault();
 
-      onHoveredIndexChange(index);
+      if (index !== undefined) {
+        onHoveredIndexChange(index);
+      }
 
       onChange(item);
     },

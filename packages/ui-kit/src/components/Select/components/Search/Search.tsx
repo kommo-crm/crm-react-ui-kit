@@ -7,7 +7,7 @@ import React, {
   useLayoutEffect,
   useRef,
 } from 'react';
-import { createPortal, flushSync } from 'react-dom';
+import { flushSync } from 'react-dom';
 import cx from 'classnames';
 
 import { Search, type SearchInputAriaProps } from '@ui-kit/components/Search';
@@ -67,7 +67,6 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
     setSearchState,
     registerSearch,
     searchOwner,
-    searchHeader,
     listId,
   } = useSelectListContext(SEARCH_DISPLAY_NAME);
 
@@ -171,15 +170,11 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
    * The list box renders its parts only while open, so the field mounts on
    * open and takes the focus. A field shown in place of another takes
    * the focus only from the input of the other, which leaves the page with
-   * it: the focus in the footer stays there. On a touch device the field
+   * it: an already focused control keeps focus. On a touch device the field
    * does not take the focus: the on-screen keyboard would cover the list,
    * and the options take the focus instead.
    */
   useLayoutEffect(() => {
-    if (!searchHeader) {
-      return;
-    }
-
     const isMount = !isMountedRef.current;
 
     isMountedRef.current = true;
@@ -191,7 +186,7 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
     if (isMount || document.activeElement === document.body) {
       inputRef.current?.focus({ preventScroll: true });
     }
-  }, [isShown, searchHeader]);
+  }, [isShown]);
 
   const queryRef = useRef(query);
   const onChangeRef = useRef(onChange);
@@ -250,11 +245,11 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
     navigate(event);
   };
 
-  if (!isShown || !searchHeader) {
+  if (!isShown) {
     return null;
   }
 
-  return createPortal(
+  return (
     <Search
       {...rest}
       ref={ref}
@@ -264,8 +259,7 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
       inputRef={inputRef}
       inputAriaProps={inputAriaProps}
       onKeyDown={handleKeyDown}
-    />,
-    searchHeader
+    />
   );
 });
 

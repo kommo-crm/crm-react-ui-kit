@@ -64,14 +64,6 @@ export interface SelectListContextProps extends ListNavigation {
    */
   listRef: RefObject<HTMLUListElement>;
   /**
-   * Scrollable element shared by the options and footer.
-   */
-  viewportRef: RefObject<HTMLDivElement>;
-  /**
-   * Host for the search field above the scrollable element.
-   */
-  searchHeader: HTMLDivElement | null;
-  /**
    * Id of the `ul` with the options for `aria-controls` of a search field.
    */
   listId: string;

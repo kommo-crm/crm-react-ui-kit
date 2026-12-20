@@ -7,7 +7,6 @@ import { ItemProps } from './components/Item/Item.props';
 import { ListProps } from './components/List/List.props';
 import { ContentProps } from './components/Content/Content.props';
 import { OptionListProps } from './components/OptionList/OptionList.props';
-import { FooterProps } from './components/Footer/Footer.props';
 import { SelectSearchProps } from './components/Search/Search.props';
 import { SelectLoadingProps } from './components/Loading/Loading.props';
 import { SelectErrorProps } from './components/Error/Error.props';
@@ -72,9 +71,7 @@ export type SelectProps = {
    */
   onChange?: (item: SelectItem) => void;
   /**
-   * Reports a request to open or close the list. With `isOpen`, the parent
-   * applies the request by updating the prop. Selecting an option in a
-   * controlled list also requests a close.
+   * A callback that works out when opening/closing a select.
    */
   onOpenChange?: (open: boolean) => void;
   /**
@@ -86,7 +83,7 @@ export type SelectProps = {
    */
   children?: React.ReactNode;
   /**
-   * Controls whether the list is open.
+   * Flag whether the list is open.
    */
   isOpen?: boolean;
   /**
@@ -97,13 +94,17 @@ export type SelectProps = {
 
 export type SelectContextProps = BaseSelectProps & {
   /**
-   * Requests an open state change and returns whether the event was handled.
-   */
-  onOpen: (isOpen: boolean) => boolean;
-  /**
-   * The trigger handles its own clicks, including when it keeps the list open.
+   * Trigger of this Select, used for focus and outside presses.
    */
   buttonRef: React.RefObject<HTMLButtonElement>;
+  /**
+   * Set when focus has already moved outside the search panel.
+   */
+  keepOutsideFocus: React.MutableRefObject<boolean>;
+  /**
+   * Callback for the opening.
+   */
+  onOpen: (isOpen: boolean) => boolean;
   /**
    * A callback for changing the selected element.
    */
@@ -116,15 +117,6 @@ export type SelectContextProps = BaseSelectProps & {
    * Flag whether the list is open.
    */
   isOpened: boolean;
-  /**
-   * Callback on the focus leaving the list for an element outside it:
-   * closes the list and leaves the focus on that element.
-   */
-  onFocusLeave: () => void;
-  /**
-   * Checks whether the list has closed because the focus left it.
-   */
-  isFocusLeft: () => boolean;
 };
 
 export type SelectType = React.ForwardRefExoticComponent<
@@ -146,12 +138,6 @@ export type SelectType = React.ForwardRefExoticComponent<
    */
   Viewport: React.ForwardRefExoticComponent<
     OptionListProps & React.RefAttributes<HTMLUListElement>
-  >;
-  /**
-   * Footer component inside the list box: the content under the options.
-   */
-  Footer: React.ForwardRefExoticComponent<
-    FooterProps & React.RefAttributes<HTMLDivElement>
   >;
   /**
    * Search field inside the list box: applies the query to the options.
