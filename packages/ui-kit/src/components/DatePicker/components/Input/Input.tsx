@@ -1,32 +1,13 @@
-import React, {
-  createContext,
-  forwardRef,
-  useContext,
-  useId,
-  type ComponentPropsWithoutRef,
-} from 'react';
+import React, { createContext, forwardRef, useContext, useId } from 'react';
 import cx from 'classnames';
 
 import { useDatePicker } from '../../DatePicker.context';
 
 import CalendarIcon from './CalendarIcon.svg';
-import { formatSelection, type DatePickerMask } from './formatSelection';
+import { formatSelection } from './formatSelection';
+import type { DatePickerInputProps } from './Input.props';
 
 import s from './DatePickerInput.module.css';
-
-export type { DatePickerMask } from './formatSelection';
-
-export interface DatePickerInputProps
-  extends Omit<
-    ComponentPropsWithoutRef<'button'>,
-    'type' | 'value' | 'defaultValue' | 'onChange'
-  > {
-  /**
-   * Format used for each confirmed date.
-   * @default 'DD.MM.YYYY'
-   */
-  mask?: DatePickerMask;
-}
 
 const DisplayValue = createContext('');
 

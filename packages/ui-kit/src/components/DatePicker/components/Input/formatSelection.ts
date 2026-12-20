@@ -1,11 +1,6 @@
 import type { Selection } from '../../dates';
 
-export type DatePickerMask =
-  | 'DD.MM.YYYY'
-  | 'DD/MM/YYYY'
-  | 'MM/DD/YYYY'
-  | 'YYYY/MM/DD'
-  | 'YYYY-MM-DD';
+import type { DatePickerMask } from './Input.props';
 
 function formatDay(date: string, mask: DatePickerMask) {
   const [year, month, day] = date.split('-');

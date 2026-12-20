@@ -1,10 +1,4 @@
-import React, {
-  forwardRef,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  type ComponentPropsWithoutRef,
-} from 'react';
+import React, { forwardRef, useLayoutEffect, useMemo, useRef } from 'react';
 import cx from 'classnames';
 
 import { Portal } from '@ui-kit/components/Portal';
@@ -14,10 +8,9 @@ import { mergeRefs } from '@ui-kit/lib/utils';
 import { InDatePickerPopup, useDatePicker } from '../../DatePicker.context';
 
 import { usePopupPosition } from './usePopupPosition';
+import type { DatePickerPopupProps } from './Popup.props';
 
 import s from './DatePickerPopup.module.css';
-
-export type DatePickerPopupProps = ComponentPropsWithoutRef<'div'>;
 
 export const Popup = forwardRef<HTMLDivElement, DatePickerPopupProps>(
   ({ children, className, style, id, ...props }, ref) => {

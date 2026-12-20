@@ -6,7 +6,6 @@ import React, {
   useMemo,
   useRef,
   useState,
-  type ComponentPropsWithoutRef,
   type KeyboardEvent,
 } from 'react';
 import cx from 'classnames';
@@ -22,17 +21,10 @@ import {
   todayKey,
 } from '../../dates';
 
+import type { DatePickerCalendarProps } from './Calendar.props';
+
 import s from './DatePickerCalendar.module.css';
 
-export type DatePickerCalendarProps = Omit<
-  ComponentPropsWithoutRef<'div'>,
-  'children'
-> & {
-  /**
-   * Controls whether the visible month caption includes its year.
-   */
-  captionFormat?: 'month-year' | 'month';
-};
 const DISPLAY_NAME = 'DatePicker.Calendar';
 
 function keyboardTarget(
