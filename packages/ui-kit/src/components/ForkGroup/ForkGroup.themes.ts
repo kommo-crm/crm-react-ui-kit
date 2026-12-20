@@ -1,4 +1,4 @@
-export const ForkGroupTheme = {
+export const ForkGroupPrimaryTheme = {
   '--crm-ui-kit-fork-group-gap': '20px',
   '--crm-ui-kit-fork-group-item-padding': '16px',
   '--crm-ui-kit-fork-group-item-border-radius':
@@ -33,4 +33,4 @@ export const ForkGroupTheme = {
     'var(--crm-ui-kit-palette-focus-visible-outline-offset)',
 };
 
-export type ForkGroupThemeType = typeof ForkGroupTheme;
+export type ForkGroupThemeType = typeof ForkGroupPrimaryTheme;

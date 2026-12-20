@@ -1,6 +1,6 @@
 # ForkGroup
 
-Import `ForkGroup` and `ForkGroupTheme` from `@kommo-crm/crm-react-ui-kit/ForkGroup`. The root is a vertical list of independent actions.
+Import `ForkGroup` and `ForkGroupPrimaryTheme` from `@kommo-crm/crm-react-ui-kit/ForkGroup`. The root is a vertical list of independent actions.
 
 | Part        | Element              | Purpose                                                                                              |
 | ----------- | -------------------- | ---------------------------------------------------------------------------------------------------- |

@@ -4,7 +4,7 @@ import { ConfigProvider } from '@ui-kit/components/ConfigProvider';
 import { Badge, BadgeNeutralTheme } from '@ui-kit/components/Badge';
 import type { Appearance } from '@ui-kit/lib/appearance';
 
-import { ForkGroup, ForkGroupTheme } from '..';
+import { ForkGroup, ForkGroupPrimaryTheme } from '..';
 
 interface PlaygroundProps {
   appearance: Appearance;
@@ -27,7 +27,7 @@ export const ForkGroupPlayground = ({
         background: 'var(--crm-ui-kit-palette-background-default)',
       }}
     >
-      <ForkGroup theme={ForkGroupTheme}>
+      <ForkGroup theme={ForkGroupPrimaryTheme}>
         <ForkGroup.Item isDisabled={isDisabled}>
           <ForkGroup.Icon data-testid="action-icon">
             <svg
@@ -73,7 +73,10 @@ export const TitleOnlyPlayground = ({
       dir="rtl"
       style={{ width: 180, display: 'flex', overflow: 'auto' }}
     >
-      <ForkGroup theme={ForkGroupTheme} style={{ minWidth: 0, width: '100%' }}>
+      <ForkGroup
+        theme={ForkGroupPrimaryTheme}
+        style={{ minWidth: 0, width: '100%' }}
+      >
         <ForkGroup.Item>
           <ForkGroup.Icon>+</ForkGroup.Icon>
           <ForkGroup.Title data-testid="wrapping-title">

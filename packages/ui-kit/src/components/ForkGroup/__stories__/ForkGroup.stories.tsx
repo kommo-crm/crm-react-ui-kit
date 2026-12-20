@@ -9,7 +9,7 @@ import { Badge, BadgeNeutralTheme } from '@ui-kit/components/Badge';
 import CalendarIcon from '@ui-kit/icons/calendar.svg';
 import CopyIcon from '@ui-kit/icons/copy.svg';
 
-import { ForkGroup, ForkGroupTheme, type ForkGroupProps } from '..';
+import { ForkGroup, ForkGroupPrimaryTheme, type ForkGroupProps } from '..';
 
 type StoryArgs = ForkGroupProps & { isDisabled?: boolean };
 
@@ -20,14 +20,14 @@ const recommendedBadgeTheme = {
 
 const USAGE = `
 import { Badge, BadgeNeutralTheme } from '@kommo-crm/crm-react-ui-kit/Badge';
-import { ForkGroup, ForkGroupTheme } from '@kommo-crm/crm-react-ui-kit/ForkGroup';
+import { ForkGroup, ForkGroupPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/ForkGroup';
 
 const recommendedBadgeTheme = {
   ...BadgeNeutralTheme,
   '--crm-ui-kit-badge-color': 'var(--crm-ui-kit-palette-text-primary)',
 };
 
-<ForkGroup theme={ForkGroupTheme} aria-label="${i18n.t('Create a reminder')}" style={{ width: 344, maxWidth: '100%' }}>
+<ForkGroup theme={ForkGroupPrimaryTheme} aria-label="${i18n.t('Create a reminder')}" style={{ width: 344, maxWidth: '100%' }}>
   <ForkGroup.Item onClick={openCalendar}>
     <ForkGroup.Icon><CalendarIcon viewBox="0 0 20 20" width={28} height={28} /></ForkGroup.Icon>
     <ForkGroup.Title>
@@ -83,12 +83,12 @@ const meta = {
     ...CanvasCentered,
     docs: { source: { code: USAGE, language: 'jsx' } },
   },
-  args: { theme: ForkGroupTheme, isDisabled: false },
+  args: { theme: ForkGroupPrimaryTheme, isDisabled: false },
   argTypes: {
     theme: {
       control: 'select',
-      options: ['ForkGroupTheme'],
-      mapping: { ForkGroupTheme },
+      options: ['ForkGroupPrimaryTheme'],
+      mapping: { ForkGroupPrimaryTheme },
     },
     isDisabled: { control: 'boolean' },
   },

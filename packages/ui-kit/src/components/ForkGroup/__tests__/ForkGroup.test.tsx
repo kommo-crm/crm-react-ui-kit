@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { Badge, BadgeNeutralTheme } from '@ui-kit/components/Badge';
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
-import { ForkGroup, ForkGroupTheme } from '..';
+import { ForkGroup, ForkGroupPrimaryTheme } from '..';
 
 import '@testing-library/jest-dom';
 
@@ -13,7 +13,7 @@ describe('ForkGroup', () => {
   itFollowsComponentContract({
     component: ForkGroup,
     displayName: 'ForkGroup',
-    props: { theme: ForkGroupTheme },
+    props: { theme: ForkGroupPrimaryTheme },
   });
 
   for (const part of ['Item', 'Icon', 'Title', 'Description'] as const) {
@@ -30,7 +30,7 @@ describe('ForkGroup', () => {
       const names = Array.from({ length: count }, (_, index) => String(index));
 
       render(
-        <ForkGroup theme={ForkGroupTheme}>
+        <ForkGroup theme={ForkGroupPrimaryTheme}>
           {names.map((name) => (
             <ForkGroup.Item key={name}>{name}</ForkGroup.Item>
           ))}
@@ -50,7 +50,7 @@ describe('ForkGroup', () => {
     const onClick = jest.fn();
 
     render(
-      <ForkGroup theme={ForkGroupTheme}>
+      <ForkGroup theme={ForkGroupPrimaryTheme}>
         <ForkGroup.Item
           onClick={onClick}
           onTouchStart={onTouchStart}
@@ -84,7 +84,7 @@ describe('ForkGroup', () => {
 
   it('keeps each action highlighted until all its own contacts end or cancel', () => {
     render(
-      <ForkGroup theme={ForkGroupTheme}>
+      <ForkGroup theme={ForkGroupPrimaryTheme}>
         <ForkGroup.Item className="consumer-card">
           <ForkGroup.Title>Primary</ForkGroup.Title>
           <ForkGroup.Description>Details</ForkGroup.Description>
@@ -128,7 +128,7 @@ describe('ForkGroup', () => {
 
     render(
       <form onSubmit={onSubmit}>
-        <ForkGroup theme={ForkGroupTheme} aria-label="Actions">
+        <ForkGroup theme={ForkGroupPrimaryTheme} aria-label="Actions">
           <ForkGroup.Item onClick={onFirst}>
             <ForkGroup.Icon>Decorative</ForkGroup.Icon>
             <ForkGroup.Title>
@@ -141,7 +141,7 @@ describe('ForkGroup', () => {
           </ForkGroup.Item>
           <ForkGroup.Item onClick={onSecond}>{0}</ForkGroup.Item>
         </ForkGroup>
-        <ForkGroup theme={ForkGroupTheme}>
+        <ForkGroup theme={ForkGroupPrimaryTheme}>
           <ForkGroup.Item type="submit">Submit</ForkGroup.Item>
         </ForkGroup>
       </form>
