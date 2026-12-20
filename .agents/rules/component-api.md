@@ -10,6 +10,7 @@ paths:
 - A consumer handler is composed with the internal one: both run, and the internal one respects `event.defaultPrevented`. A spread after an internal handler silently replaces it.
 - The props type extends the attributes of the element that is really rendered, through `React.ComponentPropsWithoutRef`.
 - A prop type is as narrow as what the component supports at runtime. Every value the type allows works: `0`, negative numbers, an empty string, an empty array, `null`.
+- Use a string-literal union for a closed set of values (for example, `'up' | 'down'`) or an internal `const enum` for named members. A switch that handles every member uses a `never` check so adding a member exposes missing cases. Keep open-ended strings such as labels and IDs typed as `string`. Narrow external input to the closed type only after validating its value.
 - A stateful component supports both the controlled and the uncontrolled mode and stays in the mode it was mounted in.
 - A size is a separate theme, `<Component>Theme` and `<Component>SmallTheme`, not a `size` prop, as in `Checkbox` and `ButtonIcon`.
 - Every public prop has JSDoc that tells the consumer what the type does not show, plus `@default` when a default exists.
