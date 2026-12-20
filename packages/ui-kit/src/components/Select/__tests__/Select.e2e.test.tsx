@@ -67,7 +67,7 @@ for (const props of combinations) {
 
 test.describe('Select placement', () => {
   for (const isClipped of [false, true]) {
-    test(`opens without a jump at the edge of the ${isClipped ? 'scroll container' : 'window'}`, async ({
+    test(`keeps its opening side while scrolling the ${isClipped ? 'scroll container' : 'window'}`, async ({
       page,
       mount,
       appearance,
@@ -120,17 +120,53 @@ test.describe('Select placement', () => {
       expect(await page.evaluate(() => window.scrollY)).toBe(0);
       expect(await bounds.evaluate((node) => node.scrollTop)).toBe(0);
 
-      await bounds.evaluate((node, scrollContainer) => {
-        (scrollContainer ? node : window).scrollBy(0, 145);
-      }, isClipped);
-      await expect
-        .poll(async () => {
-          const trigger = await button.boundingBox();
-          const menu = await page.locator('.select-popup').boundingBox();
+      const popup = page.locator('.select-popup');
 
-          return trigger && menu && Math.abs(menu.y - trigger.y);
-        })
-        .toBeLessThan(1);
+      const expectAlignedEdge = async (edge: 'top' | 'bottom') => {
+        const trigger = await button.evaluate(
+          (node, side) => node.getBoundingClientRect()[side],
+          edge
+        );
+        const menu = await popup.evaluate(
+          (node, side) => node.getBoundingClientRect()[side],
+          edge
+        );
+
+        expect(menu).toBeCloseTo(trigger, 0);
+      };
+
+      const scrollTo = async (position: number) => {
+        await bounds.evaluate(
+          async (node, args) => {
+            (args.isClipped ? node : window).scrollTo(0, args.position);
+            await new Promise<void>((resolve) =>
+              requestAnimationFrame(() =>
+                requestAnimationFrame(() => resolve())
+              )
+            );
+          },
+          { isClipped, position }
+        );
+      };
+
+      await scrollTo(145);
+      await expectAlignedEdge('bottom');
+      expect((await button.boundingBox())?.y).toBeCloseTo(initial.y - 145, 0);
+
+      await page.keyboard.press('Escape');
+      await expect(list).toBeHidden();
+      await button.click();
+      await expect(list).toBeFocused();
+      await expectAlignedEdge('top');
+
+      await scrollTo(0);
+      await expectAlignedEdge('top');
+      expect(await button.boundingBox()).toEqual(initial);
+      await page.keyboard.press('Escape');
+      await expect(list).toBeHidden();
+      await button.click();
+      await expect(list).toBeFocused();
+      await expectAlignedEdge('bottom');
       await list.getByText('Option 2').click();
       await expect(button).toHaveText('Option 2');
     });

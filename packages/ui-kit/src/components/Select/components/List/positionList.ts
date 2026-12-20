@@ -1,55 +1,25 @@
-import {
-  autoUpdate,
-  computePosition,
-  flip,
-  offset,
-} from '@floating-ui/react-dom';
+import { computePosition, flip, offset } from '@floating-ui/react-dom';
 
 /**
- * Keep the existing CSS placement when the list fits. Above the anchor,
- * mirror the CSS top inset so the list keeps its alignment with the button.
+ * Choose the side once per opening. CSS keeps the popup attached to its
+ * anchor as they scroll together.
  */
 export const positionList = (popup: HTMLDivElement, list: HTMLUListElement) => {
-  const reference = popup.offsetParent ?? popup.parentElement;
-
-  if (!reference) {
-    return undefined;
-  }
-
   const { top, bottom, visibility } = popup.style;
-  let revision = 0;
-  let needsFocus = true;
+  let cancelled = false;
+  let observer: ResizeObserver | undefined;
 
-  const update = async () => {
-    const current = ++revision;
+  const place = async () => {
     const anchor = popup.offsetParent;
 
     if (!anchor) {
-      /**
-       * A hidden list can acquire its offset parent after mounting.
-       */
-      list.focus({ preventScroll: true });
-
       return;
     }
 
-    if (needsFocus) {
-      popup.style.visibility = 'hidden';
-    }
+    observer?.disconnect();
+    popup.style.visibility = 'hidden';
 
-    const previousTop = popup.style.top;
-    const previousBottom = popup.style.bottom;
-
-    /**
-     * Read the consumer's current CSS inset, including responsive overrides.
-     */
-    popup.style.top = top;
-    popup.style.bottom = bottom;
     const inset = parseFloat(getComputedStyle(popup).top) || 0;
-
-    popup.style.top = previousTop;
-    popup.style.bottom = previousBottom;
-
     const { placement } = await computePosition(anchor, popup, {
       placement: 'bottom',
       middleware: [
@@ -58,25 +28,36 @@ export const positionList = (popup: HTMLDivElement, list: HTMLUListElement) => {
       ],
     });
 
-    if (current === revision) {
-      popup.style.top = placement === 'top' ? 'auto' : top;
-      popup.style.bottom = placement === 'top' ? `${inset}px` : bottom;
-      popup.style.visibility = visibility;
-
-      if (needsFocus) {
-        needsFocus = false;
-        list.focus({ preventScroll: true });
-      }
+    if (cancelled) {
+      return;
     }
+
+    if (placement === 'top') {
+      popup.style.top = 'auto';
+      popup.style.bottom = `${inset}px`;
+    }
+
+    popup.style.visibility = visibility;
+    list.focus({ preventScroll: true });
   };
 
-  const stop = autoUpdate(reference, popup, () => {
-    void update();
-  });
+  if (popup.offsetParent) {
+    void place();
+  } else {
+    /**
+     * A list mounted inside a hidden container can only be measured after
+     * the container becomes visible.
+     */
+    observer = new ResizeObserver(() => {
+      void place();
+    });
+    observer.observe(popup);
+    list.focus({ preventScroll: true });
+  }
 
   return () => {
-    ++revision;
-    stop();
+    cancelled = true;
+    observer?.disconnect();
     popup.style.top = top;
     popup.style.bottom = bottom;
     popup.style.visibility = visibility;
