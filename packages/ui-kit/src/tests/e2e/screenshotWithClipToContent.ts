@@ -2,10 +2,10 @@ import type { Page, PlaywrightWorkerOptions } from '@playwright/test';
 
 import { DEFAULT_CROP_TO_CONTENT_SELECTOR } from './constants';
 
-export async function screenshotWithClipToContent(
+export const screenshotWithClipToContent = async (
   page: Page,
   browserName: PlaywrightWorkerOptions['browserName'] | undefined = undefined
-) {
+) => {
   await page.evaluate(() => document.fonts.ready);
 
   /**
@@ -66,4 +66,4 @@ export async function screenshotWithClipToContent(
     fullPage: true,
     animations: 'disabled',
   });
-}
+};

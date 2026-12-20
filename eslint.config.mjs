@@ -627,6 +627,40 @@ export default tseslint.config(
     rules: { '@typescript-eslint/no-floating-promises': WARN_UNTIL_FIXED },
   },
   {
+    files: ['packages/ui-kit/src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
+    plugins: {
+      'ui-kit': {
+        rules: {
+          'arrow-functions': {
+            meta: {
+              type: 'suggestion',
+              schema: [],
+              messages: { useArrow: 'Use an arrow function.' },
+            },
+            create: (context) => ({
+              'FunctionDeclaration, FunctionExpression': (node) => {
+                const { parent } = node;
+
+                if (
+                  parent.value === node &&
+                  ((parent.type === 'MethodDefinition' &&
+                    parent.kind === 'constructor') ||
+                    parent.kind === 'get' ||
+                    parent.kind === 'set')
+                ) {
+                  return;
+                }
+
+                context.report({ node, messageId: 'useArrow' });
+              },
+            }),
+          },
+        },
+      },
+    },
+    rules: { 'ui-kit/arrow-functions': 'error' },
+  },
+  {
     files: ['packages/ui-kit/src/components/**/*.props.ts'],
     rules: {
       'jsdoc/require-jsdoc': [
