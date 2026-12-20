@@ -43,7 +43,6 @@ Single selection uses a Gregorian calendar date in `YYYY-MM-DD` format. Range mo
 <DatePicker
   theme={DatePickerPrimaryTheme}
   mode="range"
-  locale="en-US"
   weekStart={0}
   minDate="2026-10-05"
   maxDate="2026-10-20"
@@ -54,9 +53,9 @@ Single selection uses a Gregorian calendar date in `YYYY-MM-DD` format. Range mo
 </DatePicker>
 ```
 
-`locale` sets the language of calendar labels. `weekStart` sets the first column independently, from 0 (Sunday) through 6 (Saturday), and defaults to 1 (Monday). The caption shows the month and year by default. With `captionFormat="month"`, the grid's accessible name still includes the year.
+`weekStart` sets the first column, from 0 (Sunday) through 6 (Saturday), and defaults to 1 (Monday). The caption shows the month and year by default. With `captionFormat="month"`, the grid's accessible name still includes the year.
 
-Supply `monthNames` and `weekdayNames` on the root to customize the calendar headings. Both accept a readonly array of strings. Index months from January and weekdays from Sunday, whatever the value of `weekStart`. An omitted or empty entry falls back to `locale`. Day buttons use `locale` to announce the full date. For example, with `locale="es-ES"` a custom January heading of “Enero” pairs with the day label “5 de enero de 2026”.
+Supply `monthNames` and `weekdayNames` on the root to customize the calendar headings. Both accept a readonly array of strings. Index months from January and weekdays from Sunday, whatever the value of `weekStart`. Missing or empty entries use English headings. Each day button has its full ISO date as its accessible name, for example `2026-01-05`.
 
 `minDate` and `maxDate` are inclusive. In range mode, `maxRangeDays` counts both endpoints. With the limits above, choosing October 10 allows October 5 through 16 for the second day.
 

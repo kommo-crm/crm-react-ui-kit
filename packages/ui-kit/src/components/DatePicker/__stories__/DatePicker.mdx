@@ -33,12 +33,12 @@ Enter and Space open the calendar. Selecting a date or completing a range closes
 
 ## Inline calendar
 
-Render Calendar directly inside the root to keep it visible after selection. Set weekStart independently of locale. Home and End use the configured start of week. The month-only caption keeps the year in the grid's accessible name. Set minDate and maxDate to limit the selectable dates. In range mode maxRangeDays counts both endpoints.
+Render Calendar directly inside the root to keep it visible after selection. Set weekStart to choose the first column. Home and End use the configured start of week. The month-only caption keeps the year in the grid's accessible name. Set minDate and maxDate to limit the selectable dates. In range mode maxRangeDays counts both endpoints.
 
 <Canvas of={Stories.InlineRange} />
 
 ## Calendar labels
 
-Pass `monthNames` (January first) for the month caption and `weekdayNames` (Sunday first) for the column headings. Set `weekStart` to reorder the columns. The calendar uses `locale` for missing headings and for each day button's full date. In the example below, the October heading uses “Octubre” and the selected day is announced as “6 de octubre de 2026”.
+Pass `monthNames` (January first) for the month caption and `weekdayNames` (Sunday first) for the column headings. Set `weekStart` to reorder the columns. Missing or empty entries use English headings. The example displays “Octubre 2026”. The selected day button has the accessible name `2026-10-06`.
 
 <Canvas of={Stories.CalendarLabels} />

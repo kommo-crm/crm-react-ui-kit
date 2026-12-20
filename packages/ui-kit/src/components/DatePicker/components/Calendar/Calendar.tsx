@@ -3,7 +3,6 @@ import React, {
   useContext,
   useId,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
   type KeyboardEvent,
@@ -24,6 +23,22 @@ import {
 import type { DatePickerCalendarProps } from './Calendar.props';
 
 import s from './DatePickerCalendar.module.css';
+
+const DEFAULT_MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+const DEFAULT_WEEKDAY_NAMES = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
 const DISPLAY_NAME = 'DatePicker.Calendar';
 
@@ -57,7 +72,7 @@ const keyboardTarget = (
 };
 
 export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
-  ({ className, lang, captionFormat = 'month-year', ...props }, ref) => {
+  ({ className, captionFormat = 'month-year', ...props }, ref) => {
     const inPopup = useContext(InDatePickerPopup);
     const {
       range,
@@ -69,7 +84,6 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
       minDate,
       maxDate,
       maxRangeDays,
-      locale: pickerLocale,
       monthNames,
       weekdayNames,
       weekStart,
@@ -126,71 +140,15 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
     const caption = useId();
     const grid = useRef<HTMLDivElement>(null);
     const restoreFocus = useRef(false);
-    const locale =
-      pickerLocale ||
-      lang ||
-      (typeof document !== 'undefined' && document.documentElement.lang) ||
-      undefined;
-    const labels = useMemo(() => {
-      const format = (options: Intl.DateTimeFormatOptions) => {
-        const settings = { ...options, calendar: 'gregory', timeZone: 'UTC' };
+    const monthIndex = parseDay(first).getUTCMonth();
+    const monthName =
+      monthNames?.[monthIndex] || DEFAULT_MONTH_NAMES[monthIndex];
+    const monthAndYear = `${monthName} ${first.slice(0, 4)}`;
+    const weekdays = DEFAULT_WEEKDAY_NAMES.map((_, column) => {
+      const index = (weekStart + column) % 7;
 
-        try {
-          return new Intl.DateTimeFormat(locale, settings);
-        } catch {
-          return new Intl.DateTimeFormat(undefined, settings);
-        }
-      };
-
-      const weekday = format({ weekday: 'short' });
-
-      return {
-        month: format({ month: 'long', year: 'numeric' }),
-        shortMonth: format({ month: 'long' }),
-        day: format({ month: 'long', day: 'numeric', year: 'numeric' }),
-        weekdays: Array.from({ length: 7 }, (_, i) => {
-          const index = (weekStart + i) % 7;
-
-          return (
-            weekdayNames?.[index] ||
-            weekday.format(parseDay(offsetDay('2023-12-31', index))).slice(0, 2)
-          );
-        }),
-      };
-    }, [locale, weekStart, weekdayNames]);
-
-    const formatMonthAndYear = (date: Date) => {
-      const month = monthNames?.[date.getUTCMonth()];
-
-      if (!month) {
-        return labels.month.format(date);
-      }
-
-      return labels.month
-        .formatToParts(date)
-        .map((part, index, parts) => {
-          if (part.type === 'month') {
-            return month;
-          }
-
-          /**
-           * Some locales emit the month suffix as a separate literal.
-           */
-          if (part.type === 'literal' && parts[index - 1]?.type === 'month') {
-            const suffix = part.value.trimEnd();
-
-            if (suffix && month.endsWith(suffix)) {
-              return part.value.slice(suffix.length);
-            }
-          }
-
-          return part.value;
-        })
-        .join('');
-    };
-
-    const firstDate = parseDay(first);
-    const monthAndYear = formatMonthAndYear(firstDate);
+      return weekdayNames?.[index] || DEFAULT_WEEKDAY_NAMES[index];
+    });
 
     const hasAvailableDates = Boolean(bounds);
 
@@ -338,7 +296,7 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
               (isStart || isEnd) && s.selected,
               isToday && s.today
             )}
-            aria-label={labels.day.format(date)}
+            aria-label={day}
             aria-current={isToday ? 'date' : undefined}
             disabled={disabled}
             tabIndex={!disabled && day === active ? 0 : -1}
@@ -353,7 +311,6 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
     return (
       <div
         {...props}
-        lang={locale}
         ref={ref}
         role="group"
         className={cx(s.calendar, value && s.filled, className)}
@@ -361,15 +318,12 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
         <div className={s.caption}>
           {arrow(-1)}
           <span id={caption} aria-live="polite">
-            {captionFormat === 'month'
-              ? monthNames?.[firstDate.getUTCMonth()] ||
-                labels.shortMonth.format(firstDate)
-              : monthAndYear}
+            {captionFormat === 'month' ? monthName : monthAndYear}
           </span>
           {arrow(1)}
         </div>
         <div className={s.weekdays} aria-hidden="true">
-          {labels.weekdays.map((name, i) => (
+          {weekdays.map((name, i) => (
             <span key={i} className={s.weekday}>
               {name}
             </span>

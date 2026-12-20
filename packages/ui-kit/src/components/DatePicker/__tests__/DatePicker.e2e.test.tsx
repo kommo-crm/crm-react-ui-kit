@@ -68,13 +68,13 @@ test.describe('DatePicker', () => {
             clip: { ...box, height: panel.y + panel.height - box.y },
           })
         ).toMatchSnapshot(getSnapshotFileName(), toMatchSnapshot);
-        const day = page.getByRole('button', { name: 'October 12, 2026' });
+        const day = page.getByRole('button', { name: '2026-10-12' });
 
         await day.click();
 
         if (isRange) {
           await expect(dialog).toBeVisible();
-          await page.getByRole('button', { name: 'October 15, 2026' }).click();
+          await page.getByRole('button', { name: '2026-10-15' }).click();
         }
 
         await expect(dialog).toHaveCount(0);
@@ -134,7 +134,9 @@ test.describe('DatePicker', () => {
     ).toBeVisible();
     await expect(page.getByText('October', { exact: true })).toBeVisible();
     const day = (date: number) =>
-      page.getByRole('button', { name: 'October ' + date + ', 2026' });
+      page.getByRole('button', {
+        name: `2026-10-${String(date).padStart(2, '0')}`,
+      });
 
     await expect(day(4)).toBeDisabled();
     await expect(day(21)).toBeDisabled();
@@ -147,47 +149,50 @@ test.describe('DatePicker', () => {
     await expect(trigger).toBeFocused();
   });
 
-  test('custom trigger and independent language and week start', async ({
+  test('custom trigger, month headings and week start', async ({
     mount,
     page,
     appearance,
   }) => {
+    const monthNames = Array.from({ length: 10 }, (_, i) =>
+      i === 9 ? 'Octubre' : ''
+    );
     const props = { appearance, withCustomTrigger: true, isRange: false };
     const picker = await mount(
-      <DatePickerPlayground {...props} locale="en-US" weekStart={0} />
+      <DatePickerPlayground {...props} weekStart={0} />
     );
     const trigger = page.getByRole('button', { name: 'Reschedule' });
 
     await trigger.press('Enter');
     await expect(
-      page.getByRole('button', { name: 'October 6, 2026' })
+      page.getByRole('button', { name: '2026-10-06' })
     ).toBeFocused();
     await page.keyboard.press('Home');
     await expect(
-      page.getByRole('button', { name: 'October 4, 2026' })
+      page.getByRole('button', { name: '2026-10-04' })
     ).toBeFocused();
     await picker.update(
-      <DatePickerPlayground {...props} locale="fr-FR" weekStart={0} />
+      <DatePickerPlayground {...props} monthNames={monthNames} weekStart={0} />
     );
     await expect(
-      page.getByRole('grid', { name: 'octobre 2026' })
+      page.getByRole('grid', { name: 'Octubre 2026' })
     ).toBeVisible();
     await page.keyboard.press('End');
     await expect(
-      page.getByRole('button', { name: '10 octobre 2026', exact: true })
+      page.getByRole('button', { name: '2026-10-10', exact: true })
     ).toBeFocused();
     await picker.update(
-      <DatePickerPlayground {...props} locale="fr-FR" weekStart={1} />
+      <DatePickerPlayground {...props} monthNames={monthNames} weekStart={1} />
     );
     await expect(
       page.getByRole('grid').getByRole('button').first()
     ).toHaveAttribute('data-day', '2026-09-28');
     await expect(
-      page.getByRole('button', { name: '10 octobre 2026', exact: true })
+      page.getByRole('button', { name: '2026-10-10', exact: true })
     ).toBeFocused();
     await page.keyboard.press('Home');
     await expect(
-      page.getByRole('button', { name: '5 octobre 2026', exact: true })
+      page.getByRole('button', { name: '2026-10-05', exact: true })
     ).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(trigger).toBeFocused();

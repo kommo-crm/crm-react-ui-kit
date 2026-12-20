@@ -10,7 +10,7 @@ export const DatePickerPlayground = ({
   appearance,
   isRange,
   mask,
-  locale = 'en-US',
+  monthNames,
   weekStart = 1,
   withCustomTrigger,
   withBounds,
@@ -30,7 +30,7 @@ export const DatePickerPlayground = ({
           theme={DatePickerPrimaryTheme}
           {...initial}
           weekStart={weekStart}
-          locale={locale}
+          monthNames={monthNames}
           minDate={withBounds ? '2026-10-05' : undefined}
           maxDate={withBounds ? '2026-10-20' : undefined}
         >

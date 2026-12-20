@@ -43,15 +43,11 @@ export type DatePickerProps = Omit<
    */
   theme: DatePickerThemeType;
   /**
-   * Language used for month names, day labels and announcements.
-   */
-  locale?: string;
-  /**
-   * Month headings from January to December. Missing entries use the locale.
+   * Month headings from January to December. Missing entries use English names.
    */
   monthNames?: readonly string[];
   /**
-   * Weekday headings from Sunday to Saturday. Missing entries use the locale.
+   * Weekday headings from Sunday to Saturday. Missing entries use English names.
    */
   weekdayNames?: readonly string[];
   /**
@@ -123,12 +119,7 @@ export interface RangeDraft {
 export interface PickerState
   extends Pick<
     DatePickerProps,
-    | 'locale'
-    | 'monthNames'
-    | 'weekdayNames'
-    | 'minDate'
-    | 'maxDate'
-    | 'maxRangeDays'
+    'monthNames' | 'weekdayNames' | 'minDate' | 'maxDate' | 'maxRangeDays'
   > {
   /**
    * Popup visibility, trigger and focus management shared by the parts.

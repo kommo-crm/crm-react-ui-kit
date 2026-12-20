@@ -9,57 +9,25 @@ const bounds = {
   minDate: '2026-10-05',
   maxDate: '2026-10-20',
 };
-const base = { theme: DatePickerPrimaryTheme, locale: 'en-US' };
+const base = { theme: DatePickerPrimaryTheme };
 const day = (number: number) =>
-  screen.getByLabelText(`October ${number}, 2026`, { selector: 'button' });
+  screen.getByLabelText(`2026-10-${String(number).padStart(2, '0')}`, {
+    selector: 'button',
+  });
 
 describe('DatePicker.Calendar', () => {
-  it('uses the supplied Spanish heading and formats full dates with the locale', () => {
-    render(
-      <DatePicker
-        {...base}
-        defaultValue="2026-01-05"
-        locale="es-ES"
-        monthNames={['Enero']}
-      >
-        <DatePicker.Calendar captionFormat="month" />
-      </DatePicker>
-    );
-    expect(screen.getByText('Enero')).toBeVisible();
-    expect(
-      screen.getByRole('button', { name: '5 de enero de 2026' })
-    ).toBeEnabled();
-  });
-
-  it('keeps the month suffix once when the translation includes it', () => {
-    render(
-      <DatePicker
-        {...base}
-        defaultValue="2026-01-07"
-        locale="ja"
-        monthNames={['一月']}
-      >
-        <DatePicker.Calendar captionFormat="month" />
-      </DatePicker>
-    );
-    expect(screen.getByText('一月')).toBeVisible();
-    expect(screen.getByRole('grid', { name: '2026年一月' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '2026年1月7日' })).toBeEnabled();
-  });
-
-  it('applies supplied names by calendar index and preserves the locale for missing entries', async () => {
+  it('applies supplied names by calendar index and uses English defaults for missing entries', async () => {
     const weekdays = ['Sun.', 'Mon.', 'Tue.', 'Wed.', 'Thu.', 'Fri.', 'Sat.'];
     const months = Array.from({ length: 12 }, (_, i) => `Month ${i + 1}`);
     const view = (weekStart: 1 | 6, monthNames: string[]) => (
       <DatePicker
         {...base}
         defaultValue="2026-12-31"
-        locale="en-GB"
         monthNames={monthNames}
         weekdayNames={weekdays}
         weekStart={weekStart}
       >
-        <DatePicker.Calendar captionFormat="month" />
+        <DatePicker.Calendar lang="es" captionFormat="month" />
       </DatePicker>
     );
     const { rerender } = render(view(6, months));
@@ -80,9 +48,7 @@ describe('DatePicker.Calendar', () => {
     ]);
     expect(screen.getByText('Month 12')).toBeVisible();
     expect(screen.getByRole('grid', { name: 'Month 12 2026' })).toBeVisible();
-    expect(
-      screen.getByRole('button', { name: '31 December 2026' })
-    ).toBeEnabled();
+    expect(screen.getByRole('button', { name: '2026-12-31' })).toBeEnabled();
     await userEvent
       .setup()
       .click(screen.getByRole('button', { name: 'Next month' }));
@@ -191,20 +157,19 @@ describe('DatePicker.Calendar', () => {
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 
-  it('uses the configured week for Home and End independently of the display locale', async () => {
+  it('uses the configured week for Home and End', async () => {
     const onChange = jest.fn();
-    const view = (weekStart: 0 | 1 | 6 | undefined, locale: string) => (
+    const view = (weekStart: 0 | 1 | 6 | undefined) => (
       <DatePicker
         {...base}
         weekStart={weekStart}
-        locale={locale}
         defaultValue="2026-10-07"
         onChange={onChange}
       >
         <DatePicker.Calendar captionFormat="month" />
       </DatePicker>
     );
-    const { rerender } = render(view(undefined, 'en-US'));
+    const { rerender } = render(view(undefined));
 
     expect(screen.getByRole('grid', { name: 'October 2026' })).toBeVisible();
     expect(screen.getByText('October', { exact: true })).toBeVisible();
@@ -215,7 +180,7 @@ describe('DatePicker.Calendar', () => {
       [0, 4, 10],
       [6, 3, 9],
     ] as const) {
-      rerender(view(start, 'en-US'));
+      rerender(view(start));
       day(7).focus();
       await user.keyboard('{Home}');
       expect(day(first)).toHaveFocus();
@@ -223,17 +188,15 @@ describe('DatePicker.Calendar', () => {
       expect(day(last)).toHaveFocus();
     }
 
-    rerender(view(1, 'en-US'));
+    rerender(view(1));
     const previousDayButton = day(11);
 
     previousDayButton.focus();
     await user.keyboard('{Enter}');
     onChange.mockClear();
-    rerender(view(0, 'en-US'));
+    rerender(view(0));
     expect(previousDayButton.isConnected).toBe(false);
     expect(day(11)).toHaveFocus();
-    rerender(view(0, 'fr'));
-    expect(screen.getByRole('grid', { name: 'octobre 2026' })).toBeVisible();
     expect(document.activeElement).toHaveAttribute('data-day', '2026-10-11');
     expect(onChange).not.toHaveBeenCalled();
   });

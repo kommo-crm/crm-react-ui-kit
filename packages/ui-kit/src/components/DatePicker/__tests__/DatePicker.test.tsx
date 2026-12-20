@@ -50,7 +50,7 @@ describe('DatePicker', () => {
             <DatePicker.Input aria-label="Period" />
           </DatePicker.Trigger>
           <DatePicker.Popup id="period-dialog">
-            <DatePicker.Calendar lang="en" />
+            <DatePicker.Calendar />
           </DatePicker.Popup>
         </DatePicker>
       );
@@ -60,21 +60,19 @@ describe('DatePicker', () => {
     const toggle = screen.getByRole('button', { name: 'Period' });
 
     expect(toggle).toHaveAttribute('aria-controls', 'period-dialog');
-    await user.click(screen.getByRole('button', { name: 'February 12, 2024' }));
+    await user.click(screen.getByRole('button', { name: '2024-02-12' }));
     await user.keyboard('{Escape}');
     expect(onOpen.mock.calls).toEqual([[false]]);
     expect(onChange).not.toHaveBeenCalled();
     expect(screen.getByRole('dialog')).toBeVisible();
-    expect(
-      screen.getByRole('button', { name: 'February 12, 2024' })
-    ).toHaveFocus();
+    expect(screen.getByRole('button', { name: '2024-02-12' })).toHaveFocus();
     rerender(field(false));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(toggle).toHaveFocus();
     await user.click(toggle);
     expect(onOpen).toHaveBeenLastCalledWith(true);
     rerender(field(true));
-    await user.click(screen.getByRole('button', { name: 'February 15, 2024' }));
+    await user.click(screen.getByRole('button', { name: '2024-02-15' }));
     expect(onChange).not.toHaveBeenCalled();
   });
 
@@ -89,14 +87,12 @@ describe('DatePicker', () => {
       >
         <DatePicker.Trigger>Open</DatePicker.Trigger>
         <DatePicker.Popup>
-          <DatePicker.Calendar lang="en" />
+          <DatePicker.Calendar />
         </DatePicker.Popup>
       </DatePicker>
     );
     render(<button type="button">Next</button>);
-    expect(
-      screen.getByRole('button', { name: 'February 29, 2024' })
-    ).toHaveFocus();
+    expect(screen.getByRole('button', { name: '2024-02-29' })).toHaveFocus();
     await user.tab();
     expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -141,14 +137,14 @@ describe('DatePicker', () => {
         onChange={onChange}
       >
         <DatePicker.Input aria-label="Period" />
-        <DatePicker.Calendar lang="en" />
+        <DatePicker.Calendar />
       </DatePicker>
     );
     const grid = within(screen.getByRole('grid'));
 
-    await user.click(grid.getByRole('button', { name: 'February 20, 2024' }));
+    await user.click(grid.getByRole('button', { name: '2024-02-20' }));
     expect(onChange).not.toHaveBeenCalled();
-    await user.click(grid.getByRole('button', { name: 'February 15, 2024' }));
+    await user.click(grid.getByRole('button', { name: '2024-02-15' }));
     expect(onChange.mock.calls).toEqual([
       [{ start: '2024-02-15', end: '2024-02-20' }],
     ]);
@@ -221,7 +217,7 @@ describe('DatePicker', () => {
           </button>
         </DatePicker.Trigger>
         <DatePicker.Popup>
-          <DatePicker.Calendar lang="en" />
+          <DatePicker.Calendar />
         </DatePicker.Popup>
       </DatePicker>
     );
@@ -233,16 +229,12 @@ describe('DatePicker', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     rerender(field(false));
     await user.keyboard(' ');
-    expect(
-      screen.getByRole('button', { name: 'February 29, 2024' })
-    ).toHaveFocus();
+    expect(screen.getByRole('button', { name: '2024-02-29' })).toHaveFocus();
     await user.keyboard('{ArrowLeft}{Enter}');
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(trigger).toHaveFocus();
     await user.keyboard('{Enter}');
-    expect(
-      screen.getByRole('button', { name: 'February 28, 2024' })
-    ).toHaveFocus();
+    expect(screen.getByRole('button', { name: '2024-02-28' })).toHaveFocus();
   });
 
   it('moves keyboard focus across months, clamps leap days and selects with Enter', async () => {
@@ -251,14 +243,12 @@ describe('DatePicker', () => {
     render(
       <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2024-01-31">
         <DatePicker.Input aria-label="Day" />
-        <DatePicker.Calendar lang="en" />
+        <DatePicker.Calendar />
       </DatePicker>
     );
-    screen.getByRole('button', { name: 'January 31, 2024' }).focus();
+    screen.getByRole('button', { name: '2024-01-31' }).focus();
     await user.keyboard('{PageDown}');
-    expect(
-      screen.getByRole('button', { name: 'February 29, 2024' })
-    ).toHaveFocus();
+    expect(screen.getByRole('button', { name: '2024-02-29' })).toHaveFocus();
     await user.keyboard('{ArrowRight}{Enter}');
     expect(
       screen.getByRole('button', { name: 'Day' })

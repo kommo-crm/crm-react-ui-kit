@@ -3,7 +3,7 @@ import type { Appearance } from '@ui-kit/lib/appearance';
 import type { DatePickerProps, DatePickerInputProps } from '..';
 
 export interface PlaygroundProps
-  extends Pick<DatePickerProps, 'locale'>,
+  extends Pick<DatePickerProps, 'monthNames'>,
     Pick<DatePickerInputProps, 'mask'> {
   /**
    * Theme appearance rendered by the test playground.

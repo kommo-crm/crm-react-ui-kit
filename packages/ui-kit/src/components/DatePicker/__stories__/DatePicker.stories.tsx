@@ -156,7 +156,6 @@ export const DateMask: StoryObj<typeof meta> = {
 export const CalendarLabels: StoryObj<typeof meta> = {
   args: {
     ...Default.args,
-    locale: 'es-ES',
     monthNames: [
       'Enero',
       'Febrero',
@@ -188,7 +187,6 @@ export const InlineRange: StoryObj<typeof meta> = {
     minDate: '2026-10-05',
     maxDate: '2026-10-20',
     maxRangeDays: 7,
-    locale: 'en-US',
     weekStart: 0,
   },
   render: (props) => (
