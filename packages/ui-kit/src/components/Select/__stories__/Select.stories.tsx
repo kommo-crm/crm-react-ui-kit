@@ -17,7 +17,7 @@ import CopyIcon from '@ui-kit/icons/copy.svg';
 import DeleteIcon from '@ui-kit/icons/delete.svg';
 
 import { Badge, BadgeSafetyTheme } from '@ui-kit/components/Badge';
-import { Input, InputLightTheme } from '@ui-kit/components/Input';
+import { Input, InputDarkTheme } from '@ui-kit/components/Input';
 
 import { Select } from '../Select';
 import { SelectItem } from '../Select.types';
@@ -31,6 +31,8 @@ import {
   SelectIconTheme,
 } from '..';
 import { SelectRootTheme } from '../Select.theme';
+
+import footerStyles from './WithFooter.module.css';
 
 const getOptionLabel = (index: number) => `${i18n.t('Option')} ${index}`;
 
@@ -479,73 +481,138 @@ export const Directions: StoryObj = {
   ),
 };
 
-const FooterSelect = (props: BaseSelectProps) => {
-  const [value, setValue] = useState<SelectProps['value']>(
-    DefaultSelectItems[0]
-  );
-  const [text, setText] = useState('');
-  const [isOpen, setIsOpen] = useState(false);
+const autoClosePresets = [
+  { value: 'never', option: i18n.t('Never auto-close') },
+  { value: 'hour', option: i18n.t('1 hour') },
+  { value: 'day', option: i18n.t('1 day') },
+  { value: 'three-days', option: i18n.t('3 days') },
+  { value: 'week', option: i18n.t('1 week') },
+];
+
+const durationInputTheme = {
+  ...InputDarkTheme,
+  '--crm-ui-kit-input-after-min-width': '0px',
+  '--crm-ui-kit-input-border-radius': '3px',
+  '--crm-ui-kit-input-padding-left': '7px',
+};
+
+const footerListTheme = {
+  ...SelectListTheme,
+  '--crm-ui-kit-list-left': '0px',
+  '--crm-ui-kit-list-width': 'calc(100% - 2px)',
+  '--crm-ui-kit-list-padding-right': '0px',
+  '--crm-ui-kit-list-margin-right': '0px',
+  '--crm-ui-kit-list-max-height': 'min(220px, calc(100dvh - 80px))',
+};
+
+const FooterSelect = (props: SelectProps) => {
+  const [value, setValue] = useState<SelectItem>(autoClosePresets[0]);
+  const [isOpen, setIsOpen] = useState(true);
+  const [hours, setHours] = useState('0');
+  const [minutes, setMinutes] = useState('0');
 
   const handleChange = (item: SelectItem) => {
-    props.onChange?.(item);
     setValue(item);
-  };
-
-  const handleTextChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setText(event.target.value);
+    props.onChange?.(item);
   };
 
   const handleOpenChange = (open: boolean) => {
-    props.onOpenChange?.(open);
+    if (open) {
+      const total = typeof value.value === 'number' ? value.value : 0;
+
+      setHours(String(Math.floor(total / 60)));
+      setMinutes(String(total % 60));
+    }
+
     setIsOpen(open);
+    props.onOpenChange?.(open);
   };
 
-  const handleApply = () => {
-    handleChange({ value: text, option: text });
-    setIsOpen(false);
+  /**
+   * The example uses the design frame for the fields and presets. Enter or
+   * the Option row confirms the draft. Zero restores Never auto-close.
+   */
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const total = Number(hours) * 60 + Number(minutes);
+
+    if (!Number.isSafeInteger(total)) {
+      return;
+    }
+
+    handleChange(
+      total === 0
+        ? autoClosePresets[0]
+        : {
+            value: total,
+            option: `${Number(hours)} ${i18n.t('h')} ${Number(minutes)} ${i18n.t('m')}`,
+          }
+    );
+    handleOpenChange(false);
   };
 
   return (
-    <div style={{ width: 240 }}>
+    <div className={footerStyles.example}>
       <Select.Root
         {...props}
+        className={footerStyles.select}
         value={value}
         onChange={handleChange}
-        isOpen={isOpen}
+        isOpen={isOpen && !props.isDisabled}
         onOpenChange={handleOpenChange}
       >
         <Select.Button theme={SelectButtonLightTheme}>
           <Select.Value />
           <Select.Arrow theme={SelectArrowTheme} />
         </Select.Button>
-
-        <Select.Content theme={SelectListTheme}>
+        <Select.Content theme={footerListTheme}>
           <Select.Viewport>
-            {DefaultSelectItems.map((item, index) => (
+            {autoClosePresets.map((item, index) => (
               <Select.Item
-                theme={SelectItemTheme}
                 key={item.value}
                 item={item}
                 index={index}
+                theme={SelectItemTheme}
               />
             ))}
           </Select.Viewport>
           <Select.Footer>
-            <div style={{ padding: 8 }}>
-              <Input
-                theme={InputLightTheme}
-                value={text}
-                placeholder={i18n.t('Value')}
-                onChange={handleTextChange}
-              />
-              <button
-                type="button"
-                disabled={!text.trim()}
-                onClick={handleApply}
-              >
-                {i18n.t('Apply')}
+            <form
+              className={footerStyles.duration}
+              data-selected={typeof value.value === 'number' || undefined}
+              onSubmit={handleSubmit}
+            >
+              <button type="submit" className={footerStyles.option}>
+                {i18n.t('Option')}
               </button>
-            </div>
+              <div className={footerStyles.hours}>
+                <Input
+                  theme={durationInputTheme}
+                  aria-label={i18n.t('Hours')}
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  value={hours}
+                  onChange={(event) => setHours(event.target.value)}
+                  after={
+                    <span className={footerStyles.unit}>{i18n.t('h')}</span>
+                  }
+                />
+              </div>
+              <div className={footerStyles.minutes}>
+                <Input
+                  theme={durationInputTheme}
+                  aria-label={i18n.t('Minutes')}
+                  inputMode="numeric"
+                  pattern="[0-5]?[0-9]"
+                  value={minutes}
+                  onChange={(event) => setMinutes(event.target.value)}
+                  after={
+                    <span className={footerStyles.unit}>{i18n.t('m')}</span>
+                  }
+                />
+              </div>
+            </form>
           </Select.Footer>
         </Select.Content>
       </Select.Root>
@@ -553,25 +620,15 @@ const FooterSelect = (props: BaseSelectProps) => {
   );
 };
 
-export const WithFooter: StoryObj = {
+export const WithFooter: StoryObj<typeof meta> = {
   parameters: {
     layout: 'fullscreen',
+    design: {
+      type: 'figma',
+      url: 'https://www.figma.com/design/acKdu6iKcHmxEWzUi0eNJq/?node-id=7871-115727',
+    },
   },
-  render: (props) => (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        height: '100vh',
-      }}
-    >
-      {[0, 1].map((key) => (
-        <FooterSelect key={key} {...props} theme={SelectRootTheme} />
-      ))}
-    </div>
-  ),
+  render: (props) => <FooterSelect {...props} />,
 };
 
 const CollisionBoundarySelect = (props: Partial<BaseSelectProps>) => {

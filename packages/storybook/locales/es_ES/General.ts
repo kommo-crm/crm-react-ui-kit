@@ -1,5 +1,4 @@
 export default {
-  'Apply': 'Aplicar',
   /* Used in sidebar */
   'Docs': 'Documentos',
   'Usage': 'Uso',
@@ -87,6 +86,15 @@ export default {
     'Minimiza las aplicaciones de chat con un solo botón',
 
   /* Select */
+  'Never auto-close': 'Nunca cerrar automáticamente',
+  '1 hour': '1 hora',
+  '1 day': '1 día',
+  '3 days': '3 días',
+  '1 week': '1 semana',
+  'Hours': 'Horas',
+  'Minutes': 'Minutos',
+  'h': 'h',
+  'm': 'm',
   'Really very long option':
     'Una opción muy laaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarga opción',
   'Custom items with icons': 'Elementos personalizados con íconos',

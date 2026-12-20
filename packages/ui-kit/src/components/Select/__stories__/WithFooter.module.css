@@ -1,0 +1,63 @@
+.example {
+  box-sizing: border-box;
+  width: min(672px, 100%);
+  min-height: min(302px, 100dvh);
+  margin: auto;
+  padding: 40px 12px;
+  border-radius: calc(2 * var(--crm-ui-kit-border-radius-default));
+  background: var(--crm-ui-kit-palette-background-primary-disabled);
+}
+
+.select {
+  width: min(326px, 100%);
+  margin: auto;
+}
+
+.duration {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px 7px 22px;
+  font-size: var(--crm-ui-kit-base-font-size);
+  line-height: 20px;
+}
+
+.duration[data-selected] {
+  background: var(--crm-ui-kit-icon-check-mark) 8px center no-repeat;
+  background-color: var(--crm-ui-kit-palette-background-default);
+}
+
+.option {
+  padding: 0;
+  margin-right: 2px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.option::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.hours,
+.minutes {
+  position: relative;
+}
+
+.hours {
+  width: 73px;
+}
+
+.minutes {
+  width: 77px;
+}
+
+.unit {
+  padding-right: 8px;
+  color: var(--crm-ui-kit-palette-text-secondary-light);
+}
