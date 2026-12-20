@@ -6,7 +6,7 @@ import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponen
 
 import { DatePicker, DatePickerPrimaryTheme } from '..';
 
-const wrapper = ({ children }: { children: React.ReactNode }) => (
+const wrapper = ({ children }: React.PropsWithChildren) => (
   <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2024-02-29">
     {children}
   </DatePicker>

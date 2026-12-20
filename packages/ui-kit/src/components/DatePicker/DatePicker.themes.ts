@@ -73,5 +73,3 @@ export const DatePickerPrimaryTheme = {
   '--crm-ui-kit-date-picker-font-weight': '400',
   '--crm-ui-kit-date-picker-day-emphasis-font-weight': '700',
 };
-
-export type DatePickerThemeType = typeof DatePickerPrimaryTheme;

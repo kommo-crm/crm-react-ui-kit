@@ -65,12 +65,11 @@ const meta = {
 } satisfies Meta<typeof DatePicker>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
-export const Default: Story = {
+export const Default: StoryObj<typeof meta> = {
   args: { defaultValue: '2026-10-06' },
   parameters: { docs: { source: { code: USAGE, language: 'jsx' } } },
 };
-export const DateRange: Story = {
+export const DateRange: StoryObj<typeof meta> = {
   name: i18n.t('Date range'),
   args: { mode: 'range', value: { start: '2026-10-06', end: '2026-10-10' } },
   render: (props) => {
@@ -85,7 +84,7 @@ export const DateRange: Story = {
     });
   },
 };
-export const CustomTrigger: Story = {
+export const CustomTrigger: StoryObj<typeof meta> = {
   args: Default.args,
   render: (props) => (
     <DatePicker {...props}>
@@ -149,12 +148,12 @@ const DateMaskExample = (props: DatePickerProps) => {
   );
 };
 
-export const DateMask: Story = {
+export const DateMask: StoryObj<typeof meta> = {
   args: Default.args,
   render: (props) => <DateMaskExample {...props} />,
 };
 
-export const CalendarLabels: Story = {
+export const CalendarLabels: StoryObj<typeof meta> = {
   args: {
     ...Default.args,
     locale: 'es-ES',
@@ -182,7 +181,7 @@ export const CalendarLabels: Story = {
   ),
 };
 
-export const InlineRange: Story = {
+export const InlineRange: StoryObj<typeof meta> = {
   args: {
     mode: 'range',
     defaultValue: { start: '2026-10-06', end: '2026-10-10' },
@@ -199,4 +198,7 @@ export const InlineRange: Story = {
   ),
 };
 
-export const Theme: Story = { tags: ['!dev'], args: Default.args };
+export const Theme: StoryObj<typeof meta> = {
+  tags: ['!dev'],
+  args: Default.args,
+};

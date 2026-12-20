@@ -1,6 +1,9 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 
-import type { DatePickerThemeType } from './DatePicker.themes';
+import type { DatePickerPrimaryTheme } from './DatePicker.themes';
+import type { usePickerPopup } from './usePickerPopup';
+
+export type DatePickerThemeType = typeof DatePickerPrimaryTheme;
 
 export type DatePickerWeekStart = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -103,3 +106,60 @@ export type DatePickerProps = Omit<
         maxRangeDays?: number;
       } & SelectionProps<DatePickerRange>)
   );
+
+export type Selection = string | DatePickerRange | null;
+
+export interface RangeDraft {
+  /**
+   * Identifies the selection and popup state in which the draft started.
+   */
+  signature: string;
+  /**
+   * First day of an unfinished range, or null when no range is pending.
+   */
+  day: string | null;
+}
+
+export interface PickerState
+  extends Pick<
+    DatePickerProps,
+    | 'locale'
+    | 'monthNames'
+    | 'weekdayNames'
+    | 'minDate'
+    | 'maxDate'
+    | 'maxRangeDays'
+  > {
+  /**
+   * Popup visibility, trigger and focus management shared by the parts.
+   */
+  popup: ReturnType<typeof usePickerPopup>;
+  /**
+   * Theme class applied to the root and portaled popup.
+   */
+  themeClass: string;
+  /**
+   * Whether the calendar selects a range of days.
+   */
+  range: boolean;
+  /**
+   * Committed selection, or null when the field is empty.
+   */
+  value: Selection;
+  /**
+   * First day of an unfinished range, or null when no range is pending.
+   */
+  pending: string | null;
+  /**
+   * Starts a range or clears its first day with null.
+   */
+  setPending: (day: string | null) => void;
+  /**
+   * Applies the selection and reports it to the consumer.
+   */
+  commit: (value: Selection) => void;
+  /**
+   * Resolved first weekday, from zero for Sunday to six for Saturday.
+   */
+  weekStart: DatePickerWeekStart;
+}

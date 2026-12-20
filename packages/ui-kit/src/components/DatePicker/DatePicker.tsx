@@ -4,13 +4,17 @@ import cx from 'classnames';
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 
 import { DatePickerProvider } from './DatePicker.context';
-import type { DatePickerProps } from './DatePicker.props';
+import type {
+  DatePickerProps,
+  RangeDraft,
+  Selection,
+} from './DatePicker.props';
 import { Calendar } from './components/Calendar/Calendar';
 import { Popup } from './components/Popup/Popup';
 import { usePickerPopup } from './usePickerPopup';
 import { Trigger } from './components/Trigger/Trigger';
 import { Input } from './components/Input/Input';
-import { isDay, isRange, type Selection } from './dates';
+import { isDay, isRange } from './dates';
 
 import s from './DatePicker.module.css';
 
@@ -44,12 +48,10 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
   const start = typeof selected === 'string' ? selected : selected?.start;
   const end = typeof selected === 'string' ? undefined : selected?.end;
   const signature = [popup.open, range, start, end].join('/');
-  const [draft, setDraft] = useState<{ signature: string; day: string | null }>(
-    {
-      signature,
-      day: null,
-    }
-  );
+  const [draft, setDraft] = useState<RangeDraft>({
+    signature,
+    day: null,
+  });
   const themeClass = useThemeClassName(theme);
 
   if (draft.signature !== signature) {

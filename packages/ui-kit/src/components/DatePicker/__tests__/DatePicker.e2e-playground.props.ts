@@ -1,0 +1,28 @@
+import type { Appearance } from '@ui-kit/lib/appearance';
+
+import type { DatePickerProps, DatePickerInputProps } from '..';
+
+export interface PlaygroundProps
+  extends Pick<DatePickerProps, 'locale'>,
+    Pick<DatePickerInputProps, 'mask'> {
+  /**
+   * Theme appearance rendered by the test playground.
+   */
+  appearance: Appearance;
+  /**
+   * Whether the example selects a date range.
+   */
+  isRange: boolean;
+  /**
+   * First weekday exercised by the keyboard navigation tests.
+   */
+  weekStart?: 0 | 1;
+  /**
+   * Whether the picker opens from a custom button.
+   */
+  withCustomTrigger?: boolean;
+  /**
+   * Whether the example limits the selectable dates.
+   */
+  withBounds?: boolean;
+}

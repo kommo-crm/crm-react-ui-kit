@@ -1,6 +1,4 @@
-import type { DatePickerRange } from './DatePicker.props';
-
-export type Selection = string | DatePickerRange | null;
+import type { DatePickerRange, Selection } from './DatePicker.props';
 
 export const parseDay = (day: string) => new Date(day + 'T12:00:00.000Z');
 

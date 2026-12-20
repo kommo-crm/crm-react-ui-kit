@@ -1,19 +1,10 @@
 import React from 'react';
 
-import type { Appearance } from '@ui-kit/lib/appearance';
 import { ComponentPlayground } from '@ui-kit/tests/e2e/ComponentPlayground';
 
-import { DatePicker, DatePickerPrimaryTheme, type DatePickerMask } from '..';
+import { DatePicker, DatePickerPrimaryTheme } from '..';
 
-interface PlaygroundProps {
-  appearance: Appearance;
-  isRange: boolean;
-  mask?: DatePickerMask;
-  locale?: string;
-  weekStart?: 0 | 1;
-  withCustomTrigger?: boolean;
-  withBounds?: boolean;
-}
+import type { PlaygroundProps } from './DatePicker.e2e-playground.props';
 
 export const DatePickerPlayground = ({
   appearance,
@@ -66,9 +57,7 @@ export const DatePickerPlayground = ({
 
 export const ScrollablePicker = ({
   appearance,
-}: {
-  appearance: Appearance;
-}) => {
+}: Pick<PlaygroundProps, 'appearance'>) => {
   return (
     <ComponentPlayground appearance={appearance} props={{}}>
       {() => (

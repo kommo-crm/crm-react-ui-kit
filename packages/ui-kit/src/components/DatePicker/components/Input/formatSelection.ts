@@ -1,4 +1,4 @@
-import type { Selection } from '../../dates';
+import type { Selection } from '../../DatePicker.props';
 
 import type { DatePickerMask } from './Input.props';
 

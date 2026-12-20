@@ -2,12 +2,10 @@ export { DatePicker } from './DatePicker';
 export type {
   DatePickerProps,
   DatePickerRange,
+  DatePickerThemeType,
   DatePickerWeekStart,
 } from './DatePicker.props';
-export {
-  DatePickerPrimaryTheme,
-  type DatePickerThemeType,
-} from './DatePicker.themes';
+export { DatePickerPrimaryTheme } from './DatePicker.themes';
 export type { DatePickerPopupProps } from './components/Popup/Popup.props';
 export type { DatePickerCalendarProps } from './components/Calendar/Calendar.props';
 export type {
