@@ -11,7 +11,6 @@ import { CanvasCentered } from '@storybook-utils/constants';
 
 import { i18n } from '@i18n';
 
-import { ContextMenu } from '@ui-kit/components/ContextMenu';
 import {
   Text,
   TextInheritColorTheme,
@@ -24,6 +23,7 @@ import {
   ButtonNeutralTheme,
 } from '@ui-kit/components/Button';
 
+import { ContextMenu } from '..';
 import { ContextMenuMode } from '../ContextMenu.enums';
 import { ContentProps } from '../components/Content/Content.props';
 

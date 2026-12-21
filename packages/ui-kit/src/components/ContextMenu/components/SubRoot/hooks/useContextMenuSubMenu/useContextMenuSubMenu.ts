@@ -2,8 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 import { useIsTouchDevice } from '@kommo-crm/react-hooks';
 
-import { focusFirstFocusableItem } from '@ui-kit/components/ContextMenu/utils';
-
+import { focusFirstFocusableItem } from '../../../../utils';
 import { ContextMenuMode } from '../../../../ContextMenu.enums';
 
 import { useLevelContext, useSubMenuContext } from '../../../../providers';
