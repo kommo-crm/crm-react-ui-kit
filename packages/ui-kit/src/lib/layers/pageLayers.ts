@@ -1,16 +1,30 @@
-/**
- * Experimental, shared only by participants in the same document and protocol.
- */
 const key = Symbol.for('kommo.ui-kit.layer-mvp.v1');
 
+export type LayerCloseReason = 'escape' | 'outside';
+
 interface Registration {
+  /**
+   * Элемент, открывший окно.
+   */
   trigger: HTMLElement;
+  /**
+   * Корневой элемент панели в портале.
+   */
   surface: HTMLElement;
-  requestClose: (reason: 'escape' | 'outside') => void;
+  /**
+   * Колбэк на запрос закрытия этого окна.
+   */
+  requestClose: (reason: LayerCloseReason) => void;
 }
 
 interface Layer extends Registration {
+  /**
+   * Номер открытия в пределах документа.
+   */
   id: number;
+  /**
+   * Номер окна с триггером внутри панели. У корневого окна — null.
+   */
   parentId: number | null;
 }
 
@@ -28,7 +42,7 @@ const createRegistry = (doc: Document) => {
   };
 
   /**
-   * A press and its click belong to the same opening, even if it has since closed.
+   * Закрепляем клик за окном на момент нажатия: к отпусканию оно может закрыться.
    */
   let press: { id?: number; inside: boolean } | undefined;
 
