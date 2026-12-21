@@ -7,6 +7,7 @@ import { Platform } from '@ui-kit/lib/platform';
 
 import {
   DatePickerPlayground,
+  FormPicker,
   ScrollablePicker,
 } from './DatePicker.e2e-playground';
 
@@ -579,6 +580,65 @@ test.describe('DatePicker', () => {
     await expectStyles(calendar, corners(['4px', '4px', '4px', '4px']));
     await expect(today).toBeDisabled();
     await expectDay(today, TRANSPARENT, COLORS[appearance].muted, '400');
+  });
+
+  test('keeps the form tab order, the month arrows and a held Enter in check', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(<FormPicker appearance={appearance} />);
+    const trigger = page.getByRole('button', { name: 'Due date' });
+    const dialog = page.getByRole('dialog');
+    const after = page.getByRole('button', { name: 'After' });
+
+    await trigger.focus();
+    await page.keyboard.down('Enter');
+    await expect(
+      page.getByRole('button', { name: '2026-10-15' })
+    ).toBeFocused();
+    await page.keyboard.down('Enter');
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    await expect(dialog).toBeVisible();
+    await expect(trigger).toHaveText('Due date');
+
+    await page.keyboard.press('Tab');
+    await expect(dialog).toHaveCount(0);
+    await expect(after).toBeFocused();
+
+    await trigger.click();
+    await page.keyboard.press('Shift+Tab');
+    const next = page.getByRole('button', { name: 'Next month' });
+
+    await expect(next).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(next).toBeDisabled();
+    await expect(
+      page.getByRole('button', { name: '2026-11-01' })
+    ).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Shift+Tab');
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
+
+  test('keeps the caption typography under a global span rule', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await page.addStyleTag({
+      content: 'span { font-size: 19px; line-height: 29px; }',
+    });
+    await mount(
+      <DatePickerPlayground isRange={false} appearance={appearance} />
+    );
+    await page.getByRole('button', { name: 'Date', exact: true }).click();
+    const title = page.getByRole('dialog').locator('[aria-live]');
+
+    await expect(title).toHaveCSS('font-size', '15px');
+    await expect(title).toHaveCSS('line-height', '20px');
   });
 
   test('places the popup below, above or below with scrolling', async ({

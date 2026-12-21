@@ -64,3 +64,7 @@ Supply `monthNames` and `weekdayNames` on the root to customize the calendar hea
 Place one trigger and one popup in the same root. Supply `isOpen` and `onOpen` to control visibility or `isDefaultOpen` to start open. The non-modal dialog aligns to the trigger with a 2 px gap. It prefers the space below, then the space above. When neither side fits the whole calendar, it opens below and scrolls the nearest scrollable container as far as needed and available.
 
 Enter or Space opens the calendar. Arrow keys move by day or week, Home and End move to the bounds of the configured week, and Page Up and Page Down change the month. Selecting a date or completing a range closes the popup. Escape discards an unfinished range and restores focus to the trigger. Clicking outside dismisses the calendar and leaves focus with the clicked control. An inline calendar stays visible after selection.
+
+Tab from the last control of the popup closes it and moves focus to the control that follows the trigger on the page. Shift+Tab from the first control closes it and focuses the trigger.
+
+A widget that mounts its own React and its own copy of the kit on a page with another React root passes `identifierPrefix` to `createRoot`. Without it, both roots generate the same ids, and the field of one root can read the description of the other.

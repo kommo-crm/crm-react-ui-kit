@@ -182,6 +182,16 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
         return;
       }
 
+      if (event.repeat && event.key === 'Enter') {
+        /**
+         * Ignores auto-repeat: the first press already opened the popup or
+         * selected a day, and the repeats would select the focused day again.
+         */
+        event.preventDefault();
+
+        return;
+      }
+
       if (event.key === 'Escape' && pending && !inPopup) {
         event.preventDefault();
         setPending(null);
@@ -213,6 +223,11 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
       }
     };
 
+    const isMonthAvailable = (month: string) =>
+      !!bounds &&
+      isDay(month) &&
+      clamp(month).slice(0, 7) === month.slice(0, 7);
+
     const arrow = (direction: -1 | 1) => {
       const target = offsetMonth(first, direction);
       const next = clamp(target);
@@ -222,10 +237,19 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
           type="button"
           className={s.arrow}
           aria-label={direction === -1 ? 'Previous month' : 'Next month'}
-          disabled={
-            !bounds || !isDay(target) || next.slice(0, 7) !== target.slice(0, 7)
-          }
-          onClick={() => setCursor(next)}
+          disabled={!isMonthAvailable(target)}
+          onClick={() => {
+            /**
+             * The arrow is disabled in the next month when it reaches a limit,
+             * and a disabled button drops focus to the page, so focus moves to
+             * the active day instead.
+             */
+            if (!isMonthAvailable(offsetMonth(next, direction))) {
+              restoreFocus.current = true;
+            }
+
+            setCursor(next);
+          }}
         >
           <svg className={s.chevron} aria-hidden="true" viewBox="0 0 4 9">
             <path
@@ -244,6 +268,10 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
     const to = pending ?? end;
 
     const cell = (day: string) => {
+      if (!isDay(day)) {
+        return <div key={day} role="gridcell" className={s.cell} />;
+      }
+
       const date = parseDay(day);
       const inMonth = day.slice(0, 7) === first.slice(0, 7);
       const disabled =
@@ -294,7 +322,7 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
       >
         <div className={s.caption}>
           {arrow(-1)}
-          <span id={caption} aria-live="polite">
+          <span id={caption} className={s.title} aria-live="polite">
             {captionFormat === 'month' ? monthName : monthAndYear}
           </span>
           {arrow(1)}

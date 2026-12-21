@@ -37,6 +37,20 @@ export const Trigger = forwardRef<HTMLButtonElement, DatePickerTriggerProps>(
 
           if (
             !event.defaultPrevented &&
+            event.repeat &&
+            event.key === 'Enter'
+          ) {
+            /**
+             * Ignores auto-repeat of the Enter that selected a day and moved
+             * focus back here: it would open the popup again.
+             */
+            event.preventDefault();
+
+            return;
+          }
+
+          if (
+            !event.defaultPrevented &&
             event.altKey &&
             event.key === 'ArrowDown'
           ) {

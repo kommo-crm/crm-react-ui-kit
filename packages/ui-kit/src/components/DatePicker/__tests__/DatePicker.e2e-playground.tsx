@@ -89,3 +89,30 @@ export const ScrollablePicker = ({
     </ComponentPlayground>
   );
 };
+
+export const FormPicker = ({
+  appearance,
+}: Pick<PlaygroundProps, 'appearance'>) => {
+  return (
+    <ComponentPlayground appearance={appearance} props={{}}>
+      {() => (
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button type="button">Before</button>
+          <DatePicker
+            theme={DatePickerPrimaryTheme}
+            defaultValue="2026-10-15"
+            minDate="2026-09-10"
+            maxDate="2026-11-20"
+          >
+            <DatePicker.Trigger>Due date</DatePicker.Trigger>
+            <DatePicker.Popup aria-label="Choose dates">
+              <DatePicker.Calendar />
+            </DatePicker.Popup>
+          </DatePicker>
+          <button type="button">After</button>
+          <button type="button">Page end</button>
+        </div>
+      )}
+    </ComponentPlayground>
+  );
+};

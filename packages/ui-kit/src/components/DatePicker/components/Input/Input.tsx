@@ -37,6 +37,12 @@ const Root = forwardRef<HTMLButtonElement, DatePickerInputProps>(
     const { value } = useDatePicker('DatePicker.Input');
     const text = formatSelection(value, mask);
     const descriptionId = useId();
+    /**
+     * Without an explicit name the visible date already names the field, and
+     * a description would repeat it.
+     */
+    const describe =
+      !!text && !!(props['aria-label'] || props['aria-labelledby']);
 
     return (
       <button
@@ -45,7 +51,7 @@ const Root = forwardRef<HTMLButtonElement, DatePickerInputProps>(
         type="button"
         className={cx(s.input_wrapper, !value && s.empty, className)}
         aria-describedby={
-          [describedBy, text && descriptionId].filter(Boolean).join(' ') ||
+          [describedBy, describe && descriptionId].filter(Boolean).join(' ') ||
           undefined
         }
       >
@@ -57,7 +63,7 @@ const Root = forwardRef<HTMLButtonElement, DatePickerInputProps>(
             </>
           )}
         </DisplayValue.Provider>
-        {text && (
+        {describe && (
           <span hidden id={descriptionId}>
             {text}
           </span>

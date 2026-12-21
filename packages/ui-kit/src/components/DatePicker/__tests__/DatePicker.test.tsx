@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
@@ -253,6 +253,167 @@ describe('DatePicker', () => {
     expect(
       screen.getByRole('button', { name: 'Day' })
     ).toHaveAccessibleDescription('01.03.2024');
+    expect(screen.getAllByRole('gridcell')).toHaveLength(42);
+  });
+
+  it('cancels the repeated Enter that follows opening the popup or selecting a day', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+
+    render(
+      <DatePicker
+        theme={DatePickerPrimaryTheme}
+        defaultValue="2026-10-15"
+        onChange={onChange}
+      >
+        <DatePicker.Trigger>Open</DatePicker.Trigger>
+        <DatePicker.Popup>
+          <DatePicker.Calendar />
+        </DatePicker.Popup>
+      </DatePicker>
+    );
+    const trigger = screen.getByRole('button', { name: 'Open' });
+
+    trigger.focus();
+    await user.keyboard('{Enter}');
+    const day = screen.getByRole('button', { name: '2026-10-15' });
+
+    expect(day).toHaveFocus();
+    expect(fireEvent.keyDown(day, { key: 'Enter', repeat: true })).toBe(false);
+    expect(fireEvent.keyDown(day, { key: 'Enter' })).toBe(true);
+    await user.keyboard('{ArrowRight}{Enter}');
+    expect(onChange.mock.calls).toEqual([['2026-10-16']]);
+    expect(trigger).toHaveFocus();
+    expect(fireEvent.keyDown(trigger, { key: 'Enter', repeat: true })).toBe(
+      false
+    );
+    expect(fireEvent.keyDown(trigger, { key: 'Enter' })).toBe(true);
+  });
+
+  it('moves focus to the active day when the focused month arrow becomes unavailable', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <DatePicker
+        theme={DatePickerPrimaryTheme}
+        defaultValue="2026-10-15"
+        minDate="2026-09-10"
+        maxDate="2026-11-20"
+      >
+        <DatePicker.Calendar />
+      </DatePicker>
+    );
+    const next = screen.getByRole('button', { name: 'Next month' });
+
+    next.focus();
+    await user.keyboard('{Enter}');
+    expect(next).toBeDisabled();
+    expect(screen.getByRole('button', { name: '2026-11-01' })).toHaveFocus();
+
+    const previous = screen.getByRole('button', { name: 'Previous month' });
+
+    previous.focus();
+    await user.keyboard('{Enter}');
+    expect(previous).toBeEnabled();
+    expect(previous).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(previous).toBeDisabled();
+    expect(screen.getByRole('button', { name: '2026-09-10' })).toHaveFocus();
+  });
+
+  it('moves Tab out of the popup to the control after the trigger and Shift+Tab to the trigger', async () => {
+    const user = userEvent.setup();
+    const field = (
+      <>
+        <button type="button">Before</button>
+        <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2026-10-15">
+          <DatePicker.Trigger>Date</DatePicker.Trigger>
+          <DatePicker.Popup>
+            <DatePicker.Calendar />
+          </DatePicker.Popup>
+        </DatePicker>
+        <button type="button">After</button>
+        <button type="button">Page end</button>
+      </>
+    );
+
+    render(field);
+    const trigger = screen.getByRole('button', { name: 'Date' });
+
+    await user.click(trigger);
+    expect(screen.getByRole('button', { name: '2026-10-15' })).toHaveFocus();
+    await user.tab();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+
+    await user.click(trigger);
+    await user.tab({ shift: true });
+    expect(screen.getByRole('button', { name: 'Next month' })).toHaveFocus();
+    await user.tab({ shift: true });
+    await user.tab({ shift: true });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(trigger).toHaveFocus();
+  });
+
+  it('leaves focus in another control when a refused selection close is followed by a programmatic close', async () => {
+    const user = userEvent.setup();
+    const field = (open: boolean) => (
+      <>
+        <DatePicker
+          theme={DatePickerPrimaryTheme}
+          isOpen={open}
+          defaultValue="2026-10-15"
+        >
+          <DatePicker.Trigger>Date</DatePicker.Trigger>
+          <DatePicker.Popup>
+            <DatePicker.Calendar />
+          </DatePicker.Popup>
+        </DatePicker>
+        <input aria-label="Note" />
+      </>
+    );
+    const { rerender } = render(field(true));
+
+    await user.click(screen.getByRole('button', { name: '2026-10-16' }));
+    expect(screen.getByRole('dialog')).toBeVisible();
+    screen.getByRole('textbox', { name: 'Note' }).focus();
+    rerender(field(false));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('textbox', { name: 'Note' })).toHaveFocus();
+  });
+
+  it('describes the field with the date only when the name is set by aria-label', () => {
+    render(
+      <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2026-10-06">
+        <DatePicker.Trigger asChild>
+          <DatePicker.Input />
+        </DatePicker.Trigger>
+        <DatePicker.Trigger asChild>
+          <DatePicker.Input aria-label="Due date" />
+        </DatePicker.Trigger>
+      </DatePicker>
+    );
+    const unnamed = screen.getByRole('button', { name: '06.10.2026' });
+
+    expect(unnamed).not.toHaveAttribute('aria-describedby');
+    expect(
+      screen.getByRole('button', { name: 'Due date' })
+    ).toHaveAccessibleDescription('06.10.2026');
+  });
+
+  it('leaves the grid cells after the last supported date empty', () => {
+    render(
+      <DatePicker theme={DatePickerPrimaryTheme} defaultValue="9999-12-30">
+        <DatePicker.Calendar />
+      </DatePicker>
+    );
+    const days = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('button[data-day]'),
+      (button) => button.dataset.day ?? ''
+    );
+
+    expect(days.at(-1)).toBe('9999-12-31');
+    expect(days.every((day) => /^\d{4}-\d{2}-\d{2}$/.test(day))).toBe(true);
     expect(screen.getAllByRole('gridcell')).toHaveLength(42);
   });
 });

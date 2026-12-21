@@ -22,6 +22,8 @@
     );
   height: var(--crm-ui-kit-date-picker-caption-height);
   gap: var(--crm-ui-kit-date-picker-caption-gap);
+}
+.title {
   font-size: var(--crm-ui-kit-date-picker-caption-font-size);
   line-height: var(--crm-ui-kit-date-picker-caption-line-height);
   color: var(--crm-ui-kit-date-picker-caption-color);
