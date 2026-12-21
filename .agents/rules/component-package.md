@@ -1,9 +1,9 @@
 ---
 paths:
-  - "packages/ui-kit/package.json"
-  - "packages/ui-kit/vite.config.ts"
-  - "packages/ui-kit/src/components/*/index.ts"
-  - "packages/ui-kit/src/components/*/README.md"
+  - 'packages/ui-kit/package.json'
+  - 'packages/ui-kit/vite.config.ts'
+  - 'packages/ui-kit/src/components/*/index.ts'
+  - 'packages/ui-kit/src/components/*/README.md'
 ---
 
 # Package surface

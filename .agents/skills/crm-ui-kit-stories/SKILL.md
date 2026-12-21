@@ -293,8 +293,8 @@ For Typography components, use `<Meta title="Typography/Themes" of={...} />` (se
 
 The templates above cover Default + per-theme + Themes.mdx for every standard component. Open one of these files only if the user's component needs a specific story shape not covered above. Read exactly ONE file.
 
-| Edge case                                                                | File to read (one only)                                                 |
-| ------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| Edge case                                                                | File to read (one only)                                                    |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
 | Side-by-side Sizes story rendering all options                           | `packages/ui-kit/src/components/Text/__stories__/Text.stories.tsx`         |
 | Form-control controlled/uncontrolled split + Label                       | `packages/ui-kit/src/components/Switcher/__stories__/Switcher.stories.tsx` |
 | Ref-driven `Refs` story / icon slots / `argTypes` mapping for icon enums | `packages/ui-kit/src/components/Button/__stories__/Button.stories.tsx`     |
