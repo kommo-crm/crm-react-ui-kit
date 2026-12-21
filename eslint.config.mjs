@@ -1,5 +1,3 @@
-import path from 'node:path';
-
 import eslint from '@eslint/js';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
@@ -660,68 +658,6 @@ export default tseslint.config(
     plugins: {
       'ui-kit': {
         rules: {
-          'relative-component-imports': {
-            meta: {
-              type: 'problem',
-              schema: [],
-              messages: {
-                useRelative:
-                  'Use a relative path for imports within {{component}}.',
-              },
-            },
-            create: (context) => {
-              const componentsDir = path.join(
-                import.meta.dirname,
-                'packages/ui-kit/src/components'
-              );
-              const [component] = path
-                .relative(componentsDir, context.filename)
-                .split(path.sep);
-              const componentPaths = [
-                `@ui-kit/components/${component}`,
-                `@kommo-crm/crm-react-ui-kit/${component}`,
-                `src/components/${component}`,
-                `/src/components/${component}`,
-                path.join(componentsDir, component).split(path.sep).join('/'),
-              ];
-              const checkSource = (node) => {
-                const source =
-                  node.type === 'TemplateLiteral' &&
-                  node.expressions.length === 0
-                    ? node.quasis[0].value.cooked
-                    : node.value;
-
-                if (typeof source !== 'string' || source.startsWith('.')) {
-                  return;
-                }
-
-                const [pathname] = source.split(/[?#]/);
-                const target = path.posix.normalize(pathname);
-
-                if (
-                  componentPaths.some(
-                    (prefix) =>
-                      target === prefix || target.startsWith(`${prefix}/`)
-                  )
-                ) {
-                  context.report({
-                    node,
-                    messageId: 'useRelative',
-                    data: { component },
-                  });
-                }
-              };
-
-              return {
-                ':matches(ImportDeclaration, ExportNamedDeclaration, ExportAllDeclaration, ImportExpression) > .source':
-                  checkSource,
-                'TSImportType > .argument > .literal': checkSource,
-                'TSExternalModuleReference > .expression': checkSource,
-                'CallExpression[callee.name="require"] > .arguments:first-child':
-                  checkSource,
-              };
-            },
-          },
           'arrow-functions': {
             meta: {
               type: 'suggestion',
@@ -750,12 +686,6 @@ export default tseslint.config(
       },
     },
     rules: { 'ui-kit/arrow-functions': 'error' },
-  },
-  {
-    files: [
-      'packages/ui-kit/src/components/*/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}',
-    ],
-    rules: { 'ui-kit/relative-component-imports': 'error' },
   },
   {
     files: ['packages/ui-kit/src/components/**/*.props.ts'],
