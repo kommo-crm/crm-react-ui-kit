@@ -189,7 +189,12 @@ const DateMaskExample = (props: DatePickerProps) => {
   return (
     <div style={{ display: 'grid', gap: 8 }}>
       <div>
-        <label htmlFor={id}>{i18n.t('Date format')}</label>
+        <label
+          htmlFor={id}
+          style={{ color: 'var(--crm-ui-kit-palette-text-primary)' }}
+        >
+          {i18n.t('Date format')}
+        </label>
         <Select.Root
           theme={SelectRootTheme}
           value={{ value: mask, option: mask }}
