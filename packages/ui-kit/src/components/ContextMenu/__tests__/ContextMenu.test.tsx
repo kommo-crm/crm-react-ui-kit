@@ -577,7 +577,9 @@ describe('ContextMenu', () => {
 
       act(focusTrigger);
 
-      // Navigate to first item (Item 1)
+      /**
+       * Navigate to first item (Item 1)
+       */
       await userEvent.keyboard('{ArrowDown}');
 
       expect(screen.getByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
@@ -589,7 +591,9 @@ describe('ContextMenu', () => {
         ''
       );
 
-      // Navigate to second item (Autoupdate checkbox)
+      /**
+       * Navigate to second item (Autoupdate checkbox)
+       */
       await userEvent.keyboard('{ArrowDown}');
 
       const autoupdateItem = screen.getByText(/Autoupdate/i);
@@ -599,7 +603,9 @@ describe('ContextMenu', () => {
         ''
       );
 
-      // Navigate to third item (Light radio)
+      /**
+       * Navigate to third item (Light radio)
+       */
       await userEvent.keyboard('{ArrowDown}');
 
       const lightItem = screen.getByText('Light');
@@ -609,7 +615,9 @@ describe('ContextMenu', () => {
         ''
       );
 
-      // Navigate to fourth item (Dark radio with SubRoot)
+      /**
+       * Navigate to fourth item (Dark radio with SubRoot)
+       */
       await userEvent.keyboard('{ArrowDown}');
 
       const darkItem = screen.getByText('Dark');
@@ -619,19 +627,25 @@ describe('ContextMenu', () => {
         ''
       );
 
-      // Navigate to SubTrigger
+      /**
+       * Navigate to SubTrigger
+       */
       await userEvent.keyboard('{ArrowDown}');
 
       const subTrigger = screen.getByTestId(DATA_SUB_TRIGGER_TEST_ID);
 
       expect(subTrigger).toHaveAttribute('data-highlighted', '');
 
-      // Open Sub menu with ArrowRight
+      /**
+       * Open Sub menu with ArrowRight
+       */
       await userEvent.keyboard('{ArrowRight}');
 
       expect(screen.getByTestId(DATA_SUB_CONTENT_TEST_ID)).toBeInTheDocument();
 
-      // First item in Sub menu should be highlighted automatically
+      /**
+       * First item in Sub menu should be highlighted automatically
+       */
       const subItem = screen.getByText('Item in Sub');
 
       const checkHighlighted = () => {
@@ -645,10 +659,14 @@ describe('ContextMenu', () => {
         await waitFor(checkHighlighted);
       });
 
-      // Navigate to second item in Sub menu
+      /**
+       * Navigate to second item in Sub menu
+       */
       await userEvent.keyboard('{ArrowDown}');
 
-      // Navigate to disabled item (should skip it)
+      /**
+       * Navigate to disabled item (should skip it)
+       */
       await userEvent.keyboard('{ArrowDown}');
 
       const disabledSubItem = screen.getByText('Disabled item in Sub');
@@ -657,14 +675,18 @@ describe('ContextMenu', () => {
         'data-highlighted'
       );
 
-      // Close Sub menu with ArrowLeft and return to SubTrigger
+      /**
+       * Close Sub menu with ArrowLeft and return to SubTrigger
+       */
       await userEvent.keyboard('{ArrowLeft}');
 
       expect(screen.queryByTestId(DATA_SUB_CONTENT_TEST_ID)).toBeNull();
 
       expect(subTrigger).toHaveAttribute('data-highlighted', '');
 
-      // Navigate back to Dark item
+      /**
+       * Navigate back to Dark item
+       */
       await userEvent.keyboard('{ArrowUp}');
 
       expect(darkItem.closest('[data-item]')).toHaveAttribute(
@@ -672,14 +694,18 @@ describe('ContextMenu', () => {
         ''
       );
 
-      // Open SubRoot with ArrowRight
+      /**
+       * Open SubRoot with ArrowRight
+       */
       await userEvent.keyboard('{ArrowRight}');
 
       expect(
         screen.getByTestId(DATA_SUB_ROOT_CONTENT_TEST_ID)
       ).toBeInTheDocument();
 
-      // First item in SubRoot should be highlighted automatically
+      /**
+       * First item in SubRoot should be highlighted automatically
+       */
       const subRootItem = screen.getByText('Item in SubRoot');
 
       const checkSubRootHighlighted = () => {
@@ -693,10 +719,14 @@ describe('ContextMenu', () => {
         await waitFor(checkSubRootHighlighted);
       });
 
-      // Navigate to second item in SubRoot
+      /**
+       * Navigate to second item in SubRoot
+       */
       await userEvent.keyboard('{ArrowDown}');
 
-      // Navigate to disabled item in SubRoot (should skip it)
+      /**
+       * Navigate to disabled item in SubRoot (should skip it)
+       */
       await userEvent.keyboard('{ArrowDown}');
 
       const disabledSubRootItem = screen.getByText('Disabled item in SubRoot');
@@ -705,7 +735,9 @@ describe('ContextMenu', () => {
         'data-highlighted'
       );
 
-      // Close SubRoot with ArrowLeft and return to Dark item
+      /**
+       * Close SubRoot with ArrowLeft and return to Dark item
+       */
       await userEvent.keyboard('{ArrowLeft}');
 
       expect(screen.queryByTestId(DATA_SUB_ROOT_CONTENT_TEST_ID)).toBeNull();
@@ -715,7 +747,9 @@ describe('ContextMenu', () => {
         ''
       );
 
-      // Navigate back up through root menu items
+      /**
+       * Navigate back up through root menu items
+       */
       await userEvent.keyboard('{ArrowUp}');
 
       expect(lightItem.closest('[data-item]')).toHaveAttribute(
@@ -749,12 +783,16 @@ describe('ContextMenu', () => {
       await userEvent.click(screen.getByTestId(DATA_TRIGGER_TEST_ID));
       expect(screen.getByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
 
-      // Should not close current menu on select.
+      /**
+       * Should not close current menu on select.
+       */
       await userEvent.click(screen.getByText('Autoupdate'));
 
       expect(screen.queryByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
 
-      // Should close current menu on select.
+      /**
+       * Should close current menu on select.
+       */
       await userEvent.click(screen.getByText('Item 1'));
 
       expect(screen.queryByTestId(DATA_CONTENT_TEST_ID)).toBeNull();
@@ -765,7 +803,9 @@ describe('ContextMenu', () => {
       await userEvent.click(screen.getByTestId(DATA_TRIGGER_TEST_ID));
       await userEvent.click(screen.getByTestId(DATA_SUB_ROOT_TRIGGER_TEST_ID));
 
-      // Wait for the subroot content to become interactive (positioned)
+      /**
+       * Wait for the subroot content to become interactive (positioned)
+       */
       const checkSubRootContent = () => {
         const subRootContent = screen.getByTestId(
           DATA_SUB_ROOT_CONTENT_TEST_ID
@@ -776,11 +816,15 @@ describe('ContextMenu', () => {
 
       await act(async () => {
         await waitFor(checkSubRootContent);
-        // Small delay to ensure the element is fully interactive
+        /**
+         * Small delay to ensure the element is fully interactive
+         */
         await new Promise((resolve) => setTimeout(resolve, 50));
       });
 
-      // Should not close current and root menus on select.
+      /**
+       * Should not close current and root menus on select.
+       */
       fireEvent.click(
         screen.getByText('ShouldNotCloseCurrentMenuOnSelect item in SubRoot')
       );
@@ -790,7 +834,9 @@ describe('ContextMenu', () => {
         screen.queryByTestId(DATA_SUB_ROOT_CONTENT_TEST_ID)
       ).toBeInTheDocument();
 
-      // Should not close current and root menus on select (disabled).
+      /**
+       * Should not close current and root menus on select (disabled).
+       */
       fireEvent.click(screen.getByText('Disabled item in SubRoot'));
 
       expect(screen.queryByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
@@ -798,21 +844,27 @@ describe('ContextMenu', () => {
         screen.queryByTestId(DATA_SUB_ROOT_CONTENT_TEST_ID)
       ).toBeInTheDocument();
 
-      // Should close current menu on select but not close root menu.
+      /**
+       * Should close current menu on select but not close root menu.
+       */
       fireEvent.click(
         screen.getByText('ShouldNotCloseRootMenuOnSelect item in SubRoot')
       );
 
       expect(screen.queryByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
 
-      // Wait for the subroot content to close
+      /**
+       * Wait for the subroot content to close
+       */
       await waitFor(() => {
         expect(screen.queryByTestId(DATA_SUB_ROOT_CONTENT_TEST_ID)).toBeNull();
       });
 
       await userEvent.click(screen.getByTestId(DATA_SUB_ROOT_TRIGGER_TEST_ID));
 
-      // Wait for the subroot content to become interactive (positioned)
+      /**
+       * Wait for the subroot content to become interactive (positioned)
+       */
       await waitFor(() => {
         const subRootContent = screen.getByTestId(
           DATA_SUB_ROOT_CONTENT_TEST_ID
@@ -820,15 +872,21 @@ describe('ContextMenu', () => {
 
         expect(subRootContent).toHaveStyle({ pointerEvents: 'auto' });
       });
-      // Small delay to ensure the element is fully interactive
+      /**
+       * Small delay to ensure the element is fully interactive
+       */
       await act(async () => {
         await new Promise((resolve) => setTimeout(resolve, 50));
       });
 
-      // Should close current and root menus on select.
+      /**
+       * Should close current and root menus on select.
+       */
       fireEvent.click(screen.getByText('Item in SubRoot'));
 
-      // Wait for both menus to close
+      /**
+       * Wait for both menus to close
+       */
       await waitFor(() => {
         expect(screen.queryByTestId(DATA_CONTENT_TEST_ID)).toBeNull();
       });
@@ -842,7 +900,9 @@ describe('ContextMenu', () => {
       await userEvent.click(screen.getByTestId(DATA_TRIGGER_TEST_ID));
       await userEvent.click(screen.getByTestId(DATA_SUB_TRIGGER_TEST_ID));
 
-      // Should not close current and root menus on select.
+      /**
+       * Should not close current and root menus on select.
+       */
       await userEvent.click(
         screen.getByText('ShouldNotCloseCurrentMenuOnSelect item in Sub')
       );
@@ -852,7 +912,9 @@ describe('ContextMenu', () => {
         screen.queryByTestId(DATA_SUB_CONTENT_TEST_ID)
       ).toBeInTheDocument();
 
-      // Should not close current and root menus on select (disabled).
+      /**
+       * Should not close current and root menus on select (disabled).
+       */
       await userEvent.click(screen.getByText('Disabled item in Sub'));
 
       expect(screen.queryByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
@@ -860,7 +922,9 @@ describe('ContextMenu', () => {
         screen.queryByTestId(DATA_SUB_CONTENT_TEST_ID)
       ).toBeInTheDocument();
 
-      // Should close current menu on select but not close root menu.
+      /**
+       * Should close current menu on select but not close root menu.
+       */
       await userEvent.click(
         screen.getByText('ShouldNotCloseRootMenuOnSelect item in Sub')
       );
@@ -870,7 +934,9 @@ describe('ContextMenu', () => {
 
       await userEvent.click(screen.getByTestId(DATA_SUB_TRIGGER_TEST_ID));
 
-      // Should close current and root menus on select.
+      /**
+       * Should close current and root menus on select.
+       */
       await userEvent.click(screen.getByText('Item in Sub'));
 
       expect(screen.queryByTestId(DATA_CONTENT_TEST_ID)).toBeNull();
@@ -894,7 +960,9 @@ describe('ContextMenu', () => {
         autoupdateItem.focus();
       });
 
-      // Should not close current menu on select.
+      /**
+       * Should not close current menu on select.
+       */
       await userEvent.keyboard('{Enter}');
 
       expect(screen.queryByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
@@ -905,7 +973,9 @@ describe('ContextMenu', () => {
         item1.focus();
       });
 
-      // Should close current menu on select.
+      /**
+       * Should close current menu on select.
+       */
       await userEvent.keyboard('{Enter}');
 
       expect(screen.queryByTestId(DATA_CONTENT_TEST_ID)).toBeNull();
@@ -916,7 +986,9 @@ describe('ContextMenu', () => {
       await userEvent.click(screen.getByTestId(DATA_TRIGGER_TEST_ID));
       await userEvent.click(screen.getByTestId(DATA_SUB_ROOT_TRIGGER_TEST_ID));
 
-      // Wait for the subroot content to become interactive (positioned)
+      /**
+       * Wait for the subroot content to become interactive (positioned)
+       */
       await waitFor(() => {
         const subRootContent = screen.getByTestId(
           DATA_SUB_ROOT_CONTENT_TEST_ID
@@ -925,7 +997,9 @@ describe('ContextMenu', () => {
         expect(subRootContent).toHaveStyle({ pointerEvents: 'auto' });
       });
 
-      // Focus and select ShouldNotCloseCurrentMenuOnSelect item
+      /**
+       * Focus and select ShouldNotCloseCurrentMenuOnSelect item
+       */
       const notCloseItem = screen.getByRole('menuitem', {
         name: 'ShouldNotCloseCurrentMenuOnSelect item in SubRoot',
       });
@@ -934,7 +1008,9 @@ describe('ContextMenu', () => {
         notCloseItem.focus();
       });
 
-      // Should not close current and root menus on select.
+      /**
+       * Should not close current and root menus on select.
+       */
       await userEvent.keyboard('{Enter}');
 
       expect(screen.queryByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
@@ -942,7 +1018,9 @@ describe('ContextMenu', () => {
         screen.queryByTestId(DATA_SUB_ROOT_CONTENT_TEST_ID)
       ).toBeInTheDocument();
 
-      // Focus and select Disabled item (should not close)
+      /**
+       * Focus and select Disabled item (should not close)
+       */
       const disabledItem = screen
         .getByText('Disabled item in SubRoot')
         .closest('[data-item]') as HTMLElement;
@@ -951,7 +1029,9 @@ describe('ContextMenu', () => {
         disabledItem.focus();
       });
 
-      // Should not close current and root menus on select.
+      /**
+       * Should not close current and root menus on select.
+       */
       await userEvent.keyboard('{Enter}');
 
       expect(screen.queryByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
@@ -959,7 +1039,9 @@ describe('ContextMenu', () => {
         screen.queryByTestId(DATA_SUB_ROOT_CONTENT_TEST_ID)
       ).toBeInTheDocument();
 
-      // Focus and select ShouldNotCloseRootMenuOnSelect item
+      /**
+       * Focus and select ShouldNotCloseRootMenuOnSelect item
+       */
       const notCloseRootItem = screen.getByRole('menuitem', {
         name: 'ShouldNotCloseRootMenuOnSelect item in SubRoot',
       });
@@ -968,19 +1050,25 @@ describe('ContextMenu', () => {
         notCloseRootItem.focus();
       });
 
-      // Should close current menu on select but not close root menu.
+      /**
+       * Should close current menu on select but not close root menu.
+       */
       await userEvent.keyboard('{Enter}');
 
       expect(screen.queryByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
 
-      // Wait for the subroot content to close
+      /**
+       * Wait for the subroot content to close
+       */
       await waitFor(() => {
         expect(screen.queryByTestId(DATA_SUB_ROOT_CONTENT_TEST_ID)).toBeNull();
       });
 
       await userEvent.click(screen.getByTestId(DATA_SUB_ROOT_TRIGGER_TEST_ID));
 
-      // Wait for the subroot content to become interactive (positioned)
+      /**
+       * Wait for the subroot content to become interactive (positioned)
+       */
       await waitFor(() => {
         const subRootContent = screen.getByTestId(
           DATA_SUB_ROOT_CONTENT_TEST_ID
@@ -989,7 +1077,9 @@ describe('ContextMenu', () => {
         expect(subRootContent).toHaveStyle({ pointerEvents: 'auto' });
       });
 
-      // Focus and select Item in SubRoot
+      /**
+       * Focus and select Item in SubRoot
+       */
       const subRootItem = screen.getByRole('menuitem', {
         name: 'Item in SubRoot',
       });
@@ -998,10 +1088,14 @@ describe('ContextMenu', () => {
         subRootItem.focus();
       });
 
-      // Should close current and root menus on select.
+      /**
+       * Should close current and root menus on select.
+       */
       await userEvent.keyboard('{Enter}');
 
-      // Wait for both menus to close
+      /**
+       * Wait for both menus to close
+       */
       await waitFor(() => {
         expect(screen.queryByTestId(DATA_CONTENT_TEST_ID)).toBeNull();
       });
@@ -1015,7 +1109,9 @@ describe('ContextMenu', () => {
       await userEvent.click(screen.getByTestId(DATA_TRIGGER_TEST_ID));
       await userEvent.click(screen.getByTestId(DATA_SUB_TRIGGER_TEST_ID));
 
-      // Focus and select ShouldNotCloseCurrentMenuOnSelect item
+      /**
+       * Focus and select ShouldNotCloseCurrentMenuOnSelect item
+       */
       const subNotCloseItem = screen.getByRole('menuitem', {
         name: 'ShouldNotCloseCurrentMenuOnSelect item in Sub',
       });
@@ -1024,7 +1120,9 @@ describe('ContextMenu', () => {
         subNotCloseItem.focus();
       });
 
-      // Should not close current and root menus on select.
+      /**
+       * Should not close current and root menus on select.
+       */
       await userEvent.keyboard('{Enter}');
 
       expect(screen.queryByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
@@ -1032,7 +1130,9 @@ describe('ContextMenu', () => {
         screen.queryByTestId(DATA_SUB_CONTENT_TEST_ID)
       ).toBeInTheDocument();
 
-      // Focus and select Disabled item (should not close)
+      /**
+       * Focus and select Disabled item (should not close)
+       */
       const subDisabledItem = screen
         .getByText('Disabled item in Sub')
         .closest('[data-item]') as HTMLElement;
@@ -1041,7 +1141,9 @@ describe('ContextMenu', () => {
         subDisabledItem.focus();
       });
 
-      // Should not close current and root menus on select.
+      /**
+       * Should not close current and root menus on select.
+       */
       await userEvent.keyboard('{Enter}');
 
       expect(screen.queryByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
@@ -1049,7 +1151,9 @@ describe('ContextMenu', () => {
         screen.queryByTestId(DATA_SUB_CONTENT_TEST_ID)
       ).toBeInTheDocument();
 
-      // Focus and select ShouldNotCloseRootMenuOnSelect item
+      /**
+       * Focus and select ShouldNotCloseRootMenuOnSelect item
+       */
       const subNotCloseRootItem = screen.getByRole('menuitem', {
         name: 'ShouldNotCloseRootMenuOnSelect item in Sub',
       });
@@ -1058,7 +1162,9 @@ describe('ContextMenu', () => {
         subNotCloseRootItem.focus();
       });
 
-      // Should close current menu on select but not close root menu.
+      /**
+       * Should close current menu on select but not close root menu.
+       */
       await userEvent.keyboard('{Enter}');
 
       expect(screen.queryByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
@@ -1068,17 +1174,23 @@ describe('ContextMenu', () => {
 
       await userEvent.click(screen.getByTestId(DATA_SUB_TRIGGER_TEST_ID));
 
-      // Focus and select Item in Sub
+      /**
+       * Focus and select Item in Sub
+       */
       const subItem = screen.getByRole('menuitem', { name: 'Item in Sub' });
 
       await act(async () => {
         subItem.focus();
       });
 
-      // Should close current and root menus on select.
+      /**
+       * Should close current and root menus on select.
+       */
       await userEvent.keyboard('{Enter}');
 
-      // Wait for both menus to close
+      /**
+       * Wait for both menus to close
+       */
       await waitFor(() => {
         expect(screen.queryByTestId(DATA_CONTENT_TEST_ID)).toBeNull();
       });
@@ -1092,25 +1204,37 @@ describe('ContextMenu', () => {
     it('Should show blocker in root content when SubRoot is open', async () => {
       await renderContextMenu();
 
-      // Menu is closed, blocker should not be present
+      /**
+       * Menu is closed, blocker should not be present
+       */
       expect(document.querySelector('[data-blocker]')).not.toBeInTheDocument();
 
-      // Open root menu
+      /**
+       * Open root menu
+       */
       await userEvent.click(screen.getByTestId(DATA_TRIGGER_TEST_ID));
       expect(screen.getByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
 
-      // Get root content element
+      /**
+       * Get root content element
+       */
       const rootContent = screen.getByTestId(DATA_CONTENT_TEST_ID);
 
-      // Before opening SubRoot, no blocker should be present in root content
+      /**
+       * Before opening SubRoot, no blocker should be present in root content
+       */
       expect(
         rootContent.querySelector('[data-blocker]')
       ).not.toBeInTheDocument();
 
-      // Open SubRoot
+      /**
+       * Open SubRoot
+       */
       await userEvent.click(screen.getByTestId(DATA_SUB_ROOT_TRIGGER_TEST_ID));
 
-      // Wait for the subroot content to become interactive (positioned)
+      /**
+       * Wait for the subroot content to become interactive (positioned)
+       */
       await waitFor(() => {
         const subRootContent = screen.getByTestId(
           DATA_SUB_ROOT_CONTENT_TEST_ID
@@ -1119,42 +1243,58 @@ describe('ContextMenu', () => {
         expect(subRootContent).toHaveStyle({ pointerEvents: 'auto' });
       });
 
-      // Wait for blocker to appear in root content
+      /**
+       * Wait for blocker to appear in root content
+       */
       await waitFor(() => {
         expect(rootContent.querySelector('[data-blocker]')).toBeInTheDocument();
       });
 
-      // Close SubRoot
+      /**
+       * Close SubRoot
+       */
       await userEvent.keyboard('{Escape}');
 
-      // Wait for SubRoot to close
+      /**
+       * Wait for SubRoot to close
+       */
       await waitFor(() => {
         expect(screen.queryByTestId(DATA_SUB_ROOT_CONTENT_TEST_ID)).toBeNull();
       });
 
-      // Blocker should be removed from root content when SubRoot is closed
+      /**
+       * Blocker should be removed from root content when SubRoot is closed
+       */
       await waitFor(() => {
         expect(
           rootContent.querySelector('[data-blocker]')
         ).not.toBeInTheDocument();
       });
 
-      // Close root menu
+      /**
+       * Close root menu
+       */
       await userEvent.keyboard('{Escape}');
 
-      // Wait for root menu to close
+      /**
+       * Wait for root menu to close
+       */
       await waitFor(() => {
         expect(screen.queryByTestId(DATA_CONTENT_TEST_ID)).toBeNull();
       });
 
-      // Blocker should be removed when menu is closed
+      /**
+       * Blocker should be removed when menu is closed
+       */
       expect(document.querySelector('[data-blocker]')).not.toBeInTheDocument();
     });
   });
 
   describe('Hover mode', () => {
     beforeEach(() => {
-      // Clear any leaked timers from previous tests
+      /**
+       * Clear any leaked timers from previous tests
+       */
       jest.useFakeTimers();
       jest.clearAllTimers();
       jest.useRealTimers();
@@ -1169,14 +1309,18 @@ describe('ContextMenu', () => {
         },
       });
 
-      // 1) Hover on trigger - menu opens
+      /**
+       * 1) Hover on trigger - menu opens
+       */
       await user.hover(screen.getByTestId(DATA_TRIGGER_TEST_ID));
 
       await waitFor(() => {
         expect(screen.getByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
       });
 
-      // 2) Move cursor away from content and trigger - menu closes
+      /**
+       * 2) Move cursor away from content and trigger - menu closes
+       */
       await user.unhover(screen.getByTestId(DATA_CONTENT_TEST_ID));
       await user.unhover(screen.getByTestId(DATA_TRIGGER_TEST_ID));
 
@@ -1186,19 +1330,25 @@ describe('ContextMenu', () => {
         ).not.toBeInTheDocument();
       });
 
-      // 3) Hover on trigger - menu opens
+      /**
+       * 3) Hover on trigger - menu opens
+       */
       await user.hover(screen.getByTestId(DATA_TRIGGER_TEST_ID));
 
       await waitFor(() => {
         expect(screen.getByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
       });
 
-      // 4) Hover on menu content - it stays open
+      /**
+       * 4) Hover on menu content - it stays open
+       */
       await user.hover(screen.getByTestId(DATA_CONTENT_TEST_ID));
 
       expect(screen.getByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
 
-      // 5) Move cursor away from content and trigger - menu closes
+      /**
+       * 5) Move cursor away from content and trigger - menu closes
+       */
       await user.unhover(screen.getByTestId(DATA_CONTENT_TEST_ID));
       await user.unhover(screen.getByTestId(DATA_TRIGGER_TEST_ID));
 
@@ -1221,14 +1371,18 @@ describe('ContextMenu', () => {
         },
       });
 
-      // 1) Hover on trigger - menu opens
+      /**
+       * 1) Hover on trigger - menu opens
+       */
       await user.hover(screen.getByTestId(DATA_TRIGGER_TEST_ID));
 
       await waitFor(() => {
         expect(screen.getByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
       });
 
-      // 2) Hover on SubTrigger - SubRoot menu opens
+      /**
+       * 2) Hover on SubTrigger - SubRoot menu opens
+       */
       await user.hover(screen.getByTestId(DATA_SUB_ROOT_TRIGGER_TEST_ID));
 
       await waitFor(() => {
@@ -1237,7 +1391,9 @@ describe('ContextMenu', () => {
         ).toBeInTheDocument();
       });
 
-      // 3) Hover on SubRoot content - it doesn't close
+      /**
+       * 3) Hover on SubRoot content - it doesn't close
+       */
       await user.hover(screen.getByTestId(DATA_SUB_ROOT_CONTENT_TEST_ID));
 
       expect(
@@ -1245,7 +1401,9 @@ describe('ContextMenu', () => {
       ).toBeInTheDocument();
       expect(screen.getByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
 
-      // 4) Move cursor away from all menus - they close
+      /**
+       * 4) Move cursor away from all menus - they close
+       */
       await user.unhover(screen.getByTestId(DATA_SUB_ROOT_CONTENT_TEST_ID));
       await user.unhover(screen.getByTestId(DATA_SUB_ROOT_TRIGGER_TEST_ID));
       await user.unhover(screen.getByTestId(DATA_CONTENT_TEST_ID));
@@ -1263,14 +1421,18 @@ describe('ContextMenu', () => {
         ).not.toBeInTheDocument();
       });
 
-      // 5) Hover on trigger - menu opens
+      /**
+       * 5) Hover on trigger - menu opens
+       */
       await user.hover(screen.getByTestId(DATA_TRIGGER_TEST_ID));
 
       await waitFor(() => {
         expect(screen.getByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
       });
 
-      // 6) Hover on SubTrigger - SubRoot menu opens
+      /**
+       * 6) Hover on SubTrigger - SubRoot menu opens
+       */
       await user.hover(screen.getByTestId(DATA_SUB_ROOT_TRIGGER_TEST_ID));
 
       await waitFor(() => {
@@ -1279,7 +1441,9 @@ describe('ContextMenu', () => {
         ).toBeInTheDocument();
       });
 
-      // 7) Hover on root menu content - SubRootMenu closes, but root stays open
+      /**
+       * 7) Hover on root menu content - SubRootMenu closes, but root stays open
+       */
       await user.hover(screen.getByTestId(DATA_CONTENT_TEST_ID));
 
       await waitFor(() => {
@@ -1303,14 +1467,18 @@ describe('ContextMenu', () => {
         },
       });
 
-      // 1) Hover on trigger - menu opens
+      /**
+       * 1) Hover on trigger - menu opens
+       */
       await user.hover(screen.getByTestId(DATA_TRIGGER_TEST_ID));
 
       await waitFor(() => {
         expect(screen.getByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
       });
 
-      // 2) Hover on SubTrigger - Sub menu opens
+      /**
+       * 2) Hover on SubTrigger - Sub menu opens
+       */
       await user.hover(screen.getByTestId(DATA_SUB_TRIGGER_TEST_ID));
 
       await waitFor(() => {
@@ -1319,13 +1487,17 @@ describe('ContextMenu', () => {
         ).toBeInTheDocument();
       });
 
-      // 3) Hover on Sub content - it doesn't close
+      /**
+       * 3) Hover on Sub content - it doesn't close
+       */
       await user.hover(screen.getByTestId(DATA_SUB_CONTENT_TEST_ID));
 
       expect(screen.getByTestId(DATA_SUB_CONTENT_TEST_ID)).toBeInTheDocument();
       expect(screen.getByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
 
-      // 4) Move cursor away from all menus - they close
+      /**
+       * 4) Move cursor away from all menus - they close
+       */
       await user.unhover(screen.getByTestId(DATA_SUB_CONTENT_TEST_ID));
       await user.unhover(screen.getByTestId(DATA_SUB_TRIGGER_TEST_ID));
       await user.unhover(screen.getByTestId(DATA_CONTENT_TEST_ID));
@@ -1343,14 +1515,18 @@ describe('ContextMenu', () => {
         ).not.toBeInTheDocument();
       });
 
-      // 5) Hover on trigger - menu opens
+      /**
+       * 5) Hover on trigger - menu opens
+       */
       await user.hover(screen.getByTestId(DATA_TRIGGER_TEST_ID));
 
       await waitFor(() => {
         expect(screen.getByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
       });
 
-      // 6) Hover on SubTrigger - Sub menu opens
+      /**
+       * 6) Hover on SubTrigger - Sub menu opens
+       */
       await user.hover(screen.getByTestId(DATA_SUB_TRIGGER_TEST_ID));
 
       await waitFor(() => {
@@ -1359,7 +1535,9 @@ describe('ContextMenu', () => {
         ).toBeInTheDocument();
       });
 
-      // 7) Hover on root menu content - SubMenu closes, but root stays open
+      /**
+       * 7) Hover on root menu content - SubMenu closes, but root stays open
+       */
       await user.hover(screen.getByTestId(DATA_CONTENT_TEST_ID));
 
       await waitFor(() => {
@@ -1374,7 +1552,9 @@ describe('ContextMenu', () => {
     it('Should handle click mode bubbling in SubRoot - Chain 1', async () => {
       const user = userEvent.setup();
 
-      // Create a clickable element outside the menu
+      /**
+       * Create a clickable element outside the menu
+       */
       const outsideElement = document.createElement('div');
 
       outsideElement.setAttribute('data-testid', 'outside-element');
@@ -1395,14 +1575,18 @@ describe('ContextMenu', () => {
         },
       });
 
-      // 1) Opened menu by hover on trigger
+      /**
+       * 1) Opened menu by hover on trigger
+       */
       await user.hover(screen.getByTestId(DATA_TRIGGER_TEST_ID));
 
       await waitFor(() => {
         expect(screen.getByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
       });
 
-      // 2) Clicked on SubRootTrigger - new menu opened
+      /**
+       * 2) Clicked on SubRootTrigger - new menu opened
+       */
       await user.click(screen.getByTestId(DATA_SUB_ROOT_TRIGGER_TEST_ID));
 
       await waitFor(() => {
@@ -1411,13 +1595,17 @@ describe('ContextMenu', () => {
         ).toBeInTheDocument();
       });
 
-      // 3) Moved cursor away - Nothing closed (SubRoot is CLICK mode, root stays open)
+      /**
+       * 3) Moved cursor away - Nothing closed (SubRoot is CLICK mode, root stays open)
+       */
       await user.unhover(screen.getByTestId(DATA_SUB_ROOT_CONTENT_TEST_ID));
       await user.unhover(screen.getByTestId(DATA_SUB_ROOT_TRIGGER_TEST_ID));
       await user.unhover(screen.getByTestId(DATA_CONTENT_TEST_ID));
       await user.unhover(screen.getByTestId(DATA_TRIGGER_TEST_ID));
 
-      // Wait a bit to ensure menus don't close
+      /**
+       * Wait a bit to ensure menus don't close
+       */
       await act(async () => {
         await new Promise((resolve) => setTimeout(resolve, 50));
       });
@@ -1427,7 +1615,9 @@ describe('ContextMenu', () => {
         screen.getByTestId(DATA_SUB_ROOT_CONTENT_TEST_ID)
       ).toBeInTheDocument();
 
-      // 4) Clicked outside menu - SubRootMenu closed, but root menu didn't close
+      /**
+       * 4) Clicked outside menu - SubRootMenu closed, but root menu didn't close
+       */
       await user.click(outsideElement);
 
       await waitFor(() => {
@@ -1436,12 +1626,16 @@ describe('ContextMenu', () => {
         ).not.toBeInTheDocument();
       });
 
-      // Root menu should still be open - hover on content to stabilize
+      /**
+       * Root menu should still be open - hover on content to stabilize
+       */
       await user.hover(screen.getByTestId(DATA_CONTENT_TEST_ID));
 
       expect(screen.getByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
 
-      // 5) Moved cursor away from root menu content - root menu closed
+      /**
+       * 5) Moved cursor away from root menu content - root menu closed
+       */
       await user.unhover(screen.getByTestId(DATA_CONTENT_TEST_ID));
       await user.unhover(screen.getByTestId(DATA_TRIGGER_TEST_ID));
 
@@ -1451,14 +1645,18 @@ describe('ContextMenu', () => {
         ).not.toBeInTheDocument();
       });
 
-      // Cleanup
+      /**
+       * Cleanup
+       */
       document.body.removeChild(outsideElement);
     });
 
     it('Should handle click mode bubbling in Sub - Chain 2', async () => {
       const user = userEvent.setup();
 
-      // Create a clickable element outside the menu
+      /**
+       * Create a clickable element outside the menu
+       */
       const outsideElement = document.createElement('div');
 
       outsideElement.setAttribute('data-testid', 'outside-element');
@@ -1479,14 +1677,18 @@ describe('ContextMenu', () => {
         },
       });
 
-      // 1) Opened menu by hover on trigger
+      /**
+       * 1) Opened menu by hover on trigger
+       */
       await user.hover(screen.getByTestId(DATA_TRIGGER_TEST_ID));
 
       await waitFor(() => {
         expect(screen.getByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
       });
 
-      // 2) Clicked on SubTrigger - new menu opened
+      /**
+       * 2) Clicked on SubTrigger - new menu opened
+       */
       await user.click(screen.getByTestId(DATA_SUB_TRIGGER_TEST_ID));
 
       await waitFor(() => {
@@ -1495,13 +1697,17 @@ describe('ContextMenu', () => {
         ).toBeInTheDocument();
       });
 
-      // 3) Moved cursor away - Nothing closed (Sub is CLICK mode, root stays open)
+      /**
+       * 3) Moved cursor away - Nothing closed (Sub is CLICK mode, root stays open)
+       */
       await user.unhover(screen.getByTestId(DATA_SUB_CONTENT_TEST_ID));
       await user.unhover(screen.getByTestId(DATA_SUB_TRIGGER_TEST_ID));
       await user.unhover(screen.getByTestId(DATA_CONTENT_TEST_ID));
       await user.unhover(screen.getByTestId(DATA_TRIGGER_TEST_ID));
 
-      // Wait a bit to ensure menus don't close
+      /**
+       * Wait a bit to ensure menus don't close
+       */
       await act(async () => {
         await new Promise((resolve) => setTimeout(resolve, 50));
       });
@@ -1509,7 +1715,9 @@ describe('ContextMenu', () => {
       expect(screen.getByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
       expect(screen.getByTestId(DATA_SUB_CONTENT_TEST_ID)).toBeInTheDocument();
 
-      // 4) Clicked outside menu - SubMenu closed, but root menu didn't close
+      /**
+       * 4) Clicked outside menu - SubMenu closed, but root menu didn't close
+       */
       await user.click(outsideElement);
 
       await waitFor(() => {
@@ -1518,12 +1726,16 @@ describe('ContextMenu', () => {
         ).not.toBeInTheDocument();
       });
 
-      // Root menu should still be open - hover on content to stabilize
+      /**
+       * Root menu should still be open - hover on content to stabilize
+       */
       await user.hover(screen.getByTestId(DATA_CONTENT_TEST_ID));
 
       expect(screen.getByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
 
-      // 5) Moved cursor away from root menu content - root menu closed
+      /**
+       * 5) Moved cursor away from root menu content - root menu closed
+       */
       await user.unhover(screen.getByTestId(DATA_CONTENT_TEST_ID));
       await user.unhover(screen.getByTestId(DATA_TRIGGER_TEST_ID));
 
@@ -1533,7 +1745,9 @@ describe('ContextMenu', () => {
         ).not.toBeInTheDocument();
       });
 
-      // Cleanup
+      /**
+       * Cleanup
+       */
       document.body.removeChild(outsideElement);
     });
 
@@ -1546,30 +1760,40 @@ describe('ContextMenu', () => {
         },
       });
 
-      // 1) Hover on trigger - menu opens
+      /**
+       * 1) Hover on trigger - menu opens
+       */
       await user.hover(screen.getByTestId(DATA_TRIGGER_TEST_ID));
 
       await waitFor(() => {
         expect(screen.getByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
       });
 
-      // 2) Focus input in root menu
+      /**
+       * 2) Focus input in root menu
+       */
       const input = screen.getByTestId(DATA_INPUT_TEST_ID);
 
       act(() => {
         input.focus();
       });
 
-      // 3) Move cursor away from content and trigger - menu should NOT close
+      /**
+       * 3) Move cursor away from content and trigger - menu should NOT close
+       */
       await user.unhover(screen.getByTestId(DATA_CONTENT_TEST_ID));
       await user.unhover(screen.getByTestId(DATA_TRIGGER_TEST_ID));
 
-      // Wait to ensure menu doesn't close
+      /**
+       * Wait to ensure menu doesn't close
+       */
       await act(async () => {
         await new Promise((resolve) => setTimeout(resolve, 50));
       });
 
-      // Menu should still be open when input is focused
+      /**
+       * Menu should still be open when input is focused
+       */
       expect(screen.getByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
     });
 
@@ -1585,14 +1809,18 @@ describe('ContextMenu', () => {
         },
       });
 
-      // 1) Hover on trigger - root menu opens
+      /**
+       * 1) Hover on trigger - root menu opens
+       */
       await user.hover(screen.getByTestId(DATA_TRIGGER_TEST_ID));
 
       await waitFor(() => {
         expect(screen.getByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
       });
 
-      // 2) Hover on SubRoot trigger - SubRoot menu opens
+      /**
+       * 2) Hover on SubRoot trigger - SubRoot menu opens
+       */
       await user.hover(screen.getByTestId(DATA_SUB_ROOT_TRIGGER_TEST_ID));
 
       await waitFor(() => {
@@ -1601,25 +1829,33 @@ describe('ContextMenu', () => {
         ).toBeInTheDocument();
       });
 
-      // 3) Focus input in SubRoot menu
+      /**
+       * 3) Focus input in SubRoot menu
+       */
       const input = screen.getByTestId(`${DATA_INPUT_TEST_ID}-subroot`);
 
       act(() => {
         input.focus();
       });
 
-      // 4) Move cursor away from all menus - menus should NOT close
+      /**
+       * 4) Move cursor away from all menus - menus should NOT close
+       */
       await user.unhover(screen.getByTestId(DATA_SUB_ROOT_CONTENT_TEST_ID));
       await user.unhover(screen.getByTestId(DATA_SUB_ROOT_TRIGGER_TEST_ID));
       await user.unhover(screen.getByTestId(DATA_CONTENT_TEST_ID));
       await user.unhover(screen.getByTestId(DATA_TRIGGER_TEST_ID));
 
-      // Wait to ensure menus don't close
+      /**
+       * Wait to ensure menus don't close
+       */
       await act(async () => {
         await new Promise((resolve) => setTimeout(resolve, 50));
       });
 
-      // Both menus should still be open when input is focused
+      /**
+       * Both menus should still be open when input is focused
+       */
       expect(screen.getByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
       expect(
         screen.getByTestId(DATA_SUB_ROOT_CONTENT_TEST_ID)
@@ -1638,14 +1874,18 @@ describe('ContextMenu', () => {
         },
       });
 
-      // 1) Hover on trigger - root menu opens
+      /**
+       * 1) Hover on trigger - root menu opens
+       */
       await user.hover(screen.getByTestId(DATA_TRIGGER_TEST_ID));
 
       await waitFor(() => {
         expect(screen.getByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
       });
 
-      // 2) Hover on Sub trigger - Sub menu opens
+      /**
+       * 2) Hover on Sub trigger - Sub menu opens
+       */
       await user.hover(screen.getByTestId(DATA_SUB_TRIGGER_TEST_ID));
 
       await waitFor(() => {
@@ -1654,25 +1894,33 @@ describe('ContextMenu', () => {
         ).toBeInTheDocument();
       });
 
-      // 3) Focus input in Sub menu
+      /**
+       * 3) Focus input in Sub menu
+       */
       const input = screen.getByTestId(`${DATA_INPUT_TEST_ID}-sub`);
 
       act(() => {
         input.focus();
       });
 
-      // 4) Move cursor away from all menus - menus should NOT close
+      /**
+       * 4) Move cursor away from all menus - menus should NOT close
+       */
       await user.unhover(screen.getByTestId(DATA_SUB_CONTENT_TEST_ID));
       await user.unhover(screen.getByTestId(DATA_SUB_TRIGGER_TEST_ID));
       await user.unhover(screen.getByTestId(DATA_CONTENT_TEST_ID));
       await user.unhover(screen.getByTestId(DATA_TRIGGER_TEST_ID));
 
-      // Wait to ensure menus don't close
+      /**
+       * Wait to ensure menus don't close
+       */
       await act(async () => {
         await new Promise((resolve) => setTimeout(resolve, 50));
       });
 
-      // Both menus should still be open when input is focused
+      /**
+       * Both menus should still be open when input is focused
+       */
       expect(screen.getByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
       expect(screen.getByTestId(DATA_SUB_CONTENT_TEST_ID)).toBeInTheDocument();
     });
@@ -2169,7 +2417,9 @@ describe('ContextMenu', () => {
 
   describe('Menu synchronization', () => {
     beforeEach(() => {
-      // Clear any leaked timers from previous tests
+      /**
+       * Clear any leaked timers from previous tests
+       */
       jest.useFakeTimers();
       jest.clearAllTimers();
       jest.useRealTimers();
@@ -2183,17 +2433,23 @@ describe('ContextMenu', () => {
         secondMenuMode: ContextMenuMode.HOVER,
       });
 
-      // 1) Hover on first trigger - first menu opens
+      /**
+       * 1) Hover on first trigger - first menu opens
+       */
       await user.hover(screen.getByTestId('FirstMenuTrigger'));
 
       await waitFor(() => {
         expect(screen.getByTestId('FirstMenuContent')).toBeInTheDocument();
       });
 
-      // 2) Quickly hover on second trigger without aiming toward first menu content
+      /**
+       * 2) Quickly hover on second trigger without aiming toward first menu content
+       */
       await user.hover(screen.getByTestId('SecondMenuTrigger'));
 
-      // 3) Verify instant switch - first menu closed, second menu opened
+      /**
+       * 3) Verify instant switch - first menu closed, second menu opened
+       */
       await waitFor(() => {
         expect(
           screen.queryByTestId('FirstMenuContent')
@@ -2208,15 +2464,21 @@ describe('ContextMenu', () => {
         secondMenuMode: ContextMenuMode.CLICK,
       });
 
-      // 1) Click first trigger - first menu opens
+      /**
+       * 1) Click first trigger - first menu opens
+       */
       await userEvent.click(screen.getByTestId('FirstMenuTrigger'));
 
       expect(screen.getByTestId('FirstMenuContent')).toBeInTheDocument();
 
-      // 2) Click second trigger
+      /**
+       * 2) Click second trigger
+       */
       await userEvent.click(screen.getByTestId('SecondMenuTrigger'));
 
-      // 3) Verify instant switch - first menu closed, second menu opened
+      /**
+       * 3) Verify instant switch - first menu closed, second menu opened
+       */
       await waitFor(() => {
         expect(
           screen.queryByTestId('FirstMenuContent')
@@ -2234,16 +2496,20 @@ describe('ContextMenu', () => {
         secondMenuMode: ContextMenuMode.HOVER,
       });
 
-      // 1) Hover on first trigger - first menu opens (sets isHoveredRef = true)
+      /**
+       * 1) Hover on first trigger - first menu opens (sets isHoveredRef = true)
+       */
       await user.hover(screen.getByTestId('FirstMenuTrigger'));
 
       await waitFor(() => {
         expect(screen.getByTestId('FirstMenuContent')).toBeInTheDocument();
       });
 
-      // 2) Click item in first menu that closes root menu
-      // isHoveredRef must be reset to false in handleClose,
-      // otherwise stale isHoveredRef will cause the menu to reopen on aiming change
+      /**
+       * 2) Click item in first menu that closes root menu
+       * isHoveredRef must be reset to false in handleClose,
+       * otherwise stale isHoveredRef will cause the menu to reopen on aiming change
+       */
       await user.click(screen.getByText('Item in First Menu'));
 
       await waitFor(() => {
@@ -2252,22 +2518,28 @@ describe('ContextMenu', () => {
         ).not.toBeInTheDocument();
       });
 
-      // 3) Hover on second trigger - second menu opens
+      /**
+       * 3) Hover on second trigger - second menu opens
+       */
       await user.hover(screen.getByTestId('SecondMenuTrigger'));
 
       await waitFor(() => {
         expect(screen.getByTestId('SecondMenuContent')).toBeInTheDocument();
       });
 
-      // 4) Simulate aiming stop (in real browser, useIsAiming fires this
-      // when cursor reaches the content area). The first menu's
-      // subscribeAimingChange callback checks isHoveredRef — if it wasn't
-      // reset on close, it would call handleContentEnter and reopen the menu.
+      /**
+       * 4) Simulate aiming stop (in real browser, useIsAiming fires this
+       * when cursor reaches the content area). The first menu's
+       * subscribeAimingChange callback checks isHoveredRef — if it wasn't
+       * reset on close, it would call handleContentEnter and reopen the menu.
+       */
       act(() => {
         contextMenuBus.emitAimingChange(false);
       });
 
-      // 5) First menu must NOT reopen, second menu stays open
+      /**
+       * 5) First menu must NOT reopen, second menu stays open
+       */
       expect(screen.queryByTestId('FirstMenuContent')).not.toBeInTheDocument();
       expect(screen.getByTestId('SecondMenuContent')).toBeInTheDocument();
     });
