@@ -58,6 +58,15 @@ const Root = forwardRef<HTMLDivElement, ColorPickerProps>((props, ref) => {
   useLayoutEffect(() => {
     lastColor.current = hsv;
   }, [hsv]);
+  useLayoutEffect(() => {
+    /**
+     * Forgets a click that opened the popup once it closes, also when the owner
+     * closes it through isOpen: the next opening may come from the keyboard.
+     */
+    if (!open) {
+      pointerOpening.current = false;
+    }
+  }, [open]);
 
   const select = (next: typeof hsv) => {
     if (

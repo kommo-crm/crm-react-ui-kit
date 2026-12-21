@@ -48,9 +48,16 @@ export const HexInput = forwardRef<HTMLInputElement, ColorPickerHexInputProps>(
 
     useLayoutEffect(() => {
       if (inPopup) {
-        setPointerFocus(pointerOpening.current);
+        const takesFocus =
+          !pointerOpening.current || !anchor?.matches(':read-write');
 
-        if (!pointerOpening.current || !anchor?.matches(':read-write')) {
+        /**
+         * Marks only a focus this effect gives itself: Tab from an editable
+         * trigger reaches the field later and shows the keyboard outline.
+         */
+        setPointerFocus(takesFocus && pointerOpening.current);
+
+        if (takesFocus) {
           input.current?.focus({ preventScroll: true });
         }
       }
@@ -83,7 +90,14 @@ export const HexInput = forwardRef<HTMLInputElement, ColorPickerHexInputProps>(
           <span
             className={s.prefix}
             aria-hidden="true"
-            onPointerDown={() => setPointerFocus(true)}
+            onMouseDown={(event) => {
+              /**
+               * Keeps the focus in the field: a blur would commit the draft.
+               */
+              event.preventDefault();
+              setPointerFocus(true);
+              input.current?.focus();
+            }}
           >
             #
           </span>

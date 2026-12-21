@@ -157,6 +157,77 @@ describe('ColorPicker', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it('shows the keyboard focus after the owner closes a popup opened by a click', async () => {
+    const user = userEvent.setup();
+    const picker = (isOpen: boolean) => (
+      <ColorPicker theme={ColorPickerPrimaryTheme} isOpen={isOpen}>
+        <ColorPicker.Trigger>
+          <button type="button">Color</button>
+        </ColorPicker.Trigger>
+        <ColorPicker.Content>
+          <ColorPicker.HexInput aria-label="Hex" />
+        </ColorPicker.Content>
+      </ColorPicker>
+    );
+    const { rerender } = render(picker(false));
+
+    await user.click(screen.getByRole('button', { name: 'Color' }));
+    rerender(picker(true));
+    expect(
+      screen.getByRole('textbox', { name: 'Hex' }).closest('.hex')
+    ).toHaveClass('pointerFocus');
+    rerender(picker(false));
+    rerender(picker(true));
+    expect(
+      screen.getByRole('textbox', { name: 'Hex' }).closest('.hex')
+    ).not.toHaveClass('pointerFocus');
+  });
+
+  it('shows the keyboard focus on Tab from an editable trigger opened by a click', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <ColorPicker theme={ColorPickerPrimaryTheme}>
+        <ColorPicker.Trigger>
+          <input aria-label="Color" />
+        </ColorPicker.Trigger>
+        <ColorPicker.Content>
+          <ColorPicker.HexInput aria-label="Hex" />
+        </ColorPicker.Content>
+      </ColorPicker>
+    );
+
+    await user.click(screen.getByRole('textbox', { name: 'Color' }));
+    expect(screen.getByRole('textbox', { name: 'Color' })).toHaveFocus();
+    await user.tab();
+
+    const hex = screen.getByRole('textbox', { name: 'Hex' });
+
+    expect(hex).toHaveFocus();
+    expect(hex.closest('.hex')).not.toHaveClass('pointerFocus');
+  });
+
+  it('keeps the draft and the pointer focus on a click on the prefix', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+
+    render(
+      <ColorPicker theme={ColorPickerPrimaryTheme} onChange={onChange}>
+        <ColorPicker.HexInput aria-label="Hex" />
+      </ColorPicker>
+    );
+    const hex = screen.getByRole('textbox', { name: 'Hex' });
+
+    await user.click(hex);
+    await user.clear(hex);
+    await user.type(hex, 'a1b2c3');
+    await user.click(screen.getByText('#'));
+    expect(hex).toHaveFocus();
+    expect(hex).toHaveValue('a1b2c3');
+    expect(onChange).not.toHaveBeenCalled();
+    expect(hex.closest('.hex')).toHaveClass('pointerFocus');
+  });
+
   it('retains hue for gray and saturation for black', () => {
     const blue = fromHex('#0000ff');
 

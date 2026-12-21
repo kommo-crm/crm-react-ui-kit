@@ -183,7 +183,7 @@
   color: var(--crm-ui-kit-color-picker-hex-input-prefix-color);
   font: var(--crm-ui-kit-color-picker-hex-input-prefix-font);
 }
-.hex :where(input) {
+.hex input {
   min-width: 0;
   height: var(--crm-ui-kit-color-picker-hex-input-height);
   padding-inline: var(--crm-ui-kit-color-picker-hex-input-horizontal-padding);

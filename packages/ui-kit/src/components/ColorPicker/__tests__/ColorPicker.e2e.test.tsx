@@ -365,6 +365,55 @@ test.describe('ColorPicker Measurements', () => {
     await expect(prefix).toHaveCSS('background-color', colors.prefix);
   });
 
+  test('hex keeps its font and padding when Input styles load later', async ({
+    mount,
+    page,
+    appearance,
+    browserName,
+  }) => {
+    await mount(
+      <ColorPickerInlinePlaygroundItem appearance={appearance} props={{}} />
+    );
+
+    const input = page.getByRole('textbox', { name: 'Hex color' });
+
+    /**
+     * Copies the rules of the Input classes to the end of the page,
+     * as a consumer bundle that loads the Input styles last.
+     */
+    await input.evaluate((node) => {
+      const classes = Array.from(node.classList).map((name) => `.${name}`);
+      const texts: string[] = [];
+
+      for (const sheet of Array.from(document.styleSheets)) {
+        for (const rule of Array.from(sheet.cssRules)) {
+          const selectors =
+            rule instanceof CSSStyleRule
+              ? rule.selectorText.split(/[\s,:>+~]/)
+              : [];
+
+          if (classes.some((name) => selectors.includes(name))) {
+            texts.push(rule.cssText);
+          }
+        }
+      }
+
+      const style = document.createElement('style');
+
+      style.textContent = texts.join('\n');
+      document.head.append(style);
+    });
+
+    await expect(input).toHaveCSS('padding-left', '8px');
+    await expect(input).toHaveCSS('padding-right', '8px');
+    await expect(input).toHaveCSS('font-size', '15px');
+    await expect(input).toHaveCSS('font-weight', '400');
+    await expect(input).toHaveCSS(
+      'line-height',
+      browserName === 'firefox' ? '21px' : '20px'
+    );
+  });
+
   test('range paints the HSV color under each point', async ({
     mount,
     page,
