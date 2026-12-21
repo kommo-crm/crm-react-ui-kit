@@ -8,7 +8,7 @@ import ReactMarkdown from 'react-markdown';
 
 <ReactMarkdown>
   {i18n.t(
-    'Use this guide when implementing a UI kit component that opens a panel. Call `getPageLayers(surface.ownerDocument)` to get the layer registry. The first call creates it. Compatible builds in the same document receive the same instance. It sends Escape and outside-click requests to the most recently registered opening. A component that renders `Popup` already participates. Register a surface yourself when the component provides its own portal or positioning.'
+    'Use this guide when implementing a UI kit component that opens a panel. Call `getPageLayers(surface.ownerDocument)` to get the layer registry. The first call creates it. Compatible builds in the same document receive the same instance. It sends Escape and outside-click requests to the top opening. A component that renders `Popup` already participates. Register a surface yourself when the component provides its own portal or positioning.'
   )}
 </ReactMarkdown>
 
@@ -59,7 +59,7 @@ function useMenuLayer(
 
 <ReactMarkdown>
   {i18n.t(
-    'Register the parent first. When a child opens, the registry finds the registered surface containing its trigger and records the parent opening ID. The child panel can then live elsewhere in the same document. Removing the parent registration also removes its descendants. If an open component replaces its trigger in place, follow the Popup implementation and call `updateLayerTrigger(surface, nextTrigger)` without tearing down the registration.'
+    'The registry finds the parent surface containing the child trigger. If both open together and the child registers first, it acquires its parent when the parent registers. The child panel can then live elsewhere in the same document. Removing the parent registration also removes its descendants. If an open component replaces its trigger in place, follow the Popup implementation and call `updateLayerTrigger(surface, nextTrigger)` without tearing down the registration.'
   )}
 </ReactMarkdown>
 
@@ -67,7 +67,7 @@ function useMenuLayer(
 
 <ReactMarkdown>
   {i18n.t(
-    'ContextMenu currently uses Radix DropdownMenu. To integrate it, preserve its portal, side placement, hover behavior, arrow keys and item selection. The following changes belong in the menu adapter.'
+    'For a menu built with Radix, keep positioning, hover navigation, arrow keys and item selection in the menu adapter.'
   )}
 </ReactMarkdown>
 
@@ -79,24 +79,24 @@ function useMenuLayer(
 
 <ReactMarkdown>
   {i18n.t(
-    '2. Coordinate dismissal with Radix. Content currently closes on pointer-down outside, and submenu Escape handlers close a level directly. The registry chooses the outside-click recipient at click and handles unconsumed Escape on document bubble. Calling preventDefault on the native Escape to suppress Radix also suppresses the registry. The adapter needs a single decision per native gesture across builds, including when the top owner vetoes. Preserve the existing event callbacks and their cancellation semantics. The current registry callback only receives a reason, so it cannot reconstruct a Radix event.'
+    '2. Coordinate dismissal with Radix. Let the registry handle unconsumed Escape on document bubble. It records the top opening during capture so a local handler that closes the child cannot pass the same Escape to the parent. It chooses the outside-click recipient from the original pointer press. Calling preventDefault on the native Escape to suppress Radix also suppresses the registry. The adapter needs a single decision per native gesture across builds, including when the top owner vetoes. Preserve the existing event callbacks and their cancellation semantics. The current registry callback only receives a reason, so it cannot reconstruct a Radix event.'
   )}
 </ReactMarkdown>
 
 <ReactMarkdown>
   {i18n.t(
-    '3. Coordinate trigger timing. The click-mode root trigger toggles on pointer-up. Move that toggle to click or explicitly coordinate the earlier gesture with the registry. A lower trigger must check defaultPrevented before toggling on click. A button inside the top portal must still receive its click.'
+    '3. Coordinate trigger timing. Toggle on click or explicitly coordinate an earlier pointer gesture with the registry. A lower trigger must check defaultPrevented before toggling on click. A button inside the top portal must still receive its click.'
   )}
 </ReactMarkdown>
 
 <ReactMarkdown>
   {i18n.t(
-    '4. Include registered descendants in focus checks. Follow parentId in the registry snapshot when focus moves into a child portal. An accepted Escape should return focus to the opener for that level. An outside click should leave focus on the clicked control. Moving focus during that same gesture must not dismiss an additional level.'
+    '4. Include registered descendants in focus checks. Use `getChildPageLayers(surface)` when checking whether focus moved into a child portal. An accepted Escape should return focus to the opener for that level. An outside click should leave focus on the clicked control. Moving focus during that same gesture must not dismiss an additional level.'
   )}
 </ReactMarkdown>
 
 <ReactMarkdown>
   {i18n.t(
-    'To accept the adapter, open a child panel from a menu in another build of the kit. Activate a child button, press Escape, and repeat with an outside click and with a child that declines dismissal. Check that the action reaches the button, each dismissal targets one opening, and the parent preserves focus and keyboard navigation. This integration is pending.'
+    'To accept the adapter, open a child panel from a menu in another build of the kit. Activate a child button, press Escape, and repeat with an outside click and with a child that declines dismissal. Check that the action reaches the button, each dismissal targets one opening, and the parent preserves focus and keyboard navigation.'
   )}
 </ReactMarkdown>

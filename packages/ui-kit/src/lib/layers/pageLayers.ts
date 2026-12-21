@@ -45,6 +45,7 @@ const createRegistry = (doc: Document): PageLayerRegistry => {
    * Keep the recipient from pointerdown in case the layer closes before click.
    */
   let press: LayerPress | undefined;
+  const escapeOpenings = new WeakMap<KeyboardEvent, Layer | undefined>();
 
   const onPress = (event: PointerEvent) => {
     if (!event.isPrimary || event.button !== 0) {
@@ -83,7 +84,11 @@ const createRegistry = (doc: Document): PageLayerRegistry => {
     /**
      * Let the underlying trigger receive the click without toggling its layer.
      */
-    if (layers.some((item) => path.includes(item.trigger))) {
+    if (
+      layers.some(
+        (item) => item.trigger !== item.surface && path.includes(item.trigger)
+      )
+    ) {
       event.preventDefault();
     }
 
@@ -98,6 +103,7 @@ const createRegistry = (doc: Document): PageLayerRegistry => {
     if (
       !layer ||
       event.key !== 'Escape' ||
+      escapeOpenings.get(event) !== layer ||
       event.defaultPrevented ||
       event.isComposing ||
       event.repeat ||
@@ -115,6 +121,15 @@ const createRegistry = (doc: Document): PageLayerRegistry => {
    */
   doc.addEventListener('pointerdown', onPress, true);
   doc.addEventListener('pointercancel', clearPress, true);
+  doc.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Escape') {
+        escapeOpenings.set(event, top());
+      }
+    },
+    true
+  );
   doc.addEventListener('click', onClick, true);
   doc.addEventListener('keydown', onKey);
 
@@ -122,7 +137,25 @@ const createRegistry = (doc: Document): PageLayerRegistry => {
     const parent = findParent(layers, entry.trigger);
     const layer = { ...entry, id: nextId++, parentId: parent?.id ?? null };
 
-    layers = [...layers, layer];
+    /**
+     * Nested layout effects can register an initially open child before its parent.
+     */
+    const children = layers.filter(
+      (item) =>
+        item.parentId === layer.parentId && entry.surface.contains(item.trigger)
+    );
+
+    if (children.length) {
+      const index = layers.indexOf(children[0]);
+
+      children.forEach((child) => {
+        child.parentId = layer.id;
+      });
+      layers = [...layers.slice(0, index), layer, ...layers.slice(index)];
+    } else {
+      layers = [...layers, layer];
+    }
+
     notify();
 
     return () => {
@@ -186,4 +219,32 @@ export const updateLayerTrigger = (
      */
     replaceTrigger(registry.snapshot(), surface, trigger);
   }
+};
+
+/**
+ * Returns registered descendants, including surfaces mounted in other portals.
+ */
+export const getChildPageLayers = (surface: HTMLElement | null) => {
+  if (!surface) {
+    return [];
+  }
+
+  const layers = getPageLayers(surface.ownerDocument).snapshot();
+  const parent = layers.find((layer) => layer.surface === surface);
+
+  if (!parent) {
+    return [];
+  }
+
+  const ids = new Set([parent.id]);
+
+  return layers.filter((layer) => {
+    if (layer.parentId === null || !ids.has(layer.parentId)) {
+      return false;
+    }
+
+    ids.add(layer.id);
+
+    return true;
+  });
 };
