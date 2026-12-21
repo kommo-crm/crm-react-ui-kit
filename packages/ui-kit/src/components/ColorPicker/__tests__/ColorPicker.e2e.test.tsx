@@ -64,6 +64,18 @@ test.skip(
 const blur = (page: Page) =>
   page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 
+/**
+ * Waits for the fonts and two frames: the fonts move the trigger,
+ * and the popup follows it on the next frame.
+ */
+const settle = (page: Page) =>
+  page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(resolve));
+    });
+  });
+
 const parts = (page: Page) => {
   const dialog = page.getByRole('dialog');
 
@@ -156,6 +168,8 @@ test.describe('ColorPicker Measurements', () => {
     );
     await blur(page);
 
+    await settle(page);
+
     const { trigger, dialog, strip, body, arrow } = parts(page);
     const triggerBox = await box(trigger);
     const dialogBox = await box(dialog);
@@ -202,6 +216,8 @@ test.describe('ColorPicker Measurements', () => {
       />
     );
 
+    await settle(page);
+
     const { trigger, dialog, strip, arrow } = parts(page);
     const triggerBox = await box(trigger);
     const dialogBox = await box(dialog);
@@ -232,7 +248,12 @@ test.describe('ColorPicker Measurements', () => {
     const { trigger, dialog } = parts(page);
 
     await expect(dialog).toHaveAttribute('data-side', 'top');
-    expect((await box(dialog)).y + 244).toBeCloseTo((await box(trigger)).y, 0);
+    /**
+     * The trigger moves once the playground fonts load: the popup has to follow it.
+     */
+    await expect
+      .poll(async () => (await box(trigger)).y - (await box(dialog)).y)
+      .toBe(244);
   });
 
   test('start alignment', async ({ mount, page, appearance }) => {
@@ -342,6 +363,62 @@ test.describe('ColorPicker Measurements', () => {
     await expect(prefix).toHaveCSS('font-weight', '700');
     await expect(prefix).toHaveCSS('color', colors.secondary);
     await expect(prefix).toHaveCSS('background-color', colors.prefix);
+  });
+
+  test('range paints the HSV color under each point', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <ColorPickerInlinePlaygroundItem appearance={appearance} props={{}} />
+    );
+
+    const range = page.locator(`#${INLINE_ID} > div`).first();
+    const png = (await range.screenshot()).toString('base64');
+    /**
+     * Points away from the marker; hue 235° comes from #404dd4.
+     */
+    const pixels = await page.evaluate(async (data) => {
+      const image = new Image();
+
+      image.src = `data:image/png;base64,${data}`;
+      await image.decode();
+
+      const canvas = document.createElement('canvas');
+      const scale = image.width / 156;
+
+      canvas.width = image.width;
+      canvas.height = image.height;
+
+      const context = canvas.getContext('2d')!;
+
+      context.drawImage(image, 0, 0);
+
+      return [
+        [40, 3],
+        [78, 3],
+        [30, 120],
+      ].map(([x, y]) =>
+        Array.from(
+          context
+            .getImageData(Math.round(x * scale), Math.round(y * scale), 1, 1)
+            .data.slice(0, 3)
+        )
+      );
+    }, png);
+
+    const expected = [
+      [185, 191, 250],
+      [125, 135, 250],
+      [48, 48, 59],
+    ];
+
+    pixels.forEach((pixel, index) => {
+      pixel.forEach((channel, i) => {
+        expect(Math.abs(channel - expected[index][i])).toBeLessThanOrEqual(6);
+      });
+    });
   });
 
   test('narrow parent keeps both controls', async ({

@@ -3,6 +3,8 @@
 
   --crm-ui-kit-color-white: #ffffff;
   --crm-ui-kit-color-black: #000000;
+  --crm-ui-kit-color-white-transparent: rgba(255, 255, 255, 0);
+  --crm-ui-kit-color-black-transparent: rgba(0, 0, 0, 0);
   --crm-ui-kit-color-alabaster: #fbfbfb;
   --crm-ui-kit-color-white-smoke: #f1f1f1;
   --crm-ui-kit-color-platinum: #e3e3e3;
@@ -116,8 +118,12 @@
   --crm-ui-kit-palette-background-primary-disabled: var(
     --crm-ui-kit-color-white-smoke
   );
-  --crm-ui-kit-palette-background-secondary-100: var(--crm-ui-kit-color-alabaster);
-  --crm-ui-kit-palette-background-secondary-500: var(--crm-ui-kit-color-bright-gray);
+  --crm-ui-kit-palette-background-secondary-100: var(
+    --crm-ui-kit-color-alabaster
+  );
+  --crm-ui-kit-palette-background-secondary-500: var(
+    --crm-ui-kit-color-bright-gray
+  );
   --crm-ui-kit-palette-background-secondary-800: var(
     --crm-ui-kit-color-mercury
   );
@@ -209,24 +215,38 @@
   --crm-ui-kit-palette-spinner-border-color: var(--crm-ui-kit-color-blueberry);
 
   --crm-ui-kit-palette-badge-color-green: var(--crm-ui-kit-color-deep-sea);
-  --crm-ui-kit-palette-badge-background-color-green: var(--crm-ui-kit-color-ottoman);
+  --crm-ui-kit-palette-badge-background-color-green: var(
+    --crm-ui-kit-color-ottoman
+  );
 
   --crm-ui-kit-palette-badge-color-orange: var(--crm-ui-kit-color-fiery-orange);
-  --crm-ui-kit-palette-badge-background-color-orange: var(--crm-ui-kit-color-beeswax);
+  --crm-ui-kit-palette-badge-background-color-orange: var(
+    --crm-ui-kit-color-beeswax
+  );
 
   --crm-ui-kit-palette-badge-color-red: var(--crm-ui-kit-color-flush-mahogany);
-  --crm-ui-kit-palette-badge-background-color-red: var(--crm-ui-kit-color-bridesmaid);
+  --crm-ui-kit-palette-badge-background-color-red: var(
+    --crm-ui-kit-color-bridesmaid
+  );
 
   --crm-ui-kit-palette-badge-color-purple: var(--crm-ui-kit-color-royal-blue);
-  --crm-ui-kit-palette-badge-background-color-purple: var(--crm-ui-kit-color-selago);
+  --crm-ui-kit-palette-badge-background-color-purple: var(
+    --crm-ui-kit-color-selago
+  );
 
   --crm-ui-kit-palette-badge-color-neutral: var(--crm-ui-kit-color-dove-gray);
-  --crm-ui-kit-palette-badge-background-color-neutral: var(--crm-ui-kit-color-cultured);
+  --crm-ui-kit-palette-badge-background-color-neutral: var(
+    --crm-ui-kit-color-cultured
+  );
 
   --crm-ui-kit-palette-badge-color-blue: var(--crm-ui-kit-color-mariner);
-  --crm-ui-kit-palette-badge-background-color-blue: var(--crm-ui-kit-color-solitude);
+  --crm-ui-kit-palette-badge-background-color-blue: var(
+    --crm-ui-kit-color-solitude
+  );
 
-  --crm-ui-kit-palette-counter-badge-background: var(--crm-ui-kit-color-flush-mahogany);
+  --crm-ui-kit-palette-counter-badge-background: var(
+    --crm-ui-kit-color-flush-mahogany
+  );
 
   --crm-ui-kit-palette-skeleton-background: linear-gradient(
     to right,
@@ -235,8 +255,12 @@
     var(--crm-ui-kit-color-platinum) 33%
   );
 
-  --crm-ui-kit-palette-progress-bar-track-color: var(--crm-ui-kit-color-cultured);
-  --crm-ui-kit-palette-progress-bar-fill-color: var(--crm-ui-kit-color-blueberry);
+  --crm-ui-kit-palette-progress-bar-track-color: var(
+    --crm-ui-kit-color-cultured
+  );
+  --crm-ui-kit-palette-progress-bar-fill-color: var(
+    --crm-ui-kit-color-blueberry
+  );
 }
 
 :root[data-crm-ui-kit-theme='alternative'] {
@@ -247,8 +271,12 @@
   --crm-ui-kit-palette-background-primary-disabled: var(
     --crm-ui-kit-color-nato-blue
   );
-  --crm-ui-kit-palette-background-secondary-100: var(--crm-ui-kit-color-dark-gunmetal);
-  --crm-ui-kit-palette-background-secondary-500: var(--crm-ui-kit-color-yankees-blue);
+  --crm-ui-kit-palette-background-secondary-100: var(
+    --crm-ui-kit-color-dark-gunmetal
+  );
+  --crm-ui-kit-palette-background-secondary-500: var(
+    --crm-ui-kit-color-yankees-blue
+  );
   --crm-ui-kit-palette-background-secondary-800: var(
     --crm-ui-kit-color-firefly
   );
@@ -325,24 +353,40 @@
     rgba(0, 19, 45, 0.06);
 
   --crm-ui-kit-palette-badge-color-green: var(--crm-ui-kit-color-padua);
-  --crm-ui-kit-palette-badge-background-color-green: var(--crm-ui-kit-color-plantation);
+  --crm-ui-kit-palette-badge-background-color-green: var(
+    --crm-ui-kit-color-plantation
+  );
 
-  --crm-ui-kit-palette-badge-color-orange: var(--crm-ui-kit-color-light-apricot);
-  --crm-ui-kit-palette-badge-background-color-orange: var(--crm-ui-kit-color-fuscous-gray);
+  --crm-ui-kit-palette-badge-color-orange: var(
+    --crm-ui-kit-color-light-apricot
+  );
+  --crm-ui-kit-palette-badge-background-color-orange: var(
+    --crm-ui-kit-color-fuscous-gray
+  );
 
   --crm-ui-kit-palette-badge-color-red: var(--crm-ui-kit-color-cinderella);
-  --crm-ui-kit-palette-badge-background-color-red: var(--crm-ui-kit-color-mortar);
+  --crm-ui-kit-palette-badge-background-color-red: var(
+    --crm-ui-kit-color-mortar
+  );
 
   --crm-ui-kit-palette-badge-color-purple: var(--crm-ui-kit-color-blue-chalk);
-  --crm-ui-kit-palette-badge-background-color-purple: var(--crm-ui-kit-color-east-bay);
+  --crm-ui-kit-palette-badge-background-color-purple: var(
+    --crm-ui-kit-color-east-bay
+  );
 
   --crm-ui-kit-palette-badge-color-neutral: var(--crm-ui-kit-color-link-water);
-  --crm-ui-kit-palette-badge-background-color-neutral: var(--crm-ui-kit-color-petrol-blue);
+  --crm-ui-kit-palette-badge-background-color-neutral: var(
+    --crm-ui-kit-color-petrol-blue
+  );
 
   --crm-ui-kit-palette-badge-color-blue: var(--crm-ui-kit-color-link-water);
-  --crm-ui-kit-palette-badge-background-color-blue: var(--crm-ui-kit-color-astronaut);
+  --crm-ui-kit-palette-badge-background-color-blue: var(
+    --crm-ui-kit-color-astronaut
+  );
 
-  --crm-ui-kit-palette-counter-badge-background: var(--crm-ui-kit-color-medium-carmine);
+  --crm-ui-kit-palette-counter-badge-background: var(
+    --crm-ui-kit-color-medium-carmine
+  );
 
   --crm-ui-kit-palette-skeleton-background: linear-gradient(
     to right,

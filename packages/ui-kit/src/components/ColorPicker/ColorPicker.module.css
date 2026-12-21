@@ -82,12 +82,20 @@
   overflow: hidden;
   border-radius: var(--crm-ui-kit-color-picker-range-border-radius)
     var(--crm-ui-kit-color-picker-range-border-radius) 0 0;
+  /**
+   * Each gradient fades to its own color at zero alpha: WebKit mixes
+   * `transparent` in as black and darkens the white layer.
+   */
   background-image: linear-gradient(
       to top,
       var(--crm-ui-kit-color-black),
-      transparent
+      var(--crm-ui-kit-color-black-transparent)
     ),
-    linear-gradient(to right, var(--crm-ui-kit-color-white), transparent);
+    linear-gradient(
+      to right,
+      var(--crm-ui-kit-color-white),
+      var(--crm-ui-kit-color-white-transparent)
+    );
 }
 .dot {
   position: absolute;
