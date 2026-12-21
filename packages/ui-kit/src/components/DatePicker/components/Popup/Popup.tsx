@@ -1,7 +1,7 @@
 import React, { forwardRef, useLayoutEffect, useMemo } from 'react';
 import cx from 'classnames';
 
-import { Popup as AnchoredPopup } from '@ui-kit/lib/Popup';
+import { Popup as AnchoredPopup } from '@ui-kit/components/Popup';
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { InDatePickerPopup, useDatePicker } from '../../DatePicker.context';
