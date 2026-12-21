@@ -5,6 +5,8 @@ import { type TextProps } from '@ui-kit/components/Text';
 export interface HintProps extends Omit<TextProps, 'size' | 'theme' | 'as'> {
   /**
    * Renders the single child element instead of its own `<dd>`.
+   * The child must render a `<dd>`, otherwise the description list markup
+   * becomes invalid.
    * Classes, `style`, handlers and `ref` are merged with the child's ones,
    * other props are overridden by the child's. `children` must be a single
    * React element.

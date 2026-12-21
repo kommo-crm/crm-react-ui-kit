@@ -11,6 +11,8 @@ export interface ItemProps extends HTMLDivAttributes {
   isDisabled?: boolean;
   /**
    * Renders the single child element instead of its own `<div>`.
+   * The child must render a `<div>`, the only element that can group
+   * `<dt>`/`<dd>` inside a `<dl>`.
    * Classes, `style`, handlers and `ref` are merged with the child's ones,
    * other props are overridden by the child's. `children` must be a single
    * React element.
