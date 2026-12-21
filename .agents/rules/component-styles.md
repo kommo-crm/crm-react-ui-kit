@@ -1,8 +1,8 @@
 ---
 paths:
-  - "packages/ui-kit/src/components/**/*.css"
-  - "packages/ui-kit/src/components/**/*.themes.ts"
-  - "packages/ui-kit/src/stylesheets/theme.css"
+  - 'packages/ui-kit/src/components/**/*.css'
+  - 'packages/ui-kit/src/components/**/*.themes.ts'
+  - 'packages/ui-kit/src/stylesheets/theme.css'
 ---
 
 # Component styles and themes

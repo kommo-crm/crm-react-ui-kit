@@ -14,7 +14,9 @@ export default {
   'Date range': 'Intervalo de datas',
   'Travel calendar': 'Calendário da viagem',
   'Travel date': 'Data da viagem',
-  /* Used in sidebar */
+  /**
+   * Used in sidebar
+   */
   'Docs': 'Documentos',
   'Usage': 'Uso',
   'Themes': 'Temas',
@@ -44,7 +46,9 @@ export default {
   'Vertical Menu': 'Menu vertical',
   'Type': 'Tipo',
 
-  /* Used in docs */
+  /**
+   * Used in docs
+   */
   'Design tokens': 'Tokens de design',
   'Numeric values': 'Valores numéricos',
   'Name': 'Nome',
@@ -56,13 +60,19 @@ export default {
   'Page markup': 'Marcação da página',
   'Theme details': 'Detalhes do tema',
 
-  /* Components */
+  /**
+   * Components
+   */
 
-  /* Text */
+  /**
+   * Text
+   */
   'Plain text': 'Texto simples',
   'Long text that will be truncated.': 'Texto longo que será truncado.',
 
-  /* Button */
+  /**
+   * Button
+   */
   'Go to Dashboard': 'Ir para o painel',
   'Success Ref': 'Referência de sucesso',
   'Invalid Ref': 'Referência inválida',
@@ -72,26 +82,34 @@ export default {
   'button-data-highlighted-usage':
     'Isso é útil quando o botão faz parte de um componente composto (por exemplo, um gatilho de menu dropdown) e precisa permanecer visualmente destacado enquanto seu painel associado estiver aberto.',
 
-  /* Checkbox */
+  /**
+   * Checkbox
+   */
   'Mark': 'Marcar',
   'Indeterminate': 'Indeterminado',
   'Disabled': 'Desabilitado',
   'Invalid': 'Inválido',
   'Check': 'Verificar',
 
-  /* CheckboxGroup */
+  /**
+   * CheckboxGroup
+   */
   'Select All': 'Selecionar tudo',
   'Left': 'Esquerda',
   'Top': 'Topo',
   'Right': 'Direita',
 
-  /* FilterTabs */
+  /**
+   * FilterTabs
+   */
   'One': 'Um',
   'Two': 'Dois',
   'Three': 'Três',
   'Four': 'Quatro',
 
-  /* Label */
+  /**
+   * Label
+   */
   'How can our partners help you?': 'Como nossos parceiros podem te ajudar?',
   'Tell us about yourself': 'Fale sobre você',
   'Provide more information': 'Forneça mais informações',
@@ -99,7 +117,9 @@ export default {
   'Minimize chat apps within a single button':
     'Minimize os aplicativos de chat com um único botão',
 
-  /* Select */
+  /**
+   * Select
+   */
   'Really very long option':
     'Uma opção muito looooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooonga',
   'Custom items with icons': 'Itens personalizados com ícones',
@@ -107,14 +127,20 @@ export default {
   'With Placeholder': 'Com placeholder',
   'Option': 'Opção',
 
-  /* Switcher */
+  /**
+   * Switcher
+   */
   'Checked': 'Marcado',
   'Click me': 'Clique aqui',
 
-  /* TextArea */
+  /**
+   * TextArea
+   */
   'Required field': 'Campo obrigatório',
 
-  /* ContextMenu */
+  /**
+   * ContextMenu
+   */
   'contextmenu-data-attrs-intro':
     'O ContextMenu expõe diversos atributos `data-*` em seus elementos DOM renderizados. Esses atributos funcionam como uma API pública, permitindo que códigos externos os utilizem para estilização, testes e integração com outros componentes.',
   'contextmenu-trigger-highlighted-presence':
@@ -170,11 +196,15 @@ export default {
   'Enable notifications': 'Ativar notificações',
   'Hover me': 'Passe o cursor',
 
-  /* Separator */
+  /**
+   * Separator
+   */
   '...LightTheme for light background': '...LightTheme para fundo claro',
   '...DarkTheme for dark background': '...DarkTheme para fundo escuro',
 
-  /* List */
+  /**
+   * List
+   */
   'Bulleted': 'Com marcadores',
   'Numbered': 'Numerada',
   'List level': 'Lista nível',
@@ -184,7 +214,9 @@ export default {
   'List theming description':
     '`List` herda os tokens de tema do seu componente pai `Text`. Passe `theme` para `Text` — o `List` interno o recebe automaticamente sem precisar de sua própria prop `theme`.',
 
-  /* Tabs */
+  /**
+   * Tabs
+   */
   'General': 'Geral',
   'Team': 'Equipe',
   'Automation': 'Automação',
@@ -195,6 +227,8 @@ export default {
   'Tabs automation content':
     'Gatilhos e bots que movem leads e criam tarefas automaticamente.',
 
-  /* ScrollArea */
+  /**
+   * ScrollArea
+   */
   'Long text': 'Texto longo',
 };
