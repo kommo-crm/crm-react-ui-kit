@@ -275,6 +275,7 @@ const meta = {
       mapping: themeMap,
     },
     children: { control: false },
+    asChild: { control: false },
   },
   args: {
     theme: DataListPrimaryTheme,
