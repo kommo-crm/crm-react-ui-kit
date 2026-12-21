@@ -88,29 +88,43 @@ describe('Select.Options', () => {
     'forwards the list ref to the options element (composed: %s)',
     (isComposed) => {
       const listRef = createRef<HTMLUListElement>();
-      const optionsRef = createRef<HTMLUListElement>();
       const item = <Select.Item theme={SelectItemTheme} item={values[0]} />;
 
       const { unmount } = render(
         <InSelect>
           <Select.List theme={SelectListTheme} ref={listRef}>
-            {isComposed ? (
-              <Select.Options ref={optionsRef}>{item}</Select.Options>
-            ) : (
-              item
-            )}
+            {isComposed ? <Select.Options>{item}</Select.Options> : item}
           </Select.List>
         </InSelect>
       );
 
       expect(listRef.current).toBe(screen.getByRole('list'));
-      expect(optionsRef.current).toBe(isComposed ? listRef.current : null);
 
       unmount();
       expect(listRef.current).toBeNull();
-      expect(optionsRef.current).toBeNull();
     }
   );
+
+  it('forwards the ref of Select.Options to the same options element', () => {
+    const listRef = createRef<HTMLUListElement>();
+    const optionsRef = createRef<HTMLUListElement>();
+
+    const { unmount } = render(
+      <InSelect>
+        <Select.List theme={SelectListTheme} ref={listRef}>
+          <Select.Options ref={optionsRef}>
+            <Select.Item theme={SelectItemTheme} item={values[0]} />
+          </Select.Options>
+        </Select.List>
+      </InSelect>
+    );
+
+    expect(optionsRef.current).toBe(screen.getByRole('list'));
+    expect(optionsRef.current).toBe(listRef.current);
+
+    unmount();
+    expect(optionsRef.current).toBeNull();
+  });
 
   it.each(values)('should select the typed value of $option', (item) => {
     const onChange = jest.fn();

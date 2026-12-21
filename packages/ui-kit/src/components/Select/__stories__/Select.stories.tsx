@@ -200,11 +200,33 @@ import {
   SelectListTheme,
   SelectRootTheme,
 } from "@kommo-crm/crm-react-ui-kit/Select";
+import { Badge, BadgeSafetyTheme } from "@kommo-crm/crm-react-ui-kit/Badge";
 
 const DefaultSelectItems = [
   { value: "Option 1", option: "${i18n.t('Option')} 1" },
   { value: "Option 2", option: "${i18n.t('Option')} 2" },
   { value: "Option 3", option: "${i18n.t('Option')} 3" },
+  {
+    value: "Option 4",
+    option: (
+      <div style={{ display: "flex", alignItems: "center" }}>
+        ${i18n.t('Option')} 4{" "}
+        <Badge theme={BadgeSafetyTheme} style={{ marginLeft: 8 }}>
+          Badge
+        </Badge>
+      </div>
+    ),
+    title: "${i18n.t('Option')} 4",
+  },
+  { value: "Option 5", option: "${i18n.t('Option')} 5" },
+  { value: "Option 6", option: "${i18n.t('Option')} 6" },
+  {
+    value: "Option 7",
+    option: "${i18n.t('Really very long option')}",
+    title: "${i18n.t('Really very long option')}",
+  },
+  { value: "Option 8", option: "${i18n.t('Option')} 8" },
+  { value: "Option 9", option: "${i18n.t('Option')} 9" },
 ];
 
 function App() {
