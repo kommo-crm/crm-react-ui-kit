@@ -1,5 +1,5 @@
 import React, { type ReactNode, useState } from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
@@ -120,6 +120,34 @@ describe('Select panel interactions', () => {
     await user.keyboard('{Escape}');
     expect(screen.getByRole('button', { name: 'Inner' })).toHaveFocus();
     expect(screen.getByRole('combobox', { name: 'Query' })).toBeVisible();
+  });
+
+  /**
+   * Waits for `useOnOutsideClick`: it adds a handler to its stack in a timeout.
+   */
+  const flushOutsideClickStack = () =>
+    act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+
+  it('stays open when a press starts in the field and ends outside', async () => {
+    render(
+      <Panel>
+        <Field />
+      </Panel>
+    );
+    await flushOutsideClickStack();
+
+    const input = screen.getByRole('combobox');
+
+    fireEvent.pointerDown(input);
+    fireEvent.mouseDown(input);
+    fireEvent.mouseUp(document.body);
+    fireEvent.click(document.body);
+    expect(screen.getByRole('combobox')).toBeVisible();
+
+    fireEvent.pointerDown(document.body);
+    fireEvent.mouseDown(document.body);
+    fireEvent.click(document.body);
+    expect(screen.queryByRole('combobox')).toBeNull();
   });
 
   it('restores keyboard navigation when the focused Retry control disappears', async () => {

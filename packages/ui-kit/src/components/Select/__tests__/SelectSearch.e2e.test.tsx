@@ -108,7 +108,7 @@ test.describe('Select Search Behaviour', () => {
     'Keys and the mouse are checked in the desktop browsers'
   );
 
-  test('opening aligns the search panel with the button at its original width', async ({
+  test('opening places the search panel over the button like the design: 16 px wider to the start, 1 px higher', async ({
     mount,
     page,
     appearance,
@@ -122,20 +122,70 @@ test.describe('Select Search Behaviour', () => {
 
     const button = page.locator(`.${SEARCH_SELECT_CLASS_NAME} button`);
 
-    const horizontalBounds = (element: Element) => {
-      const { left, width } = element.getBoundingClientRect();
+    const bounds = (element: Element) => {
+      const { left, right, top, width } = element.getBoundingClientRect();
 
-      return { left, width };
+      return { left, right, top, width };
     };
 
-    const closedBounds = await button.evaluate(horizontalBounds);
+    const closed = await button.evaluate(bounds);
 
     await button.click();
     await expect(getInput(page)).toBeVisible();
     await expect
-      .poll(() => getBox(page).evaluate(horizontalBounds))
-      .toEqual(closedBounds);
-    expect(await button.evaluate(horizontalBounds)).toEqual(closedBounds);
+      .poll(() => getBox(page).evaluate(bounds))
+      .toEqual({
+        left: closed.left - 16,
+        right: closed.right,
+        top: closed.top - 1,
+        width: closed.width + 16,
+      });
+    expect(await button.evaluate(bounds)).toEqual(closed);
+  });
+
+  test('a click inside the outer panel closes only the nested one while the outer Select renders a new onOpenChange', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectSearchPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'nested' }}
+      />
+    );
+
+    await page.getByRole('button', { name: 'Inner' }).click();
+    await page.getByRole('combobox', { name: 'Inner query' }).fill('a');
+    await page.getByRole('combobox', { name: 'Inner query' }).press('e');
+    const icon = page.getByTestId('outer-icon');
+    const iconBox = await icon.boundingBox();
+
+    if (!iconBox) {
+      throw new Error('The outer search icon has no box');
+    }
+
+    /**
+     * The nested panel must not cover the icon: a click on it would be
+     * a click inside the nested panel.
+     */
+    expect(
+      await page.evaluate(
+        ({ x, y }) =>
+          document.elementFromPoint(x, y)?.closest('[data-testid="outer-icon"]')
+            ? 'icon'
+            : document.elementFromPoint(x, y)?.outerHTML.slice(0, 120),
+        { x: iconBox.x + iconBox.width / 2, y: iconBox.y + iconBox.height / 2 }
+      )
+    ).toBe('icon');
+    await icon.click();
+
+    await expect(
+      page.getByRole('combobox', { name: 'Inner query' })
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole('combobox', { name: 'Outer query' })
+    ).toBeVisible();
   });
 
   test('the field takes the focus on open, the options never do', async ({

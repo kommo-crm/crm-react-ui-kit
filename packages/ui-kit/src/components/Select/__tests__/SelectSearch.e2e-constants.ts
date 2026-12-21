@@ -24,7 +24,8 @@ export type SelectSearchScenario =
   | 'longError'
   | 'closed'
   | 'retry'
-  | 'loadMore';
+  | 'loadMore'
+  | 'nested';
 
 export interface SelectSearchTestProps {
   scenario: SelectSearchScenario;

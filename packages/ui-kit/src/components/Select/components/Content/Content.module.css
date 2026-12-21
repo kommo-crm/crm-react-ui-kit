@@ -26,10 +26,22 @@
   margin-right: calc(-1 * var(--crm-ui-kit-list-padding-right));
 }
 
+/**
+ * The panel with the search field covers the button: its end edge stays at
+ * the end edge of the button, and it is wider to the start and 1 px higher.
+ */
 .searchable {
-  left: 0;
+  --crm-ui-kit-select-search-panel-start-offset: 16px;
+  --crm-ui-kit-select-search-panel-top-offset: 1px;
+
+  top: calc(
+    var(--crm-ui-kit-list-top) -
+      var(--crm-ui-kit-select-search-panel-top-offset)
+  );
+  left: calc(-1 * var(--crm-ui-kit-select-search-panel-start-offset));
   width: calc(
-    var(--crm-ui-kit-list-width) - var(--crm-ui-kit-list-padding-right) - 2 *
+    100% + var(--crm-ui-kit-select-search-panel-start-offset) -
+      var(--crm-ui-kit-list-padding-right) - 2 *
       var(--crm-ui-kit-list-border-width)
   );
 }

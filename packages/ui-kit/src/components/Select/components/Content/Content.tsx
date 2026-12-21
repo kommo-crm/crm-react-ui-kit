@@ -3,6 +3,7 @@ import React, {
   type KeyboardEventHandler,
   useCallback,
   useId,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -162,25 +163,63 @@ export const Content = (props: ContentProps) => {
   }, [isOpened, isLoading, isError]);
 
   /**
-   * The handler keeps its identity between renders: the hook subscribes
-   * again whenever it changes.
+   * Flag, the latest press started inside the box. A text selection dragged
+   * out of the field ends with a click on an element outside the box.
+   */
+  const pressStartedInside = useRef(false);
+
+  useEffect(() => {
+    if (!isOpened) {
+      return undefined;
+    }
+
+    const handlePointerDown = (event: Event) => {
+      const box = boxRef.current;
+
+      pressStartedInside.current =
+        box !== null && event.composedPath().includes(box);
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown, true);
+
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown, true);
+      pressStartedInside.current = false;
+    };
+  }, [isOpened]);
+
+  const closeOnOutsideClick = (event: MouseEvent) => {
+    if (
+      boxRef.current &&
+      !pressStartedInside.current &&
+      !insideClicks.has(event) &&
+      !event.composedPath().includes(boxRef.current) &&
+      !(
+        event.target instanceof Node &&
+        buttonRef.current?.contains(event.target)
+      )
+    ) {
+      onOpen(false);
+    }
+  };
+
+  const outsideClickRef = useRef(closeOnOutsideClick);
+
+  outsideClickRef.current = closeOnOutsideClick;
+
+  /**
+   * The handler changes only when the box opens or closes: on a new handler
+   * `useOnOutsideClick` moves the box to the top of its stack. The list that
+   * opened last stays on top, and a consumer render does not lift the outer
+   * box above a nested open list.
    */
   const handleOutsideClick = useCallback(
     (event: MouseEvent) => {
-      if (
-        isOpened &&
-        boxRef.current &&
-        !insideClicks.has(event) &&
-        !event.composedPath().includes(boxRef.current) &&
-        !(
-          event.target instanceof Node &&
-          buttonRef.current?.contains(event.target)
-        )
-      ) {
-        onOpen(false);
+      if (isOpened) {
+        outsideClickRef.current(event);
       }
     },
-    [isOpened, onOpen, buttonRef, insideClicks]
+    [isOpened]
   );
 
   useOnOutsideClick({ ref: boxRef, handler: handleOutsideClick });

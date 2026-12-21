@@ -188,6 +188,60 @@ const errorRow = (text: string, link: string) => (
   </Select.Error>
 );
 
+/**
+ * A Select with the search inside the open panel of another one. The outer
+ * Select gets a new `onOpenChange` on each render, and typing into the nested
+ * controlled field renders it again.
+ */
+const NestedSelect = () => {
+  const [query, setQuery] = useState('');
+
+  const handleQueryChange = (value: string) => setQuery(value);
+
+  return (
+    <Select
+      theme={SelectRootTheme}
+      className={SEARCH_SELECT_CLASS_NAME}
+      isDefaultOpen
+      onOpenChange={() => undefined}
+    >
+      <Select.Button theme={SelectButtonLightTheme}>Outer</Select.Button>
+      <Select.List theme={SelectListTheme}>
+        <Select.Search theme={SelectSearchTheme}>
+          <Select.SearchIcon data-testid="outer-icon" />
+          <Select.SearchInput aria-label="Outer query" />
+        </Select.Search>
+        <Select theme={SelectRootTheme}>
+          <Select.Button theme={SelectButtonLightTheme}>Inner</Select.Button>
+          <Select.List theme={SelectListTheme}>
+            <Select.Search
+              theme={SelectSearchTheme}
+              value={query}
+              onChange={handleQueryChange}
+            >
+              <Select.SearchInput aria-label="Inner query" />
+            </Select.Search>
+            <Select.Options>
+              {CURRENCIES.slice(0, 3).map((item) => (
+                <Select.Item
+                  key={item.value}
+                  theme={SelectItemTheme}
+                  item={item}
+                />
+              ))}
+            </Select.Options>
+          </Select.List>
+        </Select>
+        <Select.Options>
+          {CURRENCIES.slice(3, 5).map((item) => (
+            <Select.Item key={item.value} theme={SelectItemTheme} item={item} />
+          ))}
+        </Select.Options>
+      </Select.List>
+    </Select>
+  );
+};
+
 const renderScenario = (scenario: SelectSearchScenario) => {
   switch (scenario) {
     case 'opened':
@@ -276,6 +330,8 @@ const renderScenario = (scenario: SelectSearchScenario) => {
       );
     case 'loadMore':
       return <LoadMoreSelect />;
+    case 'nested':
+      return <NestedSelect />;
     default:
       scenario satisfies never;
 
