@@ -95,6 +95,68 @@ describe('ColorPicker', () => {
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 
+  it('shows the owner value when the owner rejects a change', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+
+    render(
+      <ColorPicker
+        theme={ColorPickerPrimaryTheme}
+        value="#404dd4"
+        onChange={onChange}
+      >
+        <ColorPicker.HexInput aria-label="Color" />
+      </ColorPicker>
+    );
+    const field = screen.getByRole('textbox', { name: 'Color' });
+
+    await user.clear(field);
+    await user.type(field, 'a1b2c3{Enter}');
+    expect(onChange.mock.calls).toEqual([['#a1b2c3']]);
+    expect(field).toHaveValue('404dd4');
+  });
+
+  it('keeps the popup open when the owner rejects closing', async () => {
+    const user = userEvent.setup();
+    const onOpen = jest.fn();
+
+    render(
+      <ColorPicker theme={ColorPickerPrimaryTheme} isOpen onOpen={onOpen}>
+        <ColorPicker.Trigger>
+          <button type="button">Color</button>
+        </ColorPicker.Trigger>
+        <ColorPicker.Content>
+          <ColorPicker.HexInput />
+        </ColorPicker.Content>
+      </ColorPicker>
+    );
+
+    await user.keyboard('{Escape}');
+    expect(onOpen.mock.calls).toEqual([[false]]);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('does not submit the surrounding form on Enter in HEX', async () => {
+    const user = userEvent.setup();
+    const onSubmit = jest.fn((event: React.FormEvent) =>
+      event.preventDefault()
+    );
+
+    render(
+      <form onSubmit={onSubmit}>
+        <ColorPicker theme={ColorPickerPrimaryTheme}>
+          <ColorPicker.HexInput aria-label="Color" />
+        </ColorPicker>
+      </form>
+    );
+    const field = screen.getByRole('textbox', { name: 'Color' });
+
+    await user.clear(field);
+    await user.type(field, 'a1b2c3{Enter}');
+    expect(field).toHaveValue('a1b2c3');
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it('retains hue for gray and saturation for black', () => {
     const blue = fromHex('#0000ff');
 
