@@ -14,12 +14,22 @@ import { focusActiveDay } from './components/Calendar/focusActiveDay';
 const TABBABLE =
   'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
+/**
+ * Checks whether the element is rendered and visible. `checkVisibility` is
+ * missing in older browsers and in jsdom, where every element counts as
+ * visible.
+ */
+const isVisible = (element: HTMLElement) =>
+  typeof element.checkVisibility !== 'function' ||
+  element.checkVisibility({ visibilityProperty: true });
+
 const tabbables = (root: ParentNode) =>
   Array.from(root.querySelectorAll<HTMLElement>(TABBABLE)).filter(
     (element) =>
       element.tabIndex >= 0 &&
-      !element.matches(':disabled') &&
-      !element.closest('[hidden], [inert]')
+      !element.matches(':disabled, input[type="hidden"]') &&
+      !element.closest('[hidden], [inert]') &&
+      isVisible(element)
   );
 
 /**

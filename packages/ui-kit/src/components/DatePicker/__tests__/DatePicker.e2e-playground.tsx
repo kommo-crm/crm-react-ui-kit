@@ -107,6 +107,9 @@ export const FormPicker = ({
             <DatePicker.Trigger>Due date</DatePicker.Trigger>
             <DatePicker.Popup aria-label="Choose dates">
               <DatePicker.Calendar />
+              <button type="button" style={{ display: 'none' }}>
+                Clear
+              </button>
             </DatePicker.Popup>
           </DatePicker>
           <input type="hidden" name="due" value="2026-10-15" />
