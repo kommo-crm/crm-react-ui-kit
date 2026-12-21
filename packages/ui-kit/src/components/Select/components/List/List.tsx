@@ -59,6 +59,7 @@ const ItemList = forwardRef<L, ListProps>((props, ref) => {
     return { items: itemsChildren, itemsMap: map };
   }, [children]);
 
+  const popupRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
   const handleOutsideClick = useCallback(() => {
@@ -68,7 +69,7 @@ const ItemList = forwardRef<L, ListProps>((props, ref) => {
   }, [isOpened]);
 
   useOnOutsideClick({
-    ref: listRef,
+    ref: popupRef,
     handler: handleOutsideClick,
   });
 
@@ -91,8 +92,12 @@ const ItemList = forwardRef<L, ListProps>((props, ref) => {
   );
 
   useLayoutEffect(() => {
-    if (isOpened && listRef.current) {
-      return positionList(listRef.current);
+    const list = listRef.current;
+
+    if (isOpened && popupRef.current && list) {
+      return positionList(popupRef.current, () =>
+        list.focus({ preventScroll: true })
+      );
     }
 
     return undefined;
@@ -101,6 +106,7 @@ const ItemList = forwardRef<L, ListProps>((props, ref) => {
   return (
     <ListPortal container={container}>
       <BaseList
+        popupRef={popupRef}
         className={className}
         ref={mergeRefs(listRef, ref)}
         isOpened={isOpened}

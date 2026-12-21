@@ -96,7 +96,7 @@ const SelectPlayground = ({
             <Select.Value placeholder="Select option" />
             <Select.Arrow theme={SelectArrowTheme} />
           </Select.Button>
-          <Select.List key="list" theme={ListTheme}>
+          <Select.List key="list" theme={ListTheme} className="select-popup">
             {items.map((item, index) => (
               <Select.Item
                 theme={SelectItemTheme}
@@ -146,4 +146,16 @@ export const SelectPlacementPlayground = ({
     <SelectPlaygroundItem appearance={appearance} props={{}} />
     <div style={{ height: 450 }} />
   </div>
+);
+
+export const SelectScrollablePlayground = (
+  props: ComponentPlaygroundProps<SelectTestProps>
+) => (
+  <SelectPlayground
+    {...props}
+    items={Array.from({ length: 30 }, (_, index) => ({
+      value: String(index),
+      option: `Option ${index + 1}`,
+    }))}
+  />
 );

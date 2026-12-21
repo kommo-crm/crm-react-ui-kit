@@ -2,6 +2,8 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
+import '@ui-kit/tests/unit/resizeObserver';
+
 import { SelectButtonLightTheme } from '@ui-kit/components/SelectButton';
 
 import { Select, SelectArrowTheme, SelectItemTheme, SelectListTheme } from '..';

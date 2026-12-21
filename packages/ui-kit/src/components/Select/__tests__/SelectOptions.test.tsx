@@ -2,6 +2,8 @@ import React, { createRef, type ReactNode } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
+import '@ui-kit/tests/unit/resizeObserver';
+
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
 import {
