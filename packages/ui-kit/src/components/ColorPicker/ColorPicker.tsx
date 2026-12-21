@@ -1,6 +1,7 @@
 import React, {
   forwardRef,
   useCallback,
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -53,45 +54,75 @@ const Root = forwardRef<HTMLDivElement, ColorPickerProps>((props, ref) => {
   const lastColor = useRef(selection);
   const hsv =
     hex === selectionHex ? selection : fromHex(hex, lastColor.current);
-  const pointerOpening = useRef(false);
+  const pointerInput = useRef(false);
 
   useLayoutEffect(() => {
     lastColor.current = hsv;
   }, [hsv]);
-  useLayoutEffect(() => {
-    /**
-     * Forgets a click that opened the popup once it closes, also when the owner
-     * closes it through isOpen: the next opening may come from the keyboard.
-     */
-    if (!open) {
-      pointerOpening.current = false;
+  const shown = useRef({ hsv, hex });
+
+  useEffect(() => {
+    const doc = anchor?.ownerDocument;
+
+    if (!doc) {
+      return;
     }
-  }, [open]);
+
+    /**
+     * Tracks the last input of the page, as :focus-visible does: the owner may
+     * open the popup later, after a rejected click or from its own control.
+     */
+    const onPointer = () => {
+      pointerInput.current = true;
+    };
+
+    const onKey = () => {
+      pointerInput.current = false;
+    };
+
+    doc.addEventListener('pointerdown', onPointer, true);
+    doc.addEventListener('keydown', onKey, true);
+
+    return () => {
+      doc.removeEventListener('pointerdown', onPointer, true);
+      doc.removeEventListener('keydown', onKey, true);
+    };
+  }, [anchor]);
+
+  useLayoutEffect(() => {
+    shown.current = { hsv, hex };
+  });
 
   const select = (next: typeof hsv) => {
+    /**
+     * Compares with the last selection, not with this render: several pointer
+     * moves may arrive before React renders the previous one.
+     */
+    const last = shown.current;
+
     if (
-      next.hue === hsv.hue &&
-      next.saturation === hsv.saturation &&
-      next.brightness === hsv.brightness
+      next.hue === last.hsv.hue &&
+      next.saturation === last.hsv.saturation &&
+      next.brightness === last.hsv.brightness
     ) {
       return;
     }
 
-    setSelection(next);
     const nextHex = toHex(next);
 
-    if (nextHex !== hex) {
+    shown.current = { hsv: next, hex: nextHex };
+    setSelection(next);
+
+    if (nextHex !== last.hex) {
       onChange?.(nextHex);
     }
   };
 
   const requestOpen = useCallback(
-    (next: boolean, byPointer = false) => {
+    (next: boolean) => {
       if (next === open) {
         return;
       }
-
-      pointerOpening.current = next && byPointer;
 
       if (!controlsOpen) {
         setLocalOpen(next);
@@ -111,7 +142,7 @@ const Root = forwardRef<HTMLDivElement, ColorPickerProps>((props, ref) => {
       panelId={contentId ?? generatedId}
       setContentId={setContentId}
       themeClass={themeClass}
-      pointerOpening={pointerOpening}
+      pointerInput={pointerInput}
     >
       <PickerColorProvider hex={hex} hsv={hsv} select={select}>
         <div {...rest} ref={ref} className={cx(s.root, themeClass, className)}>

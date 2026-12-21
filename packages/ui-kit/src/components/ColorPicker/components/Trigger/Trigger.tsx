@@ -48,7 +48,7 @@ export const Trigger = forwardRef<HTMLElement, ColorPickerTriggerProps>(
             return;
           }
 
-          requestOpen(!open, event.detail > 0);
+          requestOpen(!open);
         }}
       >
         {children}

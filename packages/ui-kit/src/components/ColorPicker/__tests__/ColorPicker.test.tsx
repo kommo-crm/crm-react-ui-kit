@@ -1,5 +1,11 @@
-import React, { createRef, type ReactNode } from 'react';
-import { render, screen } from '@testing-library/react';
+import React, { createRef, useState, type ReactNode } from 'react';
+import {
+  act,
+  createEvent,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
@@ -159,6 +165,79 @@ describe('ColorPicker', () => {
 
   it('shows the keyboard focus after the owner closes a popup opened by a click', async () => {
     const user = userEvent.setup();
+
+    const Owner = () => {
+      const [isOpen, setIsOpen] = useState(false);
+
+      return (
+        <>
+          <button type="button" onClick={() => setIsOpen(!isOpen)}>
+            Owner
+          </button>
+          <ColorPicker
+            theme={ColorPickerPrimaryTheme}
+            isOpen={isOpen}
+            onOpen={(value) => setIsOpen(value)}
+          >
+            <ColorPicker.Trigger>
+              <button type="button">Color</button>
+            </ColorPicker.Trigger>
+            <ColorPicker.Content>
+              <ColorPicker.HexInput aria-label="Hex" />
+            </ColorPicker.Content>
+          </ColorPicker>
+        </>
+      );
+    };
+
+    const hexWrapper = () =>
+      screen.getByRole('textbox', { name: 'Hex' }).closest('.hex');
+
+    render(<Owner />);
+    await user.click(screen.getByRole('button', { name: 'Color' }));
+    expect(hexWrapper()).toHaveClass('pointerFocus');
+    act(() => screen.getByRole('button', { name: 'Owner' }).focus());
+    await user.keyboard('{Enter}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    act(() => screen.getByRole('button', { name: 'Owner' }).focus());
+    await user.keyboard('{Enter}');
+    expect(hexWrapper()).not.toHaveClass('pointerFocus');
+  });
+
+  it('shows the keyboard focus when the owner opens by keyboard after rejecting a click', async () => {
+    const user = userEvent.setup();
+
+    const Owner = () => {
+      const [isOpen, setIsOpen] = useState(false);
+
+      return (
+        <>
+          <button type="button" onClick={() => setIsOpen(true)}>
+            Owner
+          </button>
+          <ColorPicker theme={ColorPickerPrimaryTheme} isOpen={isOpen}>
+            <ColorPicker.Trigger>
+              <button type="button">Color</button>
+            </ColorPicker.Trigger>
+            <ColorPicker.Content>
+              <ColorPicker.HexInput aria-label="Hex" />
+            </ColorPicker.Content>
+          </ColorPicker>
+        </>
+      );
+    };
+
+    render(<Owner />);
+    await user.click(screen.getByRole('button', { name: 'Color' }));
+    act(() => screen.getByRole('button', { name: 'Owner' }).focus());
+    await user.keyboard('{Enter}');
+    expect(
+      screen.getByRole('textbox', { name: 'Hex' }).closest('.hex')
+    ).not.toHaveClass('pointerFocus');
+  });
+
+  it('keeps the pointer focus when the owner opens later after a click', async () => {
+    const user = userEvent.setup();
     const picker = (isOpen: boolean) => (
       <ColorPicker theme={ColorPickerPrimaryTheme} isOpen={isOpen}>
         <ColorPicker.Trigger>
@@ -176,11 +255,48 @@ describe('ColorPicker', () => {
     expect(
       screen.getByRole('textbox', { name: 'Hex' }).closest('.hex')
     ).toHaveClass('pointerFocus');
-    rerender(picker(false));
-    rerender(picker(true));
-    expect(
-      screen.getByRole('textbox', { name: 'Hex' }).closest('.hex')
-    ).not.toHaveClass('pointerFocus');
+  });
+
+  it('reports a color once when moves arrive before a render', () => {
+    const onChange = jest.fn();
+
+    render(
+      <ColorPicker theme={ColorPickerPrimaryTheme} onChange={onChange}>
+        <ColorPicker.Range data-testid="range" />
+      </ColorPicker>
+    );
+    const range = screen.getByTestId('range');
+
+    range.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width: 100, height: 100 }) as DOMRect;
+    range.setPointerCapture = jest.fn();
+
+    /**
+     * Sets pointer fields that jsdom does not copy from the init object.
+     */
+    const pointer = (type: 'pointerDown' | 'pointerMove', x: number) => {
+      const event = createEvent[type](range);
+      const fields = {
+        pointerId: 1,
+        isPrimary: true,
+        button: 0,
+        clientX: x,
+        clientY: x,
+      };
+
+      for (const [key, value] of Object.entries(fields)) {
+        Object.defineProperty(event, key, { value });
+      }
+
+      fireEvent(range, event);
+    };
+
+    act(() => {
+      pointer('pointerDown', 50);
+      pointer('pointerMove', 0);
+      pointer('pointerMove', 0);
+    });
+    expect(onChange.mock.calls).toEqual([['#804040'], ['#ffffff']]);
   });
 
   it('shows the keyboard focus on Tab from an editable trigger opened by a click', async () => {

@@ -38,9 +38,8 @@ interface PickerPopupContext {
   open: boolean;
   /**
    * Requests a visibility change from the owner.
-   * `byPointer` marks an opening by a pointer click.
    */
-  requestOpen: (open: boolean, byPointer?: boolean) => void;
+  requestOpen: (open: boolean) => void;
   /**
    * Identifies the popup from its trigger.
    */
@@ -54,9 +53,9 @@ interface PickerPopupContext {
    */
   themeClass: string;
   /**
-   * Records pointer activation for initial HEX focus.
+   * Flag, the last input on the page came from a pointer, not the keyboard.
    */
-  pointerOpening: React.MutableRefObject<boolean>;
+  pointerInput: React.MutableRefObject<boolean>;
 }
 
 export const [PickerColorProvider, usePickerColor] =
