@@ -1,7 +1,8 @@
 import React, { forwardRef, useLayoutEffect, useMemo, useRef } from 'react';
+import { flushSync } from 'react-dom';
 
 import { Portal } from '@ui-kit/components/Portal';
-import { pageLayers } from '@ui-kit/lib/layers/pageLayers';
+import { pageLayers, updateLayerTrigger } from '@ui-kit/lib/layers/pageLayers';
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import type { PopupProps } from './Popup.props';
@@ -21,29 +22,33 @@ const Panel = forwardRef<
     style,
     ...panelProps
   } = props;
-  const { refs, strategy, x, y, actualSide, update } = usePopupPosition(
-    anchor,
-    {
-      side,
-      align,
-      gap,
-      overflowBehavior,
-    }
-  );
+  const { refs, strategy, x, y, actualSide } = usePopupPosition(anchor, {
+    side,
+    align,
+    gap,
+    overflowBehavior,
+    className: panelProps.className,
+    style,
+  });
   const surface = useRef<HTMLDivElement>(null);
   const panelRef = useMemo(
     () => mergeRefs<HTMLDivElement>(surface, refs.setFloating, ref),
     [refs.setFloating, ref]
   );
-  const request = useRef(onRequestClose);
+  const latest = useRef({ anchor, onRequestClose });
+  const doc = anchor.ownerDocument;
 
   useLayoutEffect(() => {
-    update();
-  }, [update, panelProps.className, style, gap]);
+    if (
+      latest.current.anchor !== anchor &&
+      surface.current &&
+      latest.current.anchor.ownerDocument === doc
+    ) {
+      updateLayerTrigger(surface.current, anchor);
+    }
 
-  useLayoutEffect(() => {
-    request.current = onRequestClose;
-  }, [onRequestClose]);
+    latest.current = { anchor, onRequestClose };
+  }, [anchor, onRequestClose, doc]);
 
   useLayoutEffect(() => {
     const panel = surface.current;
@@ -52,29 +57,35 @@ const Panel = forwardRef<
       return;
     }
 
-    const doc = anchor.ownerDocument;
-    let focusAtEscape: Element | null = null;
-    const unregister = pageLayers(doc).register({
-      trigger: anchor,
+    return pageLayers(doc).register({
+      trigger: latest.current.anchor,
       surface: panel,
       requestClose: (reason) => {
-        focusAtEscape = reason === 'escape' ? doc.activeElement : null;
-        request.current(reason);
+        const { anchor: trigger, onRequestClose: request } = latest.current;
+
+        if (reason === 'outside') {
+          request(reason);
+
+          return;
+        }
+
+        const focused = doc.activeElement;
+
+        /**
+         * Дожидаемся коммита запроса Escape: владелец может оставить окно открытым.
+         */
+        flushSync(() => request(reason));
+
+        if (
+          !panel.isConnected &&
+          trigger.isConnected &&
+          (doc.activeElement === focused || doc.activeElement === doc.body)
+        ) {
+          trigger.focus({ preventScroll: true });
+        }
       },
     });
-
-    return () => {
-      unregister();
-
-      if (
-        focusAtEscape &&
-        anchor.isConnected &&
-        (doc.activeElement === focusAtEscape || doc.activeElement === doc.body)
-      ) {
-        anchor.focus({ preventScroll: true });
-      }
-    };
-  }, [anchor]);
+  }, [doc]);
 
   return (
     <Portal

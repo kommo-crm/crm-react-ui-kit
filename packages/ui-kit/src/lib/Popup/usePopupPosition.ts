@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
   autoUpdate,
   flip,
@@ -65,18 +65,25 @@ export const usePopupPosition = (
     align = 'start',
     gap,
     overflowBehavior = 'flip',
-  }: Pick<PopupProps, 'side' | 'align' | 'gap' | 'overflowBehavior'>
+    className,
+    style,
+  }: Pick<
+    PopupProps,
+    'side' | 'align' | 'gap' | 'overflowBehavior' | 'className' | 'style'
+  >
 ) => {
-  const preferred: Placement = align === 'center' ? side : `${side}-start`;
+  const [openingSide, setOpeningSide] = useState<PopupSide | null>(null);
+  const scroll = overflowBehavior === 'scroll';
+  const locked = scroll ? openingSide : null;
+  const positionSide = locked ?? side;
+  const preferred: Placement =
+    align === 'center' ? positionSide : `${positionSide}-start`;
   const opposite = side === 'bottom' ? 'top' : 'bottom';
   const fallback: Placement =
     align === 'center' ? opposite : `${opposite}-start`;
-  const [opening, setOpening] = useState<Placement | null>(null);
-  const scroll = overflowBehavior === 'scroll';
-  const locked = scroll ? opening : null;
   const floating = useFloating({
     elements: { reference: anchor },
-    placement: locked ?? preferred,
+    placement: preferred,
     strategy: 'fixed',
     whileElementsMounted: autoUpdate,
     middleware: [
@@ -91,12 +98,29 @@ export const usePopupPosition = (
       shift({ altBoundary: true }),
     ],
   });
-  const { elements, placement, isPositioned } = floating;
+  const { elements, placement, isPositioned, update } = floating;
+  const lastCssGap = useRef<number>();
   const actualSide = placement.startsWith('top') ? 'top' : 'bottom';
 
   useLayoutEffect(() => {
-    if (scroll && !opening && isPositioned && elements.floating) {
-      setOpening(placement);
+    if (gap !== undefined || !elements.floating) {
+      lastCssGap.current = undefined;
+
+      return;
+    }
+
+    const cssGap = getGap(elements.floating);
+
+    if (lastCssGap.current !== undefined && cssGap !== lastCssGap.current) {
+      update();
+    }
+
+    lastCssGap.current = cssGap;
+  }, [className, style, gap, elements.floating, update]);
+
+  useLayoutEffect(() => {
+    if (scroll && !openingSide && isPositioned && elements.floating) {
+      setOpeningSide(actualSide);
       revealPanel(
         anchor,
         elements.floating,
@@ -107,10 +131,9 @@ export const usePopupPosition = (
   }, [
     anchor,
     scroll,
-    opening,
+    openingSide,
     isPositioned,
     elements.floating,
-    placement,
     actualSide,
     gap,
   ]);
