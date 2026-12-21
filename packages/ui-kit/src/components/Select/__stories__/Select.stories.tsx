@@ -286,8 +286,179 @@ function App() {
 }
 `;
 
+type Prop = [
+  name: string,
+  type: string,
+  description: string,
+  defaultValue?: string,
+];
+
+const formatCode = (text: string) => `\`${text}\``;
+
+const propsTable = (part: string, props: Prop[]) => {
+  const rows = props.map(([name, type, description, defaultValue]) => {
+    const isRequired = defaultValue === 'required';
+    const propName = isRequired
+      ? `${formatCode(name)} **${i18n.t('select-docs-required')}**`
+      : formatCode(name);
+    const initialValue =
+      defaultValue && !isRequired ? formatCode(defaultValue) : '—';
+    const propType = type.split(' | ').map(formatCode).join(' \\| ');
+
+    return `| ${propName} | ${propType} | ${initialValue} | ${i18n.t(`select-docs-${description}`)} |`;
+  });
+
+  return [
+    `### ${part}`,
+    '',
+    `| ${i18n.t('select-docs-prop')} | ${i18n.t('Type')} | ${i18n.t('Default')} | ${i18n.t('select-docs-description')} |`,
+    '| --- | --- | --- | --- |',
+    ...rows,
+  ].join('\n');
+};
+
+const className: Prop = ['className', 'string', 'class-name'];
+const optionProps: Prop[] = [
+  ['theme', 'SelectItemThemeType', 'item-theme', 'required'],
+  ['index', 'number', 'item-index'],
+  ['children', 'ReactNode', 'item-children', 'item.option'],
+  ['title', 'string', 'item-title'],
+  className,
+];
+
+const statusTheme: Prop = [
+  'theme',
+  'SelectStatusThemeType',
+  'status-theme',
+  'required',
+];
+
+export const getSelectPropsDocs = () =>
+  [
+    `## ${i18n.t('select-docs-parts')}`,
+    propsTable('`Select` / `Select.Root`', [
+      ['theme', 'SelectRootThemeType', 'root-theme', 'required'],
+      ['children', 'ReactNode', 'root-children'],
+      ['value', 'SelectItem', 'root-value'],
+      ['defaultValue', 'SelectItem', 'root-default-value'],
+      ['onChange', '(item: SelectItem) => void', 'root-change'],
+      ['isOpen', 'boolean', 'root-open'],
+      ['isDefaultOpen', 'boolean', 'root-default-open', 'false'],
+      ['onOpenChange', '(open: boolean) => void', 'root-open-change'],
+      ['isDisabled', 'boolean', 'root-disabled', 'false'],
+      ['isInvalid', 'boolean', 'root-invalid', 'false'],
+      className,
+      ['ref', 'Ref<HTMLDivElement>', 'ref'],
+    ]),
+    propsTable('`Select.Button`', [
+      ['theme', 'SelectButtonThemeType', 'button-theme', 'required'],
+      ['children', 'ReactNode', 'button-children'],
+      ['title', 'string', 'button-title'],
+      ['isDisabled', 'boolean', 'button-disabled', 'Select.isDisabled'],
+      ['isInvalid', 'boolean', 'button-invalid', 'Select.isInvalid'],
+      ['onToggle', '() => void', 'button-toggle'],
+      className,
+    ]),
+    propsTable('`Select.Value`', [
+      ['placeholder', 'string', 'value-placeholder', "''"],
+      ['children', 'ReactNode', 'value-children'],
+      ['name', 'string', 'value-name'],
+      className,
+    ]),
+    propsTable('`Select.Arrow`', [
+      ['theme', 'SelectArrowThemeType', 'arrow-theme', 'required'],
+      ['children', 'ReactNode', 'arrow-children'],
+      className,
+    ]),
+    propsTable('`Select.Icon`', [
+      ['theme', 'SelectIconThemeType', 'icon-theme', 'required'],
+      ['children', 'ReactNode', 'icon-children', 'required'],
+    ]),
+    propsTable('`Select.List`', [
+      ['theme', 'SelectListThemeType', 'list-theme', 'required'],
+      ['children', 'ReactNode', 'list-children', 'required'],
+      ['container', 'Element | DocumentFragment | null', 'list-container'],
+      ['className', 'string', 'list-class-name'],
+      ['ref', 'Ref<HTMLUListElement>', 'list-ref'],
+    ]),
+    propsTable('`Select.Options`', [
+      ['children', 'ReactNode', 'options-children', 'required'],
+      ['id', 'string', 'options-id'],
+      ['onLoadMore', '() => void', 'options-load-more'],
+      className,
+      ['ref', 'Ref<HTMLUListElement>', 'ref'],
+    ]),
+    propsTable('`Select.Item`', [
+      ['item', 'SelectItem', 'item-value', 'required'],
+      ...optionProps,
+    ]),
+    propsTable('`Select.EmptyValueItem`', [
+      ['item', 'SelectItem', 'empty-value-item', 'required'],
+      ...optionProps,
+      ['ref', 'Ref<HTMLLIElement>', 'ref'],
+    ]),
+    propsTable('`Select.Option`', [
+      ['children', 'ReactNode', 'option-children', 'required'],
+      ['title', 'string', 'option-title'],
+      className,
+    ]),
+    propsTable('`Select.Search`', [
+      ['theme', 'SelectSearchThemeType', 'search-theme', 'required'],
+      ['children', 'ReactNode', 'search-children', 'required'],
+      ['value', 'string', 'search-value'],
+      ['onChange', '(query: string) => void', 'search-change'],
+      ['filter', 'SelectFilter | null', 'search-filter'],
+      ['onSearch', '(query: string) => void', 'search-apply'],
+      className,
+      ['ref', 'Ref<HTMLDivElement>', 'ref'],
+    ]),
+    propsTable('`Select.SearchInput`', [
+      ['aria-label', 'string', 'input-label'],
+      ['placeholder', 'string', 'input-placeholder'],
+      ['autoComplete', 'string', 'input-autocomplete', "'off'"],
+      className,
+      ['ref', 'Ref<HTMLInputElement>', 'ref'],
+    ]),
+    propsTable('`Select.SearchIcon`', [
+      ['children', 'ReactNode', 'search-icon-children'],
+      className,
+      ['ref', 'Ref<HTMLSpanElement>', 'ref'],
+    ]),
+    propsTable('`Select.SearchClear`', [
+      ['children', 'ReactNode', 'search-clear-children'],
+      ['onClick', 'MouseEventHandler<HTMLButtonElement>', 'search-clear-click'],
+      className,
+      ['ref', 'Ref<HTMLButtonElement>', 'ref'],
+    ]),
+    propsTable('`Select.Loading`', [
+      ['children', 'ReactNode', 'loading-children'],
+      className,
+      ['ref', 'Ref<HTMLDivElement>', 'ref'],
+    ]),
+    propsTable('`Select.Error`', [
+      statusTheme,
+      ['children', 'ReactNode', 'error-children', 'required'],
+      className,
+      ['ref', 'Ref<HTMLDivElement>', 'ref'],
+    ]),
+    propsTable('`Select.Empty`', [
+      statusTheme,
+      ['children', 'ReactNode', 'empty-children', 'required'],
+      className,
+      ['ref', 'Ref<HTMLDivElement>', 'ref'],
+    ]),
+    propsTable('`Select.LoadingMore`', [
+      statusTheme,
+      ['children', 'ReactNode', 'loading-more-children'],
+      className,
+      ['ref', 'Ref<HTMLDivElement>', 'ref'],
+    ]),
+    i18n.t('select-docs-html-attributes'),
+  ].join('\n\n');
+
 const meta = {
   title: 'Components/Select',
+  excludeStories: ['getSelectPropsDocs'],
   parameters: {
     ...CanvasCentered,
     docs: {
