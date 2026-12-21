@@ -163,7 +163,7 @@ const createRegistry = (doc: Document): PageLayerRegistry => {
   };
 };
 
-export const pageLayers = (doc: Document) => {
+export const getPageLayers = (doc: Document) => {
   const page = doc as PageLayerDocument<typeof key>;
 
   return (page[key] ??= createRegistry(doc));
@@ -176,7 +176,7 @@ export const updateLayerTrigger = (
   surface: HTMLElement,
   trigger: HTMLElement
 ) => {
-  const registry = pageLayers(surface.ownerDocument);
+  const registry = getPageLayers(surface.ownerDocument);
 
   if (registry.updateTrigger) {
     registry.updateTrigger(surface, trigger);

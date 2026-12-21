@@ -1,6 +1,6 @@
 # Popup
 
-Use `Popup` inside the UI kit when a button or field opens a non-modal panel above or below it. The owner supplies the trigger, open state and panel contents. Popup positions the panel and participates in the document's shared dismissal order. A component that already renders its own surface can participate in the same order through `pageLayers`.
+Use `Popup` inside the UI kit when a button or field opens a non-modal panel above or below it. The owner supplies the trigger, open state and panel contents. Popup positions the panel and participates in the document's shared dismissal order. A component that already renders its own surface can participate in the same order through `getPageLayers(surface.ownerDocument)`.
 
 ## An anchored panel
 
@@ -72,12 +72,12 @@ The Storybook guide [Internals / Page layers](../../../../storybook/stories/Page
 Register a component's existing DOM surface directly if it has its own positioning, portal or modal behavior. Register the parent before any nested openings. Keep the registration until the opening ends, including while the owner declines dismissal. Call the returned cleanup on close or unmount. Removing a parent registration also removes its descendants from the registry.
 
 ```ts
-import { pageLayers } from '@ui-kit/lib/layers/pageLayers';
+import { getPageLayers } from '@ui-kit/lib/layers/pageLayers';
 
 useLayoutEffect(() => {
   if (!isOpen || !opener || !surface) return;
 
-  return pageLayers(surface.ownerDocument).register({
+  return getPageLayers(surface.ownerDocument).register({
     trigger: opener,
     surface,
     requestClose,

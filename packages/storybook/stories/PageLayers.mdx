@@ -8,7 +8,7 @@ import ReactMarkdown from 'react-markdown';
 
 <ReactMarkdown>
   {i18n.t(
-    'Use this guide when implementing a UI kit component that opens a panel. Each document has one internal `pageLayers` registry, shared by compatible builds of the kit. It sends Escape and outside-click requests to the most recently registered opening. A component that renders `Popup` already participates. Register a surface yourself when the component provides its own portal or positioning.'
+    'Use this guide when implementing a UI kit component that opens a panel. Call `getPageLayers(surface.ownerDocument)` to get the layer registry. The first call creates it. Compatible builds in the same document receive the same instance. It sends Escape and outside-click requests to the most recently registered opening. A component that renders `Popup` already participates. Register a surface yourself when the component provides its own portal or positioning.'
   )}
 </ReactMarkdown>
 
@@ -22,7 +22,7 @@ import ReactMarkdown from 'react-markdown';
 
 ```tsx
 import { useLayoutEffect, useRef } from 'react';
-import { pageLayers } from '@ui-kit/lib/layers/pageLayers';
+import { getPageLayers } from '@ui-kit/lib/layers/pageLayers';
 import type { LayerCloseReason } from '@ui-kit/lib/layers/pageLayers.types';
 
 function useMenuLayer(
@@ -42,7 +42,7 @@ function useMenuLayer(
       return;
     }
 
-    return pageLayers(surface.ownerDocument).register({
+    return getPageLayers(surface.ownerDocument).register({
       trigger,
       surface,
       requestClose: (reason) => latestClose.current(reason),

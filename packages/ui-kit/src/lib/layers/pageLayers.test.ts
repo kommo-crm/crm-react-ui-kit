@@ -1,8 +1,8 @@
-import { pageLayers } from './pageLayers';
+import { getPageLayers } from './pageLayers';
 
 it('keeps the recipient of a pointer press across an empty stack', () => {
   const doc = document.implementation.createHTMLDocument();
-  const registry = pageLayers(doc);
+  const registry = getPageLayers(doc);
   const trigger = doc.createElement('button');
   const surface = doc.createElement('div');
   const outside = doc.createElement('button');
