@@ -1,4 +1,15 @@
 export default {
+  'Choose a travel date': 'Selecionar uma data de viagem',
+  'datepicker-trigger-as-child':
+    'Usa um único filho que recebe o foco e encaminha as props e a ref. Por predefinição, o acionador é apresentado como um botão.',
+  'datepicker-input-slots':
+    '`Input.Icon` apresenta o ícone do calendário e `Input.Value` apresenta a data selecionada. O campo só de leitura inclui ambas as partes por predefinição.',
+  'datepicker-input-mask':
+    'Formato de apresentação da data selecionada e de ambas as datas de um intervalo. Os valores da seleção mantêm o formato YYYY-MM-DD.',
+  'datepicker-popup':
+    'Usa `aria-label` para dar um nome à caixa de diálogo. Enter ou Espaço abre a caixa a partir do acionador. Selecionar uma data, concluir um intervalo ou premir Escape fecha a caixa e devolve o foco ao acionador. Escape também cancela um intervalo incompleto. Usa `isOpen` e `onOpen` em `DatePicker` para controlar a visibilidade.',
+  'datepicker-calendar-caption':
+    'Apresenta o mês e o ano ou apenas o mês. O nome acessível da grelha inclui o ano em ambos os formatos.',
   'Date range': 'Intervalo de datas',
   'Travel calendar': 'Calendário da viagem',
   'Travel date': 'Data da viagem',

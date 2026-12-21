@@ -17,30 +17,68 @@ import {
 import {
   DatePicker,
   DatePickerPrimaryTheme,
+  type DatePickerCalendarProps,
   type DatePickerMask,
   type DatePickerProps,
 } from '..';
+
+import type { DatePickerStoryProps } from './DatePicker.story.props';
 
 const USAGE = `
 import { DatePicker, DatePickerPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/DatePicker';
 
 <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2026-10-06">
   <DatePicker.Trigger asChild>
-    <DatePicker.Input aria-label="Travel date" />
+    <DatePicker.Input aria-label="${i18n.t('Travel date')}" mask="DD.MM.YYYY">
+      <DatePicker.Input.Icon />
+      <DatePicker.Input.Value />
+    </DatePicker.Input>
   </DatePicker.Trigger>
-  <DatePicker.Popup aria-label="Choose a travel date">
-    <DatePicker.Calendar aria-label="Travel calendar" />
+  <DatePicker.Popup aria-label="${i18n.t('Choose a travel date')}">
+    <DatePicker.Calendar aria-label="${i18n.t('Travel calendar')}" captionFormat="month-year" />
   </DatePicker.Popup>
 </DatePicker>`;
 
-const renderPicker = (props: DatePickerProps, mask?: DatePickerMask) => {
+export const PUBLIC_API = `
+### \`DatePicker.Trigger\`
+
+- \`asChild\` — ${i18n.t('datepicker-trigger-as-child')}
+
+### \`DatePicker.Input\`
+
+${i18n.t('datepicker-input-slots')}
+
+### \`DatePicker.Popup\`
+
+${i18n.t('datepicker-popup')}
+`;
+
+const masks: DatePickerMask[] = [
+  'DD.MM.YYYY',
+  'DD/MM/YYYY',
+  'MM/DD/YYYY',
+  'YYYY/MM/DD',
+  'YYYY-MM-DD',
+];
+
+const renderPicker = (
+  props: DatePickerProps,
+  mask?: DatePickerMask,
+  captionFormat?: DatePickerCalendarProps['captionFormat']
+) => {
   return (
     <DatePicker {...props}>
       <DatePicker.Trigger asChild>
-        <DatePicker.Input aria-label={i18n.t('Travel date')} mask={mask} />
+        <DatePicker.Input aria-label={i18n.t('Travel date')} mask={mask}>
+          <DatePicker.Input.Icon />
+          <DatePicker.Input.Value />
+        </DatePicker.Input>
       </DatePicker.Trigger>
       <DatePicker.Popup aria-label={i18n.t('Choose a travel date')}>
-        <DatePicker.Calendar aria-label={i18n.t('Travel calendar')} />
+        <DatePicker.Calendar
+          aria-label={i18n.t('Travel calendar')}
+          captionFormat={captionFormat}
+        />
       </DatePicker.Popup>
     </DatePicker>
   );
@@ -48,12 +86,14 @@ const renderPicker = (props: DatePickerProps, mask?: DatePickerMask) => {
 
 const meta = {
   title: 'Components/DatePicker',
+  excludeStories: ['PUBLIC_API'],
   component: DatePicker,
   parameters: {
     ...CanvasCentered,
   },
   args: { theme: DatePickerPrimaryTheme, children: null },
   argTypes: {
+    children: { control: false },
     theme: {
       control: 'select',
       options: ['DatePickerPrimaryTheme'],
@@ -61,12 +101,40 @@ const meta = {
     },
     mode: { control: false },
   },
-  render: (props) => renderPicker(props),
-} satisfies Meta<typeof DatePicker>;
+  render: ({ mask, captionFormat, ...props }) =>
+    renderPicker(props, mask, captionFormat),
+} satisfies Meta<DatePickerStoryProps>;
 
 export default meta;
+
+const defaultArgs = { defaultValue: '2026-10-06' };
+
 export const Default: StoryObj<typeof meta> = {
-  args: { defaultValue: '2026-10-06' },
+  args: {
+    ...defaultArgs,
+    mask: 'DD.MM.YYYY',
+    captionFormat: 'month-year',
+  },
+  argTypes: {
+    mask: {
+      control: 'select',
+      options: masks,
+      description: i18n.t('datepicker-input-mask'),
+      table: {
+        category: 'DatePicker.Input',
+        defaultValue: { summary: 'DD.MM.YYYY' },
+      },
+    },
+    captionFormat: {
+      control: 'select',
+      options: ['month-year', 'month'],
+      description: i18n.t('datepicker-calendar-caption'),
+      table: {
+        category: 'DatePicker.Calendar',
+        defaultValue: { summary: 'month-year' },
+      },
+    },
+  },
   parameters: { docs: { source: { code: USAGE, language: 'jsx' } } },
 };
 export const DateRange: StoryObj<typeof meta> = {
@@ -85,7 +153,7 @@ export const DateRange: StoryObj<typeof meta> = {
   },
 };
 export const CustomTrigger: StoryObj<typeof meta> = {
-  args: Default.args,
+  args: defaultArgs,
   render: (props) => (
     <DatePicker {...props}>
       <DatePicker.Trigger asChild>
@@ -99,14 +167,6 @@ export const CustomTrigger: StoryObj<typeof meta> = {
     </DatePicker>
   ),
 };
-
-const masks: DatePickerMask[] = [
-  'DD.MM.YYYY',
-  'DD/MM/YYYY',
-  'MM/DD/YYYY',
-  'YYYY/MM/DD',
-  'YYYY-MM-DD',
-];
 
 const DateMaskExample = (props: DatePickerProps) => {
   const id = React.useId();
@@ -149,13 +209,13 @@ const DateMaskExample = (props: DatePickerProps) => {
 };
 
 export const DateMask: StoryObj<typeof meta> = {
-  args: Default.args,
+  args: defaultArgs,
   render: (props) => <DateMaskExample {...props} />,
 };
 
 export const CalendarLabels: StoryObj<typeof meta> = {
   args: {
-    ...Default.args,
+    ...defaultArgs,
     monthNames: [
       'Enero',
       'Febrero',
@@ -198,5 +258,5 @@ export const InlineRange: StoryObj<typeof meta> = {
 
 export const Theme: StoryObj<typeof meta> = {
   tags: ['!dev'],
-  args: Default.args,
+  args: defaultArgs,
 };

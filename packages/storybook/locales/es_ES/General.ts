@@ -1,4 +1,15 @@
 export default {
+  'Choose a travel date': 'Seleccionar una fecha de viaje',
+  'datepicker-trigger-as-child':
+    'Usa un único hijo que admite el foco y reenvía sus props y su ref. Por defecto, el disparador se muestra como un botón.',
+  'datepicker-input-slots':
+    '`Input.Icon` muestra el icono del calendario e `Input.Value` muestra la fecha seleccionada. El campo de solo lectura incluye ambas partes por defecto.',
+  'datepicker-input-mask':
+    'Formato de visualización de la fecha seleccionada y de ambos extremos de un intervalo. Los valores de selección mantienen el formato YYYY-MM-DD.',
+  'datepicker-popup':
+    'Usa `aria-label` para nombrar el diálogo. Intro o Espacio lo abre desde el disparador. Seleccionar una fecha, completar un intervalo o pulsar Escape cierra el diálogo y devuelve el foco al disparador. Escape también cancela un intervalo incompleto. Usa `isOpen` y `onOpen` en `DatePicker` para controlar la visibilidad.',
+  'datepicker-calendar-caption':
+    'Muestra el mes y el año o solo el mes. El nombre accesible de la cuadrícula incluye el año en ambos formatos.',
   'Date range': 'Intervalo de fechas',
   'Travel calendar': 'Calendario del viaje',
   'Travel date': 'Fecha del viaje',

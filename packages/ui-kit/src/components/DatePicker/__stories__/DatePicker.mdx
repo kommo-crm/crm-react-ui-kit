@@ -1,6 +1,7 @@
-import { Title, Meta, Canvas, Controls } from '@storybook/blocks';
+import { Title, Meta, Canvas, Controls, Markdown } from '@storybook/blocks';
 import { CodeBlock } from '@storybook-utils/components';
 import { i18n } from '@i18n';
+import ReactMarkdown from 'react-markdown';
 import * as Stories from './DatePicker.stories';
 
 <Meta of={Stories} />
@@ -9,27 +10,19 @@ import * as Stories from './DatePicker.stories';
 
 <Canvas of={Stories.Default} />
 
-<h2>{i18n.t('Usage')}</h2>
+<ReactMarkdown>{'## ' + i18n.t('Usage')}</ReactMarkdown>
 
 <CodeBlock of={Stories.Default} />
 
-<h2>{i18n.t('Props')}</h2>
+<ReactMarkdown>{'## ' + i18n.t('Props')}</ReactMarkdown>
 
 <Controls />
 
-## Trigger and field
-
-Trigger renders a button. Use asChild with one focusable component that forwards its props and ref. The default Input contains Input.Icon and Input.Value. It displays the committed selection and opens the calendar when composed with Trigger. Typing and pasting leave the value unchanged.
+<Markdown>{Stories.PUBLIC_API}</Markdown>
 
 <Canvas of={Stories.CustomTrigger} />
 
-Pass the user's format to Input.mask. The same mask applies to both ends of a range. Changing the mask preserves the underlying ISO dates.
-
 <Canvas of={Stories.DateMask} />
-
-## Popup
-
-Enter and Space open the calendar. Selecting a date or completing a range closes it and returns focus to the trigger. Escape dismisses it and cancels a pending range. Supply isOpen and onOpen to control visibility.
 
 ## Inline calendar
 
