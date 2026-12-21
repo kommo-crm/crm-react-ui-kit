@@ -6,7 +6,10 @@ import { multiCartesian, prettyProps } from '@ui-kit/tests/e2e/utils';
 
 import { type DataListItemProps } from '..';
 
-import { DataListPrimaryPlaygroundItem } from './DataList.e2e-playground';
+import {
+  DataListPrimaryPlaygroundItem,
+  DataListTruncatedPlaygroundItem,
+} from './DataList.e2e-playground';
 
 export const combinations = multiCartesian<DataListItemProps>([
   {
@@ -23,6 +26,21 @@ for (const props of combinations) {
       async ({ mount, appearance, expectScreenshotClippedToContent }) => {
         await mount(
           <DataListPrimaryPlaygroundItem
+            appearance={appearance}
+            props={props}
+          />
+        );
+        await expectScreenshotClippedToContent();
+      }
+    );
+  });
+
+  test.describe('DataList Truncated', () => {
+    test(
+      label,
+      async ({ mount, appearance, expectScreenshotClippedToContent }) => {
+        await mount(
+          <DataListTruncatedPlaygroundItem
             appearance={appearance}
             props={props}
           />
