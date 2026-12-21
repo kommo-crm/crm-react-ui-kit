@@ -52,10 +52,6 @@ interface PickerPopupContext {
    * Theme class applied across portals.
    */
   themeClass: string;
-  /**
-   * Flag, the last input on the page came from a pointer, not the keyboard.
-   */
-  pointerInput: React.MutableRefObject<boolean>;
 }
 
 export const [PickerColorProvider, usePickerColor] =

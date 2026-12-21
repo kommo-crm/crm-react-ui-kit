@@ -299,6 +299,79 @@ describe('ColorPicker', () => {
     expect(onChange.mock.calls).toEqual([['#804040'], ['#ffffff']]);
   });
 
+  it('keeps the pointer focus when the click that opens also mounts the picker', async () => {
+    const user = userEvent.setup();
+
+    const Page = () => {
+      const [isShown, setIsShown] = useState(false);
+
+      return (
+        <>
+          <button type="button" onClick={() => setIsShown(true)}>
+            Show
+          </button>
+          {isShown && (
+            <ColorPicker theme={ColorPickerPrimaryTheme} isDefaultOpen>
+              <ColorPicker.Trigger>
+                <button type="button">Color</button>
+              </ColorPicker.Trigger>
+              <ColorPicker.Content>
+                <ColorPicker.HexInput aria-label="Hex" />
+              </ColorPicker.Content>
+            </ColorPicker>
+          )}
+        </>
+      );
+    };
+
+    render(<Page />);
+    await user.click(screen.getByRole('button', { name: 'Show' }));
+    expect(
+      screen.getByRole('textbox', { name: 'Hex' }).closest('.hex')
+    ).toHaveClass('pointerFocus');
+  });
+
+  it('reports a color once while a rejecting owner keeps its value', () => {
+    const onChange = jest.fn();
+
+    render(
+      <ColorPicker
+        theme={ColorPickerPrimaryTheme}
+        value="#ff0000"
+        onChange={onChange}
+      >
+        <ColorPicker.Range data-testid="range" />
+      </ColorPicker>
+    );
+    const range = screen.getByTestId('range');
+
+    range.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width: 100, height: 100 }) as DOMRect;
+    range.setPointerCapture = jest.fn();
+
+    const pointer = (type: 'pointerDown' | 'pointerMove', x: number) => {
+      const event = createEvent[type](range);
+      const fields = {
+        pointerId: 1,
+        isPrimary: true,
+        button: 0,
+        clientX: x,
+        clientY: x,
+      };
+
+      for (const [key, value] of Object.entries(fields)) {
+        Object.defineProperty(event, key, { value });
+      }
+
+      fireEvent(range, event);
+    };
+
+    pointer('pointerDown', 0);
+    pointer('pointerMove', -10);
+    pointer('pointerMove', -20);
+    expect(onChange.mock.calls).toEqual([['#ffffff']]);
+  });
+
   it('shows the keyboard focus on Tab from an editable trigger opened by a click', async () => {
     const user = userEvent.setup();
 

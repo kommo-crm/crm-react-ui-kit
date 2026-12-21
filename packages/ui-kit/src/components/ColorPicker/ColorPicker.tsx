@@ -12,6 +12,7 @@ import cx from 'classnames';
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 
 import { fromHex, normalizeHex, toHex } from './color';
+import { trackInput } from './inputModality';
 import {
   PickerColorProvider,
   PickerPopupProvider,
@@ -54,7 +55,6 @@ const Root = forwardRef<HTMLDivElement, ColorPickerProps>((props, ref) => {
   const lastColor = useRef(selection);
   const hsv =
     hex === selectionHex ? selection : fromHex(hex, lastColor.current);
-  const pointerInput = useRef(false);
 
   useLayoutEffect(() => {
     lastColor.current = hsv;
@@ -62,35 +62,22 @@ const Root = forwardRef<HTMLDivElement, ColorPickerProps>((props, ref) => {
   const shown = useRef({ hsv, hex });
 
   useEffect(() => {
-    const doc = anchor?.ownerDocument;
-
-    if (!doc) {
-      return;
+    if (anchor) {
+      trackInput(anchor.ownerDocument);
     }
-
-    /**
-     * Tracks the last input of the page, as :focus-visible does: the owner may
-     * open the popup later, after a rejected click or from its own control.
-     */
-    const onPointer = () => {
-      pointerInput.current = true;
-    };
-
-    const onKey = () => {
-      pointerInput.current = false;
-    };
-
-    doc.addEventListener('pointerdown', onPointer, true);
-    doc.addEventListener('keydown', onKey, true);
-
-    return () => {
-      doc.removeEventListener('pointerdown', onPointer, true);
-      doc.removeEventListener('keydown', onKey, true);
-    };
   }, [anchor]);
 
+  const renderedHex = useRef(hex);
+
   useLayoutEffect(() => {
-    shown.current = { hsv, hex };
+    /**
+     * Takes the owner's value only when it changes: an owner that keeps its
+     * value would otherwise reset the comparison and get each color again.
+     */
+    if (renderedHex.current !== hex) {
+      renderedHex.current = hex;
+      shown.current = { hsv, hex };
+    }
   });
 
   const select = (next: typeof hsv) => {
@@ -142,7 +129,6 @@ const Root = forwardRef<HTMLDivElement, ColorPickerProps>((props, ref) => {
       panelId={contentId ?? generatedId}
       setContentId={setContentId}
       themeClass={themeClass}
-      pointerInput={pointerInput}
     >
       <PickerColorProvider hex={hex} hsv={hsv} select={select}>
         <div {...rest} ref={ref} className={cx(s.root, themeClass, className)}>

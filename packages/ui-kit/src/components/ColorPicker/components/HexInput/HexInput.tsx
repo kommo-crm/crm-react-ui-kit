@@ -12,6 +12,7 @@ import { KeyboardKey } from '@ui-kit/lib/keyboard';
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { fromHex, normalizeHex } from '../../color';
+import { isPointerInput } from '../../inputModality';
 import {
   InPickerContent,
   usePickerColor,
@@ -39,7 +40,7 @@ export const HexInput = forwardRef<HTMLInputElement, ColorPickerHexInputProps>(
     const { className, onPointerDown, onBlur, onChange, onKeyDown, ...rest } =
       props;
     const { hex, hsv, select } = usePickerColor('ColorPicker.HexInput');
-    const { anchor, pointerInput } = usePickerPopup('ColorPicker.HexInput');
+    const { anchor } = usePickerPopup('ColorPicker.HexInput');
     const inPopup = useContext(InPickerContent);
     const input = useRef<HTMLInputElement>(null);
     const [draft, setDraft] = useState<string | null>(null);
@@ -48,20 +49,22 @@ export const HexInput = forwardRef<HTMLInputElement, ColorPickerHexInputProps>(
 
     useLayoutEffect(() => {
       if (inPopup) {
-        const takesFocus =
-          !pointerInput.current || !anchor?.matches(':read-write');
+        const byPointer = Boolean(
+          input.current && isPointerInput(input.current.ownerDocument)
+        );
+        const takesFocus = !byPointer || !anchor?.matches(':read-write');
 
         /**
          * Marks only a focus this effect gives itself: Tab from an editable
          * trigger reaches the field later and shows the keyboard outline.
          */
-        setPointerFocus(takesFocus && pointerInput.current);
+        setPointerFocus(takesFocus && byPointer);
 
         if (takesFocus) {
           input.current?.focus({ preventScroll: true });
         }
       }
-    }, [anchor, inPopup, pointerInput]);
+    }, [anchor, inPopup]);
     useLayoutEffect(() => {
       setDraft(null);
     }, [hex]);
