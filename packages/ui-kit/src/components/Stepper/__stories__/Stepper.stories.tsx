@@ -65,16 +65,16 @@ const meta = {
     step: { control: 'select', options: steps.map(({ id }) => id) },
     visitedStepIds: { control: false },
   },
-  render: (props: StepperProps) => {
+  render: ({ onStepChange, ...props }: StepperProps) => {
     const [, updateArgs] = useArgs();
 
     return (
       <Stepper
         {...props}
         onStepChange={
-          props.onStepChange &&
+          onStepChange &&
           ((next) => {
-            props.onStepChange?.(next);
+            onStepChange(next);
             updateArgs({ step: next.id });
           })
         }

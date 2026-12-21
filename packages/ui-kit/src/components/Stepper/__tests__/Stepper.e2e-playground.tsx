@@ -60,19 +60,18 @@ export const StepperExample = ({
       <div
         style={{
           display: 'inline-block',
+          width: example === 'long' ? 240 : undefined,
           padding: 6,
           backgroundColor: 'var(--crm-ui-kit-palette-background-primary)',
         }}
       >
-        <div style={{ width: example === 'long' ? 240 : undefined }}>
-          <Stepper
-            steps={steps}
-            step={step}
-            visitedStepIds={isLong ? undefined : visited}
-            theme={StepperPrimaryTheme}
-            onStepChange={onStepChange}
-          />
-        </div>
+        <Stepper
+          steps={steps}
+          step={step}
+          visitedStepIds={isLong ? undefined : visited}
+          theme={StepperPrimaryTheme}
+          onStepChange={onStepChange}
+        />
       </div>
     </ConfigProvider>
   );

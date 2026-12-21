@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
@@ -21,6 +21,8 @@ const steps = [
   { id: 'four', title: 'Fourth' },
 ];
 const props = { steps, step: 'two', theme: StepperPrimaryTheme };
+
+const getCurrentStep = () => screen.getByRole('listitem', { current: 'step' });
 
 describe('Stepper', () => {
   itFollowsComponentContract({
@@ -48,9 +50,7 @@ describe('Stepper', () => {
     );
     const { rerender } = render(view('two'));
 
-    expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent(
-      'Second step'
-    );
+    expect(getCurrentStep()).toHaveTextContent('Second step');
     await user.click(screen.getByText('Second'));
     await user.click(screen.getByText('Fourth'));
     await user.click(screen.getByText('3'));
@@ -76,17 +76,11 @@ describe('Stepper', () => {
     expect(onStepChange).toHaveBeenCalledTimes(3);
     expect(onStepChange.mock.calls[2][0]).toBe(steps[0]);
     expect(onSubmit).not.toHaveBeenCalled();
-    expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent(
-      'Second step'
-    );
+    expect(getCurrentStep()).toHaveTextContent('Second step');
     rerender(view('three'));
-    expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent(
-      '3Third'
-    );
+    expect(getCurrentStep()).toHaveTextContent('3Third');
     rerender(view('one'));
-    expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent(
-      '1First'
-    );
+    expect(getCurrentStep()).toHaveTextContent('1First');
     expect(
       screen.getByRole('button', { name: 'Second step' })
     ).toBeInTheDocument();
@@ -98,8 +92,7 @@ describe('Stepper', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('forwards root attributes and respects a cancelled click during capture', async () => {
-    const ref = React.createRef<HTMLOListElement>();
+  it('respects a cancelled click during capture', async () => {
     const user = userEvent.setup();
     const onStepChange = jest.fn();
     const handleClickCapture = jest.fn((event: React.MouseEvent) =>
@@ -108,8 +101,6 @@ describe('Stepper', () => {
     const { rerender } = render(
       <Stepper
         {...props}
-        ref={ref}
-        className="consumer"
         aria-label="Progress"
         onClickCapture={handleClickCapture}
         onStepChange={onStepChange}
@@ -118,8 +109,6 @@ describe('Stepper', () => {
     const list = screen.getByRole('list', { name: 'Progress' });
 
     expect(list.tagName).toBe('OL');
-    expect(ref.current).toBe(list);
-    expect(list).toHaveClass('consumer');
     await user.click(screen.getByRole('button', { name: 'First' }));
     expect(handleClickCapture).toHaveBeenCalledTimes(1);
     expect(onStepChange).not.toHaveBeenCalled();
@@ -164,12 +153,8 @@ describe('Stepper', () => {
       screen.getAllByRole('listitem').map((item) => item.textContent)
     ).toEqual(['1First', '2Second step', '3Third', '4Fourth']);
     rerender(<Stepper {...props} steps={[steps[2]]} step="three" />);
-    expect(
-      within(screen.getByRole('list')).getAllByRole('listitem')
-    ).toHaveLength(1);
-    expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent(
-      '1Third'
-    );
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    expect(getCurrentStep()).toHaveTextContent('1Third');
   });
 
   it.each([1, 6, 7])(

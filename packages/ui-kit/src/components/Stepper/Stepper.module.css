@@ -3,7 +3,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-family: var(--crm-ui-kit-stepper-font), Arial, sans-serif;
 }
 
 .stepper:where(:not([hidden])) {
@@ -14,6 +13,12 @@
   display: flex;
   align-items: center;
   flex: none;
+}
+
+.indicator,
+.label {
+  font-family: var(--crm-ui-kit-stepper-font), Arial, sans-serif;
+  letter-spacing: 0;
 }
 
 .indicator {
@@ -27,11 +32,9 @@
   border-radius: var(--crm-ui-kit-stepper-indicator-border-radius);
   background-color: var(--crm-ui-kit-stepper-indicator-background-color);
   color: var(--crm-ui-kit-stepper-indicator-color);
-  font-family: var(--crm-ui-kit-stepper-font), Arial, sans-serif;
   font-size: var(--crm-ui-kit-stepper-indicator-font-size);
   line-height: var(--crm-ui-kit-stepper-indicator-line-height);
   font-weight: var(--crm-ui-kit-stepper-indicator-font-weight);
-  letter-spacing: 0;
 }
 
 .completed {
@@ -55,15 +58,13 @@
 .label {
   min-width: 0;
   white-space: nowrap;
-  font-family: var(--crm-ui-kit-stepper-font), Arial, sans-serif;
   font-size: var(--crm-ui-kit-stepper-label-font-size);
   line-height: var(--crm-ui-kit-stepper-label-line-height);
   font-weight: var(--crm-ui-kit-stepper-label-font-weight);
-  letter-spacing: 0;
   color: var(--crm-ui-kit-stepper-label-color);
 }
 
-.label :where(*) {
+.label * {
   letter-spacing: inherit;
 }
 

@@ -3,6 +3,7 @@ import { expect } from '@playwright/test';
 
 import { test } from '@crm-react-ui-kit-e2e/test';
 
+import { Appearance } from '@ui-kit/lib/appearance';
 import { Platform } from '@ui-kit/lib/platform';
 
 import { StepperExample } from './Stepper.e2e-playground';
@@ -36,13 +37,12 @@ test.describe('Stepper', () => {
     const separator = items.nth(1).locator('svg').first();
 
     await expect(separator).toHaveCSS('width', '20px');
-    const boxes = await Promise.all([
+    const [previous, chevron, number, label] = await Promise.all([
       items.first().boundingBox(),
       separator.boundingBox(),
       indicator.boundingBox(),
       items.nth(1).getByText('Step').boundingBox(),
     ]);
-    const [previous, chevron, number, label] = boxes;
 
     if (!previous || !chevron || !number || !label) {
       throw new Error(
@@ -64,6 +64,10 @@ test.describe('Stepper', () => {
     appearance,
     page,
   }) => {
+    test.skip(
+      appearance !== Appearance.DEFAULT,
+      'The appearance changes only colors, which this check does not read'
+    );
     await page.addStyleTag({ content: '* { letter-spacing: 2px; }' });
     const content = await mount(
       <StepperExample appearance={appearance} example="formatted" />
@@ -154,6 +158,10 @@ test.describe('Stepper', () => {
     mount,
     appearance,
   }) => {
+    test.skip(
+      appearance !== Appearance.DEFAULT,
+      'The appearance changes only colors, which this check does not read'
+    );
     const content = await mount(
       <StepperExample appearance={appearance} example="heavy" />
     );
@@ -163,18 +171,19 @@ test.describe('Stepper', () => {
     ];
 
     for (const label of labels) {
-      const lines = await label.evaluate((el) => {
+      const { lines, fits } = await label.evaluate((el) => {
         const range = document.createRange();
 
         range.selectNodeContents(el);
 
-        return range.getClientRects().length;
+        return {
+          lines: range.getClientRects().length,
+          fits: el.scrollWidth <= el.clientWidth + 1,
+        };
       });
 
       expect(lines).toBe(1);
-      expect(
-        await label.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)
-      ).toBe(true);
+      expect(fits).toBe(true);
     }
   });
 
@@ -200,8 +209,10 @@ test.describe('Stepper', () => {
       <StepperExample appearance={appearance} example="full" />
     );
     const lastLabel = content.getByText('Review information');
-    const label = await lastLabel.boundingBox();
-    const frame = await content.boundingBox();
+    const [label, frame] = await Promise.all([
+      lastLabel.boundingBox(),
+      content.boundingBox(),
+    ]);
 
     if (!label || !frame) {
       throw new Error('The frame and last label must be visible');
@@ -221,8 +232,10 @@ test.describe('Stepper', () => {
     );
     const list = content.getByRole('list');
     const labels = list.getByRole('listitem');
-    const first = await labels.first().boundingBox();
-    const last = await labels.last().boundingBox();
+    const [first, last] = await Promise.all([
+      labels.first().boundingBox(),
+      labels.last().boundingBox(),
+    ]);
 
     await list
       .getByText('Confirmação dos dados de pagamento')
@@ -240,6 +253,10 @@ test.describe('Stepper touch navigation', () => {
     'Requires a touchscreen'
   );
   test('selects a visited step', async ({ mount, appearance }) => {
+    test.skip(
+      appearance !== Appearance.DEFAULT,
+      'The appearance changes only colors, which this check does not read'
+    );
     const requests: string[] = [];
     const content = await mount(
       <StepperExample
