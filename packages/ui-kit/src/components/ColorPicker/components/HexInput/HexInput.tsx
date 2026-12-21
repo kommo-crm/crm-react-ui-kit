@@ -2,30 +2,29 @@ import React, {
   forwardRef,
   useContext,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
 } from 'react';
 import cx from 'classnames';
 
 import { Input, InputLightTheme } from '@ui-kit/components/Input';
+import { KeyboardKey } from '@ui-kit/lib/keyboard';
 import { mergeRefs } from '@ui-kit/lib/utils';
 
-import { fromHex } from '../../color';
-import { InPickerContent, usePicker } from '../../ColorPicker.context';
+import { fromHex, normalizeHex } from '../../color';
+import {
+  InPickerContent,
+  usePickerColor,
+  usePickerPopup,
+} from '../../ColorPicker.context';
 import type { ColorPickerHexInputProps } from '../../ColorPicker.props';
 
 import s from '../../ColorPicker.styles';
 
 const inputTheme = {
   ...InputLightTheme,
-  '--crm-ui-kit-input-width': '100%',
   '--crm-ui-kit-input-border-width': '0px',
   '--crm-ui-kit-input-border-radius': '0',
-  '--crm-ui-kit-input-border-top': '0',
-  '--crm-ui-kit-input-border-bottom': '0',
-  '--crm-ui-kit-input-border-left': '0',
-  '--crm-ui-kit-input-border-right': '0',
   '--crm-ui-kit-input-before-min-width': '0',
   '--crm-ui-kit-input-color': 'var(--crm-ui-kit-color-picker-hex-input-color)',
   '--crm-ui-kit-input-background-color':
@@ -39,12 +38,10 @@ export const HexInput = forwardRef<HTMLInputElement, ColorPickerHexInputProps>(
   (props, ref) => {
     const { className, onPointerDown, onBlur, onChange, onKeyDown, ...rest } =
       props;
-    const { hex, hsv, select, anchor, pointerOpening } = usePicker(
-      'ColorPicker.HexInput'
-    );
+    const { hex, hsv, select } = usePickerColor('ColorPicker.HexInput');
+    const { anchor, pointerOpening } = usePickerPopup('ColorPicker.HexInput');
     const inPopup = useContext(InPickerContent);
     const input = useRef<HTMLInputElement>(null);
-    const mergedRef = useMemo(() => mergeRefs(input, ref), [ref]);
     const [draft, setDraft] = useState<string | null>(null);
     const [pointerFocus, setPointerFocus] = useState(false);
     const skipBlur = useRef(false);
@@ -63,8 +60,8 @@ export const HexInput = forwardRef<HTMLInputElement, ColorPickerHexInputProps>(
     }, [hex]);
 
     const commit = () => {
-      if (draft !== null && /^#?[\da-f]{6}$/i.test(draft)) {
-        const next = '#' + draft.replace(/^#/, '').toLowerCase();
+      if (draft !== null) {
+        const next = normalizeHex('#' + draft.replace(/^#/, ''), hex);
 
         if (next !== hex) {
           select(fromHex(next, hsv));
@@ -78,7 +75,7 @@ export const HexInput = forwardRef<HTMLInputElement, ColorPickerHexInputProps>(
       <Input
         aria-label="Hex color"
         {...rest}
-        ref={mergedRef}
+        ref={mergeRefs(input, ref)}
         type="text"
         theme={inputTheme}
         className={cx(s.hex, pointerFocus && s.pointerFocus, className)}
@@ -112,7 +109,7 @@ export const HexInput = forwardRef<HTMLInputElement, ColorPickerHexInputProps>(
 
           if (
             !event.defaultPrevented &&
-            event.key === 'Enter' &&
+            event.key === KeyboardKey.ENTER &&
             !event.nativeEvent.isComposing
           ) {
             event.preventDefault();

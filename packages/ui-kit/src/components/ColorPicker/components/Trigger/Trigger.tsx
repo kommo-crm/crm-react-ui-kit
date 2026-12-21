@@ -1,28 +1,25 @@
-import React, { forwardRef, useMemo } from 'react';
+import React, { forwardRef } from 'react';
 import { Slot } from '@radix-ui/react-slot';
 import cx from 'classnames';
 
+import { KeyboardKey } from '@ui-kit/lib/keyboard';
 import { mergeRefs } from '@ui-kit/lib/utils';
 
-import { usePicker } from '../../ColorPicker.context';
+import { usePickerPopup } from '../../ColorPicker.context';
 import type { ColorPickerTriggerProps } from '../../ColorPicker.props';
 
 import s from '../../ColorPicker.styles';
 
 export const Trigger = forwardRef<HTMLElement, ColorPickerTriggerProps>(
   ({ children, onClick, onKeyDown, className, ...rest }, ref) => {
-    const { setAnchor, open, requestOpen, panelId, pointerOpening } = usePicker(
+    const { setAnchor, open, requestOpen, panelId } = usePickerPopup(
       'ColorPicker.Trigger'
-    );
-    const triggerRef = useMemo(
-      () => mergeRefs<HTMLElement>(setAnchor, ref),
-      [setAnchor, ref]
     );
 
     return (
       <Slot
         {...rest}
-        ref={triggerRef}
+        ref={mergeRefs<HTMLElement>(setAnchor, ref)}
         className={cx(s.trigger, className)}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -34,11 +31,10 @@ export const Trigger = forwardRef<HTMLElement, ColorPickerTriggerProps>(
             !event.defaultPrevented &&
             !event.nativeEvent.isComposing &&
             event.altKey &&
-            event.key === 'ArrowDown' &&
+            event.key === KeyboardKey.ARROW_DOWN &&
             !open
           ) {
             event.preventDefault();
-            pointerOpening.current = false;
             requestOpen(true);
           }
         }}
@@ -52,8 +48,7 @@ export const Trigger = forwardRef<HTMLElement, ColorPickerTriggerProps>(
             return;
           }
 
-          pointerOpening.current = event.detail > 0;
-          requestOpen(!open);
+          requestOpen(!open, event.detail > 0);
         }}
       >
         {children}

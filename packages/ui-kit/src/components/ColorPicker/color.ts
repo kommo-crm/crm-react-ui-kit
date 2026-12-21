@@ -13,8 +13,8 @@ export interface HsvColor {
   brightness: number;
 }
 
-export const normalizeHex = (value: string) =>
-  /^#[\da-f]{6}$/i.test(value) ? value.toLowerCase() : '#ffffff';
+export const normalizeHex = (value: string, fallback = '#ffffff') =>
+  /^#[\da-f]{6}$/i.test(value) ? value.toLowerCase() : fallback;
 
 export const fromHex = (hex: string, previous?: HsvColor): HsvColor => {
   const channel = (start: number) =>

@@ -4,7 +4,7 @@ import { createComponentContext } from '@ui-kit/lib/react/createComponentContext
 
 import type { HsvColor } from './color';
 
-interface PickerContext {
+interface PickerColorContext {
   /**
    * Selected RGB color.
    */
@@ -17,6 +17,13 @@ interface PickerContext {
    * Applies coordinates selected by the user.
    */
   select: (color: HsvColor) => void;
+}
+
+/**
+ * Popup state kept apart from the color:
+ * dragging a control does not re-render the trigger and the popup.
+ */
+interface PickerPopupContext {
   /**
    * Trigger node used as the popup anchor.
    */
@@ -31,8 +38,9 @@ interface PickerContext {
   open: boolean;
   /**
    * Requests a visibility change from the owner.
+   * `byPointer` marks an opening by a pointer click.
    */
-  requestOpen: (open: boolean) => void;
+  requestOpen: (open: boolean, byPointer?: boolean) => void;
   /**
    * Identifies the popup from its trigger.
    */
@@ -51,6 +59,8 @@ interface PickerContext {
   pointerOpening: React.MutableRefObject<boolean>;
 }
 
-export const [PickerProvider, usePicker] =
-  createComponentContext<PickerContext>('ColorPicker');
+export const [PickerColorProvider, usePickerColor] =
+  createComponentContext<PickerColorContext>('ColorPicker');
+export const [PickerPopupProvider, usePickerPopup] =
+  createComponentContext<PickerPopupContext>('ColorPicker');
 export const InPickerContent = createContext(false);

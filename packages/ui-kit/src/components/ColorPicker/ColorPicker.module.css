@@ -67,6 +67,12 @@
     2 * var(--crm-ui-kit-color-picker-content-arrow-stroke-width)
   );
 }
+.range,
+.hue {
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+}
 .range {
   position: relative;
   grid-area: 1 / 1;
@@ -82,9 +88,6 @@
       transparent
     ),
     linear-gradient(to right, var(--crm-ui-kit-color-white), transparent);
-  touch-action: none;
-  user-select: none;
-  cursor: crosshair;
 }
 .dot {
   position: absolute;
@@ -105,9 +108,6 @@
   position: relative;
   display: flex;
   justify-content: center;
-  touch-action: none;
-  user-select: none;
-  cursor: crosshair;
 }
 .track {
   width: var(--crm-ui-kit-color-picker-hue-slider-track-width);

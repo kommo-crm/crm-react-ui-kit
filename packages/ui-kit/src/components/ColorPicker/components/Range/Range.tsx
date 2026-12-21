@@ -1,7 +1,7 @@
 import React, { forwardRef } from 'react';
 import cx from 'classnames';
 
-import { usePicker } from '../../ColorPicker.context';
+import { usePickerColor } from '../../ColorPicker.context';
 import type { ColorPickerRangeProps } from '../../ColorPicker.props';
 import { useColorDrag } from '../../useColorDrag';
 
@@ -9,7 +9,7 @@ import s from '../../ColorPicker.styles';
 
 export const Range = forwardRef<HTMLDivElement, ColorPickerRangeProps>(
   ({ className, style, ...rest }, ref) => {
-    const { hsv, select } = usePicker('ColorPicker.Range');
+    const { hsv, select } = usePickerColor('ColorPicker.Range');
     const drag = useColorDrag(rest, (x, y) =>
       select({ ...hsv, saturation: x, brightness: 1 - y })
     );

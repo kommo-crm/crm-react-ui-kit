@@ -22,6 +22,16 @@ export const useColorDrag = (
     }
   };
 
+  const release =
+    (handler?: (event: PointerEvent<HTMLDivElement>) => void) =>
+    (event: PointerEvent<HTMLDivElement>) => {
+      handler?.(event);
+
+      if (activePointer.current === event.pointerId) {
+        activePointer.current = null;
+      }
+    };
+
   return {
     onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
       props.onPointerDown?.(event);
@@ -49,26 +59,8 @@ export const useColorDrag = (
         update(event);
       }
     },
-    onPointerUp: (event: PointerEvent<HTMLDivElement>) => {
-      props.onPointerUp?.(event);
-
-      if (activePointer.current === event.pointerId) {
-        activePointer.current = null;
-      }
-    },
-    onPointerCancel: (event: PointerEvent<HTMLDivElement>) => {
-      props.onPointerCancel?.(event);
-
-      if (activePointer.current === event.pointerId) {
-        activePointer.current = null;
-      }
-    },
-    onLostPointerCapture: (event: PointerEvent<HTMLDivElement>) => {
-      props.onLostPointerCapture?.(event);
-
-      if (activePointer.current === event.pointerId) {
-        activePointer.current = null;
-      }
-    },
+    onPointerUp: release(props.onPointerUp),
+    onPointerCancel: release(props.onPointerCancel),
+    onLostPointerCapture: release(props.onLostPointerCapture),
   };
 };

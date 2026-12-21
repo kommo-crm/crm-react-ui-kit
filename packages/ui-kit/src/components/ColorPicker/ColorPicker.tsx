@@ -1,5 +1,6 @@
 import React, {
   forwardRef,
+  useCallback,
   useId,
   useLayoutEffect,
   useRef,
@@ -10,7 +11,10 @@ import cx from 'classnames';
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 
 import { fromHex, normalizeHex, toHex } from './color';
-import { PickerProvider } from './ColorPicker.context';
+import {
+  PickerColorProvider,
+  PickerPopupProvider,
+} from './ColorPicker.context';
 import type { ColorPickerProps } from './ColorPicker.props';
 import { Content } from './components/Content/Content';
 import { HexInput } from './components/HexInput/HexInput';
@@ -56,6 +60,14 @@ const Root = forwardRef<HTMLDivElement, ColorPickerProps>((props, ref) => {
   }, [hsv]);
 
   const select = (next: typeof hsv) => {
+    if (
+      next.hue === hsv.hue &&
+      next.saturation === hsv.saturation &&
+      next.brightness === hsv.brightness
+    ) {
+      return;
+    }
+
     setSelection(next);
     const nextHex = toHex(next);
 
@@ -64,27 +76,25 @@ const Root = forwardRef<HTMLDivElement, ColorPickerProps>((props, ref) => {
     }
   };
 
-  const requestOpen = (next: boolean) => {
-    if (next === open) {
-      return;
-    }
+  const requestOpen = useCallback(
+    (next: boolean, byPointer = false) => {
+      if (next === open) {
+        return;
+      }
 
-    if (!next) {
-      pointerOpening.current = false;
-    }
+      pointerOpening.current = next && byPointer;
 
-    if (!controlsOpen) {
-      setLocalOpen(next);
-    }
+      if (!controlsOpen) {
+        setLocalOpen(next);
+      }
 
-    onOpen?.(next);
-  };
+      onOpen?.(next);
+    },
+    [open, controlsOpen, onOpen]
+  );
 
   return (
-    <PickerProvider
-      hex={hex}
-      hsv={hsv}
-      select={select}
+    <PickerPopupProvider
       anchor={anchor}
       setAnchor={setAnchor}
       open={open}
@@ -94,10 +104,12 @@ const Root = forwardRef<HTMLDivElement, ColorPickerProps>((props, ref) => {
       themeClass={themeClass}
       pointerOpening={pointerOpening}
     >
-      <div {...rest} ref={ref} className={cx(s.root, themeClass, className)}>
-        {children}
-      </div>
-    </PickerProvider>
+      <PickerColorProvider hex={hex} hsv={hsv} select={select}>
+        <div {...rest} ref={ref} className={cx(s.root, themeClass, className)}>
+          {children}
+        </div>
+      </PickerColorProvider>
+    </PickerPopupProvider>
   );
 });
 

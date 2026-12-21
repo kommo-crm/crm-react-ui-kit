@@ -3,7 +3,7 @@ import cx from 'classnames';
 
 import { Popup } from '@ui-kit/components/Popup';
 
-import { InPickerContent, usePicker } from '../../ColorPicker.context';
+import { InPickerContent, usePickerPopup } from '../../ColorPicker.context';
 import type { ColorPickerContentProps } from '../../ColorPicker.props';
 
 import s from '../../ColorPicker.styles';
@@ -23,7 +23,7 @@ export const Content = forwardRef<HTMLDivElement, ColorPickerContentProps>(
     ref
   ) => {
     const { anchor, open, requestOpen, panelId, setContentId, themeClass } =
-      usePicker('ColorPicker.Content');
+      usePickerPopup('ColorPicker.Content');
 
     useLayoutEffect(() => {
       setContentId(id);
