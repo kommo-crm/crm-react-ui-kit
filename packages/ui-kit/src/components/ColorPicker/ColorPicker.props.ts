@@ -14,7 +14,8 @@ export interface ColorPickerProps
    */
   children: ReactNode;
   /**
-   * Controlled six-digit RGB color with a leading hash.
+   * Controlled six-digit RGB color with a leading hash; any other string shows white.
+   * Passing it at mount makes the color controlled for the lifetime of the picker.
    */
   value?: string;
   /**
@@ -28,6 +29,7 @@ export interface ColorPickerProps
   onChange?: (value: string) => void;
   /**
    * Controlled visibility of the popup.
+   * Passing it at mount makes the visibility controlled for the lifetime of the picker.
    */
   isOpen?: boolean;
   /**

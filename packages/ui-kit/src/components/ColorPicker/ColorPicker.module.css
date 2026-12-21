@@ -183,6 +183,11 @@
   color: var(--crm-ui-kit-color-picker-hex-input-prefix-color);
   font: var(--crm-ui-kit-color-picker-hex-input-prefix-font);
 }
+/**
+ * Relies on the private markup of Input: its theme has no variables for the
+ * font and the left padding, and its `.input` rule may load after this file.
+ * The element selector outranks it; a renamed or rewrapped input in Input breaks it.
+ */
 .hex input {
   min-width: 0;
   height: var(--crm-ui-kit-color-picker-hex-input-height);

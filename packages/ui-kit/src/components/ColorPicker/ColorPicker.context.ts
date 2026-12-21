@@ -1,5 +1,3 @@
-import { createContext } from 'react';
-
 import { createComponentContext } from '@ui-kit/lib/react/createComponentContext';
 
 import type { HsvColor } from './color';
@@ -58,4 +56,15 @@ export const [PickerColorProvider, usePickerColor] =
   createComponentContext<PickerColorContext>('ColorPicker');
 export const [PickerPopupProvider, usePickerPopup] =
   createComponentContext<PickerPopupContext>('ColorPicker');
-export const InPickerContent = createContext(false);
+
+interface PickerContentContext {
+  /**
+   * Flag that the part renders inside `ColorPicker.Content`.
+   */
+  inContent: boolean;
+}
+
+export const [PickerContentProvider, usePickerContent] =
+  createComponentContext<PickerContentContext>('ColorPicker', {
+    inContent: false,
+  });

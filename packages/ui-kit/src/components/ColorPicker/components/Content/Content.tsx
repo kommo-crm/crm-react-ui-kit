@@ -3,7 +3,10 @@ import cx from 'classnames';
 
 import { Popup } from '@ui-kit/components/Popup';
 
-import { InPickerContent, usePickerPopup } from '../../ColorPicker.context';
+import {
+  PickerContentProvider,
+  usePickerPopup,
+} from '../../ColorPicker.context';
 import type { ColorPickerContentProps } from '../../ColorPicker.props';
 
 import s from '../../ColorPicker.styles';
@@ -57,9 +60,9 @@ export const Content = forwardRef<HTMLDivElement, ColorPickerContentProps>(
         </div>
         <div className={s.body}>
           {before}
-          <InPickerContent.Provider value>
+          <PickerContentProvider inContent>
             <div className={s.controls}>{children}</div>
-          </InPickerContent.Provider>
+          </PickerContentProvider>
           {after}
         </div>
       </Popup>

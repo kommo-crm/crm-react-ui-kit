@@ -1,10 +1,4 @@
-import React, {
-  forwardRef,
-  useContext,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
+import React, { forwardRef, useLayoutEffect, useRef, useState } from 'react';
 import cx from 'classnames';
 
 import { Input, InputLightTheme } from '@ui-kit/components/Input';
@@ -14,7 +8,7 @@ import { mergeRefs } from '@ui-kit/lib/utils';
 import { fromHex, normalizeHex } from '../../color';
 import { isPointerInput } from '../../inputModality';
 import {
-  InPickerContent,
+  usePickerContent,
   usePickerColor,
   usePickerPopup,
 } from '../../ColorPicker.context';
@@ -30,8 +24,6 @@ const inputTheme = {
   '--crm-ui-kit-input-color': 'var(--crm-ui-kit-color-picker-hex-input-color)',
   '--crm-ui-kit-input-background-color':
     'var(--crm-ui-kit-color-picker-hex-input-background-color)',
-  '--crm-ui-kit-input-padding-right':
-    'var(--crm-ui-kit-color-picker-hex-input-horizontal-padding)',
   '--crm-ui-kit-input-height': '100%',
 };
 
@@ -41,11 +33,10 @@ export const HexInput = forwardRef<HTMLInputElement, ColorPickerHexInputProps>(
       props;
     const { hex, hsv, select } = usePickerColor('ColorPicker.HexInput');
     const { anchor } = usePickerPopup('ColorPicker.HexInput');
-    const inPopup = useContext(InPickerContent);
+    const { inContent: inPopup } = usePickerContent('ColorPicker.HexInput');
     const input = useRef<HTMLInputElement>(null);
     const [draft, setDraft] = useState<string | null>(null);
     const [pointerFocus, setPointerFocus] = useState(false);
-    const skipBlur = useRef(false);
 
     useLayoutEffect(() => {
       if (inPopup) {
@@ -117,7 +108,6 @@ export const HexInput = forwardRef<HTMLInputElement, ColorPickerHexInputProps>(
           onChange?.(event);
 
           if (!event.defaultPrevented) {
-            skipBlur.current = false;
             setDraft(event.target.value);
           }
         }}
@@ -130,7 +120,6 @@ export const HexInput = forwardRef<HTMLInputElement, ColorPickerHexInputProps>(
             !event.nativeEvent.isComposing
           ) {
             event.preventDefault();
-            skipBlur.current = true;
             commit();
           }
         }}
@@ -138,11 +127,9 @@ export const HexInput = forwardRef<HTMLInputElement, ColorPickerHexInputProps>(
           onBlur?.(event);
           setPointerFocus(false);
 
-          if (!event.defaultPrevented && !skipBlur.current) {
+          if (!event.defaultPrevented) {
             commit();
           }
-
-          skipBlur.current = false;
         }}
       />
     );

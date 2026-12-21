@@ -1,7 +1,5 @@
 export default {
   /* Used in sidebar */
-  'Accent color': 'Cor de destaque',
-  'Hex color': 'Cor hexadecimal',
   'Docs': 'Documentos',
   'Usage': 'Uso',
   'Themes': 'Temas',
@@ -183,4 +181,10 @@ export default {
 
   /* ScrollArea */
   'Long text': 'Texto longo',
+
+  /**
+   * ColorPicker
+   */
+  'Accent color': 'Cor de destaque',
+  'Hex color': 'Cor hexadecimal',
 };

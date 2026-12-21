@@ -17,6 +17,47 @@ const wrapper = ({ children }: { children: ReactNode }) => (
   <ColorPicker theme={ColorPickerPrimaryTheme}>{children}</ColorPicker>
 );
 
+type PointerType =
+  | 'pointerDown'
+  | 'pointerMove'
+  | 'pointerUp'
+  | 'pointerCancel';
+
+/**
+ * Gives a control a 100×100 box at the origin and a stub for pointer capture.
+ */
+const stubBox = (node: HTMLElement) => {
+  node.getBoundingClientRect = () =>
+    ({ left: 0, top: 0, width: 100, height: 100 }) as DOMRect;
+  node.setPointerCapture = jest.fn();
+};
+
+/**
+ * Fires a pointer event with the fields that jsdom does not copy from the init object.
+ */
+const firePointer = (
+  node: HTMLElement,
+  type: PointerType,
+  [x, y]: [number, number],
+  fields: { pointerId?: number; isPrimary?: boolean; button?: number } = {}
+) => {
+  const event = createEvent[type](node);
+  const values = {
+    pointerId: 1,
+    isPrimary: true,
+    button: 0,
+    clientX: x,
+    clientY: y,
+    ...fields,
+  };
+
+  for (const [key, value] of Object.entries(values)) {
+    Object.defineProperty(event, key, { value });
+  }
+
+  fireEvent(node, event);
+};
+
 describe('ColorPicker', () => {
   itFollowsComponentContract({
     component: ColorPicker,
@@ -28,6 +69,20 @@ describe('ColorPicker', () => {
     displayName: 'ColorPicker.Trigger',
     props: { children: <button type="button" /> },
     wrapper,
+  });
+
+  itFollowsComponentContract({
+    component: ColorPicker.Content,
+    displayName: 'ColorPicker.Content',
+    props: { children: null },
+    wrapper: ({ children }) => (
+      <ColorPicker theme={ColorPickerPrimaryTheme} isDefaultOpen>
+        <ColorPicker.Trigger>
+          <button type="button" />
+        </ColorPicker.Trigger>
+        {children}
+      </ColorPicker>
+    ),
   });
 
   for (const name of ['HexInput', 'Range', 'HueSlider'] as const) {
@@ -150,9 +205,11 @@ describe('ColorPicker', () => {
 
     render(
       <form onSubmit={onSubmit}>
+        <input aria-label="Name" />
         <ColorPicker theme={ColorPickerPrimaryTheme}>
           <ColorPicker.HexInput aria-label="Color" />
         </ColorPicker>
+        <button type="submit">Save</button>
       </form>
     );
     const field = screen.getByRole('textbox', { name: 'Color' });
@@ -161,6 +218,8 @@ describe('ColorPicker', () => {
     await user.type(field, 'a1b2c3{Enter}');
     expect(field).toHaveValue('a1b2c3');
     expect(onSubmit).not.toHaveBeenCalled();
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), '{Enter}');
+    expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 
   it('shows the keyboard focus after the owner closes a popup opened by a click', async () => {
@@ -267,34 +326,12 @@ describe('ColorPicker', () => {
     );
     const range = screen.getByTestId('range');
 
-    range.getBoundingClientRect = () =>
-      ({ left: 0, top: 0, width: 100, height: 100 }) as DOMRect;
-    range.setPointerCapture = jest.fn();
-
-    /**
-     * Sets pointer fields that jsdom does not copy from the init object.
-     */
-    const pointer = (type: 'pointerDown' | 'pointerMove', x: number) => {
-      const event = createEvent[type](range);
-      const fields = {
-        pointerId: 1,
-        isPrimary: true,
-        button: 0,
-        clientX: x,
-        clientY: x,
-      };
-
-      for (const [key, value] of Object.entries(fields)) {
-        Object.defineProperty(event, key, { value });
-      }
-
-      fireEvent(range, event);
-    };
+    stubBox(range);
 
     act(() => {
-      pointer('pointerDown', 50);
-      pointer('pointerMove', 0);
-      pointer('pointerMove', 0);
+      firePointer(range, 'pointerDown', [50, 50]);
+      firePointer(range, 'pointerMove', [0, 0]);
+      firePointer(range, 'pointerMove', [0, 0]);
     });
     expect(onChange.mock.calls).toEqual([['#804040'], ['#ffffff']]);
   });
@@ -345,30 +382,10 @@ describe('ColorPicker', () => {
     );
     const range = screen.getByTestId('range');
 
-    range.getBoundingClientRect = () =>
-      ({ left: 0, top: 0, width: 100, height: 100 }) as DOMRect;
-    range.setPointerCapture = jest.fn();
-
-    const pointer = (type: 'pointerDown' | 'pointerMove', x: number) => {
-      const event = createEvent[type](range);
-      const fields = {
-        pointerId: 1,
-        isPrimary: true,
-        button: 0,
-        clientX: x,
-        clientY: x,
-      };
-
-      for (const [key, value] of Object.entries(fields)) {
-        Object.defineProperty(event, key, { value });
-      }
-
-      fireEvent(range, event);
-    };
-
-    pointer('pointerDown', 0);
-    pointer('pointerMove', -10);
-    pointer('pointerMove', -20);
+    stubBox(range);
+    firePointer(range, 'pointerDown', [0, 0]);
+    firePointer(range, 'pointerMove', [-10, -10]);
+    firePointer(range, 'pointerMove', [-20, -20]);
     expect(onChange.mock.calls).toEqual([['#ffffff']]);
   });
 
@@ -415,6 +432,328 @@ describe('ColorPicker', () => {
     expect(hex).toHaveValue('a1b2c3');
     expect(onChange).not.toHaveBeenCalled();
     expect(hex.closest('.hex')).toHaveClass('pointerFocus');
+  });
+
+  it('maps the range corners to white, the pure hue and black and holds the edge outside', () => {
+    const onChange = jest.fn();
+
+    render(
+      <ColorPicker
+        theme={ColorPickerPrimaryTheme}
+        defaultValue="#0000ff"
+        onChange={onChange}
+      >
+        <ColorPicker.Range data-testid="range" />
+      </ColorPicker>
+    );
+    const range = screen.getByTestId('range');
+
+    stubBox(range);
+    firePointer(range, 'pointerDown', [0, 0]);
+    firePointer(range, 'pointerMove', [100, 0]);
+    firePointer(range, 'pointerMove', [50, 100]);
+    firePointer(range, 'pointerMove', [200, -50]);
+    expect(onChange.mock.calls).toEqual([
+      ['#ffffff'],
+      ['#0000ff'],
+      ['#000000'],
+      ['#0000ff'],
+    ]);
+    expect(range.firstElementChild).toHaveStyle({ left: '100%', top: '0%' });
+  });
+
+  it('maps both slider edges to red and the middle to cyan', () => {
+    const onChange = jest.fn();
+
+    render(
+      <ColorPicker
+        theme={ColorPickerPrimaryTheme}
+        defaultValue="#ff0000"
+        onChange={onChange}
+      >
+        <ColorPicker.HueSlider data-testid="hue" />
+      </ColorPicker>
+    );
+    const hue = screen.getByTestId('hue');
+    const marker = hue.lastElementChild;
+
+    stubBox(hue);
+    firePointer(hue, 'pointerDown', [0, 50]);
+    expect(onChange.mock.calls).toEqual([['#00ffff']]);
+    firePointer(hue, 'pointerMove', [0, -20]);
+    expect(marker).toHaveStyle({ top: '0%' });
+    firePointer(hue, 'pointerMove', [0, 120]);
+    expect(marker).toHaveStyle({ top: '100%' });
+    expect(onChange.mock.calls).toEqual([['#00ffff'], ['#ff0000']]);
+  });
+
+  it.each(['uncontrolled', 'controlled'])(
+    'retains hue for gray and saturation for black typed in HEX when %s',
+    async (mode) => {
+      const user = userEvent.setup();
+      const parts = (
+        <>
+          <ColorPicker.Range data-testid="range" />
+          <ColorPicker.HueSlider data-testid="hue" />
+          <ColorPicker.HexInput aria-label="Hex" />
+        </>
+      );
+
+      const Owner = () => {
+        const [value, setValue] = useState('#0000ff');
+
+        return (
+          <ColorPicker
+            theme={ColorPickerPrimaryTheme}
+            value={value}
+            onChange={(next) => setValue(next)}
+          >
+            {parts}
+          </ColorPicker>
+        );
+      };
+
+      render(
+        mode === 'controlled' ? (
+          <Owner />
+        ) : (
+          <ColorPicker theme={ColorPickerPrimaryTheme} defaultValue="#0000ff">
+            {parts}
+          </ColorPicker>
+        )
+      );
+      const hex = screen.getByRole('textbox', { name: 'Hex' });
+      const hueTop = () =>
+        parseFloat(
+          (screen.getByTestId('hue').lastElementChild as HTMLElement).style.top
+        );
+
+      await user.clear(hex);
+      await user.type(hex, '808080{Enter}');
+      expect(hueTop()).toBeCloseTo(100 / 3);
+      await user.clear(hex);
+      await user.type(hex, '0000ff{Enter}');
+      await user.clear(hex);
+      await user.type(hex, '000000{Enter}');
+      expect(hueTop()).toBeCloseTo(100 / 3);
+      expect(screen.getByTestId('range').firstElementChild).toHaveStyle({
+        left: '100%',
+        top: '100%',
+      });
+    }
+  );
+
+  it('retains hue and saturation when the owner passes gray and black', () => {
+    const picker = (value: string) => (
+      <ColorPicker theme={ColorPickerPrimaryTheme} value={value}>
+        <ColorPicker.Range data-testid="range" />
+        <ColorPicker.HueSlider data-testid="hue" />
+      </ColorPicker>
+    );
+    const { rerender } = render(picker('#0000ff'));
+    const hueTop = () =>
+      parseFloat(
+        (screen.getByTestId('hue').lastElementChild as HTMLElement).style.top
+      );
+
+    rerender(picker('#808080'));
+    expect(hueTop()).toBeCloseTo(100 / 3);
+    rerender(picker('#000000'));
+    expect(hueTop()).toBeCloseTo(100 / 3);
+    expect(screen.getByTestId('range').firstElementChild).toHaveStyle({
+      left: '0%',
+      top: '100%',
+    });
+    rerender(picker('#0000ff'));
+    rerender(picker('#000000'));
+    expect(screen.getByTestId('range').firstElementChild).toHaveStyle({
+      left: '100%',
+    });
+  });
+
+  it('syncs the parts with a new owner value without onChange, per instance', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+    const page = (value: string, defaultValue: string) => (
+      <>
+        <ColorPicker
+          theme={ColorPickerPrimaryTheme}
+          value={value}
+          onChange={onChange}
+        >
+          <ColorPicker.HexInput aria-label="First" />
+          <ColorPicker.HueSlider data-testid="hue" />
+        </ColorPicker>
+        <ColorPicker
+          theme={ColorPickerPrimaryTheme}
+          defaultValue={defaultValue}
+        >
+          <ColorPicker.HexInput aria-label="Second" />
+        </ColorPicker>
+      </>
+    );
+    const { rerender } = render(page('#ff0000', '#00ff00'));
+    const first = screen.getByRole('textbox', { name: 'First' });
+    const second = screen.getByRole('textbox', { name: 'Second' });
+
+    await user.clear(second);
+    await user.type(second, '404dd4{Enter}');
+    expect(second).toHaveValue('404dd4');
+    expect(first).toHaveValue('ff0000');
+    await user.clear(first);
+    await user.type(first, 'abc');
+    rerender(page('#00ffff', '#123456'));
+    expect(first).toHaveValue('00ffff');
+    expect(
+      (screen.getByTestId('hue').lastElementChild as HTMLElement).style.top
+    ).toBe('50%');
+    expect(second).toHaveValue('404dd4');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('reports a typed or pasted HEX once and ignores incomplete input', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+
+    render(
+      <ColorPicker theme={ColorPickerPrimaryTheme} onChange={onChange}>
+        <ColorPicker.HexInput aria-label="Hex" />
+      </ColorPicker>
+    );
+    const hex = screen.getByRole('textbox', { name: 'Hex' });
+
+    await user.clear(hex);
+    await user.type(hex, 'a');
+    expect(onChange).not.toHaveBeenCalled();
+    await user.clear(hex);
+    await user.paste('#00Ff01');
+    await user.tab();
+    await user.click(hex);
+    await user.tab();
+    expect(onChange.mock.calls).toEqual([['#00ff01']]);
+    expect(hex).toHaveValue('00ff01');
+    await user.clear(hex);
+    await user.tab();
+    expect(hex).toHaveValue('00ff01');
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('shares the color with parts inside fragments and keeps the focus of other children', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <ColorPicker theme={ColorPickerPrimaryTheme} defaultValue="#00ffff">
+        <>
+          <ColorPicker.HexInput aria-label="Hex" />
+          <input type="checkbox" aria-label="Default" />
+        </>
+        <>
+          <ColorPicker.HueSlider data-testid="hue" />
+        </>
+      </ColorPicker>
+    );
+
+    expect(screen.getByRole('textbox', { name: 'Hex' })).toHaveValue('00ffff');
+    expect(
+      (screen.getByTestId('hue').lastElementChild as HTMLElement).style.top
+    ).toBe('50%');
+    await user.click(screen.getByRole('checkbox', { name: 'Default' }));
+    expect(screen.getByRole('checkbox', { name: 'Default' })).toHaveFocus();
+  });
+
+  it('names the part rendered outside the root', () => {
+    jest.spyOn(console, 'error').mockImplementation(jest.fn());
+
+    expect(() => render(<ColorPicker.Range />)).toThrow(
+      '`ColorPicker.Range` must be used within `ColorPicker`'
+    );
+  });
+
+  it('ignores other buttons and pointers and starts again after a cancel', () => {
+    const onChange = jest.fn();
+
+    render(
+      <ColorPicker
+        theme={ColorPickerPrimaryTheme}
+        defaultValue="#ff0000"
+        onChange={onChange}
+      >
+        <ColorPicker.Range data-testid="range" />
+      </ColorPicker>
+    );
+    const range = screen.getByTestId('range');
+
+    stubBox(range);
+    firePointer(range, 'pointerDown', [0, 100], { button: 2 });
+    firePointer(range, 'pointerDown', [0, 100], { isPrimary: false });
+    firePointer(range, 'pointerDown', [0, 0]);
+    firePointer(range, 'pointerDown', [0, 100], { pointerId: 2 });
+    firePointer(range, 'pointerMove', [0, 100], { pointerId: 2 });
+    firePointer(range, 'pointerDown', [0, 100], {
+      pointerId: 3,
+      isPrimary: false,
+    });
+    firePointer(range, 'pointerCancel', [0, 0]);
+    firePointer(range, 'pointerMove', [0, 100]);
+    firePointer(range, 'pointerDown', [100, 0], { pointerId: 4 });
+    expect(onChange.mock.calls).toEqual([['#ffffff'], ['#ff0000']]);
+  });
+
+  it('skips the internal handlers the consumer prevents', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+
+    render(
+      <ColorPicker theme={ColorPickerPrimaryTheme} onChange={onChange}>
+        <ColorPicker.HexInput
+          aria-label="Hex"
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault();
+            }
+          }}
+        />
+        <ColorPicker.Range
+          data-testid="range"
+          onPointerDown={(event) => event.preventDefault()}
+        />
+      </ColorPicker>
+    );
+    const hex = screen.getByRole('textbox', { name: 'Hex' });
+    const range = screen.getByTestId('range');
+
+    stubBox(range);
+    firePointer(range, 'pointerDown', [0, 100]);
+    await user.clear(hex);
+    await user.type(hex, 'a1b2c3{Enter}');
+    expect(onChange).not.toHaveBeenCalled();
+    await user.tab();
+    expect(onChange.mock.calls).toEqual([['#a1b2c3']]);
+  });
+
+  it('opens on Alt+ArrowDown and keeps an editable trigger open on a click', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <ColorPicker theme={ColorPickerPrimaryTheme}>
+        <ColorPicker.Trigger>
+          <input aria-label="Color" />
+        </ColorPicker.Trigger>
+        <ColorPicker.Content>
+          <ColorPicker.HexInput aria-label="Hex" />
+        </ColorPicker.Content>
+      </ColorPicker>
+    );
+    const field = screen.getByRole('textbox', { name: 'Color' });
+
+    act(() => field.focus());
+    await user.keyboard('{Alt>}{ArrowDown}{/Alt}');
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await user.click(field);
+    await user.click(field);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
   it('retains hue for gray and saturation for black', () => {
