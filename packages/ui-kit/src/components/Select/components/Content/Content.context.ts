@@ -11,17 +11,6 @@ import { LIST_DISPLAY_NAME } from '../../Select.parts';
 
 import { type SelectFilter } from '../../Select.types';
 
-export interface ListNavigation {
-  /**
-   * Handles the list keys: the arrows, Enter, Space and Escape.
-   */
-  onKeyDown: KeyboardEventHandler<HTMLElement>;
-  /**
-   * Highlights an option and scrolls it to the middle, as the arrows do.
-   */
-  highlightOption: (index: number) => void;
-}
-
 export interface SelectSearchState {
   /**
    * Query that `Select.Search` has applied, trimmed; '' – no query.
@@ -54,7 +43,7 @@ export interface SelectStatus {
   optionsCount: number | null;
 }
 
-export interface SelectListContextProps extends ListNavigation {
+export interface SelectListContextProps {
   /**
    * Passes the keys of a part to the options: the arrows and Enter.
    * Space and Escape stay with the part.
@@ -77,9 +66,12 @@ export interface SelectListContextProps extends ListNavigation {
    */
   setOptionsId: (id: string | undefined) => void;
   /**
-   * Sets the navigation of the options; null when they are gone.
+   * Sets the handler of the list keys of the options: the arrows, Enter,
+   * Space and Escape; null when they are gone.
    */
-  registerNavigation: (navigation: ListNavigation | null) => void;
+  registerNavigation: (
+    navigate: KeyboardEventHandler<HTMLElement> | null
+  ) => void;
   /**
    * Sets the query and the filter of `Select.Search`; null when the field
    * is gone.

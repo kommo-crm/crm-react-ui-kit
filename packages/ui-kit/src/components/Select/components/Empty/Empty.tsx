@@ -5,10 +5,7 @@ import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 
 import { EMPTY_DISPLAY_NAME } from '../../Select.parts';
 
-import {
-  SelectStatusContext,
-  useSelectListContext,
-} from '../Content/Content.context';
+import { SelectStatusContext } from '../Content/Content.context';
 
 import { useContentPart } from '../Content/hooks/useContentPart/useContentPart';
 
@@ -29,7 +26,6 @@ export const SelectEmpty = forwardRef<HTMLDivElement, SelectEmptyProps>(
     const { theme, children, className, ...rest } = props;
 
     useContentPart(EMPTY_DISPLAY_NAME);
-    useSelectListContext(EMPTY_DISPLAY_NAME);
 
     const { isLoading, isError, optionsCount } =
       useContext(SelectStatusContext);

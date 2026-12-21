@@ -1,6 +1,5 @@
 import React, {
   forwardRef,
-  type ReactElement,
   type ReactNode,
   useCallback,
   useContext,
@@ -29,16 +28,16 @@ import { OPTIONS_DISPLAY_NAME } from '../../Select.parts';
 
 import { SelectItem } from '../../Select.types';
 import { isComposingKey } from '../../utils/isComposingKey';
+import { isOption, type OptionElement } from '../../utils/isOption';
 
 import {
   getOptionId,
   SelectSearchStateContext,
   SelectStatusContext,
-  useSelectListContext,
 } from '../Content/Content.context';
 
 import { EmptyValueItem } from '../Item';
-import { ItemIdContext, ItemIndexContext } from '../Item/Item.context';
+import { ItemSlotContext } from '../Item/Item.context';
 
 import { SelectOptionsProvider } from './OptionList.context';
 import { OptionListProps } from './OptionList.props';
@@ -46,19 +45,6 @@ import { OptionListProps } from './OptionList.props';
 import s from './OptionList.module.css';
 
 type L = HTMLUListElement;
-
-type OptionElement = ReactElement<{ item: SelectItem }>;
-
-/**
- * Checks whether a child is an option: an element with the prop `item`,
- * e.g. `Select.Item` or a wrapper that takes `item`.
- */
-const isOption = (child: ReactNode): child is OptionElement => {
-  return (
-    React.isValidElement<{ item?: SelectItem }>(child) &&
-    child.props.item !== undefined
-  );
-};
 
 export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const { children, className, id, onLoadMore, ...rest } = props;
@@ -80,7 +66,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     registerNavigation,
     setOptionsCount,
     areOptionsHidden,
-  } = useSelectListContext(OPTIONS_DISPLAY_NAME);
+  } = useContentPart(OPTIONS_DISPLAY_NAME);
 
   useLayoutEffect(() => {
     setOptionsId(id);
@@ -156,8 +142,6 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       itemsMap: map,
     };
   }, [children, hasQuery, isHidden, matches]);
-
-  useContentPart(OPTIONS_DISPLAY_NAME);
 
   const handleHoveredIndexChange = (index: number) => {
     const viewport = viewportRef.current;
@@ -244,11 +228,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
    * unless the content of the box holds it.
    */
   useLayoutEffect(() => {
-    registerNavigation(
-      isHidden
-        ? null
-        : { onKeyDown: handleKeyDown, highlightOption: updateListPosition }
-    );
+    registerNavigation(isHidden ? null : handleKeyDown);
   });
 
   useLayoutEffect(() => {
@@ -262,13 +242,9 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
    */
   useLayoutEffect(() => {
     setOptionsCount(options.length);
-  }, [options.length, setOptionsCount]);
 
-  useLayoutEffect(() => {
-    return () => {
-      setOptionsCount(null);
-    };
-  }, [setOptionsCount]);
+    return () => setOptionsCount(null);
+  }, [options.length, setOptionsCount]);
 
   /**
    * Number of the mounted `Select.LoadingMore`. A ref, not a state:
@@ -285,10 +261,6 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     };
   }, []);
 
-  const loadMoreRef = useRef({ onLoadMore, count: 0 });
-
-  loadMoreRef.current = { onLoadMore, count: items.length };
-
   /**
    * Number of the options when `onLoadMore` was called last; null – it was
    * not called since the options rendered.
@@ -301,12 +273,12 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
    * at its end too. A rounded scroll position may stop short of the end
    * by a pixel.
    */
-  const handleLoadMore = useCallback(() => {
+  const handleLoadMore = () => {
     const viewport = viewportRef.current;
-    const { onLoadMore: loadMore, count } = loadMoreRef.current;
+    const count = items.length;
 
     if (
-      !loadMore ||
+      !onLoadMore ||
       !viewport ||
       loadingMoreCountRef.current > 0 ||
       areOptionsHidden() ||
@@ -317,8 +289,8 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     }
 
     loadedCountRef.current = count;
-    loadMore();
-  }, [areOptionsHidden]);
+    onLoadMore();
+  };
 
   /**
    * Checks the end after every render: new options, a gone
@@ -388,13 +360,12 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const optionElements = useMemo(
     () =>
       options.map((option, index) => (
-        <ItemIndexContext.Provider key={option.key} value={index}>
-          <ItemIdContext.Provider
-            value={isListbox ? getOptionId(listId, index) : null}
-          >
-            {option}
-          </ItemIdContext.Provider>
-        </ItemIndexContext.Provider>
+        <ItemSlotContext.Provider
+          key={option.key}
+          value={{ index, id: isListbox ? getOptionId(listId, index) : null }}
+        >
+          {option}
+        </ItemSlotContext.Provider>
       )),
     [options, isListbox, listId]
   );

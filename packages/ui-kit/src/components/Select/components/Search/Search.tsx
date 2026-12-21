@@ -28,11 +28,7 @@ import { createDefaultFilter } from '../../utils/createDefaultFilter/createDefau
 import { isComposingKey } from '../../utils/isComposingKey';
 import { isNavigationKey } from '../../utils/isNavigationKey';
 
-import {
-  getOptionId,
-  SelectStatusContext,
-  useSelectListContext,
-} from '../Content/Content.context';
+import { getOptionId, SelectStatusContext } from '../Content/Content.context';
 
 import { useContentPart } from '../Content/hooks/useContentPart/useContentPart';
 
@@ -57,15 +53,13 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
 
   const { hoveredIndex } = useSelectContext(SEARCH_DISPLAY_NAME);
 
-  useContentPart(SEARCH_DISPLAY_NAME);
-
   const {
     onKeyDown: navigate,
     setSearchState,
     registerSearch,
     searchOwner,
     listId,
-  } = useSelectListContext(SEARCH_DISPLAY_NAME);
+  } = useContentPart(SEARCH_DISPLAY_NAME);
 
   const { current: field } = useRef({});
 
@@ -86,18 +80,21 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
    */
   const isListShown = optionsCount !== null && !isLoading && !isError;
 
-  const shownCount = isListShown ? (optionsCount ?? 0) : 0;
+  const activeDescendant =
+    isListShown && hoveredIndex >= 0 && hoveredIndex < optionsCount
+      ? getOptionId(listId, hoveredIndex)
+      : undefined;
 
-  const inputAriaProps: SearchInputAriaProps = {
-    'role': 'combobox',
-    'aria-expanded': isListShown,
-    'aria-autocomplete': 'list',
-    'aria-controls': isListShown ? listId : undefined,
-    'aria-activedescendant':
-      hoveredIndex >= 0 && hoveredIndex < shownCount
-        ? getOptionId(listId, hoveredIndex)
-        : undefined,
-  };
+  const inputAriaProps = useMemo<SearchInputAriaProps>(
+    () => ({
+      'role': 'combobox',
+      'aria-expanded': isListShown,
+      'aria-autocomplete': 'list',
+      'aria-controls': isListShown ? listId : undefined,
+      'aria-activedescendant': activeDescendant,
+    }),
+    [isListShown, listId, activeDescendant]
+  );
 
   const { query, changeQuery: handleChange } = useSearchQuery(
     {

@@ -8,8 +8,6 @@ import React, {
 
 import { useOnOutsideClick } from '@kommo-crm/react-hooks';
 
-import { Portal } from '@ui-kit/components/Portal';
-
 import { DropdownList as BaseList } from '@ui-kit/components/DropdownList';
 
 import { mergeRefs } from '@ui-kit/lib/utils';
@@ -21,22 +19,15 @@ import { LIST_DISPLAY_NAME } from '../../Select.parts';
 
 import { SelectItem } from '../../Select.types';
 
+import { isOption } from '../../utils/isOption';
+
 import { Content } from '../Content';
 
-import { ListPortalProps, ListProps } from './List.props';
+import { ListProps } from './List.props';
+import { ListPortal } from './ListPortal';
 import { positionList } from './positionList';
 
 type L = HTMLUListElement;
-
-const ListPortal = (props: ListPortalProps) => {
-  const { container, children } = props;
-
-  return container ? (
-    <Portal container={container}>{children}</Portal>
-  ) : (
-    children
-  );
-};
 
 const ItemList = forwardRef<L, ListProps>((props, ref) => {
   const { container, children, theme, className } = props;
@@ -131,9 +122,7 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
   const { children, className, container, theme } = props;
 
   const hasParts = React.Children.toArray(children).some(
-    (child) =>
-      React.isValidElement<{ item?: SelectItem }>(child) &&
-      child.props.item === undefined
+    (child) => React.isValidElement(child) && !isOption(child)
   );
 
   return hasParts ? (

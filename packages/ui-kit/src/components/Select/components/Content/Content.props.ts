@@ -1,20 +1,10 @@
-import { type ForwardedRef, type ReactElement, type ReactNode } from 'react';
+import { type ForwardedRef, type ReactNode } from 'react';
 
 import { type DropdownListThemeType } from '@ui-kit/components/DropdownList';
 
-export type ContentPortalProps = {
-  /**
-   * The list box to render.
-   */
-  children: ReactElement;
-  /**
-   * The element the list box is rendered into through a portal. Without it
-   * the box is rendered inside the Select.
-   */
-  container?: Element | DocumentFragment | null;
-};
+import { type ListPortalProps } from '../List/List.props';
 
-export type ContentProps = Omit<ContentPortalProps, 'children'> & {
+export type ContentProps = Pick<ListPortalProps, 'container'> & {
   /**
    * Object with CSS theme properties of the list box.
    */

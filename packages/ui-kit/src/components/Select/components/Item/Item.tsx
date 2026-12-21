@@ -13,7 +13,7 @@ import Option from '../Option/Option';
 
 import { ItemProps } from './Item.props';
 
-import { ItemIdContext, ItemIndexContext } from './Item.context';
+import { ItemSlotContext } from './Item.context';
 
 import { SelectItemThemeType } from './Item.theme';
 
@@ -46,10 +46,9 @@ export const Item = forwardRef<L, ItemProps>((props, ref) => {
   const { option, value } = item;
 
   const inContent = useContext(ContentPresenceContext);
-  const visibleIndex = useContext(ItemIndexContext);
-  const visibleId = useContext(ItemIdContext);
-  const index = inContent ? (visibleIndex ?? indexProp) : indexProp;
-  const optionId = inContent ? visibleId : null;
+  const slot = useContext(ItemSlotContext);
+  const index = inContent ? (slot?.index ?? indexProp) : indexProp;
+  const optionId = inContent ? (slot?.id ?? null) : null;
 
   const handleClick = useCallback(
     (e: MouseEvent) => {

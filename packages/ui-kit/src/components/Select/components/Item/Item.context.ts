@@ -1,13 +1,19 @@
 import { createContext } from 'react';
 
-/**
- * Position of the option among the shown options, set by the options part;
- * null outside it.
- */
-export const ItemIndexContext = createContext<number | null>(null);
+export interface ItemSlot {
+  /**
+   * Position of the option among the shown options.
+   */
+  index: number;
+  /**
+   * Id of the option for `aria-activedescendant`; null – the list box has
+   * no search field, and the options keep the roles of a plain list.
+   */
+  id: string | null;
+}
 
 /**
- * Id of the option for `aria-activedescendant`; null – the list box has
- * no search field, and the options keep the roles of a plain list.
+ * Place of the option among the shown options, set by the options part;
+ * null outside it.
  */
-export const ItemIdContext = createContext<string | null>(null);
+export const ItemSlotContext = createContext<ItemSlot | null>(null);

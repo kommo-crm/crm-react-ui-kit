@@ -1,5 +1,6 @@
 import React, {
   type KeyboardEvent,
+  type KeyboardEventHandler,
   useCallback,
   useId,
   useLayoutEffect,
@@ -10,7 +11,6 @@ import React, {
 import cx from 'classnames';
 import { useOnOutsideClick } from '@kommo-crm/react-hooks';
 
-import { Portal } from '@ui-kit/components/Portal';
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
 import { isTouchableDevice } from '@ui-kit/lib/utils';
@@ -19,11 +19,11 @@ import { useSelectContext } from '../../Select.context';
 import { LIST_DISPLAY_NAME } from '../../Select.parts';
 import { isComposingKey } from '../../utils/isComposingKey';
 import { isNavigationKey } from '../../utils/isNavigationKey';
+import { ListPortal } from '../List/ListPortal';
 import { positionList } from '../List/positionList';
 
 import {
   ContentPresenceContext,
-  type ListNavigation,
   SelectListProvider,
   type SelectSearchState,
   SelectSearchStateContext,
@@ -31,20 +31,28 @@ import {
   type SelectStatusKind,
 } from './Content.context';
 
-import { ContentPortalProps, ContentProps } from './Content.props';
+import { ContentProps } from './Content.props';
 
 import s from './Content.module.css';
 
 type D = HTMLDivElement;
 
-const ContentPortal = (props: ContentPortalProps) => {
-  const { container, children } = props;
+/**
+ * Selector of the input of `Select.Search` in the list box.
+ */
+const COMBOBOX_SELECTOR = 'input[role="combobox"]';
 
-  return container ? (
-    <Portal container={container}>{children}</Portal>
-  ) : (
-    children
-  );
+/**
+ * Focuses the search field of the box, otherwise the options. On a touch
+ * device the options take the focus: the on-screen keyboard would cover
+ * the list.
+ */
+const focusDefaultPart = (box: D, list: HTMLUListElement | null) => {
+  const field = isTouchableDevice()
+    ? null
+    : box.querySelector<HTMLElement>(COMBOBOX_SELECTOR);
+
+  (field ?? list)?.focus({ preventScroll: true });
 };
 
 export const Content = (props: ContentProps) => {
@@ -61,7 +69,7 @@ export const Content = (props: ContentProps) => {
   const listRef = useRef<HTMLUListElement>(null);
   const generatedListId = useId();
   const [optionsId, setOptionsId] = useState<string>();
-  const navigationRef = useRef<ListNavigation | null>(null);
+  const navigationRef = useRef<KeyboardEventHandler<HTMLElement> | null>(null);
 
   const [searchState, setSearchState] = useState<SelectSearchState | null>(
     null
@@ -135,12 +143,7 @@ export const Content = (props: ContentProps) => {
         return;
       }
 
-      const field = box.querySelector<HTMLInputElement>(
-        'input[role="combobox"]'
-      );
-      const target = !isTouchableDevice() && field ? field : listRef.current;
-
-      target?.focus({ preventScroll: true });
+      focusDefaultPart(box, listRef.current);
     });
   }, [isOpened, container]);
 
@@ -154,18 +157,16 @@ export const Content = (props: ContentProps) => {
       !previous.isConnected &&
       box.ownerDocument.activeElement === box.ownerDocument.body
     ) {
-      const target = isTouchableDevice()
-        ? listRef.current
-        : (box.querySelector<HTMLElement>('input[role="combobox"]') ??
-          listRef.current);
-
-      target?.focus({ preventScroll: true });
+      focusDefaultPart(box, listRef.current);
     }
   }, [isOpened, isLoading, isError]);
 
-  useOnOutsideClick({
-    ref: boxRef,
-    handler: (event) => {
+  /**
+   * The handler keeps its identity between renders: the hook subscribes
+   * again whenever it changes.
+   */
+  const handleOutsideClick = useCallback(
+    (event: MouseEvent) => {
       if (
         isOpened &&
         boxRef.current &&
@@ -179,7 +180,10 @@ export const Content = (props: ContentProps) => {
         onOpen(false);
       }
     },
-  });
+    [isOpened, onOpen, buttonRef, insideClicks]
+  );
+
+  useOnOutsideClick({ ref: boxRef, handler: handleOutsideClick });
 
   /**
    * The parts get these handlers from the first render of the box,
@@ -190,7 +194,7 @@ export const Content = (props: ContentProps) => {
   const handleKeyDown = useCallback((event: KeyboardEvent<HTMLElement>) => {
     if (!isComposingKey(event) && isNavigationKey(event.key)) {
       if (navigationRef.current) {
-        navigationRef.current.onKeyDown(event);
+        navigationRef.current(event);
       } else if (event.key === KeyboardKey.ENTER) {
         event.preventDefault();
       }
@@ -203,7 +207,7 @@ export const Content = (props: ContentProps) => {
    * of an outer Select skips it.
    */
   const handleBoxKeyDown = (event: KeyboardEvent<D>) => {
-    tabbing.current = !event.defaultPrevented && event.key === 'Tab';
+    tabbing.current = !event.defaultPrevented && event.key === KeyboardKey.TAB;
 
     if (
       !event.defaultPrevented &&
@@ -212,7 +216,7 @@ export const Content = (props: ContentProps) => {
       event.target instanceof Node &&
       listRef.current?.contains(event.target)
     ) {
-      navigationRef.current?.onKeyDown(event);
+      navigationRef.current?.(event);
     }
 
     if (
@@ -226,17 +230,6 @@ export const Content = (props: ContentProps) => {
   };
 
   /**
-   * The navigation finds an option by `li:nth-child`, which throws
-   * on an index that is not an integer. A hook update that finds options
-   * another way leaves the check harmless.
-   */
-  const highlightOption = useCallback((index: number) => {
-    if (Number.isInteger(index)) {
-      navigationRef.current?.highlightOption(index);
-    }
-  }, []);
-
-  /**
    * The box renders its parts only while open. Options that render after
    * it opened, e.g. after loading, take the focus as on open, unless
    * the content of the box holds it. Options that mount with the box get
@@ -245,15 +238,15 @@ export const Content = (props: ContentProps) => {
    * and a search field keeps it.
    */
   const registerNavigation = useCallback(
-    (navigation: ListNavigation | null) => {
-      const isFirst = navigationRef.current === null && navigation !== null;
+    (navigate: KeyboardEventHandler<HTMLElement> | null) => {
+      const isFirst = navigationRef.current === null && navigate !== null;
 
-      navigationRef.current = navigation;
+      navigationRef.current = navigate;
 
       if (
         isFirst &&
         boxRef.current &&
-        !boxRef.current.querySelector('input[role="combobox"]') &&
+        !boxRef.current.querySelector(COMBOBOX_SELECTOR) &&
         !boxRef.current.contains(document.activeElement)
       ) {
         listRef.current?.focus({ preventScroll: true });
@@ -267,10 +260,9 @@ export const Content = (props: ContentProps) => {
   }
 
   return (
-    <ContentPortal container={container}>
+    <ListPortal container={container}>
       <SelectListProvider
         onKeyDown={handleKeyDown}
-        highlightOption={highlightOption}
         listRef={listRef}
         optionsRef={optionsRef}
         listId={optionsId ?? generatedListId}
@@ -332,6 +324,6 @@ export const Content = (props: ContentProps) => {
           </SelectStatusContext.Provider>
         </SelectSearchStateContext.Provider>
       </SelectListProvider>
-    </ContentPortal>
+    </ListPortal>
   );
 };

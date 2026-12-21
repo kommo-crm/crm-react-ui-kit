@@ -1,4 +1,4 @@
-import React, { forwardRef, type ChangeEvent } from 'react';
+import React, { forwardRef, useMemo, type ChangeEvent } from 'react';
 import cx from 'classnames';
 
 import { mergeRefs } from '@ui-kit/lib/utils';
@@ -20,13 +20,15 @@ export const Input = forwardRef<El, InputProps>((props, ref) => {
   const { query, changeQuery, inputRef, inputAriaProps } =
     useSearchContext(DISPLAY_NAME);
 
+  const refs = useMemo(() => mergeRefs(inputRef, ref), [inputRef, ref]);
+
   const handleChange = (event: ChangeEvent<El>) => {
     changeQuery(event.target.value);
   };
 
   return (
     <input
-      ref={mergeRefs(inputRef, ref)}
+      ref={refs}
       className={cx(s.search_input, className)}
       autoComplete="off"
       {...rest}
