@@ -190,12 +190,12 @@ const IconsSelect = (props: SelectStoryProps) => {
 };
 
 const USAGE = `
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import {
   Select,
   SelectArrowTheme,
   SelectButtonLightTheme,
-  SelectItem,
+  type SelectItem,
   SelectItemTheme,
   SelectListTheme,
   SelectRootTheme,
@@ -205,32 +205,6 @@ const DefaultSelectItems = [
   { value: "Option 1", option: "${i18n.t('Option')} 1" },
   { value: "Option 2", option: "${i18n.t('Option')} 2" },
   { value: "Option 3", option: "${i18n.t('Option')} 3" },
-  {
-    value: 'Option 4',
-    option: (
-      <div style={{ display: 'flex', alignItems: 'center' }}>
-        ${i18n.t('Option')} 4{' '}
-        <Badge
-          theme={BadgeSafetyTheme}
-          style={{ marginLeft: 8 }}
-        >
-          Badge
-        </Badge>
-      </div>
-    ),
-    title: ${i18n.t('Option')} 4,
-  },
-  { value: "Option 5", option: "${i18n.t('Option')} 5" },
-  { value: "Option 6", option: "${i18n.t('Option')} 6" },
-  {
-    value: "Option 7",
-    option:
-      ${i18n.t('Really very long option')},
-    title:
-      ${i18n.t('Really very long option')},
-  },
-  { value: "Option 8", option: "${i18n.t('Option')} 8" },
-  { value: "Option 9", option: "${i18n.t('Option')} 9" },
 ];
 
 function App() {
@@ -241,9 +215,9 @@ function App() {
   };
 
   return (
-    <Select.Root theme={SelectRootTheme} value={value} onChange={handleChange}>
+    <Select theme={SelectRootTheme} value={value} onChange={handleChange}>
       <Select.Button theme={SelectButtonLightTheme}>
-        <Select.Value placeholder="Placeholder" />
+        <Select.Value placeholder="${i18n.t('Select an option')}" />
         <Select.Arrow theme={SelectArrowTheme} />
       </Select.Button>
 
@@ -257,7 +231,7 @@ function App() {
           />
         ))}
       </Select.List>
-    </Select.Root>
+    </Select>
   );
 }
 `;
@@ -269,7 +243,7 @@ const meta = {
     docs: {
       source: {
         code: USAGE,
-        language: 'jsx',
+        language: 'tsx',
       },
     },
   },
