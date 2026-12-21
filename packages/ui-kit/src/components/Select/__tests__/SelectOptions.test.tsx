@@ -104,10 +104,7 @@ describe('Select.Options', () => {
       );
 
       expect(listRef.current).toBe(screen.getByRole('list'));
-
-      if (isComposed) {
-        expect(optionsRef.current).toBe(listRef.current);
-      }
+      expect(optionsRef.current).toBe(isComposed ? listRef.current : null);
 
       unmount();
       expect(listRef.current).toBeNull();
