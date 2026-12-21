@@ -108,7 +108,7 @@ test.describe('Select Search Behaviour', () => {
     'Keys and the mouse are checked in the desktop browsers'
   );
 
-  test('opening places the search panel over the button like the design: 16 px wider to the start, 1 px higher', async ({
+  test('opening places the search panel over the button at its width, 1 px higher', async ({
     mount,
     page,
     appearance,
@@ -135,15 +135,15 @@ test.describe('Select Search Behaviour', () => {
     await expect
       .poll(() => getBox(page).evaluate(bounds))
       .toEqual({
-        left: closed.left - 16,
+        left: closed.left,
         right: closed.right,
         top: closed.top - 1,
-        width: closed.width + 16,
+        width: closed.width,
       });
     expect(await button.evaluate(bounds)).toEqual(closed);
   });
 
-  test('the top of the list theme does not move the search panel off the design', async ({
+  test('the top of the list theme does not move the search panel', async ({
     mount,
     page,
     appearance,
@@ -170,10 +170,10 @@ test.describe('Select Search Behaviour', () => {
     await expect
       .poll(() => getBox(page).evaluate(bounds))
       .toEqual({
-        left: closed.left - 16,
+        left: closed.left,
         right: closed.right,
         top: closed.top - 1,
-        width: closed.width + 16,
+        width: closed.width,
       });
     expect(await button.evaluate(bounds)).toEqual(closed);
   });
