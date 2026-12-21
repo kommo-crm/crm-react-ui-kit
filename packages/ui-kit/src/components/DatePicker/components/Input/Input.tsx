@@ -1,5 +1,16 @@
-import React, { createContext, forwardRef, useContext, useId } from 'react';
+import React, {
+  createContext,
+  forwardRef,
+  useContext,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import cx from 'classnames';
+
+import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { useDatePicker } from '../../DatePicker.context';
 
@@ -37,17 +48,27 @@ const Root = forwardRef<HTMLButtonElement, DatePickerInputProps>(
     const { value } = useDatePicker('DatePicker.Input');
     const text = formatSelection(value, mask);
     const descriptionId = useId();
+    const button = useRef<HTMLButtonElement>(null);
+    const mergedRef = useMemo(() => mergeRefs(button, ref), [ref]);
+    const [hasLabel, setHasLabel] = useState(false);
+
+    useLayoutEffect(() => {
+      setHasLabel(!!button.current?.labels?.length);
+    }, [props.id, text]);
+
     /**
-     * Without an explicit name the visible date already names the field, and
-     * a description would repeat it.
+     * An aria-label, aria-labelledby or label element replaces the visible
+     * date in the name, so the date goes to the description. Without them the
+     * visible date names the field, and a description would repeat it.
      */
     const describe =
-      !!text && !!(props['aria-label'] || props['aria-labelledby']);
+      !!text &&
+      (hasLabel || !!(props['aria-label'] || props['aria-labelledby']));
 
     return (
       <button
         {...props}
-        ref={ref}
+        ref={mergedRef}
         type="button"
         className={cx(s.input_wrapper, !value && s.empty, className)}
         aria-describedby={

@@ -23,18 +23,22 @@ const tabbables = (root: ParentNode) =>
   );
 
 /**
- * Returns the first control after the trigger in the page tab order, skipping
- * the popup: the popup is rendered at the end of the body, so the browser order
- * would lead from the calendar to the end of the page.
+ * Checks whether Tab from the focused element leaves the popup: no control of
+ * the popup follows it, or precedes it for Shift+Tab, in the document order.
  */
-const nextAfter = (trigger: HTMLElement, surface: HTMLElement) =>
-  tabbables(trigger.ownerDocument).find(
-    (element) =>
-      !surface.contains(element) &&
-      !trigger.contains(element) &&
-      trigger.compareDocumentPosition(element) ===
-        Node.DOCUMENT_POSITION_FOLLOWING
+const leavesPopup = (
+  panel: HTMLElement,
+  focused: Element,
+  backward: boolean
+) => {
+  const position = backward
+    ? Node.DOCUMENT_POSITION_PRECEDING
+    : Node.DOCUMENT_POSITION_FOLLOWING;
+
+  return !tabbables(panel).some(
+    (element) => focused.compareDocumentPosition(element) === position
   );
+};
 
 const focusDay = (surface: HTMLDivElement | null) => {
   const grid = surface?.querySelector<HTMLElement>('[role="grid"]');
@@ -125,26 +129,29 @@ export const usePickerPopup = (
         return;
       }
 
-      const inside = tabbables(panel);
-      const edge = event.shiftKey ? inside[0] : inside[inside.length - 1];
+      const focused = doc.activeElement;
 
-      if (event.defaultPrevented || doc.activeElement !== edge) {
+      if (
+        event.defaultPrevented ||
+        !focused ||
+        !panel.contains(focused) ||
+        !leavesPopup(panel, focused, event.shiftKey)
+      ) {
         return;
       }
 
-      /**
-       * Tab from the last control of the popup goes to the control after the
-       * trigger and Shift+Tab from the first one goes to the trigger, as if the
-       * popup stood right after the trigger in the page.
-       */
-      const target = event.shiftKey ? trigger : nextAfter(trigger, panel);
-
       tabFromInside = false;
       request(false);
+      trigger.focus();
 
-      if (target) {
+      /**
+       * The popup is rendered at the end of the body. Tab leaves it as if it
+       * stood right after the trigger: focus moves to the trigger, and the
+       * browser moves it on to the next control in its own tab order.
+       * Shift+Tab stops at the trigger.
+       */
+      if (event.shiftKey) {
         event.preventDefault();
-        target.focus();
       }
     };
 

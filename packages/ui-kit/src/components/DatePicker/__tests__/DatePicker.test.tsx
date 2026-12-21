@@ -76,7 +76,7 @@ describe('DatePicker', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it('closes when Tab leaves the popup without taking focus back from the next control', async () => {
+  it('closes on Tab from the last day and hands focus to the trigger for the browser to move on', async () => {
     const user = userEvent.setup();
 
     render(
@@ -91,11 +91,16 @@ describe('DatePicker', () => {
         </DatePicker.Popup>
       </DatePicker>
     );
-    render(<button type="button">Next</button>);
-    expect(screen.getByRole('button', { name: '2024-02-29' })).toHaveFocus();
-    await user.tab();
-    expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
+    const day = screen.getByRole('button', { name: '2024-02-29' });
+
+    expect(day).toHaveFocus();
+    await user.keyboard('{Shift>}{Tab}{/Shift}');
+    expect(screen.getByRole('button', { name: 'Next month' })).toHaveFocus();
+    expect(screen.getByRole('dialog')).toBeVisible();
+    day.focus();
+    expect(fireEvent.keyDown(day, { key: 'Tab' })).toBe(true);
     expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Open' })).toHaveFocus();
   });
 
   it('dismisses only the nested picker on Escape', async () => {
@@ -321,9 +326,10 @@ describe('DatePicker', () => {
     expect(screen.getByRole('button', { name: '2026-09-10' })).toHaveFocus();
   });
 
-  it('moves Tab out of the popup to the control after the trigger and Shift+Tab to the trigger', async () => {
+  it('stops Shift+Tab from the first control at the trigger', async () => {
     const user = userEvent.setup();
-    const field = (
+
+    render(
       <>
         <button type="button">Before</button>
         <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2026-10-15">
@@ -333,23 +339,16 @@ describe('DatePicker', () => {
           </DatePicker.Popup>
         </DatePicker>
         <button type="button">After</button>
-        <button type="button">Page end</button>
       </>
     );
-
-    render(field);
     const trigger = screen.getByRole('button', { name: 'Date' });
 
     await user.click(trigger);
-    expect(screen.getByRole('button', { name: '2026-10-15' })).toHaveFocus();
-    await user.tab();
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
-
-    await user.click(trigger);
     await user.tab({ shift: true });
-    expect(screen.getByRole('button', { name: 'Next month' })).toHaveFocus();
     await user.tab({ shift: true });
+    expect(
+      screen.getByRole('button', { name: 'Previous month' })
+    ).toHaveFocus();
     await user.tab({ shift: true });
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(trigger).toHaveFocus();
@@ -415,5 +414,54 @@ describe('DatePicker', () => {
     expect(days.at(-1)).toBe('9999-12-31');
     expect(days.every((day) => /^\d{4}-\d{2}-\d{2}$/.test(day))).toBe(true);
     expect(screen.getAllByRole('gridcell')).toHaveLength(42);
+  });
+
+  it('leaves a calendar without available days by Tab and Shift+Tab', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <DatePicker
+        theme={DatePickerPrimaryTheme}
+        defaultValue="2026-10-15"
+        minDate="2026-10-20"
+        maxDate="2026-10-10"
+      >
+        <DatePicker.Trigger>Date</DatePicker.Trigger>
+        <DatePicker.Popup>
+          <DatePicker.Calendar />
+        </DatePicker.Popup>
+      </DatePicker>
+    );
+    const trigger = screen.getByRole('button', { name: 'Date' });
+
+    await user.click(trigger);
+    const grid = screen.getByRole('grid');
+
+    expect(grid).toHaveFocus();
+    expect(fireEvent.keyDown(grid, { key: 'Tab' })).toBe(true);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(trigger).toHaveFocus();
+
+    await user.click(trigger);
+    await user.tab({ shift: true });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(trigger).toHaveFocus();
+  });
+
+  it('describes a field named by a label element with the selected date', () => {
+    render(
+      <>
+        <label htmlFor="travel">Travel date</label>
+        <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2026-10-06">
+          <DatePicker.Trigger asChild>
+            <DatePicker.Input id="travel" />
+          </DatePicker.Trigger>
+        </DatePicker>
+      </>
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Travel date' })
+    ).toHaveAccessibleDescription('06.10.2026');
   });
 });

@@ -623,13 +623,13 @@ test.describe('DatePicker', () => {
     await expect(trigger).toBeFocused();
   });
 
-  test('keeps the caption typography under a global span rule', async ({
+  test('keeps the caption and weekday typography under a global span rule', async ({
     mount,
     page,
     appearance,
   }) => {
     await page.addStyleTag({
-      content: 'span { font-size: 19px; line-height: 29px; }',
+      content: 'span { font: italic 700 19px/29px serif; }',
     });
     await mount(
       <DatePickerPlayground isRange={false} appearance={appearance} />
@@ -637,8 +637,19 @@ test.describe('DatePicker', () => {
     await page.getByRole('button', { name: 'Date', exact: true }).click();
     const title = page.getByRole('dialog').locator('[aria-live]');
 
+    const weekday = page
+      .getByRole('dialog')
+      .locator('[aria-hidden] span')
+      .first();
+
     await expect(title).toHaveCSS('font-size', '15px');
     await expect(title).toHaveCSS('line-height', '20px');
+
+    for (const text of [title, weekday]) {
+      await expect(text).toHaveCSS('font-weight', '400');
+      await expect(text).toHaveCSS('font-style', 'normal');
+      await expect(text).not.toHaveCSS('font-family', 'serif');
+    }
   });
 
   test('places the popup below, above or below with scrolling', async ({

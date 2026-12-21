@@ -24,6 +24,7 @@
   gap: var(--crm-ui-kit-date-picker-caption-gap);
 }
 .title {
+  font: inherit;
   font-size: var(--crm-ui-kit-date-picker-caption-font-size);
   line-height: var(--crm-ui-kit-date-picker-caption-line-height);
   color: var(--crm-ui-kit-date-picker-caption-color);
@@ -56,6 +57,7 @@
 }
 .weekday {
   padding: var(--crm-ui-kit-date-picker-weekday-padding);
+  font: inherit;
   font-size: var(--crm-ui-kit-date-picker-weekday-font-size);
   line-height: var(--crm-ui-kit-date-picker-weekday-line-height);
   color: var(--crm-ui-kit-date-picker-weekday-color);
