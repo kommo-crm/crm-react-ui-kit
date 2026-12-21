@@ -39,20 +39,6 @@ import { DatePicker, DatePickerPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/
   </DatePicker.Popup>
 </DatePicker>`;
 
-export const PUBLIC_API = `
-### \`DatePicker.Trigger\`
-
-- \`asChild\` — ${i18n.t('datepicker-trigger-as-child')}
-
-### \`DatePicker.Input\`
-
-${i18n.t('datepicker-input-slots')}
-
-### \`DatePicker.Popup\`
-
-${i18n.t('datepicker-popup')}
-`;
-
 const masks: DatePickerMask[] = [
   'DD.MM.YYYY',
   'DD/MM/YYYY',
@@ -60,6 +46,34 @@ const masks: DatePickerMask[] = [
   'YYYY/MM/DD',
   'YYYY-MM-DD',
 ];
+
+export const PUBLIC_API = `
+### \`DatePicker.Trigger\`
+
+| ${i18n.t('Name')} | ${i18n.t('Default')} | ${i18n.t('Description')} |
+| --- | --- | --- |
+| \`asChild\` | \`false\` | ${i18n.t('datepicker-trigger-as-child')} |
+
+### \`DatePicker.Input\`
+
+| ${i18n.t('Name')} | ${i18n.t('Default')} | ${i18n.t('Description')} |
+| --- | --- | --- |
+| \`mask\` | \`'DD.MM.YYYY'\` | ${i18n.t('datepicker-input-mask')} ${masks.map((mask) => `\`${mask}\``).join(', ')}. |
+| \`children\` | \`Input.Icon\`, \`Input.Value\` | ${i18n.t('datepicker-input-slots')} |
+
+### \`DatePicker.Popup\`
+
+| ${i18n.t('Name')} | ${i18n.t('Default')} | ${i18n.t('Description')} |
+| --- | --- | --- |
+| \`aria-label\` | \`'Calendar'\` | ${i18n.t('datepicker-popup-label')} |
+| \`children\` | — | ${i18n.t('datepicker-popup-children')} |
+
+### \`DatePicker.Calendar\`
+
+| ${i18n.t('Name')} | ${i18n.t('Default')} | ${i18n.t('Description')} |
+| --- | --- | --- |
+| \`captionFormat\` | \`'month-year'\` | ${i18n.t('datepicker-calendar-caption')} \`'month-year'\`, \`'month'\`. |
+`;
 
 const renderPicker = (
   props: DatePickerProps,

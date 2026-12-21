@@ -6,8 +6,9 @@ export default {
     '`Input.Icon` apresenta o ícone do calendário e `Input.Value` apresenta a data selecionada. O campo só de leitura inclui ambas as partes por predefinição.',
   'datepicker-input-mask':
     'Formato de apresentação da data selecionada e de ambas as datas de um intervalo. Os valores da seleção mantêm o formato YYYY-MM-DD.',
-  'datepicker-popup':
-    'Usa `aria-label` para dar um nome à caixa de diálogo. Enter ou Espaço abre a caixa a partir do acionador. Selecionar uma data, concluir um intervalo ou premir Escape fecha a caixa e devolve o foco ao acionador. Escape também cancela um intervalo incompleto. Usa `isOpen` e `onOpen` em `DatePicker` para controlar a visibilidade.',
+  'datepicker-popup-label': 'Nome acessível da caixa de diálogo.',
+  'datepicker-popup-children':
+    'Conteúdo da caixa de diálogo, normalmente `DatePicker.Calendar`.',
   'datepicker-calendar-caption':
     'Apresenta o mês e o ano ou apenas o mês. O nome acessível da grelha inclui o ano em ambos os formatos.',
   'Date range': 'Intervalo de datas',
@@ -47,6 +48,7 @@ export default {
   'Design tokens': 'Tokens de design',
   'Numeric values': 'Valores numéricos',
   'Name': 'Nome',
+  'Description': 'Descrição',
   'Value': 'Valor',
   'Props': 'Propriedades',
   'Parameters': 'Parâmetros',

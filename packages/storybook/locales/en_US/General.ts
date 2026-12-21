@@ -6,8 +6,8 @@ export default {
     '`Input.Icon` renders the calendar icon and `Input.Value` renders the selected date. The read-only field includes both slots by default.',
   'datepicker-input-mask':
     'Display format for the selected date and both endpoints of a range. Selection values stay in YYYY-MM-DD format.',
-  'datepicker-popup':
-    'Pass `aria-label` to name the dialog. Enter or Space opens it from the trigger. Selecting a date, completing a range, or pressing Escape closes it and returns focus to the trigger. Escape also cancels an unfinished range. Set `isOpen` and `onOpen` on `DatePicker` to control visibility.',
+  'datepicker-popup-label': 'Accessible name of the dialog.',
+  'datepicker-popup-children': 'Dialog content, typically `DatePicker.Calendar`.',
   'datepicker-calendar-caption':
     'Shows the month and year or just the month. The accessible name of the grid includes the year in both formats.',
   'Date range': 'Date range',
@@ -47,6 +47,7 @@ export default {
   'Design tokens': 'Design tokens',
   'Numeric values': 'Numeric values',
   'Name': 'Name',
+  'Description': 'Description',
   'Value': 'Value',
   'Props': 'Props',
   'Parameters': 'Parameters',
