@@ -299,161 +299,370 @@ const propsTable = (part: string, props: Prop[]) => {
   const rows = props.map(([name, type, description, defaultValue]) => {
     const isRequired = defaultValue === 'required';
     const propName = isRequired
-      ? `${formatCode(name)} **${i18n.t('select-docs-required')}**`
+      ? `${formatCode(name)} **Required**`
       : formatCode(name);
     const initialValue =
       defaultValue && !isRequired ? formatCode(defaultValue) : '—';
     const propType = type.split(' | ').map(formatCode).join(' \\| ');
 
-    return `| ${propName} | ${propType} | ${initialValue} | ${i18n.t(`select-docs-${description}`)} |`;
+    return `| ${propName} | ${propType} | ${initialValue} | ${description} |`;
   });
 
   return [
     `### ${part}`,
     '',
-    `| ${i18n.t('select-docs-prop')} | ${i18n.t('Type')} | ${i18n.t('Default')} | ${i18n.t('select-docs-description')} |`,
+    '| Prop | Type | Default | Description |',
     '| --- | --- | --- | --- |',
     ...rows,
   ].join('\n');
 };
 
-const className: Prop = ['className', 'string', 'class-name'];
+const className: Prop = [
+  'className',
+  'string',
+  'CSS class applied to the rendered element.',
+];
 const optionProps: Prop[] = [
-  ['theme', 'SelectItemThemeType', 'item-theme', 'required'],
-  ['index', 'number', 'item-index'],
-  ['children', 'ReactNode', 'item-children', 'item.option'],
-  ['title', 'string', 'item-title'],
+  [
+    'theme',
+    'SelectItemThemeType',
+    'Theme for the item. Use `SelectItemTheme`.',
+    'required',
+  ],
+  [
+    'index',
+    'number',
+    'Item position for a plain list. `Select.Options` calculates its own visible indices.',
+  ],
+  [
+    'children',
+    'ReactNode',
+    'Custom content for the option row.',
+    'item.option',
+  ],
+  [
+    'title',
+    'string',
+    "Native tooltip. With the default content, it uses the item's title or text.",
+  ],
   className,
 ];
 
 const statusTheme: Prop = [
   'theme',
   'SelectStatusThemeType',
-  'status-theme',
+  'Theme for the status row. Use `SelectStatusTheme`.',
   'required',
 ];
 
 export const getSelectPropsDocs = () =>
   [
-    `## ${i18n.t('select-docs-parts')}`,
+    '## Select part props',
     propsTable('`Select` / `Select.Root`', [
-      ['theme', 'SelectRootThemeType', 'root-theme', 'required'],
-      ['children', 'ReactNode', 'root-children'],
-      ['value', 'SelectItem', 'root-value'],
-      ['defaultValue', 'SelectItem', 'root-default-value'],
-      ['onChange', '(item: SelectItem) => void', 'root-change'],
-      ['isOpen', 'boolean', 'root-open'],
-      ['isDefaultOpen', 'boolean', 'root-default-open', 'false'],
-      ['onOpenChange', '(open: boolean) => void', 'root-open-change'],
-      ['isDisabled', 'boolean', 'root-disabled', 'false'],
-      ['isInvalid', 'boolean', 'root-invalid', 'false'],
+      [
+        'theme',
+        'SelectRootThemeType',
+        'Theme for the Select wrapper. Use `SelectRootTheme`.',
+        'required',
+      ],
+      ['children', 'ReactNode', 'The button and dropdown parts.'],
+      ['value', 'SelectItem', 'Selected item in controlled mode.'],
+      [
+        'defaultValue',
+        'SelectItem',
+        'Initially selected item in uncontrolled mode.',
+      ],
+      [
+        'onChange',
+        '(item: SelectItem) => void',
+        'Called with the selected item.',
+      ],
+      ['isOpen', 'boolean', 'Controls whether the dropdown is open.'],
+      [
+        'isDefaultOpen',
+        'boolean',
+        'Opens the dropdown on mount in uncontrolled mode.',
+        'false',
+      ],
+      [
+        'onOpenChange',
+        '(open: boolean) => void',
+        'Called when an uncontrolled dropdown opens or is dismissed.',
+      ],
+      ['isDisabled', 'boolean', 'Disables the Select.', 'false'],
+      [
+        'isInvalid',
+        'boolean',
+        'Applies the invalid appearance to the trigger.',
+        'false',
+      ],
       className,
-      ['ref', 'Ref<HTMLDivElement>', 'ref'],
+      ['ref', 'Ref<HTMLDivElement>', 'Ref to the rendered DOM element.'],
     ]),
     propsTable('`Select.Button`', [
-      ['theme', 'SelectButtonThemeType', 'button-theme', 'required'],
-      ['children', 'ReactNode', 'button-children'],
-      ['title', 'string', 'button-title'],
-      ['isDisabled', 'boolean', 'button-disabled', 'Select.isDisabled'],
-      ['isInvalid', 'boolean', 'button-invalid', 'Select.isInvalid'],
-      ['onToggle', '() => void', 'button-toggle'],
+      [
+        'theme',
+        'SelectButtonThemeType',
+        'Trigger theme. Use `SelectButtonLightTheme` or `SelectButtonDarkTheme`.',
+        'required',
+      ],
+      [
+        'children',
+        'ReactNode',
+        'Button content, such as `Select.Value` and `Select.Arrow`.',
+      ],
+      [
+        'title',
+        'string',
+        "Native tooltip. Defaults to the selected item's title or text.",
+      ],
+      [
+        'isDisabled',
+        'boolean',
+        'Overrides the disabled state inherited from Select.',
+        'Select.isDisabled',
+      ],
+      [
+        'isInvalid',
+        'boolean',
+        'Overrides the invalid state inherited from Select.',
+        'Select.isInvalid',
+      ],
+      [
+        'onToggle',
+        '() => void',
+        'Custom action for button activation. Replaces the built-in dropdown toggle.',
+      ],
       className,
     ]),
     propsTable('`Select.Value`', [
-      ['placeholder', 'string', 'value-placeholder', "''"],
-      ['children', 'ReactNode', 'value-children'],
-      ['name', 'string', 'value-name'],
+      ['placeholder', 'string', 'Text shown before an item is selected.', "''"],
+      [
+        'children',
+        'ReactNode',
+        'Custom content in place of the selected label or placeholder.',
+      ],
+      [
+        'name',
+        'string',
+        'Name of the hidden form input that holds the selected value.',
+      ],
       className,
     ]),
     propsTable('`Select.Arrow`', [
-      ['theme', 'SelectArrowThemeType', 'arrow-theme', 'required'],
-      ['children', 'ReactNode', 'arrow-children'],
+      [
+        'theme',
+        'SelectArrowThemeType',
+        'Theme for the arrow wrapper. Use `SelectArrowTheme`.',
+        'required',
+      ],
+      [
+        'children',
+        'ReactNode',
+        'Custom arrow icon. The kit arrow is rendered by default.',
+      ],
       className,
     ]),
     propsTable('`Select.Icon`', [
-      ['theme', 'SelectIconThemeType', 'icon-theme', 'required'],
-      ['children', 'ReactNode', 'icon-children', 'required'],
+      [
+        'theme',
+        'SelectIconThemeType',
+        'Theme for the icon wrapper. Use `SelectIconTheme`.',
+        'required',
+      ],
+      [
+        'children',
+        'ReactNode',
+        'Icon or other content inside the wrapper.',
+        'required',
+      ],
     ]),
     propsTable('`Select.List`', [
-      ['theme', 'SelectListThemeType', 'list-theme', 'required'],
-      ['children', 'ReactNode', 'list-children', 'required'],
-      ['container', 'Element | DocumentFragment | null', 'list-container'],
-      ['className', 'string', 'list-class-name'],
-      ['ref', 'Ref<HTMLUListElement>', 'list-ref'],
+      [
+        'theme',
+        'SelectListThemeType',
+        'Theme for the dropdown. Use `SelectListTheme`.',
+        'required',
+      ],
+      [
+        'children',
+        'ReactNode',
+        'Direct `Select.Item` children, or `Select.Search` followed by `Select.Options` for a searchable list.',
+        'required',
+      ],
+      [
+        'container',
+        'Element | DocumentFragment | null',
+        'Portal destination. By default the dropdown renders inside Select.',
+      ],
+      [
+        'className',
+        'string',
+        'CSS class on the dropdown. With `Select.Options`, it styles the outer panel.',
+      ],
+      [
+        'ref',
+        'Ref<HTMLUListElement>',
+        "Ref to the list's `<ul>`. In a composed list this is the element rendered by `Select.Options`.",
+      ],
     ]),
     propsTable('`Select.Options`', [
-      ['children', 'ReactNode', 'options-children', 'required'],
-      ['id', 'string', 'options-id'],
-      ['onLoadMore', '() => void', 'options-load-more'],
+      [
+        'children',
+        'ReactNode',
+        'Items in the scrollable list. Place any `Select.LoadingMore` row after the items.',
+        'required',
+      ],
+      [
+        'id',
+        'string',
+        'ID of the options list. The search input uses it in `aria-controls`.',
+      ],
+      [
+        'onLoadMore',
+        '() => void',
+        'Called at the end of the scrollable list to request the next page.',
+      ],
       className,
-      ['ref', 'Ref<HTMLUListElement>', 'ref'],
+      ['ref', 'Ref<HTMLUListElement>', 'Ref to the rendered DOM element.'],
     ]),
     propsTable('`Select.Item`', [
-      ['item', 'SelectItem', 'item-value', 'required'],
+      [
+        'item',
+        'SelectItem',
+        "The option's `value`, display content in `option`, and optional `title`. A React element in `option` requires `title`.",
+        'required',
+      ],
       ...optionProps,
     ]),
     propsTable('`Select.EmptyValueItem`', [
-      ['item', 'SelectItem', 'empty-value-item', 'required'],
+      [
+        'item',
+        'SelectItem',
+        'Selectable empty value. Place it inside `Select.Options`. It is shown while the applied search query is empty.',
+        'required',
+      ],
       ...optionProps,
-      ['ref', 'Ref<HTMLLIElement>', 'ref'],
+      ['ref', 'Ref<HTMLLIElement>', 'Ref to the rendered DOM element.'],
     ]),
     propsTable('`Select.Option`', [
-      ['children', 'ReactNode', 'option-children', 'required'],
-      ['title', 'string', 'option-title'],
+      [
+        'children',
+        'ReactNode',
+        'Option label. Long text is truncated with an ellipsis.',
+        'required',
+      ],
+      ['title', 'string', 'Text for the native tooltip.'],
       className,
     ]),
     propsTable('`Select.Search`', [
-      ['theme', 'SelectSearchThemeType', 'search-theme', 'required'],
-      ['children', 'ReactNode', 'search-children', 'required'],
-      ['value', 'string', 'search-value'],
-      ['onChange', '(query: string) => void', 'search-change'],
-      ['filter', 'SelectFilter | null', 'search-filter'],
-      ['onSearch', '(query: string) => void', 'search-apply'],
+      [
+        'theme',
+        'SelectSearchThemeType',
+        'Theme for the search field. Use `SelectSearchTheme`.',
+        'required',
+      ],
+      [
+        'children',
+        'ReactNode',
+        'Search input, icon and clear button.',
+        'required',
+      ],
+      [
+        'value',
+        'string',
+        'Search query in controlled mode. The uncontrolled field opens empty.',
+      ],
+      [
+        'onChange',
+        '(query: string) => void',
+        'Called when the query changes, including when it is cleared.',
+      ],
+      [
+        'filter',
+        'SelectFilter | null',
+        'Receives the trimmed query and returns an item predicate. The default matches words in the option label. Use `null` for server filtering.',
+      ],
+      [
+        'onSearch',
+        '(query: string) => void',
+        'Called with the trimmed query when applied, usually after 150 ms. Use it to fetch server results.',
+      ],
       className,
-      ['ref', 'Ref<HTMLDivElement>', 'ref'],
+      ['ref', 'Ref<HTMLDivElement>', 'Ref to the rendered DOM element.'],
     ]),
     propsTable('`Select.SearchInput`', [
-      ['aria-label', 'string', 'input-label'],
-      ['placeholder', 'string', 'input-placeholder'],
-      ['autoComplete', 'string', 'input-autocomplete', "'off'"],
+      [
+        'aria-label',
+        'string',
+        'Accessible name for the search input when it has no visible label.',
+      ],
+      ['placeholder', 'string', 'Hint shown while the search input is empty.'],
+      ['autoComplete', 'string', 'Native autocomplete setting.', "'off'"],
       className,
-      ['ref', 'Ref<HTMLInputElement>', 'ref'],
+      ['ref', 'Ref<HTMLInputElement>', 'Ref to the rendered DOM element.'],
     ]),
     propsTable('`Select.SearchIcon`', [
-      ['children', 'ReactNode', 'search-icon-children'],
+      [
+        'children',
+        'ReactNode',
+        'Custom icon in place of the default magnifier.',
+      ],
       className,
-      ['ref', 'Ref<HTMLSpanElement>', 'ref'],
+      ['ref', 'Ref<HTMLSpanElement>', 'Ref to the rendered DOM element.'],
     ]),
     propsTable('`Select.SearchClear`', [
-      ['children', 'ReactNode', 'search-clear-children'],
-      ['onClick', 'MouseEventHandler<HTMLButtonElement>', 'search-clear-click'],
+      ['children', 'ReactNode', 'Custom icon in place of the default cross.'],
+      [
+        'onClick',
+        'MouseEventHandler<HTMLButtonElement>',
+        'Called before the query is cleared. Call `preventDefault()` to keep the query.',
+      ],
       className,
-      ['ref', 'Ref<HTMLButtonElement>', 'ref'],
+      ['ref', 'Ref<HTMLButtonElement>', 'Ref to the rendered DOM element.'],
     ]),
     propsTable('`Select.Loading`', [
-      ['children', 'ReactNode', 'loading-children'],
+      [
+        'children',
+        'ReactNode',
+        'Content shown while the initial results load. Defaults to the kit spinner.',
+      ],
       className,
-      ['ref', 'Ref<HTMLDivElement>', 'ref'],
+      ['ref', 'Ref<HTMLDivElement>', 'Ref to the rendered DOM element.'],
     ]),
     propsTable('`Select.Error`', [
       statusTheme,
-      ['children', 'ReactNode', 'error-children', 'required'],
+      [
+        'children',
+        'ReactNode',
+        'Content shown when loading fails. It can include a retry action.',
+        'required',
+      ],
       className,
-      ['ref', 'Ref<HTMLDivElement>', 'ref'],
+      ['ref', 'Ref<HTMLDivElement>', 'Ref to the rendered DOM element.'],
     ]),
     propsTable('`Select.Empty`', [
       statusTheme,
-      ['children', 'ReactNode', 'empty-children', 'required'],
+      [
+        'children',
+        'ReactNode',
+        'Message shown when there are no visible options.',
+        'required',
+      ],
       className,
-      ['ref', 'Ref<HTMLDivElement>', 'ref'],
+      ['ref', 'Ref<HTMLDivElement>', 'Ref to the rendered DOM element.'],
     ]),
     propsTable('`Select.LoadingMore`', [
       statusTheme,
-      ['children', 'ReactNode', 'loading-more-children'],
+      [
+        'children',
+        'ReactNode',
+        'Content shown after the options while loading the next page. Defaults to the kit spinner.',
+      ],
       className,
-      ['ref', 'Ref<HTMLDivElement>', 'ref'],
+      ['ref', 'Ref<HTMLDivElement>', 'Ref to the rendered DOM element.'],
     ]),
-    i18n.t('select-docs-html-attributes'),
+    'Native HTML attributes are available on the button, options list, items, option labels, search field and its parts, and status rows.',
   ].join('\n\n');
 
 const meta = {
