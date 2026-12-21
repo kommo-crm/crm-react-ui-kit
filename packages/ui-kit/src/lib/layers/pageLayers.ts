@@ -1,32 +1,14 @@
+import type {
+  Layer,
+  LayerPress,
+  LayerRegistration,
+  PageLayerDocument,
+  PageLayerRegistry,
+} from './pageLayers.types';
+
+export type { LayerCloseReason } from './pageLayers.types';
+
 const key = Symbol.for('kommo.ui-kit.layer-mvp.v1');
-
-export type LayerCloseReason = 'escape' | 'outside';
-
-interface Registration {
-  /**
-   * Элемент, открывший окно.
-   */
-  trigger: HTMLElement;
-  /**
-   * Корневой элемент панели в портале.
-   */
-  surface: HTMLElement;
-  /**
-   * Колбэк на запрос закрытия этого окна.
-   */
-  requestClose: (reason: LayerCloseReason) => void;
-}
-
-interface Layer extends Registration {
-  /**
-   * Номер открытия в пределах документа.
-   */
-  id: number;
-  /**
-   * Номер окна с триггером внутри панели. У корневого окна — null.
-   */
-  parentId: number | null;
-}
 
 const findParent = (layers: readonly Layer[], trigger: HTMLElement) =>
   [...layers].reverse().find((layer) => layer.surface.contains(trigger));
@@ -49,7 +31,7 @@ const replaceTrigger = (
   return true;
 };
 
-const createRegistry = (doc: Document) => {
+const createRegistry = (doc: Document): PageLayerRegistry => {
   let layers: Layer[] = [];
   let nextId = 1;
   const observers = new Set<() => void>();
@@ -60,9 +42,9 @@ const createRegistry = (doc: Document) => {
     path.includes(layer.surface) || path.includes(layer.trigger);
 
   /**
-   * Закрепляем клик за окном на момент нажатия: к отпусканию оно может закрыться.
+   * Keep the recipient from pointerdown in case the layer closes before click.
    */
-  let press: { id?: number; inside: boolean } | undefined;
+  let press: LayerPress | undefined;
 
   const onPress = (event: PointerEvent) => {
     if (!event.isPrimary || event.button !== 0) {
@@ -99,7 +81,7 @@ const createRegistry = (doc: Document) => {
     }
 
     /**
-     * Отменяем переключение нижнего триггера тем же кликом, сохраняя доставку события.
+     * Let the underlying trigger receive the click without toggling its layer.
      */
     if (layers.some((item) => path.includes(item.trigger))) {
       event.preventDefault();
@@ -129,14 +111,14 @@ const createRegistry = (doc: Document) => {
   };
 
   /**
-   * Слушаем весь жест, включая промежуток между закрытием и открытием окон.
+   * Keep tracking gestures while the stack is temporarily empty.
    */
   doc.addEventListener('pointerdown', onPress, true);
   doc.addEventListener('pointercancel', clearPress, true);
   doc.addEventListener('click', onClick, true);
   doc.addEventListener('keydown', onKey);
 
-  const register = (entry: Registration) => {
+  const register = (entry: LayerRegistration) => {
     const parent = findParent(layers, entry.trigger);
     const layer = { ...entry, id: nextId++, parentId: parent?.id ?? null };
 
@@ -170,7 +152,7 @@ const createRegistry = (doc: Document) => {
         notify();
       }
     },
-    snapshot: () => layers as readonly Layer[],
+    snapshot: () => layers,
     subscribe: (observer: () => void) => {
       observers.add(observer);
 
@@ -182,13 +164,13 @@ const createRegistry = (doc: Document) => {
 };
 
 export const pageLayers = (doc: Document) => {
-  const page = doc as Document & { [key]?: ReturnType<typeof createRegistry> };
+  const page = doc as PageLayerDocument<typeof key>;
 
   return (page[key] ??= createRegistry(doc));
 };
 
 /**
- * Обновляет якорь открытой панели, сохраняя место её потомков в стеке.
+ * Updates the trigger without changing the stacking order of descendant layers.
  */
 export const updateLayerTrigger = (
   surface: HTMLElement,
@@ -200,7 +182,7 @@ export const updateLayerTrigger = (
     registry.updateTrigger(surface, trigger);
   } else {
     /**
-     * Реестр прототипа v1 предоставляет записи через snapshot.
+     * The v1 prototype exposes its layer entries through snapshot().
      */
     replaceTrigger(registry.snapshot(), surface, trigger);
   }
