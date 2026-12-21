@@ -15,15 +15,15 @@
   cursor: pointer;
   background-color: var(--crm-ui-kit-date-picker-input-background-color);
 }
-.empty {
-  --crm-ui-kit-date-picker-icon-row-height: var(--crm-ui-kit-date-picker-input-empty-content-height);
-}
 .icon {
-  margin-top: calc((var(--crm-ui-kit-date-picker-icon-row-height, var(--crm-ui-kit-date-picker-input-line-height)) - var(--crm-ui-kit-date-picker-input-icon-size)) / 2);
+  margin-top: calc((var(--crm-ui-kit-date-picker-input-line-height) - var(--crm-ui-kit-date-picker-input-icon-size)) / 2);
   flex: none;
   width: var(--crm-ui-kit-date-picker-input-icon-size);
   height: var(--crm-ui-kit-date-picker-input-icon-size);
   color: var(--crm-ui-kit-date-picker-input-icon-color);
+}
+.empty .icon {
+  margin-top: calc((var(--crm-ui-kit-date-picker-input-empty-content-height) - var(--crm-ui-kit-date-picker-input-icon-size)) / 2);
 }
 .input {
   flex: 1;

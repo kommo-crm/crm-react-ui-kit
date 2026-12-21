@@ -1,4 +1,8 @@
-import type { DatePickerRange, Selection } from './DatePicker.props';
+import type {
+  DatePickerRange,
+  DatePickerWeekStart,
+  Selection,
+} from './DatePicker.props';
 
 export const parseDay = (day: string) => new Date(day + 'T12:00:00.000Z');
 
@@ -37,6 +41,14 @@ export const isRange = (
   isDay(value.end) &&
   value.start <= value.end;
 
+/**
+ * Returns the first and last day of a selection; a single day is both.
+ */
+export const selectionEnds = (
+  value: Selection
+): [string | undefined, string | undefined] =>
+  typeof value === 'string' ? [value, value] : [value?.start, value?.end];
+
 export const offsetDay = (key: string, count: number) => {
   const date = parseDay(key);
 
@@ -49,14 +61,20 @@ export const offsetMonth = (key: string, count: number) => {
   const date = parseDay(key);
   const day = date.getUTCDate();
 
-  date.setUTCMonth(date.getUTCMonth() + count, 1);
-  const last = new Date(date);
-
-  last.setUTCMonth(last.getUTCMonth() + 1, 0);
-  date.setUTCDate(Math.min(day, last.getUTCDate()));
+  /**
+   * Day zero of the following month is the last day of the target month.
+   */
+  date.setUTCMonth(date.getUTCMonth() + count + 1, 0);
+  date.setUTCDate(Math.min(day, date.getUTCDate()));
 
   return dayKey(date);
 };
+
+/**
+ * Returns the first day of the week that contains the day.
+ */
+export const startOfWeek = (key: string, weekStart: DatePickerWeekStart) =>
+  offsetDay(key, -((parseDay(key).getUTCDay() + 7 - weekStart) % 7));
 
 const FIRST_DAY = '0001-01-01';
 const LAST_DAY = '9999-12-31';

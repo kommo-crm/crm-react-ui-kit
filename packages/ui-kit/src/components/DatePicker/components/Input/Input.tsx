@@ -11,13 +11,13 @@ import s from './DatePickerInput.module.css';
 
 const DisplayValue = createContext('');
 
-export const Icon = () => {
+const Icon = () => {
   return (
     <CalendarIcon className={s.icon} aria-hidden="true" focusable="false" />
   );
 };
 
-export const Value = () => {
+const Value = () => {
   const text = useContext(DisplayValue);
 
   return <span className={s.input}>{text}</span>;

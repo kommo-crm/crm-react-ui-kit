@@ -1,12 +1,4 @@
 :root {
-  --crm-ui-kit-color-quick-silver-gray: #909090;
-  --crm-ui-kit-color-pale-gray: #e8e8e8;
-  --crm-ui-kit-color-graphite-gray: #525152;
-  --crm-ui-kit-color-cornflower-blue: #508ef4;
-  --crm-ui-kit-palette-calendar-hover-background: var(--crm-ui-kit-color-anti-flash-white);
-  --crm-ui-kit-palette-calendar-range-background: var(--crm-ui-kit-color-anti-flash-white);
-  --crm-ui-kit-palette-calendar-selected-background: var(--crm-ui-kit-color-pale-gray);
-  --crm-ui-kit-palette-calendar-today-color: var(--crm-ui-kit-color-blueberry);
   --crm-ui-kit-base-font-size: 15px;
 
   --crm-ui-kit-color-white: #ffffff;
@@ -101,6 +93,10 @@
   --crm-ui-kit-color-mulled-wine: #53455d;
   --crm-ui-kit-color-apple-green: #e3f3ed;
   --crm-ui-kit-color-big-stone: #182a39;
+  --crm-ui-kit-color-quick-silver-gray: #909090;
+  --crm-ui-kit-color-pale-gray: #e8e8e8;
+  --crm-ui-kit-color-graphite-gray: #525152;
+  --crm-ui-kit-color-cornflower-blue: #508ef4;
 
   --crm-ui-kit-palette-text-primary: var(--crm-ui-kit-color-onyx);
   --crm-ui-kit-palette-text-secondary-light: var(
@@ -241,13 +237,13 @@
 
   --crm-ui-kit-palette-progress-bar-track-color: var(--crm-ui-kit-color-cultured);
   --crm-ui-kit-palette-progress-bar-fill-color: var(--crm-ui-kit-color-blueberry);
+  --crm-ui-kit-palette-calendar-hover-background: var(--crm-ui-kit-color-anti-flash-white);
+  --crm-ui-kit-palette-calendar-range-background: var(--crm-ui-kit-color-anti-flash-white);
+  --crm-ui-kit-palette-calendar-selected-background: var(--crm-ui-kit-color-pale-gray);
+  --crm-ui-kit-palette-calendar-today-color: var(--crm-ui-kit-color-blueberry);
 }
 
 :root[data-crm-ui-kit-theme='alternative'] {
-  --crm-ui-kit-palette-calendar-hover-background: var(--crm-ui-kit-color-onyx);
-  --crm-ui-kit-palette-calendar-range-background: var(--crm-ui-kit-color-onyx);
-  --crm-ui-kit-palette-calendar-selected-background: var(--crm-ui-kit-color-graphite-gray);
-  --crm-ui-kit-palette-calendar-today-color: var(--crm-ui-kit-color-cornflower-blue);
   --crm-ui-kit-palette-background-default: var(
     --crm-ui-kit-color-dark-gunmetal
   );
@@ -363,4 +359,8 @@
   --crm-ui-kit-palette-progress-bar-fill-color: var(
     --crm-ui-kit-color-metallic-blue
   );
+  --crm-ui-kit-palette-calendar-hover-background: var(--crm-ui-kit-color-onyx);
+  --crm-ui-kit-palette-calendar-range-background: var(--crm-ui-kit-color-onyx);
+  --crm-ui-kit-palette-calendar-selected-background: var(--crm-ui-kit-color-graphite-gray);
+  --crm-ui-kit-palette-calendar-today-color: var(--crm-ui-kit-color-cornflower-blue);
 }

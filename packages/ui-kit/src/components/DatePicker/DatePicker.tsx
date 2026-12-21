@@ -14,7 +14,7 @@ import { Popup } from './components/Popup/Popup';
 import { usePickerPopup } from './usePickerPopup';
 import { Trigger } from './components/Trigger/Trigger';
 import { Input } from './components/Input/Input';
-import { isDay, isRange } from './dates';
+import { calendarBounds, isDay, isRange, selectionEnds } from './dates';
 
 import s from './DatePicker.module.css';
 
@@ -44,16 +44,28 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
   const range = mode === 'range';
   const selected = (range ? isRange(raw) : isDay(raw)) ? (raw ?? null) : null;
   const popup = usePickerPopup(isOpen, isDefaultOpen, onOpen);
-  const start = typeof selected === 'string' ? selected : selected?.start;
-  const end = typeof selected === 'string' ? undefined : selected?.end;
+  const [start, end] = selectionEnds(selected);
   const signature = [popup.open, range, start, end].join('/');
   const [draft, setDraft] = useState<RangeDraft>({
     signature,
     day: null,
   });
   const themeClass = useThemeClassName(theme);
+  const limits = calendarBounds(
+    minDate,
+    maxDate,
+    range ? maxRangeDays : undefined
+  );
 
-  if (draft.signature !== signature) {
+  /**
+   * Limits are checked without narrowing by the draft: the narrowed interval
+   * always contains its own first day.
+   */
+  if (
+    draft.signature !== signature ||
+    (draft.day !== null &&
+      (!limits || draft.day < limits.minimum || draft.day > limits.maximum))
+  ) {
     setDraft({ signature, day: null });
   }
 

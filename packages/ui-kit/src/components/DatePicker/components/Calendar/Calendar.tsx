@@ -17,10 +17,13 @@ import {
   offsetDay,
   offsetMonth,
   parseDay,
+  selectionEnds,
+  startOfWeek,
   todayKey,
 } from '../../dates';
 
 import type { DatePickerCalendarProps } from './Calendar.props';
+import { focusActiveDay } from './focusActiveDay';
 
 import s from './DatePickerCalendar.module.css';
 
@@ -47,8 +50,6 @@ const keyboardTarget = (
   key: string,
   weekStart: DatePickerWeekStart
 ) => {
-  const weekday = (parseDay(day).getUTCDay() + 7 - weekStart) % 7;
-
   switch (key) {
     case 'ArrowRight':
       return offsetDay(day, 1);
@@ -59,9 +60,9 @@ const keyboardTarget = (
     case 'ArrowUp':
       return offsetDay(day, -7);
     case 'Home':
-      return offsetDay(day, -weekday);
+      return startOfWeek(day, weekStart);
     case 'End':
-      return offsetDay(day, 6 - weekday);
+      return offsetDay(startOfWeek(day, weekStart), 6);
     case 'PageUp':
       return offsetMonth(day, -1);
     case 'PageDown':
@@ -88,8 +89,7 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
       weekdayNames,
       weekStart,
     } = useDatePicker(DISPLAY_NAME);
-    const start = typeof value === 'string' ? value : value?.start;
-    const end = typeof value === 'string' ? value : value?.end;
+    const [start, end] = selectionEnds(value);
     const signature = [range, start, end].join(':');
     const today = todayKey();
     const bounds = calendarBounds(
@@ -133,10 +133,7 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
     }
 
     const first = active.slice(0, 7) + '-01';
-    const firstCell = offsetDay(
-      first,
-      -((parseDay(first).getUTCDay() + 7 - weekStart) % 7)
-    );
+    const firstCell = startOfWeek(first, weekStart);
     const caption = useId();
     const grid = useRef<HTMLDivElement>(null);
     const restoreFocus = useRef(false);
@@ -156,45 +153,24 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
       const container = grid.current;
 
       if (restoreFocus.current && container) {
-        const day = container.querySelector<HTMLButtonElement>(
-          'button[tabindex="0"]'
-        );
-
-        (day ?? container).focus();
+        focusActiveDay(container);
       }
     }, [active, weekStart, hasAvailableDates]);
-
-    useLayoutEffect(() => {
-      if (
-        pending &&
-        (!bounds || pending < bounds.minimum || pending > bounds.maximum)
-      ) {
-        setPending(null);
-      }
-    }, [pending, bounds, setPending]);
 
     const select = (day: string) => {
       setCursor(day);
 
       if (!range) {
         commit(day);
+      } else if (pending) {
+        const [from, to] = [pending, day].sort();
 
-        if (inPopup) {
-          popup.request(false, true);
-        }
-
-        return;
-      }
-
-      if (!pending) {
+        commit({ start: from, end: to });
+      } else {
         setPending(day);
 
         return;
       }
-
-      const [from, to] = [pending, day].sort();
-
-      commit({ start: from, end: to });
 
       if (inPopup) {
         popup.request(false, true);
@@ -230,9 +206,10 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
 
       event.preventDefault();
 
-      if (bounds && isDay(next) && clamp(next) !== active) {
-        restoreFocus.current = true;
-        setCursor(clamp(next));
+      const day = clamp(next);
+
+      if (bounds && isDay(next) && day !== active) {
+        setCursor(day);
       }
     };
 

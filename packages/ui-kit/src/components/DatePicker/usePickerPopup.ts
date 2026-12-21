@@ -9,12 +9,14 @@ import {
 
 import { getPageLayers } from '@ui-kit/lib/layers/pageLayers';
 
-const focusDay = (surface: HTMLDivElement | null) => {
-  const target =
-    surface?.querySelector<HTMLElement>('button[data-day][tabindex="0"]') ??
-    surface?.querySelector<HTMLElement>('[role="grid"]');
+import { focusActiveDay } from './components/Calendar/focusActiveDay';
 
-  target?.focus({ preventScroll: true });
+const focusDay = (surface: HTMLDivElement | null) => {
+  const grid = surface?.querySelector<HTMLElement>('[role="grid"]');
+
+  if (grid) {
+    focusActiveDay(grid, { preventScroll: true });
+  }
 };
 
 export const usePickerPopup = (
