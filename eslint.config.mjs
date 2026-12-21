@@ -21,6 +21,19 @@ import jest from 'eslint-plugin-jest';
 const WARN_UNTIL_FIXED = 'warn';
 
 /**
+ * Tool directives and build annotations depend on their original comment syntax.
+ */
+const commentDirectives = [
+  /^(?:eslint(?:$|\s|-disable\b|-enable\b|-env\b)|(?:globals?|exported)\s)/,
+  /^@ts-(?:check|nocheck|expect-error|ignore)\b/,
+  /^(?:(?:istanbul|c8|v8)\s+ignore\b|prettier-ignore\b)/,
+  /^\/\s*<(?:reference|amd-module|amd-dependency)\b/,
+  /^[#@]\s*source(?:Mapping)?URL=/,
+  /^(?:[#@]__(?:PURE|NO_SIDE_EFFECTS)__|webpack[A-Z]\w*\s*:|@vite-ignore\b)/,
+  /^@(?:license|preserve)\b/,
+];
+
+/**
  * @type {import{"eslint"}.Linter.FlatConfig[]}
  */
 export default tseslint.config(
@@ -181,7 +194,9 @@ export default tseslint.config(
       'no-unneeded-ternary': 2,
       'no-case-declarations': 2,
 
-      // Stylistic Issues
+      /**
+       * Stylistic Issues
+       */
 
       'brace-style': [
         2,
@@ -195,7 +210,9 @@ export default tseslint.config(
       '@stylistic/comma-spacing': 2,
       '@stylistic/comma-style': 2,
       '@stylistic/computed-property-spacing': 2,
-      // 'func-call-spacing': 2, // disabled because it is managed in prettier
+      /**
+       * 'func-call-spacing': 2, // disabled because it is managed in prettier
+       */
       'id-length': [
         2,
         {
@@ -329,7 +346,9 @@ export default tseslint.config(
       '@stylistic/semi-spacing': 2,
       '@stylistic/semi-style': [2, 'last'],
       '@stylistic/space-before-blocks': 2,
-      // '@stylistic/space-in-parens': 2, // disabled because it is managed in prettier
+      /**
+       * '@stylistic/space-in-parens': 2, // disabled because it is managed in prettier
+       */
       '@stylistic/space-infix-ops': 2,
       '@stylistic/space-unary-ops': [
         2,
@@ -349,14 +368,16 @@ export default tseslint.config(
       ],
       '@stylistic/switch-colon-spacing': 2,
       'unicode-bom': [2, 'never'],
-      // 'camelcase': [
-      //   2,
-      //   {
-      //     ignoreDestructuring: true,
-      //     properties: 'never',
-      //     allow: ['lang_id'],
-      //   },
-      // ],
+      /**
+       * 'camelcase': [
+       *   2,
+       *   {
+       *     ignoreDestructuring: true,
+       *     properties: 'never',
+       *     allow: ['lang_id'],
+       *   },
+       * ],
+       */
       'no-constant-condition': [2, { checkLoops: false }],
 
       /**
@@ -364,7 +385,9 @@ export default tseslint.config(
        */
 
       'no-restricted-syntax': [
-        // highlighting the console.warn and console.error
+        /**
+         * highlighting the console.warn and console.error
+         */
         'warn',
         {
           selector:
@@ -379,7 +402,9 @@ export default tseslint.config(
       ],
       '@typescript-eslint/no-explicit-any': 1,
 
-      /* REACT */
+      /**
+       * REACT
+       */
 
       'react/prop-types': 0,
       'react/react-in-jsx-scope': 0,
@@ -415,7 +440,9 @@ export default tseslint.config(
     },
   },
 
-  /* IMPORTS */
+  /**
+   * IMPORTS
+   */
 
   {
     files: ['**/*.{ts,tsx}'],
@@ -673,47 +700,54 @@ export default tseslint.config(
     },
   },
   {
-    /**
-     * Every comment is a multi-line JSDoc block; directives keep their own syntax.
-     * `maxLines` also catches a comment that a blank line separates from its code.
-     */
-    files: ['**/*.{js,mjs,cjs,ts,tsx,jsx}'],
-    settings: { jsdoc: { maxLines: 3 } },
+    files: ['**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}'],
+    plugins: {
+      'ui-kit-comments': {
+        rules: {
+          'jsdoc-block': {
+            meta: {
+              type: 'layout',
+              schema: [],
+              messages: { useBlock: 'Use a multi-line JSDoc comment.' },
+            },
+            create: (context) => ({
+              Program: () => {
+                for (const comment of context.sourceCode.getAllComments()) {
+                  if (comment.type !== 'Line' && comment.type !== 'Block') {
+                    continue;
+                  }
+
+                  if (
+                    comment.type === 'Block' &&
+                    comment.value.startsWith('*') &&
+                    comment.loc.start.line !== comment.loc.end.line
+                  ) {
+                    continue;
+                  }
+
+                  const value = comment.value.trimStart();
+
+                  if (
+                    (comment.type === 'Block' &&
+                      comment.value.startsWith('!')) ||
+                    commentDirectives.some((directive) => directive.test(value))
+                  ) {
+                    continue;
+                  }
+
+                  context.report({ loc: comment.loc, messageId: 'useBlock' });
+                }
+              },
+            }),
+          },
+        },
+      },
+    },
     rules: {
+      'ui-kit-comments/jsdoc-block': 'error',
       'jsdoc/multiline-blocks': [
         'error',
         { noSingleLineBlocks: true, singleLineTags: [] },
-      ],
-      '@stylistic/multiline-comment-style': [WARN_UNTIL_FIXED, 'starred-block'],
-      'jsdoc/convert-to-jsdoc-comments': [
-        WARN_UNTIL_FIXED,
-        {
-          contexts: [
-            ':statement',
-            'VariableDeclarator',
-            'Property',
-            'PropertyDefinition',
-            'MethodDefinition',
-            'TSPropertySignature',
-            'TSMethodSignature',
-            'TSEnumMember',
-            'SwitchCase',
-            'JSXAttribute',
-            'JSXElement',
-            'ArrayExpression > *',
-            'CallExpression > *',
-          ],
-          contextsBeforeAndAfter: [],
-          allowedPrefixes: [
-            '@ts-',
-            'istanbul ',
-            'c8 ',
-            'v8 ',
-            'eslint',
-            'prettier-',
-            '/ <reference',
-          ],
-        },
       ],
     },
   }

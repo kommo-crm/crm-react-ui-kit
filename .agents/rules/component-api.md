@@ -1,7 +1,7 @@
 ---
 paths:
-  - "packages/ui-kit/src/components/**/*.ts"
-  - "packages/ui-kit/src/components/**/*.tsx"
+  - 'packages/ui-kit/src/components/**/*.ts'
+  - 'packages/ui-kit/src/components/**/*.tsx'
 ---
 
 # Component API and behaviour
@@ -14,6 +14,7 @@ paths:
 - A stateful component supports both the controlled and the uncontrolled mode and stays in the mode it was mounted in.
 - A size is a separate theme, `<Component>Theme` and `<Component>SmallTheme`, not a `size` prop, as in `Checkbox` and `ButtonIcon`.
 - Every public prop has JSDoc that tells the consumer what the type does not show, plus `@default` when a default exists.
+- Write ordinary JS and TS comments as multi-line JSDoc blocks, including comments inside functions and at the end of a line. Keep tool directives such as `@ts-expect-error` and `eslint-disable-next-line` in their required syntax.
 - The type of an existing public prop, its default and its DOM output stay backward compatible. A planned breaking change is marked `@uikit-v2 Issue: #<number>` at its place in the code.
 - Code that relies on private behaviour of Radix or of another component carries a comment next to it: what it relies on and what breaks on upgrade.
 - Parts of a compound component share state through `createComponentContext` and set `displayName` to `Root.Part`.
