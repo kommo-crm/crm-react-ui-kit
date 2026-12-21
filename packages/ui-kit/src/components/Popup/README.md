@@ -1,6 +1,6 @@
 # Внутренний Popup
 
-DatePicker.Popup и ColorPicker.Content используют `import { Popup } from '@ui-kit/lib/Popup'` внутри UI-kit. Приложение по-прежнему импортирует только свой пикер. Popup создаёт одну немодальную панель на один триггер.
+DatePicker.Popup и ColorPicker.Content используют `import { Popup } from '@ui-kit/components/Popup'` внутри UI-kit. Приложение по-прежнему импортирует только свой пикер. Popup создаёт одну немодальную панель на один триггер.
 
 ## Контракт адаптера
 
@@ -32,7 +32,7 @@ DatePicker.Popup и ColorPicker.Content используют `import { Popup } f
 Фрагмент рендера существующего адаптера. Здесь `popup` и `themeClass` берутся из `useDatePicker('DatePicker.Popup')`, `ref` — публичный ref. `id`, `children` и `className` отделены от остальных атрибутов div.
 
 ```tsx
-import { Popup as AnchoredPopup } from '@ui-kit/lib/Popup';
+import { Popup as AnchoredPopup } from '@ui-kit/components/Popup';
 
 const panelRef = useMemo(
   () => mergeRefs<HTMLDivElement>(popup.surface, ref),

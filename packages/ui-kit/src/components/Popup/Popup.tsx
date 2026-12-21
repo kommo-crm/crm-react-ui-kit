@@ -72,7 +72,7 @@ const Panel = forwardRef<
         const focused = doc.activeElement;
 
         /**
-         * Дожидаемся коммита запроса Escape: владелец может оставить окно открытым.
+         * Restore focus only after the owner commits the Escape request.
          */
         flushSync(() => request(reason));
 

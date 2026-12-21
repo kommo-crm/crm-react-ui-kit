@@ -15,7 +15,7 @@ const getGap = (surface: HTMLElement, gap?: number) =>
   gap ?? (parseFloat(getComputedStyle(surface).scrollMarginTop) || 0);
 
 /**
- * Прокручивает обрезающих предков до края панели на выбранной стороне.
+ * Scrolls clipping ancestors to reveal the panel on its opening side.
  */
 const revealPanel = (
   anchor: HTMLElement,
@@ -56,7 +56,7 @@ const revealPanel = (
 };
 
 /**
- * Привязывает панель к триггеру в пределах его обрезающих предков.
+ * Positions the panel against its trigger within the clipping ancestors.
  */
 export const usePopupPosition = (
   anchor: HTMLElement,
