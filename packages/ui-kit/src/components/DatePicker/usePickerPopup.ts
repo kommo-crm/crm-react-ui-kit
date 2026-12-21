@@ -7,7 +7,7 @@ import {
   useState,
 } from 'react';
 
-import { pageLayers } from '@ui-kit/lib/layers/pageLayers';
+import { getPageLayers } from '@ui-kit/lib/layers/pageLayers';
 
 const focusDay = (surface: HTMLDivElement | null) => {
   const target =
@@ -75,7 +75,7 @@ export const usePickerPopup = (
     let tabFromInside = false;
 
     const handleKey = (event: KeyboardEvent) => {
-      const top = pageLayers(doc).snapshot().slice(-1)[0];
+      const top = getPageLayers(doc).snapshot().slice(-1)[0];
       const path = event.composedPath();
 
       tabFromInside =
