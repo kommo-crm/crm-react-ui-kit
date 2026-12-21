@@ -1,5 +1,4 @@
 import { Title, Meta, Canvas, Controls } from '@storybook/blocks';
-import { CodeBlock } from '@storybook-utils/components';
 import * as PillStories from './Pill.stories';
 import { i18n } from '@i18n';
 import ReactMarkdown from 'react-markdown';
@@ -8,11 +7,7 @@ import ReactMarkdown from 'react-markdown';
 
 <Title>Pill</Title>
 
-<Canvas of={PillStories.Default} />
-
-<ReactMarkdown>{'## ' + i18n.t('Usage')}</ReactMarkdown>
-
-<CodeBlock of={PillStories.Default} />
+<Canvas of={PillStories.Primary} sourceState="shown" />
 
 <ReactMarkdown>{'## ' + i18n.t('Props')}</ReactMarkdown>
 

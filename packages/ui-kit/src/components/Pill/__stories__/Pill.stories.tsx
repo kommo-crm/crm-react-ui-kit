@@ -8,58 +8,28 @@ import { i18n } from '@i18n';
 
 import {
   Pill,
-  PillSmallTheme,
-  PillTheme,
+  PillPrimarySmallTheme,
+  PillPrimaryTheme,
   type PillProps,
   type PillThemeType,
 } from '..';
 
 const VipTagTheme: PillThemeType = {
-  ...PillSmallTheme,
+  ...PillPrimarySmallTheme,
   '--crm-ui-kit-pill-border-color': '#10599D',
   '--crm-ui-kit-pill-overlay-color': '#10599D4D',
 };
 
 const PartnerTagTheme: PillThemeType = {
-  ...PillSmallTheme,
+  ...PillPrimarySmallTheme,
   '--crm-ui-kit-pill-border-color': '#6A0F49',
   '--crm-ui-kit-pill-overlay-color': '#6A0F494D',
 };
 
 const themeMap = {
-  PillTheme,
-  PillSmallTheme,
+  'Primary': PillPrimaryTheme,
+  'Primary Small': PillPrimarySmallTheme,
 };
-
-const USAGE = `
-import { Pill, PillSmallTheme } from '@kommo-crm/crm-react-ui-kit/Pill';
-
-const tagThemes = new Map();
-
-/**
- * Creates the theme of a tag color once. A color from data is checked
- * first: theme values go into a style element as is.
- */
-const getTagTheme = (color) => {
-  if (!/^[\\da-f]{6}$/i.test(color)) {
-    return PillSmallTheme;
-  }
-
-  if (!tagThemes.has(color)) {
-    tagThemes.set(color, {
-      ...PillSmallTheme,
-      '--crm-ui-kit-pill-border-color': \`#\${color}\`,
-      '--crm-ui-kit-pill-overlay-color': \`#\${color}4D\`,
-    });
-  }
-
-  return tagThemes.get(color);
-};
-
-function App() {
-  return <Pill theme={getTagTheme('10599D')}>${i18n.t('VIP')}</Pill>;
-}
-`;
 
 const ROW_STYLE: React.CSSProperties = {
   display: 'flex',
@@ -105,9 +75,6 @@ const meta = {
   title: 'Components/Pill',
   parameters: {
     ...CanvasCentered,
-    docs: {
-      source: { code: USAGE, language: 'jsx' },
-    },
   },
   component: Pill,
   argTypes: {
@@ -119,7 +86,7 @@ const meta = {
     children: { control: 'text' },
   },
   args: {
-    theme: PillTheme,
+    theme: PillPrimaryTheme,
     children: i18n.t('Value'),
     isInvalid: false,
     isDisabled: false,
@@ -130,11 +97,17 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/**
- * Renders the same pill as the usage example in the docs.
- */
-export const Default: Story = {
-  args: { theme: VipTagTheme, children: i18n.t('VIP') },
+export const Primary: Story = {
+  parameters: {
+    docs: {
+      source: {
+        language: 'tsx',
+        code: `import { Pill, PillPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Pill';
+
+<Pill theme={PillPrimaryTheme}>${i18n.t('Value')}</Pill>`,
+      },
+    },
+  },
 };
 
 /**
@@ -145,8 +118,8 @@ export const States: Story = {
   parameters: { controls: { exclude: /^(theme|is.*)$/ } },
   render: (props) => (
     <div style={COLUMN_STYLE}>
-      {renderStates({ ...props, theme: PillTheme })}
-      {renderStates({ ...props, theme: PillSmallTheme })}
+      {renderStates({ ...props, theme: PillPrimaryTheme })}
+      {renderStates({ ...props, theme: PillPrimarySmallTheme })}
     </div>
   ),
   play: ({ canvasElement }) => {
@@ -164,7 +137,7 @@ export const TagColors: Story = {
       <Pill {...props} theme={PartnerTagTheme}>
         {i18n.t('Partner')}
       </Pill>
-      <Pill {...props} theme={PillSmallTheme}>
+      <Pill {...props} theme={PillPrimarySmallTheme}>
         {i18n.t('Lead')}
       </Pill>
     </div>
@@ -177,23 +150,23 @@ export const Ellipsis: Story = {
   render: (props) => (
     <div style={COLUMN_STYLE}>
       <div style={NARROW_PARENT_STYLE}>
-        <Pill {...props} theme={PillSmallTheme} />
+        <Pill {...props} theme={PillPrimarySmallTheme} />
       </div>
       <div style={NARROW_PARENT_STYLE}>
-        <Pill {...props} theme={PillTheme} />
+        <Pill {...props} theme={PillPrimaryTheme} />
       </div>
     </div>
   ),
 };
 
-export const PillThemeStory: Story = {
+export const PrimaryStates: Story = {
   tags: ['!dev'],
-  args: { theme: PillTheme },
+  args: { theme: PillPrimaryTheme },
   render: renderStates,
 };
 
-export const PillSmallThemeStory: Story = {
+export const PrimarySmallStates: Story = {
   tags: ['!dev'],
-  args: { theme: PillSmallTheme },
+  args: { theme: PillPrimarySmallTheme },
   render: renderStates,
 };
