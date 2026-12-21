@@ -25,4 +25,8 @@ export interface PlaygroundProps
    * Whether the example limits the selectable dates.
    */
   withBounds?: boolean;
+  /**
+   * Whether the example starts without a selected date.
+   */
+  isEmpty?: boolean;
 }

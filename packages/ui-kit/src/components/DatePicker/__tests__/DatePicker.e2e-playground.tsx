@@ -14,6 +14,7 @@ export const DatePickerPlayground = ({
   weekStart = 1,
   withCustomTrigger,
   withBounds,
+  isEmpty,
 }: PlaygroundProps) => {
   const initial = isRange
     ? {
@@ -21,7 +22,7 @@ export const DatePickerPlayground = ({
         defaultValue: { start: '2026-10-06', end: '2026-10-10' },
         maxRangeDays: withBounds ? 7 : undefined,
       }
-    : { mode: 'single' as const, defaultValue: '2026-10-06' };
+    : { mode: 'single' as const, defaultValue: isEmpty ? null : '2026-10-06' };
 
   return (
     <ComponentPlayground appearance={appearance} props={{ isRange }}>

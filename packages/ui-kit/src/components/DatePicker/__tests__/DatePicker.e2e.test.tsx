@@ -2,6 +2,7 @@ import React from 'react';
 import { expect, type Locator } from '@playwright/test';
 
 import { test } from '@crm-react-ui-kit-e2e/test';
+import { Appearance } from '@ui-kit/lib/appearance';
 import { Platform } from '@ui-kit/lib/platform';
 
 import {
@@ -21,6 +22,259 @@ const measureGap = async (anchor: Locator, dialog: Locator, above = false) => {
     panel.x - field.x,
     above ? field.y - panel.y - panel.height : panel.y - field.y - field.height,
   ];
+};
+
+/**
+ * Colors of the mockup variables in the light and the dark mode.
+ */
+const COLORS = {
+  [Appearance.DEFAULT]: {
+    surface: 'rgb(255, 255, 255)',
+    border: 'rgb(227, 227, 227)',
+    text: 'rgb(54, 59, 68)',
+    muted: 'rgb(146, 152, 155)',
+    hover: 'rgb(242, 242, 242)',
+    range: 'rgb(242, 242, 242)',
+    selected: 'rgb(232, 232, 232)',
+    today: 'rgb(76, 139, 247)',
+  },
+  [Appearance.ALTERNATIVE]: {
+    surface: 'rgb(21, 48, 67)',
+    border: 'rgb(40, 72, 96)',
+    text: 'rgb(242, 242, 242)',
+    muted: 'rgb(127, 139, 164)',
+    hover: 'rgb(54, 59, 68)',
+    range: 'rgb(54, 59, 68)',
+    selected: 'rgb(82, 81, 82)',
+    today: 'rgb(80, 142, 244)',
+  },
+};
+
+const ICON_COLOR = 'rgb(144, 144, 144)';
+const TRANSPARENT = 'rgba(0, 0, 0, 0)';
+
+/**
+ * Border width plus padding of the calendar window.
+ */
+const INSET = 11;
+
+const expectStyles = async (
+  target: Locator,
+  styles: Record<string, string>
+) => {
+  for (const [name, value] of Object.entries(styles)) {
+    await expect(target).toHaveCSS(name, value);
+  }
+};
+
+/**
+ * Returns the position of `target` inside `origin` and its size.
+ */
+const offsetIn = async (target: Locator, origin: Locator) => {
+  const [box, base] = await Promise.all([
+    target.boundingBox(),
+    origin.boundingBox(),
+  ]);
+
+  return [box!.x - base!.x, box!.y - base!.y, box!.width, box!.height].map(
+    (value) => Math.round(value * 10) / 10
+  );
+};
+
+const corners = (radius: [string, string, string, string]) => ({
+  'border-top-left-radius': radius[0],
+  'border-top-right-radius': radius[1],
+  'border-bottom-right-radius': radius[2],
+  'border-bottom-left-radius': radius[3],
+});
+
+/**
+ * Checks the background, the text color and the weight of a day.
+ */
+const expectDay = (
+  day: Locator,
+  background: string,
+  color: string,
+  weight: '400' | '700'
+) =>
+  expectStyles(day, {
+    'background-color': background,
+    color,
+    'font-weight': weight,
+  });
+
+/**
+ * Checks the field surface that stays the same when the calendar opens.
+ */
+const expectFieldSurface = (field: Locator, appearance: Appearance) =>
+  expectStyles(field, {
+    'border-top-width': '1px',
+    'border-top-style': 'solid',
+    'border-top-color': COLORS[appearance].border,
+    ...corners(['4px', '4px', '4px', '4px']),
+    'background-color': COLORS[appearance].surface,
+    'box-shadow': 'none',
+    'opacity': '1',
+  });
+
+/**
+ * Checks the field, the calendar window, the caption, the weekdays and the
+ * day grid against the mockup numbers.
+ */
+const expectMockupLayout = async (
+  field: Locator,
+  dialog: Locator,
+  appearance: Appearance
+) => {
+  const colors = COLORS[appearance];
+  const icon = field.locator('svg');
+  const value = field.locator('span').first();
+  const calendar = dialog.getByRole('group');
+  const previous = dialog.getByRole('button', { name: 'Previous month' });
+  const next = dialog.getByRole('button', { name: 'Next month' });
+  const caption = previous.locator('..');
+  const title = caption.locator('span');
+  const weekdays = dialog.getByText('Mo', { exact: true }).locator('..');
+  const weekday = weekdays.locator('span').first();
+  const grid = dialog.getByRole('grid');
+  const day = dialog.getByRole('button', { name: '2026-10-01' });
+
+  expect(await offsetIn(field, field)).toEqual([0, 0, 239, 35]);
+  await expectFieldSurface(field, appearance);
+  await expectStyles(field, {
+    'padding-top': '7px',
+    'padding-right': '9px',
+    'padding-bottom': '7px',
+    'padding-left': '9px',
+    'gap': '8px',
+  });
+  expect(await offsetIn(icon, field)).toEqual([10, 12.5, 11, 11]);
+  await expect(icon).toHaveCSS('color', ICON_COLOR);
+  expect(await offsetIn(value, field)).toEqual([29, 8, 200, 20]);
+  await expectStyles(value, {
+    'font-size': '15px',
+    'line-height': '20px',
+    'font-weight': '400',
+    'letter-spacing': 'normal',
+    'color': colors.text,
+    'text-align': 'start',
+    'white-space': 'nowrap',
+    'text-overflow': 'ellipsis',
+  });
+
+  expect(await offsetIn(calendar, field)).toEqual([0, 37, 239, 237]);
+  await expectStyles(calendar, {
+    'padding-top': '10px',
+    'padding-right': '10px',
+    'padding-bottom': '10px',
+    'padding-left': '10px',
+    'gap': '4px',
+    'border-top-width': '1px',
+    'border-top-style': 'solid',
+    'border-top-color': colors.border,
+    'background-color': colors.surface,
+    'box-shadow': 'none',
+    ...corners(['3px', '3px', '3px', '3px']),
+  });
+
+  expect(await offsetIn(caption, calendar)).toEqual([INSET, INSET, 217, 18]);
+  await expect(caption).toHaveCSS('column-gap', '8px');
+  expect(await offsetIn(previous, caption)).toEqual([0, 0, 20, 20]);
+  expect(await offsetIn(next, caption)).toEqual([197, 0, 20, 20]);
+
+  for (const arrow of [previous, next]) {
+    const chevron = arrow.locator('svg');
+
+    await expectStyles(arrow, {
+      'background-color': TRANSPARENT,
+      'border-top-style': 'none',
+      ...corners(['0px', '0px', '0px', '0px']),
+      'color': colors.text,
+    });
+    expect(await offsetIn(chevron, arrow)).toEqual([8, 5.5, 4, 9]);
+    await expect(chevron).toHaveCSS('stroke-width', '1px');
+    await expectStyles(chevron.locator('path'), {
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
+    });
+  }
+
+  expect(await offsetIn(title, caption)).toEqual([28, 0, 161, 20]);
+  await expect(title).toHaveText('October 2026');
+  await expectStyles(title, {
+    'font-size': '15px',
+    'line-height': '20px',
+    'font-weight': '400',
+    'color': colors.text,
+    'text-align': 'center',
+  });
+
+  expect(await offsetIn(weekdays, calendar)).toEqual([
+    INSET,
+    INSET + 22,
+    217,
+    15,
+  ]);
+  await expect(weekdays).toHaveCSS('padding-bottom', '1px');
+  await expect(weekdays.locator('span')).toHaveText([
+    'Mo',
+    'Tu',
+    'We',
+    'Th',
+    'Fr',
+    'Sa',
+    'Su',
+  ]);
+  expect(await offsetIn(weekday, weekdays)).toEqual([0, 0, 31, 14]);
+  await expectStyles(weekday, {
+    'padding-top': '4px',
+    'padding-right': '3px',
+    'padding-bottom': '0px',
+    'padding-left': '3px',
+    'font-size': '8px',
+    'line-height': '10px',
+    'font-weight': '400',
+    'color': colors.text,
+    'text-align': 'center',
+  });
+
+  expect(await offsetIn(grid, calendar)).toEqual([INSET, INSET + 41, 217, 174]);
+
+  for (const row of await grid.getByRole('row').all()) {
+    expect((await row.boundingBox())!.height).toBe(29);
+  }
+
+  expect(await offsetIn(day, day)).toEqual([0, 0, 31, 29]);
+  await expectStyles(day, {
+    'padding-top': '2px',
+    'padding-right': '3px',
+    'padding-bottom': '2px',
+    'padding-left': '3px',
+    ...corners(['20px', '20px', '20px', '20px']),
+    'font-size': '13px',
+    'line-height': '16px',
+    'letter-spacing': 'normal',
+    'text-align': 'center',
+    'border-top-style': 'none',
+    'box-shadow': 'none',
+  });
+  await expectDay(day, TRANSPARENT, colors.text, '400');
+
+  for (const outside of ['2026-09-28', '2026-11-01']) {
+    await expectDay(
+      dialog.getByRole('button', { name: outside }),
+      TRANSPARENT,
+      colors.muted,
+      '400'
+    );
+  }
+
+  await expectDay(
+    dialog.getByRole('button', { name: '2026-10-05' }),
+    TRANSPARENT,
+    colors.today,
+    '700'
+  );
 };
 
 test.skip(
@@ -47,6 +301,7 @@ test.describe('DatePicker', () => {
         const dialog = page.getByRole('dialog');
 
         await expect(dialog).toHaveCount(0);
+        await expectFieldSurface(field, appearance);
         await field.click();
         await expect.poll(() => measureGap(field, dialog)).toEqual([0, 2]);
         await expect(page.getByRole('row')).toHaveCount(6);
@@ -60,6 +315,61 @@ test.describe('DatePicker', () => {
         );
         await page.mouse.move(0, 0);
         await page.evaluate(() => document.fonts.ready);
+        const colors = COLORS[appearance];
+        const dayButton = (date: string) =>
+          page.getByRole('button', { name: date, exact: true });
+        const dayCell = (date: string) =>
+          page.getByRole('gridcell').filter({ has: dayButton(date) });
+
+        await expect(field).toContainText(
+          isRange ? '06.10.2026 - 10.10.2026' : '06.10.2026'
+        );
+        await expectMockupLayout(field, dialog, appearance);
+
+        if (isRange) {
+          await expectStyles(dayCell('2026-10-06'), {
+            'background-color': colors.range,
+            ...corners(['14.5px', '0px', '0px', '14.5px']),
+          });
+          await expectDay(
+            dayButton('2026-10-06'),
+            colors.selected,
+            colors.text,
+            '700'
+          );
+          await expectStyles(dayCell('2026-10-08'), {
+            'background-color': colors.range,
+            ...corners(['0px', '0px', '0px', '0px']),
+          });
+          await expectDay(
+            dayButton('2026-10-08'),
+            TRANSPARENT,
+            colors.text,
+            '400'
+          );
+          await expectStyles(dayCell('2026-10-10'), {
+            'background-color': colors.range,
+            ...corners(['0px', '14.5px', '14.5px', '0px']),
+          });
+          await expectDay(
+            dayButton('2026-10-10'),
+            colors.selected,
+            colors.text,
+            '700'
+          );
+        } else {
+          await expect(dayCell('2026-10-06')).toHaveCSS(
+            'background-color',
+            TRANSPARENT
+          );
+          await expectDay(
+            dayButton('2026-10-06'),
+            colors.selected,
+            colors.text,
+            '700'
+          );
+        }
+
         const box = (await field.boundingBox())!;
         const panel = (await dialog.boundingBox())!;
 
@@ -68,6 +378,29 @@ test.describe('DatePicker', () => {
             clip: { ...box, height: panel.y + panel.height - box.y },
           })
         ).toMatchSnapshot(getSnapshotFileName(), toMatchSnapshot);
+        /**
+         * Hover styles sit under `@media (hover: hover)`, and headless Firefox
+         * reports no hover pointer, so it shows no hover background.
+         */
+        const canHover = await page.evaluate(
+          () => matchMedia('(hover: hover)').matches
+        );
+        const hovered = isRange
+          ? ([
+              ['2026-10-06', colors.text, '700'],
+              ['2026-10-08', colors.text, '400'],
+              ['2026-10-10', colors.text, '700'],
+            ] as const)
+          : ([
+              ['2026-10-01', colors.text, '400'],
+              ['2026-10-05', colors.today, '700'],
+            ] as const);
+
+        for (const [date, color, weight] of canHover ? hovered : []) {
+          await dayButton(date).hover();
+          await expectDay(dayButton(date), colors.hover, color, weight);
+        }
+
         const day = page.getByRole('button', { name: '2026-10-12' });
 
         await day.click();
@@ -104,6 +437,7 @@ test.describe('DatePicker', () => {
     page,
     appearance,
   }) => {
+    await page.clock.setFixedTime(new Date('2026-10-07T12:00:00Z'));
     const picker = await mount(
       <DatePickerPlayground
         isRange
@@ -138,8 +472,20 @@ test.describe('DatePicker', () => {
         name: `2026-10-${String(date).padStart(2, '0')}`,
       });
 
+    const colors = COLORS[appearance];
+
     await expect(day(4)).toBeDisabled();
     await expect(day(21)).toBeDisabled();
+
+    for (const disabled of [day(4), day(21)]) {
+      await expectDay(disabled, TRANSPARENT, colors.muted, '400');
+    }
+
+    await expect(page.getByRole('gridcell').filter({ has: day(7) })).toHaveCSS(
+      'background-color',
+      colors.range
+    );
+    await expectDay(day(7), TRANSPARENT, colors.today, '700');
     await day(10).click();
     await expect(day(5)).toBeEnabled();
     await expect(day(16)).toBeEnabled();
@@ -158,6 +504,8 @@ test.describe('DatePicker', () => {
       i === 9 ? 'Octubre' : ''
     );
     const props = { appearance, withCustomTrigger: true, isRange: false };
+
+    await page.clock.setFixedTime(new Date('2026-10-06T12:00:00Z'));
     const picker = await mount(
       <DatePickerPlayground {...props} weekStart={0} />
     );
@@ -167,6 +515,12 @@ test.describe('DatePicker', () => {
     await expect(
       page.getByRole('button', { name: '2026-10-06' })
     ).toBeFocused();
+    await expectDay(
+      page.getByRole('button', { name: '2026-10-06' }),
+      COLORS[appearance].selected,
+      COLORS[appearance].today,
+      '700'
+    );
     await page.keyboard.press('Home');
     await expect(
       page.getByRole('button', { name: '2026-10-04' })
@@ -196,6 +550,35 @@ test.describe('DatePicker', () => {
     ).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(trigger).toBeFocused();
+  });
+
+  test('empty field and a disabled today', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await page.clock.setFixedTime(new Date('2026-10-04T12:00:00Z'));
+    await mount(
+      <DatePickerPlayground
+        isRange={false}
+        isEmpty
+        withBounds
+        appearance={appearance}
+      />
+    );
+    const field = page.getByRole('button', { name: 'Date', exact: true });
+    const calendar = page.getByRole('dialog').getByRole('group');
+    const today = page.getByRole('button', { name: '2026-10-04' });
+
+    await expect(field.locator('span').first()).toHaveText('');
+    expect(await offsetIn(field, field)).toEqual([0, 0, 239, 35]);
+    expect(await offsetIn(field.locator('svg'), field)).toEqual([
+      10, 12, 11, 11,
+    ]);
+    await field.click();
+    await expectStyles(calendar, corners(['4px', '4px', '4px', '4px']));
+    await expect(today).toBeDisabled();
+    await expectDay(today, TRANSPARENT, COLORS[appearance].muted, '400');
   });
 
   test('places the popup below, above or below with scrolling', async ({
