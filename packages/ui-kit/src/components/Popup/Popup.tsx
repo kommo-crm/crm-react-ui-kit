@@ -2,7 +2,10 @@ import React, { forwardRef, useLayoutEffect, useMemo, useRef } from 'react';
 import { flushSync } from 'react-dom';
 
 import { Portal } from '@ui-kit/components/Portal';
-import { pageLayers, updateLayerTrigger } from '@ui-kit/lib/layers/pageLayers';
+import {
+  getPageLayers,
+  updateLayerTrigger,
+} from '@ui-kit/lib/layers/pageLayers';
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import type { PopupProps } from './Popup.props';
@@ -57,7 +60,7 @@ const Panel = forwardRef<
       return;
     }
 
-    return pageLayers(doc).register({
+    return getPageLayers(doc).register({
       trigger: latest.current.anchor,
       surface: panel,
       requestClose: (reason) => {
