@@ -23,6 +23,7 @@ export type SelectSearchScenario =
   | 'longEmpty'
   | 'longError'
   | 'closed'
+  | 'closedThemeTop'
   | 'retry'
   | 'loadMore'
   | 'nested';

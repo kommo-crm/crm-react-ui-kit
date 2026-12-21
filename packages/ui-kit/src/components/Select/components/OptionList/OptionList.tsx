@@ -370,6 +370,28 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     [options, isListbox, listId]
   );
 
+  /**
+   * A press on the scrollbar targets the scroll area itself. It keeps the focus
+   * in the field or the list: the scroll area is not a part to type into.
+   */
+  useEffect(() => {
+    const viewport = viewportRef.current;
+
+    if (!viewport) {
+      return undefined;
+    }
+
+    const handleMouseDown = (event: MouseEvent) => {
+      if (event.target === viewport) {
+        event.preventDefault();
+      }
+    };
+
+    viewport.addEventListener('mousedown', handleMouseDown);
+
+    return () => viewport.removeEventListener('mousedown', handleMouseDown);
+  }, [isHidden]);
+
   if (isHidden) {
     return null;
   }

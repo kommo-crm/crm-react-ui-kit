@@ -74,6 +74,10 @@ interface TestSelectProps {
   width?: number;
   isOpenedByDefault?: boolean;
   onLoadMore?: () => void;
+  /**
+   * Theme of the list.
+   */
+  listTheme?: typeof SelectListTheme;
 }
 
 const FIELD = [
@@ -103,6 +107,7 @@ const TestSelect = (props: TestSelectProps) => {
     width = 300,
     isOpenedByDefault = true,
     onLoadMore,
+    listTheme = SelectListTheme,
   } = props;
 
   return (
@@ -117,7 +122,7 @@ const TestSelect = (props: TestSelectProps) => {
           <Select.Value placeholder="Currency" />
           <Select.Arrow theme={SelectArrowTheme} />
         </Select.Button>
-        <Select.List theme={SelectListTheme} className={SEARCH_LIST_CLASS_NAME}>
+        <Select.List theme={listTheme} className={SEARCH_LIST_CLASS_NAME}>
           <Select.Search
             theme={SelectSearchTheme}
             {...(query === undefined ? {} : { value: query })}
@@ -320,6 +325,16 @@ const renderScenario = (scenario: SelectSearchScenario) => {
       );
     case 'closed':
       return <TestSelect isOpenedByDefault={false} />;
+    case 'closedThemeTop':
+      return (
+        <TestSelect
+          isOpenedByDefault={false}
+          listTheme={{
+            ...SelectListTheme,
+            '--crm-ui-kit-list-top': '40px',
+          }}
+        />
+      );
     case 'retry':
       return (
         <TestSelect

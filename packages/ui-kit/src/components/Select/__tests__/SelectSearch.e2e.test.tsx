@@ -143,6 +143,40 @@ test.describe('Select Search Behaviour', () => {
     expect(await button.evaluate(bounds)).toEqual(closed);
   });
 
+  test('the top of the list theme does not move the search panel off the design', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectSearchPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'closedThemeTop' }}
+      />
+    );
+
+    const button = page.locator(`.${SEARCH_SELECT_CLASS_NAME} button`);
+
+    const bounds = (element: Element) => {
+      const { left, right, top, width } = element.getBoundingClientRect();
+
+      return { left, right, top, width };
+    };
+
+    const closed = await button.evaluate(bounds);
+
+    await button.click();
+    await expect(getInput(page)).toBeVisible();
+    await expect
+      .poll(() => getBox(page).evaluate(bounds))
+      .toEqual({
+        left: closed.left - 16,
+        right: closed.right,
+        top: closed.top - 1,
+        width: closed.width + 16,
+      });
+    expect(await button.evaluate(bounds)).toEqual(closed);
+  });
   test('a click inside the outer panel closes only the nested one while the outer Select renders a new onOpenChange', async ({
     mount,
     page,

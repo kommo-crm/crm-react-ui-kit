@@ -141,13 +141,47 @@ describe('Select panel interactions', () => {
     fireEvent.pointerDown(input);
     fireEvent.mouseDown(input);
     fireEvent.mouseUp(document.body);
-    fireEvent.click(document.body);
+    fireEvent.click(document.body, { detail: 1 });
     expect(screen.getByRole('combobox')).toBeVisible();
 
     fireEvent.pointerDown(document.body);
     fireEvent.mouseDown(document.body);
-    fireEvent.click(document.body);
+    fireEvent.click(document.body, { detail: 1 });
     expect(screen.queryByRole('combobox')).toBeNull();
+  });
+
+  it('closes on a click outside without a press after a press inside', async () => {
+    render(
+      <>
+        <Panel>
+          <Field />
+        </Panel>
+        <button type="button">Outside</button>
+      </>
+    );
+    await flushOutsideClickStack();
+
+    const input = screen.getByRole('combobox');
+
+    fireEvent.pointerDown(input);
+    fireEvent.mouseDown(input);
+    fireEvent.click(input, { detail: 1 });
+    act(() => screen.getByRole('button', { name: 'Outside' }).click());
+    expect(screen.queryByRole('combobox')).toBeNull();
+  });
+
+  it('keeps the focus in the field on a press on the scrollbar of the options', () => {
+    render(
+      <Panel>
+        <Field />
+      </Panel>
+    );
+
+    const list = screen.getByRole('listbox');
+    const viewport = list.parentElement as HTMLElement;
+
+    expect(fireEvent.mouseDown(viewport)).toBe(false);
+    expect(fireEvent.mouseDown(screen.getByRole('option'))).toBe(true);
   });
 
   it('restores keyboard navigation when the focused Retry control disappears', async () => {

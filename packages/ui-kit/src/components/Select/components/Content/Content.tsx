@@ -189,9 +189,17 @@ export const Content = (props: ContentProps) => {
   }, [isOpened]);
 
   const closeOnOutsideClick = (event: MouseEvent) => {
+    const isDragOut = pressStartedInside.current && event.detail !== 0;
+
+    /**
+     * A click ends the press. A click without a press, e.g. `element.click()`,
+     * has `detail` 0 and does not belong to the previous press.
+     */
+    pressStartedInside.current = false;
+
     if (
       boxRef.current &&
-      !pressStartedInside.current &&
+      !isDragOut &&
       !insideClicks.has(event) &&
       !event.composedPath().includes(boxRef.current) &&
       !(
