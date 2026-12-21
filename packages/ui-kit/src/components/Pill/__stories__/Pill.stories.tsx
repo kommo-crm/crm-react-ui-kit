@@ -11,20 +11,7 @@ import {
   PillPrimarySmallTheme,
   PillPrimaryTheme,
   type PillProps,
-  type PillThemeType,
 } from '..';
-
-const VipTagTheme: PillThemeType = {
-  ...PillPrimarySmallTheme,
-  '--crm-ui-kit-pill-border-color': '#10599D',
-  '--crm-ui-kit-pill-overlay-color': '#10599D4D',
-};
-
-const PartnerTagTheme: PillThemeType = {
-  ...PillPrimarySmallTheme,
-  '--crm-ui-kit-pill-border-color': '#6A0F49',
-  '--crm-ui-kit-pill-overlay-color': '#6A0F494D',
-};
 
 const themeMap = {
   'Primary': PillPrimaryTheme,
@@ -125,23 +112,6 @@ export const States: Story = {
   play: ({ canvasElement }) => {
     canvasElement.querySelector<HTMLElement>('[tabindex="-1"]')?.focus();
   },
-};
-
-export const TagColors: Story = {
-  parameters: { controls: { exclude: /^(theme|children)$/ } },
-  render: (props) => (
-    <div style={ROW_STYLE}>
-      <Pill {...props} theme={VipTagTheme}>
-        {i18n.t('VIP')}
-      </Pill>
-      <Pill {...props} theme={PartnerTagTheme}>
-        {i18n.t('Partner')}
-      </Pill>
-      <Pill {...props} theme={PillPrimarySmallTheme}>
-        {i18n.t('Lead')}
-      </Pill>
-    </div>
-  ),
 };
 
 export const Ellipsis: Story = {

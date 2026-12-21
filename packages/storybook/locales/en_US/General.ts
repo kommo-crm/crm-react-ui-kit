@@ -29,7 +29,6 @@ export default {
   'Directions': 'Directions',
   'Modes': 'Modes',
   'Vertical Menu': 'Vertical Menu',
-  'Tag Colors': 'Tag Colors',
   'Type': 'Type',
 
   /**
@@ -221,6 +220,4 @@ export default {
    * Pill
    */
   'Focus on click': 'Focus on click',
-  'VIP': 'VIP',
-  'Partner': 'Partner',
 };
