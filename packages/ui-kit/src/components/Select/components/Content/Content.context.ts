@@ -1,12 +1,13 @@
 import {
   createContext,
+  type ForwardedRef,
   type KeyboardEventHandler,
   type RefObject,
 } from 'react';
 
 import { createComponentContext } from '@ui-kit/lib/react';
 
-import { CONTENT_DISPLAY_NAME } from '../../Select.parts';
+import { LIST_DISPLAY_NAME } from '../../Select.parts';
 
 import { type SelectFilter } from '../../Select.types';
 
@@ -64,13 +65,17 @@ export interface SelectListContextProps extends ListNavigation {
    */
   listRef: RefObject<HTMLUListElement>;
   /**
+   * Ref of `Select.List` forwarded to the `ul`.
+   */
+  optionsRef: ForwardedRef<HTMLUListElement>;
+  /**
    * Id of the `ul` with the options for `aria-controls` of a search field.
    */
   listId: string;
   /**
-   * Registers the id supplied by the viewport.
+   * Registers the id supplied by `Select.Options`.
    */
-  setViewportId: (id: string | undefined) => void;
+  setOptionsId: (id: string | undefined) => void;
   /**
    * Sets the navigation of the options; null when they are gone.
    */
@@ -115,7 +120,7 @@ const getOptionId = (listId: string, index: number) => {
 };
 
 const [SelectListProvider, useSelectListContext] =
-  createComponentContext<SelectListContextProps>(CONTENT_DISPLAY_NAME);
+  createComponentContext<SelectListContextProps>(LIST_DISPLAY_NAME);
 
 /**
  * Flag context: true inside a list box.

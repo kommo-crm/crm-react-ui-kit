@@ -5,7 +5,6 @@ import type { EmptyValueItem } from './components/Item';
 
 import { ItemProps } from './components/Item/Item.props';
 import { ListProps } from './components/List/List.props';
-import { ContentProps } from './components/Content/Content.props';
 import { OptionListProps } from './components/OptionList/OptionList.props';
 import { SelectSearchProps } from './components/Search/Search.props';
 import { SelectLoadingProps } from './components/Loading/Loading.props';
@@ -123,20 +122,15 @@ export type SelectType = React.ForwardRefExoticComponent<
   SelectProps & React.RefAttributes<HTMLDivElement>
 > & {
   /**
-   * List component.
+   * Dropdown with direct items or composed with a search field and options.
    */
-  List: React.ForwardRefExoticComponent<ListProps>;
-  /**
-   * List box component: the border, the portal, the placement and
-   * the closing on a click outside or a focus leave.
-   */
-  Content: React.ForwardRefExoticComponent<
-    ContentProps & React.RefAttributes<HTMLDivElement>
+  List: React.ForwardRefExoticComponent<
+    ListProps & React.RefAttributes<HTMLUListElement>
   >;
   /**
    * Options component inside the list box: the options under the scroll bar.
    */
-  Viewport: React.ForwardRefExoticComponent<
+  Options: React.ForwardRefExoticComponent<
     OptionListProps & React.RefAttributes<HTMLUListElement>
   >;
   /**

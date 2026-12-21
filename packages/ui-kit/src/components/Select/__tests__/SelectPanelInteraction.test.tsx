@@ -25,20 +25,20 @@ const Panel = ({
   onChange,
 }: {
   children?: ReactNode;
-  onKeyDown?: React.KeyboardEventHandler<HTMLDivElement>;
+  onKeyDown?: React.KeyboardEventHandler<HTMLUListElement>;
   onChange?: () => void;
 }) => (
   <Select theme={SelectRootTheme} isDefaultOpen onChange={onChange}>
     <Select.Button theme={SelectButtonLightTheme}>Open</Select.Button>
-    <Select.Content theme={SelectListTheme} onKeyDown={onKeyDown}>
+    <Select.List theme={SelectListTheme}>
       {children}
-      <Select.Viewport>
+      <Select.Options onKeyDown={onKeyDown}>
         <Select.Item
           theme={SelectItemTheme}
           item={{ value: 1, option: 'One' }}
         />
-      </Select.Viewport>
-    </Select.Content>
+      </Select.Options>
+    </Select.List>
   </Select>
 );
 
@@ -105,10 +105,10 @@ describe('Select panel interactions', () => {
         <Field />
         <Select theme={SelectRootTheme}>
           <Select.Button theme={SelectButtonLightTheme}>Inner</Select.Button>
-          <Select.Content theme={SelectListTheme} container={document.body}>
+          <Select.List theme={SelectListTheme} container={document.body}>
             <Field label="Inner query" />
-            <Select.Viewport>{[]}</Select.Viewport>
-          </Select.Content>
+            <Select.Options>{[]}</Select.Options>
+          </Select.List>
         </Select>
       </Panel>
     );

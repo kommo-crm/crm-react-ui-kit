@@ -91,8 +91,6 @@ export default {
   'With Placeholder': 'Con placeholder',
   'Option': 'Opción',
   'Select an option': 'Selecciona una opción',
-  'Select composition':
-    '`Select` y `Select.Root` son la misma raíz. Coloca `Select.Button` y el desplegable en su interior. Usa `Select.List` para una lista simple o `Select.Content` con `Select.Search` y `Select.Viewport` para una lista con búsqueda.',
 
   /* Switcher */
   'Checked': 'Marcado',

@@ -74,20 +74,25 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
 
   const {
     listRef,
+    optionsRef,
     listId,
-    setViewportId,
+    setOptionsId,
     registerNavigation,
     setOptionsCount,
     areOptionsHidden,
   } = useSelectListContext(OPTIONS_DISPLAY_NAME);
 
   useLayoutEffect(() => {
-    setViewportId(id);
+    setOptionsId(id);
 
-    return () => setViewportId(undefined);
-  }, [id, setViewportId]);
+    return () => setOptionsId(undefined);
+  }, [id, setOptionsId]);
 
   const viewportRef = useRef<HTMLDivElement>(null);
+  const refs = useMemo(
+    () => mergeRefs(listRef, optionsRef, ref),
+    [listRef, optionsRef, ref]
+  );
   const searchState = useContext(SelectSearchStateContext);
 
   /**
@@ -407,7 +412,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     >
       <ul
         {...rest}
-        ref={mergeRefs(listRef, ref)}
+        ref={refs}
         className={cx(s.list, className)}
         id={isListbox ? listId : id}
         role={isListbox ? 'listbox' : 'list'}

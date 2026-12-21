@@ -112,7 +112,7 @@ const SelectWrapper = (props: SelectStoryProps) => {
     <div style={{ marginBottom: '20px' }}>
       {renderTextDescription(description)}
 
-      <Select.Root {...restProps} value={value} onChange={handleChange}>
+      <Select {...restProps} value={value} onChange={handleChange}>
         <Select.Button
           theme={props.selectButtonTheme || SelectButtonLightTheme}
         >
@@ -130,7 +130,7 @@ const SelectWrapper = (props: SelectStoryProps) => {
             />
           ))}
         </Select.List>
-      </Select.Root>
+      </Select>
     </div>
   );
 };
@@ -157,7 +157,7 @@ const IconsSelect = (props: SelectStoryProps) => {
     <div>
       {renderTextDescription(description)}
 
-      <Select.Root {...restProps} value={value} onChange={handleChange}>
+      <Select {...restProps} value={value} onChange={handleChange}>
         <Select.Button
           theme={props.selectButtonTheme || SelectButtonLightTheme}
         >
@@ -184,13 +184,13 @@ const IconsSelect = (props: SelectStoryProps) => {
             </Select.Item>
           ))}
         </Select.List>
-      </Select.Root>
+      </Select>
     </div>
   );
 };
 
 const USAGE = `
-import { useState } from "react";
+import React, { useState } from "react";
 import {
   Select,
   SelectArrowTheme,
@@ -210,12 +210,8 @@ const DefaultSelectItems = [
 function App() {
   const [value, setValue] = useState<SelectItem>(DefaultSelectItems[0]);
 
-  const handleChange = (item: SelectItem) => {
-    setValue(item);
-  };
-
   return (
-    <Select theme={SelectRootTheme} value={value} onChange={handleChange}>
+    <Select theme={SelectRootTheme} value={value} onChange={setValue}>
       <Select.Button theme={SelectButtonLightTheme}>
         <Select.Value placeholder="${i18n.t('Select an option')}" />
         <Select.Arrow theme={SelectArrowTheme} />
@@ -230,6 +226,60 @@ function App() {
             index={index}
           />
         ))}
+      </Select.List>
+    </Select>
+  );
+}
+`;
+
+const SEARCH_USAGE = `
+import React, { useState } from "react";
+import {
+  Select,
+  SelectArrowTheme,
+  SelectButtonLightTheme,
+  type SelectItem,
+  SelectItemTheme,
+  SelectListTheme,
+  SelectRootTheme,
+  SelectSearchTheme,
+  SelectStatusTheme,
+} from "@kommo-crm/crm-react-ui-kit/Select";
+
+const bots = [
+  { value: 1, option: "Sales bot" },
+  { value: 2, option: "Support bot" },
+];
+
+function App() {
+  const [value, setValue] = useState<SelectItem>(bots[0]);
+
+  return (
+    <Select theme={SelectRootTheme} value={value} onChange={setValue}>
+      <Select.Button theme={SelectButtonLightTheme}>
+        <Select.Value placeholder="${i18n.t('Bot')}" />
+        <Select.Arrow theme={SelectArrowTheme} />
+      </Select.Button>
+
+      <Select.List theme={SelectListTheme}>
+        <Select.Search theme={SelectSearchTheme}>
+          <Select.SearchIcon />
+          <Select.SearchInput
+            aria-label="${i18n.t('Search')}"
+            placeholder="${i18n.t('Search')}"
+          />
+          <Select.SearchClear />
+        </Select.Search>
+        <Select.Options>
+          <Select.EmptyValueItem
+            item={{ value: 0, option: "${i18n.t('No bot selected')}" }}
+            theme={SelectItemTheme}
+          />
+          {bots.map((item) => (
+            <Select.Item key={item.value} item={item} theme={SelectItemTheme} />
+          ))}
+        </Select.Options>
+        <Select.Empty theme={SelectStatusTheme}>${i18n.t('No options found')}</Select.Empty>
       </Select.List>
     </Select>
   );
@@ -286,11 +336,7 @@ const meta = {
 
     return (
       <div style={{ width: '100%' }}>
-        <Select.Root
-          {...restProps}
-          {...controlledProps}
-          onChange={handleChange}
-        >
+        <Select {...restProps} {...controlledProps} onChange={handleChange}>
           <Select.Button
             theme={props.selectButtonTheme || SelectButtonLightTheme}
           >
@@ -308,7 +354,7 @@ const meta = {
               />
             ))}
           </Select.List>
-        </Select.Root>
+        </Select>
       </div>
     );
   },
@@ -474,12 +520,12 @@ const SearchExample = ({
 
   return (
     <div style={{ width }}>
-      <Select.Root {...rootProps} theme={SelectRootTheme} isDefaultOpen>
+      <Select {...rootProps} theme={SelectRootTheme} isDefaultOpen>
         <Select.Button theme={SelectButtonLightTheme}>
           <Select.Value placeholder={label} />
           <Select.Arrow theme={SelectArrowTheme} />
         </Select.Button>
-        <Select.Content theme={SelectListTheme}>
+        <Select.List theme={SelectListTheme}>
           <Select.Search
             theme={SelectSearchTheme}
             value={query}
@@ -518,7 +564,7 @@ const SearchExample = ({
               )}
             </Select.Error>
           )}
-          <Select.Viewport onLoadMore={onLoadMore}>
+          <Select.Options onLoadMore={onLoadMore}>
             {hasEmptyValue && (
               <Select.EmptyValueItem
                 theme={SelectItemTheme}
@@ -535,14 +581,14 @@ const SearchExample = ({
             {state === 'Loading more' && (
               <Select.LoadingMore theme={SelectStatusTheme} />
             )}
-          </Select.Viewport>
+          </Select.Options>
           <Select.Empty theme={SelectStatusTheme}>
             <Text theme={TextPrimaryTheme} size="l" isEllipsis>
               {t('No options found')}
             </Text>
           </Select.Empty>
-        </Select.Content>
-      </Select.Root>
+        </Select.List>
+      </Select>
     </div>
   );
 };
@@ -600,6 +646,11 @@ const ServerSearchExample = (
 };
 
 export const Search: SelectStory = {
+  parameters: {
+    docs: {
+      source: { code: SEARCH_USAGE, language: 'tsx' },
+    },
+  },
   render: (props) => <SearchExample {...props} />,
 };
 

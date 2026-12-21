@@ -107,27 +107,27 @@ const StatusSelect = (props: StatusSelectProps) => {
       <Select.Button theme={SelectButtonLightTheme} aria-label="Currency">
         <Select.Value placeholder="Currency" />
       </Select.Button>
-      <Select.Content theme={SelectListTheme} data-testid="box">
+      <Select.List theme={SelectListTheme}>
         {search}
         {loading}
         {error}
-        <Select.Viewport onLoadMore={onLoadMore}>{options}</Select.Viewport>
+        <Select.Options onLoadMore={onLoadMore}>{options}</Select.Options>
         {empty}
-      </Select.Content>
+      </Select.List>
     </Select>
   );
 };
 
-const InContent = (props: { children: ReactNode }) => {
+const InList = (props: { children: ReactNode }) => {
   return (
     <Select theme={SelectRootTheme} isDefaultOpen>
       <Select.Button theme={SelectButtonLightTheme} aria-label="Currency">
         <Select.Value placeholder="Currency" />
       </Select.Button>
-      <Select.Content theme={SelectListTheme}>
-        <Select.Viewport>{renderItems()}</Select.Viewport>
+      <Select.List theme={SelectListTheme}>
+        <Select.Options>{renderItems()}</Select.Options>
         {props.children}
-      </Select.Content>
+      </Select.List>
     </Select>
   );
 };
@@ -138,12 +138,12 @@ const InViewport = (props: { children: ReactNode }) => {
       <Select.Button theme={SelectButtonLightTheme} aria-label="Currency">
         <Select.Value placeholder="Currency" />
       </Select.Button>
-      <Select.Content theme={SelectListTheme}>
-        <Select.Viewport>
+      <Select.List theme={SelectListTheme}>
+        <Select.Options>
           {renderItems()}
           {props.children}
-        </Select.Viewport>
-      </Select.Content>
+        </Select.Options>
+      </Select.List>
     </Select>
   );
 };
@@ -170,21 +170,21 @@ describe('Select state parts', () => {
     component: Select.Loading,
     displayName: 'Select.Loading',
     props: {},
-    wrapper: InContent,
+    wrapper: InList,
   });
 
   itFollowsComponentContract({
     component: Select.Error,
     displayName: 'Select.Error',
     props: { theme: SelectStatusTheme, children: 'Error' },
-    wrapper: InContent,
+    wrapper: InList,
   });
 
   itFollowsComponentContract({
     component: Select.Empty,
     displayName: 'Select.Empty',
     props: { theme: SelectStatusTheme, children: 'No options found' },
-    wrapper: InContent,
+    wrapper: InList,
   });
 
   itFollowsComponentContract({
@@ -195,13 +195,13 @@ describe('Select state parts', () => {
   });
 
   it.each([
-    ['Select.Loading', <Select.Loading key="part" />, 'Select.Content'],
-    ['Select.Error', ERROR, 'Select.Content'],
-    ['Select.Empty', EMPTY, 'Select.Content'],
+    ['Select.Loading', <Select.Loading key="part" />, 'Select.List'],
+    ['Select.Error', ERROR, 'Select.List'],
+    ['Select.Empty', EMPTY, 'Select.List'],
     [
       'Select.LoadingMore',
       <Select.LoadingMore key="part" theme={SelectStatusTheme} />,
-      'Select.Viewport',
+      'Select.Options',
     ],
   ])(
     'should throw a context error for %s outside its part',
@@ -213,10 +213,10 @@ describe('Select state parts', () => {
       expect(() =>
         render(
           <Select theme={SelectRootTheme} isDefaultOpen>
-            {parent === 'Select.Content' ? (
+            {parent === 'Select.List' ? (
               part
             ) : (
-              <Select.Content theme={SelectListTheme}>{part}</Select.Content>
+              <Select.List theme={SelectListTheme}>{part}</Select.List>
             )}
           </Select>
         )
@@ -240,7 +240,7 @@ describe('Select state parts', () => {
       </Select.Search>,
     ],
   ])(
-    'should throw for %s of a Select nested without its own Select.Content',
+    'should throw for %s of a Select nested without its own Select.List',
     (name, part) => {
       const consoleError = jest
         .spyOn(console, 'error')
@@ -249,16 +249,16 @@ describe('Select state parts', () => {
       expect(() =>
         render(
           <Select theme={SelectRootTheme} isDefaultOpen>
-            <Select.Content theme={SelectListTheme}>
+            <Select.List theme={SelectListTheme}>
               <>
                 <Select theme={SelectRootTheme} isDefaultOpen>
                   {part}
                 </Select>
               </>
-            </Select.Content>
+            </Select.List>
           </Select>
         )
-      ).toThrow(`\`${name}\` must be used within \`Select.Content\``);
+      ).toThrow(`\`${name}\` must be used within \`Select.List\``);
 
       consoleError.mockRestore();
     }
@@ -295,11 +295,15 @@ describe('Select.Loading', () => {
   it('should mark the list box busy while it is mounted', () => {
     const { rerender } = render(<StatusSelect loading={<Select.Loading />} />);
 
-    expect(screen.getByTestId('box')).toHaveAttribute('aria-busy', 'true');
+    const box = screen.getByRole('presentation', {
+      hidden: true,
+    });
+
+    expect(box).toHaveAttribute('aria-busy', 'true');
 
     rerender(<StatusSelect />);
 
-    expect(screen.getByTestId('box')).not.toHaveAttribute('aria-busy');
+    expect(box).not.toHaveAttribute('aria-busy');
   });
 
   it('should hide the error row: a new request is in progress', () => {
@@ -519,7 +523,7 @@ describe('Select.LoadingMore', () => {
   });
 });
 
-describe('Select.Viewport onLoadMore', () => {
+describe('Select.Options onLoadMore', () => {
   const ITEMS = Array.from({ length: 6 }, (_, index) => ({
     value: `item${index}`,
     option: `Item ${index}`,

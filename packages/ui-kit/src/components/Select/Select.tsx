@@ -12,7 +12,7 @@ import { SelectItem } from './Select.types';
 import { Button } from './components/Button';
 import { EmptyValueItem, Item } from './components/Item';
 import { List } from './components/List';
-import { Content, ContentPresenceContext } from './components/Content';
+import { ContentPresenceContext } from './components/Content';
 import { OptionList } from './components/OptionList';
 import {
   SearchClear,
@@ -137,8 +137,7 @@ Select.displayName = DISPLAY_NAME;
 
 Select.Root = Select;
 Select.List = List;
-Select.Content = Content;
-Select.Viewport = OptionList;
+Select.Options = OptionList;
 Select.Search = SelectSearch;
 Select.SearchIcon = SearchIcon;
 Select.SearchInput = SearchInput;

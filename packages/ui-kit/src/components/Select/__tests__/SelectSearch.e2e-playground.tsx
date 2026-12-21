@@ -117,10 +117,7 @@ const TestSelect = (props: TestSelectProps) => {
           <Select.Value placeholder="Currency" />
           <Select.Arrow theme={SelectArrowTheme} />
         </Select.Button>
-        <Select.Content
-          theme={SelectListTheme}
-          className={SEARCH_LIST_CLASS_NAME}
-        >
+        <Select.List theme={SelectListTheme} className={SEARCH_LIST_CLASS_NAME}>
           <Select.Search
             theme={SelectSearchTheme}
             {...(query === undefined ? {} : { value: query })}
@@ -129,7 +126,7 @@ const TestSelect = (props: TestSelectProps) => {
             {field}
           </Select.Search>
           {states}
-          <Select.Viewport onLoadMore={onLoadMore}>
+          <Select.Options onLoadMore={onLoadMore}>
             {items.map((item) => (
               <Select.Item
                 theme={SelectItemTheme}
@@ -138,9 +135,9 @@ const TestSelect = (props: TestSelectProps) => {
               />
             ))}
             {more}
-          </Select.Viewport>
+          </Select.Options>
           {empty}
-        </Select.Content>
+        </Select.List>
       </Select>
       {afterSelect}
     </div>

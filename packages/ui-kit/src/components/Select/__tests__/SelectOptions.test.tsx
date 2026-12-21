@@ -1,4 +1,4 @@
-import React, { type ReactNode } from 'react';
+import React, { createRef, type ReactNode } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
@@ -26,9 +26,9 @@ const InSelect = ({ children }: { children: ReactNode }) => (
   </Select>
 );
 
-const InContent = ({ children }: { children: ReactNode }) => (
+const InList = ({ children }: { children: ReactNode }) => (
   <InSelect>
-    <Select.Content theme={SelectListTheme}>{children}</Select.Content>
+    <Select.List theme={SelectListTheme}>{children}</Select.List>
   </InSelect>
 );
 
@@ -55,7 +55,7 @@ const Example = ({
     value={value}
     onChange={onChange}
   >
-    <Select.Content theme={SelectListTheme}>
+    <Select.List theme={SelectListTheme}>
       <Select.Search
         theme={SelectSearchTheme}
         filter={filter}
@@ -67,28 +67,53 @@ const Example = ({
       {state === 'error' && (
         <Select.Error theme={SelectStatusTheme}>Error</Select.Error>
       )}
-      <Select.Viewport id={id}>
+      <Select.Options id={id}>
         {values.map((item) => (
           <Select.Item key={item.option} item={item} theme={SelectItemTheme} />
         ))}
-      </Select.Viewport>
-    </Select.Content>
+      </Select.Options>
+    </Select.List>
   </Select>
 );
 
-describe('Select.Viewport', () => {
+describe('Select.Options', () => {
   itFollowsComponentContract({
-    component: Select.Content,
-    displayName: 'Select.Content',
-    props: { theme: SelectListTheme, children: null },
-    wrapper: InSelect,
-  });
-  itFollowsComponentContract({
-    component: Select.Viewport,
-    displayName: 'Select.Viewport',
+    component: Select.Options,
+    displayName: 'Select.Options',
     props: { children: null },
-    wrapper: InContent,
+    wrapper: InList,
   });
+
+  it.each([false, true])(
+    'forwards the list ref to the options element (composed: %s)',
+    (isComposed) => {
+      const listRef = createRef<HTMLUListElement>();
+      const optionsRef = createRef<HTMLUListElement>();
+      const item = <Select.Item theme={SelectItemTheme} item={values[0]} />;
+
+      const { unmount } = render(
+        <InSelect>
+          <Select.List theme={SelectListTheme} ref={listRef}>
+            {isComposed ? (
+              <Select.Options ref={optionsRef}>{item}</Select.Options>
+            ) : (
+              item
+            )}
+          </Select.List>
+        </InSelect>
+      );
+
+      expect(listRef.current).toBe(screen.getByRole('list'));
+
+      if (isComposed) {
+        expect(optionsRef.current).toBe(listRef.current);
+      }
+
+      unmount();
+      expect(listRef.current).toBeNull();
+      expect(optionsRef.current).toBeNull();
+    }
+  );
 
   it.each(values)('should select the typed value of $option', (item) => {
     const onChange = jest.fn();

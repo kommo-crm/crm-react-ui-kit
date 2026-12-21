@@ -25,3 +25,11 @@
 .content > * {
   margin-right: calc(-1 * var(--crm-ui-kit-list-padding-right));
 }
+
+.searchable {
+  left: 0;
+  width: calc(
+    var(--crm-ui-kit-list-width) - var(--crm-ui-kit-list-padding-right) - 2 *
+      var(--crm-ui-kit-list-border-width)
+  );
+}

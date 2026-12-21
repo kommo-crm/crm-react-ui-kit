@@ -1,6 +1,6 @@
 import { useContext } from 'react';
 
-import { CONTENT_DISPLAY_NAME } from '../../../../Select.parts';
+import { LIST_DISPLAY_NAME } from '../../../../Select.parts';
 
 import { ContentPresenceContext } from '../../Content.context';
 
@@ -12,7 +12,7 @@ import { ContentPresenceContext } from '../../Content.context';
 export const useContentPart = (consumerName: string) => {
   if (!useContext(ContentPresenceContext)) {
     throw new Error(
-      `\`${consumerName}\` must be used within \`${CONTENT_DISPLAY_NAME}\``
+      `\`${consumerName}\` must be used within \`${LIST_DISPLAY_NAME}\``
     );
   }
 };

@@ -108,6 +108,36 @@ test.describe('Select Search Behaviour', () => {
     'Keys and the mouse are checked in the desktop browsers'
   );
 
+  test('opening aligns the search panel with the button at its original width', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectSearchPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'closed' }}
+      />
+    );
+
+    const button = page.locator(`.${SEARCH_SELECT_CLASS_NAME} button`);
+
+    const horizontalBounds = (element: Element) => {
+      const { left, width } = element.getBoundingClientRect();
+
+      return { left, width };
+    };
+
+    const closedBounds = await button.evaluate(horizontalBounds);
+
+    await button.click();
+    await expect(getInput(page)).toBeVisible();
+    await expect
+      .poll(() => getBox(page).evaluate(horizontalBounds))
+      .toEqual(closedBounds);
+    expect(await button.evaluate(horizontalBounds)).toEqual(closedBounds);
+  });
+
   test('the field takes the focus on open, the options never do', async ({
     mount,
     page,

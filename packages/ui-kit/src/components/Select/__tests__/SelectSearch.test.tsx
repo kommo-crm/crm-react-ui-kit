@@ -112,12 +112,12 @@ const SearchSelect = (props: SearchSelectProps) => {
       <Select.Button theme={SelectButtonLightTheme} aria-label="Currency">
         <Select.Value placeholder="Currency" />
       </Select.Button>
-      <Select.Content theme={SelectListTheme}>
+      <Select.List theme={SelectListTheme}>
         <Select.Search theme={SelectSearchTheme} {...searchProps}>
           {renderField()}
         </Select.Search>
-        <Select.Viewport>{options}</Select.Viewport>
-      </Select.Content>
+        <Select.Options>{options}</Select.Options>
+      </Select.List>
     </Select>
   );
 };
@@ -128,10 +128,10 @@ const InContent = (props: { children: ReactNode }) => {
       <Select.Button theme={SelectButtonLightTheme} aria-label="Currency">
         <Select.Value placeholder="Currency" />
       </Select.Button>
-      <Select.Content theme={SelectListTheme}>
+      <Select.List theme={SelectListTheme}>
         {props.children}
-        <Select.Viewport>{renderItems()}</Select.Viewport>
-      </Select.Content>
+        <Select.Options>{renderItems()}</Select.Options>
+      </Select.List>
     </Select>
   );
 };
@@ -193,7 +193,7 @@ describe('Select.Search', () => {
     wrapper: ({ children }) => <SearchSelect options={children} />,
   });
 
-  it('should throw a context error outside Select.Content', () => {
+  it('should throw a context error outside Select.List', () => {
     const consoleError = jest.spyOn(console, 'error').mockImplementation(noop);
 
     expect(() =>
@@ -204,7 +204,7 @@ describe('Select.Search', () => {
           </Select.Search>
         </Select>
       )
-    ).toThrow('`Select.Search` must be used within `Select.Content`');
+    ).toThrow('`Select.Search` must be used within `Select.List`');
 
     consoleError.mockRestore();
   });
@@ -678,13 +678,13 @@ describe('Select.Search', () => {
         <Select.Button theme={SelectButtonLightTheme} aria-label="Currency">
           <Select.Value placeholder="Currency" />
         </Select.Button>
-        <Select.Content theme={SelectListTheme}>
+        <Select.List theme={SelectListTheme}>
           <Select.Search theme={SelectSearchTheme}>
             {renderField()}
             <button type="button">Recent</button>
           </Select.Search>
-          <Select.Viewport>{renderItems()}</Select.Viewport>
-        </Select.Content>
+          <Select.Options>{renderItems()}</Select.Options>
+        </Select.List>
       </Select>
     );
 
@@ -897,15 +897,15 @@ describe('Select.Search ARIA', () => {
         <Select.Button theme={SelectButtonLightTheme} aria-label="Currency">
           <Select.Value placeholder="Currency" />
         </Select.Button>
-        <Select.Content theme={SelectListTheme}>
+        <Select.List theme={SelectListTheme}>
           <Select.Search theme={SelectSearchTheme}>
             {renderField()}
           </Select.Search>
-          <Select.Viewport>{renderItems()}</Select.Viewport>
+          <Select.Options>{renderItems()}</Select.Options>
           <>
             <button type="button">Add currency</button>
           </>
-        </Select.Content>
+        </Select.List>
       </Select>
     );
 
@@ -920,9 +920,9 @@ describe('Select.Search ARIA', () => {
         <Select.Button theme={SelectButtonLightTheme} aria-label="Currency">
           <Select.Value placeholder="Currency" />
         </Select.Button>
-        <Select.Content theme={SelectListTheme}>
-          <Select.Viewport>{renderItems()}</Select.Viewport>
-        </Select.Content>
+        <Select.List theme={SelectListTheme}>
+          <Select.Options>{renderItems()}</Select.Options>
+        </Select.List>
       </Select>
     );
 
@@ -937,7 +937,7 @@ describe('Select.Search ARIA', () => {
   });
 });
 
-describe('Select.Viewport with a search', () => {
+describe('Select.Options with a search', () => {
   const CurrencyItem = (props: { item: SelectItem }) => {
     return <Select.Item theme={SelectItemTheme} item={props.item} />;
   };

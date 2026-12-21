@@ -2,13 +2,13 @@
  * Display name of the list box part: the border, the portal, the placement
  * and the closing on a click outside or a focus leave.
  */
-export const CONTENT_DISPLAY_NAME = 'Select.Content';
+export const LIST_DISPLAY_NAME = 'Select.List';
 
 /**
  * Display name of the part with the options under the scroll bar,
  * inside the list box.
  */
-export const OPTIONS_DISPLAY_NAME = 'Select.Viewport';
+export const OPTIONS_DISPLAY_NAME = 'Select.Options';
 
 /**
  * Display name of the search field inside the list box.

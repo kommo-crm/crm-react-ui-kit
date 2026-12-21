@@ -17,15 +17,16 @@ import { mergeRefs } from '@ui-kit/lib/utils';
 import { noop } from '@ui-kit/utils';
 
 import { useSelectContext } from '../../Select.context';
+import { LIST_DISPLAY_NAME } from '../../Select.parts';
 
 import { SelectItem } from '../../Select.types';
+
+import { Content } from '../Content';
 
 import { ListPortalProps, ListProps } from './List.props';
 import { positionList } from './positionList';
 
 type L = HTMLUListElement;
-
-const DISPLAY_NAME = 'Select.List';
 
 const ListPortal = (props: ListPortalProps) => {
   const { container, children } = props;
@@ -37,7 +38,7 @@ const ListPortal = (props: ListPortalProps) => {
   );
 };
 
-export const List = forwardRef<L, ListProps>((props, ref) => {
+const ItemList = forwardRef<L, ListProps>((props, ref) => {
   const { container, children, theme, className } = props;
 
   const {
@@ -47,7 +48,7 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
     onChange = noop,
     hoveredIndex,
     value,
-  } = useSelectContext(DISPLAY_NAME);
+  } = useSelectContext(LIST_DISPLAY_NAME);
 
   const { items, itemsMap } = useMemo(() => {
     const map: Record<string, number> = {};
@@ -124,4 +125,29 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
   );
 });
 
-List.displayName = DISPLAY_NAME;
+ItemList.displayName = 'ItemList';
+
+export const List = forwardRef<L, ListProps>((props, ref) => {
+  const { children, className, container, theme } = props;
+
+  const hasParts = React.Children.toArray(children).some(
+    (child) =>
+      React.isValidElement<{ item?: SelectItem }>(child) &&
+      child.props.item === undefined
+  );
+
+  return hasParts ? (
+    <Content
+      className={className}
+      container={container}
+      theme={theme}
+      optionsRef={ref}
+    >
+      {children}
+    </Content>
+  ) : (
+    <ItemList {...props} ref={ref} />
+  );
+});
+
+List.displayName = LIST_DISPLAY_NAME;

@@ -91,8 +91,6 @@ export default {
   'With Placeholder': 'Com placeholder',
   'Option': 'Opção',
   'Select an option': 'Selecione uma opção',
-  'Select composition':
-    '`Select` e `Select.Root` são a mesma raiz. Coloque `Select.Button` e o painel suspenso dentro dela. Use `Select.List` para uma lista simples ou `Select.Content` com `Select.Search` e `Select.Viewport` para uma lista com pesquisa.',
 
   /* Switcher */
   'Checked': 'Marcado',

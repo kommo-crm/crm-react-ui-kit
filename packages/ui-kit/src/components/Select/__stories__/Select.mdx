@@ -12,8 +12,6 @@ import ReactMarkdown from 'react-markdown';
 
 <ReactMarkdown>{'## ' + i18n.t('Usage')}</ReactMarkdown>
 
-<ReactMarkdown>{i18n.t('Select composition')}</ReactMarkdown>
-
 <CodeBlock of={SelectStories.Default} />
 
 <ReactMarkdown>{'## ' + i18n.t('Props')}</ReactMarkdown>
@@ -24,33 +22,7 @@ import ReactMarkdown from 'react-markdown';
 
 <Canvas of={SelectStories.Search} />
 
-```tsx
-import {
-  Select,
-  SelectItemTheme,
-  SelectListTheme,
-  SelectSearchTheme,
-  SelectStatusTheme,
-} from '@kommo-crm/crm-react-ui-kit/Select';
-
-<Select.Content theme={SelectListTheme}>
-  <Select.Search theme={SelectSearchTheme}>
-    <Select.SearchIcon />
-    <Select.SearchInput aria-label="Search bots" />
-    <Select.SearchClear />
-  </Select.Search>
-  <Select.Viewport>
-    <Select.EmptyValueItem
-      item={{ value: 0, option: 'No bot selected' }}
-      theme={SelectItemTheme}
-    />
-    {bots.map((item) => (
-      <Select.Item key={item.value} item={item} theme={SelectItemTheme} />
-    ))}
-  </Select.Viewport>
-  <Select.Empty theme={SelectStatusTheme}>No options found</Select.Empty>
-</Select.Content>;
-```
+<CodeBlock of={SelectStories.Search} />
 
 Pass a custom search engine through `Select.Search`'s `filter` prop. It takes
 the trimmed query and returns a predicate for the options. For example,

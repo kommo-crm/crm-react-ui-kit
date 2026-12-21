@@ -91,8 +91,6 @@ export default {
   'With Placeholder': 'With Placeholder',
   'Option': 'Option',
   'Select an option': 'Select an option',
-  'Select composition':
-    '`Select` and `Select.Root` are the same root. Place `Select.Button` and the dropdown inside it. Use `Select.List` for a simple list or `Select.Content` with `Select.Search` and `Select.Viewport` for a searchable list.',
 
   /* Switcher */
   'Checked': 'Checked',

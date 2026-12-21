@@ -10,7 +10,7 @@ export interface ItemProps extends HTMLAttributes<HTMLLIElement> {
    */
   item: SelectItem;
   /**
-   * Index in Select.List. Select.Viewport calculates the visible index.
+   * Index in Select.List. Select.Options calculates the visible index.
    */
   index?: number;
   /**
