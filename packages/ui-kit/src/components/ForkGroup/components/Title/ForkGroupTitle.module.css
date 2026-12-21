@@ -5,6 +5,5 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--crm-ui-kit-fork-group-title-badge-spacing);
-  min-width: 0;
   font-weight: var(--crm-ui-kit-fork-group-title-font-weight);
 }

@@ -41,11 +41,7 @@ export const Item = forwardRef<HTMLButtonElement, ItemProps>(
           {...rest}
           type={type}
           disabled={isDisabled}
-          className={cx(
-            s.item,
-            isTouched && !isDisabled && s.touched,
-            className
-          )}
+          className={cx(s.item, isTouched && s.touched, className)}
           ref={ref}
           onTouchStart={(event) => {
             onTouchStart?.(event);
