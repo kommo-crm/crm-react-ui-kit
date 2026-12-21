@@ -27,7 +27,7 @@
     var(--crm-ui-kit-pill-overlay-color)
   );
 
-  /* The focused state is the border color only, without the outline of the browser. */
+  /* `:focus` rather than `:focus-visible`: a field also focuses the pill on a click. */
   &:focus {
     outline: none;
     border-color: var(--crm-ui-kit-pill-focused-border-color);

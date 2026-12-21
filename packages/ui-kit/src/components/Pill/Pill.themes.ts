@@ -19,13 +19,13 @@ export type PillThemeType = {
   [K in PillThemeKey]: string;
 };
 
-type PillSizeKey =
+const PillBaseValues: Omit<
+  PillThemeType,
   | '--crm-ui-kit-pill-height'
   | '--crm-ui-kit-pill-padding'
   | '--crm-ui-kit-pill-font-size'
-  | '--crm-ui-kit-pill-line-height';
-
-const PillBaseValues: Omit<PillThemeType, PillSizeKey> = {
+  | '--crm-ui-kit-pill-line-height'
+> = {
   '--crm-ui-kit-pill-color': 'var(--crm-ui-kit-palette-text-primary)',
   '--crm-ui-kit-pill-background-color':
     'var(--crm-ui-kit-palette-background-primary)',
