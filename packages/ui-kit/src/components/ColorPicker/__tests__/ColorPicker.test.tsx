@@ -1,0 +1,121 @@
+import React, { createRef, type ReactNode } from 'react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
+import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
+
+import { ColorPicker, ColorPickerTheme } from '..';
+import { fromHex, toHex } from '../color';
+
+const wrapper = ({ children }: { children: ReactNode }) => (
+  <ColorPicker theme={ColorPickerTheme}>{children}</ColorPicker>
+);
+
+describe('ColorPicker', () => {
+  itFollowsComponentContract({
+    component: ColorPicker,
+    displayName: 'ColorPicker',
+    props: { theme: ColorPickerTheme, children: null },
+  });
+  itFollowsComponentContract({
+    component: ColorPicker.Trigger,
+    displayName: 'ColorPicker.Trigger',
+    props: { children: <button type="button" /> },
+    wrapper,
+  });
+
+  for (const name of ['HexInput', 'Range', 'HueSlider'] as const) {
+    itFollowsComponentContract({
+      component: ColorPicker[name],
+      displayName: `ColorPicker.${name}`,
+      props: {},
+      wrapper,
+    });
+  }
+
+  it('preserves the child ref, respects cancelled clicks and requests controlled opening', async () => {
+    const ref = createRef<HTMLButtonElement>();
+    const onOpen = jest.fn();
+    const user = userEvent.setup();
+    const picker = (cancel: boolean) => (
+      <ColorPicker theme={ColorPickerTheme} isOpen={false} onOpen={onOpen}>
+        <ColorPicker.Trigger>
+          <button
+            type="button"
+            ref={ref}
+            onClick={(e) => {
+              if (cancel) {
+                e.preventDefault();
+              }
+            }}
+          >
+            Color
+          </button>
+        </ColorPicker.Trigger>
+        <ColorPicker.Content>
+          <ColorPicker.HexInput />
+        </ColorPicker.Content>
+      </ColorPicker>
+    );
+    const { rerender } = render(picker(true));
+    const button = screen.getByRole('button', { name: 'Color' });
+
+    expect(ref.current).toBe(button);
+    await user.click(button);
+    expect(onOpen).not.toHaveBeenCalled();
+    rerender(picker(false));
+    await user.click(button);
+    expect(onOpen).toHaveBeenCalledWith(true);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('normalizes committed HEX once and restores an invalid draft', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+
+    render(
+      <ColorPicker theme={ColorPickerTheme} onChange={onChange}>
+        <ColorPicker.HexInput aria-label="Color" />
+      </ColorPicker>
+    );
+    const field = screen.getByRole('textbox', { name: 'Color' });
+
+    await user.clear(field);
+    await user.type(field, '#A1b2C3{Enter}');
+    await user.tab();
+    expect(field).toHaveValue('a1b2c3');
+    expect(onChange.mock.calls).toEqual([['#a1b2c3']]);
+    await user.clear(field);
+    await user.type(field, 'bad{Enter}');
+    expect(field).toHaveValue('a1b2c3');
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('retains hue for gray and saturation for black', () => {
+    const blue = fromHex('#0000ff');
+
+    expect(fromHex('#808080', blue)).toEqual({
+      hue: 240,
+      saturation: 0,
+      brightness: 128 / 255,
+    });
+    expect(fromHex('#000000', blue)).toEqual({
+      hue: 240,
+      saturation: 1,
+      brightness: 0,
+    });
+
+    for (const hex of [
+      '#ff0000',
+      '#00ff00',
+      '#0000ff',
+      '#ffffff',
+      '#000000',
+      '#404dd4',
+    ]) {
+      expect(toHex(fromHex(hex))).toBe(hex);
+    }
+
+    expect(toHex({ hue: 360, saturation: 1, brightness: 1 })).toBe('#ff0000');
+  });
+});

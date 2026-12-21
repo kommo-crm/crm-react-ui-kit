@@ -1,5 +1,7 @@
 export default {
   /* Used in sidebar */
+  'Accent color': 'Cor de destaque',
+  'Hex color': 'Cor hexadecimal',
   'Docs': 'Documentos',
   'Usage': 'Uso',
   'Themes': 'Temas',

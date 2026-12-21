@@ -1,0 +1,89 @@
+import type { ComponentPropsWithoutRef, ReactElement, ReactNode } from 'react';
+import type { Slot } from '@radix-ui/react-slot';
+
+import type { ColorPickerThemeType } from './ColorPicker.themes';
+
+export interface ColorPickerProps
+  extends Omit<ComponentPropsWithoutRef<'div'>, 'onChange' | 'defaultValue'> {
+  /**
+   * Theme shared by the controls and portalled popup.
+   */
+  theme: ColorPickerThemeType;
+  /**
+   * Trigger and content, or the three inline controls.
+   */
+  children: ReactNode;
+  /**
+   * Controlled six-digit RGB color with a leading hash.
+   */
+  value?: string;
+  /**
+   * Initial uncontrolled RGB color.
+   * @default '#ffffff'
+   */
+  defaultValue?: string;
+  /**
+   * Reports user changes as lowercase six-digit HEX with a leading hash.
+   */
+  onChange?: (value: string) => void;
+  /**
+   * Controlled visibility of the popup.
+   */
+  isOpen?: boolean;
+  /**
+   * Initial uncontrolled visibility.
+   * @default false
+   */
+  isDefaultOpen?: boolean;
+  /**
+   * Reports a request to change popup visibility.
+   */
+  onOpen?: (isOpen: boolean) => void;
+}
+
+export interface ColorPickerTriggerProps
+  extends Omit<ComponentPropsWithoutRef<typeof Slot>, 'children'> {
+  /**
+   * One focusable element that forwards its ref and event handlers.
+   */
+  children: ReactElement;
+}
+
+export type ColorPickerSide = 'top' | 'bottom';
+export type ColorPickerAlign = 'start' | 'center';
+
+export interface ColorPickerContentProps
+  extends ComponentPropsWithoutRef<'div'> {
+  /**
+   * Preferred side of the trigger.
+   * @default 'bottom'
+   */
+  side?: ColorPickerSide;
+  /**
+   * Horizontal alignment relative to the trigger.
+   * @default 'center'
+   */
+  align?: ColorPickerAlign;
+  /**
+   * Additional form content above the color controls.
+   */
+  before?: ReactNode;
+  /**
+   * Additional form content below the color controls.
+   */
+  after?: ReactNode;
+}
+
+export type ColorPickerRangeProps = Omit<
+  ComponentPropsWithoutRef<'div'>,
+  'children'
+>;
+export type ColorPickerHueSliderProps = ColorPickerRangeProps;
+
+/**
+ * className styles the wrapper. The ref and native attributes target the text input.
+ */
+export type ColorPickerHexInputProps = Omit<
+  ComponentPropsWithoutRef<'input'>,
+  'value' | 'defaultValue' | 'type' | 'children'
+>;

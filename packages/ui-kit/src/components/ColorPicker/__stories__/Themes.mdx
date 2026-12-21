@@ -1,0 +1,17 @@
+import { Title, Meta } from '@storybook/blocks';
+import * as ColorPickerStories from './ColorPicker.stories';
+import { ThemeVisualization } from '@storybook-utils/components';
+import { ColorPickerTheme } from '..';
+import { i18n } from '@i18n';
+
+<Meta title="Components/ColorPicker/Themes" of={ColorPickerStories} />
+
+<Title>{i18n.t('Themes')}</Title>
+
+## ColorPickerTheme
+
+```jsx
+import { ColorPickerTheme } from '@kommo-crm/crm-react-ui-kit/ColorPicker';
+```
+
+<ThemeVisualization theme={ColorPickerTheme} of={ColorPickerStories.Themed} />

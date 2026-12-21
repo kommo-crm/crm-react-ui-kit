@@ -1,0 +1,53 @@
+import { Title, Meta, Canvas, Controls } from '@storybook/blocks';
+import * as Stories from './ColorPicker.stories';
+
+<Meta of={Stories} />
+
+<Title>ColorPicker</Title>
+
+<Canvas of={Stories.Default} />
+
+## Usage
+
+```tsx
+import {
+  ColorPicker,
+  ColorPickerTheme,
+} from '@kommo-crm/crm-react-ui-kit/ColorPicker';
+
+<ColorPicker theme={ColorPickerTheme} value={color} onChange={setColor}>
+  <ColorPicker.Trigger>
+    <button type="button">Accent color</button>
+  </ColorPicker.Trigger>
+  <ColorPicker.Content side="bottom" align="center">
+    <ColorPicker.Range />
+    <ColorPicker.HexInput aria-label="Hex color" />
+    <ColorPicker.HueSlider />
+  </ColorPicker.Content>
+</ColorPicker>;
+```
+
+## Props
+
+<Controls />
+
+### ColorPicker.Trigger
+
+Pass one focusable button or input as its child. Custom triggers forward their ref and events.
+
+### ColorPicker.Content
+
+`side` prefers the top or bottom of the trigger. `align` defaults to center.
+`before` and `after` place additional form controls above or below the editor.
+
+### ColorPicker.Range
+
+Drag to select saturation and brightness.
+
+### ColorPicker.HexInput
+
+Enter or blur commits six hexadecimal digits. The field also accepts a pasted hash.
+
+### ColorPicker.HueSlider
+
+Drag to select hue. Use the HEX field to enter any RGB color with the keyboard.

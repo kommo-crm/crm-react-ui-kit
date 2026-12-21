@@ -1,0 +1,191 @@
+.root {
+  display: inline-block;
+  max-width: 100%;
+}
+.trigger {
+  vertical-align: middle;
+}
+.controls,
+.root:where(:has(> .range)) {
+  display: inline-grid;
+  grid-template-columns:
+    minmax(0, var(--crm-ui-kit-color-picker-range-size))
+    var(--crm-ui-kit-color-picker-hue-slider-width);
+  grid-template-rows: auto var(--crm-ui-kit-color-picker-hex-input-height);
+  column-gap: var(--crm-ui-kit-color-picker-column-gap);
+  max-width: 100%;
+  vertical-align: top;
+}
+.content {
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  max-width: 100%;
+  z-index: var(--crm-ui-kit-color-picker-content-z-index);
+}
+.content:where([data-side='top']) {
+  flex-direction: column-reverse;
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--crm-ui-kit-color-picker-column-gap);
+  padding: var(--crm-ui-kit-color-picker-content-padding);
+  border-radius: var(--crm-ui-kit-color-picker-content-border-radius);
+  box-shadow: var(--crm-ui-kit-color-picker-content-box-shadow);
+  background-color: var(--crm-ui-kit-color-picker-content-background-color);
+}
+.arrowStrip {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  position: relative;
+  box-sizing: border-box;
+  block-size: var(--crm-ui-kit-color-picker-content-arrow-strip-height);
+  padding-top: var(--crm-ui-kit-color-picker-content-trigger-gap);
+  overflow: hidden;
+}
+:where([data-side='top']) > .arrowStrip {
+  transform: rotate(180deg);
+}
+.arrow {
+  width: calc(
+    var(--crm-ui-kit-color-picker-content-arrow-width) + 2 *
+      var(--crm-ui-kit-color-picker-content-arrow-stroke-width)
+  );
+  height: min(
+    100%,
+    calc(
+      var(--crm-ui-kit-color-picker-content-arrow-height) +
+        var(--crm-ui-kit-color-picker-content-arrow-stroke-width)
+    )
+  );
+  fill: var(--crm-ui-kit-color-picker-content-background-color);
+  stroke: var(--crm-ui-kit-color-picker-content-background-color);
+  stroke-width: calc(
+    2 * var(--crm-ui-kit-color-picker-content-arrow-stroke-width)
+  );
+}
+.range {
+  position: relative;
+  grid-area: 1 / 1;
+  width: var(--crm-ui-kit-color-picker-range-size);
+  max-width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--crm-ui-kit-color-picker-range-border-radius)
+    var(--crm-ui-kit-color-picker-range-border-radius) 0 0;
+  background-image: linear-gradient(
+      to top,
+      var(--crm-ui-kit-color-black),
+      transparent
+    ),
+    linear-gradient(to right, var(--crm-ui-kit-color-white), transparent);
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+}
+.dot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  width: var(--crm-ui-kit-color-picker-range-marker-size);
+  height: var(--crm-ui-kit-color-picker-range-marker-size);
+  border: var(--crm-ui-kit-color-picker-range-marker-border-width) solid
+    var(--crm-ui-kit-color-picker-range-marker-border-color);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0
+    var(--crm-ui-kit-color-picker-range-marker-border-width)
+    var(--crm-ui-kit-color-picker-range-marker-inner-border-color);
+  pointer-events: none;
+}
+.hue {
+  grid-area: 1 / 2;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+}
+.track {
+  width: var(--crm-ui-kit-color-picker-hue-slider-track-width);
+  border-radius: var(--crm-ui-kit-color-picker-hue-slider-track-border-radius);
+  background: var(--crm-ui-kit-color-picker-hue-slider-track-background);
+}
+.marker {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(
+    var(--crm-ui-kit-color-picker-hue-slider-track-width) + 2 *
+      (
+        var(--crm-ui-kit-color-picker-hue-slider-marker-width) +
+          var(--crm-ui-kit-color-picker-hue-slider-marker-gap)
+      )
+  );
+  height: var(--crm-ui-kit-color-picker-hue-slider-marker-height);
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.marker::before,
+.marker::after {
+  content: '';
+  width: var(--crm-ui-kit-color-picker-hue-slider-marker-width);
+  height: 100%;
+  background-color: var(--crm-ui-kit-color-picker-hue-slider-marker-color);
+}
+.marker::before {
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.marker::after {
+  clip-path: polygon(100% 0, 0 50%, 100% 100%);
+}
+.hex {
+  position: relative;
+  grid-area: 2 / 1;
+  box-sizing: border-box;
+  min-width: 0;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 0 0 var(--crm-ui-kit-color-picker-hex-input-border-radius)
+    var(--crm-ui-kit-color-picker-hex-input-border-radius);
+  background: var(--crm-ui-kit-color-picker-hex-input-background-color);
+}
+.hex::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: var(--crm-ui-kit-color-picker-hex-input-border-width) solid
+    var(--crm-ui-kit-color-picker-hex-input-border-color);
+  border-top: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.prefix {
+  width: var(--crm-ui-kit-color-picker-hex-input-prefix-width);
+  height: var(--crm-ui-kit-color-picker-hex-input-height);
+  display: grid;
+  place-items: center;
+  background-color: var(
+    --crm-ui-kit-color-picker-hex-input-prefix-background-color
+  );
+  color: var(--crm-ui-kit-color-picker-hex-input-prefix-color);
+  font: var(--crm-ui-kit-color-picker-hex-input-prefix-font);
+}
+.hex :where(input) {
+  min-width: 0;
+  height: var(--crm-ui-kit-color-picker-hex-input-height);
+  padding-inline: var(--crm-ui-kit-color-picker-hex-input-horizontal-padding);
+  text-align: center;
+  font: var(--crm-ui-kit-color-picker-hex-input-font);
+}
+.hex :where(input):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+.pointerFocus :where(input):focus {
+  outline: none;
+}
