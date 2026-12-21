@@ -1,134 +1,94 @@
-# Internal Popup
+# Popup
 
-DatePicker.Popup and ColorPicker.Content import `Popup` from `@ui-kit/components/Popup` inside the UI kit. Applications use their picker's public API. Each Popup renders one non-modal panel anchored to one trigger.
+Use `Popup` inside the UI kit when a button or field opens a non-modal panel above or below it. The owner supplies the trigger, open state and panel contents. Popup positions the panel and participates in the document's shared dismissal order. A component that already renders its own surface can participate in the same order through `pageLayers`.
 
-## Adapter contract
-
-| Prop                              | Type and default                                                      | Behavior                                                                                                                                                                                                                    |
-| --------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `anchor`                          | `HTMLElement \| null`, required                                       | Store the focusable button or input in the picker root using a callback ref. The panel mounts once the anchor is available.                                                                                                 |
-| `isOpen`                          | `boolean`, required                                                   | Pass the current open state. The picker root implements `isOpen`, `isDefaultOpen` and `onOpen` and decides whether to accept a close request.                                                                               |
-| `onRequestClose`                  | `(reason: 'escape' \| 'outside') => void`, required                   | Called when the topmost panel receives a dismissal request. Passing a new callback on rerender preserves the panel's place in the stack.                                                                                    |
-| `side`                            | `'bottom' \| 'top'`, default `'bottom'`                               | Preferred side of the trigger. Read the actual side from `data-side` on the panel.                                                                                                                                          |
-| `align`                           | `'start' \| 'center'`, default `'start'`                              | Align the panel with the start edge or center of the trigger. Near a horizontal boundary, the panel shifts into view.                                                                                                       |
-| `gap`                             | `number`, in CSS pixels                                               | Distance from the trigger to the nearest edge of the entire panel. If omitted, both sides use the panel's computed `scroll-margin-top`, which defaults to 0.                                                                |
-| `overflowBehavior`                | `'flip' \| 'scroll'`, default `'flip'`                                | `flip` recalculates the side on scroll and resize. `scroll` chooses a side once per opening. If neither side fits, it keeps the preferred side and scrolls the clipping ancestors as far as they allow to reveal the panel. |
-| `children`, `ref`, div attributes | `ReactNode`, `Ref<HTMLDivElement>`, `ComponentPropsWithoutRef<'div'>` | A single portalled div receives the children, ref, theme class, ID, role, accessible name and event handlers. Popup sets `position: fixed`, `left`, `top` and `data-side`.                                                  |
-
-The portal mounts in `anchor.ownerDocument.body`. The adapter applies the theme class to the panel and keeps it in sync with the picker theme while open. It supplies the panel's dimensions, visual styles and any required `z-index`.
-
-The picker supplies the trigger, preserves the consumer's ref and handlers, and sets `aria-expanded`, `aria-haspopup` and `aria-controls`. Focus can leave the panel, and the page remains scrollable.
-
-## Dismissal and focus
-
-Independent builds in the same document share a registry under `Symbol.for('kommo.ui-kit.layer-mvp.v1')`. The prototype and the DatePicker implementation use the same key and registration format. The first build to create the registry installs its document listeners. Both builds need the current registry to prevent a lower trigger from toggling on the same click and to track a gesture across two openings.
-
-When a panel opens, the registry finds the most recently registered surface containing its trigger and records that layer as its parent. Replacing the trigger in the same document preserves the opening ID and descendant registrations. Removing a parent panel unregisters its descendants. Reopening a panel gives it a new ID.
-
-- **Trigger clicks.** A button inside a child portal receives its click. The topmost panel's trigger handles its own click. Clicking a lower panel's trigger requests dismissal of the topmost panel. The lower trigger receives a click with `defaultPrevented` set. Its toggle handler must respect that flag.
-- **Outside clicks.** The registry compares the topmost opening at `pointerdown` and at `click`. If the press started inside the panel or its trigger, or the topmost opening changed, the parent ignores that gesture. A keyboard-generated click is handled independently.
-- **Escape.** After local handlers run, only the topmost layer receives the request. The registry skips events with `defaultPrevented`, key repeats and IME composition. If the owner declines the request, both panels stay open and focus stays in place.
-- **Focus after dismissal.** If the owner closes the panel in the Escape handler, Popup restores focus to the connected trigger after React commits the update. It preserves focus if the owner has already moved it to another control. If the panel stays open, the Escape request expires. The owner manages focus for any later close, including after asynchronous confirmation. An outside click leaves focus on the clicked control. If the form removes the trigger, the form owner manages focus.
-- **Picker interactions.** DatePicker focuses a day on opening, restores focus after selection and allows Tab to leave the panel. ColorPicker manages focus in the HEX field and applies the selected color. An inline Calendar or inline color controls work without Popup.
-
-## DatePicker.Popup
-
-In the existing adapter, `useDatePicker('DatePicker.Popup')` provides `popup` and `themeClass`. Forward the public ref to the panel together with `popup.surface`. Destructure `id`, `children` and `className` before spreading the remaining div attributes.
+## An anchored panel
 
 ```tsx
-import { Popup as AnchoredPopup } from '@ui-kit/components/Popup';
+import { useState, type ReactNode } from 'react';
 
-const panelRef = useMemo(
-  () => mergeRefs<HTMLDivElement>(popup.surface, ref),
-  [popup.surface, ref]
-);
+import { Popup } from '@ui-kit/components/Popup';
 
-return (
-  <AnchoredPopup
-    role="dialog"
-    aria-label="Calendar"
-    {...props}
-    id={id ?? popup.defaultId}
-    ref={panelRef}
-    anchor={popup.anchor}
-    isOpen={popup.open}
-    onRequestClose={() => popup.request(false)}
-    overflowBehavior="scroll"
-    className={cx(s.popup, themeClass, className)}
-  >
-    <InDatePickerPopup.Provider value>{children}</InDatePickerPopup.Provider>
-  </AnchoredPopup>
-);
+function Details({
+  panelId,
+  children,
+}: {
+  panelId: string;
+  children: ReactNode;
+}) {
+  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <button
+        type="button"
+        ref={setAnchor}
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
+        onClick={(event) => {
+          if (!event.defaultPrevented) {
+            setOpen(!open);
+          }
+        }}
+      >
+        Details
+      </button>
+      <Popup
+        id={panelId}
+        anchor={anchor}
+        isOpen={open}
+        onRequestClose={() => setOpen(false)}
+        gap={4}
+      >
+        {children}
+      </Popup>
+    </>
+  );
+}
 ```
 
-Keep the `popup.setId(id ?? popup.defaultId)` registration effect and its cleanup, the Trigger's ARIA relationship, the `InDatePickerPopup` provider and the panel CSS. The panel's `scroll-margin-top: var(--crm-ui-kit-date-picker-calendar-offset)` supplies the theme's 2 px gap. The calendar tries bottom/start, then top/start. If neither fits, it opens below and scrolls into view.
+The callback ref supplies the actual trigger element. Once `isOpen` is true and `anchor` exists, Popup portals a single div into `anchor.ownerDocument.body`. Its `ref`, children and div attributes reach that surface. The owner supplies its theme, dimensions, stacking style and any role or accessible name required by the interaction. It also handles keyboard opening and initial focus.
 
-On `feature/date-picker`, replace the direct Portal, the adapter's registration with `lib/layers/pageLayers` and the local `components/DatePicker/components/Popup/usePopupPosition.ts`. Use the shared registry and the Floating UI dependency from the Popup branch. Keep open state, Tab handling and day focus in `usePickerPopup.ts`. The adapter calls `request(false)` for dismissal because Popup restores focus on Escape. Day selection still calls `request(false, true)`. Verify both focus paths and the theme gap when integrating.
+| Prop               | Meaning                                                                                                                                                                                             |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `side`             | Preferred side, `bottom` (default) or `top`. Read the resolved side from `data-side` on the panel.                                                                                                  |
+| `align`            | `start` (default) or `center`. The panel shifts horizontally to stay in view.                                                                                                                       |
+| `gap`              | Distance in CSS pixels from the trigger to the panel edge. When omitted, the panel's computed `scroll-margin-top` sets the gap on either side, with a default of zero.                              |
+| `overflowBehavior` | `flip` (default) can switch sides as space changes. `scroll` chooses a side once per opening. If neither fits, it keeps the preferred side and scrolls the clipping ancestors as far as they allow. |
 
-## ColorPicker.Trigger and ColorPicker.Content
+## Nested panels and focus
 
-The ColorPicker root supplies `anchor` and `setAnchor`, `open` and `requestOpen`, the theme class and a stable `panelId`. The root's `requestOpen` handles controlled or internal state and calls the public `onOpen(next)` callback. Trigger accepts one focusable child. The `Slot` from `@radix-ui/react-slot` composes the child's ref and handlers with those supplied by Trigger. If Trigger exposes a ref, combine it with `setAnchor` using `mergeRefs`.
+Each opening registers its trigger and surface in the anchor's document. The most recently registered surface containing the trigger becomes its parent. This also works when the child surface is portalled outside the parent. Independent builds share the registry via `Symbol.for('kommo.ui-kit.layer-mvp.v1')` on the document. The first build installs the listeners, so cooperating builds should use the same registry behavior.
 
-```tsx
-<Slot
-  ref={setAnchor}
-  aria-haspopup="dialog"
-  aria-expanded={open}
-  aria-controls={open ? panelId : undefined}
-  onKeyDown={(event) => {
-    if (
-      !open &&
-      !event.defaultPrevented &&
-      event.altKey &&
-      event.key === 'ArrowDown'
-    ) {
-      event.preventDefault();
-      requestOpen(true);
-    }
-  }}
-  onClick={(event) => {
-    if (!event.defaultPrevented) {
-      const isEditing = event.currentTarget.matches(':read-write');
-      if (!open || !isEditing) {
-        requestOpen(!open);
-      }
-    }
-  }}
->
-  {children}
-</Slot>
+- A button in the top panel receives its click. A press that starts inside that panel or on its trigger and ends outside leaves the parent open. If the top opening changes between press and click, the new opening does not inherit the gesture.
+- An outside click or an unhandled Escape requests dismissal of **one** layer, the most recently registered one. The owner receives `onRequestClose('outside' | 'escape')` and can leave it open. A click on a lower layer's trigger reaches its handler with `defaultPrevented` set. Trigger handlers must check that flag before toggling.
+- When the owner closes Popup synchronously on Escape, Popup restores focus to its connected trigger unless the owner moved focus elsewhere. Outside clicks keep their normal focus behavior. The owner handles focus after a deferred close, selection or removal of the trigger. Popup allows Tab to leave and leaves page scrolling to the host.
+
+## Surfaces with their own layout
+
+Register a component's existing DOM surface directly if it has its own positioning, portal or modal behavior. Register the parent before any nested openings. Keep the registration until the opening ends, including while the owner declines dismissal. Call the returned cleanup on close or unmount. Removing a parent registration also removes its descendants from the registry.
+
+```ts
+import { pageLayers } from '@ui-kit/lib/layers/pageLayers';
+
+useLayoutEffect(() => {
+  if (!isOpen || !opener || !surface) return;
+
+  return pageLayers(surface.ownerDocument).register({
+    trigger: opener,
+    surface,
+    requestClose,
+  });
+}, [isOpen, opener, surface, requestClose]);
 ```
 
-Content passes the entire panel surface to Popup.
+Here `opener` and `surface` are DOM elements in the same document. Keep the elements and the `requestClose` callback stable for the lifetime of the opening. Re-registering a parent changes its place in the stack and clears its descendant registrations. The registry dispatches dismissal requests. The component retains its layout, focus and keyboard behavior.
 
-```tsx
-<Popup
-  anchor={anchor}
-  isOpen={open}
-  onRequestClose={() => requestOpen(false)}
-  side={side}
-  align={align ?? 'center'}
-  gap={0}
-  role="dialog"
-  aria-label="Color picker"
-  id={panelId}
-  className={cx(s.content, themeClass)}
->
-  <span aria-hidden="true" className={s.arrow} />
-  <div className={s.body}>
-    {before}
-    {children}
-    {after}
-  </div>
-</Popup>
-```
+**ContextMenu.** Its Radix content supports side-opening submenus, end alignment, collision boundaries and a configurable portal container. Keep those features when integrating. Register each open menu panel with the trigger for that level. Route Radix Escape and outside interactions through a single dismissal decision, including trigger actions that run on pointer down. Focus moving into a registered child portal must count as staying in the menu. Item selection, hover navigation and arrow keys belong to ContextMenu. The current ContextMenu still uses its own event handling.
 
-Enter and Space activate a native button trigger. For an editable field, this example uses Alt+Arrow Down so typing and the form's Enter handling still work. ColorPicker moves focus to the HEX field on keyboard opening. It owns the selected color, the draft value and the body styles.
+**Modal with Overlay.** CoreModal can register the opener and the dialog element once per opening. Use the dialog as the surface so the backdrop is outside it, even when the backdrop wraps the dialog. Overlay draws the backdrop. Dismissal goes through the modal's registered callback, including any veto. An independent backdrop click handler could close the dialog on the same click that dismissed a child. With a child Popup open, the first Escape goes to the child and can return focus to its field in the dialog. After the child closes, a subsequent Escape goes to the modal.
 
-The theme reserves a 12 px strip inside the measured panel for the 10 px arrow and the 2 px gap between its tip and the trigger. The example therefore passes `gap={0}`. Place the strip at the top for `[data-side="bottom"]` and at the bottom for `[data-side="top"]`. Center the arrow on the body even with `align="start"`. The surface contains the arrow, body, slots and controls, so a click on a control counts as an inside click.
+The modal host owns focus trapping, background isolation, scroll locking and stacking above the backdrop. Its focus scope and pointer access must include registered descendant portals in `body`. The registry exposes `snapshot()`, `parentId` and `subscribe()` for tracking those descendants. The current registration API requires a DOM opener and infers the parent from that element. A programmatically opened modal with no opener needs an explicit registration policy. An owner that must distinguish a specific backdrop from other outside targets also needs more information than the current `'outside'` reason.
 
-## Verification and CRM acceptance
-
-In the `experiment/dropdown-page-layers` prototype at `0a62209b`, two independent DropdownList builds shared a registry in Chrome. A button in the child portal received its click. Escape and successive outside clicks dismissed one layer at a time. A separate demo covered an owner declining dismissal. These checks ran against the prototypes. The behavioral tests for this PR have not been run.
-
-CRM acceptance requires DatePicker on this Popup, the deal modal registered in the same document registry, and a widget that bundles its own copy of the kit. Open the widget calendar in a deal and press Escape once. The calendar panel and its registration should disappear, focus should return to the date field, and the deal modal should stay open. Reopen the calendar and click the backdrop once. Repeat both dismissals using the host build's calendar. The core modal integration and the Select and Select.Search migrations are tracked separately.
+[DatePicker and ColorPicker integration examples](./picker-examples.md) show how two owners use the anchored panel with different focus and theme requirements.
