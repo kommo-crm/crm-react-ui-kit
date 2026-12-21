@@ -7,7 +7,8 @@ export default {
   'datepicker-input-mask':
     'Display format for the selected date and both endpoints of a range. Selection values stay in YYYY-MM-DD format.',
   'datepicker-popup-label': 'Accessible name of the dialog.',
-  'datepicker-popup-children': 'Dialog content, typically `DatePicker.Calendar`.',
+  'datepicker-popup-children':
+    'Dialog content, typically `DatePicker.Calendar`.',
   'datepicker-calendar-caption':
     'Shows the month and year or just the month. The accessible name of the grid includes the year in both formats.',
   'Date range': 'Date range',
