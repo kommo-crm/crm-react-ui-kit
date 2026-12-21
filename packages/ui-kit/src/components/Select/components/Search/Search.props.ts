@@ -24,12 +24,12 @@ export interface SelectSearchProps
   onChange?: (value: string) => void;
   /**
    * Creates the check of the options for a query: gets the trimmed query once
-   * per query and returns whether an option matches. A new function takes
-   * effect with the next query. By default every word of the query has
-   * to be found inside its own word of the option, case-insensitive and
-   * in any order. `null` shows the options as they are, for options found
-   * elsewhere, e.g. on a server. Select.EmptyValueItem is hidden in every
-   * mode while the applied query is non-empty.
+   * per query and returns whether an option matches. A new function checks
+   * the applied query again: keep it with `useCallback`. By default every
+   * word of the query has to be found inside its own word of the option,
+   * case-insensitive and in any order. `null` shows the options as they are,
+   * for options found elsewhere, e.g. on a server. Select.EmptyValueItem is
+   * hidden in every mode while the applied query is non-empty.
    * @default createDefaultFilter
    */
   filter?: SelectFilter | null;

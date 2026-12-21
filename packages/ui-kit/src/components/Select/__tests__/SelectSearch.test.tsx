@@ -427,41 +427,7 @@ describe('Select.Search', () => {
     expect(getOptionTexts()).toEqual(['Euro']);
   });
 
-  it('should create the check once per query from a new function on each render', async () => {
-    const user = setupUser();
-    const queries: string[] = [];
-
-    const InlineFilter = () => {
-      const [query, setQuery] = useState('');
-
-      return (
-        <SearchSelect
-          searchProps={{
-            value: query,
-            onChange: setQuery,
-            filter: (appliedQuery) => {
-              queries.push(appliedQuery);
-
-              return (item) =>
-                String(item.option).toLowerCase().includes(appliedQuery);
-            },
-          }}
-        />
-      );
-    };
-
-    render(<InlineFilter />);
-
-    await user.type(getInput(), 'eu');
-    wait(150);
-    await user.type(getInput(), 'r');
-    wait(150);
-
-    expect(queries).toEqual(['eu', 'eur']);
-    expect(getOptionTexts()).toEqual(['Euro']);
-  });
-
-  it('should check the next query with the filter of the last render', async () => {
+  it('should check the applied query again when the filter reference changes', async () => {
     const user = setupUser();
     const byTitle: SelectFilter = (query) => (item) =>
       String(item.option).toLowerCase().includes(query);
@@ -473,14 +439,27 @@ describe('Select.Search', () => {
 
     await user.type(getInput(), 'eu');
     wait(150);
-    rerender(<SearchSelect searchProps={{ filter: onlyDollar }} />);
-
     expect(getOptionTexts()).toEqual(['Euro']);
 
-    await user.type(getInput(), 'r');
-    wait(150);
+    rerender(<SearchSelect searchProps={{ filter: onlyDollar }} />);
 
     expect(getOptionTexts()).toEqual(['US Dollar']);
+  });
+
+  it('should keep the check of a query while the filter reference stays the same', async () => {
+    const user = setupUser();
+    const createCheck = jest.fn<(item: SelectItem) => boolean, [string]>(
+      () => () => true
+    );
+    const filter: SelectFilter = (query) => createCheck(query);
+
+    const { rerender } = render(<SearchSelect searchProps={{ filter }} />);
+
+    await user.type(getInput(), 'eu');
+    wait(150);
+    rerender(<SearchSelect searchProps={{ filter }} />);
+
+    expect(createCheck.mock.calls).toEqual([['eu']]);
   });
 
   describe('with filter={null}', () => {

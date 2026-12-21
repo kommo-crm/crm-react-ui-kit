@@ -41,18 +41,22 @@ import {
 
 The field applies a trimmed query after 150 ms. Clearing, Enter and arrow keys apply a pending change immediately. Pass `value` and `onChange` to control the text. Use `filter={null}` with `onSearch` when the server supplies the results. Mount `Select.Loading` during a request or `Select.Error` on failure. For pagination, pass `onLoadMore` to `Select.Options` while another page is available and mount `Select.LoadingMore` after its items while that page loads.
 
-To plug in a local search engine, pass a factory to `Select.Search.filter`. It receives the trimmed query once and returns a predicate for each item. For example, an engine can search an index once and return the matching values:
+To plug in a local search engine, pass a factory to `Select.Search.filter`. It receives the trimmed query once and returns a predicate for each item. A new factory checks the applied query again, so keep it with `useCallback` and change it when the engine data changes. For example, an engine can search an index once and return the matching values:
 
 ```tsx
-<Select.Search
-  theme={SelectSearchTheme}
-  filter={(query) => {
-    const values = new Set(findMatchingValues(query));
-    return (item) => values.has(item.value);
-  }}
->
-  <Select.SearchInput aria-label="Search bots" />
-</Select.Search>
+const filter = useCallback(
+  (query: string) => {
+    const values = new Set(findMatchingValues(index, query));
+    return (item: SelectItem) => values.has(item.value);
+  },
+  [index]
+);
+
+const field = (
+  <Select.Search theme={SelectSearchTheme} filter={filter}>
+    <Select.SearchInput aria-label="Search bots" />
+  </Select.Search>
+);
 ```
 
 Place `Select.EmptyValueItem` directly inside `Select.Options` to offer a selectable empty value. It accepts the same item, theme and children as `Select.Item`. An applied non-empty query hides it even in server mode. `Select.Empty` displays a message when there are zero visible options.

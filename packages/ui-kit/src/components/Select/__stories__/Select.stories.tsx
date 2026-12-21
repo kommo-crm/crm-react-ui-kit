@@ -581,7 +581,7 @@ export const getSelectPropsDocs = () =>
       [
         'filter',
         'SelectFilter | null',
-        'Receives the trimmed query and returns an item predicate. The default matches words in the option label. Use `null` for server filtering.',
+        'Receives the trimmed query and returns an item predicate. A new function checks the applied query again: keep it with `useCallback`. The default matches words in the option label. Use `null` for server filtering.',
       ],
       [
         'onSearch',

@@ -1,7 +1,6 @@
 import React, {
   forwardRef,
   type KeyboardEvent,
-  useCallback,
   useContext,
   useEffect,
   useLayoutEffect,
@@ -20,8 +19,6 @@ import { isTouchableDevice, mergeRefs } from '@ui-kit/lib/utils';
 import { useSelectContext } from '../../Select.context';
 
 import { SEARCH_DISPLAY_NAME } from '../../Select.parts';
-
-import { type SelectFilter } from '../../Select.types';
 
 import { createDefaultFilter } from '../../utils/createDefaultFilter/createDefaultFilter';
 
@@ -120,23 +117,6 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
     isActive: isShown,
   });
 
-  const filterRef = useRef(filter);
-
-  filterRef.current = filter;
-
-  /**
-   * Calls the `filter` of the last render. The options create their check
-   * once per query, so a new function on each render of the consumer
-   * creates no check for the same query.
-   */
-  const callFilter = useCallback<SelectFilter>((checkedQuery) => {
-    const currentFilter = filterRef.current;
-
-    return currentFilter ? currentFilter(checkedQuery) : () => true;
-  }, []);
-
-  const isFiltered = filter !== null;
-
   /**
    * Sets the query again when the shown field changes: the field that stops
    * being shown clears it on the way out.
@@ -145,17 +125,10 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
     if (isShown) {
       setSearchState({
         query: appliedQuery,
-        filter: isFiltered ? callFilter : null,
+        filter,
       });
     }
-  }, [
-    isShown,
-    searchOwner,
-    appliedQuery,
-    isFiltered,
-    callFilter,
-    setSearchState,
-  ]);
+  }, [isShown, searchOwner, appliedQuery, filter, setSearchState]);
 
   useLayoutEffect(() => {
     if (!isShown) {

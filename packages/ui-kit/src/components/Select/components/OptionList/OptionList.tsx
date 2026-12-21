@@ -101,8 +101,8 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const filter = searchState?.filter ?? null;
 
   /**
-   * The filter is created once per query: the consumer prepares layouts
-   * and transliteration for a query, not for each option.
+   * The check is created once per query and filter: the consumer prepares
+   * layouts and transliteration for a query, not for each option.
    */
   const matches = useMemo(() => {
     return query && filter ? filter(query) : null;
