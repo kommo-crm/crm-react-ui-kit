@@ -6,7 +6,8 @@ export interface TermProps
   extends Omit<TextProps, 'size' | 'theme' | 'isEllipsis' | 'maxRows' | 'as'> {
   /**
    * Renders the single child element instead of its own `<dt>`.
-   * The child must render a `<dt>`, otherwise the item loses its term.
+   * The child must render a `<dt>`, otherwise the term is not paired with
+   * its `<dd>` values.
    * Classes, `style`, handlers and `ref` are merged with the child's ones,
    * other props are overridden by the child's. `children` must be a single
    * React element.
