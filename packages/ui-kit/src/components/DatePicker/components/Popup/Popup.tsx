@@ -34,7 +34,7 @@ export const Popup = forwardRef<HTMLDivElement, DatePickerPopupProps>(
         ref={mergedRef}
         anchor={anchor}
         isOpen={open}
-        onRequestClose={() => request(false)}
+        onRequestClose={(reason) => request(false, reason === 'escape')}
         overflowBehavior="scroll"
         className={cx(s.popup, themeClass, className)}
       >
