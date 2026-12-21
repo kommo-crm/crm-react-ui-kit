@@ -3,6 +3,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
+import '@ui-kit/tests/unit/resizeObserver';
+
 import { SelectButtonLightTheme } from '@ui-kit/components/SelectButton';
 
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
@@ -19,24 +21,6 @@ import {
 
 import { type SelectItem } from '../Select.types';
 import { SelectRootTheme } from '../Select.theme';
-
-/**
- * jsdom has no ResizeObserver, Radix ScrollArea inside the list needs one.
- */
-class ResizeObserverMock {
-  observe = noop;
-
-  unobserve = noop;
-
-  disconnect = noop;
-}
-
-beforeAll(() => {
-  Object.defineProperty(window, 'ResizeObserver', {
-    configurable: true,
-    value: ResizeObserverMock,
-  });
-});
 
 beforeEach(() => {
   jest.useFakeTimers();

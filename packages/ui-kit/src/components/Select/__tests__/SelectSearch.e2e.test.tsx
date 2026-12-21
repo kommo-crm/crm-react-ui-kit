@@ -177,6 +177,51 @@ test.describe('Select Search Behaviour', () => {
       });
     expect(await button.evaluate(bounds)).toEqual(closed);
   });
+
+  for (const scenario of ['closed', 'closedThemeTop'] as const) {
+    test(`near the bottom of the window the search panel opens above the button and covers it 1 px lower (${scenario})`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await page.setViewportSize({ width: 420, height: 240 });
+      await mount(
+        <SelectSearchPlaygroundItem
+          appearance={appearance}
+          props={{ scenario }}
+        />
+      );
+
+      const button = page.locator(`.${SEARCH_SELECT_CLASS_NAME} button`);
+
+      await button.evaluate((node, className) => {
+        const root = node.closest(`.${className}`)?.parentElement;
+
+        if (root) {
+          root.style.paddingTop = '160px';
+        }
+      }, SEARCH_SELECT_CLASS_NAME);
+
+      const bounds = (element: Element) => {
+        const { left, right, bottom, width } = element.getBoundingClientRect();
+
+        return { left, right, bottom, width };
+      };
+
+      const closed = await button.evaluate(bounds);
+
+      await button.click();
+      await expect(getInput(page)).toBeVisible();
+      await waitForPlacement(page);
+      expect(await getBox(page).evaluate(bounds)).toEqual({
+        left: closed.left,
+        right: closed.right,
+        bottom: closed.bottom + 1,
+        width: closed.width,
+      });
+    });
+  }
+
   test('a click inside the outer panel closes only the nested one while the outer Select renders a new onOpenChange', async ({
     mount,
     page,
@@ -217,6 +262,29 @@ test.describe('Select Search Behaviour', () => {
     await expect(
       page.getByRole('combobox', { name: 'Inner query' })
     ).toHaveCount(0);
+    await expect(
+      page.getByRole('combobox', { name: 'Outer query' })
+    ).toBeVisible();
+  });
+
+  test('a click moves the focus into a portalled field of the panel and keeps the panel open', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectSearchPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'portalled' }}
+      />
+    );
+
+    await page.getByRole('combobox', { name: 'Outer query' }).click();
+    await page.getByRole('textbox', { name: 'Portalled field' }).click();
+
+    await expect(
+      page.getByRole('textbox', { name: 'Portalled field' })
+    ).toBeFocused();
     await expect(
       page.getByRole('combobox', { name: 'Outer query' })
     ).toBeVisible();

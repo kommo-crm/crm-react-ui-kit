@@ -34,7 +34,7 @@ import {
 
 import { ContentProps } from './Content.props';
 
-import s from './Content.module.css';
+import s from './SelectContent.module.css';
 
 type D = HTMLDivElement;
 
@@ -129,6 +129,12 @@ export const Content = (props: ContentProps) => {
     [isLoading, isError, optionsCount]
   );
 
+  /**
+   * The search field registers in the commit that opens the panel: placement
+   * runs again once its class sets the panel inset.
+   */
+  const isSearchable = searchOwner !== null;
+
   useLayoutEffect(() => {
     const box = boxRef.current;
 
@@ -146,7 +152,7 @@ export const Content = (props: ContentProps) => {
 
       focusDefaultPart(box, listRef.current);
     });
-  }, [isOpened, container]);
+  }, [isOpened, container, isSearchable]);
 
   useLayoutEffect(() => {
     const box = boxRef.current;
@@ -329,7 +335,7 @@ export const Content = (props: ContentProps) => {
                 role="presentation"
                 ref={boxRef}
                 className={cx(s.content, themeClass, className, {
-                  [s.searchable]: searchOwner !== null,
+                  [s.searchable]: isSearchable,
                 })}
                 aria-busy={isLoading || undefined}
                 onKeyDown={handleBoxKeyDown}
@@ -352,9 +358,11 @@ export const Content = (props: ContentProps) => {
                     (tabbing.current || !buttonRef.current?.contains(next))
                   ) {
                     /**
-                     * A portalled descendant receives React focus after this blur.
+                     * A portalled descendant receives React focus in the
+                     * `focusin` of the same task: a microtask runs before it
+                     * after a real click, so we check in the next task.
                      */
-                    void Promise.resolve().then(() => {
+                    setTimeout(() => {
                       if (
                         boxRef.current === box &&
                         focusedPart.current === from

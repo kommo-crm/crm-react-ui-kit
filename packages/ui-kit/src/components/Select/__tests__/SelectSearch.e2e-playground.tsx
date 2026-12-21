@@ -7,6 +7,8 @@ import {
 
 import { SelectButtonLightTheme } from '@ui-kit/components/SelectButton';
 
+import { Portal } from '@ui-kit/components/Portal';
+
 import { Link, LinkPrimaryTheme } from '@ui-kit/components/Link';
 
 import {
@@ -198,6 +200,35 @@ const errorRow = (text: string, link: string) => (
  * Select gets a new `onOpenChange` on each render, and typing into the nested
  * controlled field renders it again.
  */
+/**
+ * A Select whose panel holds a field rendered into the body through a portal.
+ */
+const PortalledFieldSelect = () => (
+  <Select
+    theme={SelectRootTheme}
+    className={SEARCH_SELECT_CLASS_NAME}
+    isDefaultOpen
+  >
+    <Select.Button theme={SelectButtonLightTheme}>Outer</Select.Button>
+    <Select.List theme={SelectListTheme}>
+      <Select.Search theme={SelectSearchTheme}>
+        <Select.SearchInput aria-label="Outer query" />
+      </Select.Search>
+      <Portal>
+        <input
+          aria-label="Portalled field"
+          style={{ position: 'fixed', right: 16, bottom: 16 }}
+        />
+      </Portal>
+      <Select.Options>
+        {CURRENCIES.slice(0, 3).map((item) => (
+          <Select.Item key={item.value} theme={SelectItemTheme} item={item} />
+        ))}
+      </Select.Options>
+    </Select.List>
+  </Select>
+);
+
 const NestedSelect = () => {
   const [query, setQuery] = useState('');
 
@@ -347,6 +378,8 @@ const renderScenario = (scenario: SelectSearchScenario) => {
       return <LoadMoreSelect />;
     case 'nested':
       return <NestedSelect />;
+    case 'portalled':
+      return <PortalledFieldSelect />;
     default:
       scenario satisfies never;
 

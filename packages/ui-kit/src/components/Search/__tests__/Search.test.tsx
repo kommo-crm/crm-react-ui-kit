@@ -116,6 +116,15 @@ describe('Search', () => {
     expect(getInput()).toHaveValue('eu');
   });
 
+  it('should stay uncontrolled with an undefined value', async () => {
+    const handleChange = renderSearch({ value: undefined });
+
+    await userEvent.type(getInput(), 'e');
+
+    expect(handleChange).toHaveBeenCalledWith('e');
+    expect(getInput()).toHaveValue('e');
+  });
+
   it('should stay controlled with an empty string value', async () => {
     const handleChange = renderSearch({ value: '' });
 

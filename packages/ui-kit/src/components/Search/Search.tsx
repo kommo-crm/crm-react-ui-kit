@@ -32,14 +32,11 @@ const SearchRoot = forwardRef<El, SearchProps>((props, ref) => {
 
   const themeClassName = useThemeClassName<SearchThemeType>(theme);
 
-  const { query, changeQuery } = useSearchQuery(
-    {
-      value,
-      defaultValue,
-      onChange,
-    },
-    'value' in props
-  );
+  const { query, changeQuery } = useSearchQuery({
+    value,
+    defaultValue,
+    onChange,
+  });
 
   const ownInputRef = useRef<HTMLInputElement>(null);
   const inputRef = inputRefProp ?? ownInputRef;

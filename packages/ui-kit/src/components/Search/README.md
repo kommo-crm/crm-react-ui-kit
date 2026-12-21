@@ -95,7 +95,7 @@ In **uncontrolled** mode `Search` stores the query itself: pass `defaultValue` o
 </Search>
 ```
 
-The mode is fixed on mount: a field mounted with `value` stays controlled.
+The mode is fixed on mount: a field mounted with a `value` other than `undefined` stays controlled.
 
 ## Theming
 

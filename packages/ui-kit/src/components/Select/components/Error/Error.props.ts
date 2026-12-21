@@ -15,8 +15,9 @@ export type SelectErrorProps = Omit<
    */
   theme: SelectStatusThemeType;
   /**
-   * Content of the row, e.g. the error text and a retry link. The text
-   * shrinks with an ellipsis, the link stays whole.
+   * Content of the row, e.g. the error text and a retry link. The first
+   * child shrinks and the others stay whole: put a long text into an element
+   * with an ellipsis, e.g. `Text` with `isEllipsis`.
    */
   children: ReactNode;
   /**

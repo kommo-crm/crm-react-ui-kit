@@ -3,6 +3,8 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
+import '@ui-kit/tests/unit/resizeObserver';
+
 import { SelectButtonLightTheme } from '@ui-kit/components/SelectButton';
 
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
@@ -19,24 +21,6 @@ import {
 import { type SelectFilter, type SelectItem } from '../Select.types';
 import { SelectRootTheme } from '../Select.theme';
 import { type SelectSearchProps } from '../components/Search';
-
-/**
- * jsdom has no ResizeObserver for the dropdown placement observer.
- */
-class ResizeObserverMock {
-  observe = noop;
-
-  unobserve = noop;
-
-  disconnect = noop;
-}
-
-beforeAll(() => {
-  Object.defineProperty(window, 'ResizeObserver', {
-    configurable: true,
-    value: ResizeObserverMock,
-  });
-});
 
 beforeEach(() => {
   jest.useFakeTimers();
@@ -526,6 +510,18 @@ describe('Select.Search', () => {
 
       expect(onChange).toHaveBeenCalledWith('eur');
       expect(getInput()).toHaveValue('eu');
+    });
+
+    it('should keep the typed query with an undefined value', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+
+      render(<SearchSelect searchProps={{ value: undefined, onChange }} />);
+
+      await user.type(getInput(), 'e');
+
+      expect(onChange).toHaveBeenCalledWith('e');
+      expect(getInput()).toHaveValue('e');
     });
 
     it('should stay controlled when the value is gone after the mount', async () => {

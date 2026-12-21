@@ -657,7 +657,7 @@ export const getSelectPropsDocs = () =>
       [
         'children',
         'ReactNode',
-        'Content shown when loading fails. It can include a retry action.',
+        'Content shown when loading fails. It can include a retry action. The first child shrinks: put a long text into `Text` with `isEllipsis`.',
         'required',
       ],
       className,

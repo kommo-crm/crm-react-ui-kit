@@ -26,7 +26,8 @@ export type SelectSearchScenario =
   | 'closedThemeTop'
   | 'retry'
   | 'loadMore'
-  | 'nested';
+  | 'nested'
+  | 'portalled';
 
 export interface SelectSearchTestProps {
   scenario: SelectSearchScenario;

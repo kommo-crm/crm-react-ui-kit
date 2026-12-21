@@ -93,13 +93,10 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
     [isListShown, listId, activeDescendant]
   );
 
-  const { query, changeQuery: handleChange } = useSearchQuery(
-    {
-      value,
-      onChange,
-    },
-    'value' in props
-  );
+  const { query, changeQuery: handleChange } = useSearchQuery({
+    value,
+    onChange,
+  });
 
   const inputRef = useRef<HTMLInputElement>(null);
   const isAttached = useRef(false);
