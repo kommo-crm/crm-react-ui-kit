@@ -1,4 +1,4 @@
-export const ColorPickerTheme = {
+export const ColorPickerPrimaryTheme = {
   '--crm-ui-kit-color-picker-content-z-index': '1000',
   '--crm-ui-kit-color-picker-content-background-color':
     'var(--crm-ui-kit-palette-background-primary)',
@@ -54,4 +54,4 @@ export const ColorPickerTheme = {
     'linear-gradient(to bottom, #ff0008 0%, #ff00eb 17%, #0e00ff 33%, #00edff 49%, #00ff00 68%, #fffe00 83%, #ff0800 100%)',
 };
 
-export type ColorPickerThemeType = typeof ColorPickerTheme;
+export type ColorPickerThemeType = typeof ColorPickerPrimaryTheme;

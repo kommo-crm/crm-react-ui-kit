@@ -4,18 +4,18 @@ import userEvent from '@testing-library/user-event';
 
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
-import { ColorPicker, ColorPickerTheme } from '..';
+import { ColorPicker, ColorPickerPrimaryTheme } from '..';
 import { fromHex, toHex } from '../color';
 
 const wrapper = ({ children }: { children: ReactNode }) => (
-  <ColorPicker theme={ColorPickerTheme}>{children}</ColorPicker>
+  <ColorPicker theme={ColorPickerPrimaryTheme}>{children}</ColorPicker>
 );
 
 describe('ColorPicker', () => {
   itFollowsComponentContract({
     component: ColorPicker,
     displayName: 'ColorPicker',
-    props: { theme: ColorPickerTheme, children: null },
+    props: { theme: ColorPickerPrimaryTheme, children: null },
   });
   itFollowsComponentContract({
     component: ColorPicker.Trigger,
@@ -38,7 +38,11 @@ describe('ColorPicker', () => {
     const onOpen = jest.fn();
     const user = userEvent.setup();
     const picker = (cancel: boolean) => (
-      <ColorPicker theme={ColorPickerTheme} isOpen={false} onOpen={onOpen}>
+      <ColorPicker
+        theme={ColorPickerPrimaryTheme}
+        isOpen={false}
+        onOpen={onOpen}
+      >
         <ColorPicker.Trigger>
           <button
             type="button"
@@ -74,7 +78,7 @@ describe('ColorPicker', () => {
     const onChange = jest.fn();
 
     render(
-      <ColorPicker theme={ColorPickerTheme} onChange={onChange}>
+      <ColorPicker theme={ColorPickerPrimaryTheme} onChange={onChange}>
         <ColorPicker.HexInput aria-label="Color" />
       </ColorPicker>
     );

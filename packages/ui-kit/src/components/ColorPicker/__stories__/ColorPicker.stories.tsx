@@ -4,13 +4,21 @@ import { useArgs } from '@storybook/preview-api';
 
 import { i18n } from '@i18n';
 
-import { ColorPicker, ColorPickerTheme, type ColorPickerProps } from '..';
+import { Button, ButtonPrimaryTheme } from '@ui-kit/components/Button';
+
+import {
+  ColorPicker,
+  ColorPickerPrimaryTheme,
+  type ColorPickerProps,
+} from '..';
 
 const renderPicker = (props: ColorPickerProps) => (
   <div style={{ minHeight: 300, textAlign: 'center' }}>
     <ColorPicker {...props}>
       <ColorPicker.Trigger>
-        <button type="button">{i18n.t('Accent color')}</button>
+        <Button type="button" theme={ButtonPrimaryTheme}>
+          {i18n.t('Accent color')}
+        </Button>
       </ColorPicker.Trigger>
       <ColorPicker.Content>
         <ColorPicker.Range />
@@ -24,7 +32,7 @@ const renderPicker = (props: ColorPickerProps) => (
 const meta = {
   title: 'Components/ColorPicker',
   component: ColorPicker,
-  args: { theme: ColorPickerTheme, children: <></> },
+  args: { theme: ColorPickerPrimaryTheme, children: <></> },
   argTypes: {
     theme: { control: false },
     children: { control: false },
@@ -55,7 +63,7 @@ export const Uncontrolled: Story = {
   args: { defaultValue: '#404dd4' },
   render: renderPicker,
 };
-export const Themed: Story = {
+export const Primary: Story = {
   tags: ['!dev'],
   args: { defaultValue: '#404dd4', isDefaultOpen: true },
   render: renderPicker,

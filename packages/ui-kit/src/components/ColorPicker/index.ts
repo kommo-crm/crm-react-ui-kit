@@ -1,6 +1,6 @@
 export { ColorPicker } from './ColorPicker';
 export {
-  ColorPickerTheme,
+  ColorPickerPrimaryTheme,
   type ColorPickerThemeType,
 } from './ColorPicker.themes';
 export type {

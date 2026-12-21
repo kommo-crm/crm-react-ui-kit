@@ -3,15 +3,18 @@
 Choose a six-digit RGB color from an anchored popup or embed the editing controls in an existing form.
 
 ```tsx
+import { Button, ButtonPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Button';
 import {
   ColorPicker,
-  ColorPickerTheme,
+  ColorPickerPrimaryTheme,
 } from '@kommo-crm/crm-react-ui-kit/ColorPicker';
 import '@kommo-crm/crm-react-ui-kit/assets/ColorPicker.css';
 
-<ColorPicker theme={ColorPickerTheme} defaultValue="#404dd4">
+<ColorPicker theme={ColorPickerPrimaryTheme} defaultValue="#404dd4">
   <ColorPicker.Trigger>
-    <button type="button">Accent color</button>
+    <Button type="button" theme={ButtonPrimaryTheme}>
+      Accent color
+    </Button>
   </ColorPicker.Trigger>
   <ColorPicker.Content side="bottom" align="center">
     <ColorPicker.Range />

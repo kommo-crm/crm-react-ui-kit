@@ -10,14 +10,17 @@ import * as Stories from './ColorPicker.stories';
 ## Usage
 
 ```tsx
+import { Button, ButtonPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Button';
 import {
   ColorPicker,
-  ColorPickerTheme,
+  ColorPickerPrimaryTheme,
 } from '@kommo-crm/crm-react-ui-kit/ColorPicker';
 
-<ColorPicker theme={ColorPickerTheme} value={color} onChange={setColor}>
+<ColorPicker theme={ColorPickerPrimaryTheme} value={color} onChange={setColor}>
   <ColorPicker.Trigger>
-    <button type="button">Accent color</button>
+    <Button type="button" theme={ButtonPrimaryTheme}>
+      Accent color
+    </Button>
   </ColorPicker.Trigger>
   <ColorPicker.Content side="bottom" align="center">
     <ColorPicker.Range />
