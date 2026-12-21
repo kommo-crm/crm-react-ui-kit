@@ -30,13 +30,6 @@ const COLUMN_STYLE: React.CSSProperties = {
   gap: 14,
 };
 
-const NARROW_PARENT_STYLE: React.CSSProperties = {
-  display: 'flex',
-  width: 150,
-  padding: 6,
-  border: '1px dashed var(--crm-ui-kit-palette-border-default)',
-};
-
 /**
  * Default, Focus, Invalid, Disabled: Focus is the pill a field makes focusable.
  * One element of a page has focus at a time, so the caption says how to see it.
@@ -112,21 +105,6 @@ export const States: Story = {
   play: ({ canvasElement }) => {
     canvasElement.querySelector<HTMLElement>('[tabindex="-1"]')?.focus();
   },
-};
-
-export const Ellipsis: Story = {
-  parameters: { controls: { exclude: /^theme$/ } },
-  args: { children: i18n.t('Long text that will be truncated.') },
-  render: (props) => (
-    <div style={COLUMN_STYLE}>
-      <div style={NARROW_PARENT_STYLE}>
-        <Pill {...props} theme={PillPrimarySmallTheme} />
-      </div>
-      <div style={NARROW_PARENT_STYLE}>
-        <Pill {...props} theme={PillPrimaryTheme} />
-      </div>
-    </div>
-  ),
 };
 
 export const PrimaryStates: Story = {
