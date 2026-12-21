@@ -67,6 +67,8 @@ Each opening registers its trigger and surface in the anchor's document. The mos
 
 ## Surfaces with their own layout
 
+The Storybook guide [Internals / Page layers](../../../../storybook/stories/PageLayers.mdx) shows the registration lifecycle and the Radix integration steps.
+
 Register a component's existing DOM surface directly if it has its own positioning, portal or modal behavior. Register the parent before any nested openings. Keep the registration until the opening ends, including while the owner declines dismissal. Call the returned cleanup on close or unmount. Removing a parent registration also removes its descendants from the registry.
 
 ```ts
