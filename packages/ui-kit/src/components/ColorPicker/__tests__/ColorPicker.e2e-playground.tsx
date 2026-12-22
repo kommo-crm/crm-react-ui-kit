@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 import {
   ComponentPlayground,
@@ -15,12 +15,37 @@ import {
   type ColorPickerSide,
 } from '..';
 
-import { INLINE_ID, TRIGGER_ID, VALUE } from './ColorPicker.e2e-constants';
+import {
+  CHANGES_ID,
+  FIELD_ID,
+  INLINE_ID,
+  OPEN_REPORTS_ID,
+  TRIGGER_ID,
+  VALUE,
+} from './ColorPicker.e2e-constants';
 
 /**
  * Room for the popup next to the trigger: the screenshot is clipped to the playground.
  */
 const POPUP_ROOM = 290;
+
+const HEX_FONT = '--crm-ui-kit-color-picker-hex-input-font';
+
+/**
+ * Theme with the HEX font the browser uses when PT Sans is missing:
+ * the declared family list without PT Sans.
+ */
+const fallbackFontTheme = {
+  ...ColorPickerPrimaryTheme,
+  [HEX_FONT]: ColorPickerPrimaryTheme[HEX_FONT].replace(/"PT Sans",\s*/, ''),
+};
+
+/**
+ * Replaces the PT Sans of `playwright/index.css` on every element:
+ * a later rule of the same specificity wins.
+ */
+const FALLBACK_FONT_STYLE =
+  '*, *::before, *::after { font-family: sans-serif; }';
 
 const roomStyle = (
   side: ColorPickerSide,
@@ -56,6 +81,10 @@ export interface ColorPickerPlaygroundProps {
    * Space above the trigger; undefined leaves room for the popup on its preferred side.
    */
   triggerTop?: number;
+  /**
+   * Flag, the page renders as if PT Sans failed to load.
+   */
+  hasFallbackFont?: boolean;
 }
 
 export const ColorPickerPlaygroundItem = ({
@@ -66,7 +95,14 @@ export const ColorPickerPlaygroundItem = ({
     appearance={appearance}
     props={props}
   >
-    {({ side = 'bottom', align = 'center', slot, slotText, triggerTop }) => (
+    {({
+      side = 'bottom',
+      align = 'center',
+      slot,
+      slotText,
+      triggerTop,
+      hasFallbackFont,
+    }) => (
       <div
         style={{
           width: 320,
@@ -75,8 +111,9 @@ export const ColorPickerPlaygroundItem = ({
           ...roomStyle(side, triggerTop),
         }}
       >
+        {hasFallbackFont && <style>{FALLBACK_FONT_STYLE}</style>}
         <ColorPicker
-          theme={ColorPickerPrimaryTheme}
+          theme={hasFallbackFont ? fallbackFontTheme : ColorPickerPrimaryTheme}
           defaultValue={VALUE}
           isDefaultOpen
         >
@@ -118,7 +155,46 @@ export interface ColorPickerInlinePlaygroundProps {
    * Width of the parent; undefined lets the controls take their own size.
    */
   width?: number;
+  /**
+   * Initial color; undefined starts from the common test value.
+   */
+  value?: string;
+  /**
+   * Flag, the page is taller than the viewport and scrolls.
+   */
+  isScrollable?: boolean;
 }
+
+/**
+ * Inline picker that writes each reported color into a hidden node:
+ * a test reads the reports from the page.
+ */
+const InlinePicker = ({
+  width,
+  value,
+  isScrollable,
+}: ColorPickerInlinePlaygroundProps) => {
+  const [changes, setChanges] = useState<string[]>([]);
+
+  return (
+    <div style={{ padding: 20, width }}>
+      <ColorPicker
+        id={INLINE_ID}
+        theme={ColorPickerPrimaryTheme}
+        defaultValue={value ?? VALUE}
+        onChange={(next) => setChanges((list) => [...list, next])}
+      >
+        <ColorPicker.Range />
+        <ColorPicker.HexInput aria-label="Hex color" />
+        <ColorPicker.HueSlider />
+      </ColorPicker>
+      <output id={CHANGES_ID} hidden>
+        {changes.join(' ')}
+      </output>
+      {isScrollable && <div style={{ height: '200vh' }} />}
+    </div>
+  );
+};
 
 export const ColorPickerInlinePlaygroundItem = ({
   appearance,
@@ -128,18 +204,49 @@ export const ColorPickerInlinePlaygroundItem = ({
     appearance={appearance}
     props={props}
   >
-    {({ width }) => (
-      <div style={{ padding: 20, width }}>
-        <ColorPicker
-          id={INLINE_ID}
-          theme={ColorPickerPrimaryTheme}
-          defaultValue={VALUE}
-        >
+    {(itemProps) => <InlinePicker {...itemProps} />}
+  </ComponentPlayground>
+);
+
+/**
+ * Owner of the open state with an editable field as the trigger.
+ * Writes each `onOpen` report into a node: a test reads them from the page.
+ */
+const FieldPicker = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [reports, setReports] = useState<boolean[]>([]);
+
+  return (
+    <div style={{ width: 320, padding: '8px 0', paddingBottom: POPUP_ROOM }}>
+      <ColorPicker
+        theme={ColorPickerPrimaryTheme}
+        defaultValue={VALUE}
+        isOpen={isOpen}
+        onOpen={(next) => {
+          setReports((list) => [...list, next]);
+          setIsOpen(next);
+        }}
+      >
+        <ColorPicker.Trigger>
+          <input id={FIELD_ID} aria-label="Color name" defaultValue="Accent" />
+        </ColorPicker.Trigger>
+        <ColorPicker.Content>
           <ColorPicker.Range />
           <ColorPicker.HexInput aria-label="Hex color" />
           <ColorPicker.HueSlider />
-        </ColorPicker>
-      </div>
-    )}
+        </ColorPicker.Content>
+      </ColorPicker>
+      <output id={OPEN_REPORTS_ID} data-open={isOpen}>
+        {reports.join(' ')}
+      </output>
+    </div>
+  );
+};
+
+export const ColorPickerFieldPlaygroundItem = ({
+  appearance,
+}: ComponentPlaygroundProps<object>) => (
+  <ComponentPlayground<object> appearance={appearance} props={{}}>
+    {() => <FieldPicker />}
   </ComponentPlayground>
 );

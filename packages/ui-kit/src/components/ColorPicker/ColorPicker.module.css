@@ -196,8 +196,11 @@
   font: var(--crm-ui-kit-color-picker-hex-input-font);
 }
 .hex :where(input):focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: -3px;
+  outline: var(--crm-ui-kit-color-picker-hex-input-focus-visible-outline-width)
+    solid currentColor;
+  outline-offset: var(
+    --crm-ui-kit-color-picker-hex-input-focus-visible-outline-offset
+  );
 }
 .pointerFocus :where(input):focus {
   outline: none;

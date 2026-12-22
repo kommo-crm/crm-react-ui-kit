@@ -9,14 +9,22 @@ import { Platform } from '@ui-kit/lib/platform';
 import { Appearance } from '@ui-kit/lib/appearance';
 
 import {
+  ColorPickerFieldPlaygroundItem,
   ColorPickerInlinePlaygroundItem,
   ColorPickerPlaygroundItem,
   type ColorPickerInlinePlaygroundProps,
   type ColorPickerPlaygroundProps,
 } from './ColorPicker.e2e-playground';
-import { INLINE_ID, TRIGGER_ID } from './ColorPicker.e2e-constants';
+import {
+  CHANGES_ID,
+  FIELD_ID,
+  INLINE_ID,
+  OPEN_REPORTS_ID,
+  TRIGGER_ID,
+} from './ColorPicker.e2e-constants';
 
 const LONG_LABEL = 'Cor personalizada do botão de encerramento';
+const LONG_LABEL_ES = 'Color personalizado del botón de cierre';
 
 const popupCases = multiCartesian<ColorPickerPlaygroundProps>([
   { side: ['bottom', 'top'] },
@@ -24,6 +32,23 @@ const popupCases = multiCartesian<ColorPickerPlaygroundProps>([
   { slot: ['before', 'after'] },
   { slot: ['after'], slotText: [LONG_LABEL] },
 ]);
+
+/**
+ * Cases added after the first snapshots: they run in one browser.
+ */
+const chromiumCases: Array<{
+  props: ColorPickerPlaygroundProps;
+  appearances: Appearance[];
+}> = [
+  {
+    props: { slot: 'before', slotText: LONG_LABEL_ES },
+    appearances: [Appearance.DEFAULT, Appearance.ALTERNATIVE],
+  },
+  {
+    props: { hasFallbackFont: true },
+    appearances: [Appearance.DEFAULT],
+  },
+];
 
 const inlineCases = multiCartesian<ColorPickerInlinePlaygroundProps>([
   {},
@@ -98,6 +123,28 @@ const box = async (locator: Locator) => {
 
 for (const props of popupCases) {
   test.describe('ColorPicker', () => {
+    test(
+      prettyProps(props),
+      async ({ mount, page, appearance, expectScreenshotClippedToContent }) => {
+        await mount(
+          <ColorPickerPlaygroundItem appearance={appearance} props={props} />
+        );
+        await expect(page.getByRole('dialog')).toBeVisible();
+        await blur(page);
+        await expectScreenshotClippedToContent();
+      }
+    );
+  });
+}
+
+for (const { props, appearances } of chromiumCases) {
+  test.describe('ColorPicker', () => {
+    test.skip(
+      ({ browserName, appearance }) =>
+        browserName !== 'chromium' || !appearances.includes(appearance),
+      'A new case of ColorPicker is snapshotted in one browser'
+    );
+
     test(
       prettyProps(props),
       async ({ mount, page, appearance, expectScreenshotClippedToContent }) => {
@@ -499,5 +546,332 @@ test.describe('ColorPicker Measurements', () => {
     expect(sizes.right).toBeLessThanOrEqual(sizes.parentRight + 0.5);
     expect(sizes.range[0]).toBeCloseTo(sizes.range[1], 0);
     expect(sizes.hue).toBe(26);
+  });
+});
+
+/**
+ * Returns the colors the picker reported through `onChange`, oldest first.
+ */
+const changes = async (page: Page) =>
+  ((await page.locator(`#${CHANGES_ID}`).textContent()) ?? '')
+    .split(' ')
+    .filter(Boolean);
+
+const lastChange = async (page: Page) => (await changes(page)).at(-1);
+
+/**
+ * Returns the parts of the inline picker: the range, its dot,
+ * the hue slider and its marker.
+ */
+const controls = (page: Page) => {
+  const root = page.locator(`#${INLINE_ID}`);
+  const range = root.locator('> div').first();
+  const hue = root.locator('> div').last();
+
+  return {
+    range,
+    dot: range.locator('> span'),
+    hue,
+    marker: hue.locator('> span').last(),
+  };
+};
+
+const center = (rect: {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}) => ({
+  x: rect.x + rect.width / 2,
+  y: rect.y + rect.height / 2,
+});
+
+test.describe('ColorPicker Pointer', () => {
+  test('hue slider gives red at both edges and cyan in the middle', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <ColorPickerInlinePlaygroundItem
+        appearance={appearance}
+        props={{ value: '#00ff00' }}
+      />
+    );
+
+    const { hue, marker } = controls(page);
+    const hueBox = await box(hue);
+    const x = hueBox.x + hueBox.width / 2;
+    const markerOffset = async () =>
+      center(await box(marker)).y - (await box(hue)).y;
+
+    await page.mouse.move(x, hueBox.y + 30);
+    await page.mouse.down();
+    await page.mouse.move(x, 1, { steps: 3 });
+    await page.mouse.up();
+
+    await expect.poll(() => lastChange(page)).toBe('#ff0000');
+    expect(await markerOffset()).toBeCloseTo(0, 0);
+
+    await page.mouse.click(x, hueBox.y + hueBox.height / 2);
+
+    await expect.poll(() => lastChange(page)).toBe('#00ffff');
+    expect(await markerOffset()).toBeCloseTo(hueBox.height / 2, 0);
+
+    await page.mouse.move(x, hueBox.y + hueBox.height - 30);
+    await page.mouse.down();
+    await page.mouse.move(x, hueBox.y + hueBox.height + 100, { steps: 3 });
+    await page.mouse.up();
+
+    await expect.poll(() => lastChange(page)).toBe('#ff0000');
+    expect(await markerOffset()).toBeCloseTo(hueBox.height, 0);
+  });
+
+  test('range drag outside stays on the border', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <ColorPickerInlinePlaygroundItem
+        appearance={appearance}
+        props={{ value: '#800000' }}
+      />
+    );
+
+    const { range, dot } = controls(page);
+    const rangeBox = await box(range);
+    const start = center(rangeBox);
+    const dotCenter = async () => center(await box(dot));
+
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(rangeBox.x + rangeBox.width + 150, 1, { steps: 3 });
+
+    await expect.poll(() => lastChange(page)).toBe('#ff0000');
+
+    const topRight = await dotCenter();
+
+    expect(topRight.x).toBeCloseTo(rangeBox.x + rangeBox.width, 0);
+    expect(topRight.y).toBeCloseTo(rangeBox.y, 0);
+
+    await page.mouse.move(1, rangeBox.y + rangeBox.height + 150, {
+      steps: 3,
+    });
+
+    await expect.poll(() => lastChange(page)).toBe('#000000');
+
+    const bottomLeft = await dotCenter();
+
+    expect(bottomLeft.x).toBeCloseTo(rangeBox.x, 0);
+    expect(bottomLeft.y).toBeCloseTo(rangeBox.y + rangeBox.height, 0);
+    await page.mouse.up();
+  });
+});
+
+test.describe('ColorPicker Touch', () => {
+  test.skip(
+    ({ browserName }) => browserName !== 'chromium',
+    'Playwright drives several fingers only through the Chromium DevTools protocol'
+  );
+  test.use({ hasTouch: true });
+
+  test('one finger picks, a second one does not take over, a cancelled touch frees the range', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <ColorPickerInlinePlaygroundItem
+        appearance={appearance}
+        props={{ isScrollable: true }}
+      />
+    );
+
+    const cdp = await page.context().newCDPSession(page);
+    const { range } = controls(page);
+    const rangeBox = await box(range);
+    const at = (x: number, y: number) => ({
+      x: rangeBox.x + rangeBox.width * x,
+      y: rangeBox.y + rangeBox.height * y,
+    });
+    const touch = (
+      type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel',
+      touchPoints: Array<{ id: number; x: number; y: number }>
+    ) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+    const input = page.getByRole('textbox', { name: 'Hex color' });
+
+    await touch('touchStart', [{ id: 1, ...at(0.5, 0.5) }]);
+    await touch('touchMove', [{ id: 1, ...at(1, 0) }]);
+    /**
+     * The top right corner holds the pure hue of #404dd4.
+     */
+    const picked = '0016ff';
+
+    await expect(input).toHaveValue(picked);
+    await expect.poll(() => lastChange(page)).toBe(`#${picked}`);
+
+    await touch('touchStart', [
+      { id: 1, ...at(1, 0) },
+      { id: 2, ...at(0.2, 0.8) },
+    ]);
+    await touch('touchMove', [
+      { id: 1, ...at(1, 0) },
+      { id: 2, ...at(0.1, 0.9) },
+    ]);
+    await expect(input).toHaveValue(picked);
+
+    await touch('touchCancel', []);
+    /**
+     * The left edge of the range holds the grays.
+     */
+    await touch('touchStart', [{ id: 3, ...at(0, 0.5) }]);
+    await touch('touchEnd', []);
+
+    await expect(input).toHaveValue(/^([\da-f]{2})\1\1$/);
+    await expect
+      .poll(() => lastChange(page))
+      .toBe(`#${await input.inputValue()}`);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
+
+  test('a swipe outside the controls scrolls the page', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <ColorPickerInlinePlaygroundItem
+        appearance={appearance}
+        props={{ isScrollable: true }}
+      />
+    );
+
+    const cdp = await page.context().newCDPSession(page);
+    const rangeBox = await box(controls(page).range);
+    const x = rangeBox.x + rangeBox.width + 100;
+    const y = rangeBox.y + rangeBox.height;
+
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ id: 1, x, y }],
+    });
+
+    for (const step of [1, 2, 3, 4, 5]) {
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ id: 1, x, y: y - step * 30 }],
+      });
+    }
+
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
+    });
+
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY))
+      .toBeGreaterThan(0);
+    expect(await changes(page)).toEqual([]);
+  });
+});
+
+test.describe('ColorPicker Controlled Open', () => {
+  test('field click opens, outside click closes, each change reported once', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <ColorPickerFieldPlaygroundItem appearance={appearance} props={{}} />
+    );
+
+    const field = page.locator(`#${FIELD_ID}`);
+    const reports = page.locator(`#${OPEN_REPORTS_ID}`);
+    const dialog = page.getByRole('dialog');
+
+    await expect(dialog).toBeHidden();
+
+    await field.click();
+    await expect(reports).toHaveText('true');
+    await expect(reports).toHaveAttribute('data-open', 'true');
+    await expect(dialog).toBeVisible();
+    await expect(field).toBeFocused();
+
+    const hexBox = await box(page.getByRole('textbox', { name: 'Hex color' }));
+
+    await field.click();
+    await page.mouse.click(hexBox.x + 20, hexBox.y - 40);
+    await expect(dialog).toBeVisible();
+    await expect(reports).toHaveText('true');
+
+    const viewport = page.viewportSize()!;
+
+    await page.mouse.click(viewport.width - 5, viewport.height - 5);
+    await expect(reports).toHaveText('true false');
+    await expect(reports).toHaveAttribute('data-open', 'false');
+    await expect(dialog).toBeHidden();
+
+    await field.click();
+    await expect(reports).toHaveText('true false true');
+    await expect(dialog).toBeVisible();
+  });
+});
+
+test.describe('ColorPicker Measurements', () => {
+  test('pointer focus on hex has no outline, keyboard focus has one', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <ColorPickerPlaygroundItem appearance={appearance} props={{}} />
+    );
+
+    const input = page.getByRole('textbox', { name: 'Hex color' });
+
+    await input.focus();
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.locator(`#${TRIGGER_ID}`)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(input).toBeFocused();
+    await expect(input).toHaveCSS('outline-style', 'solid');
+
+    await blur(page);
+    await input.click();
+    await expect(input).toBeFocused();
+    await expect(input).toHaveCSS('outline-style', 'none');
+  });
+
+  test('hex keeps six digits and the prefix in a fallback font', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <ColorPickerPlaygroundItem
+        appearance={appearance}
+        props={{ hasFallbackFont: true }}
+      />
+    );
+    await blur(page);
+    await settle(page);
+
+    const input = page.getByRole('textbox', { name: 'Hex color' });
+    const prefix = page
+      .getByRole('dialog')
+      .locator('[aria-hidden="true"]')
+      .filter({ hasText: '#' });
+
+    await expect(input).toHaveCSS('font-family', 'sans-serif');
+    await expect(input).toHaveValue('404dd4');
+
+    const fits = (node: Element) => ({
+      width: node.scrollWidth <= node.clientWidth,
+      height: node.scrollHeight <= node.clientHeight,
+    });
+
+    expect(await input.evaluate(fits)).toEqual({ width: true, height: true });
+    expect(await prefix.evaluate(fits)).toEqual({ width: true, height: true });
   });
 });
