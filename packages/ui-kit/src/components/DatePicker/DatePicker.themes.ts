@@ -1,13 +1,13 @@
 export const DatePickerPrimaryTheme = {
-  '--crm-ui-kit-date-picker-input-background-color':
+  '--crm-ui-kit-date-picker-button-background-color':
     'var(--crm-ui-kit-palette-background-primary)',
   '--crm-ui-kit-date-picker-calendar-background-color':
     'var(--crm-ui-kit-palette-background-primary)',
-  '--crm-ui-kit-date-picker-input-border-color':
+  '--crm-ui-kit-date-picker-button-border-color':
     'var(--crm-ui-kit-palette-border-primary)',
   '--crm-ui-kit-date-picker-calendar-border-color':
     'var(--crm-ui-kit-palette-border-primary)',
-  '--crm-ui-kit-date-picker-input-color':
+  '--crm-ui-kit-date-picker-button-color':
     'var(--crm-ui-kit-palette-text-primary)',
   '--crm-ui-kit-date-picker-caption-color':
     'var(--crm-ui-kit-palette-text-primary)',
@@ -19,7 +19,7 @@ export const DatePickerPrimaryTheme = {
     'var(--crm-ui-kit-palette-text-primary)',
   '--crm-ui-kit-date-picker-day-disabled-color':
     'var(--crm-ui-kit-palette-text-secondary-light)',
-  '--crm-ui-kit-date-picker-input-icon-color':
+  '--crm-ui-kit-date-picker-button-icon-color':
     'var(--crm-ui-kit-color-quick-silver-gray)',
   '--crm-ui-kit-date-picker-day-hovered-background-color':
     'var(--crm-ui-kit-palette-calendar-hover-background)',
@@ -29,20 +29,20 @@ export const DatePickerPrimaryTheme = {
     'var(--crm-ui-kit-palette-calendar-selected-background)',
   '--crm-ui-kit-date-picker-day-today-color':
     'var(--crm-ui-kit-palette-calendar-today-color)',
-  '--crm-ui-kit-date-picker-input-width': '239px',
+  '--crm-ui-kit-date-picker-button-width': '239px',
   '--crm-ui-kit-date-picker-calendar-width': '239px',
-  '--crm-ui-kit-date-picker-input-height': '35px',
-  '--crm-ui-kit-date-picker-input-padding': '7px 9px',
-  '--crm-ui-kit-date-picker-input-border-width': '1px',
+  '--crm-ui-kit-date-picker-button-height': '35px',
+  '--crm-ui-kit-date-picker-button-padding': '7px 9px',
+  '--crm-ui-kit-date-picker-button-border-width': '1px',
   '--crm-ui-kit-date-picker-calendar-border-width': '1px',
-  '--crm-ui-kit-date-picker-input-border-radius':
+  '--crm-ui-kit-date-picker-button-border-radius':
     'var(--crm-ui-kit-border-radius-default)',
   '--crm-ui-kit-date-picker-calendar-border-radius':
     'var(--crm-ui-kit-border-radius-default)',
   '--crm-ui-kit-date-picker-calendar-selected-border-radius': '3px',
-  '--crm-ui-kit-date-picker-input-icon-size': '11px',
-  '--crm-ui-kit-date-picker-input-gap': '8px',
-  '--crm-ui-kit-date-picker-input-empty-content-height': '19px',
+  '--crm-ui-kit-date-picker-button-icon-size': '11px',
+  '--crm-ui-kit-date-picker-button-gap': '8px',
+  '--crm-ui-kit-date-picker-button-empty-content-height': '19px',
   '--crm-ui-kit-date-picker-calendar-offset': '2px',
   '--crm-ui-kit-date-picker-calendar-height': '237px',
   '--crm-ui-kit-date-picker-calendar-padding': '10px',
@@ -53,9 +53,9 @@ export const DatePickerPrimaryTheme = {
   '--crm-ui-kit-date-picker-arrow-icon-width': '4px',
   '--crm-ui-kit-date-picker-arrow-icon-height': '9px',
   '--crm-ui-kit-date-picker-arrow-stroke-width': '1px',
-  '--crm-ui-kit-date-picker-input-font-size': '15px',
+  '--crm-ui-kit-date-picker-button-font-size': '15px',
   '--crm-ui-kit-date-picker-caption-font-size': '15px',
-  '--crm-ui-kit-date-picker-input-line-height': '20px',
+  '--crm-ui-kit-date-picker-button-line-height': '20px',
   '--crm-ui-kit-date-picker-caption-line-height': '20px',
   '--crm-ui-kit-date-picker-weekday-font-size': '8px',
   '--crm-ui-kit-date-picker-weekday-line-height': '10px',

@@ -4,15 +4,15 @@ import cx from 'classnames';
 import { Popup as AnchoredPopup } from '@ui-kit/components/Popup';
 import { mergeRefs } from '@ui-kit/lib/utils';
 
-import { InDatePickerPopup, useDatePicker } from '../../DatePicker.context';
+import { InDatePickerContent, useDatePicker } from '../../DatePicker.context';
 
-import type { DatePickerPopupProps } from './Popup.props';
+import type { DatePickerContentProps } from './Content.props';
 
-import s from './DatePickerPopup.module.css';
+import s from './DatePickerContent.module.css';
 
-export const Popup = forwardRef<HTMLDivElement, DatePickerPopupProps>(
+export const Content = forwardRef<HTMLDivElement, DatePickerContentProps>(
   ({ children, className, id, ...props }, ref) => {
-    const { popup, themeClass } = useDatePicker('DatePicker.Popup');
+    const { popup, themeClass } = useDatePicker('DatePicker.Content');
     const { anchor, open, request, setId, defaultId, surface } = popup;
     const mergedRef = useMemo(
       () => mergeRefs<HTMLDivElement>(surface, ref),
@@ -36,13 +36,13 @@ export const Popup = forwardRef<HTMLDivElement, DatePickerPopupProps>(
         isOpen={open}
         onRequestClose={(reason) => request(false, reason === 'escape')}
         overflowBehavior="scroll"
-        className={cx(s.popup, themeClass, className)}
+        className={cx(s.content, themeClass, className)}
       >
-        <InDatePickerPopup.Provider value>
+        <InDatePickerContent.Provider value>
           {children}
-        </InDatePickerPopup.Provider>
+        </InDatePickerContent.Provider>
       </AnchoredPopup>
     );
   }
 );
-Popup.displayName = 'DatePicker.Popup';
+Content.displayName = 'DatePicker.Content';

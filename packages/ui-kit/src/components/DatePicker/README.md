@@ -10,11 +10,11 @@ import {
 
 <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2026-10-06">
   <DatePicker.Trigger asChild>
-    <DatePicker.Input aria-label="Travel date" mask="MM/DD/YYYY" />
+    <DatePicker.Button aria-label="Travel date" format="MM/DD/YYYY" />
   </DatePicker.Trigger>
-  <DatePicker.Popup aria-label="Choose a travel date">
+  <DatePicker.Content aria-label="Choose a travel date">
     <DatePicker.Calendar />
-  </DatePicker.Popup>
+  </DatePicker.Content>
 </DatePicker>;
 ```
 
@@ -22,22 +22,22 @@ import {
 
 `DatePicker.Trigger` renders a button. Pass text, an icon or both as children. With `asChild`, supply one focusable button component that forwards its props and ref. An icon-only trigger needs an accessible name. The trigger anchors the dialog and receives focus after selection or Escape.
 
-`DatePicker.Input` is the supplied button styled as a field. Activate it to pick from the calendar. Typing and pasting leave the value unchanged. Its default contents are a decorative icon and the formatted selection. Use the parts to change their order or omit the icon.
+`DatePicker.Button` is the supplied button styled as a field. Activate it to pick from the calendar. Typing and pasting leave the value unchanged. Its default contents are a decorative icon and the formatted selection. Use the parts to change their order or omit the icon.
 
 ```tsx
 <DatePicker.Trigger asChild>
-  <DatePicker.Input aria-label="Reporting period" mask="YYYY-MM-DD">
-    <DatePicker.Input.Value />
-    <DatePicker.Input.Icon />
-  </DatePicker.Input>
+  <DatePicker.Button aria-label="Reporting period" format="YYYY-MM-DD">
+    <DatePicker.Button.Value />
+    <DatePicker.Button.Icon />
+  </DatePicker.Button>
 </DatePicker.Trigger>
 ```
 
-Pass the user's date format to `Input.mask`. Supported masks are `DD.MM.YYYY` (default), `DD/MM/YYYY`, `MM/DD/YYYY`, `YYYY/MM/DD` and `YYYY-MM-DD`. Changing the mask reformats both ends of a range and preserves the selection. A range uses the separator `-`. The field is visually empty when its value is null.
+Pass the user's date format to `format` of `DatePicker.Button`. Supported formats are `DD.MM.YYYY` (default), `DD/MM/YYYY`, `MM/DD/YYYY`, `YYYY/MM/DD` and `YYYY-MM-DD`. Changing the format reformats both ends of a range and preserves the selection. A range uses the separator `-`. The field is visually empty when its value is null.
 
 ## Selection and calendar
 
-Single selection uses a Gregorian calendar date in `YYYY-MM-DD` format. Range mode uses an object with inclusive `start` and `end` dates. Use `value` and `onChange` for a controlled picker or `defaultValue` for an uncontrolled one. Pass `null` for an empty selection. The first day of a range starts a draft. The second commits the ordered range, including a one-day range if both dates match.
+Single selection uses a Gregorian calendar date in `YYYY-MM-DD` format. Range mode uses an object with inclusive `start` and `end` dates. Use `value` and `onChange` for a controlled picker or `defaultValue` for an uncontrolled one. Pass `null` for an empty selection. No built-in control clears the value: render your own and pass `null` as `value`. The first day of a range starts a draft. The second commits the ordered range, including a one-day range if both dates match.
 
 ```tsx
 <DatePicker
@@ -59,9 +59,17 @@ Supply `monthNames` and `weekdayNames` on the root to customize the calendar hea
 
 `minDate` and `maxDate` are inclusive. In range mode, `maxRangeDays` counts both endpoints. With the limits above, choosing October 10 allows October 5 through 16 for the second day.
 
-## Popup and keyboard
+## Content and keyboard
 
 Place one trigger and one popup in the same root. Supply `isOpen` and `onOpen` to control visibility or `isDefaultOpen` to start open. The non-modal dialog aligns to the trigger with a 2 px gap. It prefers the space below, then the space above. When neither side fits the whole calendar, it opens below and scrolls the nearest scrollable container as far as needed and available.
+
+The popup is rendered at the end of the body with `position: fixed` and without a `z-index`. When the picker stands inside a layer that has one, such as a modal, pass a higher value through `className` or `style`:
+
+```tsx
+<DatePicker.Content aria-label="Choose a travel date" style={{ zIndex: 1100 }}>
+  <DatePicker.Calendar />
+</DatePicker.Content>
+```
 
 Enter or Space opens the calendar. Arrow keys move by day or week, Home and End move to the bounds of the configured week, and Page Up and Page Down change the month. Selecting a date or completing a range closes the popup. Escape discards an unfinished range and restores focus to the trigger. Clicking outside dismisses the calendar and leaves focus with the clicked control. An inline calendar stays visible after selection.
 

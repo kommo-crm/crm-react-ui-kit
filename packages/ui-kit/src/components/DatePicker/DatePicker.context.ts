@@ -7,4 +7,4 @@ import type { PickerState } from './DatePicker.props';
 export const [DatePickerProvider, useDatePicker] =
   createComponentContext<PickerState>('DatePicker');
 
-export const InDatePickerPopup = createContext(false);
+export const InDatePickerContent = createContext(false);

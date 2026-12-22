@@ -1,9 +1,9 @@
 import type {
   DatePickerCalendarProps,
-  DatePickerInputProps,
+  DatePickerButtonProps,
   DatePickerProps,
 } from '..';
 
 export type DatePickerStoryProps = DatePickerProps &
-  Pick<DatePickerInputProps, 'mask'> &
+  Pick<DatePickerButtonProps, 'format'> &
   Pick<DatePickerCalendarProps, 'captionFormat'>;

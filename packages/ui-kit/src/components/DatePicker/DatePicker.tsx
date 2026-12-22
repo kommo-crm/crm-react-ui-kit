@@ -10,10 +10,10 @@ import type {
   Selection,
 } from './DatePicker.props';
 import { Calendar } from './components/Calendar/Calendar';
-import { Popup } from './components/Popup/Popup';
+import { Content } from './components/Content/Content';
 import { usePickerPopup } from './usePickerPopup';
 import { Trigger } from './components/Trigger/Trigger';
-import { Input } from './components/Input/Input';
+import { Button } from './components/Button/Button';
 import { calendarBounds, isDay, isRange, selectionEnds } from './dates';
 
 import s from './DatePicker.module.css';
@@ -120,7 +120,7 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
 Root.displayName = 'DatePicker';
 export const DatePicker = Object.assign(Root, {
   Trigger,
-  Input,
-  Popup,
+  Button,
+  Content,
   Calendar,
 });

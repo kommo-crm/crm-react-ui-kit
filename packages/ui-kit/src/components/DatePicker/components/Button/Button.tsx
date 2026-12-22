@@ -16,9 +16,9 @@ import { useDatePicker } from '../../DatePicker.context';
 
 import CalendarIcon from './CalendarIcon.svg';
 import { formatSelection } from './formatSelection';
-import type { DatePickerInputProps } from './Input.props';
+import type { DatePickerButtonProps } from './Button.props';
 
-import s from './DatePickerInput.module.css';
+import s from './DatePickerButton.module.css';
 
 const DisplayValue = createContext('');
 
@@ -31,13 +31,13 @@ const Icon = () => {
 const Value = () => {
   const text = useContext(DisplayValue);
 
-  return <span className={s.input}>{text}</span>;
+  return <span className={s.value}>{text}</span>;
 };
 
-const Root = forwardRef<HTMLButtonElement, DatePickerInputProps>(
+const Root = forwardRef<HTMLButtonElement, DatePickerButtonProps>(
   (
     {
-      mask = 'DD.MM.YYYY',
+      format = 'DD.MM.YYYY',
       children,
       className,
       'aria-describedby': describedBy,
@@ -45,8 +45,8 @@ const Root = forwardRef<HTMLButtonElement, DatePickerInputProps>(
     },
     ref
   ) => {
-    const { value } = useDatePicker('DatePicker.Input');
-    const text = formatSelection(value, mask);
+    const { value } = useDatePicker('DatePicker.Button');
+    const text = formatSelection(value, format);
     const descriptionId = useId();
     const button = useRef<HTMLButtonElement>(null);
     const mergedRef = useMemo(() => mergeRefs(button, ref), [ref]);
@@ -70,7 +70,7 @@ const Root = forwardRef<HTMLButtonElement, DatePickerInputProps>(
         {...props}
         ref={mergedRef}
         type="button"
-        className={cx(s.input_wrapper, !value && s.empty, className)}
+        className={cx(s.button, !value && s.empty, className)}
         aria-describedby={
           [describedBy, describe && descriptionId].filter(Boolean).join(' ') ||
           undefined
@@ -94,7 +94,7 @@ const Root = forwardRef<HTMLButtonElement, DatePickerInputProps>(
   }
 );
 
-Root.displayName = 'DatePicker.Input';
-Icon.displayName = 'DatePicker.Input.Icon';
-Value.displayName = 'DatePicker.Input.Value';
-export const Input = Object.assign(Root, { Icon, Value });
+Root.displayName = 'DatePicker.Button';
+Icon.displayName = 'DatePicker.Button.Icon';
+Value.displayName = 'DatePicker.Button.Value';
+export const Button = Object.assign(Root, { Icon, Value });

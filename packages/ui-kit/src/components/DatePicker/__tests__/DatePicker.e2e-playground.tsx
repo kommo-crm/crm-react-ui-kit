@@ -9,7 +9,7 @@ import type { PlaygroundProps } from './DatePicker.e2e-playground.props';
 export const DatePickerPlayground = ({
   appearance,
   isRange,
-  mask,
+  format,
   monthNames,
   weekStart = 1,
   withCustomTrigger,
@@ -39,17 +39,17 @@ export const DatePickerPlayground = ({
             {withCustomTrigger ? (
               <button type="button">Reschedule</button>
             ) : (
-              <DatePicker.Input mask={mask} aria-label="Date">
-                <DatePicker.Input.Icon />
-                <DatePicker.Input.Value />
-              </DatePicker.Input>
+              <DatePicker.Button format={format} aria-label="Date">
+                <DatePicker.Button.Icon />
+                <DatePicker.Button.Value />
+              </DatePicker.Button>
             )}
           </DatePicker.Trigger>
-          <DatePicker.Popup aria-label="Choose dates">
+          <DatePicker.Content aria-label="Choose dates">
             <DatePicker.Calendar
               captionFormat={withBounds ? 'month' : 'month-year'}
             />
-          </DatePicker.Popup>
+          </DatePicker.Content>
         </DatePicker>
       )}
     </ComponentPlayground>
@@ -79,9 +79,9 @@ export const ScrollablePicker = ({
               defaultValue="2026-10-06"
             >
               <DatePicker.Trigger>Choose day</DatePicker.Trigger>
-              <DatePicker.Popup aria-label="Choose dates">
+              <DatePicker.Content aria-label="Choose dates">
                 <DatePicker.Calendar />
-              </DatePicker.Popup>
+              </DatePicker.Content>
             </DatePicker>
           </div>
         </div>
@@ -105,12 +105,12 @@ export const FormPicker = ({
             maxDate="2026-11-20"
           >
             <DatePicker.Trigger>Due date</DatePicker.Trigger>
-            <DatePicker.Popup aria-label="Choose dates">
+            <DatePicker.Content aria-label="Choose dates">
               <DatePicker.Calendar />
               <button type="button" style={{ display: 'none' }}>
                 Clear
               </button>
-            </DatePicker.Popup>
+            </DatePicker.Content>
           </DatePicker>
           <input type="hidden" name="due" value="2026-10-15" />
           <button type="button" style={{ display: 'none' }}>

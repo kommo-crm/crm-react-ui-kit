@@ -1,0 +1,41 @@
+.button {
+  display: flex;
+  box-sizing: border-box;
+  align-items: flex-start;
+  width: var(--crm-ui-kit-date-picker-button-width);
+  height: var(--crm-ui-kit-date-picker-button-height);
+  gap: var(--crm-ui-kit-date-picker-button-gap);
+  padding: var(--crm-ui-kit-date-picker-button-padding);
+  border-style: solid;
+  border-color: var(--crm-ui-kit-date-picker-button-border-color);
+  border-width: var(--crm-ui-kit-date-picker-button-border-width);
+  border-radius: var(--crm-ui-kit-date-picker-button-border-radius);
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+  background-color: var(--crm-ui-kit-date-picker-button-background-color);
+}
+.icon {
+  margin-top: calc((var(--crm-ui-kit-date-picker-button-line-height) - var(--crm-ui-kit-date-picker-button-icon-size)) / 2);
+  flex: none;
+  width: var(--crm-ui-kit-date-picker-button-icon-size);
+  height: var(--crm-ui-kit-date-picker-button-icon-size);
+  color: var(--crm-ui-kit-date-picker-button-icon-color);
+}
+.empty .icon {
+  margin-top: calc((var(--crm-ui-kit-date-picker-button-empty-content-height) - var(--crm-ui-kit-date-picker-button-icon-size)) / 2);
+}
+.value {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--crm-ui-kit-date-picker-button-color);
+  font: inherit;
+  font-size: var(--crm-ui-kit-date-picker-button-font-size);
+  line-height: var(--crm-ui-kit-date-picker-button-line-height);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

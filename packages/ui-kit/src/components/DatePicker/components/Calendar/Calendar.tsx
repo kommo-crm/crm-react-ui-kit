@@ -10,7 +10,7 @@ import React, {
 import cx from 'classnames';
 
 import type { DatePickerWeekStart } from '../../DatePicker.props';
-import { InDatePickerPopup, useDatePicker } from '../../DatePicker.context';
+import { InDatePickerContent, useDatePicker } from '../../DatePicker.context';
 import {
   calendarBounds,
   isDay,
@@ -74,7 +74,7 @@ const keyboardTarget = (
 
 export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
   ({ className, captionFormat = 'month-year', ...props }, ref) => {
-    const inPopup = useContext(InDatePickerPopup);
+    const inPopup = useContext(InDatePickerContent);
     const {
       range,
       value,

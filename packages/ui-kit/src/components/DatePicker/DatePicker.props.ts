@@ -29,11 +29,16 @@ interface SelectionProps<T> {
    */
   defaultValue?: T | null;
   /**
-   * Reports a completed selection, or null when the user clears the field.
+   * Reports a completed selection. The type includes null, but no built-in
+   * control clears the value: to clear it, pass null as `value`.
    */
   onChange?: (value: T | null) => void;
 }
 
+/**
+ * className, ref and native attributes target the root div, which wraps the
+ * trigger or the inline calendar. The popup is rendered outside of it.
+ */
 export type DatePickerProps = Omit<
   ComponentPropsWithoutRef<'div'>,
   'onChange' | 'defaultValue' | 'children'
@@ -69,6 +74,7 @@ export type DatePickerProps = Omit<
   isOpen?: boolean;
   /**
    * Opens the popup initially in uncontrolled mode.
+   * @default false
    */
   isDefaultOpen?: boolean;
   /**

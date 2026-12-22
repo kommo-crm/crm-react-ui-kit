@@ -2,12 +2,12 @@ export default {
   'Choose a travel date': 'Choose a travel date',
   'datepicker-trigger-as-child':
     'Uses one focusable child that forwards its props and ref. By default, the trigger renders a button.',
-  'datepicker-input-slots':
-    '`Input.Icon` renders the calendar icon and `Input.Value` renders the selected date. The read-only field includes both slots by default.',
-  'datepicker-input-mask':
+  'datepicker-button-slots':
+    '`Button.Icon` renders the calendar icon and `Button.Value` renders the selected date. The read-only field includes both slots by default.',
+  'datepicker-button-format':
     'Display format for the selected date and both endpoints of a range. Selection values stay in YYYY-MM-DD format.',
-  'datepicker-popup-label': 'Accessible name of the dialog.',
-  'datepicker-popup-children':
+  'datepicker-content-label': 'Accessible name of the dialog.',
+  'datepicker-content-children':
     'Dialog content, typically `DatePicker.Calendar`.',
   'datepicker-calendar-caption':
     'Shows the month and year or just the month. The accessible name of the grid includes the year in both formats.',

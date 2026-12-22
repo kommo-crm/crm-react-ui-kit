@@ -1,10 +1,10 @@
 import type { Appearance } from '@ui-kit/lib/appearance';
 
-import type { DatePickerProps, DatePickerInputProps } from '..';
+import type { DatePickerProps, DatePickerButtonProps } from '..';
 
 export interface PlaygroundProps
   extends Pick<DatePickerProps, 'monthNames'>,
-    Pick<DatePickerInputProps, 'mask'> {
+    Pick<DatePickerButtonProps, 'format'> {
   /**
    * Theme appearance rendered by the test playground.
    */

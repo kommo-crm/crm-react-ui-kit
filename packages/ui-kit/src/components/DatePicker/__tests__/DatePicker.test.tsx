@@ -19,8 +19,8 @@ describe('DatePicker', () => {
     props: { theme: DatePickerPrimaryTheme, children: null },
   });
   itFollowsComponentContract({
-    component: DatePicker.Input,
-    displayName: 'DatePicker.Input',
+    component: DatePicker.Button,
+    displayName: 'DatePicker.Button',
     props: {},
     wrapper,
   });
@@ -47,11 +47,11 @@ describe('DatePicker', () => {
           onChange={onChange}
         >
           <DatePicker.Trigger asChild>
-            <DatePicker.Input aria-label="Period" />
+            <DatePicker.Button aria-label="Period" />
           </DatePicker.Trigger>
-          <DatePicker.Popup id="period-dialog">
+          <DatePicker.Content id="period-dialog">
             <DatePicker.Calendar />
-          </DatePicker.Popup>
+          </DatePicker.Content>
         </DatePicker>
       );
     };
@@ -86,9 +86,9 @@ describe('DatePicker', () => {
         defaultValue="2024-02-29"
       >
         <DatePicker.Trigger>Open</DatePicker.Trigger>
-        <DatePicker.Popup>
+        <DatePicker.Content>
           <DatePicker.Calendar />
-        </DatePicker.Popup>
+        </DatePicker.Content>
       </DatePicker>
     );
     const day = screen.getByRole('button', { name: '2024-02-29' });
@@ -109,14 +109,14 @@ describe('DatePicker', () => {
     render(
       <DatePicker theme={DatePickerPrimaryTheme} isDefaultOpen>
         <DatePicker.Trigger>Outer</DatePicker.Trigger>
-        <DatePicker.Popup aria-label="Outer calendar">
+        <DatePicker.Content aria-label="Outer calendar">
           <DatePicker theme={DatePickerPrimaryTheme}>
             <DatePicker.Trigger>Inner</DatePicker.Trigger>
-            <DatePicker.Popup aria-label="Inner calendar">
+            <DatePicker.Content aria-label="Inner calendar">
               <DatePicker.Calendar />
-            </DatePicker.Popup>
+            </DatePicker.Content>
           </DatePicker>
-        </DatePicker.Popup>
+        </DatePicker.Content>
       </DatePicker>
     );
     await user.click(screen.getByRole('button', { name: 'Inner' }));
@@ -141,7 +141,7 @@ describe('DatePicker', () => {
         value={{ start: '2024-02-01', end: '2024-02-02' }}
         onChange={onChange}
       >
-        <DatePicker.Input aria-label="Period" />
+        <DatePicker.Button aria-label="Period" />
         <DatePicker.Calendar />
       </DatePicker>
     );
@@ -163,20 +163,20 @@ describe('DatePicker', () => {
     const onChange = jest.fn();
     const field = (
       date: string,
-      mask: React.ComponentProps<typeof DatePicker.Input>['mask']
+      format: React.ComponentProps<typeof DatePicker.Button>['format']
     ) => (
       <DatePicker
         theme={DatePickerPrimaryTheme}
         value={date}
         onChange={onChange}
       >
-        <DatePicker.Input
+        <DatePicker.Button
           aria-label="Travel date"
-          mask={mask}
+          format={format}
           aria-describedby="tip"
         >
-          <DatePicker.Input.Value />
-        </DatePicker.Input>
+          <DatePicker.Button.Value />
+        </DatePicker.Button>
         <span id="tip">Check out</span>
       </DatePicker>
     );
@@ -186,14 +186,14 @@ describe('DatePicker', () => {
     expect(input).toHaveTextContent('');
     expect(input).toHaveAccessibleDescription('Check out');
 
-    for (const [mask, expected] of [
+    for (const [format, expected] of [
       ['DD.MM.YYYY', '29.02.2024'],
       ['DD/MM/YYYY', '29/02/2024'],
       ['MM/DD/YYYY', '02/29/2024'],
       ['YYYY/MM/DD', '2024/02/29'],
       ['YYYY-MM-DD', '2024-02-29'],
     ] as const) {
-      rerender(field('2024-02-29', mask));
+      rerender(field('2024-02-29', format));
       expect(input).toHaveAccessibleDescription('Check out ' + expected);
     }
 
@@ -221,9 +221,9 @@ describe('DatePicker', () => {
             Schedule
           </button>
         </DatePicker.Trigger>
-        <DatePicker.Popup>
+        <DatePicker.Content>
           <DatePicker.Calendar />
-        </DatePicker.Popup>
+        </DatePicker.Content>
       </DatePicker>
     );
     const { rerender } = render(field(true));
@@ -247,7 +247,7 @@ describe('DatePicker', () => {
 
     render(
       <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2024-01-31">
-        <DatePicker.Input aria-label="Day" />
+        <DatePicker.Button aria-label="Day" />
         <DatePicker.Calendar />
       </DatePicker>
     );
@@ -272,9 +272,9 @@ describe('DatePicker', () => {
         onChange={onChange}
       >
         <DatePicker.Trigger>Open</DatePicker.Trigger>
-        <DatePicker.Popup>
+        <DatePicker.Content>
           <DatePicker.Calendar />
-        </DatePicker.Popup>
+        </DatePicker.Content>
       </DatePicker>
     );
     const trigger = screen.getByRole('button', { name: 'Open' });
@@ -334,9 +334,9 @@ describe('DatePicker', () => {
         <button type="button">Before</button>
         <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2026-10-15">
           <DatePicker.Trigger>Date</DatePicker.Trigger>
-          <DatePicker.Popup>
+          <DatePicker.Content>
             <DatePicker.Calendar />
-          </DatePicker.Popup>
+          </DatePicker.Content>
         </DatePicker>
         <button type="button">After</button>
       </>
@@ -364,9 +364,9 @@ describe('DatePicker', () => {
           defaultValue="2026-10-15"
         >
           <DatePicker.Trigger>Date</DatePicker.Trigger>
-          <DatePicker.Popup>
+          <DatePicker.Content>
             <DatePicker.Calendar />
-          </DatePicker.Popup>
+          </DatePicker.Content>
         </DatePicker>
         <input aria-label="Note" />
       </>
@@ -385,10 +385,10 @@ describe('DatePicker', () => {
     render(
       <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2026-10-06">
         <DatePicker.Trigger asChild>
-          <DatePicker.Input />
+          <DatePicker.Button />
         </DatePicker.Trigger>
         <DatePicker.Trigger asChild>
-          <DatePicker.Input aria-label="Due date" />
+          <DatePicker.Button aria-label="Due date" />
         </DatePicker.Trigger>
       </DatePicker>
     );
@@ -427,9 +427,9 @@ describe('DatePicker', () => {
         maxDate="2026-10-10"
       >
         <DatePicker.Trigger>Date</DatePicker.Trigger>
-        <DatePicker.Popup>
+        <DatePicker.Content>
           <DatePicker.Calendar />
-        </DatePicker.Popup>
+        </DatePicker.Content>
       </DatePicker>
     );
     const trigger = screen.getByRole('button', { name: 'Date' });
@@ -454,7 +454,7 @@ describe('DatePicker', () => {
         <label htmlFor="travel">Travel date</label>
         <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2026-10-06">
           <DatePicker.Trigger asChild>
-            <DatePicker.Input id="travel" />
+            <DatePicker.Button id="travel" />
           </DatePicker.Trigger>
         </DatePicker>
       </>

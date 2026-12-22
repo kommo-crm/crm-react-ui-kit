@@ -2,12 +2,12 @@ export default {
   'Choose a travel date': 'Selecionar uma data de viagem',
   'datepicker-trigger-as-child':
     'Usa um único filho que recebe o foco e encaminha as props e a ref. Por predefinição, o acionador é apresentado como um botão.',
-  'datepicker-input-slots':
-    '`Input.Icon` apresenta o ícone do calendário e `Input.Value` apresenta a data selecionada. O campo só de leitura inclui ambas as partes por predefinição.',
-  'datepicker-input-mask':
+  'datepicker-button-slots':
+    '`Button.Icon` apresenta o ícone do calendário e `Button.Value` apresenta a data selecionada. O campo só de leitura inclui ambas as partes por predefinição.',
+  'datepicker-button-format':
     'Formato de apresentação da data selecionada e de ambas as datas de um intervalo. Os valores da seleção mantêm o formato YYYY-MM-DD.',
-  'datepicker-popup-label': 'Nome acessível da caixa de diálogo.',
-  'datepicker-popup-children':
+  'datepicker-content-label': 'Nome acessível da caixa de diálogo.',
+  'datepicker-content-children':
     'Conteúdo da caixa de diálogo, normalmente `DatePicker.Calendar`.',
   'datepicker-calendar-caption':
     'Apresenta o mês e o ano ou apenas o mês. O nome acessível da grelha inclui o ano em ambos os formatos.',

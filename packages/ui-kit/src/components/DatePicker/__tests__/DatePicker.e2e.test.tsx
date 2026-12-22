@@ -433,7 +433,7 @@ test.describe('DatePicker', () => {
     );
   }
 
-  test('mask, inclusive range limits and the month caption', async ({
+  test('format, inclusive range limits and the month caption', async ({
     mount,
     page,
     appearance,
@@ -444,7 +444,7 @@ test.describe('DatePicker', () => {
         isRange
         appearance={appearance}
         withBounds
-        mask="MM/DD/YYYY"
+        format="MM/DD/YYYY"
       />
     );
     const trigger = page.getByRole('button', { name: 'Date', exact: true });
@@ -459,7 +459,7 @@ test.describe('DatePicker', () => {
         isRange
         appearance={appearance}
         withBounds
-        mask="YYYY/MM/DD"
+        format="YYYY/MM/DD"
       />
     );
     await expect(trigger).toContainText('2026/10/06 - 2026/10/10');
