@@ -4,10 +4,10 @@ Monorepo for Kommo CRM React UI Kit — a collection of ready-to-use React compo
 
 ## Packages
 
-| Package | Description |
-| --- | --- |
-| [`@kommo-crm/crm-react-ui-kit`](./packages/ui-kit) | Component library |
-| [`@kommo-crm/storybook`](./packages/storybook) | Storybook documentation app |
+| Package                                            | Description                 |
+| -------------------------------------------------- | --------------------------- |
+| [`@kommo-crm/crm-react-ui-kit`](./packages/ui-kit) | Component library           |
+| [`@kommo-crm/storybook`](./packages/storybook)     | Storybook documentation app |
 
 ## Requirements
 
@@ -22,15 +22,15 @@ yarn install
 
 ## Commands
 
-| Command | Description |
-| --- | --- |
-| `yarn build` | Build all packages |
-| `yarn lint` | Lint all packages |
-| `yarn test` | Run unit tests |
-| `yarn test:e2e [-g "Name"]` | Run e2e tests, all or filtered by name (requires Docker) |
-| `yarn verify` | Run the linters, the type check, the unit tests and the build |
-| `yarn storybook` | Start Storybook on port 6006 |
-| `yarn build-storybook` | Build Storybook for static hosting |
+| Command                     | Description                                                   |
+| --------------------------- | ------------------------------------------------------------- |
+| `yarn build`                | Build all packages                                            |
+| `yarn lint`                 | Lint all packages                                             |
+| `yarn test`                 | Run unit tests                                                |
+| `yarn test:e2e [-g "Name"]` | Run e2e tests, all or filtered by name (requires Docker)      |
+| `yarn verify`               | Run the linters, the type check, the unit tests and the build |
+| `yarn storybook`            | Start Storybook on port 6006                                  |
+| `yarn build-storybook`      | Build Storybook for static hosting                            |
 
 ## Contributing
 
