@@ -6,6 +6,7 @@ paths:
 
 # Component API and behaviour
 
+- Use relative paths for imports and re-exports between files in the same component directory, including its tests and stories. For example, inside `Select/__stories__/`, import the component from `../Select`. Imports from other components and packages keep their usual paths.
 - When a part renders several nodes, the JSDoc of its props says which one receives `className`, `ref` and the rest props. A form control puts `className` on its wrapper and the rest on the input.
 - A consumer handler is composed with the internal one: both run, and the internal one respects `event.defaultPrevented`. A spread after an internal handler silently replaces it.
 - The props type extends the attributes of the element that is really rendered, through `React.ComponentPropsWithoutRef`.
