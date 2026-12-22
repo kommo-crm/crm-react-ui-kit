@@ -73,14 +73,18 @@ export const useFocusChange = (options: UseFocusChangeOptions): void => {
     const handleFocusChange = () => {
       const activeElement = document.activeElement;
 
-      // Skip if focus hasn't actually changed
+      /**
+       * Skip if focus hasn't actually changed
+       */
       if (activeElement === previousFocusRef.current) {
         return;
       }
 
       previousFocusRef.current = activeElement;
 
-      // If focus is on body or document, it's outside the tracked elements
+      /**
+       * If focus is on body or document, it's outside the tracked elements
+       */
       if (
         activeElement === document.body ||
         activeElement === document.documentElement

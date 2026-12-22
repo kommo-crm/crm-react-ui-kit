@@ -191,8 +191,8 @@ Commit BOTH the source AND the snapshot files together in the same commit so rev
 
 The templates in the sub-skills already cover every standard component shape. The list below is a fallback for ONE specific situation: a sub-skill template explicitly points you to `packages/ui-kit/src/components/<X>/` for an edge case (e.g. "see Button for a focus-visible theme key"). Only then, read that ONE file. Never tour these directories proactively, never read more than the single file that the template referenced.
 
-| Reference                               | Read it ONLY if the template calls it out for…  |
-| --------------------------------------- | ----------------------------------------------- |
+| Reference                                  | Read it ONLY if the template calls it out for…  |
+| ------------------------------------------ | ----------------------------------------------- |
 | `packages/ui-kit/src/components/Spinner/`  | Absolute-positioned content needing a wrapper   |
 | `packages/ui-kit/src/components/Text/`     | Ellipsis / line-clamp behavior                  |
 | `packages/ui-kit/src/components/Switcher/` | `Label` sub-component split for form controls   |
