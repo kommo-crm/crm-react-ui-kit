@@ -8,7 +8,8 @@ interface PickerColorContext {
    */
   hex: string;
   /**
-   * Coordinates retained for achromatic colors.
+   * Coordinates of the shown color; they keep the hue of gray and black
+   * and the saturation of black.
    */
   hsv: HsvColor;
   /**

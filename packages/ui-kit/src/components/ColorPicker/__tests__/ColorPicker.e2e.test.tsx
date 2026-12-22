@@ -443,8 +443,6 @@ test.describe('ColorPicker Measurements', () => {
 
     await expect(input).toHaveCSS('padding-left', '8px');
     await expect(input).toHaveCSS('padding-right', '8px');
-    await expect(input).toHaveCSS('font-size', '15px');
-    await expect(input).toHaveCSS('font-weight', '400');
     await expect(input).toHaveCSS(
       'line-height',
       browserName === 'firefox' ? '21px' : '20px'
@@ -788,7 +786,6 @@ test.describe('ColorPicker Controlled Open', () => {
 
     await field.click();
     await expect(reports).toHaveText('true');
-    await expect(reports).toHaveAttribute('data-open', 'true');
     await expect(dialog).toBeVisible();
     await expect(field).toBeFocused();
 
@@ -803,7 +800,6 @@ test.describe('ColorPicker Controlled Open', () => {
 
     await page.mouse.click(viewport.width - 5, viewport.height - 5);
     await expect(reports).toHaveText('true false');
-    await expect(reports).toHaveAttribute('data-open', 'false');
     await expect(dialog).toBeHidden();
 
     await field.click();

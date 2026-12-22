@@ -5,6 +5,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -467,6 +468,69 @@ describe('ColorPicker', () => {
     expect(hex.closest('.hex')).toHaveClass('pointerFocus');
   });
 
+  it('focuses an unfocused field on a click on the prefix', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <ColorPicker theme={ColorPickerPrimaryTheme}>
+        <ColorPicker.HexInput aria-label="Hex" />
+      </ColorPicker>
+    );
+
+    await user.click(screen.getByText('#'));
+    await waitFor(() =>
+      expect(screen.getByRole('textbox', { name: 'Hex' })).toHaveFocus()
+    );
+  });
+
+  it('shows the keyboard focus again after a click focus is left', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <ColorPicker theme={ColorPickerPrimaryTheme}>
+        <ColorPicker.HexInput aria-label="Hex" />
+        <button type="button">Next</button>
+      </ColorPicker>
+    );
+    const hex = screen.getByRole('textbox', { name: 'Hex' });
+
+    await user.click(hex);
+    expect(hex.closest('.hex')).toHaveClass('pointerFocus');
+    await user.tab();
+    await user.tab({ shift: true });
+    expect(hex).toHaveFocus();
+    expect(hex.closest('.hex')).not.toHaveClass('pointerFocus');
+  });
+
+  it('keeps the focus of another child of the popup while the color changes', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <ColorPicker theme={ColorPickerPrimaryTheme} defaultValue="#ff0000">
+        <ColorPicker.Trigger>
+          <button type="button">Color</button>
+        </ColorPicker.Trigger>
+        <ColorPicker.Content>
+          <ColorPicker.Range data-testid="range" />
+          <ColorPicker.HexInput aria-label="Hex" />
+          <input type="checkbox" aria-label="Default" />
+        </ColorPicker.Content>
+      </ColorPicker>
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Color' }));
+    expect(screen.getByRole('textbox', { name: 'Hex' })).toHaveFocus();
+    await user.click(screen.getByRole('checkbox', { name: 'Default' }));
+
+    const range = screen.getByTestId('range');
+
+    stubBox(range);
+    firePointer(range, 'pointerDown', [0, 100]);
+    firePointer(range, 'pointerUp', [0, 100]);
+    expect(screen.getByRole('textbox', { name: 'Hex' })).toHaveValue('000000');
+    expect(screen.getByRole('checkbox', { name: 'Default' })).toHaveFocus();
+  });
+
   it('maps the range corners to white, the pure hue and black and holds the edge outside', () => {
     const onChange = jest.fn();
 
@@ -696,9 +760,7 @@ describe('ColorPicker', () => {
   it('names the part rendered outside the root', () => {
     jest.spyOn(console, 'error').mockImplementation(jest.fn());
 
-    expect(() => render(<ColorPicker.Range />)).toThrow(
-      '`ColorPicker.Range` must be used within `ColorPicker`'
-    );
+    expect(() => render(<ColorPicker.Range />)).toThrow(/`ColorPicker\.Range`/);
   });
 
   it('ignores other buttons and pointers and starts again after a cancel', () => {

@@ -237,9 +237,7 @@ const FieldPicker = () => {
           <ColorPicker.HueSlider />
         </ColorPicker.Content>
       </ColorPicker>
-      <output id={OPEN_REPORTS_ID} data-open={isOpen}>
-        {reports.join(' ')}
-      </output>
+      <output id={OPEN_REPORTS_ID}>{reports.join(' ')}</output>
     </div>
   );
 };

@@ -56,7 +56,8 @@ export type ColorPickerAlign = 'start' | 'center';
 
 /**
  * className, ref and native attributes target the popup surface,
- * which holds the arrow and the controls.
+ * which holds the arrow and the controls. The surface has
+ * `role="dialog"` and `aria-label="Color picker"` unless they are passed.
  */
 export interface ColorPickerContentProps
   extends ComponentPropsWithoutRef<'div'> {
@@ -96,6 +97,7 @@ export type ColorPickerHueSliderProps = ColorPickerRangeProps;
 
 /**
  * className styles the wrapper. The ref and native attributes target the text input.
+ * The input has `aria-label="Hex color"` unless a label is passed.
  */
 export type ColorPickerHexInputProps = Omit<
   ComponentPropsWithoutRef<'input'>,

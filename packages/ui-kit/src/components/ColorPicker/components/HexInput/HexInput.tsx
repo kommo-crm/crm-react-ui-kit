@@ -88,10 +88,11 @@ export const HexInput = forwardRef<HTMLInputElement, ColorPickerHexInputProps>(
             onMouseDown={(event) => {
               /**
                * Keeps the focus in the field: a blur would commit the draft.
+               * A click on the prefix of an unfocused field reaches Input,
+               * which focuses its text input.
                */
               event.preventDefault();
               setPointerFocus(true);
-              input.current?.focus();
             }}
           >
             #
