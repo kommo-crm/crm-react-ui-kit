@@ -1,7 +1,7 @@
 ---
 paths:
-  - "packages/ui-kit/src/components/**/__tests__/**"
-  - "packages/ui-kit/src/components/**/__stories__/**"
+  - 'packages/ui-kit/src/components/**/__tests__/**'
+  - 'packages/ui-kit/src/components/**/__stories__/**'
 ---
 
 # Component tests and stories

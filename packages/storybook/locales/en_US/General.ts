@@ -1,5 +1,7 @@
 export default {
-  /* Used in sidebar */
+  /**
+   * Used in sidebar
+   */
   'Docs': 'Docs',
   'Usage': 'Usage',
   'Themes': 'Themes',
@@ -29,7 +31,9 @@ export default {
   'Vertical Menu': 'Vertical Menu',
   'Type': 'Type',
 
-  /* Used in docs */
+  /**
+   * Used in docs
+   */
   'Design tokens': 'Design tokens',
   'Numeric values': 'Numeric values',
   'Name': 'Name',
@@ -40,13 +44,19 @@ export default {
   'Page markup': 'Page markup',
   'Theme details': 'Theme details',
 
-  /* Components */
+  /**
+   * Components
+   */
 
-  /* Text */
+  /**
+   * Text
+   */
   'Plain text': 'Plain text',
   'Long text that will be truncated.': 'Long text that will be truncated.',
 
-  /* Button */
+  /**
+   * Button
+   */
   'Go to Dashboard': 'Go to Dashboard',
   'Success Ref': 'Success Ref',
   'Invalid Ref': 'Invalid Ref',
@@ -56,26 +66,34 @@ export default {
   'button-data-highlighted-usage':
     'This is useful when the button is part of a composite component (e.g., a dropdown trigger) and needs to remain visually highlighted while its associated panel is open.',
 
-  /* Checkbox */
+  /**
+   * Checkbox
+   */
   'Mark': 'Mark',
   'Indeterminate': 'Indeterminate',
   'Disabled': 'Disabled',
   'Invalid': 'Invalid',
   'Check': 'Check',
 
-  /* CheckboxGroup */
+  /**
+   * CheckboxGroup
+   */
   'Select All': 'Select All',
   'Left': 'Left',
   'Top': 'Top',
   'Right': 'Right',
 
-  /* FilterTabs */
+  /**
+   * FilterTabs
+   */
   'One': 'One',
   'Two': 'Two',
   'Three': 'Three',
   'Four': 'Four',
 
-  /* Label */
+  /**
+   * Label
+   */
   'How can our partners help you?': 'How can our partners help you?',
   'Tell us about yourself': 'Tell us about yourself',
   'Provide more information': 'Provide more information',
@@ -83,7 +101,9 @@ export default {
   'Minimize chat apps within a single button':
     'Minimize chat apps within a single button',
 
-  /* Select */
+  /**
+   * Select
+   */
   'Really very long option':
     'Really very loooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooong option',
   'Custom items with icons': 'Custom items with icons',
@@ -92,14 +112,20 @@ export default {
   'Option': 'Option',
   'Select an option': 'Select an option',
 
-  /* Switcher */
+  /**
+   * Switcher
+   */
   'Checked': 'Checked',
   'Click me': 'Click me',
 
-  /* TextArea */
+  /**
+   * TextArea
+   */
   'Required field': 'Required field',
 
-  /* ContextMenu */
+  /**
+   * ContextMenu
+   */
   'contextmenu-data-attrs-intro':
     'The ContextMenu exposes several `data-*` attributes on its rendered DOM elements. These attributes act as a public API, allowing external code to use them for styling, testing, and integrating with other components.',
   'contextmenu-trigger-highlighted-presence':
@@ -155,11 +181,15 @@ export default {
   'Enable notifications': 'Enable notifications',
   'Hover me': 'Hover me',
 
-  /* Separator */
+  /**
+   * Separator
+   */
   '...LightTheme for light background': '...LightTheme for light background',
   '...DarkTheme for dark background': '...DarkTheme for dark background',
 
-  /* List */
+  /**
+   * List
+   */
   'Bulleted': 'Bulleted',
   'Numbered': 'Numbered',
   'List level': 'List level',
@@ -169,7 +199,9 @@ export default {
   'List theming description':
     '`List` inherits theme tokens from its parent `Text` component. Pass `theme` to `Text` — the `List` inside picks it up automatically without needing its own `theme` prop.',
 
-  /* Tabs */
+  /**
+   * Tabs
+   */
   'General': 'General',
   'Team': 'Team',
   'Automation': 'Automation',
@@ -189,6 +221,8 @@ export default {
   'Try again': 'Try again',
   'Long currency query': 'Currency used for international transfers',
 
-  /* ScrollArea */
+  /**
+   * ScrollArea
+   */
   'Long text': 'Long Text',
 };
