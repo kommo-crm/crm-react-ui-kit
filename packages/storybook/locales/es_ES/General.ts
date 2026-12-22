@@ -4,7 +4,10 @@ export default {
   'General information': 'Información general',
   'Review team preferences': 'Revisar las preferencias del equipo',
   'Confirm the final details': 'Confirmar los detalles finales',
-  /* Used in sidebar */
+
+  /**
+   * Used in sidebar
+   */
   'Docs': 'Documentos',
   'Usage': 'Uso',
   'Themes': 'Temas',
@@ -34,7 +37,9 @@ export default {
   'Vertical Menu': 'Menú vertical',
   'Type': 'Tipo',
 
-  /* Used in docs */
+  /**
+   * Used in docs
+   */
   'Design tokens': 'Tokens de diseño',
   'Numeric values': 'Valores numéricos',
   'Name': 'Nombre',
@@ -45,13 +50,19 @@ export default {
   'Page markup': 'Marcador de página',
   'Theme details': 'Detalles del tema',
 
-  /* Components */
+  /**
+   * Components
+   */
 
-  /* Text */
+  /**
+   * Text
+   */
   'Plain text': 'Texto simple',
   'Long text that will be truncated.': 'Texto largo que será truncado.',
 
-  /* Button */
+  /**
+   * Button
+   */
   'Go to Dashboard': 'Ir al Panel',
   'Success Ref': 'Referencia de éxito',
   'Invalid Ref': 'Referencia no válida',
@@ -61,26 +72,34 @@ export default {
   'button-data-highlighted-usage':
     'Esto es útil cuando el botón forma parte de un componente compuesto (por ejemplo, un disparador de menú desplegable) y necesita permanecer visualmente resaltado mientras su panel asociado se encuentra abierto.',
 
-  /* Checkbox */
+  /**
+   * Checkbox
+   */
   'Mark': 'Marcar',
   'Indeterminate': 'Indeterminado',
   'Disabled': 'Deshabilitado',
   'Invalid': 'No válido',
   'Check': 'Verificar',
 
-  /* CheckboxGroup */
+  /**
+   * CheckboxGroup
+   */
   'Select All': 'Seleccionar todo',
   'Left': 'Izquierda',
   'Top': 'Arriba',
   'Right': 'Derecha',
 
-  /* FilterTabs */
+  /**
+   * FilterTabs
+   */
   'One': 'Uno',
   'Two': 'Dos',
   'Three': 'Tres',
   'Four': 'Cuatro',
 
-  /* Label */
+  /**
+   * Label
+   */
   'How can our partners help you?': '¿Cómo pueden ayudarte nuestros socios?',
   'Tell us about yourself': 'Cuéntanos sobre ti',
   'Provide more information': 'Proporciona más información',
@@ -88,7 +107,9 @@ export default {
   'Minimize chat apps within a single button':
     'Minimiza las aplicaciones de chat con un solo botón',
 
-  /* Select */
+  /**
+   * Select
+   */
   'Really very long option':
     'Una opción muy laaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarga opción',
   'Custom items with icons': 'Elementos personalizados con íconos',
@@ -96,14 +117,20 @@ export default {
   'With Placeholder': 'Con placeholder',
   'Option': 'Opción',
 
-  /* Switcher */
+  /**
+   * Switcher
+   */
   'Checked': 'Marcado',
   'Click me': 'Haz clic aquí',
 
-  /* TextArea */
+  /**
+   * TextArea
+   */
   'Required field': 'Campo requerido',
 
-  /* ContextMenu */
+  /**
+   * ContextMenu
+   */
   'contextmenu-data-attrs-intro':
     'El ContextMenu expone varios atributos `data-*` en los elementos DOM que renderiza. Estos atributos funcionan como una API pública, lo que permite que el código externo los utilice para estilos, pruebas e integración con otros componentes.',
   'contextmenu-trigger-highlighted-presence':
@@ -159,11 +186,15 @@ export default {
   'Enable notifications': 'Activar notificaciones',
   'Hover me': 'Pasa el cursor',
 
-  /* Separator */
+  /**
+   * Separator
+   */
   '...LightTheme for light background': '...LightTheme para fondo claro',
   '...DarkTheme for dark background': '...DarkTheme para fondo oscuro',
 
-  /* List */
+  /**
+   * List
+   */
   'Bulleted': 'Con viñetas',
   'Numbered': 'Numerada',
   'List level': 'Lista nivel',
@@ -173,7 +204,9 @@ export default {
   'List theming description':
     '`List` hereda los tokens de tema de su componente padre `Text`. Pasa `theme` a `Text` — el `List` interior lo recoge automáticamente sin necesitar su propia prop `theme`.',
 
-  /* Tabs */
+  /**
+   * Tabs
+   */
   'General': 'General',
   'Team': 'Equipo',
   'Automation': 'Automatización',
@@ -184,6 +217,8 @@ export default {
   'Tabs automation content':
     'Disparadores y bots que mueven leads y crean tareas automáticamente.',
 
-  /* ScrollArea */
+  /**
+   * ScrollArea
+   */
   'Long text': 'Texto largo',
 };

@@ -18,7 +18,9 @@ const preview: Preview = {
     docs: {
       container: CustomDocsContainer,
       canvas: {
-        // This will remove the "Show code" button from Canvas
+        /**
+         * This will remove the "Show code" button from Canvas
+         */
         sourceState: 'none',
       },
       source: {
