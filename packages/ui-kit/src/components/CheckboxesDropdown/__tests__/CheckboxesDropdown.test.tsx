@@ -1,0 +1,959 @@
+import React, { type ReactNode, useState } from 'react';
+import { act, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import '@testing-library/jest-dom';
+
+import '@ui-kit/tests/unit/resizeObserver';
+
+import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
+
+import { CheckboxLightTheme } from '@ui-kit/components/Checkbox';
+import { type SelectItem } from '@ui-kit/components/Select';
+import { type SelectFilter } from '@ui-kit/components/Select/Select.types';
+
+import {
+  CheckboxesDropdown,
+  type CheckboxesDropdownProps,
+  CheckboxesDropdownPrimaryTheme,
+} from '..';
+
+beforeEach(() => {
+  jest.useFakeTimers();
+});
+
+afterEach(() => {
+  act(() => {
+    jest.runOnlyPendingTimers();
+  });
+  jest.useRealTimers();
+});
+
+const CITIES: SelectItem[] = [
+  { value: 'ny', option: 'New York' },
+  { value: 'la', option: 'Los Angeles' },
+  { value: 'ch', option: 'Chicago' },
+];
+
+const wait = (ms: number) => {
+  act(() => {
+    jest.advanceTimersByTime(ms);
+  });
+};
+
+/**
+ * Returns options named `City 0`, `City 1` and so on.
+ */
+const createCities = (count: number): SelectItem[] => {
+  return Array.from({ length: count }, (_, index) => ({
+    value: index,
+    option: `City ${index}`,
+  }));
+};
+
+const setupUser = () => {
+  return userEvent.setup({
+    advanceTimers: jest.advanceTimersByTime,
+    delay: null,
+  });
+};
+
+const renderItems = (items = CITIES) => {
+  return items.map((item) => (
+    <CheckboxesDropdown.Item key={item.value} item={item}>
+      <CheckboxesDropdown.Checkbox theme={CheckboxLightTheme} />
+      <CheckboxesDropdown.Option>{item.option}</CheckboxesDropdown.Option>
+    </CheckboxesDropdown.Item>
+  ));
+};
+
+const renderSearch = (filter?: SelectFilter | null) => (
+  <CheckboxesDropdown.Search filter={filter}>
+    <CheckboxesDropdown.SearchIcon />
+    <CheckboxesDropdown.SearchInput aria-label="Search" />
+    <CheckboxesDropdown.SearchClear />
+  </CheckboxesDropdown.Search>
+);
+
+interface DropdownProps
+  extends Omit<CheckboxesDropdownProps, 'theme' | 'children'> {
+  options?: ReactNode;
+  hasSearch?: boolean;
+  filter?: SelectFilter | null;
+  error?: string;
+  maxVisibleValues?: number;
+}
+
+const Dropdown = (props: DropdownProps) => {
+  const {
+    options = renderItems(),
+    hasSearch = true,
+    filter,
+    error,
+    maxVisibleValues,
+    ...rest
+  } = props;
+
+  return (
+    <CheckboxesDropdown theme={CheckboxesDropdownPrimaryTheme} {...rest}>
+      <CheckboxesDropdown.Control>
+        <CheckboxesDropdown.CheckboxSelectAll
+          theme={CheckboxLightTheme}
+          aria-label="Select all cities"
+        />
+        <CheckboxesDropdown.Button>
+          <CheckboxesDropdown.Value label="Cities:">
+            {({ selection }) => {
+              if (selection === 'none') {
+                return 'None selected';
+              }
+
+              if (selection === 'all') {
+                return 'All';
+              }
+
+              return (
+                <CheckboxesDropdown.ValueList
+                  maxVisibleValues={maxVisibleValues}
+                  getMoreLabel={(count) => `+${count} more`}
+                />
+              );
+            }}
+          </CheckboxesDropdown.Value>
+          <CheckboxesDropdown.Arrow />
+        </CheckboxesDropdown.Button>
+      </CheckboxesDropdown.Control>
+      {error && (
+        <CheckboxesDropdown.ErrorMessage>
+          {error}
+        </CheckboxesDropdown.ErrorMessage>
+      )}
+      <CheckboxesDropdown.List>
+        {hasSearch && renderSearch(filter)}
+        <CheckboxesDropdown.Options>
+          <CheckboxesDropdown.SelectAll>
+            {({ selection }) => (
+              <>
+                <CheckboxesDropdown.CheckboxSelectAll
+                  theme={CheckboxLightTheme}
+                />
+                <CheckboxesDropdown.Option>
+                  {selection === 'none' ? 'Select all' : 'Select none'}
+                </CheckboxesDropdown.Option>
+              </>
+            )}
+          </CheckboxesDropdown.SelectAll>
+          {options}
+        </CheckboxesDropdown.Options>
+        <CheckboxesDropdown.Empty>No options found</CheckboxesDropdown.Empty>
+      </CheckboxesDropdown.List>
+    </CheckboxesDropdown>
+  );
+};
+
+/**
+ * Keeps the selection in its state, as a consumer of the controlled mode.
+ */
+const ControlledDropdown = (
+  props: DropdownProps & { initialValue?: SelectItem[] }
+) => {
+  const { initialValue = [], onChange, ...rest } = props;
+  const [value, setValue] = useState(initialValue);
+
+  return (
+    <Dropdown
+      {...rest}
+      value={value}
+      onChange={(next) => {
+        setValue(next);
+        onChange?.(next);
+      }}
+    />
+  );
+};
+
+const getControlCheckbox = () => {
+  return screen.getByRole('checkbox', { name: 'Select all cities' });
+};
+
+const getButton = () => screen.getByRole('button', { name: /Cities:/ });
+
+const getOption = (name: string) => screen.getByRole('option', { name });
+
+describe('CheckboxesDropdown', () => {
+  it('should define every part', () => {
+    const parts = [
+      'Control',
+      'CheckboxSelectAll',
+      'Checkbox',
+      'Button',
+      'Value',
+      'ValueList',
+      'Arrow',
+      'ErrorMessage',
+      'List',
+      'Search',
+      'SearchIcon',
+      'SearchInput',
+      'SearchClear',
+      'Options',
+      'SelectAll',
+      'Item',
+      'Icon',
+      'Option',
+      'Loading',
+      'Empty',
+      'LoadingMore',
+    ] as const;
+
+    parts.forEach((part) => {
+      expect(CheckboxesDropdown[part]).toBeDefined();
+      expect(CheckboxesDropdown[part].displayName).toBe(
+        `CheckboxesDropdown.${part}`
+      );
+    });
+  });
+
+  it('should throw when a part is used outside the root', () => {
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    expect(() =>
+      render(
+        <CheckboxesDropdown.Button>
+          <span />
+        </CheckboxesDropdown.Button>
+      )
+    ).toThrow(
+      '`CheckboxesDropdown.Button` must be used within `CheckboxesDropdown`'
+    );
+
+    jest.mocked(console.error).mockRestore();
+  });
+
+  describe('selection', () => {
+    it('should add a clicked option to the end of the value and keep the list open', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+      const onOpenChange = jest.fn();
+
+      render(
+        <Dropdown
+          isDefaultOpen
+          defaultValue={[CITIES[2]]}
+          onChange={onChange}
+          onOpenChange={onOpenChange}
+        />
+      );
+
+      await user.click(screen.getByText('New York'));
+
+      expect(onChange).toHaveBeenLastCalledWith([CITIES[2], CITIES[0]]);
+      expect(onOpenChange).not.toHaveBeenCalled();
+      expect(getOption('New York')).toHaveAttribute('aria-selected', 'true');
+      expect(screen.getByRole('listbox')).toBeInTheDocument();
+    });
+
+    it('should remove a selected option on a second click', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+
+      render(<Dropdown isDefaultOpen onChange={onChange} />);
+
+      await user.click(getOption('Chicago'));
+      await user.click(getOption('Chicago'));
+
+      expect(onChange).toHaveBeenLastCalledWith([]);
+      expect(getOption('Chicago')).toHaveAttribute('aria-selected', 'false');
+    });
+
+    it('should pass the objects of the options to onChange on a click and on Enter', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+
+      render(<Dropdown isDefaultOpen onChange={onChange} />);
+
+      await user.click(getOption('Los Angeles'));
+      await user.keyboard('{ArrowDown}{Enter}');
+
+      expect(onChange.mock.calls[0][0][0]).toBe(CITIES[1]);
+      expect(onChange.mock.calls[1][0][1]).toBe(CITIES[2]);
+    });
+
+    it('should select every option on the select all row when none is selected', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+
+      render(<Dropdown isDefaultOpen onChange={onChange} />);
+
+      expect(getOption('Select all')).toHaveAttribute('aria-checked', 'false');
+
+      await user.click(screen.getByText('Select all'));
+
+      expect(onChange).toHaveBeenLastCalledWith(CITIES);
+      expect(getOption('Select none')).toHaveAttribute('aria-checked', 'true');
+    });
+
+    it.each([
+      ['some', [CITIES[0]], 'mixed'],
+      ['all', CITIES, 'true'],
+    ])(
+      'should clear the value on the select all row when %s is selected',
+      async (_, defaultValue, ariaChecked) => {
+        const user = setupUser();
+        const onChange = jest.fn();
+
+        render(
+          <Dropdown
+            isDefaultOpen
+            defaultValue={defaultValue}
+            onChange={onChange}
+          />
+        );
+
+        expect(getOption('Select none')).toHaveAttribute(
+          'aria-checked',
+          ariaChecked
+        );
+
+        await user.click(screen.getByText('Select none'));
+
+        expect(onChange).toHaveBeenLastCalledWith([]);
+      }
+    );
+
+    it('should clear a selected value that is not among the options', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+      const unloaded = { value: 'sf', option: 'San Francisco' };
+
+      render(<Dropdown defaultValue={[unloaded]} onChange={onChange} />);
+
+      expect(getButton()).toHaveTextContent('San Francisco');
+
+      await user.click(getControlCheckbox());
+
+      expect(onChange).toHaveBeenLastCalledWith([]);
+      expect(getButton()).toHaveTextContent('None selected');
+    });
+
+    it('should not change the value of a controlled dropdown without onChange', async () => {
+      const user = setupUser();
+
+      render(<Dropdown isDefaultOpen value={[]} />);
+
+      await user.click(screen.getByText('Chicago'));
+
+      expect(getOption('Chicago')).toHaveAttribute('aria-selected', 'false');
+      expect(getButton()).toHaveTextContent('None selected');
+    });
+
+    it('should show the selection of a controlled dropdown', async () => {
+      const user = setupUser();
+
+      render(<ControlledDropdown isDefaultOpen />);
+
+      await user.click(screen.getByText('Chicago'));
+
+      expect(getOption('Chicago')).toHaveAttribute('aria-selected', 'true');
+      expect(getButton()).toHaveTextContent('Chicago');
+    });
+
+    it('should turn all into some after a new portion of options', () => {
+      const { rerender } = render(
+        <Dropdown defaultValue={CITIES} options={renderItems(CITIES)} />
+      );
+
+      expect(getControlCheckbox()).toBeChecked();
+      expect(getControlCheckbox()).toHaveProperty('indeterminate', false);
+      expect(getButton()).toHaveTextContent('All');
+
+      rerender(
+        <Dropdown
+          defaultValue={CITIES}
+          options={renderItems([
+            ...CITIES,
+            { value: 'sf', option: 'San Francisco' },
+          ])}
+        />
+      );
+
+      expect(getControlCheckbox()).toHaveProperty('indeterminate', true);
+      expect(getButton()).not.toHaveTextContent('All');
+    });
+  });
+
+  describe('checkbox of the control', () => {
+    it('should select every option and keep the list closed', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+      const onOpenChange = jest.fn();
+
+      render(<Dropdown onChange={onChange} onOpenChange={onOpenChange} />);
+
+      await user.click(getControlCheckbox());
+
+      expect(onChange).toHaveBeenLastCalledWith(CITIES);
+      expect(onOpenChange).not.toHaveBeenCalled();
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+      expect(getControlCheckbox()).toBeChecked();
+    });
+
+    it('should clear the value when some are selected', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+
+      render(<Dropdown defaultValue={[CITIES[1]]} onChange={onChange} />);
+
+      expect(getControlCheckbox()).toHaveProperty('indeterminate', true);
+
+      await user.click(getControlCheckbox());
+
+      expect(onChange).toHaveBeenLastCalledWith([]);
+      expect(getControlCheckbox()).not.toBeChecked();
+    });
+
+    it.each([
+      ['isLoading', { isLoading: true }],
+      ['isDisabled', { isDisabled: true }],
+    ])('should be disabled with %s', async (_, props) => {
+      const user = setupUser();
+      const onChange = jest.fn();
+
+      render(<Dropdown {...props} onChange={onChange} />);
+
+      expect(getControlCheckbox()).toBeDisabled();
+
+      await user.click(getControlCheckbox());
+
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('should do nothing without options', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+
+      render(<Dropdown options={null} onChange={onChange} />);
+
+      await user.click(getControlCheckbox());
+
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('should not find options inside a fragment', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+
+      render(<Dropdown options={<>{renderItems()}</>} onChange={onChange} />);
+
+      await user.click(getControlCheckbox());
+
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('should come before the button in the Tab order', async () => {
+      const user = setupUser();
+
+      render(<Dropdown />);
+
+      await user.tab();
+
+      expect(getControlCheckbox()).toHaveFocus();
+
+      await user.tab();
+
+      expect(getButton()).toHaveFocus();
+    });
+  });
+
+  describe('button and value', () => {
+    it('should render the text of the selection with the label', () => {
+      const valueChildren = jest.fn().mockReturnValue('Text');
+
+      render(
+        <CheckboxesDropdown
+          theme={CheckboxesDropdownPrimaryTheme}
+          defaultValue={[CITIES[0]]}
+        >
+          <CheckboxesDropdown.Value label="Cities:">
+            {valueChildren}
+          </CheckboxesDropdown.Value>
+          <CheckboxesDropdown.List>
+            <CheckboxesDropdown.Options>
+              {renderItems()}
+            </CheckboxesDropdown.Options>
+          </CheckboxesDropdown.List>
+        </CheckboxesDropdown>
+      );
+
+      expect(valueChildren).toHaveBeenLastCalledWith({
+        selection: 'some',
+        value: [CITIES[0]],
+      });
+      expect(screen.getByText('Cities:')).toBeInTheDocument();
+    });
+
+    it('should show the options of a column up to maxVisibleValues and the rest count', () => {
+      render(
+        <Dropdown defaultValue={CITIES.slice(0, 2)} maxVisibleValues={1} />
+      );
+
+      expect(getButton()).toHaveTextContent('New York');
+      expect(getButton()).not.toHaveTextContent('Los Angeles');
+      expect(getButton()).toHaveTextContent('+1 more');
+    });
+
+    it('should show one option when maxVisibleValues is below 1', () => {
+      const values = [...CITIES.slice(0, 2), { value: 'x', option: 'Other' }];
+
+      render(<Dropdown defaultValue={values} maxVisibleValues={0} />);
+
+      expect(getButton()).toHaveTextContent('New York');
+      expect(getButton()).toHaveTextContent('+2 more');
+    });
+
+    it('should show five options by default', () => {
+      const values = createCities(6);
+
+      render(<Dropdown defaultValue={values} />);
+
+      expect(getButton()).toHaveTextContent('City 4');
+      expect(getButton()).not.toHaveTextContent('City 5');
+      expect(getButton()).toHaveTextContent('+1 more');
+    });
+
+    it('should describe the button by the error message', () => {
+      render(<Dropdown isInvalid error="Select a city" />);
+
+      expect(getButton()).toHaveAccessibleDescription('Select a city');
+      expect(getButton()).toHaveAttribute('aria-haspopup', 'listbox');
+    });
+
+    it('should not open a disabled dropdown', async () => {
+      const user = setupUser();
+      const onOpenChange = jest.fn();
+
+      render(<Dropdown isDisabled onOpenChange={onOpenChange} />);
+
+      await user.click(getButton());
+
+      expect(getButton()).toBeDisabled();
+      expect(onOpenChange).not.toHaveBeenCalled();
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    });
+
+    it('should show a spinner in place of the arrow while loading', () => {
+      const { container, rerender } = render(<Dropdown />);
+
+      expect(container.querySelector('svg')).toBeInTheDocument();
+
+      rerender(<Dropdown isLoading />);
+
+      expect(container.querySelector('svg')).not.toBeInTheDocument();
+    });
+
+    it('should call onOpenChange of a controlled list without opening it', async () => {
+      const user = setupUser();
+      const onOpenChange = jest.fn();
+
+      render(<Dropdown isOpen={false} onOpenChange={onOpenChange} />);
+
+      await user.click(getButton());
+
+      expect(onOpenChange).toHaveBeenCalledWith(true);
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('keyboard', () => {
+    it('should open the list with the focus in the search field', async () => {
+      const user = setupUser();
+
+      render(<Dropdown />);
+
+      getButton().focus();
+      await user.keyboard('{ArrowDown}');
+
+      expect(screen.getByRole('combobox')).toHaveFocus();
+      expect(screen.getByRole('listbox')).toHaveAttribute(
+        'aria-multiselectable',
+        'true'
+      );
+    });
+
+    it('should toggle the highlighted option on Enter and close on Escape', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+
+      render(<Dropdown onChange={onChange} />);
+
+      getButton().focus();
+      await user.keyboard('{Enter}');
+      await user.keyboard('{ArrowDown}{ArrowDown}');
+
+      const input = screen.getByRole('combobox');
+
+      expect(input).toHaveAttribute(
+        'aria-activedescendant',
+        getOption('New York').id
+      );
+
+      await user.keyboard('{Enter}');
+
+      expect(onChange).toHaveBeenLastCalledWith([CITIES[0]]);
+      expect(input).toBeInTheDocument();
+
+      await user.keyboard('{Escape}');
+
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+      expect(getButton()).toHaveFocus();
+    });
+
+    it('should select all on Enter on the first row, which the first arrow highlights', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+
+      render(<Dropdown onChange={onChange} />);
+
+      getButton().focus();
+      await user.keyboard('{Enter}');
+      await user.keyboard('{ArrowDown}{Enter}');
+
+      expect(onChange).toHaveBeenLastCalledWith(CITIES);
+    });
+
+    it('should navigate a list without a search field from the listbox', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+
+      render(<Dropdown hasSearch={false} onChange={onChange} />);
+
+      getButton().focus();
+      await user.keyboard('{Enter}');
+
+      const listbox = screen.getByRole('listbox');
+
+      expect(listbox).toHaveFocus();
+
+      await user.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
+
+      expect(listbox).toHaveAttribute(
+        'aria-activedescendant',
+        getOption('Los Angeles').id
+      );
+
+      await user.keyboard('{Enter}');
+
+      expect(onChange).toHaveBeenLastCalledWith([CITIES[1]]);
+    });
+
+    it('should hide the select all row while a query is applied and keep the selection', async () => {
+      const user = setupUser();
+
+      render(<Dropdown isDefaultOpen defaultValue={[CITIES[0]]} />);
+
+      await user.type(screen.getByRole('combobox'), 'chi');
+      wait(200);
+
+      const listbox = screen.getByRole('listbox');
+
+      expect(within(listbox).getAllByRole('option')).toHaveLength(1);
+      expect(
+        within(listbox).queryByText('Select none')
+      ).not.toBeInTheDocument();
+
+      await user.click(screen.getByText('Chicago'));
+
+      expect(getButton()).toHaveTextContent('New York');
+      expect(getButton()).toHaveTextContent('Chicago');
+    });
+
+    it('should hide the select all row while a query is applied to options found elsewhere', async () => {
+      const user = setupUser();
+
+      render(<Dropdown isDefaultOpen filter={null} />);
+
+      expect(screen.getByText('Select all')).toBeInTheDocument();
+
+      await user.type(screen.getByRole('combobox'), 'chi');
+      wait(200);
+
+      expect(screen.queryByText('Select all')).not.toBeInTheDocument();
+      expect(screen.getAllByRole('option')).toHaveLength(CITIES.length);
+    });
+  });
+
+  describe('own content of an option', () => {
+    const renderCustom = (onFieldChange = jest.fn()) => [
+      ...renderItems(CITIES.slice(0, 1)),
+      <CheckboxesDropdown.Item
+        key="time"
+        item={{ value: 'time', option: 'Time' }}
+      >
+        <CheckboxesDropdown.Checkbox theme={CheckboxLightTheme} />
+        <span>Custom time</span>
+        <input aria-label="Hours" onChange={onFieldChange} />
+      </CheckboxesDropdown.Item>,
+    ];
+
+    it('should toggle on a click on its text and not on its field', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+
+      render(
+        <Dropdown isDefaultOpen options={renderCustom()} onChange={onChange} />
+      );
+
+      await user.click(screen.getByRole('textbox', { name: 'Hours' }));
+
+      expect(onChange).not.toHaveBeenCalled();
+      expect(screen.getByRole('textbox', { name: 'Hours' })).toHaveFocus();
+
+      await user.click(screen.getByText('Custom time'));
+
+      expect(onChange).toHaveBeenLastCalledWith([
+        { value: 'time', option: 'Time' },
+      ]);
+    });
+
+    it('should keep the keys of its field', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+      const onFieldChange = jest.fn();
+
+      render(
+        <Dropdown
+          isDefaultOpen
+          options={renderCustom(onFieldChange)}
+          onChange={onChange}
+        />
+      );
+
+      const input = screen.getByRole('combobox');
+      const activeBefore = input.getAttribute('aria-activedescendant');
+
+      await user.click(screen.getByRole('textbox', { name: 'Hours' }));
+      await user.keyboard('12{ArrowDown}{Enter}');
+
+      expect(onFieldChange).toHaveBeenCalled();
+      expect(onChange).not.toHaveBeenCalled();
+      expect(input.getAttribute('aria-activedescendant')).toBe(activeBefore);
+      expect(screen.getByRole('textbox', { name: 'Hours' })).toHaveValue('12');
+    });
+
+    it('should move Tab from the search field into the field of the option', async () => {
+      const user = setupUser();
+
+      render(<Dropdown isDefaultOpen options={renderCustom()} />);
+
+      expect(screen.getByRole('combobox')).toHaveFocus();
+
+      await user.tab();
+
+      expect(screen.getByRole('textbox', { name: 'Hours' })).toHaveFocus();
+      expect(screen.getByRole('listbox')).toBeInTheDocument();
+    });
+  });
+
+  itFollowsComponentContract({
+    component: CheckboxesDropdown,
+    displayName: 'CheckboxesDropdown',
+    props: { theme: CheckboxesDropdownPrimaryTheme, children: null },
+  });
+
+  describe('parts', () => {
+    const Root = ({ children }: { children: ReactNode }) => (
+      <CheckboxesDropdown theme={CheckboxesDropdownPrimaryTheme}>
+        {children}
+      </CheckboxesDropdown>
+    );
+
+    const OpenRoot = ({ children }: { children: ReactNode }) => (
+      <CheckboxesDropdown theme={CheckboxesDropdownPrimaryTheme} isDefaultOpen>
+        {children}
+      </CheckboxesDropdown>
+    );
+
+    const InList = ({ children }: { children: ReactNode }) => (
+      <OpenRoot>
+        <CheckboxesDropdown.List>{children}</CheckboxesDropdown.List>
+      </OpenRoot>
+    );
+
+    const InOptions = ({ children }: { children: ReactNode }) => (
+      <OpenRoot>
+        <CheckboxesDropdown.List>
+          <CheckboxesDropdown.Options>
+            {children}
+            {renderItems(CITIES.slice(0, 1))}
+          </CheckboxesDropdown.Options>
+        </CheckboxesDropdown.List>
+      </OpenRoot>
+    );
+
+    const InItem = ({ children }: { children: ReactNode }) => (
+      <InOptions>
+        <CheckboxesDropdown.Item item={CITIES[1]}>
+          {children}
+        </CheckboxesDropdown.Item>
+      </InOptions>
+    );
+
+    const InSearch = ({ children }: { children: ReactNode }) => (
+      <InList>
+        <CheckboxesDropdown.Search value="New">
+          {children}
+        </CheckboxesDropdown.Search>
+      </InList>
+    );
+
+    itFollowsComponentContract({
+      component: CheckboxesDropdown.Control,
+      displayName: 'CheckboxesDropdown.Control',
+      props: { children: null },
+      wrapper: Root,
+    });
+
+    itFollowsComponentContract({
+      component: CheckboxesDropdown.CheckboxSelectAll,
+      displayName: 'CheckboxesDropdown.CheckboxSelectAll',
+      props: { theme: CheckboxLightTheme },
+      wrapper: Root,
+    });
+
+    itFollowsComponentContract({
+      component: CheckboxesDropdown.Button,
+      displayName: 'CheckboxesDropdown.Button',
+      props: { children: 'Cities' },
+      wrapper: Root,
+    });
+
+    itFollowsComponentContract({
+      component: CheckboxesDropdown.Value,
+      displayName: 'CheckboxesDropdown.Value',
+      props: { children: () => 'None selected' },
+      wrapper: Root,
+    });
+
+    itFollowsComponentContract({
+      component: CheckboxesDropdown.ValueList,
+      displayName: 'CheckboxesDropdown.ValueList',
+      props: { getMoreLabel: (count: number) => `+${count}` },
+      wrapper: Root,
+    });
+
+    itFollowsComponentContract({
+      component: CheckboxesDropdown.Arrow,
+      displayName: 'CheckboxesDropdown.Arrow',
+      props: {},
+      wrapper: Root,
+    });
+
+    itFollowsComponentContract({
+      component: CheckboxesDropdown.ErrorMessage,
+      displayName: 'CheckboxesDropdown.ErrorMessage',
+      props: { children: 'Error' },
+      wrapper: Root,
+    });
+
+    itFollowsComponentContract({
+      component: CheckboxesDropdown.Search,
+      displayName: 'CheckboxesDropdown.Search',
+      props: {
+        children: <CheckboxesDropdown.SearchInput aria-label="Search" />,
+      },
+      wrapper: InList,
+    });
+
+    itFollowsComponentContract({
+      component: CheckboxesDropdown.SearchIcon,
+      displayName: 'CheckboxesDropdown.SearchIcon',
+      props: {},
+      wrapper: InSearch,
+    });
+
+    itFollowsComponentContract({
+      component: CheckboxesDropdown.SearchInput,
+      displayName: 'CheckboxesDropdown.SearchInput',
+      props: { 'aria-label': 'Search' },
+      wrapper: InSearch,
+    });
+
+    itFollowsComponentContract({
+      component: CheckboxesDropdown.SearchClear,
+      displayName: 'CheckboxesDropdown.SearchClear',
+      props: {},
+      wrapper: InSearch,
+    });
+
+    itFollowsComponentContract({
+      component: CheckboxesDropdown.Options,
+      displayName: 'CheckboxesDropdown.Options',
+      props: { children: renderItems() },
+      wrapper: InList,
+    });
+
+    itFollowsComponentContract({
+      component: CheckboxesDropdown.SelectAll,
+      displayName: 'CheckboxesDropdown.SelectAll',
+      props: { children: () => 'Select all' },
+      wrapper: InOptions,
+    });
+
+    itFollowsComponentContract({
+      component: CheckboxesDropdown.Item,
+      displayName: 'CheckboxesDropdown.Item',
+      props: { item: CITIES[2], children: 'Chicago' },
+      wrapper: InOptions,
+    });
+
+    itFollowsComponentContract({
+      component: CheckboxesDropdown.Checkbox,
+      displayName: 'CheckboxesDropdown.Checkbox',
+      props: { theme: CheckboxLightTheme },
+      wrapper: InItem,
+    });
+
+    itFollowsComponentContract({
+      component: CheckboxesDropdown.Icon,
+      displayName: 'CheckboxesDropdown.Icon',
+      props: { children: '*' },
+      wrapper: InItem,
+    });
+
+    itFollowsComponentContract({
+      component: CheckboxesDropdown.Option,
+      displayName: 'CheckboxesDropdown.Option',
+      props: { children: 'Chicago' },
+      wrapper: InItem,
+    });
+
+    itFollowsComponentContract({
+      component: CheckboxesDropdown.Loading,
+      displayName: 'CheckboxesDropdown.Loading',
+      props: {},
+      wrapper: InList,
+    });
+
+    itFollowsComponentContract({
+      component: CheckboxesDropdown.Empty,
+      displayName: 'CheckboxesDropdown.Empty',
+      props: { children: 'No options found' },
+      wrapper: InList,
+    });
+
+    itFollowsComponentContract({
+      component: CheckboxesDropdown.LoadingMore,
+      displayName: 'CheckboxesDropdown.LoadingMore',
+      props: {},
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <OpenRoot>
+          <CheckboxesDropdown.List>
+            <CheckboxesDropdown.Options>
+              {renderItems()}
+              {children}
+            </CheckboxesDropdown.Options>
+          </CheckboxesDropdown.List>
+        </OpenRoot>
+      ),
+    });
+  });
+});

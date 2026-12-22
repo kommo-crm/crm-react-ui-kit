@@ -1,0 +1,5 @@
+.select_all {
+  --crm-ui-kit-checkboxes-dropdown-row-color: var(
+    --crm-ui-kit-checkboxes-dropdown-select-all-color
+  );
+}

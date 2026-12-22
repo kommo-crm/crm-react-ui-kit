@@ -1,0 +1,15 @@
+.value_list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--crm-ui-kit-checkboxes-dropdown-value-row-gap);
+  min-width: 0;
+}
+
+.row {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

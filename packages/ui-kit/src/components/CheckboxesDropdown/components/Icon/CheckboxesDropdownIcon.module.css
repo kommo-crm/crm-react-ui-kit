@@ -1,0 +1,16 @@
+/**
+ * The gap after the icon is narrower than the gap of the row.
+ */
+.icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--crm-ui-kit-checkboxes-dropdown-option-icon-size);
+  height: var(--crm-ui-kit-checkboxes-dropdown-option-icon-size);
+  margin-inline-end: calc(
+    var(--crm-ui-kit-checkboxes-dropdown-option-icon-gap) -
+      var(--crm-ui-kit-checkboxes-dropdown-option-gap)
+  );
+  overflow: hidden;
+}

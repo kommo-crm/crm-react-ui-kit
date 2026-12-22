@@ -1,0 +1,51 @@
+/**
+ * The button covers the control up to its end edge, so a click on the
+ * padding of the control opens the list too.
+ */
+.button {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-start;
+  gap: var(--crm-ui-kit-checkboxes-dropdown-control-gap);
+  min-width: 0;
+  margin: calc(-1 * var(--crm-ui-kit-checkboxes-dropdown-control-padding-block))
+    calc(-1 * var(--crm-ui-kit-checkboxes-dropdown-control-padding-inline))
+    calc(-1 * var(--crm-ui-kit-checkboxes-dropdown-control-padding-block)) 0;
+  padding: var(--crm-ui-kit-checkboxes-dropdown-control-padding-block)
+    var(--crm-ui-kit-checkboxes-dropdown-control-padding-inline)
+    var(--crm-ui-kit-checkboxes-dropdown-control-padding-block) 0;
+
+  color: inherit;
+  font: inherit;
+  text-align: start;
+
+  background: none;
+  border: 0;
+  outline: none;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
+
+  /**
+   * The focus colours the border of the control: the line lies over it.
+   */
+  &:focus-visible::after {
+    content: '';
+
+    position: absolute;
+    inset: calc(
+      -1 * var(--crm-ui-kit-checkboxes-dropdown-control-border-width)
+    );
+
+    border-width: var(--crm-ui-kit-checkboxes-dropdown-control-border-width);
+    border-style: solid;
+    border-color: var(
+      --crm-ui-kit-checkboxes-dropdown-control-focused-border-color
+    );
+    border-radius: var(--crm-ui-kit-checkboxes-dropdown-control-border-radius);
+
+    pointer-events: none;
+  }
+}

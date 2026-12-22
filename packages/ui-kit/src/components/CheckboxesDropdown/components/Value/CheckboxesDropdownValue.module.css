@@ -1,0 +1,31 @@
+.value {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-start;
+  gap: var(--crm-ui-kit-checkboxes-dropdown-value-label-gap);
+  min-width: 0;
+
+  color: var(--crm-ui-kit-checkboxes-dropdown-value-color);
+  font-size: var(--crm-ui-kit-checkboxes-dropdown-value-font-size);
+  line-height: var(--crm-ui-kit-checkboxes-dropdown-value-line-height);
+}
+
+.label {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+
+  color: var(--crm-ui-kit-checkboxes-dropdown-value-label-color);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.text {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
