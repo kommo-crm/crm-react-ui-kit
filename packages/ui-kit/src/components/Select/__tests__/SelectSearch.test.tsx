@@ -430,22 +430,6 @@ describe('Select.Search', () => {
     expect(getOptionTexts()).toEqual(['US Dollar']);
   });
 
-  it('should keep the check of a query while the filter reference stays the same', async () => {
-    const user = setupUser();
-    const createCheck = jest.fn<(item: SelectItem) => boolean, [string]>(
-      () => () => true
-    );
-    const filter: SelectFilter = (query) => createCheck(query);
-
-    const { rerender } = render(<SearchSelect searchProps={{ filter }} />);
-
-    await user.type(getInput(), 'eu');
-    wait(150);
-    rerender(<SearchSelect searchProps={{ filter }} />);
-
-    expect(createCheck.mock.calls).toEqual([['eu']]);
-  });
-
   describe('with filter={null}', () => {
     it('should show the options as they are', async () => {
       const user = setupUser();

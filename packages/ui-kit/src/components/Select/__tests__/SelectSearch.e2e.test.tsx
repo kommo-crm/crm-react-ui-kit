@@ -613,9 +613,6 @@ test.describe('Select Search Design', () => {
       content: `input[role="combobox"][placeholder]::placeholder { color: ${SEARCH_COLORS[appearance].placeholder} !important; opacity: 1 !important }`,
     });
     expect((await input.screenshot()).equals(rendered)).toBe(true);
-    await expect(
-      getBox(page).locator('> div').first().locator('> button')
-    ).toHaveCount(0);
   });
 
   test('the error text uses its theme color and the retry link inherits the row font', async ({

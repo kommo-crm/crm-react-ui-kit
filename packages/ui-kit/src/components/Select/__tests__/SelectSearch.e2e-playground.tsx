@@ -196,11 +196,6 @@ const errorRow = (text: string, link: string) => (
 );
 
 /**
- * A Select with the search inside the open panel of another one. The outer
- * Select gets a new `onOpenChange` on each render, and typing into the nested
- * controlled field renders it again.
- */
-/**
  * A Select whose panel holds a field rendered into the body through a portal.
  */
 const PortalledFieldSelect = () => (
@@ -229,6 +224,11 @@ const PortalledFieldSelect = () => (
   </Select>
 );
 
+/**
+ * A Select with the search inside the open panel of another one. The outer
+ * Select gets a new `onOpenChange` on each render, and typing into the nested
+ * controlled field renders it again.
+ */
 const NestedSelect = () => {
   const [query, setQuery] = useState('');
 
