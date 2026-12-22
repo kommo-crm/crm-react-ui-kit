@@ -35,7 +35,13 @@ export const HexInput = forwardRef<HTMLInputElement, ColorPickerHexInputProps>(
     const { anchor } = usePickerPopup('ColorPicker.HexInput');
     const { inContent: inPopup } = usePickerContent('ColorPicker.HexInput');
     const input = useRef<HTMLInputElement>(null);
-    const [draft, setDraft] = useState<string | null>(null);
+    /**
+     * Typed text with the color it was typed over; a new color drops it.
+     */
+    const [typed, setTyped] = useState<{ base: string; text: string } | null>(
+      null
+    );
+    const draft = typed?.base === hex ? typed.text : null;
     const [pointerFocus, setPointerFocus] = useState(false);
 
     useLayoutEffect(() => {
@@ -56,9 +62,6 @@ export const HexInput = forwardRef<HTMLInputElement, ColorPickerHexInputProps>(
         }
       }
     }, [anchor, inPopup]);
-    useLayoutEffect(() => {
-      setDraft(null);
-    }, [hex]);
 
     const commit = () => {
       if (draft !== null) {
@@ -70,7 +73,7 @@ export const HexInput = forwardRef<HTMLInputElement, ColorPickerHexInputProps>(
         }
       }
 
-      setDraft(null);
+      setTyped(null);
     };
 
     return (
@@ -110,7 +113,7 @@ export const HexInput = forwardRef<HTMLInputElement, ColorPickerHexInputProps>(
           onChange?.(event);
 
           if (!event.defaultPrevented) {
-            setDraft(event.target.value);
+            setTyped({ base: hex, text: event.target.value });
           }
         }}
         onKeyDown={(event) => {

@@ -481,6 +481,9 @@ describe('ColorPicker', () => {
     await waitFor(() =>
       expect(screen.getByRole('textbox', { name: 'Hex' })).toHaveFocus()
     );
+    expect(
+      screen.getByRole('textbox', { name: 'Hex' }).closest('.hex')
+    ).toHaveClass('pointerFocus');
   });
 
   it('shows the keyboard focus again after a click focus is left', async () => {
@@ -529,6 +532,24 @@ describe('ColorPicker', () => {
     firePointer(range, 'pointerUp', [0, 100]);
     expect(screen.getByRole('textbox', { name: 'Hex' })).toHaveValue('000000');
     expect(screen.getByRole('checkbox', { name: 'Default' })).toHaveFocus();
+  });
+
+  it('skips a pointer on a control without a size', () => {
+    const onChange = jest.fn();
+
+    render(
+      <ColorPicker theme={ColorPickerPrimaryTheme} onChange={onChange}>
+        <ColorPicker.Range data-testid="range" />
+      </ColorPicker>
+    );
+    const range = screen.getByTestId('range');
+
+    range.setPointerCapture = jest.fn();
+    firePointer(range, 'pointerDown', [0, 100]);
+    expect(onChange).not.toHaveBeenCalled();
+    stubBox(range);
+    firePointer(range, 'pointerMove', [0, 100]);
+    expect(onChange.mock.calls).toEqual([['#000000']]);
   });
 
   it('maps the range corners to white, the pure hue and black and holds the edge outside', () => {
@@ -666,6 +687,53 @@ describe('ColorPicker', () => {
     expect(screen.getByTestId('range').firstElementChild).toHaveStyle({
       left: '100%',
     });
+  });
+
+  it('keeps the owner coordinates when the owner returns to the mount color', () => {
+    const picker = (value: string) => (
+      <ColorPicker theme={ColorPickerPrimaryTheme} value={value}>
+        <ColorPicker.Range data-testid="range" />
+        <ColorPicker.HueSlider data-testid="hue" />
+      </ColorPicker>
+    );
+    const { rerender } = render(picker('#808080'));
+    const hueTop = () =>
+      parseFloat(
+        (screen.getByTestId('hue').lastElementChild as HTMLElement).style.top
+      );
+
+    rerender(picker('#0000ff'));
+    rerender(picker('#808080'));
+    expect(hueTop()).toBeCloseTo(100 / 3);
+    rerender(picker('#000000'));
+    rerender(picker('#0000ff'));
+    rerender(picker('#000000'));
+    expect(screen.getByTestId('range').firstElementChild).toHaveStyle({
+      left: '100%',
+    });
+  });
+
+  it('moves the hue of the owner gray without onChange', () => {
+    const onChange = jest.fn();
+    const picker = (value: string) => (
+      <ColorPicker
+        theme={ColorPickerPrimaryTheme}
+        value={value}
+        onChange={onChange}
+      >
+        <ColorPicker.HueSlider data-testid="hue" />
+      </ColorPicker>
+    );
+    const { rerender } = render(picker('#0000ff'));
+    const hue = screen.getByTestId('hue');
+
+    rerender(picker('#808080'));
+    stubBox(hue);
+    firePointer(hue, 'pointerDown', [0, 50]);
+    expect(
+      parseFloat((hue.lastElementChild as HTMLElement).style.top)
+    ).toBeCloseTo(50);
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('syncs the parts with a new owner value without onChange, per instance', async () => {

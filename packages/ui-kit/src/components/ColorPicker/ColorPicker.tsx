@@ -53,8 +53,15 @@ const Root = forwardRef<HTMLDivElement, ColorPickerProps>((props, ref) => {
   const selectionHex = toHex(selection);
   const hex = controlsColor ? normalizeHex(value ?? '') : selectionHex;
   const lastColor = useRef(selection);
+  /**
+   * Flag, the owner has not passed another value since the last selection:
+   * an older selection with the same RGB would bring back stale coordinates.
+   */
+  const selectionIsShown = useRef(true);
   const hsv =
-    hex === selectionHex ? selection : fromHex(hex, lastColor.current);
+    hex === selectionHex && selectionIsShown.current
+      ? selection
+      : fromHex(hex, lastColor.current);
 
   useLayoutEffect(() => {
     lastColor.current = hsv;
@@ -77,6 +84,7 @@ const Root = forwardRef<HTMLDivElement, ColorPickerProps>((props, ref) => {
     if (renderedHex.current !== hex) {
       renderedHex.current = hex;
       shown.current = { hsv, hex };
+      selectionIsShown.current = hex === selectionHex;
     }
   });
 
@@ -106,6 +114,7 @@ const Root = forwardRef<HTMLDivElement, ColorPickerProps>((props, ref) => {
     const nextHex = toHex(next);
 
     shown.current = { hsv: next, hex: nextHex };
+    selectionIsShown.current = true;
     setSelection(next);
 
     if (nextHex !== last.hex) {
