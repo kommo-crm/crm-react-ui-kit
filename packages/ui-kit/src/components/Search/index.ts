@@ -1,5 +1,5 @@
 export { Search } from './Search';
-export { SearchTheme, type SearchThemeType } from './Search.themes';
+export { SearchPrimaryTheme, type SearchThemeType } from './Search.themes';
 export { type SearchProps, type SearchInputAriaProps } from './Search.props';
 
 export { type IconProps as SearchIconProps } from './components/Icon';

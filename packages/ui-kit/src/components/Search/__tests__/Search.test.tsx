@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 import { noop } from '@ui-kit/utils';
 
-import { Search, SearchTheme, type SearchProps } from '..';
+import { Search, SearchPrimaryTheme, type SearchProps } from '..';
 
 import '@testing-library/jest-dom';
 
@@ -13,7 +13,7 @@ const renderSearch = (props: Partial<SearchProps> = {}) => {
   const handleChange = jest.fn();
 
   render(
-    <Search theme={SearchTheme} onChange={handleChange} {...props}>
+    <Search theme={SearchPrimaryTheme} onChange={handleChange} {...props}>
       <Search.Icon />
       <Search.Input placeholder="Search" aria-label="Search contacts" />
       <Search.Clear />
@@ -32,7 +32,7 @@ const getInput = () => screen.getByRole('textbox', { name: 'Search contacts' });
 const queryClear = () => document.querySelector('button');
 
 const SearchWrapper = ({ children }: { children: ReactNode }) => (
-  <Search theme={SearchTheme} defaultValue="query">
+  <Search theme={SearchPrimaryTheme} defaultValue="query">
     {children}
   </Search>
 );
@@ -48,7 +48,7 @@ describe('Search', () => {
   itFollowsComponentContract({
     component: Search,
     displayName: 'Search',
-    props: { theme: SearchTheme, children: <Search.Input /> },
+    props: { theme: SearchPrimaryTheme, children: <Search.Input /> },
   });
 
   itFollowsComponentContract({
@@ -85,7 +85,7 @@ describe('Search', () => {
   it('should give the input the ARIA attributes of the host over the consumer ones', () => {
     render(
       <Search
-        theme={SearchTheme}
+        theme={SearchPrimaryTheme}
         inputAriaProps={{ 'role': 'combobox', 'aria-autocomplete': 'list' }}
       >
         <Search.Input
@@ -137,7 +137,7 @@ describe('Search', () => {
   it('should stay controlled when the value is gone after the mount', async () => {
     const handleChange = jest.fn();
     const renderWith = (props: Partial<SearchProps>) => (
-      <Search theme={SearchTheme} onChange={handleChange} {...props}>
+      <Search theme={SearchPrimaryTheme} onChange={handleChange} {...props}>
         <Search.Input aria-label="Search contacts" />
       </Search>
     );
@@ -157,7 +157,7 @@ describe('Search', () => {
   it('should stay uncontrolled when a value comes after the mount', async () => {
     const handleChange = jest.fn();
     const renderWith = (props: Partial<SearchProps>) => (
-      <Search theme={SearchTheme} onChange={handleChange} {...props}>
+      <Search theme={SearchPrimaryTheme} onChange={handleChange} {...props}>
         <Search.Input aria-label="Search contacts" />
       </Search>
     );
@@ -182,7 +182,11 @@ describe('Search', () => {
       };
 
       return (
-        <Search theme={SearchTheme} value={query} onChange={handleChange}>
+        <Search
+          theme={SearchPrimaryTheme}
+          value={query}
+          onChange={handleChange}
+        >
           <Search.Input aria-label="Search contacts" />
           <Search.Clear />
         </Search>
@@ -253,7 +257,11 @@ describe('Search', () => {
     );
 
     render(
-      <Search theme={SearchTheme} defaultValue="euro" onChange={handleChange}>
+      <Search
+        theme={SearchPrimaryTheme}
+        defaultValue="euro"
+        onChange={handleChange}
+      >
         <Search.Input aria-label="Search contacts" />
         <Search.Clear onClick={handleClick} onMouseDown={handleMouseDown} />
       </Search>
@@ -271,7 +279,11 @@ describe('Search', () => {
     const handleChange = jest.fn();
 
     render(
-      <Search theme={SearchTheme} defaultValue="euro" onChange={handleChange}>
+      <Search
+        theme={SearchPrimaryTheme}
+        defaultValue="euro"
+        onChange={handleChange}
+      >
         <Search.Input aria-label="Search contacts" />
         <Search.Clear onClick={(event) => event.preventDefault()} />
       </Search>
@@ -285,7 +297,7 @@ describe('Search', () => {
 
   it('should turn autocomplete off by default and let the consumer turn it on', () => {
     const { rerender } = render(
-      <Search theme={SearchTheme}>
+      <Search theme={SearchPrimaryTheme}>
         <Search.Input aria-label="Search contacts" />
       </Search>
     );
@@ -294,7 +306,7 @@ describe('Search', () => {
     expect(getInput()).toHaveAttribute('type', 'text');
 
     rerender(
-      <Search theme={SearchTheme}>
+      <Search theme={SearchPrimaryTheme}>
         <Search.Input aria-label="Search contacts" autoComplete="on" />
       </Search>
     );
@@ -306,7 +318,7 @@ describe('Search', () => {
     const handleKeyDown = jest.fn();
 
     render(
-      <Search theme={SearchTheme}>
+      <Search theme={SearchPrimaryTheme}>
         <Search.Input
           aria-label="Search contacts"
           name="contacts"
@@ -325,7 +337,7 @@ describe('Search', () => {
 
   it('should render the kit icons by default and replace them with children', () => {
     const { rerender } = render(
-      <Search theme={SearchTheme} defaultValue="euro">
+      <Search theme={SearchPrimaryTheme} defaultValue="euro">
         <Search.Icon data-testid="icon" />
         <Search.Input aria-label="Search contacts" />
         <Search.Clear data-testid="clear" />
@@ -339,7 +351,7 @@ describe('Search', () => {
     ).toBeInTheDocument();
 
     rerender(
-      <Search theme={SearchTheme} defaultValue="euro">
+      <Search theme={SearchPrimaryTheme} defaultValue="euro">
         <Search.Icon data-testid="icon">
           <i data-testid="own-icon" />
         </Search.Icon>

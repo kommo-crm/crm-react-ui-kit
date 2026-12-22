@@ -21,7 +21,7 @@ type SearchThemeKey =
 
 export type SearchThemeType = KeyType<SearchThemeKey>;
 
-export const SearchTheme: SearchThemeType = {
+export const SearchPrimaryTheme: SearchThemeType = {
   '--crm-ui-kit-search-color': 'var(--crm-ui-kit-palette-text-primary)',
   '--crm-ui-kit-search-placeholder-color':
     'var(--crm-ui-kit-palette-text-secondary-light)',

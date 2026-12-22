@@ -19,7 +19,7 @@ export {
 export { SelectIconTheme, type SelectIconThemeType } from './components/Icon';
 
 export {
-  SearchTheme as SelectSearchTheme,
+  SearchPrimaryTheme as SelectSearchTheme,
   type SearchThemeType as SelectSearchThemeType,
 } from '../Search';
 

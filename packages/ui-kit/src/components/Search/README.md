@@ -30,13 +30,13 @@ An internal compound component for a search field: a magnifier, a text input and
 
 ```tsx
 import { useState } from 'react';
-import { Search, SearchTheme } from '@ui-kit/components/Search';
+import { Search, SearchPrimaryTheme } from '@ui-kit/components/Search';
 
 function ContactsSearch() {
   const [query, setQuery] = useState('');
 
   return (
-    <Search theme={SearchTheme} value={query} onChange={setQuery}>
+    <Search theme={SearchPrimaryTheme} value={query} onChange={setQuery}>
       <Search.Icon />
       <Search.Input placeholder="Search" aria-label="Search contacts" />
       <Search.Clear />
@@ -82,7 +82,7 @@ In **controlled** mode the parent stores the query: pass `value` and update it i
 ```tsx
 const [query, setQuery] = useState('');
 
-<Search theme={SearchTheme} value={query} onChange={setQuery}>
+<Search theme={SearchPrimaryTheme} value={query} onChange={setQuery}>
   {/* ... */}
 </Search>;
 ```
@@ -90,7 +90,7 @@ const [query, setQuery] = useState('');
 In **uncontrolled** mode `Search` stores the query itself: pass `defaultValue` or nothing. `onChange` is optional and only reports the change.
 
 ```tsx
-<Search theme={SearchTheme} defaultValue="Euro">
+<Search theme={SearchPrimaryTheme} defaultValue="Euro">
   {/* ... */}
 </Search>
 ```
@@ -104,12 +104,12 @@ The mode is fixed on mount: a field mounted with a `value` other than `undefined
 ```tsx
 import {
   Search,
-  SearchTheme,
+  SearchPrimaryTheme,
   type SearchThemeType,
 } from '@ui-kit/components/Search';
 
 const BorderlessSearchTheme: SearchThemeType = {
-  ...SearchTheme,
+  ...SearchPrimaryTheme,
   '--crm-ui-kit-search-border-width': '0',
 };
 
