@@ -6,6 +6,7 @@ import { KeyboardKey } from '@ui-kit/lib/keyboard';
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { usePickerPopup } from '../../ColorPicker.context';
+import { isEditable } from '../../inputModality';
 import type { ColorPickerTriggerProps } from '../../ColorPicker.props';
 
 import s from '../../ColorPicker.styles';
@@ -43,7 +44,7 @@ export const Trigger = forwardRef<HTMLElement, ColorPickerTriggerProps>(
 
           if (
             event.defaultPrevented ||
-            (open && event.currentTarget.matches(':read-write'))
+            (open && isEditable(event.currentTarget))
           ) {
             return;
           }

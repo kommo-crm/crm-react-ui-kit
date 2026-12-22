@@ -54,6 +54,10 @@ export interface ColorPickerTriggerProps
 export type ColorPickerSide = 'top' | 'bottom';
 export type ColorPickerAlign = 'start' | 'center';
 
+/**
+ * className, ref and native attributes target the popup surface,
+ * which holds the arrow and the controls.
+ */
 export interface ColorPickerContentProps
   extends ComponentPropsWithoutRef<'div'> {
   /**
@@ -76,10 +80,18 @@ export interface ColorPickerContentProps
   after?: ReactNode;
 }
 
+/**
+ * className, ref and native attributes target the control box;
+ * the marker inside is decorative.
+ */
 export type ColorPickerRangeProps = Omit<
   ComponentPropsWithoutRef<'div'>,
   'children'
 >;
+/**
+ * className, ref and native attributes target the slider box;
+ * the track and the marker inside are decorative.
+ */
 export type ColorPickerHueSliderProps = ColorPickerRangeProps;
 
 /**

@@ -5,6 +5,7 @@ import {
   fireEvent,
   render,
   screen,
+  within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -609,6 +610,9 @@ describe('ColorPicker', () => {
     ).toBe('50%');
     expect(second).toHaveValue('404dd4');
     expect(onChange).not.toHaveBeenCalled();
+    await user.clear(first);
+    await user.type(first, '112233{Enter}');
+    expect(onChange.mock.calls).toEqual([['#112233']]);
   });
 
   it('reports a typed or pasted HEX once and ignores incomplete input', async () => {
@@ -754,6 +758,103 @@ describe('ColorPicker', () => {
     await user.click(field);
     await user.click(field);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('links the trigger to the popup by its id', async () => {
+    const user = userEvent.setup();
+    const page = (id?: string) => (
+      <ColorPicker theme={ColorPickerPrimaryTheme}>
+        <ColorPicker.Trigger>
+          <button type="button">Color</button>
+        </ColorPicker.Trigger>
+        <ColorPicker.Content id={id}>
+          <ColorPicker.HexInput aria-label="Hex" />
+        </ColorPicker.Content>
+      </ColorPicker>
+    );
+    const { rerender } = render(page());
+    const button = screen.getByRole('button', { name: 'Color' });
+
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(button).not.toHaveAttribute('aria-controls');
+    await user.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(button).toHaveAttribute(
+      'aria-controls',
+      screen.getByRole('dialog').id
+    );
+    rerender(page('panel'));
+    expect(screen.getByRole('dialog')).toHaveAttribute('id', 'panel');
+    expect(button).toHaveAttribute('aria-controls', 'panel');
+  });
+
+  it('ignores Enter and Alt+ArrowDown that confirm an IME composition', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+
+    const { unmount } = render(
+      <ColorPicker theme={ColorPickerPrimaryTheme} onChange={onChange}>
+        <ColorPicker.HexInput aria-label="Hex" />
+      </ColorPicker>
+    );
+    const hex = screen.getByRole('textbox', { name: 'Hex' });
+
+    await user.clear(hex);
+    await user.type(hex, 'a1b2c3');
+    fireEvent.keyDown(hex, { key: 'Enter', isComposing: true });
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.keyDown(hex, { key: 'Enter' });
+    expect(onChange.mock.calls).toEqual([['#a1b2c3']]);
+    unmount();
+    render(
+      <ColorPicker theme={ColorPickerPrimaryTheme}>
+        <ColorPicker.Trigger>
+          <input aria-label="Color" />
+        </ColorPicker.Trigger>
+        <ColorPicker.Content>
+          <ColorPicker.HexInput aria-label="Hex" />
+        </ColorPicker.Content>
+      </ColorPicker>
+    );
+
+    const field = screen.getByRole('textbox', { name: 'Color' });
+
+    fireEvent.keyDown(field, {
+      key: 'ArrowDown',
+      altKey: true,
+      isComposing: true,
+    });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.keyDown(field, { key: 'ArrowDown', altKey: true });
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('follows the input of the document the trigger lives in', async () => {
+    const frame = document.createElement('iframe');
+
+    document.body.append(frame);
+
+    const doc = frame.contentDocument as Document;
+    const user = userEvent.setup({ document: doc });
+
+    const { unmount } = render(
+      <ColorPicker theme={ColorPickerPrimaryTheme}>
+        <ColorPicker.Trigger>
+          <button type="button">Color</button>
+        </ColorPicker.Trigger>
+        <ColorPicker.Content>
+          <ColorPicker.HexInput aria-label="Hex" />
+        </ColorPicker.Content>
+      </ColorPicker>,
+      { container: doc.body.appendChild(doc.createElement('div')) }
+    );
+
+    await user.click(within(doc.body).getByRole('button', { name: 'Color' }));
+    expect(
+      within(doc.body).getByRole('textbox', { name: 'Hex' }).closest('.hex')
+    ).toHaveClass('pointerFocus');
+    unmount();
+    frame.remove();
   });
 
   it('retains hue for gray and saturation for black', () => {

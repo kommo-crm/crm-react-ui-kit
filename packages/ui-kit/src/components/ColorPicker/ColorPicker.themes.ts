@@ -44,6 +44,10 @@ export const ColorPickerPrimaryTheme = {
     '700 22px/35px Arial, sans-serif',
   '--crm-ui-kit-color-picker-hex-input-font':
     '400 15px/20px "PT Sans", sans-serif',
+  '--crm-ui-kit-color-picker-hex-input-focus-visible-outline-color':
+    'currentColor',
+  '--crm-ui-kit-color-picker-hex-input-focus-visible-outline-style':
+    'var(--crm-ui-kit-palette-focus-visible-outline-style)',
   '--crm-ui-kit-color-picker-hex-input-focus-visible-outline-width':
     'var(--crm-ui-kit-palette-focus-visible-outline-width)',
   '--crm-ui-kit-color-picker-hex-input-focus-visible-outline-offset': '-3px',

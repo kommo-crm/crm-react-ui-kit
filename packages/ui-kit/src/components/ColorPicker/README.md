@@ -38,6 +38,6 @@ For inline editing, place Range, HexInput and HueSlider directly inside the root
 
 Native buttons, including `<input type="button">`, toggle the popup on click, Enter or Space. Clicking an editable trigger keeps focus in that field. Alt+Down Arrow opens the popup and focuses the HEX editor. Enter in an editable trigger retains the form’s native behavior.
 
-When Escape closes the top popup immediately, focus returns to its trigger. Closing the popup by Escape or by the owner discards an uncommitted HEX draft. The owner manages focus after a deferred close. A click outside leaves focus at the target. Clicking the HEX editor preserves its normal border. Tabbing into it shows a focus outline. HEX input is the keyboard alternative to both pointer controls.
+When Escape closes the top popup immediately, focus returns to its trigger. Closing the popup by Escape or by the owner discards an uncommitted HEX draft. The owner manages focus after a deferred close. A click outside leaves focus at the target. Clicking the HEX editor preserves its normal border. Tabbing into it shows a focus outline. HEX input is the keyboard alternative to both pointer controls. To tell a click from a key, the module adds passive capture listeners for `pointerdown` and `keydown` to each document it renders in, as `:focus-visible` does; they never stop or cancel an event.
 
 The theme sets surface and arrow colors together. Part-specific CSS variables control geometry, palette, fonts and markers.

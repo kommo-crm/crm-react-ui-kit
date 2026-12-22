@@ -14,14 +14,26 @@ export const trackInput = (doc: Document) => {
   }
 
   pointerInput.set(doc, false);
-  doc.addEventListener('pointerdown', () => pointerInput.set(doc, true), true);
-  doc.addEventListener('keydown', () => pointerInput.set(doc, false), true);
+  doc.addEventListener('pointerdown', () => pointerInput.set(doc, true), {
+    capture: true,
+    passive: true,
+  });
+  doc.addEventListener('keydown', () => pointerInput.set(doc, false), {
+    capture: true,
+    passive: true,
+  });
 };
 
 /**
  * Returns true when the last input of the document came from a pointer.
  */
 export const isPointerInput = (doc: Document) => Boolean(pointerInput.get(doc));
+
+/**
+ * Checks that a node is an editable field: a click on it keeps the focus there.
+ */
+export const isEditable = (node: Element | null | undefined) =>
+  Boolean(node?.matches(':read-write'));
 
 if (typeof document !== 'undefined') {
   trackInput(document);

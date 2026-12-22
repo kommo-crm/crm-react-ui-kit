@@ -71,7 +71,6 @@
 .hue {
   touch-action: none;
   user-select: none;
-  cursor: crosshair;
 }
 .range {
   position: relative;
@@ -197,7 +196,8 @@
 }
 .hex :where(input):focus-visible {
   outline: var(--crm-ui-kit-color-picker-hex-input-focus-visible-outline-width)
-    solid currentColor;
+    var(--crm-ui-kit-color-picker-hex-input-focus-visible-outline-style)
+    var(--crm-ui-kit-color-picker-hex-input-focus-visible-outline-color);
   outline-offset: var(
     --crm-ui-kit-color-picker-hex-input-focus-visible-outline-offset
   );

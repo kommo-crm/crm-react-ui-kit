@@ -6,7 +6,7 @@ import { KeyboardKey } from '@ui-kit/lib/keyboard';
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { fromHex, normalizeHex } from '../../color';
-import { isPointerInput } from '../../inputModality';
+import { isEditable, isPointerInput } from '../../inputModality';
 import {
   usePickerContent,
   usePickerColor,
@@ -43,7 +43,7 @@ export const HexInput = forwardRef<HTMLInputElement, ColorPickerHexInputProps>(
         const byPointer = Boolean(
           input.current && isPointerInput(input.current.ownerDocument)
         );
-        const takesFocus = !byPointer || !anchor?.matches(':read-write');
+        const takesFocus = !byPointer || !isEditable(anchor);
 
         /**
          * Marks only a focus this effect gives itself: Tab from an editable
