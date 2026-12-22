@@ -10,6 +10,7 @@ import {
   FormPicker,
   ScrollablePicker,
 } from './DatePicker.e2e-playground';
+import { ENGLISH_LABELS } from './DatePicker.labels';
 
 const measureGap = async (anchor: Locator, dialog: Locator, above = false) => {
   const field = await anchor.boundingBox();
@@ -501,9 +502,12 @@ test.describe('DatePicker', () => {
     page,
     appearance,
   }) => {
-    const monthNames = Array.from({ length: 10 }, (_, i) =>
-      i === 9 ? 'Octubre' : ''
-    );
+    const labels = {
+      ...ENGLISH_LABELS,
+      months: ENGLISH_LABELS.months.map((name) =>
+        name === 'October' ? 'Octubre' : name
+      ),
+    };
     const props = { appearance, withCustomTrigger: true, isRange: false };
 
     await page.clock.setFixedTime(new Date('2026-10-06T12:00:00Z'));
@@ -527,7 +531,7 @@ test.describe('DatePicker', () => {
       page.getByRole('button', { name: '2026-10-04' })
     ).toBeFocused();
     await picker.update(
-      <DatePickerPlayground {...props} monthNames={monthNames} weekStart={0} />
+      <DatePickerPlayground {...props} labels={labels} weekStart={0} />
     );
     await expect(
       page.getByRole('grid', { name: 'Octubre 2026' })
@@ -537,7 +541,7 @@ test.describe('DatePicker', () => {
       page.getByRole('button', { name: '2026-10-10', exact: true })
     ).toBeFocused();
     await picker.update(
-      <DatePickerPlayground {...props} monthNames={monthNames} weekStart={1} />
+      <DatePickerPlayground {...props} labels={labels} weekStart={1} />
     );
     await expect(
       page.getByRole('grid').getByRole('button').first()

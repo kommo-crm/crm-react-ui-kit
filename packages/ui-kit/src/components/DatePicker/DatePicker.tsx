@@ -27,8 +27,7 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
     value,
     onChange,
     weekStart = 1,
-    monthNames,
-    weekdayNames,
+    labels,
     minDate,
     maxDate,
     maxRangeDays,
@@ -99,8 +98,7 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
           ? weekStart
           : 1
       }
-      monthNames={monthNames}
-      weekdayNames={weekdayNames}
+      labels={labels}
       minDate={minDate}
       maxDate={maxDate}
       maxRangeDays={maxRangeDays}

@@ -18,6 +18,25 @@ export interface DatePickerRange {
   end: string;
 }
 
+export interface DatePickerLabels {
+  /**
+   * Twelve month names from January to December for the calendar caption.
+   */
+  months: readonly string[];
+  /**
+   * Seven short weekday names from Sunday to Saturday, whatever the `weekStart`.
+   */
+  weekdays: readonly string[];
+  /**
+   * Accessible name of the button that shows the previous month.
+   */
+  previousMonth: string;
+  /**
+   * Accessible name of the button that shows the next month.
+   */
+  nextMonth: string;
+}
+
 interface SelectionProps<T> {
   /**
    * Committed selection. Pass null for an empty controlled field.
@@ -48,13 +67,9 @@ export type DatePickerProps = Omit<
    */
   theme: DatePickerThemeType;
   /**
-   * Month headings from January to December. Missing entries use English names.
+   * Texts of the calendar in the language of the application.
    */
-  monthNames?: readonly string[];
-  /**
-   * Weekday headings from Sunday to Saturday. Missing entries use English names.
-   */
-  weekdayNames?: readonly string[];
+  labels: DatePickerLabels;
   /**
    * First weekday, starting at zero for Sunday.
    * @default 1
@@ -125,7 +140,7 @@ export interface RangeDraft {
 export interface PickerState
   extends Pick<
     DatePickerProps,
-    'monthNames' | 'weekdayNames' | 'minDate' | 'maxDate' | 'maxRangeDays'
+    'labels' | 'minDate' | 'maxDate' | 'maxRangeDays'
   > {
   /**
    * Popup visibility, trigger and focus management shared by the parts.

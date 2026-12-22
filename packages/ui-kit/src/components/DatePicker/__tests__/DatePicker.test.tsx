@@ -6,8 +6,14 @@ import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponen
 
 import { DatePicker, DatePickerPrimaryTheme } from '..';
 
+import { ENGLISH_LABELS } from './DatePicker.labels';
+
 const wrapper = ({ children }: React.PropsWithChildren) => (
-  <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2024-02-29">
+  <DatePicker
+    theme={DatePickerPrimaryTheme}
+    labels={ENGLISH_LABELS}
+    defaultValue="2024-02-29"
+  >
     {children}
   </DatePicker>
 );
@@ -16,7 +22,11 @@ describe('DatePicker', () => {
   itFollowsComponentContract({
     component: DatePicker,
     displayName: 'DatePicker',
-    props: { theme: DatePickerPrimaryTheme, children: null },
+    props: {
+      theme: DatePickerPrimaryTheme,
+      labels: ENGLISH_LABELS,
+      children: null,
+    },
   });
   itFollowsComponentContract({
     component: DatePicker.Button,
@@ -40,6 +50,7 @@ describe('DatePicker', () => {
       return (
         <DatePicker
           theme={DatePickerPrimaryTheme}
+          labels={ENGLISH_LABELS}
           mode="range"
           isOpen={open}
           defaultValue={{ start: '2024-02-01', end: '2024-02-02' }}
@@ -82,6 +93,7 @@ describe('DatePicker', () => {
     render(
       <DatePicker
         theme={DatePickerPrimaryTheme}
+        labels={ENGLISH_LABELS}
         isDefaultOpen
         defaultValue="2024-02-29"
       >
@@ -107,10 +119,14 @@ describe('DatePicker', () => {
     const user = userEvent.setup();
 
     render(
-      <DatePicker theme={DatePickerPrimaryTheme} isDefaultOpen>
+      <DatePicker
+        theme={DatePickerPrimaryTheme}
+        labels={ENGLISH_LABELS}
+        isDefaultOpen
+      >
         <DatePicker.Trigger>Outer</DatePicker.Trigger>
         <DatePicker.Content aria-label="Outer calendar">
-          <DatePicker theme={DatePickerPrimaryTheme}>
+          <DatePicker theme={DatePickerPrimaryTheme} labels={ENGLISH_LABELS}>
             <DatePicker.Trigger>Inner</DatePicker.Trigger>
             <DatePicker.Content aria-label="Inner calendar">
               <DatePicker.Calendar />
@@ -138,6 +154,7 @@ describe('DatePicker', () => {
       <DatePicker
         mode="range"
         theme={DatePickerPrimaryTheme}
+        labels={ENGLISH_LABELS}
         value={{ start: '2024-02-01', end: '2024-02-02' }}
         onChange={onChange}
       >
@@ -167,6 +184,7 @@ describe('DatePicker', () => {
     ) => (
       <DatePicker
         theme={DatePickerPrimaryTheme}
+        labels={ENGLISH_LABELS}
         value={date}
         onChange={onChange}
       >
@@ -208,7 +226,11 @@ describe('DatePicker', () => {
     const user = userEvent.setup();
     const ref = React.createRef<HTMLButtonElement>();
     const field = (cancel: boolean) => (
-      <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2024-02-29">
+      <DatePicker
+        theme={DatePickerPrimaryTheme}
+        labels={ENGLISH_LABELS}
+        defaultValue="2024-02-29"
+      >
         <DatePicker.Trigger asChild>
           <button
             ref={ref}
@@ -246,7 +268,11 @@ describe('DatePicker', () => {
     const user = userEvent.setup();
 
     render(
-      <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2024-01-31">
+      <DatePicker
+        theme={DatePickerPrimaryTheme}
+        labels={ENGLISH_LABELS}
+        defaultValue="2024-01-31"
+      >
         <DatePicker.Button aria-label="Day" />
         <DatePicker.Calendar />
       </DatePicker>
@@ -268,6 +294,7 @@ describe('DatePicker', () => {
     render(
       <DatePicker
         theme={DatePickerPrimaryTheme}
+        labels={ENGLISH_LABELS}
         defaultValue="2026-10-15"
         onChange={onChange}
       >
@@ -301,6 +328,7 @@ describe('DatePicker', () => {
     render(
       <DatePicker
         theme={DatePickerPrimaryTheme}
+        labels={ENGLISH_LABELS}
         defaultValue="2026-10-15"
         minDate="2026-09-10"
         maxDate="2026-11-20"
@@ -332,7 +360,11 @@ describe('DatePicker', () => {
     render(
       <>
         <button type="button">Before</button>
-        <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2026-10-15">
+        <DatePicker
+          theme={DatePickerPrimaryTheme}
+          labels={ENGLISH_LABELS}
+          defaultValue="2026-10-15"
+        >
           <DatePicker.Trigger>Date</DatePicker.Trigger>
           <DatePicker.Content>
             <DatePicker.Calendar />
@@ -360,6 +392,7 @@ describe('DatePicker', () => {
       <>
         <DatePicker
           theme={DatePickerPrimaryTheme}
+          labels={ENGLISH_LABELS}
           isOpen={open}
           defaultValue="2026-10-15"
         >
@@ -383,7 +416,11 @@ describe('DatePicker', () => {
 
   it('describes the field with the date only when the name is set by aria-label', () => {
     render(
-      <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2026-10-06">
+      <DatePicker
+        theme={DatePickerPrimaryTheme}
+        labels={ENGLISH_LABELS}
+        defaultValue="2026-10-06"
+      >
         <DatePicker.Trigger asChild>
           <DatePicker.Button />
         </DatePicker.Trigger>
@@ -402,7 +439,11 @@ describe('DatePicker', () => {
 
   it('leaves the grid cells after the last supported date empty', () => {
     render(
-      <DatePicker theme={DatePickerPrimaryTheme} defaultValue="9999-12-30">
+      <DatePicker
+        theme={DatePickerPrimaryTheme}
+        labels={ENGLISH_LABELS}
+        defaultValue="9999-12-30"
+      >
         <DatePicker.Calendar />
       </DatePicker>
     );
@@ -422,6 +463,7 @@ describe('DatePicker', () => {
     render(
       <DatePicker
         theme={DatePickerPrimaryTheme}
+        labels={ENGLISH_LABELS}
         defaultValue="2026-10-15"
         minDate="2026-10-20"
         maxDate="2026-10-10"
@@ -452,7 +494,11 @@ describe('DatePicker', () => {
     render(
       <>
         <label htmlFor="travel">Travel date</label>
-        <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2026-10-06">
+        <DatePicker
+          theme={DatePickerPrimaryTheme}
+          labels={ENGLISH_LABELS}
+          defaultValue="2026-10-06"
+        >
           <DatePicker.Trigger asChild>
             <DatePicker.Button id="travel" />
           </DatePicker.Trigger>

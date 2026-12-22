@@ -22,12 +22,23 @@ import {
   type DatePickerProps,
 } from '..';
 
+import { englishLabels, spanishLabels } from './DatePicker.labels';
 import type { DatePickerStoryProps } from './DatePicker.story.props';
 
 const USAGE = `
 import { DatePicker, DatePickerPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/DatePicker';
 
-<DatePicker theme={DatePickerPrimaryTheme} defaultValue="2026-10-06">
+const labels = {
+  months: [
+    'January', 'February', 'March', 'April', 'May', 'June', 'July',
+    'August', 'September', 'October', 'November', 'December',
+  ],
+  weekdays: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
+  previousMonth: 'Previous month',
+  nextMonth: 'Next month',
+};
+
+<DatePicker theme={DatePickerPrimaryTheme} labels={labels} defaultValue="2026-10-06">
   <DatePicker.Trigger asChild>
     <DatePicker.Button aria-label="${i18n.t('Travel date')}" format="DD.MM.YYYY">
       <DatePicker.Button.Icon />
@@ -105,7 +116,11 @@ const meta = {
   parameters: {
     ...CanvasCentered,
   },
-  args: { theme: DatePickerPrimaryTheme, children: null },
+  args: {
+    theme: DatePickerPrimaryTheme,
+    labels: englishLabels,
+    children: null,
+  },
   argTypes: {
     children: { control: false },
     theme: {
@@ -235,21 +250,7 @@ export const DateFormat: StoryObj<typeof meta> = {
 export const CalendarLabels: StoryObj<typeof meta> = {
   args: {
     ...defaultArgs,
-    monthNames: [
-      'Enero',
-      'Febrero',
-      'Marzo',
-      'Abril',
-      'Mayo',
-      'Junio',
-      'Julio',
-      'Agosto',
-      'Septiembre',
-      'Octubre',
-      'Noviembre',
-      'Diciembre',
-    ],
-    weekdayNames: ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá'],
+    labels: spanishLabels,
     weekStart: 1,
   },
   render: (props) => (

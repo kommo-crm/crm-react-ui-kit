@@ -1,5 +1,6 @@
 export { DatePicker } from './DatePicker';
 export type {
+  DatePickerLabels,
   DatePickerProps,
   DatePickerRange,
   DatePickerThemeType,

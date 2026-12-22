@@ -27,22 +27,6 @@ import { focusActiveDay } from './focusActiveDay';
 
 import s from './DatePickerCalendar.module.css';
 
-const DEFAULT_MONTH_NAMES = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-const DEFAULT_WEEKDAY_NAMES = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
-
 const DISPLAY_NAME = 'DatePicker.Calendar';
 
 const keyboardTarget = (
@@ -85,8 +69,7 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
       minDate,
       maxDate,
       maxRangeDays,
-      monthNames,
-      weekdayNames,
+      labels,
       weekStart,
     } = useDatePicker(DISPLAY_NAME);
     const [start, end] = selectionEnds(value);
@@ -137,15 +120,12 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
     const caption = useId();
     const grid = useRef<HTMLDivElement>(null);
     const restoreFocus = useRef(false);
-    const monthIndex = parseDay(first).getUTCMonth();
-    const monthName =
-      monthNames?.[monthIndex] || DEFAULT_MONTH_NAMES[monthIndex];
+    const monthName = labels.months[parseDay(first).getUTCMonth()] ?? '';
     const monthAndYear = `${monthName} ${first.slice(0, 4)}`;
-    const weekdays = DEFAULT_WEEKDAY_NAMES.map((_, column) => {
-      const index = (weekStart + column) % 7;
-
-      return weekdayNames?.[index] || DEFAULT_WEEKDAY_NAMES[index];
-    });
+    const weekdays = Array.from(
+      { length: 7 },
+      (_, column) => labels.weekdays[(weekStart + column) % 7]
+    );
 
     const hasAvailableDates = Boolean(bounds);
 
@@ -236,7 +216,9 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
         <button
           type="button"
           className={s.arrow}
-          aria-label={direction === -1 ? 'Previous month' : 'Next month'}
+          aria-label={
+            direction === -1 ? labels.previousMonth : labels.nextMonth
+          }
           disabled={!isMonthAvailable(target)}
           onClick={() => {
             /**

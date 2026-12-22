@@ -3,34 +3,40 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { DatePicker, DatePickerPrimaryTheme } from '..';
+import { DatePicker, DatePickerPrimaryTheme, type DatePickerLabels } from '..';
+
+import { ENGLISH_LABELS } from './DatePicker.labels';
 
 const bounds = {
   minDate: '2026-10-05',
   maxDate: '2026-10-20',
 };
-const base = { theme: DatePickerPrimaryTheme };
+const base = { theme: DatePickerPrimaryTheme, labels: ENGLISH_LABELS };
 const day = (number: number) =>
   screen.getByLabelText(`2026-10-${String(number).padStart(2, '0')}`, {
     selector: 'button',
   });
 
 describe('DatePicker.Calendar', () => {
-  it('applies supplied names by calendar index and uses English defaults for missing entries', async () => {
+  it('takes every text from the labels and updates them', async () => {
     const weekdays = ['Sun.', 'Mon.', 'Tue.', 'Wed.', 'Thu.', 'Fri.', 'Sat.'];
-    const months = Array.from({ length: 12 }, (_, i) => `Month ${i + 1}`);
-    const view = (weekStart: 1 | 6, monthNames: string[]) => (
+    const labels = {
+      months: Array.from({ length: 12 }, (_, i) => `Month ${i + 1}`),
+      weekdays,
+      previousMonth: 'Back',
+      nextMonth: 'Forward',
+    };
+    const view = (weekStart: 1 | 6, texts: DatePickerLabels) => (
       <DatePicker
         {...base}
         defaultValue="2026-12-31"
-        monthNames={monthNames}
-        weekdayNames={weekdays}
+        labels={texts}
         weekStart={weekStart}
       >
         <DatePicker.Calendar lang="es" captionFormat="month" />
       </DatePicker>
     );
-    const { rerender } = render(view(6, months));
+    const { rerender } = render(view(6, labels));
     const headers = () =>
       Array.from(
         screen.getByText('Sun.').parentElement!.children,
@@ -51,12 +57,14 @@ describe('DatePicker.Calendar', () => {
     expect(screen.getByRole('button', { name: '2026-12-31' })).toBeEnabled();
     await userEvent
       .setup()
-      .click(screen.getByRole('button', { name: 'Next month' }));
+      .click(screen.getByRole('button', { name: 'Forward' }));
     expect(screen.getByRole('grid', { name: 'Month 1 2027' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Back' })).toBeEnabled();
 
-    rerender(view(1, []));
+    rerender(view(1, { ...ENGLISH_LABELS, weekdays }));
     expect(headers()).toEqual([...weekdays.slice(1), weekdays[0]]);
     expect(screen.getByRole('grid', { name: 'January 2027' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Next month' })).toBeEnabled();
   });
 
   it('includes both limits and blocks navigation outside the available months', async () => {

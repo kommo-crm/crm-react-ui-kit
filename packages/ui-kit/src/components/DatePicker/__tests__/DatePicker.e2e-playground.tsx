@@ -4,13 +4,14 @@ import { ComponentPlayground } from '@ui-kit/tests/e2e/ComponentPlayground';
 
 import { DatePicker, DatePickerPrimaryTheme } from '..';
 
+import { ENGLISH_LABELS } from './DatePicker.labels';
 import type { PlaygroundProps } from './DatePicker.e2e-playground.props';
 
 export const DatePickerPlayground = ({
   appearance,
   isRange,
   format,
-  monthNames,
+  labels = ENGLISH_LABELS,
   weekStart = 1,
   withCustomTrigger,
   withBounds,
@@ -31,7 +32,7 @@ export const DatePickerPlayground = ({
           theme={DatePickerPrimaryTheme}
           {...initial}
           weekStart={weekStart}
-          monthNames={monthNames}
+          labels={labels}
           minDate={withBounds ? '2026-10-05' : undefined}
           maxDate={withBounds ? '2026-10-20' : undefined}
         >
@@ -76,6 +77,7 @@ export const ScrollablePicker = ({
           <div style={{ paddingTop: 380, paddingBottom: 600 }}>
             <DatePicker
               theme={DatePickerPrimaryTheme}
+              labels={ENGLISH_LABELS}
               defaultValue="2026-10-06"
             >
               <DatePicker.Trigger>Choose day</DatePicker.Trigger>
@@ -100,6 +102,7 @@ export const FormPicker = ({
           <button type="button">Before</button>
           <DatePicker
             theme={DatePickerPrimaryTheme}
+            labels={ENGLISH_LABELS}
             defaultValue="2026-10-15"
             minDate="2026-09-10"
             maxDate="2026-11-20"
