@@ -18,13 +18,13 @@ const createLayout = (groupsCount: number): GroupTitlesLayout => ({
 });
 
 /**
- * Edges of the area between the pinned titles at a scroll position.
+ * Tops of the titles in the scroll area at a scroll position.
  */
-const getFreeArea = (layout: GroupTitlesLayout, scrollTop: number) => {
+const getTitleTops = (layout: GroupTitlesLayout, scrollTop: number) => {
   const first = getFirstPinnedTitle(layout, scrollTop);
   const count = getPinnedTitlesCount(layout.groupTops.length);
 
-  const tops = layout.groupTops.map((flowTop, index) => {
+  return layout.groupTops.map((flowTop, index) => {
     const min = (index - first) * TITLE_HEIGHT;
 
     const max =
@@ -34,8 +34,6 @@ const getFreeArea = (layout: GroupTitlesLayout, scrollTop: number) => {
 
     return Math.max(min, Math.min(max, flowTop - scrollTop));
   });
-
-  return tops;
 };
 
 describe('groupTitlesLayout', () => {
@@ -117,7 +115,7 @@ describe('groupTitlesLayout', () => {
             VIEWPORT_HEIGHT
           );
 
-          const coveredBy = getFreeArea(layout, scrollTop).filter(
+          const coveredBy = getTitleTops(layout, scrollTop).filter(
             (titleTop) =>
               titleTop < optionTop + OPTION_HEIGHT &&
               titleTop + TITLE_HEIGHT > optionTop

@@ -88,13 +88,10 @@ export const getOptionScrollTop = (
   viewportHeight: number
 ) => {
   const first = getFirstTitleOfGroup(layout, group);
-  const titlesAbove = group - first + 1;
-  const titlesBelow =
-    getPinnedTitlesCount(layout.groupTops.length) - titlesAbove;
-
-  const areaTop = titlesAbove * layout.titleHeight;
+  const areaTop = (group - first + 1) * layout.titleHeight;
   const areaHeight =
-    viewportHeight - (titlesAbove + titlesBelow) * layout.titleHeight;
+    viewportHeight -
+    getPinnedTitlesCount(layout.groupTops.length) * layout.titleHeight;
 
   return top - areaTop - (areaHeight - height) / 2;
 };

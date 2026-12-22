@@ -19,12 +19,9 @@ import { KeyboardKey } from '@ui-kit/lib/keyboard';
 
 import {
   collectOptionGroups,
-  getPinnedTitlesCount,
   type IndexedOption,
   useGroupTitles,
 } from '@ui-kit/lib/optionGroups';
-
-import { type CrmUiKitCSSProperties } from '@ui-kit/lib/theme';
 
 import { mergeRefs } from '@ui-kit/lib/utils';
 
@@ -132,7 +129,6 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const {
     entries,
     rest: restChildren,
-    groupsCount,
     hasGroups,
     items,
     itemsMap,
@@ -208,8 +204,8 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const valueIndex = value ? itemsMap.get(value.value) : undefined;
 
   /**
-   * Flag, the hook has highlighted the value on open and Select knows
-   * the highlight.
+   * Flag, the highlight of the Select belongs to the shown options: it is false
+   * until they show for the first time and again.
    */
   const isHighlightSharedRef = useRef(false);
 
@@ -246,10 +242,6 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     onHoveredIndexChange: handleHoveredIndexChange,
   });
 
-  useEffect(() => {
-    isHighlightSharedRef.current = true;
-  }, []);
-
   /**
    * Highlights an option and scrolls to it. The hook finds an option by
    * `li:nth-child`, which does not count through the groups.
@@ -277,20 +269,17 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       return;
     }
 
-    if (hasGroups && event.code === 'ArrowDown') {
-      event.preventDefault();
-      highlightOption(
-        currentHoveredIndex < items.length - 1 ? currentHoveredIndex + 1 : 0
-      );
+    const isDown = event.code === KeyboardKey.ARROW_DOWN;
 
-      return;
-    }
+    if (hasGroups && (isDown || event.code === KeyboardKey.ARROW_UP)) {
+      const lastIndex = items.length - 1;
+      const next =
+        currentHoveredIndex < lastIndex ? currentHoveredIndex + 1 : 0;
+      const previous =
+        currentHoveredIndex > 0 ? currentHoveredIndex - 1 : lastIndex;
 
-    if (hasGroups && event.code === 'ArrowUp') {
       event.preventDefault();
-      highlightOption(
-        currentHoveredIndex > 0 ? currentHoveredIndex - 1 : items.length - 1
-      );
+      highlightOption(isDown ? next : previous);
 
       return;
     }
@@ -399,14 +388,9 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const isHighlightPendingRef = useRef(false);
 
   /**
-   * Options that the highlight was set for last; null – they were hidden.
+   * Options that the highlighted index of the Select counts in.
    */
-  const highlightedMapRef = useRef<typeof itemsMap | null>(null);
-
-  /**
-   * Value of the highlighted option.
-   */
-  const highlightedValueRef = useRef<SelectItem['value']>();
+  const highlightedItemsRef = useRef<SelectItem[]>([]);
 
   /**
    * A new query highlights the first found option, an empty one the value,
@@ -434,41 +418,36 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     }
 
     if (isHidden) {
-      highlightedMapRef.current = null;
+      isHighlightSharedRef.current = false;
 
       return;
     }
 
-    let highlightedIndex = hoveredIndex;
-
     if (isHighlightPendingRef.current) {
       isHighlightPendingRef.current = false;
-      highlightedIndex = query || valueIndex === undefined ? 0 : valueIndex;
-      highlightOption(highlightedIndex);
-    } else if (hasGroups && highlightedMapRef.current !== itemsMap) {
+      highlightOption(query || valueIndex === undefined ? 0 : valueIndex);
+    } else if (hasGroups && highlightedItemsRef.current !== items) {
       /**
        * A new portion can add options to a group in the middle: the highlight
        * stays on its option, not on its index. Options that show for the first
        * time or again scroll to it.
        */
-      const nextIndex =
-        highlightedValueRef.current === undefined
-          ? valueIndex
-          : itemsMap.get(highlightedValueRef.current);
+      const highlighted = highlightedItemsRef.current[hoveredIndex];
+      const nextIndex = highlighted
+        ? itemsMap.get(highlighted.value)
+        : valueIndex;
 
       if (nextIndex !== undefined) {
-        highlightedIndex = nextIndex;
+        const highlight = isHighlightSharedRef.current
+          ? onHoveredIndexChange
+          : highlightOption;
 
-        if (highlightedMapRef.current === null) {
-          highlightOption(nextIndex);
-        } else {
-          onHoveredIndexChange(nextIndex);
-        }
+        highlight(nextIndex);
       }
     }
 
-    highlightedMapRef.current = itemsMap;
-    highlightedValueRef.current = items[highlightedIndex]?.value;
+    highlightedItemsRef.current = items;
+    isHighlightSharedRef.current = items.length > 0;
   });
 
   const optionElements = useMemo(() => {
@@ -500,12 +479,6 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       )
     );
   }, [entries, isListbox, listId, scrollToGroup]);
-
-  const pinnedTitlesStyle: CrmUiKitCSSProperties = {
-    '--crm-ui-kit-option-groups-pinned-count': String(
-      getPinnedTitlesCount(groupsCount)
-    ),
-  };
 
   const handleScroll = () => {
     updateTitles();
@@ -544,7 +517,6 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       className={cx(s.viewport, CustomScrollClassName, {
         [s.grouped]: hasGroups,
       })}
-      style={hasGroups ? pinnedTitlesStyle : undefined}
       tabIndex={-1}
       onScroll={handleScroll}
     >

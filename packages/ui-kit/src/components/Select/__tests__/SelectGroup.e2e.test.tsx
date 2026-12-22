@@ -7,6 +7,8 @@ import { test } from '@crm-react-ui-kit-e2e/test';
 import { Appearance } from '@ui-kit/lib/appearance';
 import { Platform } from '@ui-kit/lib/platform';
 
+import { loadFonts, waitForFrames } from '@ui-kit/tests/e2e/page';
+
 import {
   GROUP_LIST_CLASS_NAME,
   GROUP_SELECT_CLASS_NAME,
@@ -17,32 +19,7 @@ import { SelectGroupPlaygroundItem } from './SelectGroup.e2e-playground';
 
 const ROW_HEIGHT = 36;
 
-/**
- * Loads the fonts before the Select mounts: the list opens on mount
- * and scrolls to the value by the sizes it has at that moment.
- */
-test.beforeEach(async ({ page }) => {
-  await page.evaluate(async () => {
-    const loads: Promise<FontFace>[] = [];
-
-    document.fonts.forEach((font) => {
-      loads.push(font.load());
-    });
-
-    await Promise.all(loads);
-  });
-});
-
-/**
- * Waits until the list has its place and has handled the last scroll.
- */
-const waitForFrames = (page: Page) =>
-  page.evaluate(
-    () =>
-      new Promise((resolve) => {
-        requestAnimationFrame(() => requestAnimationFrame(resolve));
-      })
-  );
+test.beforeEach(({ page }) => loadFonts(page));
 
 const getBox = (page: Page) => page.locator(`.${GROUP_LIST_CLASS_NAME}`);
 

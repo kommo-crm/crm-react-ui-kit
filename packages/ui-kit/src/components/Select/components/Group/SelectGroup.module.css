@@ -7,8 +7,8 @@
 }
 
 /**
- * The scroll area sets the number of the pinned titles and the index of the first
- * one. A title sticks at its place among them, at the top or at the bottom.
+ * The list sets on a title the number of the pinned titles and the index of
+ * the first one. A title sticks at its place among them, at the top or at the bottom.
  * A title before the first one or after the last one goes out of the scroll area.
  */
 .title {

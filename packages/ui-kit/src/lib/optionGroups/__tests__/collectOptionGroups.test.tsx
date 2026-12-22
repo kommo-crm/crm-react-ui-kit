@@ -8,16 +8,20 @@ type GroupElement = ReactElement<{ children?: ReactNode }>;
 const Option = (_props: { name: string }) => null;
 const Group = (_props: { children?: ReactNode }) => null;
 
+const isOption = (child: ReactNode): child is OptionElement =>
+  React.isValidElement(child) && child.type === Option;
+
+const isGroup = (child: ReactNode): child is GroupElement =>
+  React.isValidElement(child) && child.type === Group;
+
 const collect = (
   children: ReactNode,
   isShown: (option: OptionElement) => boolean = () => true
 ) => {
   const { options, entries, rest, hasGroups } = collectOptionGroups({
     children,
-    isOption: (child): child is OptionElement =>
-      React.isValidElement(child) && child.type === Option,
-    isGroup: (child): child is GroupElement =>
-      React.isValidElement(child) && child.type === Group,
+    isOption,
+    isGroup,
     isShown,
   });
 
@@ -80,10 +84,8 @@ describe('collectOptionGroups', () => {
           <hr />
         </Group>
       ),
-      isOption: (child): child is OptionElement =>
-        React.isValidElement(child) && child.type === Option,
-      isGroup: (child): child is GroupElement =>
-        React.isValidElement(child) && child.type === Group,
+      isOption,
+      isGroup,
       isShown: () => true,
     });
 

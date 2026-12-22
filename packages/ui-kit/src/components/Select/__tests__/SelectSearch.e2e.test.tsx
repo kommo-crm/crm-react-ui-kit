@@ -7,6 +7,8 @@ import { test } from '@crm-react-ui-kit-e2e/test';
 import { Appearance } from '@ui-kit/lib/appearance';
 import { Platform } from '@ui-kit/lib/platform';
 
+import { loadFonts, waitForFrames } from '@ui-kit/tests/e2e/page';
+
 import {
   LOADS_ATTRIBUTE,
   SEARCH_LIST_CLASS_NAME,
@@ -29,34 +31,7 @@ const SNAPSHOT_SCENARIOS: SelectSearchScenario[] = [
   'longError',
 ];
 
-/**
- * Loads the fonts before the Select mounts: the list opens on mount and
- * scrolls into view by the height it has at that moment, which a fallback
- * font changes.
- */
-test.beforeEach(async ({ page }) => {
-  await page.evaluate(async () => {
-    const loads: Promise<FontFace>[] = [];
-
-    document.fonts.forEach((font) => {
-      loads.push(font.load());
-    });
-
-    await Promise.all(loads);
-  });
-});
-
-/**
- * Waits until floating-ui has chosen the side and the page has scrolled.
- */
-const waitForPlacement = (page: Page) => {
-  return page.evaluate(
-    () =>
-      new Promise((resolve) => {
-        requestAnimationFrame(() => requestAnimationFrame(resolve));
-      })
-  );
-};
+test.beforeEach(({ page }) => loadFonts(page));
 
 /**
  * Marks the body when the `ul` with the options gets the focus.
@@ -95,7 +70,7 @@ test.describe('Select Search', () => {
             props={{ scenario }}
           />
         );
-        await waitForPlacement(page);
+        await waitForFrames(page);
         await expectScreenshotClippedToContent();
       }
     );
@@ -212,7 +187,7 @@ test.describe('Select Search Behaviour', () => {
 
       await button.click();
       await expect(getInput(page)).toBeVisible();
-      await waitForPlacement(page);
+      await waitForFrames(page);
       expect(await getBox(page).evaluate(bounds)).toEqual({
         left: closed.left - 16,
         right: closed.right,
@@ -304,7 +279,7 @@ test.describe('Select Search Behaviour', () => {
 
     await trackListFocus(page);
     await page.locator(`.${SEARCH_SELECT_CLASS_NAME} button`).click();
-    await waitForPlacement(page);
+    await waitForFrames(page);
 
     await expect(getInput(page)).toBeFocused();
     expect(
@@ -332,7 +307,7 @@ test.describe('Select Search Behaviour', () => {
         props={{ scenario: 'opened' }}
       />
     );
-    await waitForPlacement(page);
+    await waitForFrames(page);
 
     const options = getBox(page).getByRole('option');
 
@@ -359,7 +334,7 @@ test.describe('Select Search Behaviour', () => {
         props={{ scenario: 'opened' }}
       />
     );
-    await waitForPlacement(page);
+    await waitForFrames(page);
 
     await page.keyboard.type('dollar');
     await expect(getBox(page).getByRole('option')).toHaveCount(3);
@@ -396,7 +371,7 @@ test.describe('Select Search Behaviour', () => {
         props={{ scenario: 'retry' }}
       />
     );
-    await waitForPlacement(page);
+    await waitForFrames(page);
 
     await page.keyboard.press('Tab');
 
@@ -421,7 +396,7 @@ test.describe('Select Search Behaviour', () => {
         props={{ scenario: 'loadMore' }}
       />
     );
-    await waitForPlacement(page);
+    await waitForFrames(page);
 
     const loads = () =>
       page.evaluate(
@@ -484,7 +459,7 @@ test.describe('Select Search Touch', () => {
     );
 
     await page.locator(`.${SEARCH_SELECT_CLASS_NAME} button`).tap();
-    await waitForPlacement(page);
+    await waitForFrames(page);
 
     await expect(getBox(page)).toBeVisible();
     await expect(getInput(page)).not.toBeFocused();
@@ -537,7 +512,7 @@ test.describe('Select Search Design', () => {
         props={{ scenario: 'query' }}
       />
     );
-    await waitForPlacement(page);
+    await waitForFrames(page);
 
     const colors = SEARCH_COLORS[appearance];
     const box = getBox(page);
@@ -602,7 +577,7 @@ test.describe('Select Search Design', () => {
         props={{ scenario: 'opened' }}
       />
     );
-    await waitForPlacement(page);
+    await waitForFrames(page);
 
     const input = getInput(page);
 
@@ -626,7 +601,7 @@ test.describe('Select Search Design', () => {
         props={{ scenario: 'error' }}
       />
     );
-    await waitForPlacement(page);
+    await waitForFrames(page);
 
     const row = page.getByRole('alert');
     const link = row.getByRole('link');
@@ -651,7 +626,7 @@ test.describe('Select Search Design', () => {
         props={{ scenario: 'nothingFound' }}
       />
     );
-    await waitForPlacement(page);
+    await waitForFrames(page);
 
     const row = page.getByRole('status');
     const rowRect = await row.boundingBox();
@@ -676,7 +651,7 @@ test.describe('Select Search Design', () => {
         props={{ scenario: 'error' }}
       />
     );
-    await waitForPlacement(page);
+    await waitForFrames(page);
 
     const box = await getBox(page).boundingBox();
     const row = page.getByRole('alert');
@@ -706,7 +681,7 @@ test.describe('Select Search Design', () => {
         props={{ scenario: 'loading' }}
       />
     );
-    await waitForPlacement(page);
+    await waitForFrames(page);
 
     const box = getBox(page);
     const boxRect = await box.boundingBox();
@@ -750,7 +725,7 @@ test.describe('Select Search Design', () => {
         props={{ scenario: 'loadingMore' }}
       />
     );
-    await waitForPlacement(page);
+    await waitForFrames(page);
 
     const list = await getBox(page).locator('ul').boundingBox();
     const row = getBox(page).locator('ul + div');
@@ -775,7 +750,7 @@ test.describe('Select Search Design', () => {
         props={{ scenario: 'opened' }}
       />
     );
-    await waitForPlacement(page);
+    await waitForFrames(page);
 
     const region = page.getByRole('status');
     const scrollArea = getBox(page)

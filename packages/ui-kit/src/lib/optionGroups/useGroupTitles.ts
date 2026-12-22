@@ -16,10 +16,13 @@ import {
 } from './groupTitlesLayout';
 
 /**
- * Variable of the scroll area with the fractional index of the first pinned
- * title. The styles of a title read it.
+ * Variables of every title, which its styles read: the fractional index of
+ * the first pinned title and the number of the pinned ones. The scroll area
+ * does not hold them: the options would inherit them, and the browser would
+ * restyle the whole list on a scroll.
  */
 const FIRST_PINNED_VARIABLE = '--crm-ui-kit-option-groups-first-pinned';
+const PINNED_COUNT_VARIABLE = '--crm-ui-kit-option-groups-pinned-count';
 
 interface UseGroupTitlesParams {
   /**
@@ -34,48 +37,35 @@ interface UseGroupTitlesParams {
   entries: OptionGroupsEntry<ReactElement, ReactElement>[];
 }
 
-interface OptionPosition {
-  element: Element;
-  /**
-   * Index of the last group at the option; -1 – it stands before the groups.
-   */
-  group: number;
-}
-
 /**
  * Returns the children as an array: `children.item()` of WebKit 18 can return
  * the first child in place of the last one after a pass over the collection.
  */
 const getChildren = (element: Element | undefined) =>
-  element ? Array.from(element.children) : [];
+  element ? (Array.from(element.children) as HTMLElement[]) : [];
 
+/**
+ * Returns the element of an option and the index of the last group at it;
+ * -1 – the option stands before the groups.
+ */
 const findOption = (
   list: HTMLElement,
   entries: UseGroupTitlesParams['entries'],
   index: number
-): OptionPosition | null => {
+) => {
   const elements = getChildren(list);
-  let group = -1;
 
-  for (const [position, entry] of entries.entries()) {
-    const isOption = entry.type === 'option';
-    const firstIndex = isOption ? entry.index : entry.options[0].index;
-    const count = isOption ? 1 : entry.options.length;
+  const options = entries.flatMap((entry, position) =>
+    entry.type === 'option'
+      ? elements[position]
+      : getChildren(getChildren(elements[position])[1])
+  );
 
-    if (!isOption) {
-      group = entry.index;
-    }
+  const groups = entries.filter(
+    (entry) => entry.type === 'group' && entry.options[0].index <= index
+  );
 
-    if (index >= firstIndex && index < firstIndex + count) {
-      const element = isOption
-        ? elements[position]
-        : getChildren(getChildren(elements[position])[1])[index - firstIndex];
-
-      return element ? { element, group } : null;
-    }
-  }
-
-  return null;
+  return { element: options[index], group: groups.length - 1 };
 };
 
 /**
@@ -88,6 +78,12 @@ export const useGroupTitles = ({
   entries,
 }: UseGroupTitlesParams) => {
   const entriesRef = useRef(entries);
+
+  /**
+   * Index of the first pinned title that the titles have; null – the list has
+   * changed, and its titles have none.
+   */
+  const firstPinnedRef = useRef<number | null>(null);
 
   /**
    * A pinned title does not tell where its group starts: we count from
@@ -128,22 +124,40 @@ export const useGroupTitles = ({
    * Moves the pinned titles to the current scroll position.
    */
   const updateTitles = useCallback(() => {
-    const groups = entriesRef.current.filter(({ type }) => type === 'group');
     const viewport = viewportRef.current;
+    const list = listRef.current;
+    const groupsCount = entriesRef.current.filter(
+      ({ type }) => type === 'group'
+    ).length;
 
-    if (!viewport || groups.length === 0) {
+    if (!viewport || !list || groupsCount === 0) {
       return;
     }
 
     /**
      * All titles stay pinned while they fit: the scroll position is not needed.
      */
-    const isFixed = getPinnedTitlesCount(groups.length) === groups.length;
-    const layout = isFixed ? null : measure()?.layout;
+    const count = getPinnedTitlesCount(groupsCount);
+    const layout = count === groupsCount ? null : measure()?.layout;
     const first = layout ? getFirstPinnedTitle(layout, viewport.scrollTop) : 0;
 
-    viewport.style.setProperty(FIRST_PINNED_VARIABLE, String(first));
-  }, [measure, viewportRef]);
+    if (firstPinnedRef.current === first) {
+      return;
+    }
+
+    firstPinnedRef.current = first;
+
+    const elements = getChildren(list);
+
+    entriesRef.current.forEach(({ type }, position) => {
+      const [title] = getChildren(elements[position]);
+
+      if (type === 'group' && title) {
+        title.style.setProperty(PINNED_COUNT_VARIABLE, String(count));
+        title.style.setProperty(FIRST_PINNED_VARIABLE, String(first));
+      }
+    });
+  }, [measure, viewportRef, listRef]);
 
   const scrollToGroup = useCallback(
     (group: number) => {
@@ -163,7 +177,7 @@ export const useGroupTitles = ({
       const option =
         measured && findOption(measured.list, entriesRef.current, index);
 
-      if (!measured || !option) {
+      if (!measured || !option?.element) {
         return;
       }
 
@@ -186,6 +200,7 @@ export const useGroupTitles = ({
    */
   useLayoutEffect(() => {
     entriesRef.current = entries;
+    firstPinnedRef.current = null;
     updateTitles();
   }, [entries, updateTitles]);
 

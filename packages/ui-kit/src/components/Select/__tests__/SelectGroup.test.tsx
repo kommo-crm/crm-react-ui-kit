@@ -41,8 +41,6 @@ const GROUPS: TestGroup[] = [
   { id: 'contact', title: 'Contact', options: ['Contact name', 'Phone'] },
 ];
 
-const FIRST_PINNED = '--crm-ui-kit-option-groups-first-pinned';
-
 const createItem = (option: string): SelectItem => ({ value: option, option });
 
 const renderGroups = (groups = GROUPS) =>
@@ -98,6 +96,23 @@ const getViewport = () => {
   }
 
   return viewport;
+};
+
+/**
+ * Returns the different values that the titles have in a variable.
+ */
+const getTitleVariables = (name: string) => {
+  const titles = getViewport().querySelectorAll<HTMLElement>(
+    '[role="presentation"][title]'
+  );
+
+  return [
+    ...new Set(
+      Array.from(titles, ({ style }) =>
+        style.getPropertyValue(`--crm-ui-kit-option-groups-${name}`)
+      )
+    ),
+  ];
 };
 
 const createRect = (top: number, height: number): DOMRect => ({
@@ -361,16 +376,25 @@ describe('Select.Group', () => {
       viewport.scrollTop = scrollTop;
       fireEvent.scroll(viewport);
 
-      return viewport.style.getPropertyValue(FIRST_PINNED);
+      return getTitleVariables('first-pinned');
     };
 
-    expect(
-      viewport.style.getPropertyValue('--crm-ui-kit-option-groups-pinned-count')
-    ).toBe('4');
-    expect(getFirstPinned(0)).toBe('0');
-    expect(getFirstPinned(2.5 * ROW_HEIGHT)).toBe('0.5');
-    expect(getFirstPinned(3 * ROW_HEIGHT)).toBe('1');
-    expect(getFirstPinned(20 * ROW_HEIGHT)).toBe('2');
+    expect(getTitleVariables('pinned-count')).toEqual(['4']);
+    expect(getFirstPinned(0)).toEqual(['0']);
+    expect(getFirstPinned(2.5 * ROW_HEIGHT)).toEqual(['0.5']);
+    expect(getFirstPinned(3 * ROW_HEIGHT)).toEqual(['1']);
+    expect(getFirstPinned(20 * ROW_HEIGHT)).toEqual(['2']);
+  });
+
+  it('should pin the title of a group that a new portion adds', () => {
+    const { rerender } = render(
+      <GroupedSelect options={renderGroups(GROUPS.slice(0, 1))} />
+    );
+
+    expect(getTitleVariables('pinned-count')).toEqual(['1']);
+    rerender(<GroupedSelect options={renderGroups(GROUPS.slice(0, 2))} />);
+    expect(getTitleVariables('pinned-count')).toEqual(['2']);
+    expect(getTitleVariables('first-pinned')).toEqual(['0']);
   });
 
   it('should show the found options under their titles and hide the groups without them', async () => {
@@ -430,6 +454,17 @@ describe('Select.Group', () => {
     expect(screen.getByText('Leads')).toBeInTheDocument();
   });
 
+  it('should open at the start without a value and at the value with one', () => {
+    mockLayout();
+
+    const { unmount } = render(<GroupedSelect />);
+
+    expect(getViewport().scrollTop).toBe(0);
+    unmount();
+    render(<GroupedSelect value={createItem('Phone')} />);
+    expect(getViewport().scrollTop).toBeGreaterThan(0);
+  });
+
   it('should highlight the value when the groups come after loading', async () => {
     const user = userEvent.setup();
     const value = createItem('Reply time');
@@ -444,6 +479,16 @@ describe('Select.Group', () => {
     expect(getViewport().scrollTop).toBeGreaterThan(0);
     await user.keyboard('{ArrowDown}');
     expect(getHighlighted()).toBe('Contact name');
+  });
+
+  it('should highlight the value and scroll to it when the first options come after opening', async () => {
+    const value = createItem('Reply time');
+    const { rerender } = render(<GroupedSelect value={value} options={null} />);
+
+    mockLayout();
+    rerender(<GroupedSelect value={value} />);
+    await waitFor(() => expect(getHighlighted()).toBe('Reply time'));
+    expect(getViewport().scrollTop).toBeGreaterThan(0);
   });
 
   it('should put an option before the groups first and hide the empty value for a query', async () => {

@@ -119,7 +119,6 @@ export const collectOptionGroups = <
     options,
     entries,
     rest,
-    groupsCount,
     /**
      * Flag, whether the children have a group, even one that is not shown.
      */
