@@ -27,16 +27,19 @@
 }
 
 /**
- * The panel with the search field covers the button at its width and 1 px
- * higher. The top and the left of the list theme do not move it.
+ * The panel with the search field covers the button: its end edge stays at
+ * the end edge of the button, and it is wider to the start and 1 px higher.
+ * The top and the left of the list theme do not move it: the design places it.
  */
 .searchable {
+  --crm-ui-kit-select-search-panel-start-offset: 16px;
   --crm-ui-kit-select-search-panel-top-offset: 1px;
 
   top: calc(-1 * var(--crm-ui-kit-select-search-panel-top-offset));
-  left: 0;
+  left: calc(-1 * var(--crm-ui-kit-select-search-panel-start-offset));
   width: calc(
-    100% - var(--crm-ui-kit-list-padding-right) - 2 *
+    100% + var(--crm-ui-kit-select-search-panel-start-offset) -
+      var(--crm-ui-kit-list-padding-right) - 2 *
       var(--crm-ui-kit-list-border-width)
   );
 }
