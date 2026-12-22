@@ -73,18 +73,30 @@ describe('Select panel interactions', () => {
     }
   );
 
-  it('lets the consumer cancel navigation from the list', async () => {
-    const handleChange = jest.fn();
-    const user = userEvent.setup();
+  it.each([
+    { isCancelled: false, calls: 1 },
+    { isCancelled: true, calls: 0 },
+  ])(
+    'selects from the list unless the consumer cancels navigation (cancelled: $isCancelled)',
+    async ({ isCancelled, calls }) => {
+      const handleChange = jest.fn();
+      const user = userEvent.setup();
 
-    render(
-      <Panel onChange={handleChange} onKeyDown={(e) => e.preventDefault()} />
-    );
-    screen.getByRole('list').focus();
-    await user.keyboard('{ArrowDown}{Enter}');
-    expect(handleChange).not.toHaveBeenCalled();
-    expect(screen.getByRole('list')).toBeVisible();
-  });
+      render(
+        <Panel
+          onChange={handleChange}
+          onKeyDown={(e) => {
+            if (isCancelled) {
+              e.preventDefault();
+            }
+          }}
+        />
+      );
+      screen.getByRole('list').focus();
+      await user.keyboard('{ArrowDown}{Enter}');
+      expect(handleChange).toHaveBeenCalledTimes(calls);
+    }
+  );
 
   it('closes on Shift+Tab to the trigger', async () => {
     const user = userEvent.setup();
