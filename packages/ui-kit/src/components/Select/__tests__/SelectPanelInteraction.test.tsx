@@ -98,6 +98,33 @@ describe('Select panel interactions', () => {
     }
   );
 
+  it('closes and leaves the focus outside when a script moves the focus out of the panel', async () => {
+    render(
+      <>
+        <Panel>
+          <Field />
+        </Panel>
+        <button type="button">Outside</button>
+      </>
+    );
+    const outside = screen.getByRole('button', { name: 'Outside' });
+
+    act(() => {
+      screen.getByRole('combobox').focus();
+    });
+    act(() => {
+      outside.focus();
+    });
+    await act(async () => {
+      await new Promise((resolve) => {
+        setTimeout(resolve);
+      });
+    });
+
+    expect(screen.queryByRole('combobox')).toBeNull();
+    expect(outside).toHaveFocus();
+  });
+
   it('closes on Shift+Tab to the trigger', async () => {
     const user = userEvent.setup();
 
