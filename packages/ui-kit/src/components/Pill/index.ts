@@ -2,10 +2,8 @@ export { Pill } from './Pill';
 
 export {
   type PillThemeType,
-  PillTheme as PillPrimaryTheme,
-  PillSmallTheme as PillPrimarySmallTheme,
-  PillTheme,
-  PillSmallTheme,
+  PillPrimaryTheme,
+  PillPrimarySmallTheme,
 } from './Pill.themes';
 
 export { type PillProps } from './Pill.props';

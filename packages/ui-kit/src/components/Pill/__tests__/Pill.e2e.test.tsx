@@ -8,8 +8,8 @@ import { Appearance } from '@ui-kit/lib/appearance';
 import { Platform } from '@ui-kit/lib/platform';
 
 import {
-  PillSmallTheme,
-  PillTheme,
+  PillPrimarySmallTheme,
+  PillPrimaryTheme,
   type PillProps,
   type PillThemeType,
 } from '..';
@@ -21,7 +21,7 @@ import {
 
 type PillTestProps = Partial<PillProps>;
 
-type PillThemeName = 'PillTheme' | 'PillSmallTheme';
+type PillThemeName = 'PillPrimaryTheme' | 'PillPrimarySmallTheme';
 
 const TEST_ID = 'pill';
 
@@ -31,7 +31,7 @@ const TEST_ID = 'pill';
 const FOCUS: PillTestProps = { id: FOCUSABLE_ELEMENT_ID, tabIndex: -1 };
 
 const VipTagTheme: PillThemeType = {
-  ...PillSmallTheme,
+  ...PillPrimarySmallTheme,
   '--crm-ui-kit-pill-border-color': '#10599D',
   '--crm-ui-kit-pill-overlay-color': '#10599D4D',
 };
@@ -40,27 +40,27 @@ const VipTagTheme: PillThemeType = {
  * Its border differs from the focused one: the VIP border is close to it.
  */
 const PartnerTagTheme: PillThemeType = {
-  ...PillSmallTheme,
+  ...PillPrimarySmallTheme,
   '--crm-ui-kit-pill-border-color': '#6A0F49',
   '--crm-ui-kit-pill-overlay-color': '#6A0F494D',
 };
 
 const THEMES: Array<[PillThemeName, PillThemeType]> = [
-  ['PillTheme', PillTheme],
-  ['PillSmallTheme', PillSmallTheme],
+  ['PillPrimaryTheme', PillPrimaryTheme],
+  ['PillPrimarySmallTheme', PillPrimarySmallTheme],
 ];
 
 /**
  * Values of the design.
  */
 const SIZES: Record<PillThemeName, { height: number; paddingTop: number }> = {
-  PillTheme: { height: 24, paddingTop: 1 },
-  PillSmallTheme: { height: 20, paddingTop: 0 },
+  PillPrimaryTheme: { height: 24, paddingTop: 1 },
+  PillPrimarySmallTheme: { height: 20, paddingTop: 0 },
 };
 
 const FONTS: Record<PillThemeName, { fontSize: string; lineHeight: string }> = {
-  PillTheme: { fontSize: '15px', lineHeight: '20px' },
-  PillSmallTheme: { fontSize: '13px', lineHeight: '18px' },
+  PillPrimaryTheme: { fontSize: '15px', lineHeight: '20px' },
+  PillPrimarySmallTheme: { fontSize: '13px', lineHeight: '18px' },
 };
 
 const COLORS = {
@@ -129,13 +129,23 @@ const tagCases: Array<[string, PillThemeType, PillTestProps]> = [
  * Focus and Invalid are drawn by the border only.
  */
 const borderCases: Array<[string, PillThemeType, PillTestProps, string]> = [
-  ['focus', PillTheme, FOCUS, FOCUSED_BORDER],
-  ['invalid', PillTheme, { isInvalid: true }, INVALID_BORDER],
-  ['focus invalid', PillTheme, { ...FOCUS, isInvalid: true }, FOCUSED_BORDER],
-  ['disabled focus', PillTheme, { ...FOCUS, isDisabled: true }, FOCUSED_BORDER],
+  ['focus', PillPrimaryTheme, FOCUS, FOCUSED_BORDER],
+  ['invalid', PillPrimaryTheme, { isInvalid: true }, INVALID_BORDER],
+  [
+    'focus invalid',
+    PillPrimaryTheme,
+    { ...FOCUS, isInvalid: true },
+    FOCUSED_BORDER,
+  ],
+  [
+    'disabled focus',
+    PillPrimaryTheme,
+    { ...FOCUS, isDisabled: true },
+    FOCUSED_BORDER,
+  ],
   [
     'disabled invalid',
-    PillTheme,
+    PillPrimaryTheme,
     { isDisabled: true, isInvalid: true },
     INVALID_BORDER,
   ],
@@ -165,31 +175,34 @@ test.skip(
 
 for (const [themeName, theme] of THEMES) {
   for (const [name, props] of stateCases) {
-    test.describe(themeName === 'PillTheme' ? 'Pill' : 'Pill Small', () => {
-      test(
-        name,
-        async ({
-          mount,
-          appearance,
-          setFocusOnElement,
-          expectScreenshotClippedToContent,
-        }) => {
-          await mount(
-            <PillPlaygroundItem
-              appearance={appearance}
-              props={props}
-              theme={theme}
-            />
-          );
+    test.describe(
+      themeName === 'PillPrimaryTheme' ? 'Pill' : 'Pill Small',
+      () => {
+        test(
+          name,
+          async ({
+            mount,
+            appearance,
+            setFocusOnElement,
+            expectScreenshotClippedToContent,
+          }) => {
+            await mount(
+              <PillPlaygroundItem
+                appearance={appearance}
+                props={props}
+                theme={theme}
+              />
+            );
 
-          if (props.id === FOCUSABLE_ELEMENT_ID) {
-            await setFocusOnElement();
+            if (props.id === FOCUSABLE_ELEMENT_ID) {
+              await setFocusOnElement();
+            }
+
+            await expectScreenshotClippedToContent();
           }
-
-          await expectScreenshotClippedToContent();
-        }
-      );
-    });
+        );
+      }
+    );
   }
 }
 
@@ -373,7 +386,7 @@ test.describe('Pill Measurements', () => {
       <PillPlaygroundItem
         appearance={appearance}
         props={{ isDisabled: true }}
-        theme={PillTheme}
+        theme={PillPrimaryTheme}
       />
     );
 
@@ -392,13 +405,13 @@ test.describe('Pill Measurements', () => {
       <PillPlaygroundItem
         appearance={appearance}
         props={{ style: FONT_STYLE }}
-        theme={PillTheme}
+        theme={PillPrimaryTheme}
       />
     );
     await page.addStyleTag({ content: PAGE_STYLES });
 
     const label = page.getByTestId(TEST_ID).locator('span');
-    const { fontSize, lineHeight } = FONTS.PillTheme;
+    const { fontSize, lineHeight } = FONTS.PillPrimaryTheme;
 
     await expect(label).toHaveCSS('color', COLORS[appearance].text);
     await expect(label).toHaveCSS('font-family', /^Arial/);
@@ -413,7 +426,7 @@ test.describe('Pill Measurements', () => {
       <PillPlaygroundItem
         appearance={appearance}
         props={{}}
-        theme={PillTheme}
+        theme={PillPrimaryTheme}
       />
     );
 
@@ -431,7 +444,7 @@ test.describe('Pill Measurements', () => {
       <PillEllipsisPlaygroundItem
         appearance={appearance}
         props={{}}
-        theme={PillTheme}
+        theme={PillPrimaryTheme}
       />
     );
 

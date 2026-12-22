@@ -3,14 +3,14 @@ import { render, screen } from '@testing-library/react';
 
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
-import { Pill, PillTheme, type PillProps } from '..';
+import { Pill, PillPrimaryTheme, type PillProps } from '..';
 
 import '@testing-library/jest-dom';
 
 const TEST_ID = 'Pill';
 
 const renderPill = (props: Partial<PillProps> = {}) => {
-  render(<Pill theme={PillTheme} data-testid={TEST_ID} {...props} />);
+  render(<Pill theme={PillPrimaryTheme} data-testid={TEST_ID} {...props} />);
 
   return screen.getByTestId(TEST_ID);
 };
@@ -19,7 +19,7 @@ describe('Pill', () => {
   itFollowsComponentContract({
     component: Pill,
     displayName: 'Pill',
-    props: { theme: PillTheme, children: 'Value' },
+    props: { theme: PillPrimaryTheme, children: 'Value' },
   });
 
   describe('title', () => {

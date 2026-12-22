@@ -42,7 +42,7 @@ const PillBaseValues: Omit<
   '--crm-ui-kit-pill-disabled-opacity': '0.4',
 };
 
-export const PillTheme: PillThemeType = {
+export const PillPrimaryTheme: PillThemeType = {
   ...PillBaseValues,
   '--crm-ui-kit-pill-height': '24px',
   '--crm-ui-kit-pill-padding': '1px 5px',
@@ -50,7 +50,7 @@ export const PillTheme: PillThemeType = {
   '--crm-ui-kit-pill-line-height': '20px',
 };
 
-export const PillSmallTheme: PillThemeType = {
+export const PillPrimarySmallTheme: PillThemeType = {
   ...PillBaseValues,
   '--crm-ui-kit-pill-height': '20px',
   '--crm-ui-kit-pill-padding': '0 5px',
