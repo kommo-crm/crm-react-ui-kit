@@ -30,6 +30,7 @@ import { SelectProps } from '../Select.props';
 
 import {
   SelectArrowTheme,
+  SelectGroupTheme,
   SelectSearchTheme,
   SelectStatusTheme,
   type StringSelectItem,
@@ -308,6 +309,79 @@ function App() {
 }
 `;
 
+const GROUPS_USAGE = `
+import React, { useState } from "react";
+import {
+  Select,
+  SelectArrowTheme,
+  SelectButtonLightTheme,
+  SelectGroupTheme,
+  type SelectItem,
+  SelectItemTheme,
+  SelectListTheme,
+  SelectRootTheme,
+  SelectSearchTheme,
+  SelectStatusTheme,
+} from "@kommo-crm/crm-react-ui-kit/Select";
+
+const groups = [
+  {
+    title: "${i18n.t('Leads')}",
+    items: [
+      { value: "lead_date", option: "${i18n.t('Date')}" },
+      { value: "lead_stage", option: "${i18n.t('Stage')}" },
+      { value: "lead_source", option: "${i18n.t('Source')}" },
+    ],
+  },
+  {
+    title: "${i18n.t('Contact')}",
+    items: [
+      { value: "contact_name", option: "${i18n.t('Contact name')}" },
+      { value: "contact_phone", option: "${i18n.t('Phone')}" },
+      { value: "contact_email", option: "${i18n.t('Email')}" },
+    ],
+  },
+];
+
+function App() {
+  const [value, setValue] = useState<SelectItem>();
+
+  return (
+    <Select theme={SelectRootTheme} value={value} onChange={setValue}>
+      <Select.Button theme={SelectButtonLightTheme}>
+        <Select.Value placeholder="${i18n.t('Field')}" />
+        <Select.Arrow theme={SelectArrowTheme} />
+      </Select.Button>
+
+      <Select.List theme={SelectListTheme}>
+        <Select.Search theme={SelectSearchTheme}>
+          <Select.SearchIcon />
+          <Select.SearchInput
+            aria-label="${i18n.t('Search')}"
+            placeholder="${i18n.t('Search')}"
+          />
+          <Select.SearchClear />
+        </Select.Search>
+        <Select.Options>
+          {groups.map(({ title, items }) => (
+            <Select.Group key={title} theme={SelectGroupTheme} title={title}>
+              {items.map((item) => (
+                <Select.Item
+                  key={item.value}
+                  item={item}
+                  theme={SelectItemTheme}
+                />
+              ))}
+            </Select.Group>
+          ))}
+        </Select.Options>
+        <Select.Empty theme={SelectStatusTheme}>${i18n.t('No options found')}</Select.Empty>
+      </Select.List>
+    </Select>
+  );
+}
+`;
+
 type Prop = [
   name: string,
   type: string,
@@ -532,7 +606,7 @@ export const getSelectPropsDocs = () =>
       [
         'children',
         'ReactNode',
-        'Items in the scrollable list. Place any `Select.LoadingMore` row after the items.',
+        'Items or `Select.Group` parts in the scrollable list. Place any `Select.LoadingMore` row after them.',
         'required',
       ],
       [
@@ -547,6 +621,28 @@ export const getSelectPropsDocs = () =>
       ],
       className,
       ['ref', 'Ref<HTMLUListElement>', 'Ref to the rendered DOM element.'],
+    ]),
+    propsTable('`Select.Group`', [
+      [
+        'theme',
+        'SelectGroupThemeType',
+        'Theme for the group title. Use `SelectGroupTheme`.',
+        'required',
+      ],
+      [
+        'title',
+        'string',
+        'Name of the group. It sticks while the list scrolls, and a click scrolls the list to the group. A long name ends with an ellipsis and shows in full in the native tooltip.',
+        'required',
+      ],
+      [
+        'children',
+        'ReactNode',
+        'Options of the group. A group without a shown option is not rendered.',
+        'required',
+      ],
+      className,
+      ['ref', 'Ref<HTMLLIElement>', 'Ref to the rendered DOM element.'],
     ]),
     propsTable('`Select.Item`', [
       [
@@ -1125,6 +1221,137 @@ export const LongTexts: StoryObj<{
       language={language}
       width={150}
       initialQuery={i18n.t('Long currency query', { lng: language })}
+    />
+  ),
+};
+
+const getFieldGroups = (t: (key: string) => string) =>
+  [
+    { title: 'Leads', options: ['Date', 'Stage', 'Source'] },
+    { title: 'Contact', options: ['Contact name', 'Phone', 'Email'] },
+    { title: 'Company', options: ['Company name', 'Website', 'Address'] },
+    { title: 'Products', options: ['Product name', 'Price', 'Quantity'] },
+    { title: 'Customers', options: ['Next purchase', 'Purchase amount'] },
+  ].map(({ title, options }) => ({
+    title: t(title),
+    items: options.map((value) => ({ value, option: t(value) })),
+  }));
+
+interface GroupsExampleProps
+  extends Pick<SelectProps, 'onChange' | 'isDisabled' | 'isInvalid'> {
+  groupsCount?: number;
+  hasSearch?: boolean;
+  hasOptionBefore?: boolean;
+  /**
+   * Replaces the title of the first group.
+   */
+  firstTitle?: string;
+  width?: number;
+  language?: string;
+}
+
+const GroupsExample = ({
+  groupsCount,
+  hasSearch = true,
+  hasOptionBefore = false,
+  firstTitle,
+  width = 300,
+  language,
+  ...rootProps
+}: GroupsExampleProps) => {
+  const t = (key: string) => i18n.t(key, { lng: language });
+  const groups = getFieldGroups(t).slice(0, groupsCount);
+
+  return (
+    <div style={{ width }}>
+      <Select {...rootProps} theme={SelectRootTheme} isDefaultOpen>
+        <Select.Button theme={SelectButtonLightTheme}>
+          <Select.Value placeholder={t('Field')} />
+          <Select.Arrow theme={SelectArrowTheme} />
+        </Select.Button>
+        <Select.List theme={SelectListTheme}>
+          {hasSearch && (
+            <Select.Search theme={SelectSearchTheme}>
+              <Select.SearchIcon />
+              <Select.SearchInput
+                aria-label={t('Search')}
+                placeholder={t('Search')}
+              />
+              <Select.SearchClear />
+            </Select.Search>
+          )}
+          <Select.Options>
+            {hasOptionBefore && (
+              <Select.EmptyValueItem
+                theme={SelectItemTheme}
+                item={{ value: '', option: t('No field selected') }}
+              />
+            )}
+            {groups.map(({ title, items }, index) => (
+              <Select.Group
+                key={title}
+                theme={SelectGroupTheme}
+                title={index === 0 && firstTitle ? firstTitle : title}
+              >
+                {items.map((item) => (
+                  <Select.Item
+                    key={item.value}
+                    item={item}
+                    theme={SelectItemTheme}
+                  />
+                ))}
+              </Select.Group>
+            ))}
+          </Select.Options>
+          <Select.Empty theme={SelectStatusTheme}>
+            <Text theme={TextPrimaryTheme} size="l" isEllipsis>
+              {t('No options found')}
+            </Text>
+          </Select.Empty>
+        </Select.List>
+      </Select>
+    </div>
+  );
+};
+
+export const Groups: SelectStory = {
+  parameters: {
+    docs: {
+      source: { code: GROUPS_USAGE, language: 'tsx' },
+      /**
+       * In its own frame the list opens below the button: the docs page mounts
+       * the story below the window, where the list has more room above.
+       */
+      story: { inline: false, height: '340px' },
+    },
+  },
+  render: (props) => <GroupsExample {...props} groupsCount={2} />,
+};
+
+export const StickyGroupTitles: SelectStory = {
+  render: (props) => <GroupsExample {...props} />,
+};
+
+export const GroupsWithoutSearch: SelectStory = {
+  render: (props) => <GroupsExample {...props} hasSearch={false} />,
+};
+
+export const OptionBeforeGroups: SelectStory = {
+  render: (props) => <GroupsExample {...props} hasOptionBefore />,
+};
+
+export const LongGroupTitles: StoryObj<{ language: 'es_ES' | 'pt_PT' }> = {
+  args: { language: 'es_ES' },
+  argTypes: {
+    language: { control: 'select', options: ['es_ES', 'pt_PT'] },
+  },
+  render: ({ language, ...props }) => (
+    <GroupsExample
+      {...props}
+      key={language}
+      language={language}
+      width={150}
+      firstTitle={i18n.t('Long group title', { lng: language })}
     />
   ),
 };

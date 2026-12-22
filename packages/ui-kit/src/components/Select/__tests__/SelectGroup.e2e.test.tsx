@@ -1,0 +1,660 @@
+import React from 'react';
+import { expect } from '@playwright/experimental-ct-react';
+import { type Page } from '@playwright/test';
+
+import { test } from '@crm-react-ui-kit-e2e/test';
+
+import { Appearance } from '@ui-kit/lib/appearance';
+import { Platform } from '@ui-kit/lib/platform';
+
+import {
+  GROUP_LIST_CLASS_NAME,
+  GROUP_SELECT_CLASS_NAME,
+  OWN_THEME_FONT,
+  type SelectGroupTestProps,
+} from './SelectGroup.e2e-constants';
+import { SelectGroupPlaygroundItem } from './SelectGroup.e2e-playground';
+
+const ROW_HEIGHT = 36;
+
+/**
+ * Loads the fonts before the Select mounts: the list opens on mount
+ * and scrolls to the value by the sizes it has at that moment.
+ */
+test.beforeEach(async ({ page }) => {
+  await page.evaluate(async () => {
+    const loads: Promise<FontFace>[] = [];
+
+    document.fonts.forEach((font) => {
+      loads.push(font.load());
+    });
+
+    await Promise.all(loads);
+  });
+});
+
+/**
+ * Waits until the list has its place and has handled the last scroll.
+ */
+const waitForFrames = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+      })
+  );
+
+const getBox = (page: Page) => page.locator(`.${GROUP_LIST_CLASS_NAME}`);
+
+const getButton = (page: Page) =>
+  page.locator(`.${GROUP_SELECT_CLASS_NAME} button`).first();
+
+const getTitles = (page: Page) =>
+  getBox(page).locator('li > [role="presentation"][title]');
+
+const getViewport = (page: Page) =>
+  getBox(page)
+    .locator('> div')
+    .filter({ has: page.locator('ul') });
+
+const scrollTo = async (page: Page, scrollTop: number) => {
+  await getViewport(page).evaluate((viewport, top) => {
+    viewport.scrollTop = top;
+  }, scrollTop);
+  await waitForFrames(page);
+};
+
+/**
+ * Returns the titles inside the scroll area with their tops in it, and the top
+ * of each group in the scrolled content.
+ */
+const readTitles = (page: Page) =>
+  getViewport(page).evaluate((viewport) => {
+    const area = viewport.getBoundingClientRect();
+    const titles = [
+      ...viewport.querySelectorAll('li > [role="presentation"][title]'),
+    ];
+
+    const visible = titles
+      .map((title) => ({
+        name: title.textContent,
+        top:
+          Math.round((title.getBoundingClientRect().top - area.top) * 10) / 10,
+      }))
+      .filter(({ top }) => top > -36 && top < area.height);
+
+    return {
+      visible,
+      height: area.height,
+      scrollTop: viewport.scrollTop,
+      maxScrollTop: viewport.scrollHeight - viewport.clientHeight,
+      groupTops: titles.map(
+        (title) =>
+          (title.nextElementSibling?.getBoundingClientRect().top ?? 0) -
+          area.top +
+          viewport.scrollTop -
+          title.getBoundingClientRect().height
+      ),
+    };
+  });
+
+const readTitleTops = (page: Page) =>
+  getTitles(page).evaluateAll((titles) =>
+    titles.map((title) => title.getBoundingClientRect().top)
+  );
+
+/**
+ * Checks that nothing covers the highlighted option: neither a pinned title nor
+ * the edge of the list.
+ */
+const isHighlightVisible = (page: Page) =>
+  getViewport(page).evaluate((viewport) => {
+    const option = viewport.querySelector('[class*="hovered"]');
+
+    if (!option) {
+      return 'no highlight';
+    }
+
+    const { left, top, bottom } = option.getBoundingClientRect();
+    const isFree = [top + 1, bottom - 1].every((y) =>
+      option.contains(document.elementFromPoint(left + 30, y))
+    );
+
+    return isFree ? 'visible' : `covered: ${option.textContent}`;
+  });
+
+interface SnapshotCase {
+  props: SelectGroupTestProps;
+  /**
+   * Scroll position in rows of 36 px.
+   */
+  scrolledRows?: number;
+}
+
+const SNAPSHOT_CASES: Record<string, SnapshotCase> = {
+  'opened': { props: { groupsCount: 2, optionsCount: 3 } },
+  'selected': { props: { groupsCount: 2, optionsCount: 3, value: 'Date' } },
+  'found': { props: { query: 'name' } },
+  'start of six groups': { props: {} },
+  'middle of six groups': { props: {}, scrolledRows: 5.5 },
+  'change of the pinned titles': { props: {}, scrolledRows: 4.5 },
+  'end of six groups': { props: {}, scrolledRows: 100 },
+  'no search field': { props: { hasSearch: false } },
+  'one group': { props: { groupsCount: 1, hasSearch: false } },
+  'option before the groups': {
+    props: { hasOptionBefore: true, groupsCount: 2 },
+  },
+  'long titles': { props: { titles: 'long' } },
+  'narrow': { props: { titles: 'long', width: 150 } },
+};
+
+test.describe('Select Group', () => {
+  test.skip(
+    ({ platform }) => platform !== Platform.WEB,
+    'The titles have no platform-specific styles'
+  );
+
+  for (const [name, { props, scrolledRows }] of Object.entries(
+    SNAPSHOT_CASES
+  )) {
+    test(
+      name,
+      async ({ mount, page, appearance, expectScreenshotClippedToContent }) => {
+        await mount(
+          <SelectGroupPlaygroundItem appearance={appearance} props={props} />
+        );
+        await waitForFrames(page);
+
+        if (scrolledRows !== undefined) {
+          await scrollTo(page, scrolledRows * ROW_HEIGHT);
+        }
+
+        await expectScreenshotClippedToContent();
+      }
+    );
+  }
+});
+
+test.describe('Select Group Behaviour', () => {
+  test.skip(
+    ({ platform, appearance }) =>
+      platform !== Platform.WEB || appearance !== Appearance.DEFAULT,
+    'Keys, clicks and scrolling do not depend on the colors'
+  );
+
+  for (const groupsCount of [2, 4, 6, 12]) {
+    test(`pins the current title and the nearest ones, up to four, of ${groupsCount} groups`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await mount(
+        <SelectGroupPlaygroundItem
+          appearance={appearance}
+          props={{ groupsCount }}
+        />
+      );
+      await waitForFrames(page);
+
+      const { groupTops, maxScrollTop, height } = await readTitles(page);
+      const names = await getTitles(page).allTextContents();
+      const count = Math.min(4, groupsCount);
+
+      expect(names).toHaveLength(groupsCount);
+
+      for (const [group, groupTop] of groupTops.entries()) {
+        const first = Math.min(group, groupsCount - count);
+        const scrollTop = groupTop - (group - first) * ROW_HEIGHT;
+
+        if (scrollTop <= maxScrollTop) {
+          await scrollTo(page, scrollTop);
+
+          const { visible } = await readTitles(page);
+          const above = group - first + 1;
+
+          expect(visible.map(({ name }) => name)).toEqual(
+            names.slice(first, first + count)
+          );
+
+          visible.forEach(({ top }, index) => {
+            if (index < above) {
+              expect(top).toBeCloseTo(index * ROW_HEIGHT, 0);
+            } else {
+              expect(top).toBeLessThanOrEqual(
+                height - (count - index) * ROW_HEIGHT + 0.5
+              );
+            }
+          });
+        }
+      }
+
+      await scrollTo(page, maxScrollTop);
+
+      const last = await readTitles(page);
+
+      expect(last.visible.map(({ name }) => name)).toEqual(names.slice(-count));
+    });
+  }
+
+  test('moves the pinned titles no faster than the list', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectGroupPlaygroundItem appearance={appearance} props={{}} />
+    );
+    await waitForFrames(page);
+
+    const step = 6;
+    const { maxScrollTop } = await readTitles(page);
+    let previous = await readTitleTops(page);
+    let maxStep = 0;
+
+    for (let top = step; top < maxScrollTop; top += step) {
+      await scrollTo(page, top);
+
+      const tops = await readTitleTops(page);
+
+      for (const [index, titleTop] of tops.entries()) {
+        maxStep = Math.max(maxStep, Math.abs(titleTop - previous[index]));
+      }
+
+      previous = tops;
+    }
+
+    expect(maxStep).toBeGreaterThan(0);
+    expect(maxStep).toBeLessThanOrEqual(step + 1);
+  });
+
+  for (const props of [
+    { groupsCount: 4 },
+    { groupsCount: 6 },
+    { groupsCount: 6, hasSearch: false },
+    { groupsCount: 12, hasOptionBefore: true },
+  ]) {
+    test(`the arrows show every option in full: ${JSON.stringify(props)}`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await mount(
+        <SelectGroupPlaygroundItem appearance={appearance} props={props} />
+      );
+      await waitForFrames(page);
+
+      const total = await getBox(page).locator('li[title]').count();
+      const covered: string[] = [];
+
+      for (const key of ['ArrowDown', 'ArrowUp']) {
+        for (let step = 0; step <= total; step += 1) {
+          await page.keyboard.press(key);
+          await waitForFrames(page);
+
+          const state = await isHighlightVisible(page);
+
+          if (state !== 'visible') {
+            covered.push(`${key} ${step}: ${state}`);
+          }
+        }
+      }
+
+      expect(total).toBeGreaterThan(15);
+      expect(covered).toEqual([]);
+    });
+  }
+
+  test('a click on a title puts it at its place with the first option under it', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectGroupPlaygroundItem
+        appearance={appearance}
+        props={{ value: 'Date' }}
+      />
+    );
+    await waitForFrames(page);
+
+    const input = page.getByRole('combobox', { name: 'Search' });
+    const { groupTops } = await readTitles(page);
+
+    for (const [group, name] of [
+      'Leads',
+      'Conversations',
+      'Contact',
+    ].entries()) {
+      await getBox(page).locator(`[title="${name}"]`).click();
+      await waitForFrames(page);
+
+      const { visible, scrollTop } = await readTitles(page);
+
+      expect(scrollTop).toBeCloseTo(groupTops[group], 0);
+      expect(visible[0]).toEqual({ name, top: 0 });
+      await expect(input).toBeFocused();
+    }
+
+    await expect(getBox(page).locator('[aria-selected="true"]')).toHaveText(
+      'Date'
+    );
+  });
+
+  test('a click on the title of the last short group scrolls to the end and keeps the title in view', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectGroupPlaygroundItem appearance={appearance} props={{}} />
+    );
+    await waitForFrames(page);
+
+    /**
+     * The title of the last group is out of the list until it scrolls.
+     */
+    await scrollTo(page, 9 * ROW_HEIGHT);
+    await getBox(page).locator('[title="Customers"]').click();
+    await waitForFrames(page);
+
+    const { visible, scrollTop, maxScrollTop } = await readTitles(page);
+
+    expect(scrollTop).toBeCloseTo(maxScrollTop, 0);
+    expect(visible.map(({ name }) => name)).toEqual([
+      'Contact',
+      'Company',
+      'Products',
+      'Customers',
+    ]);
+    await expect(getBox(page).getByText('Loyalty level')).toBeInViewport({
+      ratio: 1,
+    });
+  });
+
+  test('opens at the selected option of a far group', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectGroupPlaygroundItem
+        appearance={appearance}
+        props={{ value: 'Price', isClosed: true }}
+      />
+    );
+    await expect(getButton(page)).toHaveText('Price');
+    await getButton(page).click();
+    await waitForFrames(page);
+
+    expect(await isHighlightVisible(page)).toBe('visible');
+    await expect(getBox(page).locator('[aria-selected="true"]')).toHaveText(
+      'Price'
+    );
+    await expect(getBox(page).locator('[class*="hovered"]')).toHaveText(
+      'Price'
+    );
+  });
+
+  test('pins the titles in a list that opens above the button', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await page.setViewportSize({ width: 420, height: 400 });
+    await mount(
+      <SelectGroupPlaygroundItem
+        appearance={appearance}
+        props={{ isClosed: true }}
+      />
+    );
+    await getButton(page).evaluate((button, className) => {
+      const root = button.closest(`.${className}`)?.parentElement;
+
+      if (root) {
+        root.style.paddingTop = '310px';
+      }
+    }, GROUP_SELECT_CLASS_NAME);
+    await getButton(page).click();
+    await waitForFrames(page);
+
+    const button = await getButton(page).boundingBox();
+    const box = await getBox(page).boundingBox();
+
+    expect(box?.y).toBeLessThan(button?.y ?? 0);
+    await scrollTo(page, 5.5 * ROW_HEIGHT);
+
+    const { visible } = await readTitles(page);
+
+    expect(visible.map(({ name }) => name)).toEqual([
+      'Conversations',
+      'Contact',
+      'Company',
+      'Products',
+    ]);
+    expect(visible[0].top).toBe(0);
+  });
+
+  test('a narrow list with long titles does not scroll sideways', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectGroupPlaygroundItem
+        appearance={appearance}
+        props={{ titles: 'long', width: 150 }}
+      />
+    );
+    await waitForFrames(page);
+
+    const text = getTitles(page).first().locator('span');
+
+    expect(
+      await getViewport(page).evaluate(
+        (viewport) => viewport.scrollWidth - viewport.clientWidth
+      )
+    ).toBe(0);
+    expect(
+      await text.evaluate((node) => node.scrollWidth > node.clientWidth)
+    ).toBe(true);
+    await expect(text).toHaveCSS('text-overflow', 'ellipsis');
+    expect((await getTitles(page).first().boundingBox())?.height).toBeCloseTo(
+      ROW_HEIGHT,
+      1
+    );
+  });
+
+  for (const [name, props, height] of [
+    ['nothing found', { query: 'Dogecoin' }, 75],
+    ['loading', { query: 'name', state: 'loading' }, 300],
+    ['error', { query: 'name', state: 'error' }, 75],
+  ] as [string, SelectGroupTestProps, number][]) {
+    test(`shows no titles in the state: ${name}`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await mount(
+        <SelectGroupPlaygroundItem appearance={appearance} props={props} />
+      );
+      await expect
+        .poll(async () => (await getBox(page).boundingBox())?.height)
+        .toBe(height);
+      await expect(getTitles(page)).toHaveCount(0);
+    });
+  }
+
+  test('a screen reader gets the groups with their names', async ({
+    mount,
+    page,
+    appearance,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'Needs the DevTools protocol');
+
+    await mount(
+      <SelectGroupPlaygroundItem
+        appearance={appearance}
+        props={{ groupsCount: 2, optionsCount: 1 }}
+      />
+    );
+    await waitForFrames(page);
+
+    const session = await page.context().newCDPSession(page);
+    const { nodes } = await session.send('Accessibility.getFullAXTree');
+    const names = new Map(
+      nodes.map((node) => [
+        node.nodeId,
+        `${node.role?.value}: ${node.name?.value}`,
+      ])
+    );
+
+    const options = nodes
+      .filter(({ role }) => role?.value === 'option')
+      .map(({ parentId, name }) => [names.get(parentId ?? ''), name?.value]);
+
+    expect(options).toEqual([
+      ['group: Leads', 'Date'],
+      ['group: Conversations', 'Channel'],
+    ]);
+  });
+});
+
+test.describe('Select Group Touch', () => {
+  test.skip(
+    ({ platform, appearance }) =>
+      platform === Platform.WEB || appearance !== Appearance.DEFAULT,
+    'Taps are checked on the touch devices'
+  );
+
+  test('a tap on a title scrolls the list to its group', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectGroupPlaygroundItem appearance={appearance} props={{}} />
+    );
+    await waitForFrames(page);
+    await getBox(page).locator('[title="Conversations"]').tap();
+    await waitForFrames(page);
+
+    const { visible, groupTops, scrollTop } = await readTitles(page);
+
+    expect(scrollTop).toBeCloseTo(groupTops[1], 0);
+    expect(visible[0]).toEqual({ name: 'Conversations', top: 0 });
+  });
+});
+
+/**
+ * Colors of a title from the design.
+ */
+const TITLE_COLORS: Record<Appearance, { text: string; background: string }> = {
+  [Appearance.DEFAULT]: {
+    text: 'rgb(54, 59, 68)',
+    background: 'rgb(228, 228, 228)',
+  },
+  [Appearance.ALTERNATIVE]: {
+    text: 'rgb(242, 242, 242)',
+    background: 'rgb(16, 37, 53)',
+  },
+};
+
+test.describe('Select Group Design', () => {
+  test.skip(
+    ({ platform, browserName }) =>
+      platform !== Platform.WEB || browserName !== 'chromium',
+    'Sizes of the theme do not depend on the engine'
+  );
+
+  test('a title is 36 px high, bold 15/20, with the text above the text of the options', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectGroupPlaygroundItem
+        appearance={appearance}
+        props={{ groupsCount: 2, optionsCount: 3 }}
+      />
+    );
+    await waitForFrames(page);
+
+    const colors = TITLE_COLORS[appearance];
+    const title = getTitles(page).first();
+    const option = getBox(page).getByRole('option').first();
+    const input = page.getByRole('combobox', { name: 'Search' });
+
+    const field = await input.locator('..').boundingBox();
+    const titleRect = await title.boundingBox();
+    const textRect = await title.locator('span').boundingBox();
+    const optionRect = await option.boundingBox();
+    const optionTextRect = await option.getByText('Date').boundingBox();
+
+    if (!field || !titleRect || !textRect || !optionRect || !optionTextRect) {
+      throw new Error('The group is not rendered');
+    }
+
+    expect(titleRect.height).toBe(ROW_HEIGHT);
+    expect(titleRect.y).toBe(field.y + field.height);
+    expect(titleRect.x).toBe(optionRect.x);
+    expect(titleRect.width).toBe(optionRect.width);
+    expect(optionRect.y).toBe(titleRect.y + ROW_HEIGHT);
+    expect(textRect.x).toBe(optionTextRect.x);
+    expect(textRect.y - titleRect.y).toBe(8);
+    expect(textRect.height).toBe(20);
+    await expect(title).toHaveCSS('font-size', '15px');
+    await expect(title).toHaveCSS('line-height', '20px');
+    await expect(title).toHaveCSS('font-weight', '700');
+    await expect(title).toHaveCSS('cursor', 'pointer');
+    await expect(title).toHaveCSS('color', colors.text);
+    await expect(title).toHaveCSS('background-color', colors.background);
+  });
+
+  test('the corners of the list cut the first title when there is no search field', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectGroupPlaygroundItem
+        appearance={appearance}
+        props={{ hasSearch: false }}
+      />
+    );
+    await waitForFrames(page);
+    await expect(getViewport(page)).toHaveCSS('border-radius', '3px');
+  });
+
+  test('the theme sets the font and the height, which the pinned titles follow', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectGroupPlaygroundItem
+        appearance={appearance}
+        props={{ theme: 'own', hasSearch: false }}
+      />
+    );
+    await waitForFrames(page);
+
+    const title = getTitles(page).first();
+
+    await expect(title).toHaveCSS('font-family', OWN_THEME_FONT);
+    expect((await title.boundingBox())?.height).toBe(48);
+
+    const { groupTops } = await readTitles(page);
+
+    await scrollTo(page, groupTops[1]);
+
+    const { visible, height } = await readTitles(page);
+
+    expect(visible).toEqual([
+      { name: 'Conversations', top: 0 },
+      { name: 'Contact', top: height - 3 * 48 },
+      { name: 'Company', top: height - 2 * 48 },
+      { name: 'Products', top: height - 48 },
+    ]);
+  });
+});

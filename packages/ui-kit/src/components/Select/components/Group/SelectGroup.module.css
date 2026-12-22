@@ -1,0 +1,64 @@
+/**
+ * Without a box of its own the group does not limit its title, which sticks
+ * within the whole list.
+ */
+.group {
+  display: contents;
+}
+
+/**
+ * The scroll area sets the number of the pinned titles and the index of the first
+ * one. A title sticks at its place among them, at the top or at the bottom.
+ * A title before the first one or after the last one goes out of the scroll area.
+ */
+.title {
+  position: sticky;
+  top: calc(
+    (
+        var(--crm-ui-kit-option-group-index) -
+          var(--crm-ui-kit-option-groups-first-pinned)
+      ) *
+      var(--crm-ui-kit-select-group-title-height)
+  );
+  bottom: calc(
+    (
+        var(--crm-ui-kit-option-groups-first-pinned) +
+          var(--crm-ui-kit-option-groups-pinned-count) - 1 -
+          var(--crm-ui-kit-option-group-index)
+      ) *
+      var(--crm-ui-kit-select-group-title-height)
+  );
+  z-index: 1;
+
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--crm-ui-kit-select-group-title-height);
+  padding: var(--crm-ui-kit-select-group-title-padding);
+  margin-right: calc(-1 * var(--crm-ui-kit-list-padding-right));
+
+  cursor: pointer;
+
+  font-family: var(--crm-ui-kit-select-group-title-font);
+  font-size: var(--crm-ui-kit-select-group-title-font-size);
+  font-weight: var(--crm-ui-kit-select-group-title-font-weight);
+  line-height: var(--crm-ui-kit-select-group-title-line-height);
+  color: var(--crm-ui-kit-select-group-title-color);
+
+  background-color: var(--crm-ui-kit-select-group-title-background-color);
+}
+
+.title_text {
+  overflow: hidden;
+  min-width: 0;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.options {
+  padding: 0;
+  margin: 0;
+
+  list-style-type: none;
+}

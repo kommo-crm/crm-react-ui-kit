@@ -11,6 +11,11 @@ export {
   SelectStatusTheme,
   type SelectStatusThemeType,
 } from './components/Status';
+export {
+  SelectGroupTheme,
+  type SelectGroupThemeType,
+  type SelectGroupProps,
+} from './components/Group';
 export { SelectItemTheme, type SelectItemThemeType } from './components/Item';
 export {
   SelectArrowTheme,

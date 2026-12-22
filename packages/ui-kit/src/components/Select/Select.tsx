@@ -14,6 +14,7 @@ import { EmptyValueItem, Item } from './components/Item';
 import { List } from './components/List';
 import { ContentPresenceContext } from './components/Content';
 import { OptionList } from './components/OptionList';
+import { SelectGroup } from './components/Group';
 import {
   SearchClear,
   SearchIcon,
@@ -138,6 +139,7 @@ Select.displayName = DISPLAY_NAME;
 Select.Root = Select;
 Select.List = List;
 Select.Options = OptionList;
+Select.Group = SelectGroup;
 Select.Search = SelectSearch;
 Select.SearchIcon = SearchIcon;
 Select.SearchInput = SearchInput;

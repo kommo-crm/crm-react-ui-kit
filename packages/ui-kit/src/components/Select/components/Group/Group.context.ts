@@ -1,0 +1,30 @@
+import { createContext, type ReactNode } from 'react';
+
+export interface GroupSlot {
+  /**
+   * Position of the group among the shown groups.
+   */
+  index: number;
+  /**
+   * Shown options of the group.
+   */
+  options: ReactNode;
+  /**
+   * Children of the group that are not options.
+   */
+  rest: ReactNode;
+  /**
+   * Flag, the options are a listbox: the list box has a search field.
+   */
+  isListbox: boolean;
+  /**
+   * Scrolls the list to the group at an index.
+   */
+  scrollToGroup: (index: number) => void;
+}
+
+/**
+ * Place and shown options of the group, set by the options part;
+ * null outside it.
+ */
+export const GroupSlotContext = createContext<GroupSlot | null>(null);

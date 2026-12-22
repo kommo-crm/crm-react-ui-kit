@@ -1,0 +1,623 @@
+import React, { type ReactNode } from 'react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import '@testing-library/jest-dom';
+
+import '@ui-kit/tests/unit/resizeObserver';
+
+import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
+
+import { SelectButtonLightTheme } from '@ui-kit/components/SelectButton';
+
+import {
+  Select,
+  SelectGroupTheme,
+  SelectItemTheme,
+  SelectListTheme,
+  SelectRootTheme,
+  SelectSearchTheme,
+  SelectStatusTheme,
+  type SelectItem,
+  type SelectProps,
+} from '..';
+
+interface TestGroup {
+  id: string;
+  title: string;
+  options: string[];
+}
+
+const GROUPS: TestGroup[] = [
+  { id: 'leads', title: 'Leads', options: ['Date', 'Stage', 'Budget'] },
+  { id: 'chats', title: 'Conversations', options: ['Channel', 'Reply time'] },
+  { id: 'empty', title: 'Nothing here', options: [] },
+  { id: 'contact', title: 'Contact', options: ['Contact name', 'Phone'] },
+];
+
+const FIRST_PINNED = '--crm-ui-kit-option-groups-first-pinned';
+
+const createItem = (option: string): SelectItem => ({ value: option, option });
+
+const renderGroups = (groups = GROUPS) =>
+  groups.map(({ id, title, options }) => (
+    <Select.Group key={id} theme={SelectGroupTheme} title={title}>
+      {options.map((option) => (
+        <Select.Item
+          key={option}
+          theme={SelectItemTheme}
+          item={createItem(option)}
+        />
+      ))}
+    </Select.Group>
+  ));
+
+interface GroupedSelectProps extends Omit<SelectProps, 'theme' | 'children'> {
+  options?: ReactNode;
+  hasSearch?: boolean;
+  states?: ReactNode;
+}
+
+const GroupedSelect = ({
+  options = renderGroups(),
+  hasSearch = true,
+  states,
+  ...selectProps
+}: GroupedSelectProps) => (
+  <Select {...selectProps} theme={SelectRootTheme} isDefaultOpen>
+    <Select.Button theme={SelectButtonLightTheme}>
+      <Select.Value placeholder="Field" />
+    </Select.Button>
+    <Select.List theme={SelectListTheme}>
+      {hasSearch && (
+        <Select.Search theme={SelectSearchTheme}>
+          <Select.SearchInput aria-label="Search" />
+        </Select.Search>
+      )}
+      {states}
+      <Select.Options>{options}</Select.Options>
+      <Select.Empty theme={SelectStatusTheme}>No options found</Select.Empty>
+    </Select.List>
+  </Select>
+);
+
+const ROW_HEIGHT = 36;
+const VIEWPORT_HEIGHT = 261;
+
+const getViewport = () => {
+  const viewport = screen.getByRole('listbox').parentElement;
+
+  if (!viewport) {
+    throw new Error('The list has no scroll area');
+  }
+
+  return viewport;
+};
+
+const createRect = (top: number, height: number): DOMRect => ({
+  x: 0,
+  y: top,
+  top,
+  left: 0,
+  right: 300,
+  bottom: top + height,
+  width: 300,
+  height,
+  toJSON: () => null,
+});
+
+/**
+ * Gives the rows of the list a height: jsdom has no layout. Titles and options
+ * stand one under another, 36 px each.
+ */
+const mockLayout = () => {
+  const isRow = (element: Element) =>
+    element.matches('li[title], [role="presentation"][title]');
+
+  jest
+    .spyOn(HTMLElement.prototype, 'clientHeight', 'get')
+    .mockReturnValue(VIEWPORT_HEIGHT);
+
+  const spy = jest.spyOn(Element.prototype, 'getBoundingClientRect');
+
+  spy.mockImplementation(() => {
+    const element = spy.mock.contexts.at(-1) as Element;
+    const viewport = element.closest('[class*="viewport"]');
+
+    if (!viewport || viewport === element) {
+      return createRect(0, VIEWPORT_HEIGHT);
+    }
+
+    const rows = [...viewport.querySelectorAll('*')].filter(isRow);
+    const firstRow = isRow(element)
+      ? element
+      : [...element.querySelectorAll('*')].find(isRow);
+    const top = rows.indexOf(firstRow ?? element) * ROW_HEIGHT;
+
+    return createRect(top - viewport.scrollTop, ROW_HEIGHT);
+  });
+};
+
+const getHighlighted = () => {
+  const id = screen.getByRole('combobox').getAttribute('aria-activedescendant');
+
+  return id ? document.getElementById(id)?.textContent : null;
+};
+
+const getOptionNames = () =>
+  screen.getAllByRole('option').map((option) => option.textContent);
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
+describe('Select.Group', () => {
+  itFollowsComponentContract({
+    component: Select.Group,
+    displayName: 'Select.Group',
+    props: {
+      theme: SelectGroupTheme,
+      title: 'Leads',
+      children: (
+        <Select.Item theme={SelectItemTheme} item={createItem('Date')} />
+      ),
+    },
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <GroupedSelect options={children} />
+    ),
+  });
+
+  it('should select an option of a group, close the list and show the option without the group', async () => {
+    const onChange = jest.fn();
+    const user = userEvent.setup();
+
+    render(<GroupedSelect onChange={onChange} />);
+    await user.click(screen.getByRole('option', { name: 'Channel' }));
+
+    expect(onChange.mock.calls).toEqual([[createItem('Channel')]]);
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(screen.getByRole('button')).toHaveTextContent(/^Channel$/);
+  });
+
+  it('should scroll to the group on a click on its title and leave the value, the focus and the highlight', async () => {
+    const onChange = jest.fn();
+    const onOpenChange = jest.fn();
+    const user = userEvent.setup();
+
+    mockLayout();
+    render(
+      <GroupedSelect
+        defaultValue={createItem('Date')}
+        onChange={onChange}
+        onOpenChange={onOpenChange}
+      />
+    );
+    await waitFor(() => expect(getHighlighted()).toBe('Date'));
+    await user.click(screen.getByText('Conversations'));
+
+    /**
+     * The group starts at row 4. One title stays pinned above it.
+     */
+    expect(getViewport().scrollTop).toBe(4 * ROW_HEIGHT - ROW_HEIGHT);
+    expect(screen.getByRole('combobox')).toHaveFocus();
+    expect(getHighlighted()).toBe('Date');
+    expect(screen.getByRole('option', { name: 'Date' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+    expect(onChange).not.toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it('should keep the focus on the options when the list has no search field', async () => {
+    const user = userEvent.setup();
+
+    render(<GroupedSelect hasSearch={false} />);
+
+    const [list] = screen.getAllByRole('list');
+
+    await waitFor(() => expect(list).toHaveFocus());
+    await user.click(screen.getByText('Contact'));
+    expect(list).toHaveFocus();
+  });
+
+  it('should show groups with the same title and scroll to the clicked one', async () => {
+    const user = userEvent.setup();
+
+    mockLayout();
+    render(
+      <GroupedSelect
+        options={renderGroups([
+          { id: 'first', title: 'Contact', options: ['Phone', 'Email'] },
+          { id: 'second', title: 'Contact', options: ['City', 'Street'] },
+        ])}
+      />
+    );
+
+    const [first, second] = screen.getAllByText('Contact');
+
+    await user.click(second);
+    expect(getViewport().scrollTop).toBe(3 * ROW_HEIGHT - ROW_HEIGHT);
+    await user.click(first);
+    expect(getViewport().scrollTop).toBe(0);
+  });
+
+  it('should call the consumer handler of the group next to the scroll', async () => {
+    const onClick = jest.fn();
+    const user = userEvent.setup();
+
+    mockLayout();
+    render(
+      <GroupedSelect
+        options={[
+          ...renderGroups(GROUPS.slice(0, 1)),
+          <Select.Group
+            key="contact"
+            theme={SelectGroupTheme}
+            title="Contact"
+            onClick={onClick}
+          >
+            <Select.Item theme={SelectItemTheme} item={createItem('Phone')} />
+          </Select.Group>,
+        ]}
+      />
+    );
+    await user.click(screen.getByText('Contact'));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(getViewport().scrollTop).toBe(3 * ROW_HEIGHT);
+  });
+
+  it.each([true, false])(
+    'should move through the options of all groups in a circle (search: %s)',
+    async (hasSearch) => {
+      const onChange = jest.fn();
+      const user = userEvent.setup();
+
+      render(<GroupedSelect hasSearch={hasSearch} onChange={onChange} />);
+
+      const target = hasSearch
+        ? screen.getByRole('combobox')
+        : screen.getAllByRole('list')[0];
+
+      await waitFor(() => expect(target).toHaveFocus());
+
+      const visited: (string | null | undefined)[] = [];
+
+      for (let step = 0; step < 8; step += 1) {
+        await user.keyboard('{ArrowDown}');
+        visited.push(document.querySelector('.hovered')?.textContent);
+      }
+
+      expect(visited).toEqual([
+        'Date',
+        'Stage',
+        'Budget',
+        'Channel',
+        'Reply time',
+        'Contact name',
+        'Phone',
+        'Date',
+      ]);
+
+      await user.keyboard('{ArrowUp}{ArrowUp}{Enter}');
+      expect(onChange.mock.calls).toEqual([[createItem('Contact name')]]);
+    }
+  );
+
+  it('should select the highlighted option with Space when the list has no search field', async () => {
+    const onChange = jest.fn();
+    const user = userEvent.setup();
+
+    render(<GroupedSelect hasSearch={false} onChange={onChange} />);
+    await waitFor(() => expect(screen.getAllByRole('list')[0]).toHaveFocus());
+    await user.keyboard('{ArrowUp}[Space]');
+
+    expect(onChange.mock.calls).toEqual([[createItem('Phone')]]);
+  });
+
+  it('should scroll the highlighted option to the middle between the pinned titles', async () => {
+    const user = userEvent.setup();
+
+    mockLayout();
+    render(<GroupedSelect defaultValue={createItem('Budget')} />);
+    await waitFor(() => expect(getHighlighted()).toBe('Budget'));
+    await user.keyboard('{ArrowDown}');
+
+    /**
+     * Channel is at row 5: two titles are pinned above it, one below.
+     */
+    const area = VIEWPORT_HEIGHT - 3 * ROW_HEIGHT;
+
+    expect(getHighlighted()).toBe('Channel');
+    expect(getViewport().scrollTop).toBe(
+      5 * ROW_HEIGHT - 2 * ROW_HEIGHT - (area - ROW_HEIGHT) / 2
+    );
+  });
+
+  it('should replace the first of the four pinned titles while the list scrolls', () => {
+    mockLayout();
+    render(
+      <GroupedSelect
+        options={renderGroups(
+          ['1', '2', '3', '4', '5', '6'].map((id) => ({
+            id,
+            title: `Group ${id}`,
+            options: [`${id} a`, `${id} b`],
+          }))
+        )}
+      />
+    );
+
+    const viewport = getViewport();
+
+    const getFirstPinned = (scrollTop: number) => {
+      viewport.scrollTop = scrollTop;
+      fireEvent.scroll(viewport);
+
+      return viewport.style.getPropertyValue(FIRST_PINNED);
+    };
+
+    expect(
+      viewport.style.getPropertyValue('--crm-ui-kit-option-groups-pinned-count')
+    ).toBe('4');
+    expect(getFirstPinned(0)).toBe('0');
+    expect(getFirstPinned(2.5 * ROW_HEIGHT)).toBe('0.5');
+    expect(getFirstPinned(3 * ROW_HEIGHT)).toBe('1');
+    expect(getFirstPinned(20 * ROW_HEIGHT)).toBe('2');
+  });
+
+  it('should show the found options under their titles and hide the groups without them', async () => {
+    const user = userEvent.setup();
+
+    render(<GroupedSelect />);
+    expect(screen.queryByText('Nothing here')).not.toBeInTheDocument();
+    await user.type(screen.getByRole('combobox'), 'e');
+    await waitFor(() =>
+      expect(getOptionNames()).toEqual([
+        'Date',
+        'Stage',
+        'Budget',
+        'Channel',
+        'Reply time',
+        'Contact name',
+        'Phone',
+      ])
+    );
+    await user.type(screen.getByRole('combobox'), ' name');
+    await waitFor(() => expect(screen.queryAllByRole('option')).toEqual([]));
+    await user.clear(screen.getByRole('combobox'));
+    await user.type(screen.getByRole('combobox'), 'time');
+    await waitFor(() => expect(getOptionNames()).toEqual(['Reply time']));
+
+    expect(
+      screen.getAllByRole('group').map((group) => group.textContent)
+    ).toEqual(['ConversationsReply time']);
+    expect(getHighlighted()).toBe('Reply time');
+  });
+
+  it('should not find a group by its title', async () => {
+    const user = userEvent.setup();
+
+    render(<GroupedSelect />);
+    await user.type(screen.getByRole('combobox'), 'Conversations');
+
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent('No options found')
+    );
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['loading', <Select.Loading key="loading" />],
+    [
+      'error',
+      <Select.Error key="error" theme={SelectStatusTheme}>
+        Error
+      </Select.Error>,
+    ],
+  ])('should show no titles in the %s state', (_state, states) => {
+    const { rerender } = render(<GroupedSelect states={states} />);
+
+    expect(screen.queryByText('Leads')).not.toBeInTheDocument();
+    rerender(<GroupedSelect />);
+    expect(screen.getByText('Leads')).toBeInTheDocument();
+  });
+
+  it('should highlight the value when the groups come after loading', async () => {
+    const user = userEvent.setup();
+    const value = createItem('Reply time');
+
+    const { rerender } = render(
+      <GroupedSelect value={value} states={<Select.Loading />} />
+    );
+
+    mockLayout();
+    rerender(<GroupedSelect value={value} />);
+    await waitFor(() => expect(getHighlighted()).toBe('Reply time'));
+    expect(getViewport().scrollTop).toBeGreaterThan(0);
+    await user.keyboard('{ArrowDown}');
+    expect(getHighlighted()).toBe('Contact name');
+  });
+
+  it('should put an option before the groups first and hide the empty value for a query', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <GroupedSelect
+        options={[
+          <Select.EmptyValueItem
+            key="none"
+            theme={SelectItemTheme}
+            item={{ value: '', option: 'No date selected' }}
+          />,
+          ...renderGroups(),
+        ]}
+      />
+    );
+    await user.keyboard('{ArrowDown}');
+    expect(getHighlighted()).toBe('No date selected');
+    await user.keyboard('{ArrowDown}');
+    expect(getHighlighted()).toBe('Date');
+    await user.type(screen.getByRole('combobox'), 'date');
+    await waitFor(() => expect(getOptionNames()).toEqual(['Date']));
+  });
+
+  it.each([undefined, createItem('Phone')])(
+    'should keep the highlight on its option when a portion adds options before it (value: %p)',
+    async (value) => {
+      const user = userEvent.setup();
+      const { rerender } = render(<GroupedSelect value={value} />);
+
+      await waitFor(() => expect(screen.getByRole('combobox')).toHaveFocus());
+
+      const steps = value ? '{ArrowUp}{ArrowUp}' : '{ArrowDown>5/}';
+
+      await user.keyboard(steps);
+      expect(getHighlighted()).toBe('Reply time');
+
+      const [leads, ...others] = GROUPS;
+
+      rerender(
+        <GroupedSelect
+          value={value}
+          options={renderGroups([
+            { ...leads, options: [...leads.options, 'Source', 'Tags'] },
+            ...others,
+          ])}
+        />
+      );
+      expect(getHighlighted()).toBe('Reply time');
+      await user.keyboard('{ArrowDown}');
+      expect(getHighlighted()).toBe('Contact name');
+    }
+  );
+
+  it('should accept a wrapper with the prop item inside a group', async () => {
+    const onChange = jest.fn();
+    const user = userEvent.setup();
+
+    const Wrapper = ({ item }: { item: SelectItem }) => (
+      <Select.Item theme={SelectItemTheme} item={item} />
+    );
+
+    render(
+      <GroupedSelect
+        onChange={onChange}
+        options={
+          <Select.Group theme={SelectGroupTheme} title="Leads">
+            <Wrapper item={createItem('Date')} />
+            <Wrapper item={createItem('Stage')} />
+          </Select.Group>
+        }
+      />
+    );
+    await user.keyboard('{ArrowUp}{Enter}');
+    expect(onChange.mock.calls).toEqual([[createItem('Stage')]]);
+  });
+
+  it('should render the other children of a group after its options', () => {
+    render(
+      <GroupedSelect
+        options={
+          <Select.Group theme={SelectGroupTheme} title="Leads">
+            <span>Footer of the group</span>
+            <Select.Item theme={SelectItemTheme} item={createItem('Date')} />
+          </Select.Group>
+        }
+      />
+    );
+
+    expect(screen.getByRole('group')).toHaveTextContent(
+      'LeadsDateFooter of the group'
+    );
+    expect(getOptionNames()).toEqual(['Date']);
+  });
+
+  it('should name the group by its title in a listbox', () => {
+    render(<GroupedSelect />);
+
+    const group = within(screen.getByRole('listbox')).getByRole('group', {
+      name: 'Conversations',
+    });
+
+    expect(within(group).getAllByRole('option')).toHaveLength(2);
+    expect(screen.getByText('Conversations').parentElement).toHaveAttribute(
+      'title',
+      'Conversations'
+    );
+  });
+
+  it('should be a list in a list item without a search field', () => {
+    render(<GroupedSelect hasSearch={false} />);
+
+    const list = screen.getByRole('list', { name: 'Conversations' });
+
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2);
+    expect(list.parentElement).toBe(
+      screen.getByText('Conversations').closest('li')
+    );
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+  });
+
+  describe('outside its place', () => {
+    const group = renderGroups(GROUPS.slice(0, 1));
+
+    beforeEach(() => {
+      jest.spyOn(console, 'error').mockImplementation();
+    });
+
+    it.each([
+      ['a fragment', <React.Fragment key="fragment">{group}</React.Fragment>],
+      [
+        'another group',
+        <Select.Group key="outer" theme={SelectGroupTheme} title="Outer">
+          <Select.Item theme={SelectItemTheme} item={createItem('Date')} />
+          {group}
+        </Select.Group>,
+      ],
+    ])('should throw in %s', (_place, options) => {
+      expect(() => render(<GroupedSelect options={options} />)).toThrow(
+        '`Select.Group` must be a direct child of `Select.Options`'
+      );
+    });
+
+    it('should throw next to the options part', () => {
+      expect(() =>
+        render(
+          <Select theme={SelectRootTheme} isDefaultOpen>
+            <Select.List theme={SelectListTheme}>{group}</Select.List>
+          </Select>
+        )
+      ).toThrow('`Select.Group` must be a direct child of `Select.Options`');
+    });
+  });
+
+  it('should keep working after the last group is gone', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<GroupedSelect />);
+
+    await user.keyboard('{ArrowDown>2/}');
+    act(() => {
+      rerender(
+        <GroupedSelect
+          options={['Date', 'Stage', 'Budget'].map((option) => (
+            <Select.Item
+              key={option}
+              theme={SelectItemTheme}
+              item={createItem(option)}
+            />
+          ))}
+        />
+      );
+    });
+    await user.keyboard('{ArrowDown}');
+    expect(getHighlighted()).toBe('Budget');
+  });
+});

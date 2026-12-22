@@ -60,3 +60,25 @@ const field = (
 ```
 
 Place `Select.EmptyValueItem` directly inside `Select.Options` to offer a selectable empty value. It accepts the same item, theme and children as `Select.Item`. An applied non-empty query hides it even in server mode. `Select.Empty` displays a message when there are zero visible options.
+
+## Groups of options
+
+Wrap options in `Select.Group` to show them under a title. While the list scrolls, up to four titles stay in view: the current group at the top and the next ones at the bottom. A click on a title scrolls the list to its group.
+
+```tsx
+<Select.Options>
+  {groups.map(({ id, title, items }) => (
+    <Select.Group key={id} theme={SelectGroupTheme} title={title}>
+      {items.map((item) => (
+        <Select.Item key={item.value} item={item} theme={SelectItemTheme} />
+      ))}
+    </Select.Group>
+  ))}
+</Select.Options>
+```
+
+- `Select.Group` is a direct child of `Select.Options`, and the options are direct children of the group. A wrapper component or a fragment around them is not recognized.
+- Each `value` is unique in the whole list, not only in its group. Titles can repeat.
+- The search looks through the options, not through the titles. A group without a found option is hidden.
+- Options outside the groups go before the first group, for example `Select.EmptyValueItem`.
+- All groups of a list use the same `--crm-ui-kit-select-group-title-height`: the places of the pinned titles are counted from it.

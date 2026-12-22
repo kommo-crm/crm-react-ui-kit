@@ -9,8 +9,9 @@ export type OptionListProps = Omit<
   'children'
 > & {
   /**
-   * Options of the list, then other content. A direct child with the prop
-   * `item` is an option: `Select.Item` or a wrapper that takes `item`.
+   * Options and groups of the list, then other content. A direct child with
+   * the prop `item` is an option: `Select.Item` or a wrapper that takes `item`.
+   * A direct child `Select.Group` is a group of options.
    * Other children render after the options inside the scroll area.
    * The index of an option is its position among the shown options.
    */

@@ -6,6 +6,7 @@ import type { EmptyValueItem } from './components/Item';
 import { ItemProps } from './components/Item/Item.props';
 import { ListProps } from './components/List/List.props';
 import { OptionListProps } from './components/OptionList/OptionList.props';
+import { type SelectGroupProps } from './components/Group/Group.props';
 import { SelectSearchProps } from './components/Search/Search.props';
 import { SelectLoadingProps } from './components/Loading/Loading.props';
 import { SelectErrorProps } from './components/Error/Error.props';
@@ -132,6 +133,12 @@ export type SelectType = React.ForwardRefExoticComponent<
    */
   Options: React.ForwardRefExoticComponent<
     OptionListProps & React.RefAttributes<HTMLUListElement>
+  >;
+  /**
+   * Named group of options, a direct child of `Select.Options`.
+   */
+  Group: React.ForwardRefExoticComponent<
+    SelectGroupProps & React.RefAttributes<HTMLLIElement>
   >;
   /**
    * Search field inside the list box: applies the query to the options.

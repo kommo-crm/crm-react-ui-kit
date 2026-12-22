@@ -1,5 +1,6 @@
 import React, {
   forwardRef,
+  type ReactElement,
   type ReactNode,
   useCallback,
   useContext,
@@ -15,6 +16,15 @@ import { useKeyboardListNavigation } from '@kommo-crm/react-hooks';
 import { CustomScrollClassName } from '@ui-kit/stylesheets/utils/BaseClasses';
 
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
+
+import {
+  collectOptionGroups,
+  getPinnedTitlesCount,
+  type IndexedOption,
+  useGroupTitles,
+} from '@ui-kit/lib/optionGroups';
+
+import { type CrmUiKitCSSProperties } from '@ui-kit/lib/theme';
 
 import { mergeRefs } from '@ui-kit/lib/utils';
 
@@ -36,6 +46,9 @@ import {
   SelectStatusContext,
 } from '../Content/Content.context';
 
+import { SelectGroup, type SelectGroupProps } from '../Group';
+import { GroupSlotContext } from '../Group/Group.context';
+
 import { EmptyValueItem } from '../Item';
 import { ItemSlotContext } from '../Item/Item.context';
 
@@ -45,6 +58,9 @@ import { OptionListProps } from './OptionList.props';
 import s from './OptionList.module.css';
 
 type L = HTMLUListElement;
+
+const isGroup = (child: ReactNode): child is ReactElement<SelectGroupProps> =>
+  React.isValidElement(child) && child.type === SelectGroup;
 
 export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const { children, className, id, onLoadMore, ...rest } = props;
@@ -109,41 +125,51 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   }, [query, filter]);
 
   /**
-   * The index of an option is its position among the shown options:
-   * the navigation finds an option by `li:nth-child`. Children that are
-   * not options render after the `ul`.
+   * The index of an option is its position among the shown options, through
+   * the groups. Children that are neither options nor groups render after
+   * the `ul`.
    */
   const {
-    options,
+    entries,
     rest: restChildren,
+    groupsCount,
+    hasGroups,
     items,
     itemsMap,
   } = useMemo(() => {
-    const map = new Map<SelectItem['value'], number>();
-    const shown: OptionElement[] = [];
-    const others: ReactNode[] = [];
-
-    React.Children.toArray(isHidden ? null : children).forEach((child) => {
-      if (!isOption(child)) {
-        others.push(child);
-      } else if (
-        !(hasQuery && child.type === EmptyValueItem) &&
-        (!matches || matches(child.props.item))
-      ) {
-        map.set(child.props.item.value, shown.length);
-        shown.push(child);
-      }
+    const { options, ...collected } = collectOptionGroups({
+      children,
+      isOption,
+      isGroup,
+      isShown: (option: OptionElement) =>
+        !isHidden &&
+        !(hasQuery && option.type === EmptyValueItem) &&
+        (!matches || matches(option.props.item)),
     });
 
     return {
-      options: shown,
-      rest: others,
-      items: shown.map((child) => ({ ...child.props.item })),
-      itemsMap: map,
+      ...collected,
+      items: options.map((option) => ({ ...option.props.item })),
+      itemsMap: new Map<SelectItem['value'], number>(
+        options.map((option, index) => [option.props.item.value, index])
+      ),
     };
   }, [children, hasQuery, isHidden, matches]);
 
+  const { updateTitles, scrollToGroup, scrollToOption } = useGroupTitles({
+    viewportRef,
+    listRef,
+    entries,
+  });
+
   const handleHoveredIndexChange = (index: number) => {
+    if (hasGroups) {
+      scrollToOption(index);
+      onHoveredIndexChange(index);
+
+      return;
+    }
+
     const viewport = viewportRef.current;
     const option = listRef.current?.children[index];
 
@@ -179,8 +205,32 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     [onChange, items]
   );
 
+  const valueIndex = value ? itemsMap.get(value.value) : undefined;
+
+  /**
+   * Flag, the hook has highlighted the value on open and Select knows
+   * the highlight.
+   */
+  const isHighlightSharedRef = useRef(false);
+
+  /**
+   * A value that is gone from the children highlights nothing:
+   * without an index the hook would highlight the first option.
+   * With a query the highlight is the one of the Select: the query
+   * moves it to the first found option, not to the value.
+   *
+   * With groups the highlight of the Select counts from the first one on:
+   * a new portion can move the value to another index, and the hook would
+   * take the highlight back to it.
+   */
+  const hoveredIndexOfHook =
+    value && !query && !(hasGroups && isHighlightSharedRef.current)
+      ? (valueIndex ?? -1)
+      : hoveredIndex;
+
   const {
     onKeyDown: navigate,
+    updateHoveredIndex,
     updateListPosition,
     currentHoveredIndex,
   } = useKeyboardListNavigation({
@@ -192,16 +242,25 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
      * Look up options only in this list.
      */
     listRef,
-    /**
-     * A value that is gone from the children highlights nothing:
-     * without an index the hook would highlight the first option.
-     * With a query the highlight is the one of the Select: the query
-     * moves it to the first found option, not to the value.
-     */
-    hoveredIndex:
-      value && !query ? (itemsMap.get(value.value) ?? -1) : hoveredIndex,
+    hoveredIndex: hoveredIndexOfHook,
     onHoveredIndexChange: handleHoveredIndexChange,
   });
+
+  useEffect(() => {
+    isHighlightSharedRef.current = true;
+  }, []);
+
+  /**
+   * Highlights an option and scrolls to it. The hook finds an option by
+   * `li:nth-child`, which does not count through the groups.
+   */
+  const highlightOption = (index: number) => {
+    if (!hasGroups) {
+      updateListPosition(index);
+    } else if (index < items.length) {
+      updateHoveredIndex(index);
+    }
+  };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
     if (isComposingKey(event)) {
@@ -214,6 +273,24 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       if (items[currentHoveredIndex]) {
         handleItemSelect(currentHoveredIndex);
       }
+
+      return;
+    }
+
+    if (hasGroups && event.code === 'ArrowDown') {
+      event.preventDefault();
+      highlightOption(
+        currentHoveredIndex < items.length - 1 ? currentHoveredIndex + 1 : 0
+      );
+
+      return;
+    }
+
+    if (hasGroups && event.code === 'ArrowUp') {
+      event.preventDefault();
+      highlightOption(
+        currentHoveredIndex > 0 ? currentHoveredIndex - 1 : items.length - 1
+      );
 
       return;
     }
@@ -241,10 +318,10 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
    * `Select.Empty` shows its row when no option is shown.
    */
   useLayoutEffect(() => {
-    setOptionsCount(options.length);
+    setOptionsCount(items.length);
 
     return () => setOptionsCount(null);
-  }, [options.length, setOptionsCount]);
+  }, [items.length, setOptionsCount]);
 
   /**
    * Number of the mounted `Select.LoadingMore`. A ref, not a state:
@@ -322,6 +399,16 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const isHighlightPendingRef = useRef(false);
 
   /**
+   * Options that the highlight was set for last; null – they were hidden.
+   */
+  const highlightedMapRef = useRef<typeof itemsMap | null>(null);
+
+  /**
+   * Value of the highlighted option.
+   */
+  const highlightedValueRef = useRef<SelectItem['value']>();
+
+  /**
    * A new query highlights the first found option, an empty one the value,
    * as on open. It runs before the browser paints, so Enter after
    * `flushSync` in the search field selects from the new options.
@@ -346,29 +433,84 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       }
     }
 
-    if (!isHighlightPendingRef.current || isHidden) {
+    if (isHidden) {
+      highlightedMapRef.current = null;
+
       return;
     }
 
-    isHighlightPendingRef.current = false;
+    let highlightedIndex = hoveredIndex;
 
-    const valueIndex = value ? itemsMap.get(value.value) : undefined;
+    if (isHighlightPendingRef.current) {
+      isHighlightPendingRef.current = false;
+      highlightedIndex = query || valueIndex === undefined ? 0 : valueIndex;
+      highlightOption(highlightedIndex);
+    } else if (hasGroups && highlightedMapRef.current !== itemsMap) {
+      /**
+       * A new portion can add options to a group in the middle: the highlight
+       * stays on its option, not on its index. Options that show for the first
+       * time or again scroll to it.
+       */
+      const nextIndex =
+        highlightedValueRef.current === undefined
+          ? valueIndex
+          : itemsMap.get(highlightedValueRef.current);
 
-    updateListPosition(query || valueIndex === undefined ? 0 : valueIndex);
+      if (nextIndex !== undefined) {
+        highlightedIndex = nextIndex;
+
+        if (highlightedMapRef.current === null) {
+          highlightOption(nextIndex);
+        } else {
+          onHoveredIndexChange(nextIndex);
+        }
+      }
+    }
+
+    highlightedMapRef.current = itemsMap;
+    highlightedValueRef.current = items[highlightedIndex]?.value;
   });
 
-  const optionElements = useMemo(
-    () =>
-      options.map((option, index) => (
-        <ItemSlotContext.Provider
-          key={option.key}
-          value={{ index, id: isListbox ? getOptionId(listId, index) : null }}
+  const optionElements = useMemo(() => {
+    const renderOption = ({ option, index }: IndexedOption<OptionElement>) => (
+      <ItemSlotContext.Provider
+        key={option.key}
+        value={{ index, id: isListbox ? getOptionId(listId, index) : null }}
+      >
+        {option}
+      </ItemSlotContext.Provider>
+    );
+
+    return entries.map((entry) =>
+      entry.type === 'option' ? (
+        renderOption(entry)
+      ) : (
+        <GroupSlotContext.Provider
+          key={entry.group.key}
+          value={{
+            index: entry.index,
+            options: entry.options.map(renderOption),
+            rest: entry.rest,
+            isListbox,
+            scrollToGroup,
+          }}
         >
-          {option}
-        </ItemSlotContext.Provider>
-      )),
-    [options, isListbox, listId]
-  );
+          {entry.group}
+        </GroupSlotContext.Provider>
+      )
+    );
+  }, [entries, isListbox, listId, scrollToGroup]);
+
+  const pinnedTitlesStyle: CrmUiKitCSSProperties = {
+    '--crm-ui-kit-option-groups-pinned-count': String(
+      getPinnedTitlesCount(groupsCount)
+    ),
+  };
+
+  const handleScroll = () => {
+    updateTitles();
+    handleLoadMore();
+  };
 
   /**
    * A press on the scrollbar targets the scroll area itself. It keeps the focus
@@ -399,9 +541,12 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   return (
     <div
       ref={viewportRef}
-      className={cx(s.viewport, CustomScrollClassName)}
+      className={cx(s.viewport, CustomScrollClassName, {
+        [s.grouped]: hasGroups,
+      })}
+      style={hasGroups ? pinnedTitlesStyle : undefined}
       tabIndex={-1}
-      onScroll={handleLoadMore}
+      onScroll={handleScroll}
     >
       <ul
         {...rest}
