@@ -40,9 +40,9 @@ export const DatePickerPlayground = ({
             {withCustomTrigger ? (
               <button type="button">Reschedule</button>
             ) : (
-              <DatePicker.Button format={format} aria-label="Date">
-                <DatePicker.Button.Icon />
-                <DatePicker.Button.Value />
+              <DatePicker.Button aria-label="Date">
+                <DatePicker.Icon />
+                <DatePicker.Value format={format} />
               </DatePicker.Button>
             )}
           </DatePicker.Trigger>

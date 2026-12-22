@@ -14,6 +14,8 @@ import { Content } from './components/Content/Content';
 import { usePickerPopup } from './usePickerPopup';
 import { Trigger } from './components/Trigger/Trigger';
 import { Button } from './components/Button/Button';
+import { Icon } from './components/Icon/Icon';
+import { Value } from './components/Value/Value';
 import { calendarBounds, isDay, isRange, selectionEnds } from './dates';
 
 import s from './DatePicker.module.css';
@@ -119,6 +121,8 @@ Root.displayName = 'DatePicker';
 export const DatePicker = Object.assign(Root, {
   Trigger,
   Button,
+  Icon,
+  Value,
   Content,
   Calendar,
 });

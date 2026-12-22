@@ -130,7 +130,7 @@ const expectMockupLayout = async (
 ) => {
   const colors = COLORS[appearance];
   const icon = field.locator('svg');
-  const value = field.locator('span').first();
+  const value = field.locator('span').last();
   const calendar = dialog.getByRole('group');
   const previous = dialog.getByRole('button', { name: 'Previous month' });
   const next = dialog.getByRole('button', { name: 'Next month' });
@@ -575,7 +575,7 @@ test.describe('DatePicker', () => {
     const calendar = page.getByRole('dialog').getByRole('group');
     const today = page.getByRole('button', { name: '2026-10-04' });
 
-    await expect(field.locator('span').first()).toHaveText('');
+    await expect(field.locator('span').last()).toHaveText('');
     expect(await offsetIn(field, field)).toEqual([0, 0, 239, 35]);
     expect(await offsetIn(field.locator('svg'), field)).toEqual([
       10, 12, 11, 11,

@@ -1,6 +1,6 @@
 import type { Selection } from '../../DatePicker.props';
 
-import type { DatePickerFormat } from './Button.props';
+import type { DatePickerFormat } from './Value.props';
 
 const formatDay = (date: string, format: DatePickerFormat) => {
   const [year, month, day] = date.split('-');

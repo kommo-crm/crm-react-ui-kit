@@ -1,11 +1,4 @@
-import type { ComponentPropsWithoutRef } from 'react';
-
-export type DatePickerFormat =
-  | 'DD.MM.YYYY'
-  | 'DD/MM/YYYY'
-  | 'MM/DD/YYYY'
-  | 'YYYY/MM/DD'
-  | 'YYYY-MM-DD';
+import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 
 /**
  * className, ref and native attributes target the button. Pass `aria-label`,
@@ -14,11 +7,10 @@ export type DatePickerFormat =
 export interface DatePickerButtonProps
   extends Omit<
     ComponentPropsWithoutRef<'button'>,
-    'type' | 'value' | 'defaultValue' | 'onChange'
+    'type' | 'value' | 'defaultValue' | 'onChange' | 'children'
   > {
   /**
-   * Format used for each confirmed date.
-   * @default 'DD.MM.YYYY'
+   * Content of the field, typically `DatePicker.Icon` and `DatePicker.Value`.
    */
-  format?: DatePickerFormat;
+  children: ReactNode;
 }

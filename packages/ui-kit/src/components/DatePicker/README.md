@@ -34,7 +34,10 @@ const labels = {
   defaultValue="2026-10-06"
 >
   <DatePicker.Trigger asChild>
-    <DatePicker.Button aria-label="Travel date" format="MM/DD/YYYY" />
+    <DatePicker.Button aria-label="Travel date">
+      <DatePicker.Icon />
+      <DatePicker.Value format="MM/DD/YYYY" />
+    </DatePicker.Button>
   </DatePicker.Trigger>
   <DatePicker.Content aria-label="Choose a travel date">
     <DatePicker.Calendar />
@@ -46,18 +49,18 @@ const labels = {
 
 `DatePicker.Trigger` renders a button. Pass text, an icon or both as children. With `asChild`, supply one focusable button component that forwards its props and ref. An icon-only trigger needs an accessible name. The trigger anchors the dialog and receives focus after selection or Escape.
 
-`DatePicker.Button` is the supplied button styled as a field. Activate it to pick from the calendar. Typing and pasting leave the value unchanged. Its default contents are a decorative icon and the formatted selection. Use the parts to change their order or omit the icon.
+`DatePicker.Button` is the supplied button styled as a field. Activate it to pick from the calendar. Typing and pasting leave the value unchanged. Compose it from `DatePicker.Icon`, a decorative calendar icon, and `DatePicker.Value`, the formatted selection. Change their order or omit the icon as needed. Children of either part replace its icon or text.
 
 ```tsx
 <DatePicker.Trigger asChild>
-  <DatePicker.Button aria-label="Reporting period" format="YYYY-MM-DD">
-    <DatePicker.Button.Value />
-    <DatePicker.Button.Icon />
+  <DatePicker.Button aria-label="Reporting period">
+    <DatePicker.Value format="YYYY-MM-DD" />
+    <DatePicker.Icon />
   </DatePicker.Button>
 </DatePicker.Trigger>
 ```
 
-Pass the user's date format to `format` of `DatePicker.Button`. Supported formats are `DD.MM.YYYY` (default), `DD/MM/YYYY`, `MM/DD/YYYY`, `YYYY/MM/DD` and `YYYY-MM-DD`. Changing the format reformats both ends of a range and preserves the selection. A range uses the separator `-`. The field is visually empty when its value is null.
+`DatePicker.Value` also works in your own trigger, where it inherits the text color and font. Pass the user's date format to its `format` prop. Supported formats are `DD.MM.YYYY` (default), `DD/MM/YYYY`, `MM/DD/YYYY`, `YYYY/MM/DD` and `YYYY-MM-DD`. Changing the format reformats both ends of a range and preserves the selection. A range uses the separator `-`. The field is visually empty when its value is null.
 
 ## Selection and calendar
 

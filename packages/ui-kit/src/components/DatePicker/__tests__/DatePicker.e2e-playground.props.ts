@@ -1,10 +1,10 @@
 import type { Appearance } from '@ui-kit/lib/appearance';
 
-import type { DatePickerProps, DatePickerButtonProps } from '..';
+import type { DatePickerProps, DatePickerValueProps } from '..';
 
 export interface PlaygroundProps
   extends Partial<Pick<DatePickerProps, 'labels'>>,
-    Pick<DatePickerButtonProps, 'format'> {
+    Pick<DatePickerValueProps, 'format'> {
   /**
    * Theme appearance rendered by the test playground.
    */

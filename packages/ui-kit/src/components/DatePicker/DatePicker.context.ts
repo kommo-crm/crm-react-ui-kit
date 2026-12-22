@@ -8,3 +8,8 @@ export const [DatePickerProvider, useDatePicker] =
   createComponentContext<PickerState>('DatePicker');
 
 export const InDatePickerContent = createContext(false);
+
+/**
+ * Id that `DatePicker.Button` gives to the value inside it.
+ */
+export const ButtonValueId = createContext<string | undefined>(undefined);

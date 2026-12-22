@@ -31,6 +31,18 @@ describe('DatePicker', () => {
   itFollowsComponentContract({
     component: DatePicker.Button,
     displayName: 'DatePicker.Button',
+    props: { children: 'Date' },
+    wrapper,
+  });
+  itFollowsComponentContract({
+    component: DatePicker.Icon,
+    displayName: 'DatePicker.Icon',
+    props: {},
+    wrapper,
+  });
+  itFollowsComponentContract({
+    component: DatePicker.Value,
+    displayName: 'DatePicker.Value',
     props: {},
     wrapper,
   });
@@ -58,7 +70,9 @@ describe('DatePicker', () => {
           onChange={onChange}
         >
           <DatePicker.Trigger asChild>
-            <DatePicker.Button aria-label="Period" />
+            <DatePicker.Button aria-label="Period">
+              <DatePicker.Value />
+            </DatePicker.Button>
           </DatePicker.Trigger>
           <DatePicker.Content id="period-dialog">
             <DatePicker.Calendar />
@@ -158,7 +172,9 @@ describe('DatePicker', () => {
         value={{ start: '2024-02-01', end: '2024-02-02' }}
         onChange={onChange}
       >
-        <DatePicker.Button aria-label="Period" />
+        <DatePicker.Button aria-label="Period">
+          <DatePicker.Value />
+        </DatePicker.Button>
         <DatePicker.Calendar />
       </DatePicker>
     );
@@ -180,7 +196,7 @@ describe('DatePicker', () => {
     const onChange = jest.fn();
     const field = (
       date: string,
-      format: React.ComponentProps<typeof DatePicker.Button>['format']
+      format: React.ComponentProps<typeof DatePicker.Value>['format']
     ) => (
       <DatePicker
         theme={DatePickerPrimaryTheme}
@@ -188,12 +204,8 @@ describe('DatePicker', () => {
         value={date}
         onChange={onChange}
       >
-        <DatePicker.Button
-          aria-label="Travel date"
-          format={format}
-          aria-describedby="tip"
-        >
-          <DatePicker.Button.Value />
+        <DatePicker.Button aria-label="Travel date" aria-describedby="tip">
+          <DatePicker.Value format={format} />
         </DatePicker.Button>
         <span id="tip">Check out</span>
       </DatePicker>
@@ -273,7 +285,9 @@ describe('DatePicker', () => {
         labels={ENGLISH_LABELS}
         defaultValue="2024-01-31"
       >
-        <DatePicker.Button aria-label="Day" />
+        <DatePicker.Button aria-label="Day">
+          <DatePicker.Value />
+        </DatePicker.Button>
         <DatePicker.Calendar />
       </DatePicker>
     );
@@ -422,10 +436,14 @@ describe('DatePicker', () => {
         defaultValue="2026-10-06"
       >
         <DatePicker.Trigger asChild>
-          <DatePicker.Button />
+          <DatePicker.Button>
+            <DatePicker.Value />
+          </DatePicker.Button>
         </DatePicker.Trigger>
         <DatePicker.Trigger asChild>
-          <DatePicker.Button aria-label="Due date" />
+          <DatePicker.Button aria-label="Due date">
+            <DatePicker.Value />
+          </DatePicker.Button>
         </DatePicker.Trigger>
       </DatePicker>
     );
@@ -500,7 +518,9 @@ describe('DatePicker', () => {
           defaultValue="2026-10-06"
         >
           <DatePicker.Trigger asChild>
-            <DatePicker.Button id="travel" />
+            <DatePicker.Button id="travel">
+              <DatePicker.Value />
+            </DatePicker.Button>
           </DatePicker.Trigger>
         </DatePicker>
       </>
@@ -509,5 +529,31 @@ describe('DatePicker', () => {
     expect(
       screen.getByRole('button', { name: 'Travel date' })
     ).toHaveAccessibleDescription('06.10.2026');
+  });
+
+  it('shows the date in a custom trigger and replaces the default icon and text', () => {
+    const picker = (text?: string) => (
+      <DatePicker
+        theme={DatePickerPrimaryTheme}
+        labels={ENGLISH_LABELS}
+        defaultValue="2026-10-06"
+      >
+        <DatePicker.Trigger>
+          <DatePicker.Icon>
+            <svg data-testid="custom-icon" />
+          </DatePicker.Icon>
+          Due <DatePicker.Value format="MM/DD/YYYY">{text}</DatePicker.Value>
+        </DatePicker.Trigger>
+      </DatePicker>
+    );
+    const { rerender } = render(picker());
+
+    expect(
+      screen.getByRole('button', { name: 'Due 10/06/2026' })
+    ).toBeVisible();
+    expect(screen.getByRole('button').querySelectorAll('svg')).toHaveLength(1);
+    expect(screen.getByTestId('custom-icon')).toBeInTheDocument();
+    rerender(picker('Oct 6'));
+    expect(screen.getByRole('button', { name: 'Due Oct 6' })).toBeVisible();
   });
 });

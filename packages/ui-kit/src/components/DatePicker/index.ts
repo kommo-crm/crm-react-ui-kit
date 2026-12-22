@@ -9,8 +9,10 @@ export type {
 export { DatePickerPrimaryTheme } from './DatePicker.themes';
 export type { DatePickerContentProps } from './components/Content/Content.props';
 export type { DatePickerCalendarProps } from './components/Calendar/Calendar.props';
+export type { DatePickerButtonProps } from './components/Button/Button.props';
+export type { DatePickerIconProps } from './components/Icon/Icon.props';
 export type {
-  DatePickerButtonProps,
   DatePickerFormat,
-} from './components/Button/Button.props';
+  DatePickerValueProps,
+} from './components/Value/Value.props';
 export type { DatePickerTriggerProps } from './components/Trigger/Trigger.props';

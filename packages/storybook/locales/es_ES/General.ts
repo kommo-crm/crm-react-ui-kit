@@ -2,9 +2,12 @@ export default {
   'Choose a travel date': 'Seleccionar una fecha de viaje',
   'datepicker-trigger-as-child':
     'Usa un único hijo que admite el foco y reenvía sus props y su ref. Por defecto, el disparador se muestra como un botón.',
-  'datepicker-button-slots':
-    '`Button.Icon` muestra el icono del calendario e `Button.Value` muestra la fecha seleccionada. El campo de solo lectura incluye ambas partes por defecto.',
-  'datepicker-button-format':
+  'datepicker-button-children':
+    'Contenido del campo, habitualmente `DatePicker.Icon` y `DatePicker.Value`.',
+  'datepicker-icon-children': 'Icono que se muestra en lugar del calendario.',
+  'datepicker-value-children':
+    'Texto que se muestra en lugar de la selección con formato.',
+  'datepicker-value-format':
     'Formato de visualización de la fecha seleccionada y de ambos extremos de un intervalo. Los valores de selección mantienen el formato YYYY-MM-DD.',
   'datepicker-content-label': 'Nombre accesible del diálogo.',
   'datepicker-content-children':

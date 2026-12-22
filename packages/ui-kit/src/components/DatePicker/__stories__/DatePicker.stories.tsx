@@ -40,9 +40,9 @@ const labels = {
 
 <DatePicker theme={DatePickerPrimaryTheme} labels={labels} defaultValue="2026-10-06">
   <DatePicker.Trigger asChild>
-    <DatePicker.Button aria-label="${i18n.t('Travel date')}" format="DD.MM.YYYY">
-      <DatePicker.Button.Icon />
-      <DatePicker.Button.Value />
+    <DatePicker.Button aria-label="${i18n.t('Travel date')}">
+      <DatePicker.Icon />
+      <DatePicker.Value format="DD.MM.YYYY" />
     </DatePicker.Button>
   </DatePicker.Trigger>
   <DatePicker.Content aria-label="${i18n.t('Choose a travel date')}">
@@ -69,8 +69,20 @@ export const PUBLIC_API = `
 
 | ${i18n.t('Name')} | ${i18n.t('Default')} | ${i18n.t('Description')} |
 | --- | --- | --- |
-| \`format\` | \`'DD.MM.YYYY'\` | ${i18n.t('datepicker-button-format')} ${formats.map((format) => `\`${format}\``).join(', ')}. |
-| \`children\` | \`Button.Icon\`, \`Button.Value\` | ${i18n.t('datepicker-button-slots')} |
+| \`children\` | — | ${i18n.t('datepicker-button-children')} |
+
+### \`DatePicker.Icon\`
+
+| ${i18n.t('Name')} | ${i18n.t('Default')} | ${i18n.t('Description')} |
+| --- | --- | --- |
+| \`children\` | — | ${i18n.t('datepicker-icon-children')} |
+
+### \`DatePicker.Value\`
+
+| ${i18n.t('Name')} | ${i18n.t('Default')} | ${i18n.t('Description')} |
+| --- | --- | --- |
+| \`format\` | \`'DD.MM.YYYY'\` | ${i18n.t('datepicker-value-format')} ${formats.map((format) => `\`${format}\``).join(', ')}. |
+| \`children\` | — | ${i18n.t('datepicker-value-children')} |
 
 ### \`DatePicker.Content\`
 
@@ -94,9 +106,9 @@ const renderPicker = (
   return (
     <DatePicker {...props}>
       <DatePicker.Trigger asChild>
-        <DatePicker.Button aria-label={i18n.t('Travel date')} format={format}>
-          <DatePicker.Button.Icon />
-          <DatePicker.Button.Value />
+        <DatePicker.Button aria-label={i18n.t('Travel date')}>
+          <DatePicker.Icon />
+          <DatePicker.Value format={format} />
         </DatePicker.Button>
       </DatePicker.Trigger>
       <DatePicker.Content aria-label={i18n.t('Choose a travel date')}>
@@ -148,9 +160,9 @@ export const Default: StoryObj<typeof meta> = {
     format: {
       control: 'select',
       options: formats,
-      description: i18n.t('datepicker-button-format'),
+      description: i18n.t('datepicker-value-format'),
       table: {
-        category: 'DatePicker.Button',
+        category: 'DatePicker.Value',
         defaultValue: { summary: 'DD.MM.YYYY' },
       },
     },
