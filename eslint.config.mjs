@@ -22,6 +22,7 @@ const WARN_UNTIL_FIXED = 'warn';
 
 /**
  * Tool directives and build annotations depend on their original comment syntax.
+ * The `@uikit-v2` marker stays out of JSDoc, which is published in the prop docs.
  */
 const commentDirectives = [
   /^(?:eslint(?:$|\s|-disable\b|-enable\b|-env\b)|(?:globals?|exported)\s)/,
@@ -31,6 +32,7 @@ const commentDirectives = [
   /^[#@]\s*source(?:Mapping)?URL=/,
   /^(?:[#@]__(?:PURE|NO_SIDE_EFFECTS)__|webpack[A-Z]\w*\s*:|@vite-ignore\b)/,
   /^@(?:license|preserve)\b/,
+  /^@uikit-v2 Issue: #\d+\s*$/,
 ];
 
 /**
@@ -708,12 +710,27 @@ export default tseslint.config(
             meta: {
               type: 'layout',
               schema: [],
-              messages: { useBlock: 'Use a multi-line JSDoc comment.' },
+              messages: {
+                useBlock: 'Use a multi-line JSDoc comment.',
+                markerInJsdoc:
+                  'Write the marker as `// @uikit-v2 Issue: #N`: JSDoc is published in the prop docs.',
+              },
             },
             create: (context) => ({
               Program: () => {
                 for (const comment of context.sourceCode.getAllComments()) {
                   if (comment.type !== 'Line' && comment.type !== 'Block') {
+                    continue;
+                  }
+
+                  if (
+                    comment.type === 'Block' &&
+                    /^\s*\*\s*@uikit-v2\b/m.test(comment.value)
+                  ) {
+                    context.report({
+                      loc: comment.loc,
+                      messageId: 'markerInJsdoc',
+                    });
                     continue;
                   }
 
