@@ -12,6 +12,10 @@ interface PickerColorContext {
    */
   hsv: HsvColor;
   /**
+   * Starts a user action: its first color is compared with the shown one.
+   */
+  begin: () => void;
+  /**
    * Applies coordinates selected by the user.
    */
   select: (color: HsvColor) => void;
@@ -23,7 +27,8 @@ interface PickerColorContext {
  */
 interface PickerPopupContext {
   /**
-   * Trigger node used as the popup anchor.
+   * Trigger node used as the popup anchor;
+   * null — no trigger is mounted, as with inline controls.
    */
   anchor: HTMLElement | null;
   /**
@@ -31,7 +36,7 @@ interface PickerPopupContext {
    */
   setAnchor: (node: HTMLElement | null) => void;
   /**
-   * Actual visibility, including controlled state.
+   * Flag, the popup is shown, in either mode.
    */
   open: boolean;
   /**

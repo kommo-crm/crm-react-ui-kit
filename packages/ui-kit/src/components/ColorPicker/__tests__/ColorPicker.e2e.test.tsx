@@ -121,27 +121,17 @@ const box = async (locator: Locator) => {
   return rect!;
 };
 
-for (const props of popupCases) {
-  test.describe('ColorPicker', () => {
-    test(
-      prettyProps(props),
-      async ({ mount, page, appearance, expectScreenshotClippedToContent }) => {
-        await mount(
-          <ColorPickerPlaygroundItem appearance={appearance} props={props} />
-        );
-        await expect(page.getByRole('dialog')).toBeVisible();
-        await blur(page);
-        await expectScreenshotClippedToContent();
-      }
-    );
-  });
-}
+const snapshotCases = [
+  ...popupCases.map((props) => ({ props, appearances: undefined })),
+  ...chromiumCases,
+];
 
-for (const { props, appearances } of chromiumCases) {
+for (const { props, appearances } of snapshotCases) {
   test.describe('ColorPicker', () => {
     test.skip(
       ({ browserName, appearance }) =>
-        browserName !== 'chromium' || !appearances.includes(appearance),
+        appearances !== undefined &&
+        (browserName !== 'chromium' || !appearances.includes(appearance)),
       'A new case of ColorPicker is snapshotted in one browser'
     );
 
@@ -749,7 +739,11 @@ test.describe('ColorPicker Touch', () => {
 
     const cdp = await page.context().newCDPSession(page);
     const rangeBox = await box(controls(page).range);
-    const x = rangeBox.x + rangeBox.width + 100;
+    /**
+     * Starts in the gap between the range and the slider:
+     * inside the picker, outside the controls.
+     */
+    const x = rangeBox.x + rangeBox.width + 5;
     const y = rangeBox.y + rangeBox.height;
 
     await cdp.send('Input.dispatchTouchEvent', {
@@ -818,7 +812,7 @@ test.describe('ColorPicker Controlled Open', () => {
   });
 });
 
-test.describe('ColorPicker Measurements', () => {
+test.describe('ColorPicker Pointer Focus', () => {
   test('pointer focus on hex has no outline', async ({
     mount,
     page,

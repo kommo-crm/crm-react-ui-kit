@@ -9,8 +9,8 @@ import s from '../../ColorPicker.styles';
 
 export const Range = forwardRef<HTMLDivElement, ColorPickerRangeProps>(
   ({ className, style, ...rest }, ref) => {
-    const { hsv, select } = usePickerColor('ColorPicker.Range');
-    const drag = useColorDrag(rest, (x, y) =>
+    const { hsv, begin, select } = usePickerColor('ColorPicker.Range');
+    const drag = useColorDrag(rest, begin, (x, y) =>
       select({ ...hsv, saturation: x, brightness: 1 - y })
     );
 

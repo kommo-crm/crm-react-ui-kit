@@ -184,8 +184,9 @@
 }
 /**
  * Relies on the private markup of Input: its theme has no variables for the
- * font and the left padding, and its `.input` rule may load after this file.
- * The element selector outranks it; a renamed or rewrapped input in Input breaks it.
+ * font family, the weight and the left padding, and its `.input` rule may
+ * load after this file. The element selector outranks it; a renamed or
+ * rewrapped input in Input breaks it. A consumer overrides it with `.x input`.
  */
 .hex input {
   min-width: 0;

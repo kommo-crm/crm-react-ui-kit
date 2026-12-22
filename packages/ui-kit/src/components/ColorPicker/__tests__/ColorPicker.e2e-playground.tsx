@@ -74,7 +74,8 @@ export interface ColorPickerPlaygroundProps {
    */
   slot?: 'before' | 'after';
   /**
-   * Text of the form content; a long one wraps inside the popup.
+   * Text of the form content;
+   * a long one widens the popup, wrapping is up to the application.
    */
   slotText?: string;
   /**

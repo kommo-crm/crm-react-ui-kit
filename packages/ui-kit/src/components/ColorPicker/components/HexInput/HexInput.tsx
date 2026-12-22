@@ -31,7 +31,7 @@ export const HexInput = forwardRef<HTMLInputElement, ColorPickerHexInputProps>(
   (props, ref) => {
     const { className, onPointerDown, onBlur, onChange, onKeyDown, ...rest } =
       props;
-    const { hex, hsv, select } = usePickerColor('ColorPicker.HexInput');
+    const { hex, hsv, begin, select } = usePickerColor('ColorPicker.HexInput');
     const { anchor } = usePickerPopup('ColorPicker.HexInput');
     const { inContent: inPopup } = usePickerContent('ColorPicker.HexInput');
     const input = useRef<HTMLInputElement>(null);
@@ -65,6 +65,7 @@ export const HexInput = forwardRef<HTMLInputElement, ColorPickerHexInputProps>(
         const next = normalizeHex('#' + draft.replace(/^#/, ''), hex);
 
         if (next !== hex) {
+          begin();
           select(fromHex(next, hsv));
         }
       }

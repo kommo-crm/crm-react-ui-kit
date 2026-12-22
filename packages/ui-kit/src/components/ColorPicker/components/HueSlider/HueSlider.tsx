@@ -9,8 +9,8 @@ import s from '../../ColorPicker.styles';
 
 export const HueSlider = forwardRef<HTMLDivElement, ColorPickerHueSliderProps>(
   ({ className, ...rest }, ref) => {
-    const { hsv, select } = usePickerColor('ColorPicker.HueSlider');
-    const drag = useColorDrag(rest, (_x, y) =>
+    const { hsv, begin, select } = usePickerColor('ColorPicker.HueSlider');
+    const drag = useColorDrag(rest, begin, (_x, y) =>
       select({ ...hsv, hue: (1 - y) * 360 })
     );
 

@@ -28,12 +28,12 @@ export interface ColorPickerProps
    */
   onChange?: (value: string) => void;
   /**
-   * Controlled visibility of the popup.
+   * Flag, the popup is open; controlled.
    * Passing it at mount makes the visibility controlled for the lifetime of the picker.
    */
   isOpen?: boolean;
   /**
-   * Initial uncontrolled visibility.
+   * Flag, the popup is open at mount; uncontrolled.
    * @default false
    */
   isDefaultOpen?: boolean;

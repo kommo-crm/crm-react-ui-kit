@@ -80,6 +80,14 @@ const Root = forwardRef<HTMLDivElement, ColorPickerProps>((props, ref) => {
     }
   });
 
+  const begin = () => {
+    /**
+     * Forgets a color the owner rejected:
+     * picking it again in a new action reports it again.
+     */
+    shown.current = { hsv, hex };
+  };
+
   const select = (next: typeof hsv) => {
     /**
      * Compares with the last selection, not with this render: several pointer
@@ -130,7 +138,7 @@ const Root = forwardRef<HTMLDivElement, ColorPickerProps>((props, ref) => {
       setContentId={setContentId}
       themeClass={themeClass}
     >
-      <PickerColorProvider hex={hex} hsv={hsv} select={select}>
+      <PickerColorProvider hex={hex} hsv={hsv} begin={begin} select={select}>
         <div {...rest} ref={ref} className={cx(s.root, themeClass, className)}>
           {children}
         </div>

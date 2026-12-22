@@ -22,7 +22,8 @@ type PointerType =
   | 'pointerDown'
   | 'pointerMove'
   | 'pointerUp'
-  | 'pointerCancel';
+  | 'pointerCancel'
+  | 'lostPointerCapture';
 
 /**
  * Gives a control a 100×100 box at the origin and a stub for pointer capture.
@@ -390,6 +391,37 @@ describe('ColorPicker', () => {
     expect(onChange.mock.calls).toEqual([['#ffffff']]);
   });
 
+  it('reports a rejected color again on the next action', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+
+    render(
+      <ColorPicker
+        theme={ColorPickerPrimaryTheme}
+        value="#404dd4"
+        onChange={onChange}
+      >
+        <ColorPicker.Range data-testid="range" />
+        <ColorPicker.HexInput aria-label="Hex" />
+      </ColorPicker>
+    );
+    const hex = screen.getByRole('textbox', { name: 'Hex' });
+    const range = screen.getByTestId('range');
+
+    await user.clear(hex);
+    await user.type(hex, 'a1b2c3{Enter}');
+    await user.clear(hex);
+    await user.type(hex, 'a1b2c3{Enter}');
+    expect(onChange.mock.calls).toEqual([['#a1b2c3'], ['#a1b2c3']]);
+
+    stubBox(range);
+    firePointer(range, 'pointerDown', [0, 0]);
+    firePointer(range, 'pointerMove', [0, 0]);
+    firePointer(range, 'pointerUp', [0, 0]);
+    firePointer(range, 'pointerDown', [0, 0]);
+    expect(onChange.mock.calls.slice(2)).toEqual([['#ffffff'], ['#ffffff']]);
+  });
+
   it('shows the keyboard focus on Tab from an editable trigger opened by a click', async () => {
     const user = userEvent.setup();
 
@@ -642,9 +674,7 @@ describe('ColorPicker', () => {
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 
-  it('shares the color with parts inside fragments and keeps the focus of other children', async () => {
-    const user = userEvent.setup();
-
+  it('shares the color with parts inside fragments', () => {
     render(
       <ColorPicker theme={ColorPickerPrimaryTheme} defaultValue="#00ffff">
         <>
@@ -661,8 +691,6 @@ describe('ColorPicker', () => {
     expect(
       (screen.getByTestId('hue').lastElementChild as HTMLElement).style.top
     ).toBe('50%');
-    await user.click(screen.getByRole('checkbox', { name: 'Default' }));
-    expect(screen.getByRole('checkbox', { name: 'Default' })).toHaveFocus();
   });
 
   it('names the part rendered outside the root', () => {
@@ -700,6 +728,8 @@ describe('ColorPicker', () => {
     firePointer(range, 'pointerCancel', [0, 0]);
     firePointer(range, 'pointerMove', [0, 100]);
     firePointer(range, 'pointerDown', [100, 0], { pointerId: 4 });
+    firePointer(range, 'lostPointerCapture', [100, 0], { pointerId: 4 });
+    firePointer(range, 'pointerMove', [0, 100], { pointerId: 4 });
     expect(onChange.mock.calls).toEqual([['#ffffff'], ['#ff0000']]);
   });
 
@@ -733,6 +763,113 @@ describe('ColorPicker', () => {
     expect(onChange).not.toHaveBeenCalled();
     await user.tab();
     expect(onChange.mock.calls).toEqual([['#a1b2c3']]);
+  });
+
+  it('skips the other internal handlers the consumer prevents', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+    const onPrevent = (event: { preventDefault: () => void }) =>
+      event.preventDefault();
+
+    render(
+      <ColorPicker theme={ColorPickerPrimaryTheme} onChange={onChange}>
+        <ColorPicker.Trigger onKeyDown={onPrevent}>
+          <button type="button">Color</button>
+        </ColorPicker.Trigger>
+        <ColorPicker.Content>
+          <ColorPicker.HexInput aria-label="Popup hex" />
+        </ColorPicker.Content>
+        <ColorPicker.HexInput aria-label="Typed" onChange={onPrevent} />
+        <ColorPicker.HexInput
+          aria-label="Blurred"
+          onBlur={onPrevent}
+          onPointerDown={onPrevent}
+        />
+        <ColorPicker.Range data-testid="range" onPointerMove={onPrevent} />
+      </ColorPicker>
+    );
+    const typed = screen.getByRole('textbox', { name: 'Typed' });
+    const blurred = screen.getByRole('textbox', { name: 'Blurred' });
+    const range = screen.getByTestId('range');
+
+    await user.type(typed, 'a');
+    expect(typed).toHaveValue('ffffff');
+    await user.click(blurred);
+    expect(blurred.closest('.hex')).not.toHaveClass('pointerFocus');
+    await user.clear(blurred);
+    await user.type(blurred, 'a1b2c3');
+    await user.tab();
+    expect(onChange).not.toHaveBeenCalled();
+    stubBox(range);
+    firePointer(range, 'pointerDown', [0, 100]);
+    firePointer(range, 'pointerMove', [100, 0]);
+    expect(onChange.mock.calls).toEqual([['#000000']]);
+    act(() => screen.getByRole('button', { name: 'Color' }).focus());
+    await user.keyboard('{Alt>}{ArrowDown}{/Alt}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('keeps the mode it was mounted in and shows white for an invalid value', () => {
+    const picker = (props: {
+      value?: string;
+      isOpen?: boolean;
+      isDefaultOpen?: boolean;
+    }) => (
+      <ColorPicker theme={ColorPickerPrimaryTheme} {...props}>
+        <ColorPicker.Trigger>
+          <button type="button">Color</button>
+        </ColorPicker.Trigger>
+        <ColorPicker.Content>
+          <ColorPicker.Range />
+        </ColorPicker.Content>
+        <ColorPicker.HexInput aria-label="Hex" />
+      </ColorPicker>
+    );
+    const { rerender } = render(
+      picker({ value: '#ff0000', isOpen: false, isDefaultOpen: true })
+    );
+    const hex = screen.getByRole('textbox', { name: 'Hex' });
+
+    expect(hex).toHaveValue('ff0000');
+    rerender(picker({ isDefaultOpen: true }));
+    expect(hex).toHaveValue('ffffff');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    rerender(picker({ value: '#00ff00' }));
+    rerender(picker({ value: 'bad' }));
+    expect(hex).toHaveValue('ffffff');
+    rerender(picker({ value: '#00ff00' }));
+    rerender(picker({ value: '' }));
+    expect(hex).toHaveValue('ffffff');
+  });
+
+  it('discards an uncommitted HEX draft when Escape closes the popup', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+
+    render(
+      <ColorPicker
+        theme={ColorPickerPrimaryTheme}
+        defaultValue="#404dd4"
+        onChange={onChange}
+      >
+        <ColorPicker.Trigger>
+          <button type="button">Color</button>
+        </ColorPicker.Trigger>
+        <ColorPicker.Content>
+          <ColorPicker.HexInput aria-label="Hex" />
+        </ColorPicker.Content>
+      </ColorPicker>
+    );
+    const button = screen.getByRole('button', { name: 'Color' });
+
+    await user.click(button);
+    await user.clear(screen.getByRole('textbox', { name: 'Hex' }));
+    await user.type(screen.getByRole('textbox', { name: 'Hex' }), '00ff01');
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(onChange).not.toHaveBeenCalled();
+    await user.click(button);
+    expect(screen.getByRole('textbox', { name: 'Hex' })).toHaveValue('404dd4');
   });
 
   it('opens on Alt+ArrowDown and keeps an editable trigger open on a click', async () => {

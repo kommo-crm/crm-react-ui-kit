@@ -7,6 +7,7 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 export const useColorDrag = (
   props: ColorPickerRangeProps,
+  start: () => void,
   move: (x: number, y: number) => void
 ) => {
   const activePointer = useRef<number | null>(null);
@@ -47,6 +48,7 @@ export const useColorDrag = (
 
       activePointer.current = event.pointerId;
       event.currentTarget.setPointerCapture(event.pointerId);
+      start();
       update(event);
     },
     onPointerMove: (event: PointerEvent<HTMLDivElement>) => {
