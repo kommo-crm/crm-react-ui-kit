@@ -719,7 +719,7 @@ test.describe('Select Search Design', () => {
       throw new Error('The loading part is not rendered');
     }
 
-    expect(boxRect.height).toBe(213);
+    expect(boxRect.height).toBe(300);
     expect(partRect.y).toBe(field.y + field.height);
     expect(partRect.y + partRect.height).toBe(boxRect.y + boxRect.height - 1);
     expect(spinner.width).toBe(20);

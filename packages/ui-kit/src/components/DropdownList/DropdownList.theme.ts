@@ -20,7 +20,7 @@ export type DropdownListThemeType = {
 
 export const DropdownListTheme: DropdownListThemeType = {
   '--crm-ui-kit-list-top': '0px',
-  '--crm-ui-kit-list-max-height': '211px',
+  '--crm-ui-kit-list-max-height': '298px',
   '--crm-ui-kit-list-z-index': '30',
   '--crm-ui-kit-list-border-style': 'solid',
   '--crm-ui-kit-list-left': '-13px',

@@ -74,6 +74,10 @@ interface TestSelectProps {
   empty?: ReactNode;
   afterSelect?: ReactNode;
   width?: number;
+  /**
+   * Height of the page part under the list: 304 fits a list of the max height.
+   */
+  height?: number;
   isOpenedByDefault?: boolean;
   onLoadMore?: () => void;
   /**
@@ -107,13 +111,14 @@ const TestSelect = (props: TestSelectProps) => {
     empty = EMPTY,
     afterSelect,
     width = 300,
+    height = 280,
     isOpenedByDefault = true,
     onLoadMore,
     listTheme = SelectListTheme,
   } = props;
 
   return (
-    <div style={{ width, height: 280, margin: '0 24px' }}>
+    <div style={{ width, height, margin: '0 24px' }}>
       <Select
         theme={SelectRootTheme}
         className={SEARCH_SELECT_CLASS_NAME}
@@ -281,11 +286,11 @@ const NestedSelect = () => {
 const renderScenario = (scenario: SelectSearchScenario) => {
   switch (scenario) {
     case 'opened':
-      return <TestSelect />;
+      return <TestSelect height={304} />;
     case 'query':
       return <TestSelect query="Eur" />;
     case 'longQuery':
-      return <TestSelect query={LONG_QUERY} isServer />;
+      return <TestSelect height={304} query={LONG_QUERY} isServer />;
     case 'ownIcons':
       return (
         <TestSelect
@@ -308,6 +313,7 @@ const renderScenario = (scenario: SelectSearchScenario) => {
     case 'loading':
       return (
         <TestSelect
+          height={304}
           query="Eur"
           isServer
           states={<Select.Loading data-testid="loading" />}

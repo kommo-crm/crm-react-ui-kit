@@ -3,6 +3,8 @@ import { expect } from '@playwright/experimental-ct-react';
 
 import { test } from '@crm-react-ui-kit-e2e/test';
 
+import { Platform } from '@ui-kit/lib/platform';
+
 import { multiCartesian, prettyProps } from '@ui-kit/tests/e2e/utils';
 
 import {
@@ -206,4 +208,33 @@ test('scrolls long options with the kit scrollbar and the keyboard', async ({
   await page.keyboard.press('Enter');
   await expect(button).toHaveText('Option 30');
   await expect(list).toBeHidden();
+});
+
+test.describe('Select Measurements', () => {
+  test.skip(
+    ({ platform }) => platform !== Platform.WEB,
+    'The sizes of the list do not depend on the platform'
+  );
+
+  test('a long list is 300 px high with the border, a row is 36 px', async ({
+    page,
+    mount,
+    appearance,
+  }) => {
+    await mount(
+      <SelectScrollablePlayground
+        appearance={appearance}
+        props={{ isDefaultOpen: true }}
+      />
+    );
+
+    const getHeight = (element: Element) =>
+      element.getBoundingClientRect().height;
+
+    await expect(page.getByRole('list')).toBeFocused();
+    expect(await page.locator('.select-popup').evaluate(getHeight)).toBe(300);
+    expect(
+      await page.getByRole('listitem').first().evaluate(getHeight)
+    ).toBeCloseTo(36, 1);
+  });
 });
