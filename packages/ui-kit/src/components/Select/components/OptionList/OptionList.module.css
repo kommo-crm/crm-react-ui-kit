@@ -17,7 +17,7 @@
  * Without a search field above, the background of the first group title
  * reaches the corners of the list box.
  */
-.grouped:first-child {
+.grouped:where(:first-child) {
   border-top-right-radius: var(--crm-ui-kit-list-inner-border-radius);
   border-top-left-radius: var(--crm-ui-kit-list-inner-border-radius);
 }

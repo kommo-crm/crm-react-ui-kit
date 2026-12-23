@@ -35,6 +35,9 @@ interface UseGroupTitlesParams {
    * The first child of a group is its title, the second one holds its options.
    */
   listRef: RefObject<HTMLElement>;
+  /**
+   * Options and groups that the list shows.
+   */
   entries: OptionGroupsEntry<ReactElement, ReactElement>[];
 }
 

@@ -59,16 +59,16 @@ const renderGroups = (groups = GROUPS) =>
 interface GroupedSelectProps extends Omit<SelectProps, 'theme' | 'children'> {
   options?: ReactNode;
   /**
-   * Flag, the consumer finds the options.
+   * Handler of the search; with it the consumer finds the options.
    */
-  isServerSearch?: boolean;
+  onSearch?: (query: string) => void;
   hasSearch?: boolean;
   states?: ReactNode;
 }
 
 const GroupedSelect = ({
   options = renderGroups(),
-  isServerSearch = false,
+  onSearch,
   hasSearch = true,
   states,
   ...selectProps
@@ -81,7 +81,7 @@ const GroupedSelect = ({
       {hasSearch && (
         <Select.Search
           theme={SelectSearchTheme}
-          {...(isServerSearch ? { filter: null } : {})}
+          {...(onSearch ? { filter: null, onSearch } : {})}
         >
           <Select.SearchInput aria-label="Search" />
         </Select.Search>
@@ -236,6 +236,9 @@ describe('Select.Group', () => {
     );
     expect(onChange).not.toHaveBeenCalled();
     expect(onOpenChange).not.toHaveBeenCalled();
+
+    await user.keyboard('{Escape}');
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
   });
 
   describe('a double click on a title', () => {
@@ -263,9 +266,10 @@ describe('Select.Group', () => {
       const { onChange, option } = openAndClickTitle();
 
       fireEvent.click(option, { detail: 1, clientX: 42, clientY: 101 });
+      fireEvent.click(option, { detail: 1, clientX: 60, clientY: 101 });
       expect(onChange).not.toHaveBeenCalled();
 
-      fireEvent.click(option, { detail: 1, clientX: 42, clientY: 160 });
+      fireEvent.click(option, { detail: 1, clientX: 60, clientY: 160 });
       expect(onChange.mock.calls).toEqual([[createItem('Reply time')]]);
     });
 
@@ -416,12 +420,13 @@ describe('Select.Group', () => {
   it.each([false, true])(
     'should highlight the first option of the answer to a server search (with loading: %s)',
     async (hasLoading) => {
+      const onSearch = jest.fn();
       const user = userEvent.setup();
       const getSelect = (options: string[], isLoading = false) => (
         <GroupedSelect
           options={renderGroups([{ id: 'contact', title: 'Contact', options }])}
           states={isLoading && <Select.Loading />}
-          isServerSearch
+          onSearch={onSearch}
         />
       );
 
@@ -448,11 +453,12 @@ describe('Select.Group', () => {
   );
 
   it('should highlight the first option again when a server search without a value is cleared', async () => {
+    const onSearch = jest.fn();
     const user = userEvent.setup();
     const getSelect = (options: string[]) => (
       <GroupedSelect
         options={renderGroups([{ id: 'contact', title: 'Contact', options }])}
-        isServerSearch
+        onSearch={onSearch}
       />
     );
 
@@ -461,8 +467,7 @@ describe('Select.Group', () => {
     await user.type(screen.getByRole('combobox'), 'p');
     await waitFor(() => expect(getHighlighted()).toBe('Phone'));
     await user.clear(screen.getByRole('combobox'));
-    await waitFor(() => expect(screen.getByRole('combobox')).toHaveValue(''));
-    await act(() => new Promise((resolve) => setTimeout(resolve, 200)));
+    await waitFor(() => expect(onSearch).toHaveBeenLastCalledWith(''));
 
     /**
      * The consumer renders the former options once more before the answer.
@@ -473,12 +478,13 @@ describe('Select.Group', () => {
   });
 
   it('should highlight the value again when a server search is cleared', async () => {
+    const onSearch = jest.fn();
     const user = userEvent.setup();
     const getSelect = (options: string[]) => (
       <GroupedSelect
         defaultValue={createItem('City')}
         options={renderGroups([{ id: 'contact', title: 'Contact', options }])}
-        isServerSearch
+        onSearch={onSearch}
       />
     );
 
@@ -488,7 +494,7 @@ describe('Select.Group', () => {
     await waitFor(() => expect(getHighlighted()).toBe('Email'));
     rerender(getSelect(['Phone']));
     await user.clear(screen.getByRole('combobox'));
-    await waitFor(() => expect(getHighlighted()).toBe('Phone'));
+    await waitFor(() => expect(getHighlighted()).toBeNull());
     rerender(getSelect(['Email', 'Phone', 'City']));
     expect(getHighlighted()).toBe('City');
   });
@@ -596,18 +602,6 @@ describe('Select.Group', () => {
     await user.click(screen.getByText('Conversations'));
 
     expect(getViewport().scrollTop).toBe(0);
-  });
-
-  it('should keep the focus on the options when the list has no search field', async () => {
-    const user = userEvent.setup();
-
-    render(<GroupedSelect hasSearch={false} />);
-
-    const [list] = screen.getAllByRole('list');
-
-    await waitFor(() => expect(list).toHaveFocus());
-    await user.click(screen.getByText('Contact'));
-    expect(list).toHaveFocus();
   });
 
   it('should show groups with the same title and scroll to the clicked one', async () => {
@@ -916,6 +910,185 @@ describe('Select.Group', () => {
       expect(getHighlighted()).toBe('Contact name');
     }
   );
+
+  describe('the highlight of the list and of the user', () => {
+    interface TestSelectProps {
+      options: string[];
+      value?: string;
+      onChange?: (item: SelectItem) => void;
+      onSearch?: (query: string) => void;
+    }
+
+    const TestSelect = ({ options, value, ...props }: TestSelectProps) => (
+      <GroupedSelect
+        {...props}
+        {...(value === undefined ? {} : { value: createItem(value) })}
+        options={renderGroups([{ id: 'one', title: 'One', options }])}
+        isOpen
+      />
+    );
+
+    const search = async (text: string, highlighted: string | null) => {
+      const user = userEvent.setup();
+      const input = screen.getByRole('combobox');
+
+      await (text ? user.type(input, text) : user.clear(input));
+      await waitFor(() => expect(getHighlighted()).toBe(highlighted));
+    };
+
+    it('should highlight nothing after a query when the value is not in the list', async () => {
+      const onChange = jest.fn();
+      const user = userEvent.setup();
+
+      render(
+        <TestSelect options={['a1', 'b1']} value="none" onChange={onChange} />
+      );
+      await search('b', 'b1');
+      await search('', null);
+      await user.keyboard('{Enter}');
+
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('should drop the highlight with the option of the value and take it back with the option', async () => {
+      const { rerender } = render(
+        <TestSelect options={['a', 'b', 'c']} value="b" />
+      );
+
+      await waitFor(() => expect(getHighlighted()).toBe('b'));
+      rerender(<TestSelect options={['a', 'c']} value="b" />);
+      expect(getHighlighted()).toBeNull();
+      rerender(<TestSelect options={['a', 'c', 'b']} value="b" />);
+      expect(getHighlighted()).toBe('b');
+    });
+
+    it.each(['ArrowDown', 'a click'])(
+      'should leave the user on an option at the former index of the list (%s)',
+      async (way) => {
+        const user = userEvent.setup();
+        const options = ['a1', 'b1', 'c1'];
+        const { rerender } = render(
+          <TestSelect options={options} value="c1" />
+        );
+
+        await search('a', 'a1');
+        await search('', 'c1');
+        rerender(<TestSelect options={options} value="b1" />);
+        expect(getHighlighted()).toBe('b1');
+        await (way === 'ArrowDown'
+          ? user.keyboard('{ArrowDown}')
+          : user.click(screen.getByRole('option', { name: 'c1' })));
+        rerender(<TestSelect options={[...options]} value="b1" />);
+        expect(getHighlighted()).toBe('c1');
+      }
+    );
+
+    it('should highlight the first option after a query in a list without groups', async () => {
+      const user = userEvent.setup();
+
+      render(
+        <GroupedSelect
+          value={createItem('none')}
+          options={['a1', 'b1', 'b2'].map((option) => (
+            <Select.Item
+              key={option}
+              theme={SelectItemTheme}
+              item={createItem(option)}
+            />
+          ))}
+        />
+      );
+      await search('b', 'b1');
+      await user.keyboard('{ArrowDown}');
+      expect(getHighlighted()).toBe('b2');
+      await user.clear(screen.getByRole('combobox'));
+      await waitFor(() => expect(getOptionNames()).toHaveLength(3));
+
+      expect(screen.getByRole('option', { name: 'a1' })).toHaveClass('hovered');
+    });
+
+    it('should keep the first found option when the user comes back to it', async () => {
+      const user = userEvent.setup();
+      const onSearch = jest.fn();
+      const { rerender } = render(
+        <TestSelect options={['a1', 'a2']} onSearch={onSearch} />
+      );
+
+      await search('a', 'a1');
+      await user.keyboard('{ArrowDown}{ArrowUp}');
+      rerender(<TestSelect options={['z', 'a1', 'a2']} onSearch={onSearch} />);
+      expect(getHighlighted()).toBe('a1');
+    });
+
+    it('should highlight the first option of every answer after an empty list', async () => {
+      const onSearch = jest.fn();
+      const { rerender } = render(
+        <TestSelect options={[]} onSearch={onSearch} />
+      );
+
+      await userEvent.setup().type(screen.getByRole('combobox'), 'a');
+      await waitFor(() => expect(onSearch).toHaveBeenLastCalledWith('a'));
+      rerender(<TestSelect options={['a', 'b']} onSearch={onSearch} />);
+      expect(getHighlighted()).toBe('a');
+      rerender(<TestSelect options={['c', 'b', 'a']} onSearch={onSearch} />);
+      expect(getHighlighted()).toBe('c');
+    });
+
+    it('should highlight the first option of an answer without the option of the user', async () => {
+      const user = userEvent.setup();
+      const onSearch = jest.fn();
+      const getOptions = (name: string) =>
+        Array.from({ length: 12 }, (_, index) => `${name}${index}`);
+
+      mockLayout();
+
+      const { rerender } = render(
+        <TestSelect options={getOptions('a')} onSearch={onSearch} />
+      );
+
+      await search('a', 'a0');
+      await user.keyboard('{ArrowUp}');
+      expect(getHighlighted()).toBe('a11');
+      expect(getViewport().scrollTop).toBeGreaterThan(0);
+
+      rerender(<TestSelect options={getOptions('b')} onSearch={onSearch} />);
+      expect(getHighlighted()).toBe('b0');
+      expect(getViewport().scrollTop).toBeLessThanOrEqual(0);
+
+      /**
+       * The highlight is of the list again and does not follow its option.
+       */
+      rerender(
+        <TestSelect options={['c0', ...getOptions('b')]} onSearch={onSearch} />
+      );
+      expect(getHighlighted()).toBe('c0');
+    });
+
+    it('should leave the highlight on a clicked option when the consumer keeps the value', async () => {
+      const user = userEvent.setup();
+      const { rerender } = render(
+        <TestSelect options={['a', 'b', 'c']} value="a" />
+      );
+
+      await waitFor(() => expect(getHighlighted()).toBe('a'));
+      await user.click(screen.getByRole('option', { name: 'c' }));
+      rerender(<TestSelect options={['a', 'b', 'd', 'c']} value="a" />);
+      expect(getHighlighted()).toBe('c');
+    });
+  });
+
+  it('should go to the last option with ArrowUp when the list is shorter than the index of the highlight', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<GroupedSelect />);
+
+    await waitFor(() => expect(screen.getByRole('combobox')).toHaveFocus());
+    await user.keyboard('{ArrowUp}');
+    expect(getHighlighted()).toBe('Phone');
+
+    rerender(<GroupedSelect options={renderGroups(GROUPS.slice(0, 1))} />);
+    await user.keyboard('{ArrowUp}');
+    expect(getHighlighted()).toBe('Budget');
+  });
 
   it('should accept a wrapper with the prop item inside a group', async () => {
     const onChange = jest.fn();

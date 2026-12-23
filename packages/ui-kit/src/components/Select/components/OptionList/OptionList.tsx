@@ -223,6 +223,12 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const isHighlightSharedRef = useRef(false);
 
   /**
+   * Index that a list with groups has highlighted by itself; null – the user
+   * has moved the highlight.
+   */
+  const ownHighlightRef = useRef<number | null>(null);
+
+  /**
    * A value that is gone from the children highlights nothing:
    * without an index the hook would highlight the first option.
    * With a query the highlight is the one of the Select: the query
@@ -289,9 +295,12 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       const next =
         currentHoveredIndex < lastIndex ? currentHoveredIndex + 1 : 0;
       const previous =
-        currentHoveredIndex > 0 ? currentHoveredIndex - 1 : lastIndex;
+        currentHoveredIndex > 0
+          ? Math.min(currentHoveredIndex - 1, lastIndex)
+          : lastIndex;
 
       event.preventDefault();
+      ownHighlightRef.current = null;
       highlightOption(isDown ? next : previous);
 
       return;
@@ -408,27 +417,25 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const highlightedValueRef = useRef(value?.value);
 
   /**
-   * Index that the list has highlighted after a change of the query. It is
-   * the highlight of the user as soon as it moves.
+   * Index that the list highlights by itself; undefined – it has none.
    */
-  const ownHighlightRef = useRef<number | null>(null);
+  const ownIndex = query ? 0 : value && (valueIndex ?? -1);
 
   /**
-   * Returns the index of the highlight in new options, undefined – it stays.
-   * A new portion can add options to a group in the middle: the highlight of
-   * the user stays on its option, not on its index. The one of the list goes to
-   * the first found option again: new options are the answer to a server search.
+   * Returns the index of the option that the user has highlighted: it stays on
+   * its option when a new portion adds others to a group in the middle.
+   * undefined – the highlight is of the list, -1 – the option is gone.
    */
-  const getIndexInNewOptions = () => {
+  const findUserIndex = () => {
     const previous = highlightedItemsRef.current[hoveredIndex];
 
     if (!previous || ownHighlightRef.current === hoveredIndex) {
-      return query ? 0 : valueIndex;
+      return undefined;
     }
 
     return items[hoveredIndex]?.value === previous.value
       ? hoveredIndex
-      : itemsMap.get(previous.value);
+      : (itemsMap.get(previous.value) ?? -1);
   };
 
   /**
@@ -464,39 +471,41 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
 
     if (isHighlightPendingRef.current) {
       isHighlightPendingRef.current = false;
-      ownHighlightRef.current =
-        query || valueIndex === undefined ? 0 : valueIndex;
-      highlightOption(ownHighlightRef.current);
+      ownHighlightRef.current = ownIndex ?? 0;
+      highlightOption(hasGroups ? (ownIndex ?? 0) : Math.max(ownIndex ?? 0, 0));
     } else if (
       hasGroups &&
       !query &&
-      value &&
-      highlightedValueRef.current !== value.value &&
-      highlightedItemsRef.current[hoveredIndex]?.value !== value.value
+      ownIndex !== undefined &&
+      highlightedValueRef.current !== value?.value &&
+      highlightedItemsRef.current[hoveredIndex]?.value !== value?.value
     ) {
       /**
        * The consumer has changed the value of an open list. An option that
        * the user selects was highlighted before the options changed.
        */
-      highlightOption(valueIndex ?? -1);
+      ownHighlightRef.current = ownIndex;
+      highlightOption(ownIndex);
     } else if (hasGroups && highlightedItemsRef.current !== items) {
-      const nextIndex = getIndexInNewOptions();
+      const userIndex = findUserIndex();
+      const isUserOptionGone = userIndex === -1;
+      const nextIndex = isUserOptionGone
+        ? (ownIndex ?? hoveredIndex)
+        : (userIndex ?? ownIndex ?? hoveredIndex);
 
-      ownHighlightRef.current =
-        ownHighlightRef.current === hoveredIndex
-          ? (nextIndex ?? hoveredIndex)
-          : null;
-
-      if (nextIndex !== undefined) {
-        /**
-         * Options that show for the first time or again scroll to it.
-         */
-        const highlight = isHighlightSharedRef.current
+      /**
+       * Options that show for the first time or again scroll to it, as well as
+       * the ones that replace the option of the user. A portion does not:
+       * the user can be scrolling the list.
+       */
+      const highlight =
+        isHighlightSharedRef.current && !isUserOptionGone
           ? onHoveredIndexChange
           : highlightOption;
 
-        highlight(nextIndex);
-      }
+      ownHighlightRef.current =
+        userIndex === undefined || isUserOptionGone ? nextIndex : null;
+      highlight(nextIndex);
     }
 
     highlightedItemsRef.current = items;

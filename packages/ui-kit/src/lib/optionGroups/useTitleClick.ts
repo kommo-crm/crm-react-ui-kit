@@ -11,13 +11,28 @@ const DOUBLE_CLICK_DELAY = 500;
 const DOUBLE_CLICK_DISTANCE = 20;
 
 interface ClickPoint {
+  /**
+   * Distance from the left edge of the window, in px.
+   */
   x: number;
+  /**
+   * Distance from the top edge of the window, in px.
+   */
   y: number;
+  /**
+   * Time of the event, in ms.
+   */
   time: number;
 }
 
 interface UseTitleClickParams {
+  /**
+   * Element that scrolls the list.
+   */
   viewportRef: RefObject<HTMLElement>;
+  /**
+   * Puts the title of a group at its place on top of the list.
+   */
   scrollToGroup: (group: number) => void;
 }
 

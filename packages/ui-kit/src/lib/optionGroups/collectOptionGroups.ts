@@ -4,8 +4,17 @@ interface CollectOptionGroupsParams<
   Option extends ReactElement,
   Group extends ReactElement<{ children?: ReactNode }>,
 > {
+  /**
+   * Children of the list.
+   */
   children: ReactNode;
+  /**
+   * Checks whether a child is an option.
+   */
   isOption: (child: ReactNode) => child is Option;
+  /**
+   * Checks whether a child is a group of options.
+   */
   isGroup: (child: ReactNode) => child is Group;
   /**
    * Checks whether an option is shown, e.g. matches the query.
@@ -14,6 +23,9 @@ interface CollectOptionGroupsParams<
 }
 
 export interface IndexedOption<Option extends ReactElement> {
+  /**
+   * Element of the option.
+   */
   option: Option;
   /**
    * Position among the shown options of the whole list.
@@ -23,6 +35,9 @@ export interface IndexedOption<Option extends ReactElement> {
 
 export interface OptionEntry<Option extends ReactElement>
   extends IndexedOption<Option> {
+  /**
+   * Kind of the entry: an option without a group.
+   */
   type: 'option';
 }
 
@@ -30,7 +45,13 @@ export interface GroupEntry<
   Option extends ReactElement,
   Group extends ReactElement,
 > {
+  /**
+   * Kind of the entry: a group with its options.
+   */
   type: 'group';
+  /**
+   * Element of the group.
+   */
   group: Group;
   /**
    * Position among the shown groups.

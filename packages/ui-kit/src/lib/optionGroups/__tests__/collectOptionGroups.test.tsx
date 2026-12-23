@@ -76,6 +76,17 @@ describe('collectOptionGroups', () => {
     ).toEqual({ names: ['c'], entries: [[0]], rest: 0, hasGroups: true });
   });
 
+  it('should tell of the groups even when none of them is shown', () => {
+    expect(
+      collect(
+        <Group>
+          <Option name="a" />
+        </Group>,
+        () => false
+      )
+    ).toEqual({ names: [], entries: [], rest: 0, hasGroups: true });
+  });
+
   it('should keep the other children apart from the options', () => {
     const { entries } = collectOptionGroups({
       children: (

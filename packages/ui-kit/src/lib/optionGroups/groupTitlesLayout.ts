@@ -21,6 +21,9 @@ export interface OptionBox {
    * Top of the option in the scrolled content.
    */
   top: number;
+  /**
+   * Height of the option.
+   */
   height: number;
   /**
    * Index of the group above or around the option; -1 – the option stands

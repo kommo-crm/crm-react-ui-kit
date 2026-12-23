@@ -645,6 +645,13 @@ test.describe('Select Group Touch', () => {
 
     expect((await readTitles(page)).scrollTop).toBeGreaterThan(0);
     await expect(getButton(page)).toHaveText('Field');
+
+    /**
+     * A tap at the same point selects the option when it is not a double one.
+     */
+    await page.waitForTimeout(600);
+    await page.touchscreen.tap(x, y);
+    await expect(getButton(page)).not.toHaveText('Field');
   });
 });
 
