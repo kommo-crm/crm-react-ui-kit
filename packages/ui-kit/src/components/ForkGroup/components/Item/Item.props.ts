@@ -7,7 +7,7 @@ import type { ComponentPropsWithoutRef } from 'react';
 export interface ItemProps
   extends Omit<ComponentPropsWithoutRef<'button'>, 'disabled'> {
   /**
-   * Prevents activation and skips the action in keyboard navigation.
+   * Disables activation and removes the button from the tab order.
    * @default false
    */
   isDisabled?: boolean;

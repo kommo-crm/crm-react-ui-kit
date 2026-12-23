@@ -185,7 +185,7 @@ test.describe('ForkGroup touch', () => {
     'Uses Chromium touch input'
   );
 
-  test('keeps the ordinary border when disabled by a fieldset', async ({
+  test('keeps the ordinary border for a touch that starts in a disabled fieldset', async ({
     page,
     mount,
     appearance,
@@ -215,6 +215,11 @@ test.describe('ForkGroup touch', () => {
         ? 'rgb(40, 72, 96)'
         : 'rgb(227, 227, 227)';
 
+    await expect(button).toHaveCSS('border-top-color', normal);
+    await page.locator('fieldset').evaluate((fieldset: HTMLFieldSetElement) => {
+      fieldset.disabled = false;
+    });
+    await expect(button).toBeEnabled();
     await expect(button).toHaveCSS('border-top-color', normal);
     await touch.send('Input.dispatchTouchEvent', {
       type: 'touchEnd',

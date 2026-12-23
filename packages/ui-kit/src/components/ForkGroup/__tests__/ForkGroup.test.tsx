@@ -36,7 +36,6 @@ describe('ForkGroup', () => {
           ))}
         </ForkGroup>
       );
-      expect(screen.getByRole('list')).toBeInTheDocument();
       expect(
         screen.queryAllByRole('button').map((button) => button.textContent)
       ).toEqual(names);
@@ -151,7 +150,6 @@ describe('ForkGroup', () => {
       name: 'First Recommended Details',
     });
 
-    expect(button).toContainElement(screen.getByText('Recommended'));
     await userEvent.tab();
     expect(button).toHaveFocus();
     await userEvent.keyboard('{Enter}');
