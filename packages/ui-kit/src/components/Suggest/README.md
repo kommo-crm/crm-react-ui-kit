@@ -96,7 +96,7 @@ function CompanyField() {
 
 ### [Suggest.Input](./components/Field/Input.tsx) and [Suggest.InlineInput](./components/Field/InlineInput.tsx)
 
-Take the props of `Input` and `InlineInput`, `theme` included, without `value`, `defaultValue` and `onChange`. The handlers of the consumer run before the built-in ones, and `event.preventDefault()` cancels the built-in one. While `isLoading`, the spinner takes the place of `after`.
+Take the props of `Input` and `InlineInput`, `theme` included, without `value`, `defaultValue` and `onChange`. The handlers of the consumer run before the built-in ones, and `event.preventDefault()` cancels the built-in one. While `isLoading`, the spinner takes the place of `after`. The placeholder stays visible in focus: `isPlaceholderVisibleOnFocus` changes nothing.
 
 ### [Suggest.List](./components/List/List.tsx)
 
@@ -104,7 +104,7 @@ Take the props of `Input` and `InlineInput`, `theme` included, without `value`, 
 | -------------- | --------------------- | -------- | ------------------------------------------------------------- |
 | `stickyTitles` | `'single' \| 'stack'` | `single` | Titles of the groups that stay in view while the list scrolls |
 
-The list renders at the end of the page, below the field, or above it when there is no place below. The side is chosen once per opening.
+The list renders at the end of the page, below the field, or above it when there is no place below. The side is chosen once per opening. When there is no place on both sides, the page or the nearest scrolled parent scrolls to show the list, and the field stays in view.
 
 ### [Suggest.Group](./components/Group/Group.tsx)
 
@@ -119,13 +119,15 @@ The list renders at the end of the page, below the field, or above it when there
 | ------ | ------------- | ------- | ------------------------------------------ |
 | `item` | `SuggestItem` | —       | **Required.** Value and text of the option |
 
+The list sets `id`, `role` and `aria-selected` of the option itself. Keep the same `item` objects between renders, e.g. outside the component or with `useMemo`: an option with a new object renders again on each letter.
+
 ### [Suggest.Empty](./components/Empty/Empty.tsx) and [Suggest.Error](./components/Error/Error.tsx)
 
 Rows with a text of the consumer. `Suggest.Empty` shows by itself when no option matches; without it such a list is closed. Render `Suggest.Error` only after a failed request: it hides the options and `Suggest.Empty`.
 
 ## Text That Is Not Selected
 
-The value changes only when an option is selected or the user leaves the field.
+The value changes only when an option is selected or the user leaves the field. A press outside counts as leaving even when it keeps the focus in the field, e.g. on a button that calls `preventDefault()` on `mousedown`.
 
 - The user edits the text of the selected option and leaves: `onChange(null)` is called once, the text stays.
 - Ignore that `null` to require a selection: the text of the selected option comes back.
@@ -282,9 +284,9 @@ const LowSuggestTheme: SuggestThemeType = {
 ## Keyboard Navigation
 
 - **Arrow Down/Up**: Opens the list, then highlights the next/previous option, wrapping around at the ends
-- **Enter**: Selects the highlighted option and does not submit the form; with a closed list works as in a usual field. A held key does not submit the form
+- **Enter**: Selects the highlighted option and does not submit the form; with a closed list works as in a usual field. A held key does not submit the form. Enter with Shift, Ctrl, Alt or Meta selects nothing, closes the list and goes to the form
 - **Escape**: Closes the list and calls `preventDefault()`; with a closed list is left to the page
-- **Tab**: Closes the list without a selection. In a row with a link moves the focus to the link
+- **Tab**: Closes the list without a selection. In a row with a link moves the focus to the link; from the link Tab closes the list and goes on to the control after the field, Shift+Tab returns to the field
 
 ## Accessibility
 

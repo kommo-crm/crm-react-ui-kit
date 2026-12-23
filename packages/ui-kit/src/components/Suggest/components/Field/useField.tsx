@@ -18,9 +18,9 @@ import { KeyboardKey } from '@ui-kit/lib/keyboard';
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { getOptionId, useSuggestContext } from '../../Suggest.context';
+import { getTabStops } from '../../utils/controls';
 import { getCompletion } from '../../utils/findText';
 import { getItemText } from '../../utils/getItemText';
-import { getTabStops } from '../../utils/getTabStops';
 
 import { useFieldPress } from './useFieldPress';
 
@@ -28,7 +28,10 @@ import s from './SuggestField.module.css';
 
 type I = HTMLInputElement;
 
-type FieldProps = Omit<ComponentPropsWithoutRef<'input'>, 'onChange'> & {
+type FieldProps = Omit<
+  ComponentPropsWithoutRef<'input'>,
+  'onChange' | 'disabled'
+> & {
   /**
    * `disabled` status.
    */
@@ -55,8 +58,7 @@ export const useField = (
   const {
     isDisabled = false,
     isReadonly = false,
-    disabled = false,
-    readOnly = false,
+    readOnly = isReadonly,
     after,
     className,
     onFocus,
@@ -78,6 +80,7 @@ export const useField = (
     inputRef,
     panelRef,
     isFieldClickRef,
+    isFocusReturnRef,
     setFrame,
     scrollToOptionRef,
     setActiveIndex,
@@ -102,7 +105,7 @@ export const useField = (
     setFrame(inputRef.current?.parentElement ?? null);
   });
 
-  const isEditable = !isDisabled && !isReadonly && !disabled && !readOnly;
+  const isEditable = !isDisabled && !readOnly;
 
   useLayoutEffect(() => {
     if (!isEditable) {
@@ -129,12 +132,13 @@ export const useField = (
     isEnabled: isEditable,
     inputRef,
     rootClassName: s.field,
-    onClick: (isFieldClick) => {
+    onClick: ({ isFieldClick, isPress }) => {
       const input = inputRef.current;
 
       isFieldClickRef.current = isFieldClick;
 
       if (
+        isPress &&
         !isFieldClick &&
         !isShown &&
         input?.ownerDocument.activeElement === input
@@ -157,7 +161,12 @@ export const useField = (
 
     isWindowLeftRef.current = false;
 
-    if (!event.defaultPrevented && isEditable && !isWindowReturn) {
+    if (
+      !event.defaultPrevented &&
+      isEditable &&
+      !isWindowReturn &&
+      !isFocusReturnRef.current
+    ) {
       open();
     }
   };
@@ -322,6 +331,7 @@ export const useField = (
         { [s.completed]: completion && !text && isCompletionFit },
         className
       ),
+      'readOnly': readOnly,
       'value': text,
       'isPlaceholderVisibleOnFocus': true,
       'after': isLoading ? <Spinner theme={SpinnerPrimaryTheme} /> : after,

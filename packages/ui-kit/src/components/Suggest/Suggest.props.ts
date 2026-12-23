@@ -74,6 +74,8 @@ interface SuggestBaseProps {
  * inside its own word of the option, case-insensitive and in any order.
  * `onSearch` gets the trimmed query on each change, or `searchDelay` after
  * the last change; at once on the arrows and Enter, and when the query becomes
- * empty.
+ * empty. A query shorter than `minQueryLength` is not sent. `searchDelay` has
+ * no effect without `onSearch`: for a search on a server pass a pause,
+ * e.g. `300`.
  */
 export type SuggestProps = SuggestBaseProps & SearchFilterProps<SuggestFilter>;

@@ -27,10 +27,13 @@ export const getListName = (input: HTMLInputElement | null): ListName => {
     return { 'aria-labelledby': labelledBy };
   }
 
-  const label = input?.labels?.[0];
+  /**
+   * The order in which the browser looks for the name of an input.
+   */
   const name =
     input?.getAttribute('aria-label') ||
-    (label && getLabelText(label)) ||
+    Array.from(input?.labels ?? [], getLabelText).join(' ') ||
+    input?.title ||
     input?.placeholder;
 
   return name ? { 'aria-label': name } : {};

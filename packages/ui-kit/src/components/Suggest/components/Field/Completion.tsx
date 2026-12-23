@@ -64,31 +64,30 @@ export const Completion = (props: CompletionProps) => {
       return;
     }
 
+    const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = input;
     const styles = getComputedStyle(input);
+    const copied = COPIED_STYLES.map((name) => [name, styles[name]] as const);
 
-    COPIED_STYLES.forEach((name) => {
-      node.style[name] = styles[name];
+    copied.forEach(([name, value]) => {
+      node.style[name] = value;
     });
 
-    node.style.left = `${input.offsetLeft}px`;
-    node.style.top = `${input.offsetTop}px`;
-    node.style.width = `${input.offsetWidth}px`;
-    node.style.height = `${input.offsetHeight}px`;
+    node.style.left = `${offsetLeft}px`;
+    node.style.top = `${offsetTop}px`;
+    node.style.width = `${offsetWidth}px`;
+    node.style.height = `${offsetHeight}px`;
+
+    const isFit = node.scrollWidth <= node.clientWidth;
 
     /**
      * The browser centers the text of an input by whole pixels, rounded up.
      */
-    textNode.style.marginTop = `${Math.ceil((input.offsetHeight - textNode.offsetHeight) / 2)}px`;
-
-    const isFit = node.scrollWidth <= node.clientWidth;
-
+    textNode.style.marginTop = `${Math.ceil((offsetHeight - textNode.offsetHeight) / 2)}px`;
     node.style.visibility = isFit ? 'visible' : 'hidden';
     onFitChange(isFit);
   });
 
-  useLayoutEffect(() => {
-    place();
-  });
+  useLayoutEffect(place, [place, frame, text, completion]);
 
   useEffect(() => {
     const input = inputRef.current;

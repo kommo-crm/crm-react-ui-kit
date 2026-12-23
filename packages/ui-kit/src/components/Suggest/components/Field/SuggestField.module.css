@@ -5,7 +5,7 @@
   position: relative;
 }
 
-.field input {
+:where(.field) input {
   text-overflow: ellipsis;
 }
 
@@ -13,6 +13,6 @@
  * The completion stands in place of the placeholder. The attribute stays: it
  * can be the only name of the field.
  */
-.field.completed input::placeholder {
+.completed input::placeholder {
   color: transparent;
 }

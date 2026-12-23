@@ -13,7 +13,9 @@ import SettingsIcon from '@ui-kit/icons/settings.svg';
 import { Suggest, type SuggestItem, SuggestPrimaryTheme } from '..';
 
 import {
+  ANSWER_EVENT,
   LIST_TEST_ID,
+  LONG_TEXTS,
   NEXT_TEST_ID,
   type SuggestTestProps,
   VALUE_TEST_ID,
@@ -32,16 +34,20 @@ const COMPANIES = [
   'Fabrikam',
 ];
 
-const LONG_TEXTS = [
-  'Nombre completo del contacto vinculado al cliente potencial',
-  'Donaudampfschifffahrtselektrizitätenhauptbetriebswerk',
-];
-
 const GROUPS = [
   { title: 'Leads', options: ['Date', 'Stage', 'Source', 'Budget'] },
   { title: 'Contact', options: ['Contact name', 'Phone', 'Email'] },
   { title: 'Company', options: ['Company name', 'Website', 'Address'] },
 ];
+
+const createGroups = (count: number) =>
+  Array.from({ length: count }, (_, group) => ({
+    title: `Group ${group + 1}`,
+    options: Array.from(
+      { length: 4 },
+      (__, option) => `Option ${group + 1}.${option + 1}`
+    ),
+  }));
 
 const LONG_TITLE = 'Propriedades da empresa vinculada ao cliente potencial';
 
@@ -64,7 +70,8 @@ const SuggestExample = (props: SuggestTestProps) => {
   const {
     field = 'input',
     value,
-    hasGroups = false,
+    groupsCount = 0,
+    hasGroups = groupsCount > 0,
     stickyTitles,
     titleColor,
     hasLongText = false,
@@ -74,6 +81,9 @@ const SuggestExample = (props: SuggestTestProps) => {
     isHighlightEnabled,
     isDisabled,
     isInvalid,
+    minQueryLength,
+    hasEmpty = true,
+    canCreate = false,
     hasIcon = false,
     width = 300,
     offsetTop = 0,
@@ -83,7 +93,11 @@ const SuggestExample = (props: SuggestTestProps) => {
     value === undefined ? null : createItem(value)
   );
 
+  const [text, setText] = useState(value ?? '');
+
   const handleChange = (item: SuggestItem | null) => setSelected(item);
+
+  const handleTextChange = (next: string) => setText(next);
 
   const fieldProps = {
     'aria-label': 'Company',
@@ -95,6 +109,7 @@ const SuggestExample = (props: SuggestTestProps) => {
   };
 
   const texts = hasLongText ? LONG_TEXTS : COMPANIES;
+  const groups = groupsCount ? createGroups(groupsCount) : GROUPS;
 
   return (
     <div
@@ -109,6 +124,9 @@ const SuggestExample = (props: SuggestTestProps) => {
         theme={SuggestPrimaryTheme}
         value={selected}
         onChange={handleChange}
+        inputValue={text}
+        onInputValueChange={handleTextChange}
+        minQueryLength={minQueryLength}
         isLoading={state === 'loading'}
         isAutocompleteEnabled={isAutocompleteEnabled}
         isHighlightEnabled={isHighlightEnabled}
@@ -123,7 +141,7 @@ const SuggestExample = (props: SuggestTestProps) => {
         )}
         <Suggest.List data-testid={LIST_TEST_ID} stickyTitles={stickyTitles}>
           {hasGroups
-            ? GROUPS.map(({ title, options }, index) => (
+            ? groups.map(({ title, options }, index) => (
                 <Suggest.Group
                   key={title}
                   title={hasLongText && index === 0 ? LONG_TITLE : title}
@@ -135,6 +153,15 @@ const SuggestExample = (props: SuggestTestProps) => {
             : renderItems(
                 texts.map(hasElements ? createElementItem : createItem)
               )}
+          {canCreate && (
+            <Suggest.Item
+              item={{
+                value: 'create',
+                option: `Create company ${text}`,
+                title: text,
+              }}
+            />
+          )}
           {state === 'error' && (
             <Suggest.Error>
               Couldn&apos;t load data.{' '}
@@ -143,7 +170,7 @@ const SuggestExample = (props: SuggestTestProps) => {
               </Link>
             </Suggest.Error>
           )}
-          <Suggest.Empty>Nothing found</Suggest.Empty>
+          {hasEmpty && <Suggest.Empty>Nothing found</Suggest.Empty>}
         </Suggest.List>
       </Suggest>
     </div>
@@ -159,8 +186,8 @@ export const SuggestPlaygroundItem = (
 );
 
 /**
- * Field that is disabled while a new option is created, and gets the focus
- * back after the request.
+ * Field that is disabled from a selection until `ANSWER_EVENT` and gets the
+ * focus back then.
  */
 export const SuggestDisabledOnRequest = () => {
   const [isDisabled, setIsDisabled] = useState(false);
@@ -179,7 +206,9 @@ export const SuggestDisabledOnRequest = () => {
   const handleChange = (item: SuggestItem | null) => {
     setChanges((current) => [...current, String(item?.value ?? null)]);
     setIsDisabled(true);
-    setTimeout(() => setIsDisabled(false), 300);
+    window.addEventListener(ANSWER_EVENT, () => setIsDisabled(false), {
+      once: true,
+    });
   };
 
   return (
@@ -201,18 +230,32 @@ export const SuggestDisabledOnRequest = () => {
 };
 
 /**
- * Row with an error and controls around the field, to go through with Tab.
+ * Row with an error, whose button shows the options, and controls around
+ * the field to go through with Tab. From the last control of the page Tab can
+ * go on from the first one, so the field is never the first.
  */
-export const SuggestTabOrder = ({ hasNext }: { hasNext: boolean }) => (
-  <div style={{ width: 300, height: 350, margin: 24 }}>
-    <Suggest theme={SuggestPrimaryTheme}>
-      <Suggest.Input theme={InputLightTheme} aria-label="Company" />
-      <Suggest.List data-testid={LIST_TEST_ID}>
-        <Suggest.Error>
-          Couldn&apos;t load data. <button type="button">Try again</button>
-        </Suggest.Error>
-      </Suggest.List>
-    </Suggest>
-    {hasNext && <input data-testid={NEXT_TEST_ID} aria-label="Next" />}
-  </div>
-);
+export const SuggestRetry = ({ hasNext = false }: { hasNext?: boolean }) => {
+  const [isFailed, setIsFailed] = useState(true);
+
+  return (
+    <div style={{ width: 300, height: 350, margin: 24 }}>
+      <input aria-label="Previous" />
+      <Suggest theme={SuggestPrimaryTheme}>
+        <Suggest.Input theme={InputLightTheme} aria-label="Company" />
+        <Suggest.List data-testid={LIST_TEST_ID}>
+          {isFailed ? (
+            <Suggest.Error>
+              Couldn&apos;t load data.{' '}
+              <button type="button" onClick={() => setIsFailed(false)}>
+                Try again
+              </button>
+            </Suggest.Error>
+          ) : (
+            renderItems(COMPANIES.map(createItem))
+          )}
+        </Suggest.List>
+      </Suggest>
+      {hasNext && <input data-testid={NEXT_TEST_ID} aria-label="Next" />}
+    </div>
+  );
+};

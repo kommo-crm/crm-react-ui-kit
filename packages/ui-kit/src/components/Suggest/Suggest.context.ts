@@ -95,8 +95,15 @@ export interface SuggestContextProps {
   setFrame: (frame: HTMLElement | null) => void;
   /**
    * Flag, the last click belongs to the field: it is not a click outside.
+   * `Popup` knows only the frame of the field, without the text of an error
+   * and a selection that ends outside.
    */
   isFieldClickRef: MutableRefObject<boolean>;
+  /**
+   * Flag, the focus goes from the list back to the field: it does not open
+   * the list.
+   */
+  isFocusReturnRef: MutableRefObject<boolean>;
   /**
    * Scrolls the list to an option; null – the list is closed.
    */
@@ -109,6 +116,10 @@ export interface SuggestContextProps {
    * Highlights an option.
    */
   setActiveIndex: (index: number) => void;
+  /**
+   * Moves the focus from the list to the field.
+   */
+  returnFocus: () => void;
   /**
    * Opens the list, once there is something to show.
    */

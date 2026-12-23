@@ -1,4 +1,4 @@
-import React, { type RefObject, useEffect, useState } from 'react';
+import React, { type RefObject, useEffect, useRef, useState } from 'react';
 import { useOnOutsideClick } from '@kommo-crm/react-hooks';
 
 interface GuardProps {
@@ -23,7 +23,23 @@ const PRESS_ENDS = ['mouseup', 'dragend', 'pointercancel'];
 const ignoreClick = () => undefined;
 
 const Guard = ({ inputRef }: GuardProps) => {
-  useOnOutsideClick({ ref: inputRef, handler: ignoreClick });
+  /**
+   * A guard that lives for less than a timer stays in the stack for good, and
+   * the stack skips only an empty ref: with `inputRef` it would take every
+   * next click outside. In a layout effect `inputRef` can still be empty:
+   * `Input` sets its ref again on each render.
+   */
+  const ref = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    ref.current = inputRef.current;
+
+    return () => {
+      ref.current = null;
+    };
+  }, [inputRef]);
+
+  useOnOutsideClick({ ref, handler: ignoreClick });
 
   return null;
 };

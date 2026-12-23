@@ -97,6 +97,55 @@ function App() {
 }
 `;
 
+const INLINE_INPUT_USAGE = `
+<Suggest theme={SuggestPrimaryTheme} value={value} onChange={setValue}>
+  <Suggest.InlineInput
+    theme={InlineInputPrimaryTheme}
+    aria-label="${i18n.t('Company')}"
+    placeholder="${i18n.t('Company')}"
+  />
+  <Suggest.List>
+    {companies.map((item) => (
+      <Suggest.Item key={item.value} item={item} />
+    ))}
+    <Suggest.Empty>${i18n.t('No options found')}</Suggest.Empty>
+  </Suggest.List>
+</Suggest>
+`;
+
+const AUTOCOMPLETE_USAGE = `
+<Suggest
+  theme={SuggestPrimaryTheme}
+  value={value}
+  onChange={setValue}
+  isAutocompleteEnabled
+  isHighlightEnabled
+>
+  <Suggest.Input theme={InputLightTheme} aria-label="${i18n.t('Company')}" />
+  <Suggest.List>
+    {companies.map((item) => (
+      <Suggest.Item key={item.value} item={item} />
+    ))}
+    <Suggest.Empty>${i18n.t('No options found')}</Suggest.Empty>
+  </Suggest.List>
+</Suggest>
+`;
+
+const DISABLED_USAGE = `
+<Suggest theme={SuggestPrimaryTheme} value={value} onChange={setValue}>
+  <Suggest.Input
+    theme={InputLightTheme}
+    aria-label="${i18n.t('Company')}"
+    isDisabled
+  />
+  <Suggest.List>
+    {companies.map((item) => (
+      <Suggest.Item key={item.value} item={item} />
+    ))}
+  </Suggest.List>
+</Suggest>
+`;
+
 const GROUPS_USAGE = `
 <Suggest theme={SuggestPrimaryTheme} value={value} onChange={setValue}>
   <Suggest.Input theme={InputLightTheme} aria-label="${i18n.t('Field')}" />
@@ -156,6 +205,8 @@ const handleChange = async (item: SuggestItem | null) => {
 
     setValue(created);
     setText(created.option);
+  } catch {
+    showError();
   } finally {
     setIsCreating(false);
   }
@@ -431,12 +482,18 @@ export const WithInlineInput: Story = {
       </>
     ),
   },
+  parameters: {
+    docs: { source: { code: INLINE_INPUT_USAGE, language: 'jsx' } },
+  },
 };
 
 export const AutocompleteAndHighlight: Story = {
   args: {
     isAutocompleteEnabled: true,
     isHighlightEnabled: true,
+  },
+  parameters: {
+    docs: { source: { code: AUTOCOMPLETE_USAGE, language: 'jsx' } },
   },
 };
 
@@ -500,6 +557,9 @@ export const Disabled: Story = {
         {COMPANY_LIST}
       </>
     ),
+  },
+  parameters: {
+    docs: { source: { code: DISABLED_USAGE, language: 'jsx' } },
   },
 };
 

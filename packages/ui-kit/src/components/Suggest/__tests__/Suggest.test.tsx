@@ -3,12 +3,13 @@ import '@ui-kit/tests/unit/resizeObserver';
 import React, { type ReactNode, StrictMode, useState } from 'react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import ReactDOM from 'react-dom';
 
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
-import { InlineInputPrimaryTheme } from '../../InlineInput';
-import { InputLightTheme } from '../../Input';
-import { Popup } from '../../Popup';
+import { InlineInputPrimaryTheme } from '@ui-kit/components/InlineInput';
+import { InputLightTheme } from '@ui-kit/components/Input';
+import { Popup } from '@ui-kit/components/Popup';
 
 import {
   Suggest,
@@ -94,9 +95,11 @@ const getHighlighted = () => {
   return id ? document.getElementById(id)?.textContent : undefined;
 };
 
+const getCompletionNode = () =>
+  document.querySelector('span[aria-hidden="true"]');
+
 const getCompletion = () =>
-  document.querySelector('span[aria-hidden="true"]')?.firstChild?.lastChild
-    ?.textContent;
+  getCompletionNode()?.firstChild?.lastChild?.textContent;
 
 const getFieldRoot = () => getField().closest('.field');
 
@@ -812,6 +815,165 @@ describe('Suggest Escape and clicks outside', () => {
     expect(getOptions()).toEqual([]);
   });
 
+  it('should follow the native readOnly when both props are passed', async () => {
+    renderSuggest({ field: { isReadonly: true, readOnly: false } });
+
+    await userEvent.type(getField(), 'nova{Enter}');
+
+    expect(getField()).toHaveValue('Nova Logistics');
+  });
+
+  it('should take the focus to a button inside the field', async () => {
+    const onClear = jest.fn();
+
+    renderSuggest({
+      field: {
+        after: (
+          <button type="button" onClick={onClear}>
+            Clear
+          </button>
+        ),
+      },
+    });
+
+    await userEvent.tab();
+    await userEvent.click(screen.getByText('Clear'));
+
+    expect(screen.getByText('Clear')).toHaveFocus();
+    expect(onClear).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not take a click from the code for a part of a press', async () => {
+    renderSuggest();
+
+    await userEvent.click(getField());
+    fireEvent.pointerDown(getField());
+    fireEvent.click(screen.getByText('Next'), { detail: 0 });
+
+    expect(getOptions()).toEqual([]);
+  });
+
+  it('should respect preventDefault of a click and of leaving the field', async () => {
+    const { onChange } = renderSuggest({
+      root: { value: NOVA },
+      field: {
+        onFocus: (event) => event.preventDefault(),
+        onClick: (event) => event.preventDefault(),
+        onBlur: (event) => event.preventDefault(),
+      },
+    });
+
+    await userEvent.click(getField());
+    expect(getOptions()).toEqual([]);
+
+    await userEvent.keyboard('{Backspace}');
+    expect(getOptions()).toHaveLength(1);
+
+    act(() => screen.getByText('Next').focus());
+    expect(getOptions()).toHaveLength(1);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('should run the handlers of an option and respect preventDefault', async () => {
+    const onClick = jest.fn((event: React.MouseEvent) =>
+      event.preventDefault()
+    );
+    const onMouseMove = jest.fn((event: React.MouseEvent) =>
+      event.preventDefault()
+    );
+
+    const { onChange } = renderSuggest({
+      children: [
+        ...renderItems([NORTHWIND]),
+        <Suggest.Item
+          key="nova"
+          item={NOVA}
+          onClick={onClick}
+          onMouseMove={onMouseMove}
+        />,
+      ],
+    });
+
+    await userEvent.click(getField());
+    await userEvent.click(screen.getByText('Nova Logistics'));
+
+    expect(onMouseMove).toHaveBeenCalled();
+    expect(getHighlighted()).toBe('Northwind Traders');
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(getOptions()).toHaveLength(2);
+  });
+
+  it('should run the handlers of the list next to its own ones', async () => {
+    const list = {
+      onMouseDown: jest.fn(),
+      onKeyDown: jest.fn(),
+      onFocus: jest.fn(),
+      onBlur: jest.fn(),
+    };
+
+    renderSuggest({
+      list,
+      children: (
+        <Suggest.Error>
+          Failed <button type="button">Try again</button>
+        </Suggest.Error>
+      ),
+    });
+
+    await userEvent.click(getField());
+    await userEvent.click(screen.getByText('Failed'));
+    expect(list.onMouseDown).toHaveBeenCalledTimes(1);
+    expect(getField()).toHaveFocus();
+
+    await userEvent.tab();
+    expect(list.onFocus).toHaveBeenCalledTimes(1);
+
+    await userEvent.tab();
+    expect(list.onKeyDown).toHaveBeenCalled();
+    expect(list.onBlur).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Try again')).not.toBeInTheDocument();
+  });
+
+  it('should take the focus to any control of a state row', async () => {
+    renderSuggest({
+      children: (
+        <Suggest.Error>
+          Failed{' '}
+          <span role="button" tabIndex={0}>
+            Try again
+          </span>
+        </Suggest.Error>
+      ),
+    });
+
+    await userEvent.click(getField());
+    await userEvent.click(screen.getByText('Try again'));
+
+    expect(screen.getByText('Try again')).toHaveFocus();
+  });
+
+  it('should close after a click on a button inside an option', async () => {
+    const { onChange } = renderSuggest({
+      children: (
+        <Suggest.Item
+          item={{
+            value: 1,
+            title: 'Nova',
+            option: <button type="button">Pick Nova</button>,
+          }}
+        />
+      ),
+    });
+
+    await userEvent.click(getField());
+    await userEvent.click(screen.getByText('Pick Nova'));
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(getField()).toHaveFocus();
+    expect(getOptions()).toEqual([]);
+  });
+
   it('should run the handlers of the consumer and respect preventDefault', async () => {
     const onFocus = jest.fn((event: React.FocusEvent) =>
       event.preventDefault()
@@ -836,7 +998,7 @@ describe('Suggest Escape and clicks outside', () => {
 });
 
 describe('Suggest inside another Popup', () => {
-  const Nested = () => {
+  const Nested = (props: TreeProps) => {
     const [anchor, setAnchor] = useState<HTMLElement | null>(null);
     const [isOpen, setIsOpen] = useState(true);
 
@@ -852,7 +1014,7 @@ describe('Suggest inside another Popup', () => {
           onRequestClose={() => setIsOpen(false)}
         >
           <div data-testid="outer">
-            <Tree />
+            <Tree {...props} />
             <p>Inside</p>
           </div>
         </Popup>
@@ -886,13 +1048,10 @@ describe('Suggest inside another Popup', () => {
       });
       expect(getOptions()).toEqual([]);
 
+      jest.useFakeTimers();
       fireEvent(document.body, new Event(name, { bubbles: true }));
-      await act(
-        () =>
-          new Promise((resolve) => {
-            setTimeout(resolve, 10);
-          })
-      );
+      act(() => jest.runAllTimers());
+      jest.useRealTimers();
 
       fireEvent.click(screen.getByText('Outside'), { detail: 1 });
       expect(queryOuter()).not.toBeInTheDocument();
@@ -907,6 +1066,31 @@ describe('Suggest inside another Popup', () => {
     expect(getOptions()).toEqual([]);
 
     await userEvent.click(screen.getByText('Outside'));
+    expect(queryOuter()).not.toBeInTheDocument();
+  });
+
+  it('should leave a click to the popup when the list has nothing to show', async () => {
+    render(<Nested root={{ defaultInputValue: 'zzz' }} />);
+
+    await userEvent.click(getField());
+    await userEvent.tab();
+    expect(getOptions()).toEqual([]);
+
+    await userEvent.click(screen.getByText('Outside'));
+    expect(queryOuter()).not.toBeInTheDocument();
+  });
+
+  it('should leave a click to the popup in StrictMode', async () => {
+    render(
+      <StrictMode>
+        <Nested />
+      </StrictMode>
+    );
+
+    await userEvent.click(getField());
+    await userEvent.tab();
+    await userEvent.click(screen.getByText('Outside'));
+
     expect(queryOuter()).not.toBeInTheDocument();
   });
 });
@@ -926,6 +1110,28 @@ describe('Suggest search', () => {
 
     expect(getOptions()).toEqual(expected);
   });
+
+  it.each([
+    ['harbor blue', undefined, 'Blue Harbor'],
+    ['kharbor', () => (item: SuggestItem) => item === HARBOR, 'Harbor & Sons'],
+  ])(
+    'should neither mark nor complete %p, which is not in the text',
+    async (query, filter, expected) => {
+      renderSuggest({
+        root: {
+          filter,
+          isHighlightEnabled: true,
+          isAutocompleteEnabled: true,
+        },
+      });
+
+      await userEvent.type(getField(), query);
+
+      expect(getOptions()).toEqual([expected]);
+      expect(document.querySelector('mark')).not.toBeInTheDocument();
+      expect(getCompletion()).toBeUndefined();
+    }
+  );
 
   it('should use the filter of the consumer without a pause', async () => {
     const check = jest.fn((item: SuggestItem) => item.value === 4);
@@ -1059,6 +1265,7 @@ describe('Suggest highlight and autocomplete', () => {
     await userEvent.tab();
 
     expect(getCompletion()).toBe('Northwind Traders');
+    expect(getCompletionNode()).toHaveStyle({ visibility: 'hidden' });
     expect(getFieldRoot()).not.toHaveClass('completed');
 
     /**
@@ -1066,7 +1273,12 @@ describe('Suggest highlight and autocomplete', () => {
      */
     scrollWidth.mockReturnValue(100);
     act(notifyResize);
+    expect(getCompletionNode()).toHaveStyle({ visibility: 'visible' });
     expect(getFieldRoot()).toHaveClass('completed');
+
+    scrollWidth.mockReturnValue(200);
+    await userEvent.keyboard('N');
+    expect(getCompletionNode()).toHaveStyle({ visibility: 'hidden' });
 
     scrollWidth.mockRestore();
     clientWidth.mockRestore();
@@ -1206,6 +1418,16 @@ describe('Suggest options from a server', () => {
     expect(onSearch).not.toHaveBeenCalled();
   });
 
+  it('should close when the query becomes too short', async () => {
+    renderSuggest({ root: SERVER });
+    await focusField();
+    await typeText('nor');
+    expect(getOptions()).toHaveLength(4);
+
+    await typeText('no');
+    expect(getOptions()).toEqual([]);
+  });
+
   const Server = ({ onChange }: { onChange?: SuggestProps['onChange'] }) => {
     const [query, setQuery] = useState('');
     const [answer, setAnswer] = useState('');
@@ -1286,6 +1508,27 @@ describe('Suggest options from a server', () => {
      * The next press works as in a usual field.
      */
     expect(fireEvent.keyDown(getField(), { key: 'Enter' })).toBe(true);
+
+    await wait(500);
+    expect(getOptions()).toEqual(['nor found']);
+  });
+
+  it('should open with the answer after Enter in a form with a submit button', async () => {
+    render(
+      <form onSubmit={(event) => event.preventDefault()}>
+        <Server />
+        <button type="submit">Save</button>
+      </form>
+    );
+    await focusField();
+    await typeText('nor');
+    fireEvent.keyDown(getField(), { key: 'Enter' });
+    fireEvent.keyDown(getField(), { key: 'Enter' });
+
+    /**
+     * The browser sends a form with a click on its button.
+     */
+    fireEvent.click(screen.getByText('Save'), { detail: 0 });
 
     await wait(500);
     expect(getOptions()).toEqual(['nor found']);
@@ -1375,6 +1618,7 @@ describe('Suggest options from a server', () => {
 
     update({ field, root: { isLoading: true } });
     expect(screen.queryByText('icon')).not.toBeInTheDocument();
+    expect(document.querySelector('.spinner')).toBeInTheDocument();
 
     update({ field });
     expect(screen.getByText('icon')).toBeInTheDocument();
@@ -1437,6 +1681,16 @@ describe('Suggest failed request', () => {
     expect(screen.getByRole('alert')).toBeInTheDocument();
 
     await userEvent.keyboard('{Enter}');
+    expect(getField()).toHaveFocus();
+    expect(await screen.findAllByRole('option')).toHaveLength(4);
+  });
+
+  it('should open with the options after a retry with the mouse', async () => {
+    render(<Failing />);
+
+    await userEvent.click(getField());
+    await userEvent.click(screen.getByText('Try again'));
+
     expect(getField()).toHaveFocus();
     expect(await screen.findAllByRole('option')).toHaveLength(4);
   });
@@ -1571,9 +1825,20 @@ describe('Suggest controlled mode', () => {
 describe('Suggest creating an option', () => {
   const CREATE = 'create';
 
-  const Creating = ({ request }: { request: () => Promise<SuggestItem> }) => {
-    const [value, setValue] = useState<SuggestItem | null>(BLUE_HARBOR);
-    const [text, setText] = useState('Blue Harbor');
+  interface CreatingProps {
+    /**
+     * Creates the option on a server.
+     */
+    request: () => Promise<SuggestItem>;
+    /**
+     * Option that is selected before.
+     */
+    initialValue: SuggestItem | null;
+  }
+
+  const Creating = ({ request, initialValue }: CreatingProps) => {
+    const [value, setValue] = useState(initialValue);
+    const [text, setText] = useState(String(initialValue?.option ?? ''));
     const [isCreating, setIsCreating] = useState(false);
     const fieldRef = React.useRef<HTMLInputElement>(null);
     const wasCreating = React.useRef(false);
@@ -1642,48 +1907,70 @@ describe('Suggest creating an option', () => {
     );
   };
 
-  it('should show only the row that creates and keep the text while creating', async () => {
-    let answer: (item: SuggestItem) => void = () => undefined;
+  const INITIAL_VALUES = [
+    ['a selected option', BLUE_HARBOR],
+    ['nothing selected', null],
+  ] as const;
 
-    render(
-      <Creating
-        request={() =>
-          new Promise((resolve) => {
-            answer = resolve;
-          })
-        }
-      />
-    );
+  it.each(INITIAL_VALUES)(
+    'should create an option after %s',
+    async (_, initialValue) => {
+      let answer: (item: SuggestItem) => void = () => undefined;
 
-    await userEvent.clear(getField());
-    await userEvent.type(getField(), 'Acme');
-    expect(getOptions()).toEqual(['Create new lead Acme']);
-    expect(screen.queryByText('Lead not found')).not.toBeInTheDocument();
+      render(
+        <Creating
+          initialValue={initialValue}
+          request={() =>
+            new Promise((resolve) => {
+              answer = resolve;
+            })
+          }
+        />
+      );
 
-    await userEvent.keyboard('{Enter}');
-    expect(getField()).toBeDisabled();
-    expect(getField()).toHaveValue('Acme');
-    expect(getField()).toHaveAttribute('data-value', 'undefined');
-    expect(getOptions()).toEqual([]);
+      await userEvent.clear(getField());
+      await userEvent.type(getField(), 'Acme');
+      expect(getOptions()).toEqual(['Create new lead Acme']);
+      expect(screen.queryByText('Lead not found')).not.toBeInTheDocument();
 
-    await act(async () => answer({ value: 42, option: 'Acme Inc' }));
-    expect(getField()).toHaveValue('Acme Inc');
-    expect(getField()).toHaveAttribute('data-value', '42');
-  });
+      await userEvent.keyboard('{Enter}');
+      expect(getField()).toBeDisabled();
+      expect(getField()).toHaveValue('Acme');
+      expect(getField()).toHaveAttribute('data-value', 'undefined');
+      expect(getOptions()).toEqual([]);
 
-  it('should offer the row again when the request fails', async () => {
-    render(<Creating request={() => Promise.reject(new Error())} />);
+      await act(async () => answer({ value: 42, option: 'Acme Inc' }));
+      expect(getField()).toHaveValue('Acme Inc');
 
-    await userEvent.clear(getField());
-    await userEvent.type(getField(), 'Acme{Enter}');
+      /**
+       * The new option is selected, so its text searches nothing.
+       */
+      await userEvent.click(getField());
+      expect(getOptions()).toEqual(['Blue Harbor', 'Create new lead Acme Inc']);
+    }
+  );
 
-    expect(getField()).toBeEnabled();
-    expect(getField()).toHaveValue('Acme');
+  it.each(INITIAL_VALUES)(
+    'should offer the row again when the request fails after %s',
+    async (_, initialValue) => {
+      render(
+        <Creating
+          initialValue={initialValue}
+          request={() => Promise.reject(new Error())}
+        />
+      );
 
-    await userEvent.click(getField());
-    expect(getOptions()).toEqual(['Create new lead Acme']);
-    expect(getField()).toHaveAttribute('data-value', 'undefined');
-  });
+      await userEvent.clear(getField());
+      await userEvent.type(getField(), 'Acme{Enter}');
+
+      expect(getField()).toBeEnabled();
+      expect(getField()).toHaveValue('Acme');
+
+      await userEvent.click(getField());
+      expect(getOptions()).toEqual(['Create new lead Acme']);
+      expect(getField()).toHaveAttribute('data-value', 'undefined');
+    }
+  );
 });
 
 describe('Suggest accessible names', () => {
@@ -1720,6 +2007,40 @@ describe('Suggest accessible names', () => {
     expect(screen.getByRole('listbox')).toHaveAccessibleName('Company');
   });
 
+  it.each([
+    [{ 'aria-labelledby': 'name', 'title': 'Company' }, 'Company name'],
+    [{ title: 'Company', placeholder: 'Type a name' }, 'Company'],
+  ])('should name the list like the field with %p', async (field, name) => {
+    render(
+      <>
+        <span id="name">Company name</span>
+        <Tree field={{ 'aria-label': undefined, ...field }} />
+      </>
+    );
+
+    await userEvent.click(getField());
+
+    expect(getField()).toHaveAccessibleName(name);
+    expect(screen.getByRole('listbox')).toHaveAccessibleName(name);
+  });
+
+  it('should name the list after all labels of the field', async () => {
+    render(
+      <>
+        <label htmlFor="company">Company</label>
+        <label htmlFor="company">of the lead</label>
+        <Tree field={{ 'id': 'company', 'aria-label': undefined }} />
+      </>
+    );
+
+    await userEvent.click(getField());
+
+    expect(getField()).toHaveAccessibleName('Company of the lead');
+    expect(screen.getByRole('listbox')).toHaveAccessibleName(
+      'Company of the lead'
+    );
+  });
+
   it('should name the list after the placeholder with a completion', async () => {
     renderSuggest({
       root: { isAutocompleteEnabled: true },
@@ -1748,6 +2069,79 @@ describe('Suggest accessible names', () => {
 
     await userEvent.click(second);
     expect(screen.getByRole('listbox').id).not.toBe(firstId);
+  });
+});
+
+describe('Suggest from two copies of the kit', () => {
+  /**
+   * The copies share React, as in one application, and nothing else.
+   */
+  const loadCopy = async () => {
+    let copy: typeof import('..') | undefined;
+
+    await jest.isolateModulesAsync(async () => {
+      jest.doMock('react', () => React);
+      jest.doMock('react-dom', () => ReactDOM);
+      copy = await import('..');
+    });
+
+    if (!copy) {
+      throw new Error('The copy is not loaded');
+    }
+
+    return copy.Suggest;
+  };
+
+  it('should close its own list and have its own ids', async () => {
+    const copies = [await loadCopy(), await loadCopy()];
+
+    expect(copies[0]).not.toBe(copies[1]);
+
+    render(
+      <>
+        {copies.map((Copy, index) => (
+          <Copy key={index} theme={SuggestPrimaryTheme}>
+            <Copy.Input theme={InputLightTheme} aria-label="Company" />
+            <Copy.List>
+              <Copy.Item item={NOVA} />
+            </Copy.List>
+          </Copy>
+        ))}
+        <p>Outside</p>
+      </>
+    );
+
+    const [first, second] = screen.getAllByRole('combobox');
+
+    await userEvent.click(first);
+    const firstId = screen.getByRole('listbox').id;
+
+    await userEvent.click(second);
+    expect(screen.getByRole('listbox').id).not.toBe(firstId);
+    expect(first).toHaveAttribute('aria-expanded', 'false');
+    expect(second).toHaveAttribute('aria-expanded', 'true');
+
+    await userEvent.click(screen.getByText('Outside'));
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+});
+
+describe('Suggest types', () => {
+  const onSearch = () => undefined;
+
+  it('should require filter together with onSearch', () => {
+    const props = { theme: SuggestPrimaryTheme, children: null };
+
+    const valid: SuggestProps[] = [
+      props,
+      { ...props, onSearch, filter: null },
+      { ...props, onSearch, filter: () => () => true },
+    ];
+
+    // @ts-expect-error onSearch needs filter
+    const invalid: SuggestProps = { ...props, onSearch };
+
+    expect([...valid, invalid]).toHaveLength(4);
   });
 });
 
@@ -1826,6 +2220,38 @@ describe('Suggest.Group', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(onChange).not.toHaveBeenCalled();
     expect(getField()).toHaveFocus();
+  });
+
+  it('should not select the option that a double click on a title brings under the pointer', async () => {
+    const { onChange } = renderGroups();
+
+    await userEvent.tab();
+    mockLayout();
+    fireEvent.click(screen.getByText('Partners'), { detail: 1 });
+    fireEvent.click(screen.getByText('Nova Logistics'), { detail: 2 });
+
+    expect(getViewport()?.scrollTop).toBe(3 * ROW_HEIGHT);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(getOptions()).toHaveLength(4);
+  });
+
+  it('should follow a new stickyTitles while the list is open', async () => {
+    const children = GROUPS.map(({ title, items }) => (
+      <Suggest.Group key={title} title={title}>
+        {renderItems(items)}
+      </Suggest.Group>
+    ));
+    const { update } = renderSuggest({ children });
+
+    await userEvent.tab();
+    mockLayout();
+    update({ children, list: { stickyTitles: 'stack' } });
+    await userEvent.click(screen.getByText('Partners'));
+
+    /**
+     * The title of the first group stays above.
+     */
+    expect(getViewport()?.scrollTop).toBe(2 * ROW_HEIGHT);
   });
 
   it('should not scroll when the consumer prevents the click', async () => {

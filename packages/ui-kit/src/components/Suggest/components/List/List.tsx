@@ -12,8 +12,11 @@ import React, {
 } from 'react';
 import cx from 'classnames';
 
-import { Popup } from '@ui-kit/components/Popup';
+import { Popup, type PopupCloseReason } from '@ui-kit/components/Popup';
 import { ScrollArea } from '@ui-kit/components/ScrollArea';
+/**
+ * An option is recognized the way `Select` does it: by the prop `item`.
+ */
 import {
   isOption,
   type OptionElement,
@@ -30,7 +33,7 @@ import { mergeRefs } from '@ui-kit/lib/utils';
 import { useLatestCallback } from '../../hooks/useLatestCallback';
 import { useSuggestContext } from '../../Suggest.context';
 import { LIST_DISPLAY_NAME } from '../../Suggest.parts';
-import { getTabStops } from '../../utils/getTabStops';
+import { findControl, getTabStops } from '../../utils/controls';
 
 import { SuggestEmpty } from '../Empty';
 import { SuggestError } from '../Error';
@@ -85,6 +88,7 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
     scrollToOptionRef,
     setList,
     setActiveIndex,
+    returnFocus,
     select,
     cancel,
     leave,
@@ -131,7 +135,8 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
 
   /**
    * The consumer passes new children on each render: the root renders again
-   * only when the list changes.
+   * only when the options change. They are compared by reference: the consumer
+   * can keep data of its own in an item.
    */
   useLayoutEffect(() => {
     const isSame =
@@ -193,16 +198,6 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
   }, [isShown, query, isWaiting, resetHighlight]);
 
   /**
-   * The options can become fewer without a new query, e.g. when the consumer
-   * removes one.
-   */
-  useLayoutEffect(() => {
-    if (activeIndex > 0 && activeIndex >= items.length) {
-      setActiveIndex(Math.max(items.length - 1, 0));
-    }
-  }, [activeIndex, items.length, setActiveIndex]);
-
-  /**
    * The row with the focused link is gone, e.g. after a click on the link
    * to try again: the focus goes back to the field, not to the page.
    */
@@ -217,11 +212,21 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
       (doc.activeElement === doc.body || !doc.activeElement)
     ) {
       isFocusInsideRef.current = false;
-      inputRef.current?.focus({ preventScroll: true });
+      returnFocus();
     }
   });
 
   const width = useFrameWidth(frame, isShown);
+
+  /**
+   * `Popup` measures the panel again on a new object.
+   */
+  const panelStyle = useMemo(() => ({ ...style, width }), [style, width]);
+
+  const listName = useMemo(
+    () => (isShown ? getListName(inputRef.current) : {}),
+    [isShown, inputRef]
+  );
 
   /**
    * A press on the list keeps the focus in the field. A link or a button
@@ -230,11 +235,7 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
   const handleMouseDown = (event: MouseEvent<D>) => {
     onMouseDown?.(event);
 
-    const control =
-      event.target instanceof Element &&
-      event.target.closest('a, button, input, select, textarea');
-
-    if (!control) {
+    if (!findControl(event.target, event.currentTarget)) {
       event.preventDefault();
     }
   };
@@ -258,7 +259,7 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
     }
 
     isFocusInsideRef.current = false;
-    inputRef.current?.focus({ preventScroll: true });
+    returnFocus();
 
     if (event.shiftKey) {
       event.preventDefault();
@@ -291,10 +292,10 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
     }
   };
 
-  const handleRequestClose = (reason: 'escape' | 'outside') => {
+  const handleRequestClose = (reason: PopupCloseReason) => {
     if (reason === 'escape') {
       isFocusInsideRef.current = false;
-      inputRef.current?.focus({ preventScroll: true });
+      returnFocus();
       cancel();
     } else if (!isFieldClickRef.current) {
       leave();
@@ -331,7 +332,7 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
         id={listId}
         role="listbox"
         className={s.options}
-        {...getListName(inputRef.current)}
+        {...listName}
       >
         {entries.map((entry) =>
           entry.type === 'option' ? (
@@ -376,7 +377,7 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
       onRequestClose={handleRequestClose}
       overflowBehavior="scroll"
       className={cx(s.panel, themeClassName, className)}
-      style={{ ...style, width }}
+      style={panelStyle}
       onMouseDown={handleMouseDown}
       onKeyDown={handleKeyDown}
       onFocus={(event) => {
@@ -385,7 +386,7 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
       }}
       onBlur={handleBlur}
     >
-      {renderContent()}
+      {isShown && renderContent()}
     </Popup>
   );
 });

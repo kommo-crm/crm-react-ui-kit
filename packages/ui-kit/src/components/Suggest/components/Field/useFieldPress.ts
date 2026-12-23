@@ -1,8 +1,19 @@
 import { type RefObject, useEffect, useRef } from 'react';
 
 import { useLatestCallback } from '../../hooks/useLatestCallback';
+import { findControl } from '../../utils/controls';
 
-const CONTROLS = 'a, button, input, select, textarea, [tabindex]';
+interface PageClick {
+  /**
+   * Flag, the click belongs to the field, not to the page around it.
+   */
+  isFieldClick: boolean;
+  /**
+   * Flag, the click ends a press. Enter in a form and `element.click()` give
+   * a click without one.
+   */
+  isPress: boolean;
+}
 
 interface FieldPressOptions {
   /**
@@ -18,9 +29,9 @@ interface FieldPressOptions {
    */
   rootClassName: string;
   /**
-   * Callback on a click that belongs to the field or to the page around it.
+   * Callback on each click on the page.
    */
-  onClick: (isFieldClick: boolean) => void;
+  onClick: (click: PageClick) => void;
 }
 
 /**
@@ -53,22 +64,20 @@ export const useFieldPress = (options: FieldPressOptions) => {
      * it would end the edit.
      */
     const handleMouseDown = (event: Event) => {
-      const control =
-        event.target instanceof Element && event.target.closest(CONTROLS);
-
-      if (doc.activeElement === input && !(control && root.contains(control))) {
+      if (doc.activeElement === input && !findControl(event.target, root)) {
         event.preventDefault();
       }
     };
 
-    /**
-     * `element.click()` has `detail` 0 and belongs to no press.
-     */
     const handleClick = (event: globalThis.MouseEvent) => {
-      const isDragOut = isPressInsideRef.current && event.detail !== 0;
+      const isPress = event.detail !== 0;
+      const isDragOut = isPress && isPressInsideRef.current;
 
       isPressInsideRef.current = false;
-      handleFieldClick(isDragOut || isInside(event));
+      handleFieldClick({
+        isFieldClick: isDragOut || isInside(event),
+        isPress,
+      });
     };
 
     doc.addEventListener('pointerdown', handlePointerDown, true);

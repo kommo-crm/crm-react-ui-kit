@@ -1,4 +1,4 @@
-import React, { forwardRef, type MouseEvent, useContext } from 'react';
+import React, { forwardRef, memo, type MouseEvent, useContext } from 'react';
 import cx from 'classnames';
 
 import {
@@ -16,7 +16,7 @@ import s from './SuggestItem.module.css';
 
 type L = HTMLLIElement;
 
-export const SuggestItem = forwardRef<L, ItemProps>((props, ref) => {
+const Item = forwardRef<L, ItemProps>((props, ref) => {
   const { item, className, onClick, onMouseMove, ...rest } = props;
 
   const slot = useContext(ItemSlotContext);
@@ -84,5 +84,13 @@ export const SuggestItem = forwardRef<L, ItemProps>((props, ref) => {
     </li>
   );
 });
+
+Item.displayName = ITEM_DISPLAY_NAME;
+
+/**
+ * The consumer creates the elements of all options on each letter: an option
+ * with the same `item` and the same place does not render again.
+ */
+export const SuggestItem = memo(Item);
 
 SuggestItem.displayName = ITEM_DISPLAY_NAME;

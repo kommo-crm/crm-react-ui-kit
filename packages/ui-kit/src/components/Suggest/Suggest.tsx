@@ -2,6 +2,10 @@ import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 
+/**
+ * The search is the one of `Select.Search`: a change of the pause, of the pending
+ * query or of the built-in filter there changes `Suggest` too.
+ */
 import { useAppliedQuery } from '@ui-kit/components/Select/components/Search/hooks/useAppliedQuery/useAppliedQuery';
 import { createDefaultFilter } from '@ui-kit/components/Select/utils/createDefaultFilter/createDefaultFilter';
 
@@ -62,6 +66,7 @@ const SuggestRoot = (props: SuggestProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const isFieldClickRef = useRef(false);
+  const isFocusReturnRef = useRef(false);
   const scrollToOptionRef = useRef<((index: number) => void) | null>(null);
 
   /**
@@ -95,6 +100,12 @@ const SuggestRoot = (props: SuggestProps) => {
 
   useLayoutEffect(() => {
     wasShownRef.current = isShown;
+  });
+
+  const returnFocus = useLatestCallback(() => {
+    isFocusReturnRef.current = true;
+    inputRef.current?.focus({ preventScroll: true });
+    isFocusReturnRef.current = false;
   });
 
   const open = useLatestCallback(() => {
@@ -149,7 +160,7 @@ const SuggestRoot = (props: SuggestProps) => {
       isShown={isShown}
       isAutocompleteEnabled={isAutocompleteEnabled}
       isHighlightEnabled={isHighlightEnabled}
-      activeIndex={activeIndex}
+      activeIndex={Math.min(activeIndex, Math.max(list.items.length - 1, 0))}
       list={list}
       listId={listId}
       inputRef={inputRef}
@@ -157,9 +168,11 @@ const SuggestRoot = (props: SuggestProps) => {
       frame={frame}
       setFrame={setFrame}
       isFieldClickRef={isFieldClickRef}
+      isFocusReturnRef={isFocusReturnRef}
       scrollToOptionRef={scrollToOptionRef}
       setList={setList}
       setActiveIndex={setActiveIndex}
+      returnFocus={returnFocus}
       open={open}
       close={close}
       type={type}

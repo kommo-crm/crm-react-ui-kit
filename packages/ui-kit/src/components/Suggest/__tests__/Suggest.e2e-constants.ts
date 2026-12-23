@@ -9,6 +9,16 @@ export const VALUE_TEST_ID = 'suggest-value';
 
 export const NEXT_TEST_ID = 'suggest-next';
 
+/**
+ * Event of the window that answers the request of a case.
+ */
+export const ANSWER_EVENT = 'suggest-answer';
+
+export const LONG_TEXTS = [
+  'Nombre completo del contacto vinculado al cliente potencial',
+  'Donaudampfschifffahrtselektrizitätenhauptbetriebswerk',
+];
+
 export interface SuggestTestProps {
   /**
    * Field of the case.
@@ -20,6 +30,10 @@ export interface SuggestTestProps {
    */
   value?: string;
   hasGroups?: boolean;
+  /**
+   * Shows this number of groups with four options in each.
+   */
+  groupsCount?: number;
   stickyTitles?: 'single' | 'stack';
   /**
    * Color of the first title.
@@ -32,6 +46,16 @@ export interface SuggestTestProps {
   isHighlightEnabled?: boolean;
   isDisabled?: boolean;
   isInvalid?: boolean;
+  minQueryLength?: number;
+  /**
+   * Shows `Suggest.Empty` when no option matches.
+   * @default true
+   */
+  hasEmpty?: boolean;
+  /**
+   * Shows the row that creates an option at the end of the list.
+   */
+  canCreate?: boolean;
   /**
    * Shows an icon at the end of the field.
    */

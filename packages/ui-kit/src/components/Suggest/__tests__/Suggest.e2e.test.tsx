@@ -10,7 +10,9 @@ import { Platform } from '@ui-kit/lib/platform';
 import { loadFonts, waitForFrames } from '@ui-kit/tests/e2e/page';
 
 import {
+  ANSWER_EVENT,
   LIST_TEST_ID,
+  LONG_TEXTS,
   NEXT_TEST_ID,
   type SuggestTestProps,
   VALUE_TEST_ID,
@@ -18,7 +20,7 @@ import {
 import {
   SuggestDisabledOnRequest,
   SuggestPlaygroundItem,
-  SuggestTabOrder,
+  SuggestRetry,
 } from './Suggest.e2e-playground';
 
 test.beforeEach(({ page }) => loadFonts(page));
@@ -83,6 +85,11 @@ const SNAPSHOT_CASES: Record<string, SnapshotCase> = {
   'error in a narrow field': { props: { state: 'error', width: 130 } },
   'elements': { props: { hasElements: true } },
   'long text': { props: { hasLongText: true, width: 200 } },
+  'long value': {
+    props: { value: LONG_TEXTS[0], width: 200 },
+    isClosed: true,
+  },
+  'row that creates': { props: { canCreate: true }, text: 'zzz' },
   'long title': { props: { hasLongText: true, hasGroups: true, width: 200 } },
 };
 
@@ -121,22 +128,27 @@ test.describe('Suggest', () => {
     );
   }
 
-  test('hovered title', async ({
-    mount,
-    page,
-    appearance,
-    expectScreenshotClippedToContent,
-  }) => {
-    await mount(
-      <SuggestPlaygroundItem
-        appearance={appearance}
-        props={{ hasGroups: true }}
-      />
+  for (const [name, titleColor] of [
+    ['hovered title', undefined],
+    ['hovered title with a color', '#ffce5a'],
+  ] as const) {
+    test(
+      name,
+      async ({ mount, page, appearance, expectScreenshotClippedToContent }) => {
+        await mount(
+          <SuggestPlaygroundItem
+            appearance={appearance}
+            props={{ hasGroups: true, titleColor }}
+          />
+        );
+        await getField(page).click();
+        await page
+          .getByText(titleColor ? 'Leads' : 'Contact', { exact: true })
+          .hover();
+        await expectScreenshotClippedToContent();
+      }
     );
-    await getField(page).click();
-    await page.getByText('Contact', { exact: true }).hover();
-    await expectScreenshotClippedToContent();
-  });
+  }
 });
 
 const COLORS = {
@@ -234,6 +246,31 @@ test.describe('Suggest Measurements', () => {
     await expect(title).toHaveCSS('padding', '0px 10px');
     expect((await getBox(title)).height).toBeCloseTo(36, 1);
   });
+
+  for (const [titleColor, expected] of [
+    ['#ffce5a', 'rgb(255, 206, 90)'],
+    ['rgb(135, 242, 192)', 'rgb(135, 242, 192)'],
+    ['var(--crm-ui-kit-color-primrose)', 'rgb(242, 240, 173)'],
+  ]) {
+    test(`the color ${titleColor} of a title`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await mount(
+        <SuggestPlaygroundItem
+          appearance={appearance}
+          props={{ hasGroups: true, titleColor }}
+        />
+      );
+      await getField(page).click();
+
+      await expect(getList(page).locator('[title="Leads"]')).toHaveCSS(
+        'background-color',
+        expected
+      );
+    });
+  }
 
   for (const [name, props, text] of [
     ['nothing found', {}, 'zzz'],
@@ -353,6 +390,242 @@ test.describe('Suggest Behaviour', () => {
     }
   });
 
+  test('a narrow list does not scroll sideways', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SuggestPlaygroundItem
+        appearance={appearance}
+        props={{ width: 150, hasLongText: true, hasGroups: true }}
+      />
+    );
+    await getField(page).click();
+
+    expect((await getBox(getList(page))).width).toBeCloseTo(150, 0);
+
+    const overflow = await getList(page).evaluate((list) =>
+      [list, ...list.querySelectorAll('*')].some(
+        (element) =>
+          getComputedStyle(element).overflowX === 'scroll' &&
+          element.scrollWidth > element.clientWidth
+      )
+    );
+
+    expect(overflow).toBe(false);
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <=
+          document.documentElement.clientWidth
+      )
+    ).toBe(true);
+  });
+
+  test('a completion of a text longer than the field is hidden', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SuggestPlaygroundItem
+        appearance={appearance}
+        props={{ width: 200, hasLongText: true, isAutocompleteEnabled: true }}
+      />
+    );
+    await getField(page).click();
+    await page.keyboard.type(LONG_TEXTS[0].slice(0, 40));
+
+    await expect(page.locator('span[aria-hidden="true"]')).toHaveCSS(
+      'visibility',
+      'hidden'
+    );
+  });
+
+  test('Tab opens the list and a click outside closes it', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(<SuggestPlaygroundItem appearance={appearance} props={{}} />);
+    await page.keyboard.press('Tab');
+    await expect(getField(page)).toBeFocused();
+    await expect(getList(page)).toBeVisible();
+
+    const { x, y } = await getBox(getList(page));
+
+    await page.mouse.click(x - 5, y);
+    await expect(getList(page)).toHaveCount(0);
+    await expect(getField(page)).not.toBeFocused();
+  });
+
+  test('a short query keeps the list closed', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SuggestPlaygroundItem
+        appearance={appearance}
+        props={{ minQueryLength: 3 }}
+      />
+    );
+    await getField(page).click();
+    await page.keyboard.type('no');
+    await waitForFrames(page);
+    await expect(getList(page)).toHaveCount(0);
+
+    await page.keyboard.type('r');
+    await expect(getOption(page, 'Northwind Traders')).toBeVisible();
+  });
+
+  test('a query without a match closes the list without Suggest.Empty', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SuggestPlaygroundItem
+        appearance={appearance}
+        props={{ hasEmpty: false }}
+      />
+    );
+    await getField(page).click();
+    await expect(getList(page)).toBeVisible();
+
+    await page.keyboard.type('zzz');
+    await expect(getList(page)).toHaveCount(0);
+  });
+
+  test('a query hides the groups without a match', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SuggestPlaygroundItem
+        appearance={appearance}
+        props={{ hasGroups: true }}
+      />
+    );
+    await getField(page).click();
+    await page.keyboard.type('phone');
+
+    await expect(getList(page).getByRole('group')).toHaveCount(1);
+    await expect(page.getByRole('group', { name: 'Contact' })).toBeVisible();
+  });
+
+  /**
+   * Scrolls the list to the middle of each group and tells what stands at its
+   * top: the title, and the group of the option under the title.
+   */
+  const scrollThroughGroups = (page: Page, count: number) =>
+    getList(page).evaluate((list, groupsCount) => {
+      const viewport = list
+        .querySelector('[role="listbox"]')
+        ?.closest('[class*="viewport"]');
+
+      if (!viewport) {
+        throw new Error('The list has no scrolled part');
+      }
+
+      const titles = [
+        ...list.querySelectorAll<HTMLElement>('[role="presentation"][title]'),
+      ];
+
+      const { left, top } = viewport.getBoundingClientRect();
+      const getGroupAt = (y: number) =>
+        document
+          .elementFromPoint(left + 20, top + y)
+          ?.closest('li[role="presentation"]')
+          ?.querySelector('[title]')
+          ?.getAttribute('title');
+
+      return Array.from({ length: groupsCount }, (_, group) => {
+        viewport.scrollTop = group * 180 + 90;
+
+        return {
+          title: getGroupAt(18),
+          group: getGroupAt(45),
+          visible: titles
+            .filter((title) => {
+              const box = title.getBoundingClientRect();
+
+              return title.contains(
+                document.elementFromPoint(left + 20, box.top + box.height / 2)
+              );
+            })
+            .map((title) => title.title),
+        };
+      });
+    }, count);
+
+  for (const groupsCount of [1, 2, 6, 12]) {
+    test(`only the title of the current group is pinned, groups: ${groupsCount}`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await mount(
+        <SuggestPlaygroundItem
+          appearance={appearance}
+          props={{ groupsCount }}
+        />
+      );
+      await getField(page).click();
+      await expect(getList(page)).toBeVisible();
+
+      for (const { title, group, visible } of await scrollThroughGroups(
+        page,
+        groupsCount
+      )) {
+        expect(title).toBe(group);
+        expect(visible[0]).toBe(group);
+      }
+    });
+  }
+
+  for (const groupsCount of [2, 4, 6]) {
+    test(`all titles of a stack stay in view, groups: ${groupsCount}`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await mount(
+        <SuggestPlaygroundItem
+          appearance={appearance}
+          props={{ groupsCount, stickyTitles: 'stack' }}
+        />
+      );
+      await getField(page).click();
+      await expect(getList(page)).toBeVisible();
+
+      for (const { visible } of await scrollThroughGroups(page, groupsCount)) {
+        expect(visible).toHaveLength(groupsCount);
+      }
+    });
+  }
+
+  test('a double click on a title selects nothing', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SuggestPlaygroundItem
+        appearance={appearance}
+        props={{ groupsCount: 6 }}
+      />
+    );
+    await getField(page).click();
+    await getList(page).locator('[title="Group 2"]').dblclick();
+
+    await expect(getOption(page, 'Option 2.1')).toBeInViewport({ ratio: 1 });
+    await expect(getField(page)).toBeFocused();
+    await expect(getField(page)).toHaveValue('');
+  });
+
   test('a click selects an option and leaves the focus in the field', async ({
     mount,
     page,
@@ -449,6 +722,49 @@ test.describe('Suggest Behaviour', () => {
       };
 
       /**
+       * Returns the edges of the text on a screenshot of the field.
+       */
+      const getTextBox = (image: Buffer) =>
+        page.evaluate(async (source) => {
+          const element = new Image();
+
+          element.src = `data:image/png;base64,${source}`;
+          await element.decode();
+
+          const { width, height } = element;
+          const canvas = document.createElement('canvas');
+
+          canvas.width = width;
+          canvas.height = height;
+
+          const context = canvas.getContext('2d');
+
+          if (!context) {
+            throw new Error('The page has no canvas');
+          }
+
+          context.drawImage(element, 0, 0);
+
+          const { data } = context.getImageData(0, 0, width, height);
+          const rows: number[] = [];
+          const columns: number[] = [];
+
+          for (let pixel = 0; pixel < width * height; pixel += 1) {
+            if (data[pixel * 4] < 128) {
+              rows.push(Math.floor(pixel / width));
+              columns.push(pixel % width);
+            }
+          }
+
+          return {
+            top: Math.min(...rows),
+            bottom: Math.max(...rows),
+            left: Math.min(...columns),
+            right: Math.max(...columns),
+          };
+        }, image.toString('base64'));
+
+      /**
        * The color is the only difference between the completed text and the
        * same text typed by the user.
        */
@@ -466,50 +782,19 @@ test.describe('Suggest Behaviour', () => {
 
       const typed = await page.screenshot({ clip: await getClip() });
 
-      const difference = await page.evaluate(
-        async (images) => {
-          const [first, second] = await Promise.all(
-            images.map(async (image) => {
-              const element = new Image();
+      const completedBox = await getTextBox(completed);
+      const typedBox = await getTextBox(typed);
 
-              element.src = `data:image/png;base64,${image}`;
-              await element.decode();
+      expect(completedBox.top).toBe(typedBox.top);
+      expect(completedBox.bottom).toBe(typedBox.bottom);
+      expect(completedBox.left).toBe(typedBox.left);
 
-              const canvas = document.createElement('canvas');
-
-              canvas.width = element.width;
-              canvas.height = element.height;
-
-              const context = canvas.getContext('2d');
-
-              context?.drawImage(element, 0, 0);
-
-              return (
-                context?.getImageData(0, 0, element.width, element.height)
-                  .data ?? []
-              );
-            })
-          );
-
-          const getRows = (data: ArrayLike<number>) => {
-            const width = images.length && data.length / 4;
-            const rows = new Set<number>();
-
-            for (let pixel = 0; pixel < width; pixel += 1) {
-              if (data[pixel * 4] < 128) {
-                rows.add(Math.floor(pixel / 160));
-              }
-            }
-
-            return [Math.min(...rows), Math.max(...rows)];
-          };
-
-          return { completed: getRows(first), typed: getRows(second) };
-        },
-        [completed.toString('base64'), typed.toString('base64')]
+      /**
+       * The text of a completion starts at its own subpixel.
+       */
+      expect(Math.abs(completedBox.right - typedBox.right)).toBeLessThanOrEqual(
+        1
       );
-
-      expect(difference.completed).toEqual(difference.typed);
     });
   }
 
@@ -523,6 +808,11 @@ test.describe('Suggest Behaviour', () => {
 
     await expect(getField(page)).toBeDisabled();
     await expect(getList(page)).toHaveCount(0);
+
+    await page.evaluate(
+      (name) => window.dispatchEvent(new Event(name)),
+      ANSWER_EVENT
+    );
     await expect(getField(page)).toBeEnabled();
     await expect(getField(page)).toBeFocused();
     await expect(getList(page)).toBeVisible();
@@ -536,7 +826,7 @@ test.describe('Suggest Behaviour', () => {
       mount,
       page,
     }) => {
-      await mount(<SuggestTabOrder hasNext={hasNext} />);
+      await mount(<SuggestRetry hasNext={hasNext} />);
       await getField(page).click();
 
       const button = page.getByRole('button', { name: 'Try again' });
@@ -552,10 +842,54 @@ test.describe('Suggest Behaviour', () => {
       await page.keyboard.press('Tab');
       await page.keyboard.press('Tab');
       await expect(getList(page)).toHaveCount(0);
+      await expect(getField(page)).not.toBeFocused();
 
       if (hasNext) {
         await expect(page.getByTestId(NEXT_TEST_ID)).toBeFocused();
       }
     });
   }
+
+  for (const name of ['the mouse', 'the keyboard']) {
+    test(`a retry with ${name} shows the options`, async ({ mount, page }) => {
+      await mount(<SuggestRetry />);
+      await getField(page).click();
+
+      const button = page.getByRole('button', { name: 'Try again' });
+
+      if (name === 'the mouse') {
+        await button.click();
+      } else {
+        await button.waitFor();
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Enter');
+      }
+
+      await expect(getOption(page, 'Northwind Traders')).toBeVisible();
+      await expect(getField(page)).toBeFocused();
+    });
+  }
+});
+
+test.describe('Suggest Touch', () => {
+  test.skip(
+    ({ platform, appearance }) =>
+      platform === Platform.WEB || appearance !== Appearance.DEFAULT,
+    'Taps are checked on the touch devices'
+  );
+
+  test('a tap opens the list and selects an option', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(<SuggestPlaygroundItem appearance={appearance} props={{}} />);
+    await getField(page).tap();
+    await expect(getList(page)).toBeVisible();
+
+    await getOption(page, 'Acme Inc').tap();
+    await expect(getField(page)).toHaveValue('Acme Inc');
+    await expect(getField(page)).toBeFocused();
+    await expect(getList(page)).toHaveCount(0);
+  });
 });
