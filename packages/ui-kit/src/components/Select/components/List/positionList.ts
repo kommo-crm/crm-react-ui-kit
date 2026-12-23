@@ -1,39 +1,40 @@
-import {
-  computePosition,
-  detectOverflow,
-  flip,
-  type Middleware,
-  offset,
-} from '@floating-ui/react-dom';
+import { computePosition, flip, offset } from '@floating-ui/react-dom';
 
 /**
- * Reports by how many pixels the popup crosses the bottom boundary.
+ * Returns the CSS `bottom` of a popup that opens up. It keeps the same distance
+ * from the button as `inset`, the CSS `top` of a popup that opens down.
  */
-const bottomOverflow: Middleware = {
-  name: 'bottomOverflow',
-  fn: async (state) => ({
-    data: { value: (await detectOverflow(state)).bottom },
-  }),
-};
-
-/**
- * Returns the distance from the bottom of the button to the bottom of
- * the anchor, which is taller when the Select holds more than the button.
- */
-const getSpaceBelowButton = (
+const getUpwardInset = (
   anchor: HTMLElement,
-  button: HTMLButtonElement | null
+  button: HTMLButtonElement | null,
+  inset: number
 ) => {
   if (!button || !anchor.contains(button)) {
-    return 0;
+    return inset;
   }
 
-  const { bottom, height } = anchor.getBoundingClientRect();
-  const scale = height / anchor.offsetHeight || 1;
-  const borderWidth =
-    anchor.offsetHeight - anchor.clientHeight - anchor.clientTop;
+  const { clientHeight, clientTop, offsetHeight } = anchor;
+  const anchorRect = anchor.getBoundingClientRect();
+  const buttonRect = button.getBoundingClientRect();
+  /**
+   * A transform changes the measured sizes, but `top` and `bottom` are set
+   * in the pixels of the anchor, inside its border.
+   */
+  const scale = anchorRect.height / offsetHeight || 1;
+  const spaceAbove = (buttonRect.top - anchorRect.top) / scale - clientTop;
+  const spaceBelow =
+    (anchorRect.bottom - buttonRect.bottom) / scale -
+    (offsetHeight - clientHeight - clientTop);
 
-  return (bottom - button.getBoundingClientRect().bottom) / scale - borderWidth;
+  const buttonInset = Math.min(inset, 0) + Math.max(inset - spaceAbove, 0);
+  /**
+   * Content of the Select below the button moves the list down, but not up:
+   * there the list touches the button, or keeps the gap set by the theme.
+   */
+  const maxButtonInset =
+    buttonRect.height / scale + Math.max(inset - clientHeight, 0);
+
+  return spaceBelow + Math.min(buttonInset, maxButtonInset);
 };
 
 /**
@@ -60,22 +61,28 @@ export const positionList = (
     popup.style.visibility = 'hidden';
 
     const inset = parseFloat(getComputedStyle(popup).top) || 0;
-    const spaceBelowButton = getSpaceBelowButton(anchor, button);
-    const { placement, middlewareData } = await computePosition(anchor, popup, {
+    const upwardInset = getUpwardInset(anchor, button, inset);
+    /**
+     * A theme with `top: auto` and a class with `bottom` open the list up
+     * without a flip: it sticks out above the anchor more than below it.
+     */
+    const isOpenedUpByStyles =
+      inset < 0 && -inset > inset + popup.offsetHeight - anchor.clientHeight;
+
+    const { placement } = await computePosition(anchor, popup, {
       placement: 'bottom',
       middleware: [
         offset(
           ({ rects, placement: side }) =>
-            inset -
-            rects.reference.height +
-            (side === 'top' ? spaceBelowButton : 0)
+            (side === 'top' ? upwardInset : inset) - rects.reference.height
         ),
         /**
-         * A list that fits neither side opens down: nothing can scroll to
-         * the part above the start of the page.
+         * A list that fits neither side opens down: a page or a container can
+         * be scrolled to its end, but not to a part above its start. In a panel
+         * that does not scroll the last options stay out of view.
          */
-        flip({ crossAxis: false, fallbackStrategy: 'initialPlacement' }),
-        bottomOverflow,
+        !isOpenedUpByStyles &&
+          flip({ crossAxis: false, fallbackStrategy: 'initialPlacement' }),
       ],
     });
 
@@ -85,11 +92,13 @@ export const positionList = (
 
     if (placement === 'top') {
       popup.style.top = 'auto';
-      popup.style.bottom = `${inset + spaceBelowButton}px`;
-    } else if (middlewareData.bottomOverflow.value > 0) {
-      popup.scrollIntoView({ block: 'nearest' });
+      popup.style.bottom = `${upwardInset}px`;
     }
 
+    /**
+     * Scrolls only when a part of the list is out of view.
+     */
+    popup.scrollIntoView({ block: 'nearest' });
     popup.style.visibility = visibility;
     list.focus({ preventScroll: true });
   };

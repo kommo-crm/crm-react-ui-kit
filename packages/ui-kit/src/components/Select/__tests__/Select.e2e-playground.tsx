@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 
 import {
   ComponentPlayground,
@@ -172,5 +172,105 @@ export const SelectPlacementPlayground = ({
       <Playground appearance={appearance} props={props} />
       <div style={{ height: 450 }} />
     </div>
+  );
+};
+
+export interface SelectGeometryProps {
+  /**
+   * Value of `--crm-ui-kit-list-top`.
+   */
+  listTop?: string;
+  /**
+   * CSS of the list, the way a consumer styles it through `className`.
+   */
+  listStyles?: string;
+  /**
+   * CSS of the Select root.
+   */
+  rootStyles?: string;
+  /**
+   * CSS of the parent of the Select.
+   */
+  parentStyles?: string;
+  /**
+   * Distance from the top of the page to the Select.
+   */
+  spaceAbove?: number;
+  /**
+   * Height of the content between the top of the Select and its button.
+   */
+  contentAbove?: number;
+  /**
+   * Height of the content between the button and the bottom of the Select.
+   */
+  contentBelow?: number;
+  /**
+   * Flag whether the list is rendered into an element next to the Select.
+   */
+  hasContainer?: boolean;
+}
+
+export const SelectGeometryPlayground = ({
+  appearance,
+  listTop = '0px',
+  listStyles = '',
+  rootStyles = '',
+  parentStyles = '',
+  spaceAbove = 200,
+  contentAbove = 0,
+  contentBelow = 0,
+  hasContainer = false,
+}: Pick<ComponentPlaygroundProps<SelectTestProps>, 'appearance'> &
+  SelectGeometryProps) => {
+  const [container, setContainer] = useState<HTMLDivElement | null>(null);
+
+  const listTheme = useMemo(
+    () => ({ ...ListTheme, '--crm-ui-kit-list-top': listTop }),
+    [listTop]
+  );
+
+  return (
+    <ComponentPlayground appearance={appearance} props={{}}>
+      {() => (
+        <>
+          <style>
+            {`.select-popup { ${listStyles} }
+              .select-root { ${rootStyles} }
+              .select-parent { ${parentStyles} }`}
+          </style>
+          <div style={{ height: spaceAbove }} />
+          <div className="select-parent" style={{ margin: '0 20px' }}>
+            <Select theme={SelectRootTheme} className="select-root">
+              <div style={{ height: contentAbove }} />
+              <Select.Button theme={SelectButtonLightTheme}>
+                <Select.Value placeholder="Select option" />
+                <Select.Arrow theme={SelectArrowTheme} />
+              </Select.Button>
+              <Select.List
+                theme={listTheme}
+                className="select-popup"
+                container={hasContainer ? container : undefined}
+              >
+                {textItems.map((item, index) => (
+                  <Select.Item
+                    theme={SelectItemTheme}
+                    key={item.value}
+                    item={item}
+                    index={index}
+                  />
+                ))}
+              </Select.List>
+              <div style={{ height: contentBelow }} />
+            </Select>
+            <div
+              ref={setContainer}
+              data-testid="container"
+              style={{ position: 'relative', height: hasContainer ? 40 : 0 }}
+            />
+          </div>
+          <div style={{ height: 450 }} />
+        </>
+      )}
+    </ComponentPlayground>
   );
 };

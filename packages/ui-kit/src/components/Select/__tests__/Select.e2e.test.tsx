@@ -1,12 +1,14 @@
 import React from 'react';
 import { expect } from '@playwright/experimental-ct-react';
-import { type Page } from '@playwright/test';
+import { type Locator, type Page } from '@playwright/test';
 
 import { test } from '@crm-react-ui-kit-e2e/test';
 
 import { multiCartesian, prettyProps } from '@ui-kit/tests/e2e/utils';
 
 import {
+  SelectGeometryPlayground,
+  type SelectGeometryProps,
   SelectPlacementPlayground,
   SelectScrollablePlayground,
   SelectPlaygroundItem,
@@ -77,6 +79,54 @@ const expectOpenedUp = async (page: Page) => {
   expect(menu.y).toBeLessThan(trigger.y);
   expect(menu.y + menu.height).toBeCloseTo(trigger.y + trigger.height, 0);
 };
+
+const getEdge = (locator: Locator, side: 'top' | 'bottom') =>
+  locator.evaluate((node, edge) => node.getBoundingClientRect()[edge], side);
+
+/**
+ * Radix scrolls by the track only after it has measured the list, a few frames
+ * after the kit draws the track. The thumb becomes visible for Radix last.
+ */
+const expectScrollbarReady = (track: Locator) =>
+  expect(track.locator('> *')).toHaveAttribute('data-state', 'visible');
+
+const upwardCases: {
+  title: string;
+  geometry: SelectGeometryProps;
+  edge: 'top' | 'bottom';
+}[] = [
+  {
+    title: 'next to the button when content below it moves the list down',
+    geometry: { listTop: '100%', contentBelow: 74 },
+    edge: 'top',
+  },
+  {
+    title: 'next to the button when content above it moves the list down',
+    geometry: { listTop: '100%', contentAbove: 24 },
+    edge: 'top',
+  },
+  {
+    title: 'from the button when content above it moves the list down',
+    geometry: { listTop: '24px', contentAbove: 24 },
+    edge: 'bottom',
+  },
+  {
+    title: 'from the button of a Select with a border',
+    geometry: {
+      contentBelow: 74,
+      rootStyles: 'border-bottom: 10px solid;',
+    },
+    edge: 'bottom',
+  },
+  {
+    title: 'from the button of a scaled Select',
+    geometry: {
+      contentBelow: 74,
+      parentStyles: 'transform: scale(0.75); transform-origin: top;',
+    },
+    edge: 'bottom',
+  },
+];
 
 test.describe('Select placement', () => {
   for (const isClipped of [false, true]) {
@@ -231,6 +281,115 @@ test.describe('Select placement', () => {
     await expectOpenedUp(page);
   });
 
+  for (const { title, geometry, edge } of upwardCases) {
+    test(`opens up ${title}`, async ({ page, mount, appearance }) => {
+      await page.setViewportSize({ width: 420, height: 270 });
+      await mount(
+        <SelectGeometryPlayground appearance={appearance} {...geometry} />
+      );
+      const button = page.getByRole('button');
+
+      await button.click();
+      await expect(page.getByRole('list')).toBeFocused();
+      expect(
+        await getEdge(page.locator('.select-popup'), 'bottom')
+      ).toBeCloseTo(await getEdge(button, edge), 0);
+    });
+  }
+
+  test('opens up from the bottom of a container without the button', async ({
+    page,
+    mount,
+    appearance,
+  }) => {
+    await page.setViewportSize({ width: 420, height: 270 });
+    await mount(
+      <SelectGeometryPlayground appearance={appearance} hasContainer />
+    );
+    await page.getByRole('button').click();
+    await expect(page.getByRole('list')).toBeFocused();
+    expect(await getEdge(page.locator('.select-popup'), 'bottom')).toBeCloseTo(
+      await getEdge(page.getByTestId('container'), 'bottom'),
+      0
+    );
+  });
+
+  test('opens down when the list fits above the Select but not above its button', async ({
+    page,
+    mount,
+    appearance,
+  }) => {
+    await page.setViewportSize({ width: 420, height: 130 });
+    await mount(
+      <SelectGeometryPlayground
+        appearance={appearance}
+        spaceAbove={30}
+        contentBelow={74}
+      />
+    );
+    const button = page.getByRole('button');
+    const popup = page.locator('.select-popup');
+
+    await button.click();
+    await expect(page.getByRole('list')).toBeFocused();
+    expect(await getEdge(popup, 'top')).toBeCloseTo(
+      await getEdge(button, 'top'),
+      0
+    );
+    await expect(popup).toBeInViewport({ ratio: 1 });
+  });
+
+  for (const { title, geometry, height, scrollY, edge } of [
+    {
+      title: 'opened up by the styles of a consumer',
+      geometry: { listTop: 'auto', listStyles: 'bottom: 0;' },
+      height: 234,
+      scrollY: 0,
+      edge: 'bottom' as const,
+    },
+    {
+      title: 'opened up from a button cut by the bottom of the window',
+      geometry: {},
+      height: 234,
+      scrollY: 0,
+      edge: 'bottom' as const,
+    },
+    {
+      title: 'opened down from a button cut by the top of the window',
+      geometry: {},
+      height: 300,
+      scrollY: 218,
+      edge: 'top' as const,
+    },
+  ]) {
+    test(`shows the whole list ${title}`, async ({
+      page,
+      mount,
+      appearance,
+    }) => {
+      await page.setViewportSize({ width: 420, height });
+      await mount(
+        <SelectGeometryPlayground appearance={appearance} {...geometry} />
+      );
+      await page.evaluate((top) => window.scrollTo(0, top), scrollY);
+
+      const button = page.getByRole('button');
+      const popup = page.locator('.select-popup');
+
+      await expect(button).not.toBeInViewport({ ratio: 1 });
+      /**
+       * `click` scrolls the whole button into view first.
+       */
+      await button.dispatchEvent('click');
+      await expect(page.getByRole('list')).toBeFocused();
+      expect(await getEdge(popup, edge)).toBeCloseTo(
+        await getEdge(button, edge),
+        0
+      );
+      await expect(popup).toBeInViewport({ ratio: 1 });
+    });
+  }
+
   test('chooses the side when a hidden container shows an open list', async ({
     page,
     mount,
@@ -271,7 +430,7 @@ test('scrolls the options on a tap on the track', async ({
   const track = page.locator('[data-orientation="vertical"]');
   const list = page.getByRole('list');
 
-  await expect(track).toBeVisible();
+  await expectScrollbarReady(track);
   await track.tap({ position: { x: 4, y: 155 } });
   await expect
     .poll(() => viewport.evaluate((el) => el.scrollTop))
@@ -311,7 +470,7 @@ test('scrolls long options with the kit scrollbar and the keyboard', async ({
   const list = page.getByRole('list');
 
   await expect(list).toBeFocused();
-  await expect(track).toBeVisible();
+  await expectScrollbarReady(track);
   await expect(track).toHaveCSS('border-radius', '0px');
   await track.click({ position: { x: 3, y: 155 } });
   await expect

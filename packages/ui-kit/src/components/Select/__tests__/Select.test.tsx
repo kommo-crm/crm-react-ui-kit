@@ -95,6 +95,23 @@ describe('Select', () => {
     expect(screen.queryByText('list')).not.toBeInTheDocument();
   });
 
+  it('should return the focus to the button when the list closes', () => {
+    renderSelect();
+
+    const button = screen.getByRole('button');
+
+    fireEvent.click(button);
+
+    const list = screen.getByRole('list');
+
+    expect(list).toHaveFocus();
+
+    fireEvent.keyDown(list, { code: 'Escape' });
+
+    expect(list).not.toBeInTheDocument();
+    expect(button).toHaveFocus();
+  });
+
   it('should selects an item from the dropdown list', () => {
     const { onChangeMock } = renderSelect({ defaultValue: defaultItems[0] });
     const button = screen.getByRole('button');

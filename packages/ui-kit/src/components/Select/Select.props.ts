@@ -84,7 +84,8 @@ export type SelectProps = {
 
 export type SelectContextProps = BaseSelectProps & {
   /**
-   * Button of this Select: takes the focus back and anchors the list.
+   * Button of this Select. It gets the focus back when the list closes, and
+   * a list that opens up is aligned with it.
    */
   buttonRef: React.RefObject<HTMLButtonElement>;
   /**
