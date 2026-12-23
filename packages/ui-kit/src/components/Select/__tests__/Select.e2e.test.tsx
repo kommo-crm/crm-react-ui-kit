@@ -87,6 +87,15 @@ const getEdge = (locator: Locator, side: 'top' | 'bottom') =>
   locator.evaluate((node, edge) => node.getBoundingClientRect()[edge], side);
 
 /**
+ * The playground prints its props above the Select in PT Sans. Once the font
+ * loads, the line changes height and moves the Select by a few pixels.
+ */
+const waitForFonts = (page: Page) =>
+  page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+
+/**
  * A list that was hidden is placed in the frame that shows it.
  */
 const waitForPlacement = (page: Page) =>
@@ -156,9 +165,7 @@ test.describe('Select placement', () => {
           isClipped={isClipped}
         />
       );
-      await page.evaluate(async () => {
-        await document.fonts.ready;
-      });
+      await waitForFonts(page);
 
       const button = page.getByRole('button');
       const list = page.getByRole('list');
@@ -262,6 +269,7 @@ test.describe('Select placement', () => {
           isScrollable
         />
       );
+      await waitForFonts(page);
       const button = page.getByRole('button');
       const list = page.getByRole('list');
       const popup = page.locator('.select-popup');
@@ -291,6 +299,7 @@ test.describe('Select placement', () => {
         props={{ useHeightWrapper: true }}
       />
     );
+    await waitForFonts(page);
     await page.getByRole('button').click();
     await expect(page.getByRole('list')).toBeFocused();
     await expectOpenedUp(page);
@@ -302,6 +311,7 @@ test.describe('Select placement', () => {
       await mount(
         <SelectGeometryPlayground appearance={appearance} {...geometry} />
       );
+      await waitForFonts(page);
       const button = page.getByRole('button');
 
       await button.click();
@@ -321,6 +331,7 @@ test.describe('Select placement', () => {
     await mount(
       <SelectGeometryPlayground appearance={appearance} container="sibling" />
     );
+    await waitForFonts(page);
     await page.getByRole('button').click();
     await expect(page.getByRole('list')).toBeFocused();
     expect(await getEdge(page.locator('.select-popup'), 'top')).toBeCloseTo(
@@ -390,6 +401,7 @@ test.describe('Select placement', () => {
       await mount(
         <SelectGeometryPlayground appearance={appearance} {...geometry} />
       );
+      await waitForFonts(page);
 
       const button = page.getByRole('button');
       const popup = page.locator('.select-popup');
@@ -432,6 +444,7 @@ test.describe('Select placement', () => {
       await mount(
         <SelectGeometryPlayground appearance={appearance} {...geometry} />
       );
+      await waitForFonts(page);
       const button = page.getByRole('button');
       const popup = page.locator('.select-popup');
 
@@ -477,6 +490,7 @@ test.describe('Select placement', () => {
       await mount(
         <SelectGeometryPlayground appearance={appearance} {...geometry} />
       );
+      await waitForFonts(page);
       await page.evaluate((top) => window.scrollTo(0, top), scrollY);
 
       const button = page.getByRole('button');
@@ -513,6 +527,7 @@ test.describe('Select placement', () => {
       node.style.display = 'block';
     });
     await expect(page.getByRole('list')).toBeFocused();
+    await waitForFonts(page);
     await expectOpenedUp(page);
   });
 
@@ -585,6 +600,7 @@ test('scrolls the options on a tap on the track', async ({
   await mount(
     <SelectScrollablePlayground appearance={appearance} props={{}} />
   );
+  await waitForFonts(page);
   const button = page.getByRole('button');
 
   await button.tap();
@@ -624,6 +640,7 @@ test('scrolls long options with the kit scrollbar and the keyboard', async ({
   await mount(
     <SelectScrollablePlayground appearance={appearance} props={{}} />
   );
+  await waitForFonts(page);
   const button = page.getByRole('button');
 
   await button.click();
