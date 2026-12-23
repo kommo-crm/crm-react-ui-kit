@@ -77,7 +77,7 @@ Wrap options in `Select.Group` to show them under a title. While the list scroll
 </Select.Options>
 ```
 
-- `Select.Group` is a direct child of `Select.Options`, and the options are direct children of the group. A wrapper component or a fragment around an option is not recognized, and a group that is not a direct child throws an error.
+- `Select.Group` is a direct child of `Select.Options`, and the options are direct children of the group. A wrapper component around an option takes the prop `item`; without it, or in a fragment, the option is not recognized. A group that is not a direct child throws an error.
 - The other children of a group follow its options and are hidden together with the group. `Select.LoadingMore` goes after the groups, directly inside `Select.Options`.
 - Each `value` is unique in the whole list, not only in its group. Titles can repeat.
 - The search looks through the options, not through the titles. A group without a found option is hidden.
