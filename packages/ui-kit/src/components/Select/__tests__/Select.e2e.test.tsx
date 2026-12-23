@@ -310,7 +310,7 @@ test.describe('Select placement', () => {
     });
   }
 
-  test('opens up from the bottom of a container without the button', async ({
+  test('opens down in a container without the button', async ({
     page,
     mount,
     appearance,
@@ -321,8 +321,8 @@ test.describe('Select placement', () => {
     );
     await page.getByRole('button').click();
     await expect(page.getByRole('list')).toBeFocused();
-    expect(await getEdge(page.locator('.select-popup'), 'bottom')).toBeCloseTo(
-      await getEdge(page.getByTestId('sibling'), 'bottom'),
+    expect(await getEdge(page.locator('.select-popup'), 'top')).toBeCloseTo(
+      await getEdge(page.getByTestId('sibling'), 'top'),
       0
     );
   });
