@@ -1,0 +1,113 @@
+# `Stepper` Component Usage Documentation
+
+A compound component that shows the progress of a multi-step process: the steps are numbered in order, the steps before the current one are completed, and the user can return to the steps that are available.
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Installation](#installation)
+- [Basic Usage](#basic-usage)
+- [Component API](#component-api)
+- [Controlled and Uncontrolled Modes](#controlled-and-uncontrolled-modes)
+- [Theming](#theming)
+- [Accessibility](#accessibility)
+- [Notes](#notes)
+
+## Overview
+
+`Stepper` consists of two parts:
+
+- `Stepper` — the root: an ordered list that stores the current step and applies the theme
+- `Stepper.Item` — a single step; the consumer passes only its label, and the kit draws the number, the check of a completed step and the arrow between steps
+
+The number, the check and the arrow are not separate parts: their look and order come from the design, so a consumer has nothing to compose there.
+
+## Installation
+
+```typescript
+import {
+  Stepper,
+  StepperPrimaryTheme,
+} from '@kommo-crm/crm-react-ui-kit/Stepper';
+```
+
+## Basic Usage
+
+```tsx
+import { useState } from 'react';
+import {
+  Stepper,
+  StepperPrimaryTheme,
+} from '@kommo-crm/crm-react-ui-kit/Stepper';
+
+const visitedValues = ['plan', 'details', 'payment'];
+
+function Checkout() {
+  const [step, setStep] = useState('details');
+
+  return (
+    <Stepper
+      theme={StepperPrimaryTheme}
+      value={step}
+      visitedValues={visitedValues}
+      onChange={setStep}
+    >
+      <Stepper.Item value="plan">Plan</Stepper.Item>
+      <Stepper.Item value="details">Details</Stepper.Item>
+      <Stepper.Item value="payment">Payment</Stepper.Item>
+      <Stepper.Item value="review">Review</Stepper.Item>
+    </Stepper>
+  );
+}
+```
+
+## Component API
+
+### [Stepper](./Stepper.tsx)
+
+The root component. Renders an `ol` with `role="list"`; `ref`, `className` and the native attributes go to it.
+
+| Prop                   | Type                      | Default | Description                                                                                 |
+| ---------------------- | ------------------------- | ------- | ------------------------------------------------------------------------------------------- |
+| `theme`                | `StepperThemeType`        | —       | **Required.** Object with CSS theme properties                                              |
+| `value`                | `string`                  | —       | The current step in controlled mode                                                         |
+| `visitedValues`        | `readonly string[]`       | `[]`    | Steps after the current one that can be selected, in controlled mode                        |
+| `defaultValue`         | `string`                  | —       | The current step on the first render in uncontrolled mode                                   |
+| `defaultVisitedValues` | `readonly string[]`       | `[]`    | Steps after `defaultValue` that can be selected from the first render, in uncontrolled mode |
+| `onChange`             | `(value: string) => void` | —       | Called with the selected step. Selecting the current step does not call it                  |
+
+`Stepper` is generic over the step values: with `value: 'plan' | 'details'`, `onChange` receives the same union.
+
+### [Stepper.Item](./Stepper.tsx)
+
+A single step. Renders an `li`; `ref`, `className` and the native attributes go to it.
+
+| Prop       | Type        | Default | Description                                                  |
+| ---------- | ----------- | ------- | ------------------------------------------------------------ |
+| `value`    | `string`    | —       | **Required.** The value of the step, unique within `Stepper` |
+| `children` | `ReactNode` | —       | **Required.** Label of the step                              |
+
+## Controlled and Uncontrolled Modes
+
+In **controlled** mode the parent stores the current step and the history: pass `value`, `visitedValues` and `onChange`. `Stepper` does not add the steps that were current to `visitedValues`: the parent decides what stays available. Without `onChange` the steps are plain text, and the stepper only shows the progress.
+
+In **uncontrolled** mode `Stepper` stores both itself: pass `defaultValue` and, if needed, `defaultVisitedValues`. After a return to an earlier step, the step that was current and all steps before it stay available. `onChange` is optional and only reports the change. To start over, change `key`.
+
+The types do not allow props of both modes together. The mode is chosen on mount and does not change.
+
+## Theming
+
+`Stepper` is styled through CSS custom properties passed to the root as the `theme` prop. Start from `StepperPrimaryTheme` and override the keys you need. The theme object must be a stable reference.
+
+## Accessibility
+
+- An available step is a native `button`, reached with `Tab` and selected with `Enter` or `Space`
+- The label of the current step has `aria-current="step"`. When the stepper is interactive, the current step stays a button: the focus remains on it after a keyboard selection, and clicking it does nothing
+- The number, the check and the arrow are hidden from assistive technology: the list order already gives the position
+- The root keeps `role="list"`, which Safari drops from a list without markers
+
+## Notes
+
+- The root reads the step order from its children, so `Stepper.Item` elements may come from arrays, conditions and fragments. A `Stepper.Item` inside another component throws an error: the root cannot see it and cannot give it a number
+- With a `value` that no step has, there is no current step and no completed steps
+- Values in `visitedValues` that no step has are ignored

@@ -1,93 +1,164 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useRef, useState } from 'react';
 import cx from 'classnames';
 
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 import Check from '@ui-kit/icons/stepper-check.svg';
 import Chevron from '@ui-kit/icons/stepper-chevron.svg';
 
-import type { StepperProps } from './Stepper.props';
+import {
+  DISPLAY_NAME,
+  StepperProvider,
+  useStepperContext,
+} from './Stepper.context';
+import type {
+  StepperItemProps,
+  StepperProps,
+  StepperType,
+} from './Stepper.props';
 
 import s from './Stepper.module.css';
 
-const StepperRender = <Id extends string>(
+const ITEM_DISPLAY_NAME = 'Stepper.Item';
+
+const Item = forwardRef<HTMLLIElement, StepperItemProps>(
+  ({ value, children, className, ...rest }, ref) => {
+    const context = useStepperContext(ITEM_DISPLAY_NAME);
+    const index = context.values.indexOf(value);
+
+    if (index < 0) {
+      throw new Error(
+        '`Stepper.Item` must be a direct child of `Stepper`, an array or a fragment: inside another component it has no number'
+      );
+    }
+
+    const currentIndex =
+      context.value === undefined ? -1 : context.values.indexOf(context.value);
+    const isCurrent = index === currentIndex;
+    const isCompleted = index < currentIndex;
+    const isAvailable = isCompleted || context.visitedValues.includes(value);
+    const ariaCurrent = isCurrent ? 'step' : undefined;
+
+    return (
+      <li {...rest} ref={ref} className={cx(s.item, className)}>
+        {index > 0 && <Chevron aria-hidden="true" className={s.separator} />}
+        <span
+          aria-hidden="true"
+          className={cx(s.indicator, isCompleted && s.completed)}
+        >
+          {isCompleted ? <Check className={s.check} /> : index + 1}
+        </span>
+        {context.isInteractive && (isAvailable || isCurrent) ? (
+          <button
+            type="button"
+            aria-current={ariaCurrent}
+            className={cx(s.label, s.button, !isCurrent && s.available)}
+            onClick={(event) => {
+              if (!event.defaultPrevented && !isCurrent) {
+                context.onSelect(value);
+              }
+            }}
+          >
+            {children}
+          </button>
+        ) : (
+          <span
+            aria-current={ariaCurrent}
+            className={cx(s.label, !isCurrent && !isAvailable && s.unvisited)}
+          >
+            {children}
+          </span>
+        )}
+      </li>
+    );
+  }
+);
+
+Item.displayName = ITEM_DISPLAY_NAME;
+
+/**
+ * Returns the values of `Stepper.Item` elements in display order.
+ * `Children.toArray` flattens arrays but keeps fragments, so they are opened
+ * here. An item inside another component is not found, and the item throws.
+ */
+const getStepValues = (children: React.ReactNode): string[] =>
+  React.Children.toArray(children).flatMap((child) => {
+    if (!React.isValidElement<StepperItemProps>(child)) {
+      return [];
+    }
+
+    if (child.type === React.Fragment) {
+      return getStepValues(child.props.children);
+    }
+
+    return child.type === Item ? [child.props.value] : [];
+  });
+
+const StepperRender = (
   {
     theme,
-    steps,
-    step,
-    visitedStepIds,
-    onStepChange,
+    value: valueProp,
+    defaultValue,
+    visitedValues: visitedValuesProp = [],
+    defaultVisitedValues = [],
+    onChange,
+    children,
     className,
     role = 'list',
     ...rest
-  }: StepperProps<Id>,
+  }: StepperProps,
   ref: React.ForwardedRef<HTMLOListElement>
 ) => {
   const themeClassName = useThemeClassName(theme);
-  const currentIndex = steps.findIndex(({ id }) => id === step);
+  const { current: isControlled } = useRef(valueProp !== undefined);
+  const [ownState, setOwnState] = useState({
+    value: defaultValue,
+    visitedValues: defaultVisitedValues,
+  });
+
+  const { value, visitedValues } = isControlled
+    ? { value: valueProp, visitedValues: visitedValuesProp }
+    : ownState;
+  const values = getStepValues(children);
+
+  const handleSelect = (nextValue: string) => {
+    if (!isControlled) {
+      /**
+       * Keeps the current step and the steps before it selectable after
+       * a return to an earlier step.
+       */
+      const passed =
+        value === undefined ? [] : values.slice(0, values.indexOf(value) + 1);
+
+      setOwnState({
+        value: nextValue,
+        visitedValues: [...new Set([...visitedValues, ...passed])],
+      });
+    }
+
+    onChange?.(nextValue);
+  };
 
   return (
-    <ol
-      {...rest}
-      ref={ref}
-      role={role}
-      className={cx(s.stepper, themeClassName, className)}
+    <StepperProvider
+      value={value}
+      values={values}
+      visitedValues={visitedValues}
+      isInteractive={!isControlled || Boolean(onChange)}
+      onSelect={handleSelect}
     >
-      {steps.map((item, index) => {
-        const isCurrent = index === currentIndex;
-        const isCompleted = index < currentIndex;
-        const isAvailable = isCompleted || visitedStepIds?.has(item.id);
-
-        return (
-          <li
-            key={item.id}
-            className={s.item}
-            aria-current={isCurrent ? 'step' : undefined}
-          >
-            {index > 0 && (
-              <Chevron aria-hidden="true" className={s.separator} />
-            )}
-            <span
-              aria-hidden="true"
-              className={cx(s.indicator, isCompleted && s.completed)}
-            >
-              {isCompleted ? <Check className={s.check} /> : index + 1}
-            </span>
-            {onStepChange && isAvailable && !isCurrent ? (
-              <button
-                type="button"
-                className={cx(s.label, s.button)}
-                onClick={(event) => {
-                  if (!event.defaultPrevented) {
-                    onStepChange(item);
-                  }
-                }}
-              >
-                {item.title}
-              </button>
-            ) : (
-              <span
-                className={cx(
-                  s.label,
-                  !isCurrent && !isAvailable && s.unvisited
-                )}
-              >
-                {item.title}
-              </span>
-            )}
-          </li>
-        );
-      })}
-    </ol>
+      <ol
+        {...rest}
+        ref={ref}
+        role={role}
+        className={cx(s.stepper, themeClassName, className)}
+      >
+        {children}
+      </ol>
+    </StepperProvider>
   );
 };
 
-const StepperRoot = forwardRef(StepperRender);
+export const Stepper = forwardRef(StepperRender) as unknown as StepperType;
 
-StepperRoot.displayName = 'Stepper';
-
-export const Stepper = StepperRoot as {
-  <Id extends string = string>(
-    props: StepperProps<Id> & React.RefAttributes<HTMLOListElement>
-  ): React.ReactElement | null;
-  displayName?: string;
-};
+Stepper.displayName = DISPLAY_NAME;
+Stepper.Item = Item;

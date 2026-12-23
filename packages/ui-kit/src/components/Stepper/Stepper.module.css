@@ -78,9 +78,6 @@
   padding: 0;
   margin: 0;
   background: transparent;
-  cursor: pointer;
-  text-decoration: underline;
-  text-decoration-skip-ink: none;
 
   &:focus-visible {
     outline: var(--crm-ui-kit-stepper-focus-visible-outline-width)
@@ -89,4 +86,10 @@
     outline-offset: var(--crm-ui-kit-stepper-focus-visible-outline-offset);
     border-radius: var(--crm-ui-kit-stepper-focus-visible-border-radius);
   }
+}
+
+.available {
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-skip-ink: none;
 }

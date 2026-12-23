@@ -1,45 +1,152 @@
-import type { ComponentPropsWithoutRef, ReactNode } from 'react';
+import type {
+  ComponentPropsWithoutRef,
+  ForwardRefExoticComponent,
+  ReactElement,
+  ReactNode,
+  RefAttributes,
+} from 'react';
 
 import type { StepperThemeType } from './Stepper.themes';
 
-export interface StepperStep<Id extends string = string> {
-  /**
-   * Stable ID, unique within the ordered list.
-   */
-  id: Id;
-  /**
-   * Label displayed beside the indicator. Provide non-interactive content
-   * that gives a selectable step an accessible name.
-   */
-  title: ReactNode;
-}
-
-export interface StepperProps<Id extends string = string>
+interface StepperBaseProps<Value extends string>
   extends Omit<
     ComponentPropsWithoutRef<'ol'>,
-    'children' | 'start' | 'reversed' | 'type' | 'dangerouslySetInnerHTML'
+    | 'children'
+    | 'dangerouslySetInnerHTML'
+    | 'defaultValue'
+    | 'onChange'
+    | 'reversed'
+    | 'start'
+    | 'type'
   > {
   /**
-   * Theme applied to the ordered list, which also receives ref, className
-   * and native attributes.
+   * Object with CSS theme properties. Applied to the ordered list, which also
+   * receives `ref`, `className` and the native attributes.
    */
   theme: StepperThemeType;
   /**
-   * Steps in display order. Positions before the current step are completed.
+   * `Stepper.Item` elements in display order, directly or inside arrays and
+   * fragments. The order sets the numbers and the completed steps.
    */
-  steps: readonly StepperStep<Id>[];
+  children: ReactNode;
   /**
-   * Current step ID. An unknown ID leaves every step numbered.
+   * Called with the value of the step that the user selects. Selecting the
+   * current step does not call it. A controlled `Stepper` without it is
+   * read-only: its steps are plain text.
    */
-  step: Id;
-  /**
-   * Previously visited steps that can also be selected after the current step.
-   * @default No additional visited steps.
-   */
-  visitedStepIds?: ReadonlySet<Id>;
-  /**
-   * Requests navigation with the original step object. Omit to show read-only progress.
-   * To cancel activation before this callback, prevent the click during capture.
-   */
-  onStepChange?: (step: StepperStep<Id>) => void;
+  onChange?: (value: Value) => void;
 }
+
+export interface ControlledStepperProps<Value extends string = string>
+  extends StepperBaseProps<Value> {
+  /**
+   * The value of the current step when it is stored by the parent (controlled
+   * mode). The steps before it are completed. With a value that no step has,
+   * there is no current step and no completed steps.
+   */
+  value: Value;
+  /**
+   * Values of the steps after the current one that the user can also select.
+   * The parent stores them together with `value`: `Stepper` does not add the
+   * steps that were current. By default the user can return only to the steps
+   * before the current one.
+   * @default []
+   */
+  visitedValues?: readonly Value[];
+  /**
+   * Not allowed together with `value`.
+   */
+  defaultValue?: never;
+  /**
+   * Not allowed together with `value`.
+   */
+  defaultVisitedValues?: never;
+}
+
+export interface UncontrolledStepperProps<Value extends string = string>
+  extends StepperBaseProps<Value> {
+  /**
+   * The value of the step that is current on the first render when `Stepper`
+   * stores the current step itself (uncontrolled mode). The current step and
+   * the steps before it stay selectable after a return to an earlier step.
+   * To start over, change `key`.
+   */
+  defaultValue: Value;
+  /**
+   * Values of the steps after `defaultValue` that the user can select from
+   * the first render.
+   * @default []
+   */
+  defaultVisitedValues?: readonly Value[];
+  /**
+   * Not allowed together with `defaultValue`.
+   */
+  value?: never;
+  /**
+   * Not allowed together with `defaultValue`.
+   */
+  visitedValues?: never;
+}
+
+/**
+ * The mode is chosen on mount and does not change while `Stepper` is mounted.
+ */
+export type StepperProps<Value extends string = string> =
+  | ControlledStepperProps<Value>
+  | UncontrolledStepperProps<Value>;
+
+export interface StepperItemProps
+  extends Omit<
+    ComponentPropsWithoutRef<'li'>,
+    'children' | 'dangerouslySetInnerHTML' | 'value'
+  > {
+  /**
+   * The value of the step, unique within `Stepper`. `ref`, `className` and the
+   * native attributes go to the list item.
+   */
+  value: string;
+  /**
+   * Label of the step. Provide non-interactive content that gives a selectable
+   * step an accessible name.
+   */
+  children: ReactNode;
+}
+
+export interface StepperContextProps {
+  /**
+   * Value of the current step.
+   */
+  value?: string;
+  /**
+   * Values of all steps in display order.
+   */
+  values: readonly string[];
+  /**
+   * Values of the steps after the current one that can be selected.
+   */
+  visitedValues: readonly string[];
+  /**
+   * Flag, whether the available steps are buttons.
+   */
+  isInteractive: boolean;
+  /**
+   * Callback on the selection of a step that is not current.
+   */
+  onSelect: (value: string) => void;
+}
+
+export type StepperType = {
+  <Value extends string = string>(
+    props: StepperProps<Value> & RefAttributes<HTMLOListElement>
+  ): ReactElement | null;
+  /**
+   * Name of the component in React DevTools.
+   */
+  displayName?: string;
+  /**
+   * Step of the process.
+   */
+  Item: ForwardRefExoticComponent<
+    StepperItemProps & RefAttributes<HTMLLIElement>
+  >;
+};

@@ -1,179 +1,310 @@
-import React from 'react';
+import React, { Fragment, useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
-import { Stepper, StepperPrimaryTheme } from '..';
+import { Stepper } from '../Stepper';
+import { StepperPrimaryTheme as theme } from '../Stepper.themes';
 
-const steps = [
-  { id: 'one', title: 'First' },
-  {
-    id: 'two',
-    title: (
-      <>
-        Second <strong>step</strong>
-      </>
-    ),
-  },
-  { id: 'three', title: 'Third' },
-  { id: 'four', title: 'Fourth' },
-];
-const props = { steps, step: 'two', theme: StepperPrimaryTheme };
+const ids = ['a', 'b', 'c', 'd'];
 
-const getCurrentStep = () => screen.getByRole('listitem', { current: 'step' });
+const items = (list = ids) =>
+  list.map((id) => (
+    <Stepper.Item key={id} value={id}>
+      {id.toUpperCase()}
+    </Stepper.Item>
+  ));
+
+/**
+ * Returns each step as its text, with ` btn` for a button label and
+ * ` current` for the label with `aria-current="step"`.
+ */
+const view = () =>
+  screen.getAllByRole('listitem').map((item) => {
+    const label = item.lastElementChild;
+    const button = label?.tagName === 'BUTTON' ? ' btn' : '';
+    const current = label?.getAttribute('aria-current') ? ' current' : '';
+
+    return `${item.textContent}${button}${current}`;
+  });
+
+const press = (name: string) =>
+  userEvent.click(screen.getByRole('button', { name }));
 
 describe('Stepper', () => {
   itFollowsComponentContract({
     component: Stepper,
     displayName: 'Stepper',
-    props,
+    props: { theme, value: 'b', children: items() },
   });
 
-  it('keeps the current step controlled and requests only available steps', async () => {
-    const user = userEvent.setup();
-    const onStepChange = jest.fn();
-    const onSubmit = jest.fn((event: React.FormEvent) =>
-      event.preventDefault()
-    );
-    const visitedStepIds = new Set(['three', 'two', 'missing']);
-    const view = (step: string) => (
-      <form onSubmit={onSubmit}>
+  itFollowsComponentContract({
+    component: Stepper.Item,
+    displayName: 'Stepper.Item',
+    props: { value: 'a', children: 'A' },
+    wrapper: ({ children }) => (
+      <Stepper theme={theme} value="a">
+        {children}
+      </Stepper>
+    ),
+  });
+
+  describe('controlled', () => {
+    it('stores nothing: a refused step and a return without history', async () => {
+      const onChange = jest.fn();
+      const { rerender } = render(
+        <Stepper theme={theme} value="c" onChange={onChange}>
+          {items()}
+        </Stepper>
+      );
+
+      expect(view()).toEqual(['A btn', 'B btn', '3C btn current', '4D']);
+      await press('A');
+      expect(onChange.mock.calls).toEqual([['a']]);
+      expect(view()).toEqual(['A btn', 'B btn', '3C btn current', '4D']);
+      rerender(
+        <Stepper theme={theme} value="a" onChange={onChange}>
+          {items()}
+        </Stepper>
+      );
+      expect(view()).toEqual(['1A btn current', '2B', '3C', '4D']);
+      await press('A');
+      expect(onChange).toHaveBeenCalledTimes(1);
+    });
+
+    it('takes the history from the parent and ignores foreign values', () => {
+      const handleChange = jest.fn();
+
+      render(
         <Stepper
-          {...props}
-          step={step}
-          visitedStepIds={visitedStepIds}
-          onStepChange={onStepChange}
-        />
-      </form>
-    );
-    const { rerender } = render(view('two'));
+          theme={theme}
+          value="a"
+          visitedValues={['b', 'c', 'x']}
+          onChange={handleChange}
+        >
+          {items()}
+        </Stepper>
+      );
 
-    expect(getCurrentStep()).toHaveTextContent('Second step');
-    await user.click(screen.getByText('Second'));
-    await user.click(screen.getByText('Fourth'));
-    await user.click(screen.getByText('3'));
-    const separator = screen
-      .getAllByRole('listitem')[2]
-      .querySelector('svg[aria-hidden="true"]');
+      expect(view()).toEqual(['1A btn current', '2B btn', '3C btn', '4D']);
+    });
 
-    if (!separator) {
-      throw new Error('Missing step separator');
-    }
+    it('is read-only without onChange', async () => {
+      const user = userEvent.setup();
 
-    await user.click(separator);
-    expect(onStepChange).not.toHaveBeenCalled();
-    await user.tab();
-    expect(screen.getByRole('button', { name: 'First' })).toHaveFocus();
-    await user.keyboard('{Enter}');
-    await user.tab();
-    expect(screen.getByRole('button', { name: 'Third' })).toHaveFocus();
-    await user.keyboard(' ');
-    expect(onStepChange.mock.calls).toEqual([[steps[0]], [steps[2]]]);
-    expect(onStepChange.mock.calls[1][0]).toBe(steps[2]);
-    await user.click(screen.getByRole('button', { name: 'First' }));
-    expect(onStepChange).toHaveBeenCalledTimes(3);
-    expect(onStepChange.mock.calls[2][0]).toBe(steps[0]);
-    expect(onSubmit).not.toHaveBeenCalled();
-    expect(getCurrentStep()).toHaveTextContent('Second step');
-    rerender(view('three'));
-    expect(getCurrentStep()).toHaveTextContent('3Third');
-    rerender(view('one'));
-    expect(getCurrentStep()).toHaveTextContent('1First');
-    expect(
-      screen.getByRole('button', { name: 'Second step' })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Third' }).closest('li')
-    ).toHaveTextContent('3Third');
-    expect(
-      screen.queryByRole('button', { name: 'Fourth' })
-    ).not.toBeInTheDocument();
+      render(
+        <Stepper theme={theme} value="b" visitedValues={['c']}>
+          {items()}
+        </Stepper>
+      );
+      expect(view()).toEqual(['A', '2B current', '3C', '4D']);
+      await user.tab();
+      expect(document.body).toHaveFocus();
+    });
+
+    it('has no current and no completed step for an unknown value', () => {
+      const handleChange = jest.fn();
+
+      render(
+        <Stepper
+          theme={theme}
+          value="missing"
+          visitedValues={['a']}
+          onChange={handleChange}
+        >
+          {items()}
+        </Stepper>
+      );
+
+      expect(view()).toEqual(['1A btn', '2B', '3C', '4D']);
+    });
   });
 
-  it('respects a cancelled click during capture', async () => {
-    const user = userEvent.setup();
-    const onStepChange = jest.fn();
-    const handleClickCapture = jest.fn((event: React.MouseEvent) =>
-      event.preventDefault()
-    );
-    const { rerender } = render(
-      <Stepper
-        {...props}
-        aria-label="Progress"
-        onClickCapture={handleClickCapture}
-        onStepChange={onStepChange}
-      />
-    );
-    const list = screen.getByRole('list', { name: 'Progress' });
+  describe('uncontrolled', () => {
+    it('keeps the current step and the history itself', async () => {
+      const onChange = jest.fn();
 
-    expect(list.tagName).toBe('OL');
-    await user.click(screen.getByRole('button', { name: 'First' }));
-    expect(handleClickCapture).toHaveBeenCalledTimes(1);
-    expect(onStepChange).not.toHaveBeenCalled();
-    rerender(<Stepper {...props} onStepChange={onStepChange} />);
-    await user.click(screen.getByRole('button', { name: 'First' }));
-    expect(onStepChange).toHaveBeenCalledTimes(1);
+      render(
+        <Stepper theme={theme} defaultValue="c" onChange={onChange}>
+          {items()}
+        </Stepper>
+      );
+      await press('A');
+      expect(view()).toEqual(['1A btn current', '2B btn', '3C btn', '4D']);
+      await press('C');
+      expect(view()).toEqual(['A btn', 'B btn', '3C btn current', '4D']);
+      expect(onChange.mock.calls).toEqual([['a'], ['c']]);
+    });
+
+    it('starts with defaultVisitedValues, ignores later defaults and resets with key', async () => {
+      const App = ({ id, start }: { id: string; start: string }) => (
+        <Stepper
+          key={id}
+          theme={theme}
+          defaultValue={start}
+          defaultVisitedValues={['d']}
+        >
+          {items()}
+        </Stepper>
+      );
+      const { rerender } = render(<App id="1" start="b" />);
+
+      expect(view()).toEqual(['A btn', '2B btn current', '3C', '4D btn']);
+      await press('D');
+      rerender(<App id="1" start="a" />);
+      expect(view()).toEqual(['A btn', 'B btn', 'C btn', '4D btn current']);
+      rerender(<App id="2" start="a" />);
+      expect(view()).toEqual(['1A btn current', '2B', '3C', '4D btn']);
+    });
   });
 
-  it('shows progress without navigation when the callback is omitted', async () => {
-    const user = userEvent.setup();
+  describe('steps', () => {
+    it('numbers inserted, reordered and removed steps and keeps the history by value', () => {
+      const props = {
+        theme,
+        value: 'b',
+        visitedValues: ['a', 'b', 'c'],
+        onChange: jest.fn(),
+      };
+      const { rerender } = render(
+        <Stepper {...props}>{items(['a', 'b', 'c'])}</Stepper>
+      );
 
-    render(<Stepper {...props} />);
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
-    const items = screen.getAllByRole('listitem');
+      rerender(<Stepper {...props}>{items(['a', 'b', 'x', 'c'])}</Stepper>);
+      expect(view()).toEqual(['A btn', '2B btn current', '3X', '4C btn']);
+      rerender(<Stepper {...props}>{items(['c', 'b', 'a'])}</Stepper>);
+      expect(view()).toEqual(['C btn', '2B btn current', '3A btn']);
+      rerender(<Stepper {...props}>{items(['a', 'c'])}</Stepper>);
+      expect(view()).toEqual(['1A btn', '2C btn']);
+      rerender(<Stepper {...props}>{[]}</Stepper>);
+      expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
+    });
 
-    expect(items).toHaveLength(4);
-    expect(items[0]).toHaveTextContent(/^First$/);
-    expect(items[1]).toHaveTextContent(/^2Second step$/);
-    await user.tab();
-    expect(document.body).toHaveFocus();
-  });
+    it('reads conditions, arrays and fragments', () => {
+      render(
+        <Stepper theme={theme} value="b">
+          {false}
+          <Stepper.Item value="a">A</Stepper.Item>
+          <>
+            {items(['b'])}
+            <Fragment>{items(['c'])}</Fragment>
+          </>
+          {null}
+        </Stepper>
+      );
 
-  it('handles empty lists, unknown IDs and changes to the ordered steps', () => {
-    const onStepChange = jest.fn();
-    const { rerender } = render(<Stepper {...props} steps={[]} />);
+      expect(view()).toEqual(['A', '2B current', '3C']);
+    });
 
-    expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
-    rerender(
-      <Stepper
-        {...props}
-        step="missing"
-        visitedStepIds={new Set(['one', 'missing'])}
-        onStepChange={onStepChange}
-      />
-    );
-    expect(
-      screen.queryByRole('listitem', { current: 'step' })
-    ).not.toBeInTheDocument();
-    expect(screen.getAllByRole('button')).toHaveLength(1);
-    expect(screen.getByRole('button', { name: 'First' })).toBeInTheDocument();
-    expect(
-      screen.getAllByRole('listitem').map((item) => item.textContent)
-    ).toEqual(['1First', '2Second step', '3Third', '4Fourth']);
-    rerender(<Stepper {...props} steps={[steps[2]]} step="three" />);
-    expect(screen.getAllByRole('listitem')).toHaveLength(1);
-    expect(getCurrentStep()).toHaveTextContent('1Third');
-  });
+    it('throws for an item inside another component', () => {
+      const Wrapped = () => <Stepper.Item value="a">A</Stepper.Item>;
 
-  it.each([1, 6, 7])(
-    'numbers all %i steps and separates adjacent items',
-    (count) => {
-      const ordered = Array.from({ length: count }, (_, index) => ({
-        id: String(index),
-        title: 'Label',
-      }));
+      jest.spyOn(console, 'error').mockImplementation(() => undefined);
+      expect(() =>
+        render(
+          <Stepper theme={theme} value="a">
+            <Wrapped />
+          </Stepper>
+        )
+      ).toThrow('direct child of `Stepper`');
+      jest.restoreAllMocks();
+    });
 
-      render(<Stepper steps={ordered} step="0" theme={StepperPrimaryTheme} />);
+    it.each([1, 6, 7])('separates all %i steps', (count) => {
+      const values = Array.from({ length: count }, (_, index) => String(index));
 
-      const items = screen.getAllByRole('listitem');
+      render(
+        <Stepper theme={theme} value="0">
+          {values.map((value) => (
+            <Stepper.Item key={value} value={value}>
+              Label
+            </Stepper.Item>
+          ))}
+        </Stepper>
+      );
 
-      expect(items).toHaveLength(count);
-      items.forEach((item, index) => {
+      screen.getAllByRole('listitem').forEach((item, index) => {
         expect(item.textContent).toBe(`${index + 1}Label`);
         expect(item.querySelectorAll('svg')).toHaveLength(index === 0 ? 0 : 1);
       });
-    }
-  );
+    });
+  });
+
+  describe('selection', () => {
+    it('keeps the focus on the selected step', async () => {
+      const user = userEvent.setup();
+
+      const App = () => {
+        const [value, setValue] = useState('c');
+        const handleChange = (next: string) => setValue(next);
+
+        return (
+          <Stepper
+            theme={theme}
+            value={value}
+            visitedValues={ids}
+            onChange={handleChange}
+          >
+            {items()}
+          </Stepper>
+        );
+      };
+
+      render(<App />);
+      await user.tab();
+      await user.keyboard('{Enter}');
+      expect(
+        screen.getByRole('button', { current: 'step', name: 'A' })
+      ).toHaveFocus();
+      await user.tab();
+      await user.keyboard(' ');
+      expect(
+        screen.getByRole('button', { current: 'step', name: 'B' })
+      ).toHaveFocus();
+    });
+
+    it('ignores the arrow and the number, does not submit a form and respects a cancelled click', async () => {
+      const user = userEvent.setup();
+      const onChange = jest.fn();
+      const onSubmit = jest.fn((event: React.FormEvent) =>
+        event.preventDefault()
+      );
+      const handleClickCapture = jest.fn((event: React.MouseEvent) =>
+        event.preventDefault()
+      );
+      const { rerender } = render(
+        <form onSubmit={onSubmit}>
+          <Stepper
+            theme={theme}
+            value="c"
+            onChange={onChange}
+            onClickCapture={handleClickCapture}
+          >
+            {items()}
+          </Stepper>
+        </form>
+      );
+
+      await press('A');
+      expect(handleClickCapture).toHaveBeenCalledTimes(1);
+      expect(onChange).not.toHaveBeenCalled();
+      rerender(
+        <form onSubmit={onSubmit}>
+          <Stepper theme={theme} value="c" onChange={onChange}>
+            {items()}
+          </Stepper>
+        </form>
+      );
+      await user.click(screen.getByText('3'));
+      await user.click(
+        screen.getAllByRole('listitem')[1].querySelector('svg') as Element
+      );
+      expect(onChange).not.toHaveBeenCalled();
+      await press('B');
+      expect(onChange.mock.calls).toEqual([['b']]);
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+  });
 });

@@ -26,8 +26,8 @@ test.describe('Stepper', () => {
     const items = list.getByRole('listitem');
 
     await expect(items).toHaveCount(4);
-    await expect(items.nth(1)).toHaveAttribute('aria-current', 'step');
-    await expect(list.getByRole('button')).toHaveCount(2);
+    await expect(items.nth(1).locator('[aria-current="step"]')).toHaveCount(1);
+    await expect(list.getByRole('button')).toHaveCount(3);
     const indicator = items.nth(1).locator('span[aria-hidden]');
 
     await expect(indicator).toHaveCSS('width', '20px');
@@ -105,10 +105,8 @@ test.describe('Stepper', () => {
     await expect(first).toHaveCSS('outline-style', 'solid');
     await expectScreenshotClippedToContent();
     await page.keyboard.press('Enter');
-    await expect(content.getByRole('listitem').first()).toHaveAttribute(
-      'aria-current',
-      'step'
-    );
+    await expect(first).toHaveAttribute('aria-current', 'step');
+    await expect(first).toBeFocused();
   });
 
   test('hover and pointer navigation', async ({
@@ -127,10 +125,9 @@ test.describe('Stepper', () => {
     await expect(visited).toHaveCSS('text-decoration-line', 'underline');
     await expectScreenshotClippedToContent();
     await visited.click();
-    await expect(content.getByRole('listitem').nth(2)).toHaveAttribute(
-      'aria-current',
-      'step'
-    );
+    await expect(
+      content.getByRole('listitem').nth(2).locator('[aria-current="step"]')
+    ).toHaveCount(1);
   });
 
   test('returns from the third step to the first', async ({
@@ -145,10 +142,10 @@ test.describe('Stepper', () => {
     const items = content.getByRole('listitem');
 
     await content.getByRole('button').last().click();
-    await expect(items.nth(2)).toHaveAttribute('aria-current', 'step');
+    await expect(items.nth(2).locator('[aria-current="step"]')).toHaveCount(1);
     await content.getByRole('button').first().click();
 
-    await expect(items.first()).toHaveAttribute('aria-current', 'step');
+    await expect(items.first().locator('[aria-current="step"]')).toHaveCount(1);
     await expect(items.nth(1).getByRole('button')).toHaveCount(1);
     await expect(items.nth(2).getByRole('button')).toHaveCount(1);
     await expectScreenshotClippedToContent();
@@ -269,10 +266,9 @@ test.describe('Stepper touch navigation', () => {
     );
 
     await content.getByRole('button').last().tap();
-    await expect(content.getByRole('listitem').nth(2)).toHaveAttribute(
-      'aria-current',
-      'step'
-    );
+    await expect(
+      content.getByRole('listitem').nth(2).locator('[aria-current="step"]')
+    ).toHaveCount(1);
     expect(requests).toEqual(['2']);
   });
 });

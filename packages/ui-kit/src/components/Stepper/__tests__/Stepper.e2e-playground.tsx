@@ -3,7 +3,8 @@ import React from 'react';
 import { ConfigProvider } from '@ui-kit/components/ConfigProvider';
 import type { Appearance } from '@ui-kit/lib/appearance';
 
-import { Stepper, StepperPrimaryTheme, type StepperStep } from '..';
+import { Stepper } from '../Stepper';
+import { StepperPrimaryTheme } from '../Stepper.themes';
 
 import '@ui-kit/stylesheets/playwright/index.css';
 
@@ -19,7 +20,7 @@ const heavyLabels = [
   'Donaudampfschifffahrtsgesellschaft',
   'Line one\nLine two',
 ];
-const visited = new Set(['0', '1', '2']);
+const visited = ['0', '1', '2'];
 
 export const StepperExample = ({
   appearance,
@@ -34,25 +35,13 @@ export const StepperExample = ({
   const isLong = example === 'long' || example === 'full';
   const standardTitles = isLong ? longLabels : labels;
   const titles = example === 'heavy' ? heavyLabels : standardTitles;
-  const steps = titles.map((title, index) => ({
-    title:
-      example === 'formatted' ? (
-        <>
-          <strong>{title}</strong>
-          <span style={{ letterSpacing: 3 }}>!</span>
-        </>
-      ) : (
-        title
-      ),
-    id: String(index),
-  }));
 
-  const onStepChange =
+  const onChange =
     example === 'static'
       ? undefined
-      : (selected: StepperStep) => {
-          onNavigate?.(selected.id);
-          setStep(selected.id);
+      : (selected: string) => {
+          onNavigate?.(selected);
+          setStep(selected);
         };
 
   return (
@@ -66,12 +55,24 @@ export const StepperExample = ({
         }}
       >
         <Stepper
-          steps={steps}
-          step={step}
-          visitedStepIds={isLong ? undefined : visited}
+          value={step}
+          visitedValues={isLong ? undefined : visited}
           theme={StepperPrimaryTheme}
-          onStepChange={onStepChange}
-        />
+          onChange={onChange}
+        >
+          {titles.map((title, index) => (
+            <Stepper.Item key={index} value={String(index)}>
+              {example === 'formatted' ? (
+                <>
+                  <strong>{title}</strong>
+                  <span style={{ letterSpacing: 3 }}>!</span>
+                </>
+              ) : (
+                title
+              )}
+            </Stepper.Item>
+          ))}
+        </Stepper>
       </div>
     </ConfigProvider>
   );
