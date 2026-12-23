@@ -1,4 +1,5 @@
 import React, { forwardRef, useContext, useLayoutEffect, useRef } from 'react';
+import cx from 'classnames';
 
 import { Checkbox as KitCheckbox } from '@ui-kit/components/Checkbox/Checkbox';
 
@@ -66,13 +67,12 @@ export const CheckboxSelectAll = forwardRef<El, CheckboxProps>((props, ref) => {
   return (
     <span
       role="presentation"
-      className={s.checkbox_select_all}
+      className={cx(s.checkbox_select_all, className)}
       onClick={handleBoxClick}
     >
       <KitCheckbox
         {...rest}
         ref={mergeRefs(inputRef, ref)}
-        className={className}
         isChecked={selection !== 'none'}
         checkedStyle={isIndeterminate ? 'indeterminate' : 'mark'}
         isDisabled={isDisabled}

@@ -33,15 +33,9 @@ interface UseOptionRowOptions {
 }
 
 /**
- * Focuses the search field that controls the list of the row, or the list.
+ * Focuses the search field that controls the list, or the list.
  */
-const moveFocusToList = (row: El) => {
-  const list = row.closest<HTMLElement>('[role="listbox"]');
-
-  if (!list) {
-    return;
-  }
-
+const moveFocusToList = (list: HTMLElement) => {
   const root = list.getRootNode() as Document | ShadowRoot;
   const field = root.querySelector<HTMLElement>(`[aria-controls="${list.id}"]`);
 
@@ -70,9 +64,21 @@ export const useOptionRow = (options: UseOptionRowOptions) => {
     const row = rowRef.current;
 
     return () => {
-      if (row?.contains(document.activeElement)) {
-        moveFocusToList(row);
+      const list = row?.closest<HTMLElement>('[role="listbox"]');
+
+      if (!row || !list || !row.contains(document.activeElement)) {
+        return;
       }
+
+      /**
+       * Checks after the commit: StrictMode runs the cleanup on a row that
+       * stays, and a list that closes as a whole returns the focus itself.
+       */
+      void Promise.resolve().then(() => {
+        if (!row.isConnected && list.isConnected) {
+          moveFocusToList(list);
+        }
+      });
     };
   }, []);
 

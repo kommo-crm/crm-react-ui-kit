@@ -1,4 +1,4 @@
-import React, { type ReactNode, useState } from 'react';
+import React, { type ReactNode, StrictMode, useState } from 'react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
@@ -8,6 +8,7 @@ import '@ui-kit/tests/unit/resizeObserver';
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
 import { CheckboxLightTheme } from '@ui-kit/components/Checkbox';
+import { Label, LabelTheme } from '@ui-kit/components/Label';
 import { type SelectItem } from '@ui-kit/components/Select';
 import { type SelectFilter } from '@ui-kit/components/Select/Select.types';
 
@@ -429,10 +430,9 @@ describe('CheckboxesDropdown', () => {
       const onChange = jest.fn();
 
       const { container } = render(
-        <label htmlFor="outer-button">
-          Cities
+        <Label theme={LabelTheme} text="Cities">
           <Dropdown onChange={onChange} />
-        </label>
+        </Label>
       );
 
       const box = getControlCheckbox().nextElementSibling as HTMLElement;
@@ -701,6 +701,56 @@ describe('CheckboxesDropdown', () => {
       expect(onChange).toHaveBeenLastCalledWith([CITIES[0]]);
     });
 
+    it('should toggle the option once while Space is held in a list without a search field', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+
+      render(<Dropdown hasSearch={false} onChange={onChange} />);
+
+      getButton().focus();
+      await user.keyboard('{Enter}');
+      await user.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+
+      const listbox = screen.getByRole('listbox');
+
+      fireEvent.keyDown(listbox, { key: ' ', repeat: true });
+      fireEvent.keyDown(listbox, { key: 'Enter', repeat: true });
+
+      expect(onChange).toHaveBeenCalledTimes(1);
+    });
+
+    it('should keep a held Space in the search field', async () => {
+      const user = setupUser();
+
+      render(<Dropdown />);
+
+      getButton().focus();
+      await user.keyboard('{Enter}');
+
+      const isNotPrevented = fireEvent.keyDown(screen.getByRole('combobox'), {
+        key: ' ',
+        repeat: true,
+      });
+
+      expect(isNotPrevented).toBe(true);
+    });
+
+    it('should call onKeyDownCapture of the consumer', async () => {
+      const user = setupUser();
+      const onKeyDownCapture = jest.fn();
+
+      render(<Dropdown onKeyDownCapture={onKeyDownCapture} />);
+
+      getButton().focus();
+      await user.keyboard('{Enter}');
+      fireEvent.keyDown(screen.getByRole('combobox'), {
+        key: 'Enter',
+        repeat: true,
+      });
+
+      expect(onKeyDownCapture).toHaveBeenCalledTimes(2);
+    });
+
     it('should close a list that was opened before the dropdown got disabled', async () => {
       const user = setupUser();
 
@@ -861,6 +911,7 @@ describe('CheckboxesDropdown', () => {
 
       await user.click(screen.getByRole('textbox', { name: 'Hours' }));
       rerender(<Dropdown isDefaultOpen options={renderItems()} />);
+      await act(() => Promise.resolve());
 
       expect(screen.getByRole('combobox')).toHaveFocus();
 
@@ -878,6 +929,42 @@ describe('CheckboxesDropdown', () => {
       await user.keyboard('{Escape}');
 
       expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    });
+
+    it('should move the focus to the listbox without a search field when the option with the focused field goes away', async () => {
+      const user = setupUser();
+
+      const { rerender } = render(
+        <Dropdown isDefaultOpen hasSearch={false} options={renderCustom()} />
+      );
+
+      await user.click(screen.getByRole('textbox', { name: 'Hours' }));
+      rerender(
+        <Dropdown isDefaultOpen hasSearch={false} options={renderItems()} />
+      );
+      await act(() => Promise.resolve());
+
+      expect(screen.getByRole('listbox')).toHaveFocus();
+    });
+
+    it('should keep the focus in a field that an option focuses on mount in StrictMode', () => {
+      render(
+        <StrictMode>
+          <Dropdown
+            isDefaultOpen
+            options={[
+              <CheckboxesDropdown.Item
+                key="time"
+                item={{ value: 'time', option: 'Time' }}
+              >
+                <input aria-label="Minutes" ref={(node) => node?.focus()} />
+              </CheckboxesDropdown.Item>,
+            ]}
+          />
+        </StrictMode>
+      );
+
+      expect(screen.getByRole('textbox', { name: 'Minutes' })).toHaveFocus();
     });
 
     it('should keep the keys of its field', async () => {

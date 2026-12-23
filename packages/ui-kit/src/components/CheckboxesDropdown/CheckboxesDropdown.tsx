@@ -59,16 +59,26 @@ const NO_VALUE: SelectItem[] = [];
 
 const NO_HOVERED_INDEX = -1;
 
-const isToggleKey = (key: string) =>
-  key === KeyboardKey.ENTER || key === KeyboardKey.SPACE;
-
 /**
- * Checks that the key comes to the search field or to the list, not to a field
- * inside an option.
+ * Checks that the key toggles the highlighted row: Enter in the search field
+ * or in the list, Space only in the list. A field inside an option keeps
+ * its keys.
  */
-const isListKeyTarget = (target: EventTarget) =>
-  target instanceof Element &&
-  ['combobox', 'listbox'].includes(target.getAttribute('role') ?? '');
+const isToggleKey = (event: React.KeyboardEvent) => {
+  const { target, key } = event;
+
+  if (!(target instanceof Element) || target.closest('[role="option"]')) {
+    return false;
+  }
+
+  const role = target.getAttribute('role');
+
+  if (key === KeyboardKey.ENTER) {
+    return role === 'combobox' || role === 'listbox';
+  }
+
+  return key === KeyboardKey.SPACE && role === 'listbox';
+};
 
 const CheckboxesDropdownRoot = forwardRef<El, CheckboxesDropdownProps>(
   (props, ref) => {
@@ -202,11 +212,7 @@ const CheckboxesDropdownRoot = forwardRef<El, CheckboxesDropdownProps>(
     const handleKeyDownCapture = (event: React.KeyboardEvent<El>) => {
       onKeyDownCapture?.(event);
 
-      if (
-        event.repeat &&
-        isListKeyTarget(event.target) &&
-        isToggleKey(event.key)
-      ) {
+      if (!event.defaultPrevented && event.repeat && isToggleKey(event)) {
         event.preventDefault();
         event.stopPropagation();
       }
