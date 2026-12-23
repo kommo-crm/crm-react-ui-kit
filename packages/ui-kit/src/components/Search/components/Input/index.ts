@@ -1,2 +1,2 @@
-export { Input } from './Input';
+export { Input } from './SearchInput';
 export { type InputProps } from './Input.props';
