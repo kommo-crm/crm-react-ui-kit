@@ -13,6 +13,11 @@ paths:
 - A prop type is as narrow as what the component supports at runtime. Every value the type allows works: `0`, negative numbers, an empty string, an empty array, `null`.
 - Use a string-literal union for a closed set of values (for example, `'up' | 'down'`) or an internal `const enum` for named members. A switch that handles every member uses a `never` check so adding a member exposes missing cases. Keep open-ended strings such as labels and IDs typed as `string`. Narrow external input to the closed type only after validating its value.
 - A stateful component supports both the controlled and the uncontrolled mode and stays in the mode it was mounted in.
+- The props of one state have matching names: the state, its default and the callback on change. The callback gets the new value and runs on every change.
+  - The main value: `value`, `defaultValue`, `onChange`. In a checkbox: `isChecked`, `isDefaultChecked` and `onChange` with the native event.
+  - Any other state: `<name>`, `default<Name>`, `on<Name>Change`, for example `inputValue`, `defaultInputValue`, `onInputValueChange`.
+  - A boolean state keeps `is` in the props and drops it in the callback: `isOpen`, `isDefaultOpen`, `onOpenChange`.
+- A callback named after one event runs for that event only: `onClose`, `onSearch`, `onLoadMore`. A callback that reports both opening and closing is `onOpenChange`, not `onOpen`. `ContextMenu` keeps its published `onOpen`.
 - A size is a separate theme, `<Component>Theme` and `<Component>SmallTheme`, not a `size` prop, as in `Checkbox` and `ButtonIcon`.
 - Every public prop has JSDoc that tells the consumer what the type does not show, plus `@default` when a default exists.
 - Write ordinary JS and TS comments as multi-line JSDoc blocks, including comments inside functions and at the end of a line. Keep tool directives such as `@ts-expect-error` and `eslint-disable-next-line` in their required syntax.
