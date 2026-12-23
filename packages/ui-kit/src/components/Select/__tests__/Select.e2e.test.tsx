@@ -354,6 +354,7 @@ test.describe('Select placement', () => {
         isSearchable
       />
     );
+    await waitForFonts(page);
     await page.getByRole('button').click();
     const field = page.getByRole('combobox', { name: 'Search' });
 
