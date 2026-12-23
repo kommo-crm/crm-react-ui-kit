@@ -126,6 +126,12 @@ const PAGE_STYLES = `
   span { font-size: 20px; line-height: 30px; color: red; }
 `;
 
+/**
+ * A margin of the page for `button`: the browsers give a button no margin
+ * of their own, so only a rule of the page shows the reset of `.button`.
+ */
+const PAGE_BUTTON_STYLES = 'button { margin: 4px; }';
+
 const stateCases: Array<[string, PillTestProps]> = [
   ['default', {}],
   ['focus', FOCUS],
@@ -199,6 +205,12 @@ const borderCases: Array<[string, PillThemeType, PillTestProps, string]> = [
 const screenBorderCases: Array<[string, PillThemeType, PillTestProps, string]> =
   [
     ['pale tag', PillPrimarySmallTheme, VIP_TAG, TAG_BORDER],
+    [
+      'pale tag focus',
+      PillPrimarySmallTheme,
+      { ...VIP_TAG, ...FOCUS },
+      FOCUSED_BORDER,
+    ],
     [
       'pale tag invalid',
       PillPrimarySmallTheme,
@@ -676,6 +688,7 @@ test.describe('Pill Measurements', () => {
         theme={PillPrimaryTheme}
       />
     );
+    await page.addStyleTag({ content: PAGE_BUTTON_STYLES });
 
     const pill = page.getByTestId(TEST_ID);
 

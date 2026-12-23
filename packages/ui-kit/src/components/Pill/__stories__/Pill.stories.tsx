@@ -123,7 +123,11 @@ export const TagColor: Story = {
  * the first row, the one of the second row gets focus on a click.
  */
 export const States: Story = {
-  parameters: { controls: { exclude: /^(theme|as|is.*)$/ } },
+  parameters: {
+    controls: {
+      exclude: /^(theme|as|is.*|backgroundColor|color|borderColor)$/,
+    },
+  },
   render: (props) => (
     <div style={COLUMN_STYLE}>
       {renderStates({ ...props, theme: PillPrimaryTheme })}

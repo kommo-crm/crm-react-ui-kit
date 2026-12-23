@@ -65,13 +65,6 @@ describe('Pill', () => {
   });
 
   describe('attributes', () => {
-    it('should have no role and no tabindex by default', () => {
-      const pill = renderPill({ children: 'Value' });
-
-      expect(pill).not.toHaveAttribute('role');
-      expect(pill).not.toHaveAttribute('tabindex');
-    });
-
     it('should not pass its own props to the node', () => {
       const pill = renderPill({
         children: 'Value',
@@ -79,6 +72,7 @@ describe('Pill', () => {
         isDisabled: true,
       });
 
+      expect(pill.tagName).toBe('SPAN');
       expect(pill.getAttributeNames().sort()).toEqual([
         'class',
         'data-testid',
@@ -197,14 +191,6 @@ describe('Pill', () => {
       fireEvent.click(pill);
 
       expect(onClick).toHaveBeenCalledTimes(1);
-    });
-
-    it('should not set type and disabled on a span', () => {
-      const pill = renderPill({ isDisabled: true });
-
-      expect(pill.tagName).toBe('SPAN');
-      expect(pill).not.toHaveAttribute('type');
-      expect(pill).not.toHaveAttribute('disabled');
     });
   });
 });

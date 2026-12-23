@@ -52,18 +52,7 @@
   position: relative;
   background-clip: padding-box;
 
-  &::before {
-    content: '';
-    position: absolute;
-    top: calc(-1 * var(--crm-ui-kit-pill-border-width));
-    right: calc(-1 * var(--crm-ui-kit-pill-border-width));
-    bottom: calc(-1 * var(--crm-ui-kit-pill-border-width));
-    left: calc(-1 * var(--crm-ui-kit-pill-border-width));
-    border-radius: inherit;
-    background-color: var(--crm-ui-kit-pill-layer-color);
-    opacity: var(--crm-ui-kit-pill-background-opacity);
-  }
-
+  &::before,
   &::after {
     content: '';
     position: absolute;
@@ -71,10 +60,18 @@
     right: calc(-1 * var(--crm-ui-kit-pill-border-width));
     bottom: calc(-1 * var(--crm-ui-kit-pill-border-width));
     left: calc(-1 * var(--crm-ui-kit-pill-border-width));
+    border-radius: inherit;
+  }
+
+  &::before {
+    background-color: var(--crm-ui-kit-pill-layer-color);
+    opacity: var(--crm-ui-kit-pill-background-opacity);
+  }
+
+  &::after {
     border-width: var(--crm-ui-kit-pill-border-width);
     border-style: solid;
     border-color: inherit;
-    border-radius: inherit;
     pointer-events: none;
   }
 }
