@@ -196,6 +196,26 @@ const focusOnMount = (node: HTMLInputElement | null) => node?.focus();
 
 const getOption = (name: string) => screen.getByRole('option', { name });
 
+/**
+ * Opens the second dropdown when an option of the first one is chosen.
+ */
+const TwoDropdowns = () => {
+  const [openName, setOpenName] = useState('First');
+
+  return (
+    <>
+      {['First', 'Second'].map((name) => (
+        <Dropdown
+          key={name}
+          isOpen={openName === name}
+          options={renderItems([{ value: name, option: `${name} city` }])}
+          onChange={() => setOpenName('Second')}
+        />
+      ))}
+    </>
+  );
+};
+
 describe('CheckboxesDropdown', () => {
   /**
    * The contract below covers the other parts: `List` renders nothing while
@@ -685,6 +705,18 @@ describe('CheckboxesDropdown', () => {
         'aria-multiselectable',
         'true'
       );
+    });
+
+    it('should focus the search field of a list that opens when another dropdown closes', () => {
+      render(<TwoDropdowns />);
+
+      expect(screen.getByRole('combobox')).toHaveFocus();
+
+      fireEvent.click(getOption('First city'));
+
+      expect(screen.queryByRole('option', { name: 'First city' })).toBeNull();
+      expect(getOption('Second city')).toBeInTheDocument();
+      expect(screen.getByRole('combobox')).toHaveFocus();
     });
 
     it('should toggle the highlighted option on Enter and close on Escape', async () => {
