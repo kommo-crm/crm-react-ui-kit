@@ -204,7 +204,7 @@ export const CalloutCasePlaygroundItem = ({
       const handleClose = isClosable ? noop : undefined;
 
       return (
-        <div data-testid="parent" style={{ width: parentWidth }}>
+        <div style={{ width: parentWidth }}>
           <Callout
             {...p}
             data-testid="callout"

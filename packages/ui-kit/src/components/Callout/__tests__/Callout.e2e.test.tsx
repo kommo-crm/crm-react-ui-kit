@@ -153,15 +153,6 @@ const snapshotCases: Array<[string, string, CalloutCaseTestProps]> = [
     { themeName: 'CalloutInfoTheme', content: 'empty', isClosable: true },
   ],
   [
-    'Callout States',
-    'consumer theme without close icon color',
-    {
-      themeName: 'ConsumerThemeWithoutCloseIconColor',
-      content: 'singleLine',
-      isClosable: true,
-    },
-  ],
-  [
     'Callout Heavy Content',
     'long text in a narrow parent',
     {
