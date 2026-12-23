@@ -57,11 +57,11 @@ export const Pill = forwardRef<HTMLElement, PillProps>((props, ref) => {
   } as React.CSSProperties;
 
   const isButton = Tag === 'button';
+  const { type } = rest as React.ComponentPropsWithoutRef<'button'>;
 
   return (
     <Tag
       ref={ref as React.Ref<HTMLButtonElement & HTMLSpanElement>}
-      type={isButton ? 'button' : undefined}
       title={title}
       className={cx(s.pill, themeClassName, className, {
         [s.button]: isButton,
@@ -71,6 +71,11 @@ export const Pill = forwardRef<HTMLElement, PillProps>((props, ref) => {
       })}
       style={rootStyle}
       {...rest}
+      /**
+       * After `rest`: a wrapper that passes `type={undefined}` keeps the type
+       * `button`, otherwise the pill would submit its form.
+       */
+      type={isButton ? (type ?? 'button') : undefined}
       disabled={isButton ? isDisabled : undefined}
     >
       <span className={s.label}>{children}</span>

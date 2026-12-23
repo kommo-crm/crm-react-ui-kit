@@ -7,6 +7,8 @@ import {
 
 import { Pill, type PillProps, type PillThemeType } from '..';
 
+import { TEST_ID } from './Pill.e2e-constants';
+
 const LONG_TEXT_ES = 'Esperando la confirmación del cliente';
 const LONG_TEXT_PT = 'Solicitação de orçamento em andamento';
 const LONG_WORD = 'Otorrinolaringologista';
@@ -49,7 +51,7 @@ export const PillPlaygroundItem = ({
   >
     {({ children = 'Value', ...p }) => (
       <div style={FIELD_STYLE}>
-        <Pill {...p} theme={theme} data-testid="pill">
+        <Pill {...p} theme={theme} data-testid={TEST_ID}>
           {children}
         </Pill>
       </div>
@@ -68,18 +70,18 @@ export const PillEllipsisPlaygroundItem = ({
   >
     {(p) => (
       <div style={NARROW_FIELD_STYLE}>
-        <Pill {...p} theme={theme} data-testid="pill">
+        <Pill {...p} theme={theme} data-testid={TEST_ID}>
           {LONG_TEXT_ES}
         </Pill>
-        <Pill {...p} theme={theme} data-testid="pill">
+        <Pill {...p} theme={theme} data-testid={TEST_ID}>
           {LONG_WORD}
         </Pill>
 
         <div style={ROW_STYLE}>
-          <Pill {...p} theme={theme} data-testid="pill">
+          <Pill {...p} theme={theme} data-testid={TEST_ID}>
             {LONG_WORD}
           </Pill>
-          <Pill {...p} theme={theme} data-testid="pill">
+          <Pill {...p} theme={theme} data-testid={TEST_ID}>
             {LONG_TEXT_PT}
           </Pill>
         </div>

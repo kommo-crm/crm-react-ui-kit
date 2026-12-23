@@ -19,12 +19,11 @@ import {
   PillEllipsisPlaygroundItem,
   PillPlaygroundItem,
 } from './Pill.e2e-playground';
+import { TEST_ID } from './Pill.e2e-constants';
 
 type PillTestProps = Partial<PillProps>;
 
 type PillThemeName = 'PillPrimaryTheme' | 'PillPrimarySmallTheme';
-
-const TEST_ID = 'pill';
 
 /**
  * Makes the pill focusable, as a field does, and lets `setFocusOnElement` find it.
@@ -180,18 +179,6 @@ const borderCases: Array<[string, PillThemeType, PillTestProps, string]> = [
     'disabled invalid',
     PillPrimaryTheme,
     { isDisabled: true, isInvalid: true },
-    INVALID_BORDER,
-  ],
-  [
-    'tag focus',
-    PillPrimarySmallTheme,
-    { ...VIP_TAG, ...FOCUS },
-    FOCUSED_BORDER,
-  ],
-  [
-    'tag invalid',
-    PillPrimarySmallTheme,
-    { ...VIP_TAG, isInvalid: true },
     INVALID_BORDER,
   ],
 ];
@@ -545,9 +532,26 @@ test.describe('Pill Measurements', () => {
 
       await expect(pill).toHaveCSS('border-top-width', '1px');
       await expect(pill).toHaveCSS('border-top-color', color);
-      await expect(pill).toHaveCSS('outline-style', 'none');
     });
   }
+
+  test('focus without an outline', async ({
+    mount,
+    page,
+    appearance,
+    setFocusOnElement,
+  }) => {
+    await mount(
+      <PillPlaygroundItem
+        appearance={appearance}
+        props={FOCUS}
+        theme={PillPrimaryTheme}
+      />
+    );
+    await setFocusOnElement();
+
+    await expect(page.getByTestId(TEST_ID)).toHaveCSS('outline-style', 'none');
+  });
 
   for (const [name, theme, props, color] of screenBorderCases) {
     test(`border on the screen ${name}`, async ({

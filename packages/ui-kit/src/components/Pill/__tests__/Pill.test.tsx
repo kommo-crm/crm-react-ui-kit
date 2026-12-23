@@ -176,6 +176,12 @@ describe('Pill', () => {
       expect(pill).toHaveAttribute('type', 'submit');
     });
 
+    it('should keep the type button when type is undefined', () => {
+      const pill = renderButton({ type: undefined });
+
+      expect(pill).toHaveAttribute('type', 'button');
+    });
+
     it('should block a click when it is disabled', () => {
       const onClick = jest.fn();
       const pill = renderButton({ isDisabled: true, onClick });
