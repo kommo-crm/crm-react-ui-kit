@@ -1,7 +1,9 @@
 import React from 'react';
 
-import { ConfigProvider } from '@ui-kit/components/ConfigProvider';
-import type { Appearance } from '@ui-kit/lib/appearance';
+import {
+  ComponentPlayground,
+  type ComponentPlaygroundProps,
+} from '@ui-kit/tests/e2e/ComponentPlayground';
 
 import { Stepper } from '../Stepper';
 import { StepperPrimaryTheme } from '../Stepper.themes';
@@ -19,21 +21,45 @@ const heavyLabels = [
   'Line one\nLine two',
 ];
 const visited = ['0', '1', '2'];
-/**
- * Frame widths narrower than the row: the labels would wrap or shrink in them
- * if `Stepper` let them.
- */
-const frameWidths: Partial<Record<Example, number>> = { long: 240, heavy: 120 };
 
-export const StepperExample = ({
-  appearance,
-  example,
-  onNavigate,
-}: {
-  appearance: Appearance;
-  example: Example;
+/**
+ * Background under the stepper. The padding leaves room for the focus outline.
+ */
+const FIELD_STYLE: React.CSSProperties = {
+  padding: 6,
+  background: 'var(--crm-ui-kit-palette-background-primary)',
+};
+
+/**
+ * Shows in the picture where the narrow parent ends.
+ */
+const NARROW_PARENT_STYLE: React.CSSProperties = {
+  outline: '1px dashed var(--crm-ui-kit-palette-border-default)',
+};
+
+/**
+ * Parents narrower than the row: the labels would wrap or shrink in them if
+ * `Stepper` let them.
+ */
+const PARENT_STYLES: Partial<Record<Example, React.CSSProperties>> = {
+  long: { ...NARROW_PARENT_STYLE, width: 240 },
+  heavy: { ...NARROW_PARENT_STYLE, width: 120 },
+};
+
+interface StepperPlaygroundProps
+  extends ComponentPlaygroundProps<{ example: Example }> {
+  /**
+   * Called with the selected step.
+   */
   onNavigate?: (id: string) => void;
-}) => {
+}
+
+export const StepperPlaygroundItem = ({
+  appearance,
+  props,
+  onNavigate,
+}: StepperPlaygroundProps) => {
+  const { example } = props;
   const [step, setStep] = React.useState('1');
   const isLong = example === 'long' || example === 'full';
   const standardTitles = isLong ? longLabels : labels;
@@ -48,35 +74,32 @@ export const StepperExample = ({
         };
 
   return (
-    <ConfigProvider appearance={appearance}>
-      <div
-        style={{
-          display: 'inline-block',
-          width: frameWidths[example],
-          padding: 6,
-          backgroundColor: 'var(--crm-ui-kit-palette-background-primary)',
-        }}
-      >
-        <Stepper
-          value={step}
-          visitedValues={isLong ? undefined : visited}
-          theme={StepperPrimaryTheme}
-          onChange={onChange}
-        >
-          {titles.map((title, index) => (
-            <Stepper.Item key={index} value={String(index)}>
-              {example === 'formatted' ? (
-                <>
-                  <strong>{title}</strong>
-                  <span style={{ letterSpacing: 3 }}>!</span>
-                </>
-              ) : (
-                title
-              )}
-            </Stepper.Item>
-          ))}
-        </Stepper>
-      </div>
-    </ConfigProvider>
+    <ComponentPlayground appearance={appearance} props={props}>
+      {() => (
+        <div style={FIELD_STYLE}>
+          <div style={PARENT_STYLES[example]}>
+            <Stepper
+              value={step}
+              visitedValues={isLong ? undefined : visited}
+              theme={StepperPrimaryTheme}
+              onChange={onChange}
+            >
+              {titles.map((title, index) => (
+                <Stepper.Item key={index} value={String(index)}>
+                  {example === 'formatted' ? (
+                    <>
+                      <strong>{title}</strong>
+                      <span style={{ letterSpacing: 3 }}>!</span>
+                    </>
+                  ) : (
+                    title
+                  )}
+                </Stepper.Item>
+              ))}
+            </Stepper>
+          </div>
+        </div>
+      )}
+    </ComponentPlayground>
   );
 };

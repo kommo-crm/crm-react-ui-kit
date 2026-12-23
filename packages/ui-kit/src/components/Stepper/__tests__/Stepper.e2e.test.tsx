@@ -6,7 +6,7 @@ import { test } from '@crm-react-ui-kit-e2e/test';
 import { Appearance } from '@ui-kit/lib/appearance';
 import { Platform } from '@ui-kit/lib/platform';
 
-import { StepperExample } from './Stepper.e2e-playground';
+import { StepperPlaygroundItem } from './Stepper.e2e-playground';
 
 test.describe('Stepper', () => {
   test.skip(
@@ -21,7 +21,10 @@ test.describe('Stepper', () => {
     expectScreenshotClippedToContent,
   }) => {
     const content = await mount(
-      <StepperExample appearance={appearance} example="states" />
+      <StepperPlaygroundItem
+        appearance={appearance}
+        props={{ example: 'states' }}
+      />
     );
     const list = content.getByRole('list');
     const items = list.getByRole('listitem');
@@ -71,7 +74,10 @@ test.describe('Stepper', () => {
       'The appearance changes only colors, which this check does not read'
     );
     const content = await mount(
-      <StepperExample appearance={appearance} example="states" />
+      <StepperPlaygroundItem
+        appearance={appearance}
+        props={{ example: 'states' }}
+      />
     );
     const list = content.locator('ol');
     const lastItem = list.locator('li').last();
@@ -95,7 +101,10 @@ test.describe('Stepper', () => {
     );
     await page.addStyleTag({ content: '* { letter-spacing: 2px; }' });
     const content = await mount(
-      <StepperExample appearance={appearance} example="formatted" />
+      <StepperPlaygroundItem
+        appearance={appearance}
+        props={{ example: 'formatted' }}
+      />
     );
     const currentItem = content.getByRole('listitem').nth(1);
 
@@ -131,6 +140,85 @@ test.describe('Stepper', () => {
     );
   });
 
+  test('keeps its typography in a parent with text styles', async ({
+    mount,
+    appearance,
+  }) => {
+    test.skip(
+      appearance !== Appearance.DEFAULT,
+      'The appearance changes only colors, which this check does not read'
+    );
+    const content = await mount(
+      <StepperPlaygroundItem
+        appearance={appearance}
+        props={{ example: 'states' }}
+      />
+    );
+    const list = content.getByRole('list');
+    const items = list.getByRole('listitem');
+
+    await list.evaluate((element) => {
+      Object.assign(element.parentElement!.style, {
+        fontStyle: 'italic',
+        textTransform: 'uppercase',
+        wordSpacing: '8px',
+      });
+    });
+
+    const parts = [
+      items.first().getByRole('button'),
+      items.last().getByText('Step'),
+      items.last().locator('span[aria-hidden]'),
+    ];
+
+    for (const part of parts) {
+      await expect(part).toHaveCSS('font-style', 'normal');
+      await expect(part).toHaveCSS('text-transform', 'none');
+      await expect(part).toHaveCSS('word-spacing', '0px');
+    }
+  });
+
+  test('stays in place when the first step is completed', async ({
+    mount,
+    appearance,
+    page,
+  }) => {
+    test.skip(
+      appearance !== Appearance.DEFAULT,
+      'The appearance changes only colors, which this check does not read'
+    );
+    const content = await mount(
+      <StepperPlaygroundItem
+        appearance={appearance}
+        props={{ example: 'states' }}
+      />
+    );
+    const list = content.getByRole('list');
+    const steps = list.getByRole('button');
+
+    await list.evaluate((element) => {
+      Object.assign(element.parentElement!.style, {
+        fontSize: '16px',
+        lineHeight: '24px',
+      });
+    });
+    /**
+     * A font that loads between the measurements changes the height of the
+     * line above the row.
+     */
+    await page.evaluate(() => document.fonts.ready);
+    await steps.first().click();
+    await expect(steps.first()).toHaveAttribute('aria-current', 'step');
+    const before = await list.boundingBox();
+
+    await steps.nth(1).click();
+    await expect(steps.nth(1)).toHaveAttribute('aria-current', 'step');
+    const after = await list.boundingBox();
+
+    expect(before).not.toBeNull();
+    expect(after?.y).toBe(before?.y);
+  });
+
   test('keyboard focus and return', async ({
     mount,
     page,
@@ -138,7 +226,10 @@ test.describe('Stepper', () => {
     expectScreenshotClippedToContent,
   }) => {
     const content = await mount(
-      <StepperExample appearance={appearance} example="states" />
+      <StepperPlaygroundItem
+        appearance={appearance}
+        props={{ example: 'states' }}
+      />
     );
     const first = content.getByRole('button').first();
 
@@ -167,7 +258,10 @@ test.describe('Stepper', () => {
     expectScreenshotClippedToContent,
   }) => {
     const content = await mount(
-      <StepperExample appearance={appearance} example="formatted" />
+      <StepperPlaygroundItem
+        appearance={appearance}
+        props={{ example: 'formatted' }}
+      />
     );
     const visited = content.getByRole('button').last();
 
@@ -188,7 +282,10 @@ test.describe('Stepper', () => {
     expectScreenshotClippedToContent,
   }) => {
     const content = await mount(
-      <StepperExample appearance={appearance} example="states" />
+      <StepperPlaygroundItem
+        appearance={appearance}
+        props={{ example: 'states' }}
+      />
     );
 
     const items = content.getByRole('listitem');
@@ -212,7 +309,10 @@ test.describe('Stepper', () => {
       'The appearance changes only colors, which this check does not read'
     );
     const content = await mount(
-      <StepperExample appearance={appearance} example="heavy" />
+      <StepperPlaygroundItem
+        appearance={appearance}
+        props={{ example: 'heavy' }}
+      />
     );
     const labels = [
       content.getByText('Donaudampfschifffahrtsgesellschaft'),
@@ -242,7 +342,10 @@ test.describe('Stepper', () => {
     expectScreenshotClippedToContent,
   }) => {
     const content = await mount(
-      <StepperExample appearance={appearance} example="static" />
+      <StepperPlaygroundItem
+        appearance={appearance}
+        props={{ example: 'static' }}
+      />
     );
 
     await expect(content.getByRole('listitem')).toHaveCount(4);
@@ -256,7 +359,10 @@ test.describe('Stepper', () => {
     expectScreenshotClippedToContent,
   }) => {
     const content = await mount(
-      <StepperExample appearance={appearance} example="full" />
+      <StepperPlaygroundItem
+        appearance={appearance}
+        props={{ example: 'full' }}
+      />
     );
 
     await expect(content.getByRole('listitem')).toHaveCount(3);
@@ -265,14 +371,25 @@ test.describe('Stepper', () => {
 
   test('long labels in a narrow parent', async ({
     mount,
+    page,
     appearance,
     expectScreenshotClippedToContent,
   }) => {
     const content = await mount(
-      <StepperExample appearance={appearance} example="long" />
+      <StepperPlaygroundItem
+        appearance={appearance}
+        props={{ example: 'long' }}
+      />
     );
     const list = content.getByRole('list');
     const labels = list.getByRole('listitem');
+
+    await expect(labels).toHaveCount(3);
+    /**
+     * A font that loads between the measurements changes the height of the
+     * line above the row.
+     */
+    await page.evaluate(() => document.fonts.ready);
     const [first, last] = await Promise.all([
       labels.first().boundingBox(),
       labels.last().boundingBox(),
@@ -300,9 +417,9 @@ test.describe('Stepper touch navigation', () => {
     );
     const requests: string[] = [];
     const content = await mount(
-      <StepperExample
+      <StepperPlaygroundItem
         appearance={appearance}
-        example="states"
+        props={{ example: 'states' }}
         onNavigate={(id) => {
           requests.push(id);
         }}

@@ -3,6 +3,12 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  /*
+   * The row takes its baseline from the first indicator, and the number and
+   * the check have different ones: by the baseline the row would shift when
+   * the first step is completed.
+   */
+  vertical-align: top;
 }
 
 .stepper:where(:not([hidden])) {
@@ -21,7 +27,10 @@
 .indicator,
 .label {
   font-family: var(--crm-ui-kit-stepper-font), Arial, sans-serif;
+  font-style: normal;
   letter-spacing: 0;
+  word-spacing: 0;
+  text-transform: none;
 }
 
 .indicator {
