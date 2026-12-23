@@ -18,3 +18,10 @@
 
   font: inherit;
 }
+
+.text {
+  display: block;
+
+  font: inherit;
+  color: inherit;
+}

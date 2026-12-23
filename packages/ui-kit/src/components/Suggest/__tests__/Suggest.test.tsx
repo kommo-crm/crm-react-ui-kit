@@ -94,7 +94,8 @@ const getHighlighted = () => {
 };
 
 const getCompletion = () =>
-  document.querySelector('span[aria-hidden="true"]')?.lastChild?.textContent;
+  document.querySelector('span[aria-hidden="true"]')?.firstChild?.lastChild
+    ?.textContent;
 
 const FieldWrapper = ({ children }: { children: ReactNode }) => (
   <Suggest theme={SuggestPrimaryTheme}>{children}</Suggest>

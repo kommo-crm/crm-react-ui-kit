@@ -253,4 +253,14 @@ export default {
    * ScrollArea
    */
   'Long text': 'Long Text',
+
+  /**
+   * Suggest
+   */
+  'Create company': 'Create company',
+  'Failed to load options': "Couldn't load the options.",
+  'With Inline Input': 'With Inline Input',
+  'Autocomplete And Highlight': 'Autocomplete And Highlight',
+  'Server Search': 'Server Search',
+  'Create Option': 'Create Option',
 };

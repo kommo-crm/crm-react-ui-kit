@@ -26,6 +26,7 @@ const COPIED_STYLES = [
   'fontWeight',
   'fontStyle',
   'letterSpacing',
+  'lineHeight',
   'paddingLeft',
   'paddingRight',
 ] as const;
@@ -40,6 +41,7 @@ export const Completion = ({ fieldName, completion }: CompletionProps) => {
     useSuggestContext(fieldName);
 
   const ref = useRef<HTMLSpanElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
 
   /**
    * The text of a field that has scrolled does not start at its left edge,
@@ -47,9 +49,10 @@ export const Completion = ({ fieldName, completion }: CompletionProps) => {
    */
   useLayoutEffect(() => {
     const node = ref.current;
+    const textNode = textRef.current;
     const input = inputRef.current;
 
-    if (!node || !input) {
+    if (!node || !textNode || !input) {
       return;
     }
 
@@ -63,7 +66,12 @@ export const Completion = ({ fieldName, completion }: CompletionProps) => {
     node.style.top = `${input.offsetTop}px`;
     node.style.width = `${input.offsetWidth}px`;
     node.style.height = `${input.offsetHeight}px`;
-    node.style.lineHeight = `${input.offsetHeight}px`;
+
+    /**
+     * The browser centers the text of an input by whole pixels, rounded up.
+     */
+    textNode.style.marginTop = `${Math.ceil((input.offsetHeight - textNode.offsetHeight) / 2)}px`;
+
     node.style.visibility =
       node.scrollWidth > node.clientWidth ? 'hidden' : 'visible';
   });
@@ -78,8 +86,10 @@ export const Completion = ({ fieldName, completion }: CompletionProps) => {
       aria-hidden="true"
       className={cx(s.completion, themeClassName)}
     >
-      <span className={s.typed}>{text}</span>
-      {completion}
+      <span ref={textRef} className={s.text}>
+        <span className={s.typed}>{text}</span>
+        {completion}
+      </span>
     </span>,
     frame
   );

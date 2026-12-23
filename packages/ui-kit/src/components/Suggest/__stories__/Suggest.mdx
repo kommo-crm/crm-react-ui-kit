@@ -1,0 +1,64 @@
+import { ArgTypes, Title, Meta, Canvas, Controls } from '@storybook/blocks';
+import { CodeBlock } from '@storybook-utils/components';
+import * as SuggestStories from './Suggest.stories';
+import { Suggest } from '..';
+import { i18n } from '@i18n';
+import ReactMarkdown from 'react-markdown';
+
+<Meta of={SuggestStories} />
+
+<Title>Suggest</Title>
+
+<Canvas of={SuggestStories.Default} />
+
+<ReactMarkdown>{'## ' + i18n.t('Usage')}</ReactMarkdown>
+
+<CodeBlock of={SuggestStories.Default} />
+
+<ReactMarkdown>{'## ' + i18n.t('Props')}</ReactMarkdown>
+
+<Controls />
+
+## Suggest.Input
+
+<ArgTypes of={Suggest.Input} />
+
+## Suggest.InlineInput
+
+<Canvas of={SuggestStories.WithInlineInput} />
+
+<CodeBlock of={SuggestStories.WithInlineInput} />
+
+<ArgTypes of={Suggest.InlineInput} />
+
+## Suggest.List
+
+<ArgTypes of={Suggest.List} />
+
+## Suggest.Group
+
+<Canvas of={SuggestStories.Groups} />
+
+<CodeBlock of={SuggestStories.Groups} />
+
+<ArgTypes of={Suggest.Group} />
+
+## Suggest.Item
+
+<Canvas of={SuggestStories.CreateOption} />
+
+<CodeBlock of={SuggestStories.CreateOption} />
+
+<ArgTypes of={Suggest.Item} />
+
+## Suggest.Empty
+
+<ArgTypes of={Suggest.Empty} />
+
+## Suggest.Error
+
+<Canvas of={SuggestStories.ServerSearch} />
+
+<CodeBlock of={SuggestStories.ServerSearch} />
+
+<ArgTypes of={Suggest.Error} />

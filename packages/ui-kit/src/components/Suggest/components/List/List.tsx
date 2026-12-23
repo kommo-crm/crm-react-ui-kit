@@ -256,12 +256,18 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
       return;
     }
 
-    if (event.shiftKey) {
-      event.preventDefault();
-    }
-
     isFocusInsideRef.current = false;
     inputRef.current?.focus({ preventScroll: true });
+
+    if (event.shiftKey) {
+      event.preventDefault();
+    } else {
+      /**
+       * The browser looks for the next control after the handler: in an open
+       * list it would find the same link again.
+       */
+      leave();
+    }
   };
 
   const handleBlur = (event: FocusEvent<D>) => {
