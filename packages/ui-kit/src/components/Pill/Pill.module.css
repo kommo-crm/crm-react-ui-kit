@@ -20,12 +20,7 @@
   border-color: var(--crm-ui-kit-pill-border-color);
   border-radius: var(--crm-ui-kit-pill-border-radius);
 
-  /* The overlay is a second layer: a translucent tag color is laid over the theme background. */
   background-color: var(--crm-ui-kit-pill-background-color);
-  background-image: linear-gradient(
-    var(--crm-ui-kit-pill-overlay-color),
-    var(--crm-ui-kit-pill-overlay-color)
-  );
 
   /* `:focus` rather than `:focus-visible`: a field also focuses the pill on a click. */
   &:focus {

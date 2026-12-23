@@ -33,7 +33,8 @@ const FOCUS: PillTestProps = { id: FOCUSABLE_ELEMENT_ID, tabIndex: -1 };
 const VipTagTheme: PillThemeType = {
   ...PillPrimarySmallTheme,
   '--crm-ui-kit-pill-border-color': '#10599D',
-  '--crm-ui-kit-pill-overlay-color': '#10599D4D',
+  '--crm-ui-kit-pill-background-color':
+    'color-mix(in srgb, #10599D 30%, var(--crm-ui-kit-palette-background-primary))',
 };
 
 /**
@@ -42,7 +43,8 @@ const VipTagTheme: PillThemeType = {
 const PartnerTagTheme: PillThemeType = {
   ...PillPrimarySmallTheme,
   '--crm-ui-kit-pill-border-color': '#6A0F49',
-  '--crm-ui-kit-pill-overlay-color': '#6A0F494D',
+  '--crm-ui-kit-pill-background-color':
+    'color-mix(in srgb, #6A0F49 30%, var(--crm-ui-kit-palette-background-primary))',
 };
 
 const THEMES: Array<[PillThemeName, PillThemeType]> = [
@@ -80,11 +82,13 @@ const FOCUSED_BORDER = 'rgb(19, 117, 171)';
 const INVALID_BORDER = 'rgb(243, 117, 117)';
 const TAG_BORDER = 'rgb(16, 89, 157)';
 /**
- * `4D` is 77 of 255: browsers round the alpha differently.
+ * 30% of the VIP color mixed with the background.
+ * Browsers round the last digits differently.
  */
-const TAG_OVERLAY =
-  /^linear-gradient\(rgba\(16, 89, 157, 0\.3\d*\), rgba\(16, 89, 157, 0\.3\d*\)\)$/;
-const NO_OVERLAY = 'linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0))';
+const TAG_BACKGROUND = {
+  [Appearance.DEFAULT]: /^color\(srgb 0\.7188\d* 0\.8047\d* 0\.8847\d*\)$/,
+  [Appearance.ALTERNATIVE]: /^color\(srgb 0\.0764\d* 0\.2364\d* 0\.3686\d*\)$/,
+};
 
 /**
  * 1px of the border and 5px of the padding.
@@ -264,7 +268,6 @@ test.describe('Pill Measurements', () => {
 
       await expect(pill).toHaveCSS('border-top-color', colors.border);
       await expect(pill).toHaveCSS('background-color', colors.background);
-      await expect(pill).toHaveCSS('background-image', NO_OVERLAY);
       await expect(pill).toHaveCSS('opacity', '1');
       await expect(pill.locator('span')).toHaveCSS('color', colors.text);
     });
@@ -370,10 +373,9 @@ test.describe('Pill Measurements', () => {
 
     const pill = page.getByTestId(TEST_ID);
 
-    await expect(pill).toHaveCSS('background-image', TAG_OVERLAY);
     await expect(pill).toHaveCSS(
       'background-color',
-      COLORS[appearance].background
+      TAG_BACKGROUND[appearance]
     );
     await expect(pill.locator('span')).toHaveCSS(
       'color',

@@ -10,7 +10,7 @@ export interface PillProps extends React.ComponentPropsWithoutRef<'span'> {
   /**
    * Object with CSS properties of the theme. Sizes: `PillPrimaryTheme` (24 px) and
    * `PillPrimarySmallTheme` (20 px). A tag color is set by overriding
-   * `--crm-ui-kit-pill-border-color` and `--crm-ui-kit-pill-overlay-color`.
+   * `--crm-ui-kit-pill-border-color` and `--crm-ui-kit-pill-background-color`.
    * Every new theme object adds a `<style>` element with its values as is:
    * create the theme of a color once and check a color from data first, for
    * example with `/^[\da-f]{6}$/i`.
