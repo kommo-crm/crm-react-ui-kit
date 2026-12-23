@@ -7,8 +7,6 @@ import {
   useState,
 } from 'react';
 
-import { getPageLayers } from '@ui-kit/lib/layers/pageLayers';
-
 import { focusActiveDay } from './components/Calendar/focusActiveDay';
 
 const TABBABLE =
@@ -41,6 +39,10 @@ const leavesPopup = (
   focused: Element,
   backward: boolean
 ) => {
+  if (focused === panel) {
+    return backward || !tabbables(panel).length;
+  }
+
   const position = backward
     ? Node.DOCUMENT_POSITION_PRECEDING
     : Node.DOCUMENT_POSITION_FOLLOWING;
@@ -126,13 +128,11 @@ export const usePickerPopup = (
 
     const handleKey = (event: KeyboardEvent) => {
       const panel = surface.current;
-      const top = getPageLayers(doc).snapshot().slice(-1)[0];
       const path = event.composedPath();
 
       tabFromInside =
         event.key === 'Tab' &&
         !!panel &&
-        top?.surface === panel &&
         (path.includes(panel) || path.includes(trigger));
 
       if (!tabFromInside || !panel || !path.includes(panel)) {
