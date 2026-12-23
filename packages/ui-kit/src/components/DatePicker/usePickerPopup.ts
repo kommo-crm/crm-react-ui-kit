@@ -61,7 +61,7 @@ const focusDay = (surface: HTMLDivElement | null) => {
 export const usePickerPopup = (
   isOpen: boolean | undefined,
   isDefaultOpen: boolean,
-  onOpen: ((next: boolean) => void) | undefined
+  onOpenChange: ((next: boolean) => void) | undefined
 ) => {
   const [localOpen, setLocalOpen] = useState(isDefaultOpen);
   const controlled = useRef(isOpen !== undefined).current;
@@ -92,9 +92,9 @@ export const usePickerPopup = (
         setLocalOpen(next);
       }
 
-      onOpen?.(next);
+      onOpenChange?.(next);
     },
-    [id, open, controlled, onOpen]
+    [id, open, controlled, onOpenChange]
   );
 
   useLayoutEffect(() => {

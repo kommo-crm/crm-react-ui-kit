@@ -97,7 +97,7 @@ The prop sets the visible month and the day that takes focus. It selects nothing
 
 ## Content and keyboard
 
-Place one trigger and one popup in the same root. Supply `isOpen` and `onOpen` to control visibility or `isDefaultOpen` to start open. The non-modal dialog aligns to the trigger with a 2 px gap. It prefers the space below, then the space above. When neither side fits the whole calendar, it opens below and scrolls the nearest scrollable container as far as needed and available.
+Place one trigger and one popup in the same root. Supply `isOpen` and `onOpenChange` to control visibility or `isDefaultOpen` to start open. The non-modal dialog aligns to the trigger with a 2 px gap. It prefers the space below, then the space above. When neither side fits the whole calendar, it opens below and scrolls the nearest scrollable container as far as needed and available.
 
 The popup is rendered at the end of the body with `position: fixed` and without a `z-index`. When the picker stands inside a layer that has one, such as a modal, pass a higher value through `className` or `style`:
 

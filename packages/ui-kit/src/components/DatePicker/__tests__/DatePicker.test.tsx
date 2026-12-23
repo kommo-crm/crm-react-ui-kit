@@ -55,7 +55,7 @@ describe('DatePicker', () => {
 
   it('allows a controlled popup to stay open and cancels the pending range on dismissal', async () => {
     const user = userEvent.setup();
-    const onOpen = jest.fn();
+    const onOpenChange = jest.fn();
     const onChange = jest.fn();
 
     const field = (open: boolean) => {
@@ -66,7 +66,7 @@ describe('DatePicker', () => {
           mode="range"
           isOpen={open}
           defaultValue={{ start: '2024-02-01', end: '2024-02-02' }}
-          onOpen={onOpen}
+          onOpenChange={onOpenChange}
           onChange={onChange}
         >
           <DatePicker.Trigger asChild>
@@ -87,7 +87,7 @@ describe('DatePicker', () => {
     expect(toggle).toHaveAttribute('aria-controls', 'period-dialog');
     await user.click(screen.getByRole('button', { name: '2024-02-12' }));
     await user.keyboard('{Escape}');
-    expect(onOpen.mock.calls).toEqual([[false]]);
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
     expect(onChange).not.toHaveBeenCalled();
     expect(screen.getByRole('dialog')).toBeVisible();
     expect(screen.getByRole('button', { name: '2024-02-12' })).toHaveFocus();
@@ -95,7 +95,7 @@ describe('DatePicker', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(toggle).toHaveFocus();
     await user.click(toggle);
-    expect(onOpen).toHaveBeenLastCalledWith(true);
+    expect(onOpenChange).toHaveBeenLastCalledWith(true);
     rerender(field(true));
     await user.click(screen.getByRole('button', { name: '2024-02-15' }));
     expect(onChange).not.toHaveBeenCalled();

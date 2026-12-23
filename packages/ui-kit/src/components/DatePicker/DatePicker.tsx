@@ -35,7 +35,7 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
     maxRangeDays,
     isOpen,
     isDefaultOpen = false,
-    onOpen,
+    onOpenChange,
     defaultValue = null,
     ...rest
   } = props;
@@ -44,7 +44,7 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
   const raw = controlled ? value : local;
   const range = mode === 'range';
   const selected = (range ? isRange(raw) : isDay(raw)) ? (raw ?? null) : null;
-  const popup = usePickerPopup(isOpen, isDefaultOpen, onOpen);
+  const popup = usePickerPopup(isOpen, isDefaultOpen, onOpenChange);
   const [start, end] = selectionEnds(selected);
   const signature = [popup.open, range, start, end].join('/');
   const [draft, setDraft] = useState<RangeDraft>({

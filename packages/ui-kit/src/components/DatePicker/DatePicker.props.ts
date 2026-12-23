@@ -95,7 +95,7 @@ export type DatePickerProps = Omit<
   /**
    * Reports a request to open or close the popup.
    */
-  onOpen?: (open: boolean) => void;
+  onOpenChange?: (isOpen: boolean) => void;
   /**
    * Field, calendar and any adjacent application controls.
    */
