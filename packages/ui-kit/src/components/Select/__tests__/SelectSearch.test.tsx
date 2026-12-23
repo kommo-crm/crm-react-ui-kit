@@ -328,6 +328,36 @@ describe('Select.Search', () => {
       expect(onChange).toHaveBeenCalledWith(CURRENCIES[3]);
     });
 
+    it('should keep the highlight until onSearch gets the query with filter={null}', async () => {
+      const user = setupUser();
+
+      const getHighlighted = () => {
+        const id = getInput().getAttribute('aria-activedescendant');
+
+        return id ? document.getElementById(id)?.textContent : null;
+      };
+
+      render(
+        <SearchSelect
+          value={CURRENCIES[2]}
+          searchProps={{ onSearch: noop, filter: null, searchDelay: 300 }}
+        />
+      );
+
+      await user.keyboard('{ArrowDown}');
+
+      const highlighted = getHighlighted();
+
+      await user.type(getInput(), 'e');
+
+      expect(highlighted).not.toBe(CURRENCIES[0].option);
+      expect(getHighlighted()).toBe(highlighted);
+
+      wait(300);
+
+      expect(getHighlighted()).toBe(CURRENCIES[0].option);
+    });
+
     it('should hide Select.EmptyValueItem as soon as the query is not empty', async () => {
       const user = setupUser();
 
