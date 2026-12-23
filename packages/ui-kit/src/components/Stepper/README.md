@@ -18,7 +18,7 @@ A compound component that shows the progress of a multi-step process: the steps 
 `Stepper` consists of two parts:
 
 - `Stepper` — the root: an ordered list that stores the current step and applies the theme
-- `Stepper.Item` — a single step; the consumer passes only its label, and the kit draws the number, the check of a completed step and the arrow between steps
+- `Stepper.Item` — a single step; the consumer passes its value and label, and the kit draws the number, the check of a completed step and the arrow between steps
 
 The number, the check and the arrow are not separate parts: their look and order come from the design, so a consumer has nothing to compose there.
 
@@ -70,13 +70,14 @@ The root component. Renders an `ol` with `role="list"`; `ref`, `className` and t
 | Prop                   | Type                      | Default | Description                                                                                 |
 | ---------------------- | ------------------------- | ------- | ------------------------------------------------------------------------------------------- |
 | `theme`                | `StepperThemeType`        | —       | **Required.** Object with CSS theme properties                                              |
+| `children`             | `ReactNode`               | —       | **Required.** `Stepper.Item` elements in display order                                      |
 | `value`                | `string`                  | —       | The current step in controlled mode                                                         |
 | `visitedValues`        | `readonly string[]`       | `[]`    | Steps after the current one that can be selected, in controlled mode                        |
 | `defaultValue`         | `string`                  | —       | The current step on the first render in uncontrolled mode                                   |
 | `defaultVisitedValues` | `readonly string[]`       | `[]`    | Steps after `defaultValue` that can be selected from the first render, in uncontrolled mode |
 | `onChange`             | `(value: string) => void` | —       | Called with the selected step. Selecting the current step does not call it                  |
 
-`Stepper` is generic over the step values and takes their type from `value` or `defaultValue`. A value typed as `'plan' | 'details'` gives `onChange` the same union. A string literal narrows the type to that one value: pass the union explicitly, `<Stepper<Step> defaultValue="plan">`. TypeScript does not check `Stepper.Item` values against the union: keep them in it yourself.
+`Stepper` is generic over the step values and takes their type from `value` and `visitedValues`, or from `defaultValue` and `defaultVisitedValues`. When both are typed as `'plan' | 'details'`, `onChange` gets the same union; a history typed as `string[]` widens it to `string`. A single string literal narrows the type to that one value: pass the union explicitly, `<Stepper<Step> defaultValue="plan">`. TypeScript does not check `Stepper.Item` values against the union: keep them in it yourself.
 
 ### [Stepper.Item](./Stepper.tsx)
 
@@ -109,5 +110,6 @@ The types do not allow props of both modes together. The mode is chosen on mount
 ## Notes
 
 - The root reads the step order from its children, so `Stepper.Item` elements may come from arrays, conditions and fragments. A `Stepper.Item` inside another component throws an error: the root cannot see it and cannot give it a number
-- With a `value` that no step has, there is no current step and no completed steps
+- With a current value that no step has, there is no current step and no completed steps, and the user can select only the visited steps
 - Values in `visitedValues` that no step has are ignored
+- `Stepper` changes the history only together with the current step, so the history has no callback of its own

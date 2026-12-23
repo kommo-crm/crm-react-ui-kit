@@ -116,4 +116,4 @@ export const LongLabels: Story = {
   },
 };
 
-export const StandardTheme: Story = { tags: ['!dev'] };
+export const StepperPrimary: Story = { tags: ['!dev'] };

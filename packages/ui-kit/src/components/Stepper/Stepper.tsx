@@ -2,8 +2,8 @@ import React, { forwardRef, useRef, useState } from 'react';
 import cx from 'classnames';
 
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
-import Check from '@ui-kit/icons/stepper-check.svg';
-import Chevron from '@ui-kit/icons/stepper-chevron.svg';
+import StepperCheckIcon from '@ui-kit/icons/stepperCheck.svg';
+import StepperChevronIcon from '@ui-kit/icons/stepperChevron.svg';
 
 import {
   DISPLAY_NAME,
@@ -38,12 +38,14 @@ const Item = forwardRef<HTMLLIElement, StepperItemProps>(
 
     return (
       <li {...rest} ref={ref} className={cx(s.item, className)}>
-        {index > 0 && <Chevron aria-hidden="true" className={s.separator} />}
+        {index > 0 && (
+          <StepperChevronIcon aria-hidden="true" className={s.separator} />
+        )}
         <span
           aria-hidden="true"
           className={cx(s.indicator, isCompleted && s.completed)}
         >
-          {isCompleted ? <Check className={s.check} /> : index + 1}
+          {isCompleted ? <StepperCheckIcon className={s.check} /> : index + 1}
         </span>
         {context.isInteractive && (isAvailable || isCurrent) ? (
           <button

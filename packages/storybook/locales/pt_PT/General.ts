@@ -222,6 +222,6 @@ export default {
   'Read-only progress': 'Progresso só de leitura',
   'Long step labels': 'Nomes de etapas longos',
   'General information': 'Informações gerais',
-  'Review team preferences': 'Rever as preferências da equipa',
+  'Review team preferences': 'Rever as preferências da equipe',
   'Confirm the final details': 'Confirmar os detalhes finais',
 };

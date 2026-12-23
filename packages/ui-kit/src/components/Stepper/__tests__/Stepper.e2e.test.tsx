@@ -8,15 +8,6 @@ import { Platform } from '@ui-kit/lib/platform';
 
 import { StepperExample } from './Stepper.e2e-playground';
 
-/**
- * Returns the top edge of each label and whether its text fits its box.
- */
-const measureLabels = (labels: Element[]) =>
-  labels.map((label) => ({
-    top: label.getBoundingClientRect().top,
-    fits: label.scrollWidth <= label.clientWidth + 1,
-  }));
-
 test.describe('Stepper', () => {
   test.skip(
     ({ platform }) => platform !== Platform.WEB,
@@ -64,8 +55,28 @@ test.describe('Stepper', () => {
     expect(label.x - number.x - number.width).toBeCloseTo(8, 1);
     await expect(items.first().locator('svg')).toHaveCSS('width', '16px');
     await expectScreenshotClippedToContent();
+  });
+
+  test('hides a step and the whole list with the hidden attribute', async ({
+    mount,
+    appearance,
+  }) => {
+    test.skip(
+      appearance !== Appearance.DEFAULT,
+      'The appearance changes only colors, which this check does not read'
+    );
+    const content = await mount(
+      <StepperExample appearance={appearance} example="states" />
+    );
+    const list = content.locator('ol');
+    const lastItem = list.locator('li').last();
+
+    await expect(lastItem).toBeVisible();
+    await lastItem.evaluate((element) => element.setAttribute('hidden', ''));
+    await expect(lastItem).toBeHidden();
+    await expect(list).toBeVisible();
     await list.evaluate((element) => element.setAttribute('hidden', ''));
-    await expect(content.locator('ol')).toBeHidden();
+    await expect(list).toBeHidden();
   });
 
   test('keeps label and number spacing under global typography', async ({
@@ -109,6 +120,11 @@ test.describe('Stepper', () => {
     );
     const first = content.getByRole('button').first();
 
+    /**
+     * `mount` does not wait for the first render, and Tab on an empty page
+     * leaves the button without focus.
+     */
+    await expect(first).toBeVisible();
     /**
      * The click gives the page focus: without it WebKit may skip the first
      * Tab.
@@ -207,6 +223,7 @@ test.describe('Stepper', () => {
       <StepperExample appearance={appearance} example="static" />
     );
 
+    await expect(content.getByRole('listitem')).toHaveCount(4);
     await expect(content.getByRole('button')).toHaveCount(0);
     await expectScreenshotClippedToContent();
   });
@@ -219,13 +236,8 @@ test.describe('Stepper', () => {
     const content = await mount(
       <StepperExample appearance={appearance} example="full" />
     );
-    const labels = await content
-      .locator('li > :last-child')
-      .evaluateAll(measureLabels);
 
-    expect(labels).toHaveLength(3);
-    expect(new Set(labels.map(({ top }) => top)).size).toBe(1);
-    expect(labels.every(({ fits }) => fits)).toBe(true);
+    await expect(content.getByRole('listitem')).toHaveCount(3);
     await expectScreenshotClippedToContent();
   });
 

@@ -122,7 +122,8 @@ export interface StepperContextProps {
    */
   values: readonly string[];
   /**
-   * Values of the steps after the current one that can be selected.
+   * Values of the steps that can be selected in addition to the steps before
+   * the current one. May include the current step and values that no step has.
    */
   visitedValues: readonly string[];
   /**

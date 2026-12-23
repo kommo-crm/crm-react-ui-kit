@@ -1,5 +1,5 @@
 import React, { Fragment, useState } from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
@@ -23,9 +23,10 @@ const items = (list = ids) =>
  */
 const view = () =>
   screen.getAllByRole('listitem').map((item) => {
-    const label = item.lastElementChild;
-    const button = label?.tagName === 'BUTTON' ? ' btn' : '';
-    const current = label?.getAttribute('aria-current') ? ' current' : '';
+    const button = within(item).queryByRole('button') ? ' btn' : '';
+    const current = item.querySelector('[aria-current="step"]')
+      ? ' current'
+      : '';
 
     return `${item.textContent}${button}${current}`;
   });
@@ -133,9 +134,11 @@ describe('Stepper', () => {
       );
       await press('A');
       expect(view()).toEqual(['1A btn current', '2B btn', '3C btn', '4D']);
+      await press('B');
+      expect(view()).toEqual(['A btn', '2B btn current', '3C btn', '4D']);
       await press('C');
       expect(view()).toEqual(['A btn', 'B btn', '3C btn current', '4D']);
-      expect(onChange.mock.calls).toEqual([['a'], ['c']]);
+      expect(onChange.mock.calls).toEqual([['a'], ['b'], ['c']]);
     });
 
     it('starts with defaultVisitedValues, ignores later defaults and resets with key', async () => {
@@ -152,11 +155,59 @@ describe('Stepper', () => {
       const { rerender } = render(<App id="1" start="b" />);
 
       expect(view()).toEqual(['A btn', '2B btn current', '3C', '4D btn']);
+      await press('A');
+      expect(view()).toEqual(['1A btn current', '2B btn', '3C', '4D btn']);
       await press('D');
       rerender(<App id="1" start="a" />);
       expect(view()).toEqual(['A btn', 'B btn', 'C btn', '4D btn current']);
       rerender(<App id="2" start="a" />);
       expect(view()).toEqual(['1A btn current', '2B', '3C', '4D btn']);
+    });
+  });
+
+  it('stays in the mode it was mounted in', () => {
+    const { rerender } = render(
+      <Stepper key="uncontrolled" theme={theme} defaultValue="c">
+        {items()}
+      </Stepper>
+    );
+
+    rerender(
+      <Stepper key="uncontrolled" theme={theme} value="a">
+        {items()}
+      </Stepper>
+    );
+    expect(view()).toEqual(['A btn', 'B btn', '3C btn current', '4D']);
+    rerender(
+      <Stepper key="controlled" theme={theme} value="c">
+        {items()}
+      </Stepper>
+    );
+    rerender(
+      <Stepper key="controlled" theme={theme} defaultValue="a">
+        {items()}
+      </Stepper>
+    );
+    expect(view()).toEqual(['1A', '2B', '3C', '4D']);
+  });
+
+  it('is a list with the number, the check and the arrow hidden from assistive technology', () => {
+    render(
+      <Stepper theme={theme} value="b">
+        {items()}
+      </Stepper>
+    );
+
+    const icons = document.querySelectorAll('svg');
+
+    /**
+     * An explicit role: Safari drops the implicit one from a list without
+     * markers.
+     */
+    expect(screen.getByRole('list')).toHaveAttribute('role', 'list');
+    expect(icons).toHaveLength(4);
+    [...icons, screen.getByText('2')].forEach((element) => {
+      expect(element.closest('[aria-hidden="true"]')).toBeInTheDocument();
     });
   });
 
@@ -300,6 +351,7 @@ describe('Stepper', () => {
           >
             {items()}
           </Stepper>
+          <button type="submit">Send</button>
         </form>
       );
       await user.click(screen.getByText('4'));
@@ -310,6 +362,8 @@ describe('Stepper', () => {
       await press('B');
       expect(onChange.mock.calls).toEqual([['b']]);
       expect(onSubmit).not.toHaveBeenCalled();
+      await press('Send');
+      expect(onSubmit).toHaveBeenCalledTimes(1);
     });
   });
 });
