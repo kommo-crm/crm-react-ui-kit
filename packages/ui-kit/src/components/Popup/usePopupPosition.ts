@@ -76,10 +76,19 @@ const revealPanel = (
   const bottom = top + scroller.clientHeight;
   const trigger = anchor.getBoundingClientRect();
   const { height } = surface.getBoundingClientRect();
+  /**
+   * The trigger stays in view: the focus can be in it, e.g. in a text field.
+   */
   const delta =
     side === 'bottom'
-      ? Math.max(0, trigger.bottom + gap + height - bottom)
-      : Math.min(0, trigger.top - gap - height - top);
+      ? Math.max(
+          0,
+          Math.min(trigger.bottom + gap + height - bottom, trigger.top - top)
+        )
+      : Math.min(
+          0,
+          Math.max(trigger.top - gap - height - top, trigger.bottom - bottom)
+        );
 
   if (delta) {
     scroller.scrollTop += delta;
