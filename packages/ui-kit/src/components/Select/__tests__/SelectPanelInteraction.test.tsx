@@ -252,6 +252,51 @@ describe('Select panel interactions', () => {
     expect(screen.getByRole('combobox', { name: 'Second' })).toHaveFocus();
   });
 
+  it('moves the focus to the options when the focused search field unmounts', async () => {
+    const { rerender } = render(
+      <Panel>
+        <Field />
+      </Panel>
+    );
+
+    await act(() => Promise.resolve());
+
+    expect(screen.getByRole('combobox', { name: 'Query' })).toHaveFocus();
+
+    rerender(<Panel />);
+
+    await act(() => Promise.resolve());
+
+    expect(screen.getByRole('list')).toHaveFocus();
+  });
+
+  it('keeps the focus in the panel when its container changes', async () => {
+    const renderPanel = (container: HTMLElement | null) => (
+      <Select theme={SelectRootTheme} isDefaultOpen>
+        <Select.Button theme={SelectButtonLightTheme}>Open</Select.Button>
+        <Select.List theme={SelectListTheme} container={container}>
+          <Select.Options>
+            <Select.Item
+              theme={SelectItemTheme}
+              item={{ value: 1, option: 'One' }}
+            />
+          </Select.Options>
+        </Select.List>
+      </Select>
+    );
+    const { rerender } = render(renderPanel(null));
+
+    await act(() => Promise.resolve());
+
+    expect(screen.getByRole('list')).toHaveFocus();
+
+    rerender(renderPanel(document.body));
+
+    await act(() => Promise.resolve());
+
+    expect(screen.getByRole('list')).toHaveFocus();
+  });
+
   it('moves the focus to a search field that mounts in the open panel', async () => {
     const { rerender } = render(<Panel />);
 

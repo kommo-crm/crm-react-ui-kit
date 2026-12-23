@@ -174,6 +174,11 @@ export const Content = (props: ContentProps) => {
     }
   }, [isOpened, focusBox]);
 
+  /**
+   * Returns the focus into the box when its focused part unmounts while the
+   * box stays open, e.g. the states replace the options, the search field
+   * is removed or the box moves to another container.
+   */
   useLayoutEffect(() => {
     const box = boxRef.current;
     const previous = focusedPart.current;
@@ -186,7 +191,7 @@ export const Content = (props: ContentProps) => {
     ) {
       focusDefaultPart(box, listRef.current);
     }
-  }, [isOpened, isLoading, isError]);
+  }, [isOpened, isLoading, isError, isSearchable, container]);
 
   /**
    * Flag, the latest press started inside the box. A text selection dragged
@@ -307,8 +312,8 @@ export const Content = (props: ContentProps) => {
    * it opened, e.g. after loading, take the focus as on open, unless
    * the content of the box holds it. Options that mount with the box get
    * no `boxRef` yet: React sets the ref of the box after the effects of its
-   * children, so the focus on open is left to the placement of the box,
-   * and a search field keeps it.
+   * children, so the focus on open is left to the effect of the box on
+   * opening, and a search field keeps it.
    */
   const registerNavigation = useCallback(
     (navigate: KeyboardEventHandler<HTMLElement> | null) => {
