@@ -6,14 +6,10 @@ import { computePosition, flip, offset } from '@floating-ui/react-dom';
  */
 const getUpwardInset = (
   popup: HTMLElement,
-  button: HTMLButtonElement | null,
+  button: HTMLButtonElement,
   inset: number,
   blockHeight: number
 ) => {
-  if (!button || !popup.offsetParent?.contains(button)) {
-    return inset;
-  }
-
   const popupRect = popup.getBoundingClientRect();
   const buttonRect = button.getBoundingClientRect();
   /**
@@ -65,13 +61,22 @@ export const positionList = (
      */
     const blockHeight =
       inset + popup.offsetHeight + (parseFloat(style.bottom) || 0);
-    const upwardInset = getUpwardInset(popup, button, inset, blockHeight);
     /**
      * A theme with `top: auto` and a class with `bottom` open the list up
      * without a flip: it sticks out above the anchor more than below it.
      */
     const isOpenedUpByStyles =
       inset < 0 && -inset > inset + popup.offsetHeight - blockHeight;
+    /**
+     * A list that opens up is attached to its button. Without the button in the
+     * anchor, for example in a menu of a consumer with a form below the list,
+     * it would cover the rest of the anchor.
+     */
+    const canOpenUp =
+      !!button && anchor.contains(button) && !isOpenedUpByStyles;
+    const upwardInset = canOpenUp
+      ? getUpwardInset(popup, button, inset, blockHeight)
+      : inset;
 
     const { placement } = await computePosition(anchor, popup, {
       placement: 'bottom',
@@ -86,7 +91,7 @@ export const positionList = (
          * be scrolled to its end, but not to a part above its start. In a panel
          * that does not scroll the last options stay out of view.
          */
-        !isOpenedUpByStyles &&
+        canOpenUp &&
           flip({ crossAxis: false, fallbackStrategy: 'initialPlacement' }),
       ],
     });
