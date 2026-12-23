@@ -380,6 +380,8 @@ describe('Select.Group', () => {
 
     rerender(getSelect('Phone', GROUPS));
     expect(getHighlighted()).toBe('Phone');
+    await user.keyboard('{ArrowUp}{Enter}');
+    expect(onChange).toHaveBeenCalledTimes(1);
   });
 
   it('should keep the highlight of the user when new portions take it to the former index of the value', async () => {
@@ -580,28 +582,56 @@ describe('Select.Group', () => {
     await waitFor(() =>
       expect(getOptionNames()).toEqual(['Contact name', 'Phone'])
     );
-    expect(getHighlighted()).toBe('Contact name');
+    await user.keyboard('{ArrowDown}');
+    expect(getHighlighted()).toBe('Phone');
 
-    rerender(getSelect('Phone'));
-    expect(getHighlighted()).toBe('Contact name');
+    rerender(getSelect('Stage'));
+    expect(getHighlighted()).toBe('Phone');
   });
 
-  it('should not scroll to the group when the consumer prevents the click', async () => {
+  it.each(['onClick', 'onClickCapture'])(
+    'should not scroll to the group when the consumer prevents the click in %s',
+    async (handler) => {
+      const user = userEvent.setup();
+      const handleClick = jest.fn((event: React.MouseEvent) =>
+        event.preventDefault()
+      );
+
+      mockLayout();
+      render(
+        <GroupedSelect
+          options={renderGroups(GROUPS.slice(0, 2)).map((group) =>
+            React.cloneElement(group, { [handler]: handleClick })
+          )}
+        />
+      );
+      await user.click(screen.getByText('Conversations'));
+
+      expect(handleClick).toHaveBeenCalledTimes(1);
+      expect(getViewport().scrollTop).toBe(0);
+    }
+  );
+
+  it('should not scroll to the group on a click on its other child', async () => {
     const user = userEvent.setup();
 
     mockLayout();
     render(
       <GroupedSelect
-        options={renderGroups(GROUPS.slice(0, 2)).map((group) =>
-          React.cloneElement(group, {
-            onClickCapture: (event: React.MouseEvent) => event.preventDefault(),
-          })
-        )}
+        options={[
+          ...renderGroups(GROUPS.slice(0, 1)),
+          <Select.Group key="contact" theme={SelectGroupTheme} title="Contact">
+            <Select.Item theme={SelectItemTheme} item={createItem('Phone')} />
+            <span>Hint</span>
+          </Select.Group>,
+        ]}
       />
     );
-    await user.click(screen.getByText('Conversations'));
-
+    await user.click(screen.getByText('Hint'));
     expect(getViewport().scrollTop).toBe(0);
+
+    await user.click(screen.getByText('Contact'));
+    expect(getViewport().scrollTop).toBeGreaterThan(0);
   });
 
   it('should show groups with the same title and scroll to the clicked one', async () => {
@@ -946,8 +976,10 @@ describe('Select.Group', () => {
       await search('b', 'b1');
       await search('', null);
       await user.keyboard('{Enter}');
-
       expect(onChange).not.toHaveBeenCalled();
+
+      await user.keyboard('{ArrowDown}{Enter}');
+      expect(onChange.mock.calls).toEqual([[createItem('a1')]]);
     });
 
     it('should drop the highlight with the option of the value and take it back with the option', async () => {
@@ -1034,6 +1066,17 @@ describe('Select.Group', () => {
       expect(getHighlighted()).toBe('c');
     });
 
+    it('should highlight the first option when the option of the user is gone without a query', async () => {
+      const user = userEvent.setup();
+      const { rerender } = render(<TestSelect options={['a', 'b', 'c']} />);
+
+      await waitFor(() => expect(screen.getByRole('combobox')).toHaveFocus());
+      await user.keyboard('{ArrowDown}{ArrowDown}');
+      expect(getHighlighted()).toBe('b');
+      rerender(<TestSelect options={['x', 'y', 'z']} />);
+      expect(getHighlighted()).toBe('x');
+    });
+
     it('should highlight the first option of an answer without the option of the user', async () => {
       const user = userEvent.setup();
       const onSearch = jest.fn();
@@ -1085,6 +1128,7 @@ describe('Select.Group', () => {
     await user.keyboard('{ArrowUp}');
     expect(getHighlighted()).toBe('Phone');
 
+    rerender(<GroupedSelect options={[]} />);
     rerender(<GroupedSelect options={renderGroups(GROUPS.slice(0, 1))} />);
     await user.keyboard('{ArrowUp}');
     expect(getHighlighted()).toBe('Budget');

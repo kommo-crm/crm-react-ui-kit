@@ -223,8 +223,8 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const isHighlightSharedRef = useRef(false);
 
   /**
-   * Index that a list with groups has highlighted by itself; null – the user
-   * has moved the highlight.
+   * Index that the list has highlighted by itself; null – the user has moved
+   * the highlight. Only a list with groups reads it.
    */
   const ownHighlightRef = useRef<number | null>(null);
 
@@ -490,7 +490,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       const userIndex = findUserIndex();
       const isUserOptionGone = userIndex === -1;
       const nextIndex = isUserOptionGone
-        ? (ownIndex ?? hoveredIndex)
+        ? (ownIndex ?? 0)
         : (userIndex ?? ownIndex ?? hoveredIndex);
 
       /**

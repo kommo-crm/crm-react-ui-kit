@@ -100,6 +100,16 @@ const isHighlightVisible = (page: Page) =>
     return isFree ? 'visible' : `covered: ${option.textContent}`;
   });
 
+/**
+ * Returns the position of the highlighted option in the list, -1 – no highlight.
+ */
+const getHighlightedIndex = (page: Page) =>
+  getBox(page)
+    .locator('li[title]')
+    .evaluateAll((options) =>
+      options.findIndex((option) => option.className.includes('hovered'))
+    );
+
 interface SnapshotCase {
   props: SelectGroupTestProps;
   /**
@@ -262,6 +272,7 @@ test.describe('Select Group Behaviour', () => {
 
       const total = await getBox(page).locator('li[title]').count();
       const covered: string[] = [];
+      const visited = new Set<number>();
 
       for (const key of ['ArrowDown', 'ArrowUp']) {
         for (let step = 0; step <= total; step += 1) {
@@ -273,10 +284,13 @@ test.describe('Select Group Behaviour', () => {
           if (state !== 'visible') {
             covered.push(`${key} ${step}: ${state}`);
           }
+
+          visited.add(await getHighlightedIndex(page));
         }
       }
 
       expect(total).toBeGreaterThan(15);
+      expect(visited.size).toBe(total);
       expect(covered).toEqual([]);
     });
   }

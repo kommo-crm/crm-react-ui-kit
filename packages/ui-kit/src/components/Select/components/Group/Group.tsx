@@ -1,4 +1,4 @@
-import React, { forwardRef, useContext, useId } from 'react';
+import React, { forwardRef, useContext, useId, useRef } from 'react';
 import cx from 'classnames';
 
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
@@ -22,10 +22,11 @@ const handleTitleMouseDown = (event: React.MouseEvent) => {
 
 export const SelectGroup = forwardRef<HTMLLIElement, SelectGroupProps>(
   (props, ref) => {
-    const { theme, title, className, ...rest } = props;
+    const { theme, title, className, onClick, ...rest } = props;
 
     const themeClassName = useThemeClassName<SelectGroupThemeType>(theme);
     const titleId = useId();
+    const titleRef = useRef<HTMLDivElement>(null);
     const slot = useContext(GroupSlotContext);
 
     if (!slot) {
@@ -41,29 +42,45 @@ export const SelectGroup = forwardRef<HTMLLIElement, SelectGroupProps>(
     };
 
     /**
+     * The click is handled on the `li`, after the handler of the consumer:
+     * it can prevent the scroll.
+     */
+    const handleClick = (event: React.MouseEvent<HTMLLIElement>) => {
+      onClick?.(event);
+
+      if (
+        !event.defaultPrevented &&
+        titleRef.current?.contains(event.target as Node)
+      ) {
+        onTitleClick(event, index);
+      }
+    };
+
+    const itemProps: React.ComponentPropsWithoutRef<'li'> = {
+      ...rest,
+      ...(isListbox ? { role: 'presentation' } : {}),
+      onClick: handleClick,
+    };
+
+    /**
      * The options that are shown come from the slot, in place of `children`
      * in `rest`.
      */
     return (
       <GroupSlotContext.Provider value={null}>
         <li
-          {...rest}
-          {...(isListbox ? { role: 'presentation' } : {})}
+          {...itemProps}
           ref={ref}
           className={cx(s.group, themeClassName, className)}
         >
           <div
+            ref={titleRef}
             id={titleId}
             role="presentation"
             className={s.title}
             style={titleStyle}
             title={title}
             onMouseDown={handleTitleMouseDown}
-            onClick={(event) => {
-              if (!event.defaultPrevented) {
-                onTitleClick(event, index);
-              }
-            }}
           >
             <span className={s.title_text}>{title}</span>
           </div>
