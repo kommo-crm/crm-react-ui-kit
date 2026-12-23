@@ -105,7 +105,7 @@
   font-weight: var(--crm-ui-kit-date-picker-day-emphasis-font-weight);
 }
 @media (hover: hover) {
-  .day:enabled:hover {
+  .day:where(:enabled):hover {
     background: var(--crm-ui-kit-date-picker-day-hovered-background-color);
   }
 }

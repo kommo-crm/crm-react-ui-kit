@@ -130,8 +130,9 @@ export const FormPicker = ({
 };
 
 /**
- * Closes the popup from its own button, which is disabled while it saves, or
- * from a button outside, which is disabled while the popup is closed.
+ * Closes the popup from its own button, which is disabled until the window gets
+ * the `saved` event, or from a button outside, which is disabled while the
+ * popup is closed.
  */
 export const SavingPicker = ({
   appearance,
@@ -141,10 +142,14 @@ export const SavingPicker = ({
 
   const handleSave = () => {
     setIsSaving(true);
-    setTimeout(() => {
-      setIsSaving(false);
-      setIsOpen(false);
-    }, 100);
+    window.addEventListener(
+      'saved',
+      () => {
+        setIsSaving(false);
+        setIsOpen(false);
+      },
+      { once: true }
+    );
   };
 
   return (

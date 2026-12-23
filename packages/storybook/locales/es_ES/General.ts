@@ -4,7 +4,8 @@ export default {
     'Usa un único hijo que admite el foco y reenvía sus props y su ref. Por defecto, el disparador se muestra como un botón.',
   'datepicker-button-children':
     'Contenido del campo, habitualmente `DatePicker.Icon` y `DatePicker.Value`.',
-  'datepicker-icon-children': 'Icono que se muestra en lugar del calendario.',
+  'datepicker-icon-children':
+    'Icono que se muestra en lugar del icono de calendario.',
   'datepicker-value-children':
     'Texto que se muestra en lugar de la selección con formato.',
   'datepicker-value-format':

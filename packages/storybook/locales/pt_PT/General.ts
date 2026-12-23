@@ -4,7 +4,8 @@ export default {
     'Usa um único filho que recebe o foco e encaminha as props e a ref. Por predefinição, o acionador é apresentado como um botão.',
   'datepicker-button-children':
     'Conteúdo do campo, normalmente `DatePicker.Icon` e `DatePicker.Value`.',
-  'datepicker-icon-children': 'Ícone apresentado em vez do calendário.',
+  'datepicker-icon-children':
+    'Ícone apresentado em vez do ícone de calendário.',
   'datepicker-value-children': 'Texto apresentado em vez da seleção formatada.',
   'datepicker-value-format':
     'Formato de apresentação da data selecionada e de ambas as datas de um intervalo. Os valores da seleção mantêm o formato YYYY-MM-DD.',

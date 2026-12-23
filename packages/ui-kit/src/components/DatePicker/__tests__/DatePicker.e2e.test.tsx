@@ -669,16 +669,27 @@ test.describe('DatePicker', () => {
   }) => {
     await mount(<SavingPicker appearance={appearance} />);
     const trigger = page.getByRole('button', { name: 'Due date' });
+    const save = page.getByRole('button', { name: 'Save' });
+    const cancel = page.getByRole('button', { name: 'Cancel' });
+    const dialog = page.getByRole('dialog');
 
     await trigger.press('Enter');
-    await page.getByRole('button', { name: 'Save' }).press('Enter');
-    await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
-    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await save.press('Enter');
+    await expect(save).toBeDisabled();
+    await page.evaluate(() => window.dispatchEvent(new Event('saved')));
+    await expect(dialog).toHaveCount(0);
     await expect(trigger).toBeFocused();
 
     await trigger.press('Enter');
-    await page.getByRole('button', { name: 'Cancel' }).click();
-    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await cancel.click();
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).not.toBeFocused();
+
+    await trigger.press('Enter');
+    await save.press('Enter');
+    await expect(save).toBeDisabled();
+    await cancel.click();
+    await expect(dialog).toHaveCount(0);
     await expect(trigger).not.toBeFocused();
   });
 

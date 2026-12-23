@@ -107,6 +107,7 @@ describe('DatePicker', () => {
     );
     const trigger = screen.getByRole('button', { name: 'Open' });
 
+    expect(DatePicker.Trigger.displayName).toBe('DatePicker.Trigger');
     expect(ref.current).toBe(trigger);
     expect(trigger).toHaveClass('custom');
     expect(trigger).toHaveAttribute('data-custom');
@@ -881,14 +882,42 @@ describe('DatePicker', () => {
   });
 
   it.each([
-    ['a control of the popup', (control: React.ReactElement) => control],
+    [
+      'a control of the popup',
+      (handleClose: () => void) => (
+        <button type="button" onClick={handleClose}>
+          Clear
+        </button>
+      ),
+    ],
     [
       'a control in a portal of the popup',
-      (control: React.ReactElement) => createPortal(control, document.body),
+      (handleClose: () => void) =>
+        createPortal(
+          <button type="button" onClick={handleClose}>
+            Clear
+          </button>,
+          document.body
+        ),
+    ],
+    [
+      'a control that takes no focus on a press, as in Safari,',
+      (handleClose: () => void) => (
+        <button
+          type="button"
+          onMouseDown={(event) => {
+            event.preventDefault();
+            (document.activeElement as HTMLElement).blur();
+          }}
+          onClick={handleClose}
+        >
+          Clear
+        </button>
+      ),
     ],
   ])(
     'returns focus to the trigger when %s closes it through isOpen',
-    async (_, place) => {
+    async (_, renderControl) => {
       const user = userEvent.setup();
 
       const Field = () => {
@@ -904,11 +933,7 @@ describe('DatePicker', () => {
             <DatePicker.Trigger>Date</DatePicker.Trigger>
             <DatePicker.Content>
               <DatePicker.Calendar />
-              {place(
-                <button type="button" onClick={() => setIsOpen(false)}>
-                  Clear
-                </button>
-              )}
+              {renderControl(() => setIsOpen(false))}
             </DatePicker.Content>
           </DatePicker>
         );
@@ -922,11 +947,54 @@ describe('DatePicker', () => {
     }
   );
 
+  it('returns focus to the trigger when a press outside leaves it in the popup', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <>
+        <DatePicker theme={DatePickerPrimaryTheme} labels={englishLabels}>
+          <DatePicker.Trigger>Date</DatePicker.Trigger>
+          <DatePicker.Content>
+            <DatePicker.Calendar />
+          </DatePicker.Content>
+        </DatePicker>
+        <button type="button" onMouseDown={(event) => event.preventDefault()}>
+          Bold
+        </button>
+      </>
+    );
+    await user.click(screen.getByRole('button', { name: 'Date' }));
+    await user.click(screen.getByRole('button', { name: 'Bold' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Date' })).toHaveFocus();
+  });
+
+  it('runs the focus and press handlers of the consumer on DatePicker.Content', async () => {
+    const user = userEvent.setup();
+    const onFocus = jest.fn();
+    const onPointerDownCapture = jest.fn();
+
+    render(
+      <DatePicker.Content
+        onFocus={onFocus}
+        onPointerDownCapture={onPointerDownCapture}
+      >
+        <button type="button">Clear</button>
+      </DatePicker.Content>,
+      { wrapper: openWrapper }
+    );
+    expect(onFocus).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(onPointerDownCapture).toHaveBeenCalledTimes(1);
+    expect(onFocus).toHaveBeenCalledTimes(1);
+  });
+
   it('leaves focus on the page when an element outside closes the popup through isOpen', async () => {
     const user = userEvent.setup();
 
     const Field = () => {
       const [isOpen, setIsOpen] = React.useState(false);
+      const [isSaved, setIsSaved] = React.useState(false);
 
       /**
        * A browser applies the update between the click listeners of the root
@@ -945,6 +1013,11 @@ describe('DatePicker', () => {
             <DatePicker.Trigger>Date</DatePicker.Trigger>
             <DatePicker.Content>
               <DatePicker.Calendar />
+              {!isSaved && (
+                <button type="button" onClick={() => setIsSaved(true)}>
+                  Save
+                </button>
+              )}
             </DatePicker.Content>
           </DatePicker>
           {isOpen && (
@@ -958,12 +1031,14 @@ describe('DatePicker', () => {
 
     render(<Field />);
     await user.click(screen.getByRole('button', { name: 'Date' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByRole('dialog')).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.body).toHaveFocus();
   });
 
-  it('returns focus to the trigger that replaces the previous one on selection', async () => {
+  it('keeps focus in the popup and returns it to the new trigger when the value replaces the trigger', async () => {
     const user = userEvent.setup();
 
     const Field = () => {
@@ -987,6 +1062,12 @@ describe('DatePicker', () => {
           </DatePicker.Trigger>
           <DatePicker.Content>
             <DatePicker.Calendar defaultVisibleDate="2026-10-15" />
+            <button type="button" onClick={() => setDate('2026-10-20')}>
+              Preset
+            </button>
+            <button type="button" onClick={() => setDate(null)}>
+              Clear
+            </button>
           </DatePicker.Content>
         </DatePicker>
       );
@@ -994,6 +1075,12 @@ describe('DatePicker', () => {
 
     render(<Field />);
     await user.click(screen.getByRole('button', { name: 'Add a date' }));
+
+    for (const name of ['Preset', 'Clear']) {
+      await user.click(screen.getByRole('button', { name }));
+      expect(screen.getByRole('button', { name })).toHaveFocus();
+    }
+
     await user.click(screen.getByRole('button', { name: '2026-10-16' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByRole('button', { name: '16.10.2026' })).toHaveFocus();

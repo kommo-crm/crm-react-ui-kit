@@ -93,23 +93,23 @@ export const usePickerPopup = (
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   const surface = useRef<HTMLDivElement | null>(null);
   const focusOnClose = useRef(false);
+  const focusedPanel = useRef<HTMLDivElement | null>(null);
 
   /**
-   * While focus is in the popup, closing it has to return focus to the trigger.
-   * The owner can close the popup without a request, for example from a button
-   * of the popup. That button can stand in a portal or be disabled by then, so
-   * the active element does not tell whether focus was inside. React does not
-   * report the blur of an element that it disables or removes itself, so only
-   * the user takes focus out.
+   * After focus or a press inside the popup, closing it returns focus to the
+   * trigger. The owner can close the popup without a request, for example from
+   * a button of the popup that is disabled by then. The browser has already
+   * moved focus from such a button to the page, so neither the active element
+   * nor a blur tells whether the user has left the popup.
    */
-  const trackFocus = useCallback((isInside: boolean) => {
-    focusOnClose.current = isInside;
+  const markInside = useCallback(() => {
+    focusOnClose.current = true;
   }, []);
 
   /**
    * React detaches the ref before it removes the panel, so the focus that the
-   * removal drops is still inside. A press outside that keeps focus where it
-   * was requests the closing without the return of focus.
+   * removal drops is still inside. This covers a press outside that does not
+   * take focus, for example on a toolbar button.
    */
   const setSurface = useCallback((panel: HTMLDivElement | null) => {
     const previous = surface.current;
@@ -148,7 +148,14 @@ export const usePickerPopup = (
 
   useLayoutEffect(() => {
     if (open && anchor) {
-      focusDay(surface.current);
+      /**
+       * The trigger can be replaced while the popup is open. The day takes
+       * focus once for a panel, so the user stays on the control in use.
+       */
+      if (focusedPanel.current !== surface.current) {
+        focusedPanel.current = surface.current;
+        focusDay(surface.current);
+      }
     } else if (!open && focusOnClose.current) {
       /**
        * The update that closes the popup can also replace the trigger. The
@@ -171,6 +178,27 @@ export const usePickerPopup = (
       focusOnClose.current = false;
     }
   }, [open, anchor]);
+
+  /**
+   * A press outside cancels the return of focus. The window gets the press
+   * before React does, so `DatePicker.Content` marks a press inside after it,
+   * also when it comes from a portal of the content.
+   */
+  useEffect(() => {
+    const view = open ? anchor?.ownerDocument.defaultView : null;
+
+    if (!view) {
+      return;
+    }
+
+    const markOutside = () => {
+      focusOnClose.current = false;
+    };
+
+    view.addEventListener('pointerdown', markOutside, true);
+
+    return () => view.removeEventListener('pointerdown', markOutside, true);
+  }, [anchor, open]);
 
   const latestRequest = useRef(request);
 
@@ -267,7 +295,7 @@ export const usePickerPopup = (
     anchor,
     setAnchor,
     setSurface,
-    trackFocus,
+    markInside,
     request,
     leaveByTab,
   };

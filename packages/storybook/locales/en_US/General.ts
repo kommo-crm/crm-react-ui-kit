@@ -4,7 +4,7 @@ export default {
     'Uses one focusable child that forwards its props and ref. By default, the trigger renders a button.',
   'datepicker-button-children':
     'Content of the field, typically `DatePicker.Icon` and `DatePicker.Value`.',
-  'datepicker-icon-children': 'Icon to show instead of the calendar.',
+  'datepicker-icon-children': 'Icon to show instead of the calendar icon.',
   'datepicker-value-children':
     'Text to show instead of the formatted selection.',
   'datepicker-value-format':
