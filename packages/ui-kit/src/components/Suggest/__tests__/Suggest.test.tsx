@@ -8,6 +8,7 @@ import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponen
 
 import { InlineInputPrimaryTheme } from '../../InlineInput';
 import { InputLightTheme } from '../../Input';
+import { Popup } from '../../Popup';
 
 import {
   Suggest,
@@ -99,12 +100,22 @@ const getCompletion = () =>
 
 const getFieldRoot = () => getField().closest('.field');
 
+const waitForFrame = () =>
+  act(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => resolve());
+      })
+  );
+
 /**
  * Selects the text with the mouse and releases the button outside the field.
+ * `Input` focuses itself in the frame after a press.
  */
-const dragOutOfField = () => {
+const dragOutOfField = async () => {
   fireEvent.pointerDown(getField());
   fireEvent.mouseDown(getField());
+  await waitForFrame();
   fireEvent.mouseUp(document.body);
   fireEvent.click(document.body, { detail: 1 });
 };
@@ -710,7 +721,7 @@ describe('Suggest Escape and clicks outside', () => {
 
       const options = getOptions();
 
-      dragOutOfField();
+      await dragOutOfField();
 
       expect(getOptions()).toEqual(options);
       expect(getField()).toHaveValue(text);
@@ -821,6 +832,82 @@ describe('Suggest Escape and clicks outside', () => {
     await userEvent.tab();
     expect(onBlur).toHaveBeenCalledTimes(1);
     expect(getOptions()).toEqual([]);
+  });
+});
+
+describe('Suggest inside another Popup', () => {
+  const Nested = () => {
+    const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+    const [isOpen, setIsOpen] = useState(true);
+
+    return (
+      <>
+        <button ref={setAnchor} type="button">
+          Trigger
+        </button>
+        <p>Outside</p>
+        <Popup
+          anchor={anchor}
+          isOpen={isOpen}
+          onRequestClose={() => setIsOpen(false)}
+        >
+          <div data-testid="outer">
+            <Tree />
+            <p>Inside</p>
+          </div>
+        </Popup>
+      </>
+    );
+  };
+
+  const queryOuter = () => screen.queryByTestId('outer');
+
+  it('should close only the list on a click outside', async () => {
+    render(<Nested />);
+
+    await userEvent.click(getField());
+    await userEvent.click(screen.getByText('Outside'));
+    expect(getOptions()).toEqual([]);
+    expect(queryOuter()).toBeInTheDocument();
+
+    await userEvent.click(screen.getByText('Outside'));
+    expect(queryOuter()).not.toBeInTheDocument();
+  });
+
+  it.each(['mouseup', 'dragend', 'pointercancel'])(
+    'should leave the next click to the popup after a press that ends with %s and no click',
+    async (name) => {
+      render(<Nested />);
+
+      await userEvent.click(getField());
+      await userEvent.pointer({
+        keys: '[MouseLeft>]',
+        target: screen.getByText('Outside'),
+      });
+      expect(getOptions()).toEqual([]);
+
+      fireEvent(document.body, new Event(name, { bubbles: true }));
+      await act(
+        () =>
+          new Promise((resolve) => {
+            setTimeout(resolve, 10);
+          })
+      );
+
+      fireEvent.click(screen.getByText('Outside'), { detail: 1 });
+      expect(queryOuter()).not.toBeInTheDocument();
+    }
+  );
+
+  it('should leave a click to the popup after Tab has closed the list', async () => {
+    render(<Nested />);
+
+    await userEvent.click(getField());
+    await userEvent.tab();
+    expect(getOptions()).toEqual([]);
+
+    await userEvent.click(screen.getByText('Outside'));
+    expect(queryOuter()).not.toBeInTheDocument();
   });
 });
 

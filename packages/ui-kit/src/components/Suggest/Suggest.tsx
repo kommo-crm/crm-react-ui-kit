@@ -15,6 +15,7 @@ import { SuggestInlineInput, SuggestInput } from './components/Field';
 import { SuggestGroup } from './components/Group';
 import { SuggestItem } from './components/Item';
 import { SuggestList } from './components/List';
+import { OutsideClickGuard } from './components/OutsideClickGuard';
 
 import { type SuggestListState, SuggestProvider } from './Suggest.context';
 import { ROOT_DISPLAY_NAME } from './Suggest.parts';
@@ -168,6 +169,7 @@ const SuggestRoot = (props: SuggestProps) => {
       leave={leave}
       sendPending={sendPending}
     >
+      <OutsideClickGuard isShown={isShown} inputRef={inputRef} />
       {children}
     </SuggestProvider>
   );
