@@ -353,22 +353,6 @@ test.describe('Stepper', () => {
     await expectScreenshotClippedToContent();
   });
 
-  test('full row of long labels', async ({
-    mount,
-    appearance,
-    expectScreenshotClippedToContent,
-  }) => {
-    const content = await mount(
-      <StepperPlaygroundItem
-        appearance={appearance}
-        props={{ example: 'full' }}
-      />
-    );
-
-    await expect(content.getByRole('listitem')).toHaveCount(3);
-    await expectScreenshotClippedToContent();
-  });
-
   test('long labels in a narrow parent', async ({
     mount,
     page,

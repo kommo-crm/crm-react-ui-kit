@@ -8,7 +8,7 @@ import {
 import { Stepper } from '../Stepper';
 import { StepperPrimaryTheme } from '../Stepper.themes';
 
-type Example = 'states' | 'long' | 'full' | 'static' | 'formatted' | 'heavy';
+type Example = 'states' | 'long' | 'static' | 'formatted' | 'heavy';
 
 const labels = ['Step', 'Step', 'Step', 'Step'];
 const longLabels = [
@@ -61,7 +61,7 @@ export const StepperPlaygroundItem = ({
 }: StepperPlaygroundProps) => {
   const { example } = props;
   const [step, setStep] = React.useState('1');
-  const isLong = example === 'long' || example === 'full';
+  const isLong = example === 'long';
   const standardTitles = isLong ? longLabels : labels;
   const titles = example === 'heavy' ? heavyLabels : standardTitles;
 
