@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import {
   autoUpdate,
   flip,
-  getOverflowAncestors,
   offset,
   shift,
   useFloating,
@@ -14,8 +13,49 @@ import type { PopupProps, PopupSide } from './Popup.props';
 const getGap = (surface: HTMLElement, gap?: number) =>
   gap ?? (parseFloat(getComputedStyle(surface).scrollMarginTop) || 0);
 
+const SCROLLABLE = /auto|scroll/;
+const LOCKED = /hidden|clip/;
+
 /**
- * Scrolls clipping ancestors to reveal the panel on its opening side.
+ * Returns the nearest ancestor that the user can scroll. An ancestor with
+ * `overflow: hidden` does not count: the user could not scroll it back. Null
+ * under `position: fixed`, where scrolling the page does not move the anchor.
+ */
+const getScroller = (anchor: HTMLElement) => {
+  const {
+    body,
+    documentElement: root,
+    scrollingElement,
+  } = anchor.ownerDocument;
+  const overflowOf = (element: Element) => getComputedStyle(element).overflowY;
+  /**
+   * The page takes the overflow of the body when the root leaves it visible.
+   */
+  const page = overflowOf(root) === 'visible' ? body : root;
+
+  for (
+    let element: HTMLElement | null = anchor;
+    element && element !== page;
+    element = element.parentElement
+  ) {
+    if (
+      SCROLLABLE.test(overflowOf(element)) &&
+      element.scrollHeight > element.clientHeight
+    ) {
+      return element;
+    }
+
+    if (getComputedStyle(element).position === 'fixed') {
+      return null;
+    }
+  }
+
+  return LOCKED.test(overflowOf(page)) ? null : scrollingElement;
+};
+
+/**
+ * Scrolls the nearest scrollable ancestor to reveal the panel on its opening
+ * side.
  */
 const revealPanel = (
   anchor: HTMLElement,
@@ -23,35 +63,26 @@ const revealPanel = (
   side: PopupSide,
   gap: number
 ) => {
-  const doc = anchor.ownerDocument;
-  const height = surface.getBoundingClientRect().height;
+  const scroller = getScroller(anchor);
 
-  for (const ancestor of getOverflowAncestors(anchor)) {
-    const viewport = ancestor === doc.defaultView;
-    const target = viewport ? doc.scrollingElement : ancestor;
+  if (!scroller) {
+    return;
+  }
 
-    if (
-      !target ||
-      !('scrollHeight' in target) ||
-      target.scrollHeight <= target.clientHeight
-    ) {
-      continue;
-    }
+  const isPage = scroller === anchor.ownerDocument.scrollingElement;
+  const top = isPage
+    ? 0
+    : scroller.getBoundingClientRect().top + scroller.clientTop;
+  const bottom = top + scroller.clientHeight;
+  const trigger = anchor.getBoundingClientRect();
+  const { height } = surface.getBoundingClientRect();
+  const delta =
+    side === 'bottom'
+      ? Math.max(0, trigger.bottom + gap + height - bottom)
+      : Math.min(0, trigger.top - gap - height - top);
 
-    const top = viewport
-      ? 0
-      : target.getBoundingClientRect().top + target.clientTop;
-    const bottom =
-      top + (viewport ? doc.documentElement.clientHeight : target.clientHeight);
-    const trigger = anchor.getBoundingClientRect();
-    const delta =
-      side === 'bottom'
-        ? Math.max(0, trigger.bottom + gap + height - bottom)
-        : Math.min(0, trigger.top - gap - height - top);
-
-    if (delta) {
-      target.scrollTop += delta;
-    }
+  if (delta) {
+    scroller.scrollTop += delta;
   }
 };
 
