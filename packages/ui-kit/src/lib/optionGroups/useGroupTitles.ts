@@ -40,23 +40,31 @@ const getChildren = (element: Element | undefined) =>
  * -1 – the option stands before the groups.
  */
 const findOption = (
-  list: HTMLElement,
+  elements: HTMLElement[],
   entries: UseGroupTitlesParams['entries'],
   index: number
 ) => {
-  const elements = getChildren(list);
+  let group = -1;
 
-  const options = entries.flatMap((entry, position) =>
-    entry.type === 'option'
-      ? elements[position]
-      : getChildren(getChildren(elements[position])[1])
-  );
+  for (const [position, entry] of entries.entries()) {
+    if (entry.type === 'option') {
+      if (entry.index === index) {
+        return { element: elements[position], group };
+      }
+    } else {
+      const optionIndex = index - entry.options[0].index;
 
-  const groups = entries.filter(
-    (entry) => entry.type === 'group' && entry.options[0].index <= index
-  );
+      group += 1;
 
-  return { element: options[index], group: groups.length - 1 };
+      if (optionIndex < entry.options.length) {
+        const [, options] = getChildren(elements[position]);
+
+        return { element: getChildren(options)[optionIndex], group };
+      }
+    }
+  }
+
+  return null;
 };
 
 /**
@@ -69,10 +77,6 @@ export const useGroupTitles = ({
   entries,
   stickyTitles,
 }: UseGroupTitlesParams) => {
-  /**
-   * A pinned title does not tell where its group starts: we count from
-   * the options, which stay in the flow.
-   */
   const measure = useCallback(() => {
     const viewport = viewportRef.current;
     const list = listRef.current;
@@ -81,36 +85,43 @@ export const useGroupTitles = ({
       return null;
     }
 
-    const contentTop =
-      viewport.getBoundingClientRect().top - viewport.scrollTop;
+    const elements = getChildren(list);
+    const groups = elements.filter(
+      (_, position) => entries[position]?.type === 'group'
+    );
+    const [title] = getChildren(groups[0]);
     const layout: GroupTitlesLayout = {
       stickyTitles,
-      titleHeight: 0,
-      groupTops: [],
+      titleHeight: title?.getBoundingClientRect().height ?? 0,
+      groupsCount: groups.length,
     };
 
-    const elements = getChildren(list);
-
-    entries.forEach((entry, position) => {
-      const [title, options] = getChildren(elements[position]);
-
-      if (entry.type === 'group' && title && options) {
-        layout.titleHeight = title.getBoundingClientRect().height;
-        layout.groupTops.push(
-          options.getBoundingClientRect().top - contentTop - layout.titleHeight
-        );
-      }
-    });
-
-    return { viewport, list, contentTop, layout };
+    return {
+      viewport,
+      elements,
+      groups,
+      contentTop: viewport.getBoundingClientRect().top - viewport.scrollTop,
+      layout,
+    };
   }, [viewportRef, listRef, entries, stickyTitles]);
 
+  /**
+   * A pinned title does not tell where its group starts: we count from
+   * the options, which stay in the flow.
+   */
   const scrollToGroup = useCallback(
     (group: number) => {
       const measured = measure();
+      const [, options] = getChildren(measured?.groups[group]);
 
-      if (measured) {
-        measured.viewport.scrollTop = getGroupScrollTop(measured.layout, group);
+      if (measured && options) {
+        const { viewport, contentTop, layout } = measured;
+
+        viewport.scrollTop = getGroupScrollTop(
+          layout,
+          group,
+          options.getBoundingClientRect().top - contentTop
+        );
       }
     },
     [measure]
@@ -119,7 +130,7 @@ export const useGroupTitles = ({
   const scrollToOption = useCallback(
     (index: number) => {
       const measured = measure();
-      const option = measured && findOption(measured.list, entries, index);
+      const option = measured && findOption(measured.elements, entries, index);
 
       if (!measured || !option?.element) {
         return;

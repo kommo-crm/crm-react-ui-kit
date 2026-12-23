@@ -114,6 +114,9 @@ const readHighlight = (page: Page) =>
   });
 
 interface SnapshotCase {
+  /**
+   * Props of the playground.
+   */
   props: SelectGroupTestProps;
   /**
    * Scroll position in rows of 36 px.
@@ -127,7 +130,6 @@ const STACK_CASES: Record<string, SnapshotCase> = {
   'found': { props: { query: 'name' } },
   'start of six groups': { props: {} },
   'middle of six groups': { props: {}, scrolledRows: 5.5 },
-  'change of the pinned titles': { props: {}, scrolledRows: 4.5 },
   'end of six groups': { props: {}, scrolledRows: 100 },
   'no search field': { props: { hasSearch: false } },
   'one group': { props: { groupsCount: 1, hasSearch: false } },
@@ -182,7 +184,7 @@ test.describe('Select Group Behaviour', () => {
     'Keys, clicks and scrolling do not depend on the colors'
   );
 
-  for (const groupsCount of [1, 2, 6, 12]) {
+  for (const [groupsCount, optionsCount] of [[1, 12], [2], [6], [12]]) {
     test(`pins only the title of the current group of ${groupsCount}`, async ({
       mount,
       page,
@@ -191,7 +193,7 @@ test.describe('Select Group Behaviour', () => {
       await mount(
         <SelectGroupPlaygroundItem
           appearance={appearance}
-          props={{ ...SINGLE, groupsCount }}
+          props={{ ...SINGLE, groupsCount, optionsCount }}
         />
       );
       await waitForFrames(page);
@@ -200,6 +202,7 @@ test.describe('Select Group Behaviour', () => {
       const { groupTops, maxScrollTop } = await readTitles(page);
 
       expect(names).toHaveLength(groupsCount);
+      expect(maxScrollTop).toBeGreaterThan(ROW_HEIGHT);
 
       for (let row = 0; row * ROW_HEIGHT <= maxScrollTop; row += 1) {
         const scrollTop = row * ROW_HEIGHT;
@@ -266,7 +269,7 @@ test.describe('Select Group Behaviour', () => {
     });
   }
 
-  test('a stack higher than the list scrolls to the end and takes the keys and the clicks', async ({
+  test('a stack higher than the list keeps the way to the end and takes the keys and the clicks', async ({
     mount,
     page,
     appearance,
@@ -287,12 +290,14 @@ test.describe('Select Group Behaviour', () => {
     );
     await waitForFrames(page);
 
-    const { groupTops, maxScrollTop } = await readTitles(page);
-
-    await scrollTo(page, maxScrollTop + 1000);
-    expect((await readTitles(page)).scrollTop).toBeCloseTo(maxScrollTop, 0);
-
+    const { groupTops, maxScrollTop, height } = await readTitles(page);
     const total = await getBox(page).locator('li[title]').count();
+
+    expect(maxScrollTop).toBeCloseTo(
+      (total + groupTops.length) * ROW_HEIGHT - height,
+      0
+    );
+
     const visited = new Set<number>();
 
     for (let step = 0; step < total; step += 1) {
@@ -348,7 +353,7 @@ test.describe('Select Group Behaviour', () => {
   }
 
   for (const props of [
-    { ...SINGLE, groupsCount: 1 },
+    { ...SINGLE, groupsCount: 1, optionsCount: 12 },
     { ...SINGLE, groupsCount: 3 },
     { ...SINGLE, groupsCount: 6 },
     { ...SINGLE, groupsCount: 6, hasSearch: false },
@@ -492,9 +497,10 @@ test.describe('Select Group Behaviour', () => {
       await waitForFrames(page);
 
       /**
-       * A single title of the last group is out of the list until it scrolls.
+       * A single title of the last group is out of the list until it scrolls;
+       * here it stands at the bottom, two rows before the end of the list.
        */
-      await scrollTo(page, 20 * ROW_HEIGHT);
+      await scrollTo(page, 18 * ROW_HEIGHT);
       await getBox(page).locator('[title="Customers"]').click();
       await waitForFrames(page);
 

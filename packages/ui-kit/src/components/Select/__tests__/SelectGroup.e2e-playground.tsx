@@ -64,6 +64,12 @@ const getGroup = (index: number) =>
     options: [1, 2, 3].map((option) => `Option ${index + 1}.${option}`),
   };
 
+const getOptions = (options: string[], count = options.length) =>
+  Array.from(
+    { length: count },
+    (_, index) => options[index] ?? `Option ${index + 1}`
+  );
+
 const createItem = (option: string) => ({ value: option, option });
 
 const GroupedSelect = (props: SelectGroupTestProps) => {
@@ -130,7 +136,7 @@ const GroupedSelect = (props: SelectGroupTestProps) => {
                   titles === 'long' ? (LONG_TITLES[index] ?? title) : title
                 }
               >
-                {options.slice(0, optionsCount).map((option) => (
+                {getOptions(options, optionsCount).map((option) => (
                   <Select.Item
                     key={option}
                     theme={SelectItemTheme}

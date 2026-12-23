@@ -17,18 +17,48 @@ export interface SelectGroupTestProps {
    * Default – `stack`: the caption of a snapshot shows only the props of its case.
    */
   stickyTitles?: 'single' | 'stack';
+  /**
+   * Number of the groups.
+   */
   groupsCount?: number;
+  /**
+   * Number of the options in each group; numbered ones make up the missing.
+   */
   optionsCount?: number;
+  /**
+   * Flag, the list is closed at first.
+   */
   isClosed?: boolean;
+  /**
+   * Flag, the list has a search field.
+   */
   hasSearch?: boolean;
+  /**
+   * Flag, Select.EmptyValueItem stands before the groups.
+   */
   hasOptionBefore?: boolean;
   /**
    * Text of the selected option.
    */
   value?: string;
+  /**
+   * Query of the search field, which the test does not change.
+   */
   query?: string;
+  /**
+   * State part in place of the options.
+   */
   state?: 'loading' | 'error';
+  /**
+   * `long` – the first two titles do not fit into the list.
+   */
   titles?: 'long';
+  /**
+   * Width of the button in px.
+   */
   width?: number;
+  /**
+   * `own` – a theme with another font and titles 48 px high.
+   */
   theme?: 'own';
 }

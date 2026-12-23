@@ -205,6 +205,16 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   };
 
   /**
+   * The navigation hook keeps the callback of its first render, where the list
+   * can have other options: the ref gives it the one of the last render.
+   */
+  const handleHoveredIndexChangeRef = useRef(handleHoveredIndexChange);
+
+  useLayoutEffect(() => {
+    handleHoveredIndexChangeRef.current = handleHoveredIndexChange;
+  });
+
+  /**
    * Enter without a highlighted option asks to open the list, which
    * is open already: the Select is told only of a change.
    */
@@ -240,6 +250,11 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const ownHighlightRef = useRef<number | null>(null);
 
   /**
+   * Highlighted index of the last render: tells when the highlight moves.
+   */
+  const lastHoveredIndexRef = useRef(hoveredIndex);
+
+  /**
    * A value that is gone from the children highlights nothing:
    * without an index the hook would highlight the first option.
    * With a query the highlight is the one of the Select: the query
@@ -269,7 +284,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
      */
     listRef,
     hoveredIndex: hoveredIndexOfHook,
-    onHoveredIndexChange: handleHoveredIndexChange,
+    onHoveredIndexChange: (index) => handleHoveredIndexChangeRef.current(index),
   });
 
   /**
@@ -453,6 +468,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
    * A new query highlights the first found option, an empty one the value,
    * as on open. It runs before the browser paints, so Enter right after
    * a key in the search field selects from the new options.
+   * A highlight that moves away from the index of the list is of the user.
    * Under `Select.Loading` the highlight waits for the options of
    * the answer: the navigation has no list to highlight in.
    *
@@ -461,6 +477,15 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
    * the options rendered, and the options stay the same.
    */
   useLayoutEffect(() => {
+    if (
+      lastHoveredIndexRef.current !== hoveredIndex &&
+      ownHighlightRef.current !== hoveredIndex
+    ) {
+      ownHighlightRef.current = null;
+    }
+
+    lastHoveredIndexRef.current = hoveredIndex;
+
     const hadSearch = hasSearchRef.current;
 
     hasSearchRef.current = searchState !== null;
@@ -481,9 +506,11 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     }
 
     if (isHighlightPendingRef.current) {
+      const index = hasGroups ? (ownIndex ?? 0) : Math.max(ownIndex ?? 0, 0);
+
       isHighlightPendingRef.current = false;
-      ownHighlightRef.current = ownIndex ?? 0;
-      highlightOption(hasGroups ? (ownIndex ?? 0) : Math.max(ownIndex ?? 0, 0));
+      ownHighlightRef.current = index;
+      highlightOption(index);
     } else if (
       hasGroups &&
       !listQuery &&

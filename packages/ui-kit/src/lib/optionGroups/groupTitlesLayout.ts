@@ -14,10 +14,9 @@ export interface GroupTitlesLayout {
    */
   titleHeight: number;
   /**
-   * Top of each group in the scrolled content, where its title stands
-   * when it is not pinned.
+   * Number of the groups that the list shows.
    */
-  groupTops: number[];
+  groupsCount: number;
 }
 
 export interface OptionBox {
@@ -41,20 +40,23 @@ export interface OptionBox {
  * of a group.
  */
 const getPinnedTitles = (
-  { stickyTitles, groupTops }: GroupTitlesLayout,
+  { stickyTitles, groupsCount }: GroupTitlesLayout,
   group: number
 ) =>
   stickyTitles === 'single'
     ? { above: Math.min(group + 1, 1), below: 0 }
-    : { above: group + 1, below: groupTops.length - group - 1 };
+    : { above: group + 1, below: groupsCount - group - 1 };
 
 /**
  * Returns the scroll position that puts the title of a group at its place
- * among the pinned titles, with the first option right under it.
+ * among the pinned titles, with the first option right under it. `optionsTop`
+ * is the top of the options of the group in the scrolled content.
  */
-export const getGroupScrollTop = (layout: GroupTitlesLayout, group: number) =>
-  layout.groupTops[group] -
-  (getPinnedTitles(layout, group).above - 1) * layout.titleHeight;
+export const getGroupScrollTop = (
+  layout: GroupTitlesLayout,
+  group: number,
+  optionsTop: number
+) => optionsTop - getPinnedTitles(layout, group).above * layout.titleHeight;
 
 /**
  * Returns the scroll position that puts an option in the middle of the area

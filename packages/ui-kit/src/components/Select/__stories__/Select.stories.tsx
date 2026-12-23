@@ -1262,15 +1262,33 @@ const getFieldGroups = (t: (key: string) => string) =>
 
 interface GroupsExampleProps
   extends Pick<SelectProps, 'onChange' | 'isDisabled' | 'isInvalid'> {
+  /**
+   * Titles that stay in view.
+   */
   stickyTitles?: SelectStickyTitles;
+  /**
+   * Number of the groups; undefined – all of them.
+   */
   groupsCount?: number;
+  /**
+   * Flag, the list has a search field.
+   */
   hasSearch?: boolean;
+  /**
+   * Flag, Select.EmptyValueItem stands before the groups.
+   */
   hasOptionBefore?: boolean;
   /**
    * Replaces the title of the first group.
    */
   firstTitle?: string;
+  /**
+   * Width of the button in px.
+   */
   width?: number;
+  /**
+   * Language of the labels; undefined – the one of the Storybook.
+   */
   language?: string;
 }
 
