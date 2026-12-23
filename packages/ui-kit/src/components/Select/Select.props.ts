@@ -168,7 +168,9 @@ export type SelectType = React.ForwardRefExoticComponent<
     SelectErrorProps & React.RefAttributes<HTMLDivElement>
   >;
   /**
-   * Row inside the list box shown when no option is shown.
+   * Row inside the list box shown when no option is shown. It counts
+   * the options of `Select.Options`: without `Select.Options` in the list
+   * box it shows nothing.
    */
   Empty: React.ForwardRefExoticComponent<
     SelectEmptyProps & React.RefAttributes<HTMLDivElement>

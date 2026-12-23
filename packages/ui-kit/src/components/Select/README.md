@@ -60,4 +60,4 @@ const field = (
 );
 ```
 
-Place `Select.EmptyValueItem` directly inside `Select.Options` to offer a selectable empty value. It accepts the same item and children as `Select.Item` and takes `SelectEmptyValueItemTheme`, which makes its text grey. A non-empty query hides it at once, with `filter={null}` too. `Select.Empty` displays a message when there are zero visible options.
+Place `Select.EmptyValueItem` directly inside `Select.Options` to offer a selectable empty value. It accepts the same item and children as `Select.Item` and takes `SelectEmptyValueItemTheme`, which makes its text grey. A non-empty query hides it at once, with `filter={null}` too. `Select.Empty` displays a message when there are zero visible options. It counts the options of `Select.Options`: without `Select.Options` in the list box it shows nothing.
