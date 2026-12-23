@@ -1132,19 +1132,47 @@ describe('Select.Group', () => {
     });
   });
 
-  it('should go to the last option with ArrowUp when the list is shorter than the index of the highlight', async () => {
+  it('should keep the highlight of the last opening on its option when a portion adds options before it', async () => {
     const user = userEvent.setup();
     const { rerender } = render(<GroupedSelect />);
 
     await waitFor(() => expect(screen.getByRole('combobox')).toHaveFocus());
     await user.keyboard('{ArrowUp}');
     expect(getHighlighted()).toBe('Phone');
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button'));
+    expect(getHighlighted()).toBe('Phone');
 
-    rerender(<GroupedSelect options={[]} />);
-    rerender(<GroupedSelect options={renderGroups(GROUPS.slice(0, 1))} />);
-    await user.keyboard('{ArrowUp}');
-    expect(getHighlighted()).toBe('Budget');
+    rerender(
+      <GroupedSelect
+        options={renderGroups([
+          { ...GROUPS[0], options: ['New', ...GROUPS[0].options] },
+          ...GROUPS.slice(1),
+        ])}
+      />
+    );
+    expect(getHighlighted()).toBe('Phone');
   });
+
+  it.each([
+    ['ArrowUp', 'last', 'Budget'],
+    ['ArrowDown', 'first', GROUPS[0].options[0]],
+  ])(
+    'should go with %s to the %s option when the list is shorter than the index of the highlight',
+    async (key, _, expected) => {
+      const user = userEvent.setup();
+      const { rerender } = render(<GroupedSelect />);
+
+      await waitFor(() => expect(screen.getByRole('combobox')).toHaveFocus());
+      await user.keyboard('{ArrowUp}');
+      expect(getHighlighted()).toBe('Phone');
+
+      rerender(<GroupedSelect options={[]} />);
+      rerender(<GroupedSelect options={renderGroups(GROUPS.slice(0, 1))} />);
+      await user.keyboard(`{${key}}`);
+      expect(getHighlighted()).toBe(expected);
+    }
+  );
 
   it('should accept a wrapper with the prop item inside a group', async () => {
     const onChange = jest.fn();

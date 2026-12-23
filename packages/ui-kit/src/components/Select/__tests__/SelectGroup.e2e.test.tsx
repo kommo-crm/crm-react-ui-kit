@@ -441,6 +441,13 @@ test.describe('Select Group Behaviour', () => {
     await mount(
       <SelectGroupPlaygroundItem appearance={appearance} props={{}} />
     );
+    /**
+     * Scroll anchoring moves the list by itself, and the `scroll` event places
+     * the titles in place of the resize observer.
+     */
+    await getViewport(page).evaluate((viewport: HTMLElement) => {
+      viewport.style.setProperty('overflow-anchor', 'none');
+    });
     await scrollTo(page, 8 * ROW_HEIGHT);
     await getBox(page)
       .locator('[role="option"]')
