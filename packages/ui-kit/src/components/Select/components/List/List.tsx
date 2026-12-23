@@ -1,6 +1,7 @@
 import React, {
   forwardRef,
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -107,6 +108,17 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
 
     return undefined;
   }, [isOpened, container, buttonRef]);
+
+  useEffect(() => {
+    /**
+     * When opening the list, we transfer focus to it. A layout effect is too
+     * early: a Select that closes in the same update returns the focus to its
+     * button later.
+     */
+    if (isOpened) {
+      listRef.current?.focus({ preventScroll: true });
+    }
+  }, [isOpened]);
 
   return (
     <ListPortal container={container}>

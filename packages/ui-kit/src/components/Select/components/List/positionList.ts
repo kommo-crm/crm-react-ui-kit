@@ -5,34 +5,32 @@ import { computePosition, flip, offset } from '@floating-ui/react-dom';
  * from the button as `inset`, the CSS `top` of a popup that opens down.
  */
 const getUpwardInset = (
-  anchor: HTMLElement,
+  popup: HTMLElement,
   button: HTMLButtonElement | null,
-  inset: number
+  inset: number,
+  blockHeight: number
 ) => {
-  if (!button || !anchor.contains(button)) {
+  if (!button || !popup.offsetParent?.contains(button)) {
     return inset;
   }
 
-  const { clientHeight, clientTop, offsetHeight } = anchor;
-  const anchorRect = anchor.getBoundingClientRect();
+  const popupRect = popup.getBoundingClientRect();
   const buttonRect = button.getBoundingClientRect();
   /**
-   * A transform changes the measured sizes, but `top` and `bottom` are set
-   * in the pixels of the anchor, inside its border.
+   * A transform of a parent changes the measured sizes, but `top` and `bottom`
+   * are set in the pixels before it.
    */
-  const scale = anchorRect.height / offsetHeight || 1;
-  const spaceAbove = (buttonRect.top - anchorRect.top) / scale - clientTop;
-  const spaceBelow =
-    (anchorRect.bottom - buttonRect.bottom) / scale -
-    (offsetHeight - clientHeight - clientTop);
+  const scale = popupRect.height / popup.offsetHeight || 1;
+  const buttonHeight = buttonRect.height / scale;
+  const spaceAbove = inset + (buttonRect.top - popupRect.top) / scale;
+  const spaceBelow = blockHeight - spaceAbove - buttonHeight;
 
   const buttonInset = Math.min(inset, 0) + Math.max(inset - spaceAbove, 0);
   /**
    * Content of the Select below the button moves the list down, but not up:
    * there the list touches the button, or keeps the gap set by the theme.
    */
-  const maxButtonInset =
-    buttonRect.height / scale + Math.max(inset - clientHeight, 0);
+  const maxButtonInset = buttonHeight + Math.max(inset - blockHeight, 0);
 
   return spaceBelow + Math.min(buttonInset, maxButtonInset);
 };
@@ -46,8 +44,7 @@ export const positionList = (
   list: HTMLUListElement,
   button: HTMLButtonElement | null
 ) => {
-  const { top, bottom, opacity } = popup.style;
-  const { activeElement } = document;
+  const { top, bottom } = popup.style;
   let cancelled = false;
   let observer: ResizeObserver | undefined;
 
@@ -59,26 +56,30 @@ export const positionList = (
     }
 
     observer?.disconnect();
-    /**
-     * `visibility: hidden` would take the focus away from the list.
-     */
-    popup.style.opacity = '0';
 
-    const inset = parseFloat(getComputedStyle(popup).top) || 0;
-    const upwardInset = getUpwardInset(anchor, button, inset);
+    const style = getComputedStyle(popup);
+    const inset = parseFloat(style.top) || 0;
+    /**
+     * Height that `top` and `bottom` count from. The height of the anchor
+     * differs from it when the anchor scrolls, has a border or is the body.
+     */
+    const blockHeight =
+      inset + popup.offsetHeight + (parseFloat(style.bottom) || 0);
+    const upwardInset = getUpwardInset(popup, button, inset, blockHeight);
     /**
      * A theme with `top: auto` and a class with `bottom` open the list up
      * without a flip: it sticks out above the anchor more than below it.
      */
     const isOpenedUpByStyles =
-      inset < 0 && -inset > inset + popup.offsetHeight - anchor.clientHeight;
+      inset < 0 && -inset > inset + popup.offsetHeight - blockHeight;
 
     const { placement } = await computePosition(anchor, popup, {
       placement: 'bottom',
       middleware: [
-        offset(
-          ({ rects, placement: side }) =>
-            (side === 'top' ? upwardInset : inset) - rects.reference.height
+        offset(({ rects: { reference }, placement: side }) =>
+          side === 'top'
+            ? upwardInset - blockHeight + reference.y
+            : inset - reference.height - reference.y
         ),
         /**
          * A list that fits neither side opens down: a page or a container can
@@ -103,23 +104,15 @@ export const positionList = (
      * Scrolls only when a part of the list is out of view.
      */
     popup.scrollIntoView({ block: 'nearest' });
-    popup.style.opacity = opacity;
 
     /**
-     * An open list takes the focus when its hidden container is shown, unless
-     * the user or the consumer has moved the focus by then.
+     * A hidden list cannot take the focus on opening. It takes the focus when
+     * it is shown, unless another element, for example a field, has it.
      */
-    if (observer && document.activeElement === activeElement) {
+    if (observer && document.activeElement === document.body) {
       list.focus({ preventScroll: true });
     }
   };
-
-  /**
-   * The focus moves before the list is placed: a parent that focuses its own
-   * field on open, for example a field inside the button, does it later and
-   * keeps the focus.
-   */
-  list.focus({ preventScroll: true });
 
   if (popup.offsetParent) {
     void place();
@@ -139,6 +132,5 @@ export const positionList = (
     observer?.disconnect();
     popup.style.top = top;
     popup.style.bottom = bottom;
-    popup.style.opacity = opacity;
   };
 };

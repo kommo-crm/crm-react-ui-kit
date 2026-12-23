@@ -85,6 +85,17 @@ const getEdge = (locator: Locator, side: 'top' | 'bottom') =>
   locator.evaluate((node, edge) => node.getBoundingClientRect()[edge], side);
 
 /**
+ * A list that was hidden is placed in the frame that shows it.
+ */
+const waitForPlacement = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+      )
+  );
+
+/**
  * Radix scrolls by the track only after it has measured the list, a few frames
  * after the kit draws the track. The thumb becomes visible for Radix last.
  */
@@ -157,7 +168,8 @@ test.describe('Select placement', () => {
       }
 
       /**
-       * Record the first visible frame, before a late flip could hide a jump.
+       * Record the first frame with the list, before a late flip could hide
+       * a jump.
        */
       const firstFrame = page.evaluate(
         () =>
@@ -165,7 +177,7 @@ test.describe('Select placement', () => {
             const read = () => {
               const node = document.querySelector<HTMLElement>('.select-popup');
 
-              if (node && getComputedStyle(node).opacity === '1') {
+              if (node) {
                 resolve(node.getBoundingClientRect().bottom);
               } else {
                 requestAnimationFrame(read);
@@ -305,40 +317,98 @@ test.describe('Select placement', () => {
   }) => {
     await page.setViewportSize({ width: 420, height: 270 });
     await mount(
-      <SelectGeometryPlayground appearance={appearance} hasContainer />
+      <SelectGeometryPlayground appearance={appearance} container="sibling" />
     );
     await page.getByRole('button').click();
     await expect(page.getByRole('list')).toBeFocused();
     expect(await getEdge(page.locator('.select-popup'), 'bottom')).toBeCloseTo(
-      await getEdge(page.getByTestId('container'), 'bottom'),
+      await getEdge(page.getByTestId('sibling'), 'bottom'),
       0
     );
   });
 
-  test('opens down when the list fits above the Select but not above its button', async ({
-    page,
-    mount,
-    appearance,
-  }) => {
-    await page.setViewportSize({ width: 420, height: 130 });
-    await mount(
-      <SelectGeometryPlayground
-        appearance={appearance}
-        spaceAbove={30}
-        contentBelow={74}
-      />
-    );
-    const button = page.getByRole('button');
-    const popup = page.locator('.select-popup');
+  for (const { title, geometry, scrollTop } of [
+    {
+      title: 'the body',
+      geometry: { container: 'body' as const, listTop: '244px' },
+      scrollTop: 0,
+    },
+    {
+      title: 'a scrolled parent',
+      geometry: {
+        container: 'parent' as const,
+        listTop: '336px',
+        spaceAbove: 20,
+        contentAbove: 300,
+        contentBelow: 300,
+        parentStyles: 'position: relative; height: 200px; overflow: auto;',
+      },
+      scrollTop: 150,
+    },
+  ]) {
+    test(`opens up next to the button of a Select inside the container of the list, ${title}`, async ({
+      page,
+      mount,
+      appearance,
+    }) => {
+      await page.setViewportSize({ width: 420, height: 270 });
+      await mount(
+        <SelectGeometryPlayground appearance={appearance} {...geometry} />
+      );
 
-    await button.click();
-    await expect(page.getByRole('list')).toBeFocused();
-    expect(await getEdge(popup, 'top')).toBeCloseTo(
-      await getEdge(button, 'top'),
-      0
-    );
-    await expect(popup).toBeInViewport({ ratio: 1 });
-  });
+      const button = page.getByRole('button');
+      const popup = page.locator('.select-popup');
+      const parent = page.getByTestId('parent');
+
+      await parent.evaluate((node, top) => {
+        node.scrollTop = top;
+      }, scrollTop);
+      await button.click();
+      await expect(page.getByRole('list')).toBeFocused();
+      expect(await getEdge(popup, 'bottom')).toBeCloseTo(
+        await getEdge(button, 'top'),
+        0
+      );
+      expect(await parent.evaluate((node) => node.scrollTop)).toBe(scrollTop);
+    });
+  }
+
+  for (const { title, geometry, height } of [
+    {
+      title: 'above the Select but not above its button',
+      geometry: { spaceAbove: 30, contentBelow: 74 },
+      height: 130,
+    },
+    {
+      title: 'only over the border of the Select',
+      geometry: {
+        spaceAbove: 56,
+        rootStyles: 'border-bottom: 10px solid;',
+      },
+      height: 150,
+    },
+  ]) {
+    test(`opens down when the list fits ${title}`, async ({
+      page,
+      mount,
+      appearance,
+    }) => {
+      await page.setViewportSize({ width: 420, height });
+      await mount(
+        <SelectGeometryPlayground appearance={appearance} {...geometry} />
+      );
+      const button = page.getByRole('button');
+      const popup = page.locator('.select-popup');
+
+      await button.click();
+      await expect(page.getByRole('list')).toBeFocused();
+      expect(await getEdge(popup, 'top')).toBeCloseTo(
+        await getEdge(button, 'top'),
+        0
+      );
+      await expect(popup).toBeInViewport({ ratio: 1 });
+    });
+  }
 
   for (const { title, geometry, height, scrollY, edge } of [
     {
@@ -439,6 +509,34 @@ test.describe('Select placement', () => {
       await expect(field).toBeFocused();
     });
   }
+
+  test('leaves the focus in a field of the button when typing shows the open list', async ({
+    page,
+    mount,
+    appearance,
+  }) => {
+    await mount(
+      <SelectFieldPlayground
+        appearance={appearance}
+        isFieldAlwaysShown
+        isListShownOnInput
+      />
+    );
+
+    const field = page.getByTestId('field');
+    const popup = page.locator('.select-popup');
+
+    await field.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(popup).toBeAttached();
+    await expect(popup).toBeHidden();
+    await page.keyboard.type('a');
+    await expect(popup).toBeVisible();
+    await waitForPlacement(page);
+    await page.keyboard.type('b');
+    await expect(field).toHaveValue('ab');
+    await expect(field).toBeFocused();
+  });
 });
 
 test('scrolls the options on a tap on the track', async ({

@@ -182,10 +182,16 @@ export const SelectPlacementPlayground = ({
 export const SelectFieldPlayground = ({
   appearance,
   isFieldAlwaysShown,
+  isListShownOnInput = false,
 }: Pick<ComponentPlaygroundProps<SelectTestProps>, 'appearance'> & {
   isFieldAlwaysShown: boolean;
+  /**
+   * Flag whether the open list stays hidden until the field has a value.
+   */
+  isListShownOnInput?: boolean;
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [value, setValue] = useState('');
   const fieldRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -207,6 +213,8 @@ export const SelectFieldPlayground = ({
                 ref={fieldRef}
                 data-testid="field"
                 aria-label="Option name"
+                value={value}
+                onChange={(event) => setValue(event.target.value)}
                 onKeyDown={(event) => {
                   event.stopPropagation();
 
@@ -218,6 +226,9 @@ export const SelectFieldPlayground = ({
             ) : null}
             <Select.Value placeholder="Select option" />
           </Select.Button>
+          {isListShownOnInput && !value ? (
+            <style>{'.select-popup { display: none; }'}</style>
+          ) : null}
           <Select.List theme={ListTheme} className="select-popup">
             {textItems.map((item, index) => (
               <Select.Item
@@ -264,9 +275,10 @@ export interface SelectGeometryProps {
    */
   contentBelow?: number;
   /**
-   * Flag whether the list is rendered into an element next to the Select.
+   * Element that the list is rendered into: one next to the Select, the parent
+   * of the Select or the body. By default the list stays inside the Select.
    */
-  hasContainer?: boolean;
+  container?: 'sibling' | 'parent' | 'body';
 }
 
 export const SelectGeometryPlayground = ({
@@ -278,10 +290,11 @@ export const SelectGeometryPlayground = ({
   spaceAbove = 200,
   contentAbove = 0,
   contentBelow = 0,
-  hasContainer = false,
+  container,
 }: Pick<ComponentPlaygroundProps<SelectTestProps>, 'appearance'> &
   SelectGeometryProps) => {
-  const [container, setContainer] = useState<HTMLDivElement | null>(null);
+  const [sibling, setSibling] = useState<HTMLDivElement | null>(null);
+  const [parent, setParent] = useState<HTMLDivElement | null>(null);
 
   const listTheme = useMemo(
     () => ({ ...ListTheme, '--crm-ui-kit-list-top': listTop }),
@@ -298,7 +311,12 @@ export const SelectGeometryPlayground = ({
               .select-parent { ${parentStyles} }`}
           </style>
           <div style={{ height: spaceAbove }} />
-          <div className="select-parent" style={{ margin: '0 20px' }}>
+          <div
+            ref={setParent}
+            className="select-parent"
+            data-testid="parent"
+            style={{ margin: '0 20px' }}
+          >
             <Select theme={SelectRootTheme} className="select-root">
               <div style={{ height: contentAbove }} />
               <Select.Button theme={SelectButtonLightTheme}>
@@ -308,7 +326,10 @@ export const SelectGeometryPlayground = ({
               <Select.List
                 theme={listTheme}
                 className="select-popup"
-                container={hasContainer ? container : undefined}
+                container={
+                  container &&
+                  { sibling, parent, body: document.body }[container]
+                }
               >
                 {textItems.map((item, index) => (
                   <Select.Item
@@ -322,9 +343,12 @@ export const SelectGeometryPlayground = ({
               <div style={{ height: contentBelow }} />
             </Select>
             <div
-              ref={setContainer}
-              data-testid="container"
-              style={{ position: 'relative', height: hasContainer ? 40 : 0 }}
+              ref={setSibling}
+              data-testid="sibling"
+              style={{
+                position: 'relative',
+                height: container === 'sibling' ? 40 : 0,
+              }}
             />
           </div>
           <div style={{ height: 450 }} />
