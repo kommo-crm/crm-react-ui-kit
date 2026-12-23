@@ -4,6 +4,7 @@ export {
   type SelectItem,
   type StringSelectItem,
   type ReactElementSelectItem,
+  type SelectFilter,
 } from './Select.types';
 export { SelectRootTheme, type SelectRootThemeType } from './Select.theme';
 
@@ -17,7 +18,12 @@ export {
   type SelectGroupProps,
 } from './components/Group';
 export { type SelectStickyTitles } from './components/OptionList';
-export { SelectItemTheme, type SelectItemThemeType } from './components/Item';
+export {
+  SelectItemTheme,
+  type SelectItemThemeType,
+  SelectEmptyValueItemTheme,
+  type SelectEmptyValueItemThemeType,
+} from './components/Item';
 export {
   SelectArrowTheme,
   type SelectArrowThemeType,

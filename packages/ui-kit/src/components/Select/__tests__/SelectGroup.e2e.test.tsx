@@ -390,6 +390,50 @@ test.describe('Select Group Behaviour', () => {
     });
   }
 
+  for (const stickyTitles of ['single', 'stack'] as const) {
+    test(`each key of a query shows the first found option under the title of its group: ${stickyTitles}`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await mount(
+        <SelectGroupPlaygroundItem
+          appearance={appearance}
+          props={{ stickyTitles, groupsCount: 12, hasOptionBefore: true }}
+        />
+      );
+      await waitForFrames(page);
+
+      /**
+       * Only the options of the groups from the seventh on have a dot.
+       */
+      for (const [key, count] of [
+        ['.', 18],
+        ['3', 6],
+      ] as const) {
+        await scrollTo(page, 10000);
+        await page.keyboard.press(key);
+        await waitForFrames(page);
+
+        const { visible } = await readTitles(page);
+
+        await expect(getBox(page).locator('li[title]')).toHaveCount(count);
+        await expect(getTitles(page)).toHaveCount(6);
+        expect(visible[0]).toEqual({ name: 'Group 7', top: 0 });
+        expect(await getHighlightedIndex(page)).toBe(0);
+        expect(await isHighlightVisible(page)).toBe('visible');
+      }
+
+      for (let step = 0; step < 6; step += 1) {
+        await page.keyboard.press('ArrowDown');
+        await waitForFrames(page);
+        expect(await isHighlightVisible(page)).toBe('visible');
+      }
+
+      expect(await getHighlightedIndex(page)).toBe(0);
+    });
+  }
+
   test('a click on a title puts it at its place with the first option under it', async ({
     mount,
     page,

@@ -23,6 +23,7 @@ import CopyIcon from '@ui-kit/icons/copy.svg';
 import DeleteIcon from '@ui-kit/icons/delete.svg';
 
 import { Badge, BadgeSafetyTheme } from '@ui-kit/components/Badge';
+import { type SearchFilterProps } from '@ui-kit/components/Search';
 
 import { Select } from '../Select';
 import { SelectItem } from '../Select.types';
@@ -34,6 +35,8 @@ import {
   SelectSearchTheme,
   SelectStatusTheme,
   type StringSelectItem,
+  SelectEmptyValueItemTheme,
+  type SelectFilter,
   SelectItemTheme,
   SelectListTheme,
   SelectIconTheme,
@@ -262,6 +265,7 @@ import {
   Select,
   SelectArrowTheme,
   SelectButtonLightTheme,
+  SelectEmptyValueItemTheme,
   type SelectItem,
   SelectItemTheme,
   SelectListTheme,
@@ -297,7 +301,7 @@ function App() {
         <Select.Options>
           <Select.EmptyValueItem
             item={{ value: 0, option: "${i18n.t('No bot selected')}" }}
-            theme={SelectItemTheme}
+            theme={SelectEmptyValueItemTheme}
           />
           {bots.map((item) => (
             <Select.Item key={item.value} item={item} theme={SelectItemTheme} />
@@ -664,10 +668,16 @@ export const getSelectPropsDocs = () =>
       [
         'item',
         'SelectItem',
-        'Selectable empty value. Place it inside `Select.Options`. It is shown while the applied search query is empty.',
+        'Selectable empty value with grey text. Place it inside `Select.Options`. It is shown while the search query is empty.',
         'required',
       ],
-      ...optionProps,
+      [
+        'theme',
+        'SelectEmptyValueItemThemeType',
+        'Theme for the item. Use `SelectEmptyValueItemTheme`.',
+        'required',
+      ],
+      ...optionProps.filter(([name]) => name !== 'theme'),
       ['ref', 'Ref<HTMLLIElement>', 'Ref to the rendered DOM element.'],
     ]),
     propsTable('`Select.Option`', [
@@ -706,12 +716,17 @@ export const getSelectPropsDocs = () =>
       [
         'filter',
         'SelectFilter | null',
-        'Receives the trimmed query and returns an item predicate. A new function checks the applied query again: keep it with `useCallback`. The default matches words in the option label. Use `null` for server filtering.',
+        'Receives the trimmed query on each change and returns an item predicate. A new function checks the query again: keep it with `useCallback`. The default matches words in the option label. Use `null` for server filtering. Required with `onSearch`.',
       ],
       [
         'onSearch',
         '(query: string) => void',
-        'Called with the trimmed query when applied, usually after 150 ms. Use it to fetch server results.',
+        'Called with the trimmed query on each change, or `searchDelay` after the last change. Use it to fetch server results.',
+      ],
+      [
+        'searchDelay',
+        'number',
+        'Pause before `onSearch` in milliseconds. It does not delay `filter`. Pass it for server search, e.g. `300`.',
       ],
       className,
       ['ref', 'Ref<HTMLDivElement>', 'Ref to the rendered DOM element.'],
@@ -1019,9 +1034,11 @@ const SearchExample = ({
   ...rootProps
 }: ExampleProps) => {
   const [query, setQuery] = useState(initialQuery);
-  const filter = onSearch ? null : undefined;
   const t = (key: string) => i18n.t(key, { lng: language });
   const label = t(hasEmptyValue ? 'Bot' : 'Currency');
+  const searchProps: SearchFilterProps<SelectFilter> = onSearch
+    ? { onSearch, filter: null, searchDelay: 300 }
+    : {};
 
   return (
     <div style={{ width }}>
@@ -1035,8 +1052,7 @@ const SearchExample = ({
             theme={SelectSearchTheme}
             value={query}
             onChange={(next) => setQuery(next)}
-            onSearch={onSearch}
-            filter={filter}
+            {...searchProps}
           >
             <Select.SearchIcon>
               {state === 'Custom icons' ? <SettingsIcon /> : undefined}
@@ -1072,7 +1088,7 @@ const SearchExample = ({
           <Select.Options onLoadMore={onLoadMore}>
             {hasEmptyValue && (
               <Select.EmptyValueItem
-                theme={SelectItemTheme}
+                theme={SelectEmptyValueItemTheme}
                 item={{ value: 0, option: t('No bot selected') }}
               />
             )}
@@ -1292,7 +1308,7 @@ const GroupsExample = ({
           <Select.Options stickyTitles={stickyTitles}>
             {hasOptionBefore && (
               <Select.EmptyValueItem
-                theme={SelectItemTheme}
+                theme={SelectEmptyValueItemTheme}
                 item={{ value: '', option: t('No field selected') }}
               />
             )}

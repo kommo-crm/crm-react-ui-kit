@@ -23,6 +23,7 @@ import CloseIcon from '@ui-kit/icons/close.svg';
 import {
   Select,
   SelectArrowTheme,
+  SelectEmptyValueItemTheme,
   SelectItemTheme,
   SelectListTheme,
   SelectRootTheme,
@@ -84,6 +85,10 @@ interface TestSelectProps {
    * Theme of the list.
    */
   listTheme?: typeof SelectListTheme;
+  /**
+   * Item of Select.EmptyValueItem before the options; it is selected.
+   */
+  emptyValue?: SelectItem;
 }
 
 const FIELD = [
@@ -115,6 +120,7 @@ const TestSelect = (props: TestSelectProps) => {
     isOpenedByDefault = true,
     onLoadMore,
     listTheme = SelectListTheme,
+    emptyValue,
   } = props;
 
   return (
@@ -122,7 +128,7 @@ const TestSelect = (props: TestSelectProps) => {
       <Select
         theme={SelectRootTheme}
         className={SEARCH_SELECT_CLASS_NAME}
-        defaultValue={items[0]}
+        defaultValue={emptyValue ?? items[0]}
         isDefaultOpen={isOpenedByDefault}
       >
         <Select.Button theme={SelectButtonLightTheme}>
@@ -139,6 +145,12 @@ const TestSelect = (props: TestSelectProps) => {
           </Select.Search>
           {states}
           <Select.Options onLoadMore={onLoadMore}>
+            {emptyValue && (
+              <Select.EmptyValueItem
+                theme={SelectEmptyValueItemTheme}
+                item={emptyValue}
+              />
+            )}
             {items.map((item) => (
               <Select.Item
                 theme={SelectItemTheme}
@@ -362,6 +374,8 @@ const renderScenario = (scenario: SelectSearchScenario) => {
       );
     case 'closed':
       return <TestSelect isOpenedByDefault={false} />;
+    case 'emptyValue':
+      return <TestSelect emptyValue={{ value: 0, option: 'No currency' }} />;
     case 'closedThemeTop':
       return (
         <TestSelect

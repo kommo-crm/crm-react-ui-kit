@@ -14,10 +14,13 @@ import '@ui-kit/tests/unit/resizeObserver';
 
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
+import { type SearchFilterProps } from '@ui-kit/components/Search';
 import { SelectButtonLightTheme } from '@ui-kit/components/SelectButton';
 
 import {
   Select,
+  SelectEmptyValueItemTheme,
+  type SelectFilter,
   SelectGroupTheme,
   SelectItemTheme,
   SelectListTheme,
@@ -63,17 +66,39 @@ interface GroupedSelectProps extends Omit<SelectProps, 'theme' | 'children'> {
    * Handler of the search; with it the consumer finds the options.
    */
   onSearch?: (query: string) => void;
+  /**
+   * Pause before `onSearch`.
+   */
+  searchDelay?: number;
+  /**
+   * Own check of the options; it works without `onSearch`.
+   */
+  filter?: SelectFilter;
   hasSearch?: boolean;
   states?: ReactNode;
   stickyTitles?: SelectStickyTitles;
+  onLoadMore?: () => void;
 }
+
+/**
+ * Returns the props of the search: with `onSearch` the field needs `filter`.
+ */
+const getSearchProps = ({
+  onSearch,
+  searchDelay,
+  filter,
+}: GroupedSelectProps): SearchFilterProps<SelectFilter> =>
+  onSearch ? { onSearch, searchDelay, filter: null } : { filter };
 
 const GroupedSelect = ({
   options = renderGroups(),
   onSearch,
+  searchDelay,
+  filter,
   hasSearch = true,
   states,
   stickyTitles,
+  onLoadMore,
   ...selectProps
 }: GroupedSelectProps) => (
   <Select {...selectProps} theme={SelectRootTheme} isDefaultOpen>
@@ -84,13 +109,15 @@ const GroupedSelect = ({
       {hasSearch && (
         <Select.Search
           theme={SelectSearchTheme}
-          {...(onSearch ? { filter: null, onSearch } : {})}
+          {...getSearchProps({ onSearch, searchDelay, filter })}
         >
           <Select.SearchInput aria-label="Search" />
         </Select.Search>
       )}
       {states}
-      <Select.Options stickyTitles={stickyTitles}>{options}</Select.Options>
+      <Select.Options stickyTitles={stickyTitles} onLoadMore={onLoadMore}>
+        {options}
+      </Select.Options>
       <Select.Empty theme={SelectStatusTheme}>No options found</Select.Empty>
     </Select.List>
   </Select>
@@ -173,6 +200,13 @@ const getHighlighted = () => {
 
 const getOptionNames = () =>
   screen.getAllByRole('option').map((option) => option.textContent);
+
+const getGroupNames = () =>
+  screen.getAllByRole('group').map((group) => {
+    const id = group.getAttribute('aria-labelledby');
+
+    return id ? document.getElementById(id)?.textContent : null;
+  });
 
 afterEach(() => {
   jest.restoreAllMocks();
@@ -918,7 +952,7 @@ describe('Select.Group', () => {
         options={[
           <Select.EmptyValueItem
             key="none"
-            theme={SelectItemTheme}
+            theme={SelectEmptyValueItemTheme}
             item={{ value: '', option: 'No date selected' }}
           />,
           ...renderGroups(),
@@ -962,6 +996,167 @@ describe('Select.Group', () => {
       expect(getHighlighted()).toBe('Contact name');
     }
   );
+
+  it.each<SelectStickyTitles>(['single', 'stack'])(
+    'should filter on each key, hide the groups without found options and highlight the first one (stickyTitles: %s)',
+    async (stickyTitles) => {
+      const filter = jest.fn<ReturnType<SelectFilter>, [string]>(
+        (query) =>
+          ({ value }) =>
+            String(value).toLowerCase().includes(query)
+      );
+
+      render(<GroupedSelect filter={filter} stickyTitles={stickyTitles} />);
+
+      const input = screen.getByRole('combobox');
+
+      const type = (value: string) => {
+        fireEvent.change(input, { target: { value } });
+      };
+
+      await waitFor(() => expect(input).toHaveFocus());
+      fireEvent.keyDown(input, { key: 'ArrowUp', code: 'ArrowUp' });
+      expect(getHighlighted()).toBe('Phone');
+
+      type('c');
+      expect(getOptionNames()).toEqual(['Channel', 'Contact name']);
+      expect(getGroupNames()).toEqual(['Conversations', 'Contact']);
+      expect(getHighlighted()).toBe('Channel');
+
+      type('co');
+      expect(getOptionNames()).toEqual(['Contact name']);
+      expect(getGroupNames()).toEqual(['Contact']);
+      expect(getHighlighted()).toBe('Contact name');
+
+      type('');
+      expect(getOptionNames()).toHaveLength(7);
+      expect(getGroupNames()).toEqual(['Leads', 'Conversations', 'Contact']);
+      expect(filter.mock.calls).toEqual([['c'], ['co']]);
+    }
+  );
+
+  describe('a server search with a pause', () => {
+    const DELAY = 300;
+
+    const handleSearch = jest.fn();
+
+    const type = (value: string) => {
+      fireEvent.change(screen.getByRole('combobox'), { target: { value } });
+    };
+
+    const wait = (time: number) => {
+      act(() => {
+        jest.advanceTimersByTime(time);
+      });
+    };
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it.each<SelectStickyTitles>(['single', 'stack'])(
+      'should keep the groups and the highlight until the query is sent (stickyTitles: %s)',
+      (stickyTitles) => {
+        const onSearch = jest.fn();
+        const onLoadMore = jest.fn();
+
+        render(
+          <GroupedSelect
+            defaultValue={createItem('Channel')}
+            onSearch={onSearch}
+            searchDelay={DELAY}
+            onLoadMore={onLoadMore}
+            stickyTitles={stickyTitles}
+          />
+        );
+        expect(getHighlighted()).toBe('Channel');
+        expect(onLoadMore).toHaveBeenCalledTimes(1);
+
+        type('p');
+        wait(DELAY - 1);
+        expect(getOptionNames()).toHaveLength(7);
+        expect(getHighlighted()).toBe('Channel');
+        expect(onSearch).not.toHaveBeenCalled();
+        expect(onLoadMore).toHaveBeenCalledTimes(1);
+
+        wait(1);
+        expect(onSearch.mock.calls).toEqual([['p']]);
+        expect(getHighlighted()).toBe('Date');
+        expect(onLoadMore).toHaveBeenCalledTimes(2);
+      }
+    );
+
+    it('should keep the highlight on the value when a portion comes during the pause', () => {
+      const getSelect = (added: string[]) => (
+        <GroupedSelect
+          value={createItem('Channel')}
+          options={renderGroups([
+            { ...GROUPS[0], options: [...added, ...GROUPS[0].options] },
+            ...GROUPS.slice(1),
+          ])}
+          onSearch={handleSearch}
+          searchDelay={DELAY}
+        />
+      );
+
+      const { rerender } = render(getSelect([]));
+
+      type('p');
+      rerender(getSelect(['Source']));
+      expect(getHighlighted()).toBe('Channel');
+
+      wait(DELAY);
+      expect(getHighlighted()).toBe('Source');
+    });
+
+    it('should move the highlight to a value that the consumer changes during the pause', () => {
+      const getSelect = (value: string) => (
+        <GroupedSelect
+          value={createItem(value)}
+          onSearch={handleSearch}
+          searchDelay={DELAY}
+        />
+      );
+
+      const { rerender } = render(getSelect('Channel'));
+
+      type('p');
+      rerender(getSelect('Phone'));
+      expect(getHighlighted()).toBe('Phone');
+    });
+
+    it('should keep the highlight on its option when the first key hides the empty value', () => {
+      render(
+        <GroupedSelect
+          options={[
+            <Select.EmptyValueItem
+              key="none"
+              theme={SelectEmptyValueItemTheme}
+              item={{ value: '', option: 'No field selected' }}
+            />,
+            ...renderGroups(),
+          ]}
+          onSearch={handleSearch}
+          searchDelay={DELAY}
+        />
+      );
+
+      const input = screen.getByRole('combobox');
+
+      fireEvent.keyDown(input, { key: 'ArrowDown', code: 'ArrowDown' });
+      fireEvent.keyDown(input, { key: 'ArrowDown', code: 'ArrowDown' });
+      fireEvent.keyDown(input, { key: 'ArrowDown', code: 'ArrowDown' });
+      expect(getHighlighted()).toBe('Stage');
+
+      type('p');
+      expect(getOptionNames()).not.toContain('No field selected');
+      expect(getHighlighted()).toBe('Stage');
+    });
+  });
 
   describe('the highlight of the list and of the user', () => {
     interface TestSelectProps {

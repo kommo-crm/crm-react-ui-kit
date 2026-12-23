@@ -10,6 +10,7 @@ import { SelectButtonLightTheme } from '@ui-kit/components/SelectButton';
 import {
   Select,
   SelectArrowTheme,
+  SelectEmptyValueItemTheme,
   SelectGroupTheme,
   SelectItemTheme,
   SelectListTheme,
@@ -117,7 +118,7 @@ const GroupedSelect = (props: SelectGroupTestProps) => {
           <Select.Options stickyTitles={stickyTitles}>
             {hasOptionBefore && (
               <Select.EmptyValueItem
-                theme={SelectItemTheme}
+                theme={SelectEmptyValueItemTheme}
                 item={{ value: '', option: 'No field selected' }}
               />
             )}
