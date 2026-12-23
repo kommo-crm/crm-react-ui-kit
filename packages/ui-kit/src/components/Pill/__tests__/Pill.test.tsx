@@ -98,7 +98,7 @@ describe('Pill', () => {
   });
 
   describe('colors', () => {
-    it('should set the color props as CSS variables', () => {
+    it('should set color and borderColor as CSS variables, not the background of the theme', () => {
       const pill = renderPill({
         backgroundColor: '#10599D',
         color: '#ffffff',

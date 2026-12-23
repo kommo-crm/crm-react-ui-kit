@@ -90,6 +90,7 @@
 
 .label {
   position: relative;
+  min-width: 0;
 
   /* A rule of the page for `span` or `*` is stronger than inheritance. */
   font: inherit;
