@@ -19,6 +19,12 @@ import { SelectGroupPlaygroundItem } from './SelectGroup.e2e-playground';
 
 const ROW_HEIGHT = 36;
 
+/**
+ * Start of the messages of Firefox about the font files of the test page.
+ * They can come late, when a test already collects the errors of the console.
+ */
+const FONT_MESSAGE_START = '[JavaScript Error: "downloadable font:';
+
 test.beforeEach(({ page }) => loadFonts(page));
 
 const getBox = (page: Page) => page.locator(`.${GROUP_LIST_CLASS_NAME}`);
@@ -276,7 +282,10 @@ test.describe('Select Group Behaviour', () => {
 
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {
-      if (message.type() === 'error') {
+      if (
+        message.type() === 'error' &&
+        !message.text().startsWith(FONT_MESSAGE_START)
+      ) {
         errors.push(message.text());
       }
     });
