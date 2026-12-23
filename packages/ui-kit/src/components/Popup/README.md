@@ -46,12 +46,12 @@ function Details({
 
 The callback ref supplies the actual trigger element. Once `isOpen` is true and `anchor` exists, Popup portals a single div into `anchor.ownerDocument.body`. Its `ref`, children and div attributes reach that surface. The owner supplies its theme, dimensions, stacking style and any role or accessible name required by the interaction. It also handles keyboard opening and initial focus.
 
-| Prop               | Meaning                                                                                                                                                                                                     |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `side`             | Preferred side, `bottom` (default) or `top`. Read the resolved side from `data-side` on the panel.                                                                                                          |
-| `align`            | `start` (default) or `center`. The panel shifts horizontally to stay in view.                                                                                                                               |
-| `gap`              | Distance in CSS pixels from the trigger to the panel edge. When omitted, the panel's computed `scroll-margin-top` sets the gap on either side, with a default of zero.                                      |
-| `overflowBehavior` | `flip` (default) can switch sides as space changes. `scroll` chooses a side once per opening. If neither fits, it keeps the preferred side and scrolls the nearest scrollable ancestor as far as it allows. |
+| Prop               | Meaning                                                                                                                                                                                                                                              |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `side`             | Preferred side, `bottom` (default) or `top`. Read the resolved side from `data-side` on the panel.                                                                                                                                                   |
+| `align`            | `start` (default) or `center`. The panel shifts horizontally to stay in view.                                                                                                                                                                        |
+| `gap`              | Distance in CSS pixels from the trigger to the panel edge. When omitted, the panel's computed `scroll-margin-top` sets the gap on either side, with a default of zero.                                                                               |
+| `overflowBehavior` | `flip` (default) can switch sides as space changes. `scroll` chooses a side once per opening. If neither fits, it keeps the preferred side and scrolls the nearest scrollable ancestor as far as it allows, but never moves the trigger out of view. |
 
 ## Dismissal and focus
 
