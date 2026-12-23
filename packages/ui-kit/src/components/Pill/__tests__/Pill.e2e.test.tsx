@@ -62,7 +62,7 @@ const CHANNEL_TAG: PillTestProps = {
  * The button has the geometry of the `<span>`.
  * The `<span>` case has no suffix in its name.
  */
-const TAGS: Array<[string, PillTestProps]> = [
+const ROOTS: Array<[string, PillTestProps]> = [
   ['', {}],
   [' button', { as: 'button' }],
 ];
@@ -436,8 +436,8 @@ test.describe('Pill Measurements', () => {
       await expect(pill.locator('span')).toHaveCSS('color', colors.text);
     });
 
-    for (const [tagName, tagProps] of TAGS) {
-      test(`geometry${tagName} ${themeName}`, async ({
+    for (const [rootName, rootProps] of ROOTS) {
+      test(`geometry${rootName} ${themeName}`, async ({
         mount,
         page,
         appearance,
@@ -445,7 +445,7 @@ test.describe('Pill Measurements', () => {
         await mount(
           <PillPlaygroundItem
             appearance={appearance}
-            props={tagProps}
+            props={rootProps}
             theme={theme}
           />
         );
