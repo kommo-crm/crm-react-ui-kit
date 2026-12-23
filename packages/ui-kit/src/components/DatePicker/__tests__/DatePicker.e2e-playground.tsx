@@ -135,13 +135,14 @@ export const FormPicker = ({
 
 /**
  * Puts a picker with no room for the calendar on either side into a block that
- * clips it, into a fixed layer over a scrollable page, or onto the page itself.
+ * clips it, into a scrollable block lower than the calendar, into a fixed layer
+ * over a scrollable page, or onto the page itself.
  */
 export const CrampedPicker = ({
   appearance,
   place,
 }: Pick<PlaygroundProps, 'appearance'> & {
-  place: 'clipped' | 'fixed' | 'page';
+  place: 'clipped' | 'low' | 'fixed' | 'page';
 }) => {
   const picker = (
     <DatePicker
@@ -165,6 +166,7 @@ export const CrampedPicker = ({
             style={
               {
                 clipped: { height: 240, overflow: 'hidden' },
+                low: { height: 120, overflowY: 'auto' },
                 fixed: { position: 'fixed', inset: 0 },
                 page: {},
               }[place] as React.CSSProperties

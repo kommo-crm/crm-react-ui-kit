@@ -127,6 +127,13 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
     const caption = useId();
     const grid = useRef<HTMLDivElement>(null);
     const restoreFocus = useRef(false);
+    /**
+     * A month arrow is disabled at a limit, and a disabled button drops focus
+     * to the page, so focus moves to the active day instead. React does not
+     * report the blur of a button that it disables itself, so the ref still
+     * holds the arrow after the render.
+     */
+    const focusedArrow = useRef<HTMLButtonElement | null>(null);
     const monthName = labels.months[parseDay(first).getUTCMonth()] ?? '';
     const monthAndYear = `${monthName} ${first.slice(0, 4)}`;
     const weekdays = Array.from(
@@ -134,15 +141,29 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
       (_, column) => labels.weekdays[(weekStart + column) % 7]
     );
 
+    const isMonthAvailable = (month: string) =>
+      !!bounds &&
+      isDay(month) &&
+      clamp(month).slice(0, 7) === month.slice(0, 7);
+
+    const previousMonth = offsetMonth(first, -1);
+    const nextMonth = offsetMonth(first, 1);
+    const hasPreviousMonth = isMonthAvailable(previousMonth);
+    const hasNextMonth = isMonthAvailable(nextMonth);
     const hasAvailableDates = Boolean(bounds);
 
     useLayoutEffect(() => {
       const container = grid.current;
+      const isArrowLost = !!focusedArrow.current?.disabled;
 
-      if (restoreFocus.current && container) {
+      if (isArrowLost) {
+        focusedArrow.current = null;
+      }
+
+      if (container && (restoreFocus.current || isArrowLost)) {
         focusActiveDay(container);
       }
-    }, [active, weekStart, hasAvailableDates]);
+    }, [active, weekStart, hasAvailableDates, hasPreviousMonth, hasNextMonth]);
 
     const select = (day: string) => {
       setCursor(day);
@@ -190,16 +211,7 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
         return;
       }
 
-      /**
-       * A click on an unavailable day leaves focus on the grid itself.
-       */
-      const origin =
-        event.target === event.currentTarget
-          ? active
-          : (event.target as HTMLElement).dataset.day;
-      const next = isDay(origin)
-        ? keyboardTarget(origin, event.key, weekStart)
-        : undefined;
+      const next = keyboardTarget(active, event.key, weekStart);
 
       if (!next) {
         return;
@@ -214,39 +226,28 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
       }
     };
 
-    const isMonthAvailable = (month: string) =>
-      !!bounds &&
-      isDay(month) &&
-      clamp(month).slice(0, 7) === month.slice(0, 7);
-
     const arrow = (direction: -1 | 1) => {
-      const target = offsetMonth(first, direction);
-      const next = clamp(target);
+      const isPrevious = direction === -1;
 
       return (
         <button
           type="button"
           className={s.arrow}
-          aria-label={
-            direction === -1 ? labels.previousMonth : labels.nextMonth
-          }
-          disabled={!isMonthAvailable(target)}
-          onClick={() => {
-            /**
-             * The arrow is disabled in the next month when it reaches a limit,
-             * and a disabled button drops focus to the page, so focus moves to
-             * the active day instead.
-             */
-            if (!isMonthAvailable(offsetMonth(next, direction))) {
-              restoreFocus.current = true;
-            }
-
-            setCursor(next);
+          aria-label={isPrevious ? labels.previousMonth : labels.nextMonth}
+          disabled={!(isPrevious ? hasPreviousMonth : hasNextMonth)}
+          onFocus={(event) => {
+            focusedArrow.current = event.currentTarget;
           }}
+          onBlur={() => {
+            focusedArrow.current = null;
+          }}
+          onClick={() =>
+            setCursor(clamp(isPrevious ? previousMonth : nextMonth))
+          }
         >
           <svg className={s.chevron} aria-hidden="true" viewBox="0 0 4 9">
             <path
-              d={direction === -1 ? 'M4 0L0 4.5L4 9' : 'M0 0L4 4.5L0 9'}
+              d={isPrevious ? 'M4 0L0 4.5L4 9' : 'M0 0L4 4.5L0 9'}
               fill="none"
               stroke="currentColor"
               strokeLinecap="round"
@@ -328,8 +329,16 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
           ))}
         </div>
         <div
-          onFocus={() => {
+          onFocus={(event) => {
             restoreFocus.current = true;
+
+            /**
+             * A press focuses the day even when it ends elsewhere without
+             * a click. The arrow keys start from the active day.
+             */
+            if (event.target.dataset.day) {
+              setCursor(event.target.dataset.day);
+            }
           }}
           onBlur={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) {

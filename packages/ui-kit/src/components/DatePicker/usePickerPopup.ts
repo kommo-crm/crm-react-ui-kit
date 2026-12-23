@@ -12,8 +12,18 @@ import { KeyboardKey } from '@ui-kit/lib/keyboard';
 
 import { focusActiveDay } from './components/Calendar/focusActiveDay';
 
-const TABBABLE =
-  'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
+const TABBABLE = [
+  'a[href]',
+  'button',
+  'input:not([type="hidden"])',
+  'select',
+  'textarea',
+  'summary',
+  '[contenteditable]:not([contenteditable="false"])',
+  '[tabindex]',
+]
+  .map((selector) => `${selector}:not([tabindex^="-"], :disabled)`)
+  .join();
 
 /**
  * Checks whether the element is rendered and visible. `checkVisibility` is
@@ -26,12 +36,22 @@ const isVisible = (element: HTMLElement) =>
 
 const tabbables = (root: ParentNode) =>
   Array.from(root.querySelectorAll<HTMLElement>(TABBABLE)).filter(
-    (element) =>
-      element.tabIndex >= 0 &&
-      !element.matches(':disabled, input[type="hidden"]') &&
-      !element.closest('[hidden], [inert]') &&
-      isVisible(element)
+    (element) => !element.closest('[hidden], [inert]') && isVisible(element)
   );
+
+const isRadio = (element: Element): element is HTMLInputElement =>
+  element.matches('input[type="radio"]');
+
+/**
+ * Checks whether the elements are radio buttons of one group, which is a single
+ * stop for Tab.
+ */
+const isSameRadioGroup = (first: Element, second: Element) =>
+  isRadio(first) &&
+  isRadio(second) &&
+  first.name !== '' &&
+  first.name === second.name &&
+  first.form === second.form;
 
 /**
  * Checks whether Tab from the focused element leaves the popup: no control of
@@ -47,7 +67,9 @@ const leavesPopup = (
   const position = order.indexOf(focused);
   const rest = backward ? order.slice(0, position) : order.slice(position + 1);
 
-  return !tabbables(panel).some((element) => rest.includes(element));
+  return !tabbables(panel).some(
+    (element) => rest.includes(element) && !isSameRadioGroup(element, focused)
+  );
 };
 
 const focusDay = (surface: HTMLDivElement | null) => {
@@ -69,8 +91,23 @@ export const usePickerPopup = (
   const defaultId = useId();
   const [id, setId] = useState<string | null>(null);
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
-  const surface = useRef<HTMLDivElement>(null);
+  const surface = useRef<HTMLDivElement | null>(null);
   const focusOnClose = useRef(false);
+
+  /**
+   * React detaches the ref before it removes the panel, so the focus that the
+   * removal drops is still inside. The owner can close the popup without a
+   * request, for example from a button of the popup.
+   */
+  const setSurface = useCallback((panel: HTMLDivElement | null) => {
+    const previous = surface.current;
+
+    if (!panel && previous?.contains(previous.ownerDocument.activeElement)) {
+      focusOnClose.current = true;
+    }
+
+    surface.current = panel;
+  }, []);
 
   const request = useCallback(
     (next: boolean, focus = false) => {
@@ -205,7 +242,7 @@ export const usePickerPopup = (
     setId,
     anchor,
     setAnchor,
-    surface,
+    setSurface,
     request,
     leaveByTab,
   };

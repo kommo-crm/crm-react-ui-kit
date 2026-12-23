@@ -143,6 +143,12 @@ const meta = {
       mapping: { DatePickerPrimaryTheme },
     },
     mode: { control: false },
+    /**
+     * Storybook gives a prop named `*Date` a date control, which passes
+     * milliseconds instead of a YYYY-MM-DD string.
+     */
+    minDate: { control: 'text' },
+    maxDate: { control: 'text' },
   },
   render: ({ format, captionFormat, ...props }) =>
     renderPicker(props, format, captionFormat),

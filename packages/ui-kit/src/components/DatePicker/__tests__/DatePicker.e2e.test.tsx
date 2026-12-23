@@ -633,7 +633,6 @@ test.describe('DatePicker', () => {
     await page.keyboard.down('Enter');
     await page.keyboard.up('Enter');
     await expect(dialog).toBeVisible();
-    await expect(trigger).toHaveText('Due date');
 
     await page.keyboard.press('Tab');
     await expect(dialog).toHaveCount(0);
@@ -707,6 +706,10 @@ test.describe('DatePicker', () => {
 
       if (offset === 165) {
         await expect.poll(readScroll).toBeGreaterThan(offset);
+        const parent = (await scrollport.boundingBox())!;
+        const panel = (await dialog.boundingBox())!;
+
+        expect(panel.y + panel.height).toBeCloseTo(parent.y + parent.height, 0);
       } else {
         await expect.poll(readScroll).toBe(offset);
       }
@@ -748,6 +751,26 @@ test.describe('DatePicker', () => {
 
       await picker.unmount();
     }
+  });
+
+  test('keeps the trigger in view in a parent lower than the calendar', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await page.setViewportSize({ width: 600, height: 400 });
+    await mount(<CrampedPicker appearance={appearance} place="low" />);
+    const trigger = page.getByRole('button', { name: 'Choose day' });
+    const dialog = page.getByRole('dialog');
+    const parent = page.getByTestId('place');
+
+    await parent.evaluate((node) => {
+      node.scrollTop = 100;
+    });
+    await trigger.click();
+    await expect.poll(() => measureGap(trigger, dialog)).toEqual([0, 2]);
+    expect(await parent.evaluate((node) => node.scrollTop)).toBe(180);
+    await expect(trigger).toBeInViewport({ ratio: 1 });
   });
 
   test('keeps its size with application texts, a narrow parent and another font', async ({

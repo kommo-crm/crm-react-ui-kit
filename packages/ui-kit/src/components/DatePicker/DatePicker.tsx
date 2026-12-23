@@ -9,13 +9,17 @@ import type {
   RangeDraft,
   Selection,
 } from './DatePicker.props';
+/**
+ * The build names the stylesheet of a part after its file, so a second
+ * `Button.tsx` would take the public path `assets/Button.css` from `Button`.
+ */
+import { Button } from './components/Button/DatePickerButton';
+import { Content } from './components/Content/DatePickerContent';
+import { Icon } from './components/Icon/DatePickerIcon';
 import { Calendar } from './components/Calendar/Calendar';
-import { Content } from './components/Content/Content';
-import { usePickerPopup } from './usePickerPopup';
 import { Trigger } from './components/Trigger/Trigger';
-import { Button } from './components/Button/Button';
-import { Icon } from './components/Icon/Icon';
 import { Value } from './components/Value/Value';
+import { usePickerPopup } from './usePickerPopup';
 import { calendarBounds, isDay, isRange, selectionEnds } from './dates';
 
 import s from './DatePicker.module.css';

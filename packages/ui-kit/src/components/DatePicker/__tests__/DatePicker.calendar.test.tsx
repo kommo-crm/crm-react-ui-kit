@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom';
 import React, { useState } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import {
@@ -170,6 +170,81 @@ describe('DatePicker.Calendar', () => {
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 
+  it('counts the range limit in calendar days across months and years', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <DatePicker
+        {...base}
+        mode="range"
+        maxRangeDays={90}
+        defaultValue={{ start: '2026-12-31', end: '2026-12-31' }}
+      >
+        <DatePicker.Calendar />
+      </DatePicker>
+    );
+    await user.click(screen.getByRole('button', { name: '2026-12-31' }));
+
+    for (let month = 0; month < 3; month++) {
+      await user.click(screen.getByRole('button', { name: 'Next month' }));
+    }
+
+    expect(screen.getByRole('button', { name: '2027-03-30' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: '2027-03-31' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Next month' })).toBeDisabled();
+  });
+
+  it('drops a started range when the owner changes the value', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+    const view = (end: string) => (
+      <DatePicker
+        {...base}
+        mode="range"
+        value={{ start: '2026-10-06', end }}
+        onChange={onChange}
+      >
+        <DatePicker.Calendar />
+      </DatePicker>
+    );
+    const { rerender } = render(view('2026-10-10'));
+
+    await user.click(day(12));
+    rerender(view('2026-10-11'));
+    await user.click(day(20));
+    expect(onChange).not.toHaveBeenCalled();
+    await user.click(day(15));
+    expect(onChange.mock.calls).toEqual([
+      [{ start: '2026-10-15', end: '2026-10-20' }],
+    ]);
+  });
+
+  it('falls back to an empty selection, Monday and the default format on values outside the types', () => {
+    const view = (props: object, valueProps: object) => (
+      <DatePicker {...base} mode="range" {...props}>
+        <DatePicker.Button>
+          Period <DatePicker.Value {...valueProps} />
+        </DatePicker.Button>
+        <DatePicker.Calendar defaultVisibleDate="2026-10-06" />
+      </DatePicker>
+    );
+    const range = { start: '2026-10-06', end: '2026-10-10' };
+    const { rerender } = render(
+      view({ value: { start: range.end, end: range.start } }, {})
+    );
+
+    expect(screen.getByRole('button', { name: 'Period' })).toBeVisible();
+    expect(screen.queryAllByRole('gridcell', { selected: true })).toEqual([]);
+    rerender(view({ value: range, weekStart: 7 }, { format: 'D MMM' }));
+    expect(
+      screen.getByRole('button', { name: 'Period 06.10.2026 - 10.10.2026' })
+    ).toBeVisible();
+    expect(screen.getAllByRole('gridcell', { selected: true })).toHaveLength(5);
+    expect(screen.getByText('Mo').parentElement?.firstChild).toHaveTextContent(
+      'Mo'
+    );
+  });
+
   it('uses the configured week for Home and End', async () => {
     const onChange = jest.fn();
     const view = (weekStart: 0 | 1 | 6 | undefined) => (
@@ -194,7 +269,7 @@ describe('DatePicker.Calendar', () => {
       [6, 3, 9],
     ] as const) {
       rerender(view(start));
-      day(7).focus();
+      act(() => day(7).focus());
       await user.keyboard('{Home}');
       expect(day(first)).toHaveFocus();
       await user.keyboard('{End}');
@@ -204,7 +279,7 @@ describe('DatePicker.Calendar', () => {
     rerender(view(1));
     const previousDayButton = day(11);
 
-    previousDayButton.focus();
+    act(() => previousDayButton.focus());
     await user.keyboard('{Enter}');
     expect(onChange.mock.calls).toEqual([['2026-10-11']]);
     rerender(view(0));
@@ -262,6 +337,50 @@ describe('DatePicker.Calendar', () => {
     expect(day(16)).toHaveFocus();
   });
 
+  it('moves from the day that a press without a click has focused', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <DatePicker {...base} defaultValue="2026-10-06">
+        <DatePicker.Calendar />
+      </DatePicker>
+    );
+    await user.pointer([
+      { keys: '[MouseLeft>]', target: day(5) },
+      { keys: '[/MouseLeft]', target: document.body },
+    ]);
+    expect(day(5)).toHaveFocus();
+    await user.keyboard('{ArrowRight}');
+    expect(day(6)).toHaveFocus();
+  });
+
+  it.each<[string, string, string, number]>([
+    ['the value', '2026-11-05', '2026-11-20', 5],
+    ['maxDate', '2026-10-06', '2026-10-31', 6],
+  ])(
+    'moves focus from the month arrow to the active day when %s disables the arrow',
+    (_, value, maxDate, activeDay) => {
+      const view = (props: { value: string; maxDate: string }) => (
+        <DatePicker {...base} {...props}>
+          <DatePicker.Calendar />
+        </DatePicker>
+      );
+      const { rerender } = render(
+        view({ value: '2026-10-06', maxDate: '2026-11-20' })
+      );
+      const next = screen.getByRole('button', { name: 'Next month' });
+
+      act(() => next.focus());
+      rerender(view({ value, maxDate }));
+      expect(next).toBeDisabled();
+      expect(
+        screen.getByRole('button', {
+          name: `${value.slice(0, 7)}-0${activeDay}`,
+        })
+      ).toHaveFocus();
+    }
+  );
+
   it('keeps an inline range in the application until Done and drops a started one on Escape', async () => {
     const user = userEvent.setup();
     const handleApply = jest.fn();
@@ -305,7 +424,7 @@ describe('DatePicker.Calendar', () => {
     });
   });
 
-  describe('defaultVisibleDate', () => {
+  describe('with a fixed today', () => {
     const activeDay = () =>
       screen
         .getByRole('grid')
@@ -395,7 +514,7 @@ describe('DatePicker.Calendar', () => {
       ).toHaveLength('defaultValue' in props ? 1 : 0);
     });
 
-    it('gives way to the start of a selected range', () => {
+    it('opens on the start of a selected range before defaultVisibleDate', () => {
       render(
         <DatePicker
           {...base}
@@ -409,7 +528,7 @@ describe('DatePicker.Calendar', () => {
       expect(activeDay()).toBe('2026-01-10');
     });
 
-    it('is read on every opening of the popup and selects nothing', async () => {
+    it('reads defaultVisibleDate on every opening of the popup and selects nothing', async () => {
       const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       const onChange = jest.fn();
       const view = (date: string) => (
@@ -438,7 +557,7 @@ describe('DatePicker.Calendar', () => {
       expect(onChange.mock.calls).toEqual([['2027-02-10']]);
     });
 
-    it('is where an inline calendar returns after its value is reset', () => {
+    it('returns an inline calendar to defaultVisibleDate after its value is reset', () => {
       const view = (value: string | null) => (
         <DatePicker {...base} value={value}>
           <DatePicker.Calendar defaultVisibleDate="2026-10-06" />
