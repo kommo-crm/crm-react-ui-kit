@@ -31,10 +31,8 @@ const Item = forwardRef<HTMLLIElement, StepperItemProps>(
       );
     }
 
-    const currentIndex =
-      context.value === undefined ? -1 : context.values.indexOf(context.value);
-    const isCurrent = index === currentIndex;
-    const isCompleted = index < currentIndex;
+    const isCurrent = index === context.currentIndex;
+    const isCompleted = index < context.currentIndex;
     const isAvailable = isCompleted || context.visitedValues.includes(value);
     const ariaCurrent = isCurrent ? 'step' : undefined;
 
@@ -119,6 +117,7 @@ const StepperRender = (
     ? { value: valueProp, visitedValues: visitedValuesProp }
     : ownState;
   const values = getStepValues(children);
+  const currentIndex = value === undefined ? -1 : values.indexOf(value);
 
   const handleSelect = (nextValue: string) => {
     if (!isControlled) {
@@ -126,8 +125,7 @@ const StepperRender = (
        * Keeps the current step and the steps before it selectable after
        * a return to an earlier step.
        */
-      const passed =
-        value === undefined ? [] : values.slice(0, values.indexOf(value) + 1);
+      const passed = values.slice(0, currentIndex + 1);
 
       setOwnState({
         value: nextValue,
@@ -140,7 +138,7 @@ const StepperRender = (
 
   return (
     <StepperProvider
-      value={value}
+      currentIndex={currentIndex}
       values={values}
       visitedValues={visitedValues}
       isInteractive={!isControlled || Boolean(onChange)}

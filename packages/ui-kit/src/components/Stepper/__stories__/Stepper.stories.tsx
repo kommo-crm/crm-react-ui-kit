@@ -70,8 +70,8 @@ const meta = {
     visitedValues: { control: false },
     children: { control: false },
     steps: { table: { disable: true } },
-    defaultValue: { table: { disable: true } },
-    defaultVisitedValues: { table: { disable: true } },
+    defaultValue: { control: false },
+    defaultVisitedValues: { control: false },
   },
   render: ({ steps: items, onChange, ...props }: StoryArgs) => {
     const [, updateArgs] = useArgs();

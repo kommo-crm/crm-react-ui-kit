@@ -21,6 +21,11 @@ const heavyLabels = [
   'Line one\nLine two',
 ];
 const visited = ['0', '1', '2'];
+/**
+ * Frame widths narrower than the row: the labels would wrap or shrink in them
+ * if `Stepper` let them.
+ */
+const frameWidths: Partial<Record<Example, number>> = { long: 240, heavy: 120 };
 
 export const StepperExample = ({
   appearance,
@@ -49,7 +54,7 @@ export const StepperExample = ({
       <div
         style={{
           display: 'inline-block',
-          width: example === 'long' ? 240 : undefined,
+          width: frameWidths[example],
           padding: 6,
           backgroundColor: 'var(--crm-ui-kit-palette-background-primary)',
         }}

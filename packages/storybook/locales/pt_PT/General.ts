@@ -1,10 +1,4 @@
 export default {
-  'Read-only progress': 'Progresso só de leitura',
-  'Long step labels': 'Nomes de etapas longos',
-  'General information': 'Informações gerais',
-  'Review team preferences': 'Rever as preferências da equipa',
-  'Confirm the final details': 'Confirmar os detalhes finais',
-
   /**
    * Used in sidebar
    */
@@ -221,4 +215,13 @@ export default {
    * ScrollArea
    */
   'Long text': 'Texto longo',
+
+  /**
+   * Stepper
+   */
+  'Read-only progress': 'Progresso só de leitura',
+  'Long step labels': 'Nomes de etapas longos',
+  'General information': 'Informações gerais',
+  'Review team preferences': 'Rever as preferências da equipa',
+  'Confirm the final details': 'Confirmar os detalhes finais',
 };

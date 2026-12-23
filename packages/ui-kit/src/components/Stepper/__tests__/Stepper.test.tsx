@@ -292,12 +292,17 @@ describe('Stepper', () => {
       expect(onChange).not.toHaveBeenCalled();
       rerender(
         <form onSubmit={onSubmit}>
-          <Stepper theme={theme} value="c" onChange={onChange}>
+          <Stepper
+            theme={theme}
+            value="c"
+            visitedValues={['d']}
+            onChange={onChange}
+          >
             {items()}
           </Stepper>
         </form>
       );
-      await user.click(screen.getByText('3'));
+      await user.click(screen.getByText('4'));
       await user.click(
         screen.getAllByRole('listitem')[1].querySelector('svg') as Element
       );

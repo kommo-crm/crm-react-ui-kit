@@ -76,7 +76,7 @@ The root component. Renders an `ol` with `role="list"`; `ref`, `className` and t
 | `defaultVisitedValues` | `readonly string[]`       | `[]`    | Steps after `defaultValue` that can be selected from the first render, in uncontrolled mode |
 | `onChange`             | `(value: string) => void` | —       | Called with the selected step. Selecting the current step does not call it                  |
 
-`Stepper` is generic over the step values: with `value: 'plan' | 'details'`, `onChange` receives the same union.
+`Stepper` is generic over the step values and takes their type from `value` or `defaultValue`. A value typed as `'plan' | 'details'` gives `onChange` the same union. A string literal narrows the type to that one value: pass the union explicitly, `<Stepper<Step> defaultValue="plan">`. TypeScript does not check `Stepper.Item` values against the union: keep them in it yourself.
 
 ### [Stepper.Item](./Stepper.tsx)
 

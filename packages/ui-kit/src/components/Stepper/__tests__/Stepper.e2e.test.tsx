@@ -8,6 +8,15 @@ import { Platform } from '@ui-kit/lib/platform';
 
 import { StepperExample } from './Stepper.e2e-playground';
 
+/**
+ * Returns the top edge of each label and whether its text fits its box.
+ */
+const measureLabels = (labels: Element[]) =>
+  labels.map((label) => ({
+    top: label.getBoundingClientRect().top,
+    fits: label.scrollWidth <= label.clientWidth + 1,
+  }));
+
 test.describe('Stepper', () => {
   test.skip(
     ({ platform }) => platform !== Platform.WEB,
@@ -100,6 +109,11 @@ test.describe('Stepper', () => {
     );
     const first = content.getByRole('button').first();
 
+    /**
+     * The click gives the page focus: without it WebKit may skip the first
+     * Tab.
+     */
+    await page.mouse.click(1, 1);
     await page.keyboard.press('Tab');
     await expect(first).toBeFocused();
     await expect(first).toHaveCSS('outline-style', 'solid');
@@ -205,17 +219,13 @@ test.describe('Stepper', () => {
     const content = await mount(
       <StepperExample appearance={appearance} example="full" />
     );
-    const lastLabel = content.getByText('Review information');
-    const [label, frame] = await Promise.all([
-      lastLabel.boundingBox(),
-      content.boundingBox(),
-    ]);
+    const labels = await content
+      .locator('li > :last-child')
+      .evaluateAll(measureLabels);
 
-    if (!label || !frame) {
-      throw new Error('The frame and last label must be visible');
-    }
-
-    expect(label.x + label.width).toBeLessThanOrEqual(frame.x + frame.width);
+    expect(labels).toHaveLength(3);
+    expect(new Set(labels.map(({ top }) => top)).size).toBe(1);
+    expect(labels.every(({ fits }) => fits)).toBe(true);
     await expectScreenshotClippedToContent();
   });
 

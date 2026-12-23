@@ -114,9 +114,9 @@ export interface StepperItemProps
 
 export interface StepperContextProps {
   /**
-   * Value of the current step.
+   * Position of the current step in `values`; -1 — no step is current.
    */
-  value?: string;
+  currentIndex: number;
   /**
    * Values of all steps in display order.
    */
