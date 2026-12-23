@@ -142,17 +142,21 @@ export const Content = (props: ContentProps) => {
       return undefined;
     }
 
-    return positionList(box, () => {
-      if (
-        box.contains(document.activeElement) ||
-        focusedPart.current === document.activeElement
-      ) {
-        return;
-      }
+    return positionList(
+      box,
+      () => {
+        if (
+          box.contains(document.activeElement) ||
+          focusedPart.current === document.activeElement
+        ) {
+          return;
+        }
 
-      focusDefaultPart(box, listRef.current);
-    });
-  }, [isOpened, container, isSearchable]);
+        focusDefaultPart(box, listRef.current);
+      },
+      buttonRef.current
+    );
+  }, [isOpened, container, isSearchable, buttonRef]);
 
   useLayoutEffect(() => {
     const box = boxRef.current;

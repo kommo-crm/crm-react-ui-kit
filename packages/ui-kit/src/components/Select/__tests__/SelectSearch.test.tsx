@@ -23,6 +23,7 @@ import {
 
 import { type SelectItem } from '../Select.types';
 import { SelectRootTheme } from '../Select.theme';
+import { positionList } from '../components/List/positionList';
 import { createDefaultFilter } from '../utils/createDefaultFilter/createDefaultFilter';
 import { type SelectSearchProps } from '../components/Search';
 
@@ -35,6 +36,15 @@ afterEach(() => {
     jest.runOnlyPendingTimers();
   });
   jest.useRealTimers();
+});
+
+/**
+ * Calls the real placement and records its arguments.
+ */
+jest.mock('../components/List/positionList', () => {
+  const actual = jest.requireActual('../components/List/positionList');
+
+  return { ...actual, positionList: jest.fn(actual.positionList) };
 });
 
 const CURRENCIES: SelectItem[] = [
@@ -416,6 +426,16 @@ describe('Select.Search', () => {
       expect(getOptionTexts()).not.toContain('Not selected');
       expect(getOptionTexts()).toHaveLength(4);
     });
+  });
+
+  it('should place the panel by the button of its Select', () => {
+    render(<SearchSelect />);
+
+    expect(positionList).toHaveBeenCalledWith(
+      expect.any(HTMLElement),
+      expect.any(Function),
+      screen.getByRole('button', { name: 'Currency' })
+    );
   });
 
   it('should select the first found option on Enter right after typing', async () => {

@@ -39,6 +39,7 @@ const ItemList = forwardRef<L, ListProps>((props, ref) => {
     onChange = noop,
     hoveredIndex,
     value,
+    buttonRef,
   } = useSelectContext(LIST_DISPLAY_NAME);
 
   const { items, itemsMap } = useMemo(() => {
@@ -95,13 +96,15 @@ const ItemList = forwardRef<L, ListProps>((props, ref) => {
     const list = listRef.current;
 
     if (isOpened && popupRef.current && list) {
-      return positionList(popupRef.current, () =>
-        list.focus({ preventScroll: true })
+      return positionList(
+        popupRef.current,
+        () => list.focus({ preventScroll: true }),
+        buttonRef.current
       );
     }
 
     return undefined;
-  }, [isOpened, container]);
+  }, [isOpened, container, buttonRef]);
 
   return (
     <ListPortal container={container}>

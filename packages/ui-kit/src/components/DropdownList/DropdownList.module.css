@@ -32,6 +32,14 @@
   );
 }
 
+/**
+ * Chromium moves a tap to the nearest element that reacts to a pointer. Without
+ * a hover rule the track is not one, so a tap on it selects an option.
+ */
+.scroll_area > [data-orientation='vertical']:hover {
+  touch-action: none;
+}
+
 .list {
   margin: 0;
   padding: 0 var(--crm-ui-kit-list-padding-right) 0 0;

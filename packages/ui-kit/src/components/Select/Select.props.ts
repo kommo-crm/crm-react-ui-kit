@@ -93,7 +93,8 @@ export type SelectProps = {
 
 export type SelectContextProps = BaseSelectProps & {
   /**
-   * Trigger of this Select, used for focus and outside presses.
+   * Button of this Select: takes the focus back, anchors the list and
+   * tells outside presses from presses on the trigger.
    */
   buttonRef: React.RefObject<HTMLButtonElement>;
   /**
