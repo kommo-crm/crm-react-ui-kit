@@ -20,7 +20,7 @@ type El = HTMLInputElement;
 const DISPLAY_NAME = 'CheckboxesDropdown.CheckboxSelectAll';
 
 export const CheckboxSelectAll = forwardRef<El, CheckboxProps>((props, ref) => {
-  const { className, onClick, ...rest } = props;
+  const { className, ...rest } = props;
 
   const { selection, onToggleAll, isDisabled, isLoading } =
     useCheckboxesDropdownContext(DISPLAY_NAME);
@@ -42,15 +42,7 @@ export const CheckboxSelectAll = forwardRef<El, CheckboxProps>((props, ref) => {
   });
 
   if (rowState) {
-    return (
-      <RowCheckbox
-        {...rest}
-        ref={ref}
-        className={className}
-        onClick={onClick}
-        state={rowState}
-      />
-    );
+    return <RowCheckbox {...props} ref={ref} state={rowState} />;
   }
 
   return (
@@ -61,7 +53,6 @@ export const CheckboxSelectAll = forwardRef<El, CheckboxProps>((props, ref) => {
       isChecked={selection !== 'none'}
       checkedStyle={isIndeterminate ? 'indeterminate' : 'mark'}
       isDisabled={isDisabled || isLoading}
-      onClick={onClick}
       onChange={onToggleAll}
     />
   );

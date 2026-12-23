@@ -1,14 +1,12 @@
-import React, { forwardRef, useContext, useId, useMemo } from 'react';
+import React, { forwardRef, useMemo } from 'react';
 import cx from 'classnames';
-
-import { useSelectContext } from '@ui-kit/components/Select/Select.context';
-import { ItemSlotContext } from '@ui-kit/components/Select/components/Item/Item.context';
 
 import { useCheckboxesDropdownContext } from '../../CheckboxesDropdown.context';
 
-import { keepNestedControlKeys } from '../../utils/keepNestedControlKeys';
+import { type CheckboxesDropdownSelection } from '../../CheckboxesDropdown.types';
 
 import { RowCheckboxContext, type RowCheckboxState } from '../Checkbox';
+import { useOptionRow } from '../Item/useOptionRow';
 
 import { type SelectAllProps } from './SelectAll.props';
 
@@ -20,7 +18,7 @@ type El = HTMLLIElement;
 
 const DISPLAY_NAME = 'CheckboxesDropdown.SelectAll';
 
-const getAriaChecked = (selection: string) => {
+const getAriaChecked = (selection: CheckboxesDropdownSelection) => {
   if (selection === 'some') {
     return 'mixed';
   }
@@ -33,11 +31,6 @@ export const SelectAll = forwardRef<El, SelectAllProps>((props, ref) => {
     props;
 
   const { selection, onToggleAll } = useCheckboxesDropdownContext(DISPLAY_NAME);
-  const { hoveredIndex, onHoveredIndexChange } = useSelectContext(DISPLAY_NAME);
-
-  const slot = useContext(ItemSlotContext);
-  const rowId = useId();
-
   const checkboxState = useMemo<RowCheckboxState>(
     () => ({
       isChecked: selection !== 'none',
@@ -46,34 +39,14 @@ export const SelectAll = forwardRef<El, SelectAllProps>((props, ref) => {
     [selection]
   );
 
-  const handleClick = (event: React.MouseEvent<El>) => {
-    onClick?.(event);
-
-    if (event.defaultPrevented) {
-      return;
-    }
-
-    event.preventDefault();
-
-    if (slot) {
-      onHoveredIndexChange(slot.index);
-    }
-
-    onToggleAll();
-  };
-
-  /**
-   * The focus stays in the search field or in the list.
-   */
-  const handleMouseDown = (event: React.MouseEvent<El>) => {
-    onMouseDown?.(event);
-    event.preventDefault();
-  };
-
-  const handleKeyDown = (event: React.KeyboardEvent<El>) => {
-    onKeyDown?.(event);
-    keepNestedControlKeys(event);
-  };
+  const { id, isHovered, handleClick, handleMouseDown, handleKeyDown } =
+    useOptionRow({
+      displayName: DISPLAY_NAME,
+      onToggle: onToggleAll,
+      onClick,
+      onMouseDown,
+      onKeyDown,
+    });
 
   return (
     <li
@@ -82,12 +55,10 @@ export const SelectAll = forwardRef<El, SelectAllProps>((props, ref) => {
       className={cx(
         itemStyles.item,
         s.select_all,
-        {
-          [itemStyles.hovered]: slot !== null && slot.index === hoveredIndex,
-        },
+        { [itemStyles.hovered]: isHovered },
         className
       )}
-      id={slot?.id ?? rowId}
+      id={id}
       role="option"
       aria-checked={getAriaChecked(selection)}
       aria-selected={false}

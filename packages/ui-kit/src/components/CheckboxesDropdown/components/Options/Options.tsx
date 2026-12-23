@@ -1,4 +1,4 @@
-import React, { forwardRef, useContext } from 'react';
+import React, { forwardRef, useContext, useMemo } from 'react';
 import cx from 'classnames';
 
 import { OptionList } from '@ui-kit/components/Select/components/OptionList';
@@ -54,6 +54,11 @@ const SelectAllSlot = ({
  */
 const NO_SEARCH: SelectSearchState = { query: '', filter: null };
 
+const isSelectAllRow = (
+  row: React.ReactNode
+): row is React.ReactElement<{ item?: SelectItem }> =>
+  React.isValidElement(row) && row.type === SelectAll;
+
 export const Options = forwardRef<El, OptionsProps>((props, ref) => {
   const { children, className, ...rest } = props;
 
@@ -76,29 +81,28 @@ export const Options = forwardRef<El, OptionsProps>((props, ref) => {
       ? getOptionId(listId, hoveredIndex)
       : undefined;
 
-  const rows = React.Children.toArray(children);
-  const hasItems = rows.some(isOption);
-
   /**
    * The select all row is navigated and chosen as the first option. With
    * a query or without options it is gone: it acts on all options.
+   * The rows keep their identity between highlights, so the Select options
+   * part does not walk them again on every arrow key.
    */
-  const shownRows = rows.flatMap<React.ReactNode>((row) => {
-    if (
-      React.isValidElement<{ item?: SelectItem }>(row) &&
-      row.type === SelectAll
-    ) {
-      return hasQuery || !hasItems
-        ? []
-        : [
-            <SelectAllSlot key={row.key} item={SELECT_ALL_ITEM}>
-              {row}
-            </SelectAllSlot>,
-          ];
-    }
+  const shownRows = useMemo(() => {
+    const rows = React.Children.toArray(children);
+    const isSelectAllShown = !hasQuery && rows.some(isOption);
 
-    return [row];
-  });
+    return rows
+      .filter((row) => isSelectAllShown || !isSelectAllRow(row))
+      .map((row) =>
+        isSelectAllRow(row) ? (
+          <SelectAllSlot key={row.key} item={SELECT_ALL_ITEM}>
+            {row}
+          </SelectAllSlot>
+        ) : (
+          row
+        )
+      );
+  }, [children, hasQuery]);
 
   return (
     <SelectSearchStateContext.Provider value={searchState ?? NO_SEARCH}>

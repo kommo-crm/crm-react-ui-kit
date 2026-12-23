@@ -30,17 +30,13 @@ export const Arrow = forwardRef<El, ArrowProps>((props, ref) => {
 
   const { isLoading } = useCheckboxesDropdownContext(DISPLAY_NAME);
 
-  const getContent = () => {
-    if (isLoading) {
-      return <Spinner theme={spinnerTheme} />;
-    }
-
-    return children ?? <DropdownArrowIcon className={s.icon} />;
-  };
-
   return (
     <span {...rest} ref={ref} className={cx(s.arrow, className)} aria-hidden>
-      {getContent()}
+      {isLoading ? (
+        <Spinner theme={spinnerTheme} />
+      ) : (
+        (children ?? <DropdownArrowIcon className={s.icon} />)
+      )}
     </span>
   );
 });

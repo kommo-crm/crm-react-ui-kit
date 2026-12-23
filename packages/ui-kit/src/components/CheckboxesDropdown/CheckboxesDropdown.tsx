@@ -103,37 +103,51 @@ const CheckboxesDropdownRoot = forwardRef<El, CheckboxesDropdownProps>(
       [value]
     );
 
-    const selection = getSelection(selectedValues, items);
+    const selection = useMemo(
+      () => getSelection(selectedValues, items),
+      [selectedValues, items]
+    );
 
-    const commit = (next: SelectItem[]) => {
-      if (!isControlled) {
-        setOwnValue(next);
-      }
+    /**
+     * The handlers keep their identity while the value stays the same:
+     * the root renders on every highlighted row, and new handlers would
+     * render every part of the closed dropdown with it.
+     */
+    const commit = useCallback(
+      (next: SelectItem[]) => {
+        if (!isControlled) {
+          setOwnValue(next);
+        }
 
-      onChange(next);
-    };
+        onChange(next);
+      },
+      [isControlled, onChange]
+    );
 
-    const handleToggleItem = (item: SelectItem) => {
-      if (isDisabled) {
-        return;
-      }
+    const handleToggleItem = useCallback(
+      (item: SelectItem) => {
+        if (isDisabled) {
+          return;
+        }
 
-      if (selectedValues.has(item.value)) {
-        commit(value.filter((selected) => selected.value !== item.value));
+        if (selectedValues.has(item.value)) {
+          commit(value.filter((selected) => selected.value !== item.value));
 
-        return;
-      }
+          return;
+        }
 
-      /**
-       * The options part passes a copy of the item: the consumer gets
-       * the object it passed.
-       */
-      const original = items.find((option) => option.value === item.value);
+        /**
+         * The options part passes a copy of the item: the consumer gets
+         * the object it passed.
+         */
+        const original = items.find((option) => option.value === item.value);
 
-      commit([...value, original ?? item]);
-    };
+        commit([...value, original ?? item]);
+      },
+      [commit, isDisabled, items, selectedValues, value]
+    );
 
-    const handleToggleAll = () => {
+    const handleToggleAll = useCallback(() => {
       if (isDisabled) {
         return;
       }
@@ -143,7 +157,7 @@ const CheckboxesDropdownRoot = forwardRef<El, CheckboxesDropdownProps>(
       } else if (items.length > 0) {
         commit(items);
       }
-    };
+    }, [commit, isDisabled, items, selection]);
 
     /**
      * The options part of Select calls it on Enter and on a click: the row
