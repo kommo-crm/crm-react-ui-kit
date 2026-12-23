@@ -13,7 +13,11 @@ type I = HTMLInputElement;
 export const SuggestInput = forwardRef<I, SuggestInputProps>((props, ref) => {
   const { theme, isInvalid, invalidDescription, ...rest } = props;
 
-  const { fieldProps, completion } = useField(INPUT_DISPLAY_NAME, rest, ref);
+  const { fieldProps, completionProps } = useField(
+    INPUT_DISPLAY_NAME,
+    rest,
+    ref
+  );
 
   return (
     <>
@@ -23,9 +27,7 @@ export const SuggestInput = forwardRef<I, SuggestInputProps>((props, ref) => {
         isInvalid={isInvalid}
         invalidDescription={invalidDescription}
       />
-      {completion && (
-        <Completion fieldName={INPUT_DISPLAY_NAME} completion={completion} />
-      )}
+      {completionProps.completion && <Completion {...completionProps} />}
     </>
   );
 });

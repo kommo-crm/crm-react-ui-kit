@@ -4,6 +4,20 @@ type ListName =
   | Record<string, never>;
 
 /**
+ * Returns the text of a label without the completion, which a label around
+ * the field contains.
+ */
+const getLabelText = (label: HTMLLabelElement) => {
+  const copy = label.cloneNode(true) as HTMLLabelElement;
+
+  copy
+    .querySelectorAll('[aria-hidden="true"]')
+    .forEach((node) => node.remove());
+
+  return copy.textContent?.trim();
+};
+
+/**
  * Returns the accessible name of the list: the one of the field.
  */
 export const getListName = (input: HTMLInputElement | null): ListName => {
@@ -13,10 +27,11 @@ export const getListName = (input: HTMLInputElement | null): ListName => {
     return { 'aria-labelledby': labelledBy };
   }
 
-  const label =
+  const label = input?.labels?.[0];
+  const name =
     input?.getAttribute('aria-label') ||
-    input?.labels?.[0]?.textContent?.trim() ||
+    (label && getLabelText(label)) ||
     input?.placeholder;
 
-  return label ? { 'aria-label': label } : {};
+  return name ? { 'aria-label': name } : {};
 };

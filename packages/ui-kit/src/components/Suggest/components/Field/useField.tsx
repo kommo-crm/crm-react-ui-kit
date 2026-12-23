@@ -8,6 +8,7 @@ import React, {
   useLayoutEffect,
   useMemo,
   useRef,
+  useState,
 } from 'react';
 import cx from 'classnames';
 
@@ -20,6 +21,8 @@ import { getOptionId, useSuggestContext } from '../../Suggest.context';
 import { getCompletion } from '../../utils/findText';
 import { getItemText } from '../../utils/getItemText';
 import { getTabStops } from '../../utils/getTabStops';
+
+import { useFieldPress } from './useFieldPress';
 
 import s from './SuggestField.module.css';
 
@@ -52,8 +55,9 @@ export const useField = (
   const {
     isDisabled = false,
     isReadonly = false,
+    disabled = false,
+    readOnly = false,
     after,
-    placeholder,
     className,
     onFocus,
     onBlur,
@@ -73,7 +77,7 @@ export const useField = (
     listId,
     inputRef,
     panelRef,
-    frame,
+    isFieldClickRef,
     setFrame,
     scrollToOptionRef,
     setActiveIndex,
@@ -82,6 +86,7 @@ export const useField = (
     type,
     select,
     cancel,
+    settle,
     leave,
     sendPending,
   } = useSuggestContext(fieldName);
@@ -97,7 +102,7 @@ export const useField = (
     setFrame(inputRef.current?.parentElement ?? null);
   });
 
-  const isEditable = !isDisabled && !isReadonly;
+  const isEditable = !isDisabled && !isReadonly && !disabled && !readOnly;
 
   useLayoutEffect(() => {
     if (!isEditable) {
@@ -116,29 +121,28 @@ export const useField = (
   }, [isDisabled, inputRef]);
 
   /**
-   * A press on the icon or the spinner keeps the focus in the input: leaving it
-   * would end the edit.
+   * The open list handles a click outside itself. With a closed one a button
+   * that leaves the focus in the field would get the previous value under
+   * the new text.
    */
-  useLayoutEffect(() => {
-    if (!frame) {
-      return undefined;
-    }
+  useFieldPress({
+    isEnabled: isEditable,
+    inputRef,
+    rootClassName: s.field,
+    onClick: (isFieldClick) => {
+      const input = inputRef.current;
 
-    const handleMouseDown = (event: globalThis.MouseEvent) => {
-      const { target } = event;
+      isFieldClickRef.current = isFieldClick;
 
       if (
-        target instanceof Element &&
-        !target.closest('a, button, input, select, textarea, [tabindex]')
+        !isFieldClick &&
+        !isShown &&
+        input?.ownerDocument.activeElement === input
       ) {
-        event.preventDefault();
+        leave();
       }
-    };
-
-    frame.addEventListener('mousedown', handleMouseDown);
-
-    return () => frame.removeEventListener('mousedown', handleMouseDown);
-  }, [frame]);
+    },
+  });
 
   /**
    * Flag, the field keeps the focus while the window of the browser loses it:
@@ -206,14 +210,20 @@ export const useField = (
 
   /**
    * Without options Enter stays with the form, which gets the value
-   * without the text that was not selected.
+   * without the text that was not selected. A held key does not: its first
+   * press has selected an option or sent the query.
    */
   const handleEnter = (event: KeyboardEvent<I>) => {
-    if (sendPending()) {
+    if (event.repeat || sendPending()) {
       event.preventDefault();
     } else if (hasOptions) {
       event.preventDefault();
       select(activeIndex);
+    } else if (isWaiting) {
+      /**
+       * The list still opens with the answer.
+       */
+      settle();
     } else {
       leave();
     }
@@ -221,29 +231,37 @@ export const useField = (
 
   /**
    * The panel stands at the end of the page: Tab goes to a control
-   * of a state row, e.g. the link to try again.
+   * of a state row, e.g. the link to try again. Without it the list closes
+   * at once: the browser looks for the next control after the handler and would
+   * stop at the scrolled part of the list.
    */
   const handleTab = (event: KeyboardEvent<I>) => {
-    const stop = panelRef.current && getTabStops(panelRef.current)[0];
+    const stop =
+      !hasOptions && panelRef.current && getTabStops(panelRef.current)[0];
 
     if (stop) {
       event.preventDefault();
       stop.focus();
+    } else {
+      leave();
     }
   };
 
   const handleKeyDown = (event: KeyboardEvent<I>) => {
     onKeyDown?.(event);
 
-    if (
-      event.defaultPrevented ||
-      !isEditable ||
-      isComposingKey(event) ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey
-    ) {
+    if (event.defaultPrevented || !isEditable || isComposingKey(event)) {
+      return;
+    }
+
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+      /**
+       * Enter with a modifier selects nothing, yet it sends the form.
+       */
+      if (event.key === KeyboardKey.ENTER) {
+        leave();
+      }
+
       return;
     }
 
@@ -287,22 +305,28 @@ export const useField = (
       ? getCompletion(getItemText(activeItem), text)
       : '';
 
+  const [isCompletionFit, setIsCompletionFit] = useState(true);
+
   return {
-    completion,
+    completionProps: {
+      fieldName,
+      completion,
+      onFitChange: setIsCompletionFit,
+    },
     fieldProps: {
       'autoComplete': 'off',
       ...props,
       'ref': refs,
-      'className': cx(s.field, className),
+      'className': cx(
+        s.field,
+        { [s.completed]: completion && !text && isCompletionFit },
+        className
+      ),
       'value': text,
-      /**
-       * The completion stands in place of the placeholder.
-       */
-      'placeholder': completion && !text ? undefined : placeholder,
       'isPlaceholderVisibleOnFocus': true,
       'after': isLoading ? <Spinner theme={SpinnerPrimaryTheme} /> : after,
       'role': 'combobox',
-      'aria-expanded': isShown,
+      'aria-expanded': hasOptions,
       'aria-controls': hasOptions ? listId : undefined,
       'aria-activedescendant': activeItem
         ? getOptionId(listId, activeIndex)

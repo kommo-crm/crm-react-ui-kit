@@ -1,7 +1,8 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import cx from 'classnames';
 
+import { useLatestCallback } from '../../hooks/useLatestCallback';
 import { useSuggestContext } from '../../Suggest.context';
 
 import s from './SuggestCompletion.module.css';
@@ -15,6 +16,10 @@ interface CompletionProps {
    * Rest of the highlighted option after the text of the field.
    */
   completion: string;
+  /**
+   * Callback on a measurement: whether the completion fits the field.
+   */
+  onFitChange: (isFit: boolean) => void;
 }
 
 /**
@@ -27,6 +32,7 @@ const COPIED_STYLES = [
   'fontStyle',
   'letterSpacing',
   'lineHeight',
+  'textTransform',
   'paddingLeft',
   'paddingRight',
 ] as const;
@@ -36,7 +42,9 @@ const COPIED_STYLES = [
  * no place for it, so it goes into the frame of the field through a portal and
  * takes the box and the font of the input.
  */
-export const Completion = ({ fieldName, completion }: CompletionProps) => {
+export const Completion = (props: CompletionProps) => {
+  const { fieldName, completion, onFitChange } = props;
+
   const { text, frame, inputRef, themeClassName } =
     useSuggestContext(fieldName);
 
@@ -47,7 +55,7 @@ export const Completion = ({ fieldName, completion }: CompletionProps) => {
    * The text of a field that has scrolled does not start at its left edge,
    * so a completion that does not fit is hidden.
    */
-  useLayoutEffect(() => {
+  const place = useLatestCallback(() => {
     const node = ref.current;
     const textNode = textRef.current;
     const input = inputRef.current;
@@ -72,9 +80,29 @@ export const Completion = ({ fieldName, completion }: CompletionProps) => {
      */
     textNode.style.marginTop = `${Math.ceil((input.offsetHeight - textNode.offsetHeight) / 2)}px`;
 
-    node.style.visibility =
-      node.scrollWidth > node.clientWidth ? 'hidden' : 'visible';
+    const isFit = node.scrollWidth <= node.clientWidth;
+
+    node.style.visibility = isFit ? 'visible' : 'hidden';
+    onFitChange(isFit);
   });
+
+  useLayoutEffect(() => {
+    place();
+  });
+
+  useEffect(() => {
+    const input = inputRef.current;
+
+    if (!input) {
+      return undefined;
+    }
+
+    const observer = new ResizeObserver(place);
+
+    observer.observe(input);
+
+    return () => observer.disconnect();
+  }, [inputRef, place]);
 
   if (!frame) {
     return null;

@@ -48,6 +48,13 @@ export const useSuggestValue = (
   const [isQuery, setIsQuery] = useState(false);
 
   /**
+   * Flag, the user has changed the text since the last selection or exit.
+   * A text that differs for another reason, e.g. the consumer has set it, is
+   * a query but not an edit.
+   */
+  const isEditedRef = useRef(false);
+
+  /**
    * Flag, `onChange(null)` waits for the answer of the consumer: the next
    * render has a value of `null`, or the value that the consumer has kept.
    */
@@ -75,11 +82,13 @@ export const useSuggestValue = (
   };
 
   const typeText = (nextText: string) => {
+    isEditedRef.current = true;
     setIsQuery(true);
     changeText(nextText);
   };
 
   const selectItem = (item: SuggestItem) => {
+    isEditedRef.current = false;
     setIsQuery(false);
     changeText(getItemText(item));
     changeValue(item);
@@ -89,6 +98,7 @@ export const useSuggestValue = (
    * Drops the edit: the text of the selected option comes back.
    */
   const restoreText = () => {
+    isEditedRef.current = false;
     setIsQuery(false);
     changeText(selectedText);
   };
@@ -108,13 +118,13 @@ export const useSuggestValue = (
    * of the selected option leaves nothing selected.
    */
   const settleText = () => {
-    if (!isQuery) {
-      return;
-    }
+    const isEdited = isEditedRef.current;
+
+    isEditedRef.current = false;
 
     if (text === selectedText) {
       setIsQuery(false);
-    } else if (selected) {
+    } else if (isEdited && selected) {
       isNullAskedRef.current = true;
       changeValue(null);
       countNull();
@@ -152,6 +162,7 @@ export const useSuggestValue = (
     if (isTextControlled) {
       setIsQuery((isStillQuery) => isStillQuery && text !== selectedText);
     } else {
+      isEditedRef.current = false;
       setIsQuery(false);
       setOwnText(selectedText);
     }

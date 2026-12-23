@@ -224,6 +224,8 @@ A field with `isDisabled` loses the focus. Return it with `focus()` through `ref
 
 - A new `value` changes the text of the field, unless `inputValue` is controlled.
 - `value` that becomes `null` clears the text. The `null` that answers `onChange(null)` leaves it.
+- Set the new `value` in `onChange` itself, not after a request. A `value` that stays the same counts as a refusal and brings the text of the option back; a `null` that comes later clears the field.
+- A clear button in `after` needs a controlled `inputValue`: during an edit `value` can be `null` already, and only the text is left to clear.
 
 ## Theming
 
@@ -280,13 +282,13 @@ const LowSuggestTheme: SuggestThemeType = {
 ## Keyboard Navigation
 
 - **Arrow Down/Up**: Opens the list, then highlights the next/previous option, wrapping around at the ends
-- **Enter**: Selects the highlighted option and does not submit the form; with a closed list works as in a usual field
+- **Enter**: Selects the highlighted option and does not submit the form; with a closed list works as in a usual field. A held key does not submit the form
 - **Escape**: Closes the list and calls `preventDefault()`; with a closed list is left to the page
 - **Tab**: Closes the list without a selection. In a row with a link moves the focus to the link
 
 ## Accessibility
 
-- The field has the `combobox` role with `aria-expanded`, `aria-controls` and `aria-activedescendant`
+- The field has the `combobox` role with `aria-expanded`, `aria-controls` and `aria-activedescendant`. A list with a state row only is not expanded
 - The list has the `listbox` role and the name of the field, a group the `group` role named by its title, an option the `option` role
 - `Suggest.Empty` has the `status` role, `Suggest.Error` the `alert` role
 - The completion is hidden from screen readers

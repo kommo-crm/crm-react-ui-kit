@@ -94,6 +94,10 @@ export interface SuggestContextProps {
    */
   setFrame: (frame: HTMLElement | null) => void;
   /**
+   * Flag, the last click belongs to the field: it is not a click outside.
+   */
+  isFieldClickRef: MutableRefObject<boolean>;
+  /**
    * Scrolls the list to an option; null – the list is closed.
    */
   scrollToOptionRef: MutableRefObject<((index: number) => void) | null>;
@@ -126,8 +130,11 @@ export interface SuggestContextProps {
    */
   cancel: () => void;
   /**
-   * Closes the list and ends the edit: a text that was not selected leaves
-   * nothing selected.
+   * Ends the edit: a text that was not selected leaves nothing selected.
+   */
+  settle: () => void;
+  /**
+   * Closes the list and ends the edit.
    */
   leave: () => void;
   /**

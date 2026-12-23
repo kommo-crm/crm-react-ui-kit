@@ -81,6 +81,7 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
     inputRef,
     panelRef,
     frame,
+    isFieldClickRef,
     scrollToOptionRef,
     setList,
     setActiveIndex,
@@ -295,7 +296,7 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
       isFocusInsideRef.current = false;
       inputRef.current?.focus({ preventScroll: true });
       cancel();
-    } else {
+    } else if (!isFieldClickRef.current) {
       leave();
     }
   };

@@ -97,6 +97,24 @@ const getCompletion = () =>
   document.querySelector('span[aria-hidden="true"]')?.firstChild?.lastChild
     ?.textContent;
 
+const getFieldRoot = () => getField().closest('.field');
+
+/**
+ * Selects the text with the mouse and releases the button outside the field.
+ */
+const dragOutOfField = () => {
+  fireEvent.pointerDown(getField());
+  fireEvent.mouseDown(getField());
+  fireEvent.mouseUp(document.body);
+  fireEvent.click(document.body, { detail: 1 });
+};
+
+const notifyResize = () => {
+  const observers = jest.mocked(ResizeObserver).mock.calls;
+
+  observers.forEach(([notify]) => notify([], {} as ResizeObserver));
+};
+
 const FieldWrapper = ({ children }: { children: ReactNode }) => (
   <Suggest theme={SuggestPrimaryTheme}>{children}</Suggest>
 );
@@ -517,6 +535,53 @@ describe('Suggest text that is not selected', () => {
     expect(calls).toEqual([null, 'submit']);
   });
 
+  it('should report null before the form gets Shift+Enter', async () => {
+    const { onChange } = renderSuggest({ root: { defaultValue: NOVA } });
+
+    await userEvent.type(getField(), 'zzz');
+
+    expect(
+      fireEvent.keyDown(getField(), { key: 'Enter', shiftKey: true })
+    ).toBe(true);
+    expect(onChange.mock.calls).toEqual([[null]]);
+  });
+
+  it('should not send the form with a held Enter that has selected an option', async () => {
+    const { onChange } = renderSuggest();
+
+    await userEvent.click(getField());
+
+    expect(fireEvent.keyDown(getField(), { key: 'Enter' })).toBe(false);
+    expect(fireEvent.keyDown(getField(), { key: 'Enter', repeat: true })).toBe(
+      false
+    );
+    expect(onChange.mock.calls).toEqual([[NORTHWIND]]);
+  });
+
+  it('should report nothing when the user passes the field without an edit', async () => {
+    const { onChange, update } = renderSuggest({
+      root: { value: NOVA, inputValue: 'Nova' },
+    });
+
+    await userEvent.click(getField());
+    expect(getOptions()).toEqual(['Nova Logistics']);
+
+    await userEvent.tab();
+    expect(onChange).not.toHaveBeenCalled();
+
+    /**
+     * An edit is reported once, the next pass is not an edit.
+     */
+    await userEvent.type(getField(), 'x');
+    await userEvent.tab();
+    expect(onChange.mock.calls).toEqual([[null]]);
+
+    update({ root: { value: NOVA, inputValue: 'Nova' } });
+    await userEvent.click(getField());
+    await userEvent.tab();
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
   it('should bring the text of the selected option back on Escape', async () => {
     const { onChange, onInputValueChange } = renderSuggest({
       root: { value: NOVA },
@@ -608,6 +673,134 @@ describe('Suggest Escape and clicks outside', () => {
     expect(onChange.mock.calls).toEqual([[null]]);
   });
 
+  it('should end the edit on such a button when no option matches', async () => {
+    const onChange = jest.fn();
+    const handleClick = jest.fn(() => onChange('click'));
+
+    render(
+      <>
+        <Tree root={{ defaultValue: NOVA, onChange }} />
+        <button
+          type="button"
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={handleClick}
+        >
+          Save
+        </button>
+      </>
+    );
+
+    await userEvent.type(getField(), 'zzz');
+    expect(getOptions()).toEqual([]);
+
+    await userEvent.click(screen.getByText('Save'));
+    expect(onChange.mock.calls).toEqual([[null], ['click']]);
+  });
+
+  it.each([
+    ['an open list', 'no'],
+    ['a closed list', 'zzz'],
+  ])(
+    'should go on with the edit when a selection of the text ends outside, %s',
+    async (_, text) => {
+      const { onChange } = renderSuggest({ root: { defaultValue: NOVA } });
+
+      await userEvent.clear(getField());
+      await userEvent.type(getField(), text);
+
+      const options = getOptions();
+
+      dragOutOfField();
+
+      expect(getOptions()).toEqual(options);
+      expect(getField()).toHaveValue(text);
+      expect(onChange).not.toHaveBeenCalled();
+
+      /**
+       * The next click outside is an ordinary one.
+       */
+      await userEvent.click(document.body);
+      expect(getOptions()).toEqual([]);
+      expect(onChange.mock.calls).toEqual([[null]]);
+    }
+  );
+
+  it.each([
+    ['Suggest.Input', Suggest.Input, InputLightTheme],
+    ['Suggest.InlineInput', Suggest.InlineInput, InlineInputPrimaryTheme],
+  ])(
+    'should go on with the edit on a press on the icon of %s',
+    async (_, Field, theme) => {
+      const onChange = jest.fn();
+
+      render(
+        <div tabIndex={-1}>
+          <Suggest
+            theme={SuggestPrimaryTheme}
+            defaultValue={NOVA}
+            onChange={onChange}
+          >
+            <Field
+              theme={theme as never}
+              aria-label="Company"
+              after={<i>icon</i>}
+            />
+            <Suggest.List>{renderItems(ITEMS)}</Suggest.List>
+          </Suggest>
+        </div>
+      );
+
+      await userEvent.clear(getField());
+      await userEvent.type(getField(), 'no');
+      await userEvent.click(screen.getByText('icon'));
+
+      expect(getField()).toHaveFocus();
+      expect(getOptions()).toEqual(['Northwind Traders', 'Nova Logistics']);
+      expect(onChange).not.toHaveBeenCalled();
+    }
+  );
+
+  it('should close on Tab before the browser looks for the next control', async () => {
+    renderSuggest();
+
+    await userEvent.click(getField());
+    fireEvent.keyDown(getField(), { key: 'Tab' });
+
+    expect(getOptions()).toEqual([]);
+  });
+
+  it('should not stop at a control inside an option', async () => {
+    renderSuggest({
+      children: (
+        <Suggest.Item
+          item={{
+            value: 1,
+            title: 'Nova',
+            option: (
+              <span>
+                Nova <button type="button">Remove</button>
+              </span>
+            ),
+          }}
+        />
+      ),
+    });
+
+    await userEvent.click(getField());
+    await userEvent.tab();
+
+    expect(getOptions()).toEqual([]);
+    expect(screen.getByText('Next')).toHaveFocus();
+  });
+
+  it('should stay closed with the native readOnly', async () => {
+    renderSuggest({ field: { readOnly: true } });
+
+    await userEvent.click(getField());
+
+    expect(getOptions()).toEqual([]);
+  });
+
   it('should run the handlers of the consumer and respect preventDefault', async () => {
     const onFocus = jest.fn((event: React.FocusEvent) =>
       event.preventDefault()
@@ -675,7 +868,11 @@ describe('Suggest search', () => {
     });
 
     expect(screen.getByRole('status')).toHaveTextContent('Nothing found');
-    expect(getField()).toHaveAttribute('aria-expanded', 'true');
+
+    /**
+     * A state row is not a list of options.
+     */
+    expect(getField()).toHaveAttribute('aria-expanded', 'false');
     expect(getField()).not.toHaveAttribute('aria-controls');
   });
 
@@ -744,10 +941,15 @@ describe('Suggest highlight and autocomplete', () => {
 
     await userEvent.tab();
     expect(getCompletion()).toBe('Northwind Traders');
-    expect(getField()).not.toHaveAttribute('placeholder');
+    expect(getFieldRoot()).toHaveClass('completed');
+    /**
+     * The placeholder can be the only name of the field.
+     */
+    expect(getField()).toHaveAttribute('placeholder', 'Company');
 
     await userEvent.keyboard('NO');
     expect(getCompletion()).toBe('rthwind Traders');
+    expect(getFieldRoot()).not.toHaveClass('completed');
 
     await userEvent.keyboard('{ArrowDown}');
     expect(getCompletion()).toBe('va Logistics');
@@ -756,6 +958,31 @@ describe('Suggest highlight and autocomplete', () => {
     await userEvent.keyboard('harbo');
     expect(getHighlighted()).toBe('Blue Harbor');
     expect(getCompletion()).toBeUndefined();
+  });
+
+  it('should show the placeholder in place of a completion that does not fit', async () => {
+    const scrollWidth = jest
+      .spyOn(Element.prototype, 'scrollWidth', 'get')
+      .mockReturnValue(200);
+    const clientWidth = jest
+      .spyOn(Element.prototype, 'clientWidth', 'get')
+      .mockReturnValue(100);
+
+    renderSuggest({ root: { isAutocompleteEnabled: true } });
+    await userEvent.tab();
+
+    expect(getCompletion()).toBe('Northwind Traders');
+    expect(getFieldRoot()).not.toHaveClass('completed');
+
+    /**
+     * The field gets wider while the completion is shown.
+     */
+    scrollWidth.mockReturnValue(100);
+    act(notifyResize);
+    expect(getFieldRoot()).toHaveClass('completed');
+
+    scrollWidth.mockRestore();
+    clientWidth.mockRestore();
   });
 
   it('should not complete the text by default', async () => {
@@ -954,6 +1181,27 @@ describe('Suggest options from a server', () => {
       value: 'nort',
       option: 'nort found',
     });
+  });
+
+  it('should open with the answer after Enter in a closed list', async () => {
+    render(<Server />);
+    await focusField();
+    await typeText('nor');
+
+    /**
+     * The first press sends the query, the held key does not send the form.
+     */
+    expect(fireEvent.keyDown(getField(), { key: 'Enter' })).toBe(false);
+    expect(fireEvent.keyDown(getField(), { key: 'Enter', repeat: true })).toBe(
+      false
+    );
+    /**
+     * The next press works as in a usual field.
+     */
+    expect(fireEvent.keyDown(getField(), { key: 'Enter' })).toBe(true);
+
+    await wait(500);
+    expect(getOptions()).toEqual(['nor found']);
   });
 
   it('should wait for the options in a closed list that has the previous ones', async () => {
@@ -1365,6 +1613,37 @@ describe('Suggest accessible names', () => {
     const list = screen.getByRole('listbox', { name: 'Company name' });
 
     expect(getField()).toHaveAttribute('aria-controls', list.id);
+  });
+
+  it('should name the list after a label around the field with a completion', async () => {
+    render(
+      <label htmlFor="company">
+        Company
+        <Tree
+          root={{ isAutocompleteEnabled: true }}
+          field={{ 'id': 'company', 'aria-label': undefined }}
+        />
+      </label>
+    );
+
+    await userEvent.type(getField(), 'no');
+    await userEvent.keyboard('{ArrowDown}');
+
+    expect(getCompletion()).toBe('va Logistics');
+    expect(screen.getByRole('listbox')).toHaveAccessibleName('Company');
+  });
+
+  it('should name the list after the placeholder with a completion', async () => {
+    renderSuggest({
+      root: { isAutocompleteEnabled: true },
+      field: { 'aria-label': undefined },
+    });
+
+    await userEvent.click(getField());
+    await userEvent.keyboard('{ArrowDown}');
+
+    expect(getCompletion()).toBe('Blue Harbor');
+    expect(screen.getByRole('listbox')).toHaveAccessibleName('Company');
   });
 
   it('should give two fields different ids', async () => {

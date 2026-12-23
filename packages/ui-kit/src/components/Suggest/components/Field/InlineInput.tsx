@@ -14,7 +14,7 @@ export const SuggestInlineInput = forwardRef<I, SuggestInlineInputProps>(
   (props, ref) => {
     const { theme, isInvalid, invalidDescription, ...rest } = props;
 
-    const { fieldProps, completion } = useField(
+    const { fieldProps, completionProps } = useField(
       INLINE_INPUT_DISPLAY_NAME,
       rest,
       ref
@@ -28,12 +28,7 @@ export const SuggestInlineInput = forwardRef<I, SuggestInlineInputProps>(
           isInvalid={isInvalid}
           invalidDescription={invalidDescription}
         />
-        {completion && (
-          <Completion
-            fieldName={INLINE_INPUT_DISPLAY_NAME}
-            completion={completion}
-          />
-        )}
+        {completionProps.completion && <Completion {...completionProps} />}
       </>
     );
   }

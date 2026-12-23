@@ -4,6 +4,9 @@
 .completion {
   position: absolute;
 
+  display: block;
+  margin: 0;
+
   overflow: hidden;
   box-sizing: border-box;
 
@@ -14,6 +17,10 @@
 }
 
 .typed {
+  display: inline;
+  padding: 0;
+  margin: 0;
+
   visibility: hidden;
 
   font: inherit;
@@ -21,6 +28,8 @@
 
 .text {
   display: block;
+  padding: 0;
+  margin: 0;
 
   font: inherit;
   color: inherit;

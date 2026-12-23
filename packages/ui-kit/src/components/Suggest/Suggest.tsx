@@ -60,6 +60,7 @@ const SuggestRoot = (props: SuggestProps) => {
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const isFieldClickRef = useRef(false);
   const scrollToOptionRef = useRef<((index: number) => void) | null>(null);
 
   /**
@@ -123,6 +124,8 @@ const SuggestRoot = (props: SuggestProps) => {
     setIsOpen(false);
   });
 
+  const settle = useLatestCallback(settleText);
+
   const leave = useLatestCallback(() => {
     settleText();
     setIsOpen(false);
@@ -152,6 +155,7 @@ const SuggestRoot = (props: SuggestProps) => {
       panelRef={panelRef}
       frame={frame}
       setFrame={setFrame}
+      isFieldClickRef={isFieldClickRef}
       scrollToOptionRef={scrollToOptionRef}
       setList={setList}
       setActiveIndex={setActiveIndex}
@@ -160,6 +164,7 @@ const SuggestRoot = (props: SuggestProps) => {
       type={type}
       select={select}
       cancel={cancel}
+      settle={settle}
       leave={leave}
       sendPending={sendPending}
     >
