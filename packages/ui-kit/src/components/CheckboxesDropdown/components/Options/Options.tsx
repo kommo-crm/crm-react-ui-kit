@@ -79,7 +79,8 @@ export const Options = forwardRef<El, OptionsProps>((props, ref) => {
 
   /**
    * Without a search field the listbox holds the focus and points
-   * to the highlighted row itself.
+   * to the highlighted row itself. Relies on the id scheme of the Select
+   * options: if it changes, the screen reader no longer hears the row.
    */
   const activeDescendant =
     searchState === null &&

@@ -4,6 +4,8 @@ import { useContext, useId, useLayoutEffect, useRef } from 'react';
 import { useSelectContext } from '@ui-kit/components/Select/Select.context';
 import { ItemSlotContext } from '@ui-kit/components/Select/components/Item/Item.context';
 
+import { isTouchableDevice } from '@ui-kit/lib/utils';
+
 import { isNestedControl } from '../../utils/isNestedControl';
 import { keepNestedControlKeys } from '../../utils/keepNestedControlKeys';
 
@@ -40,13 +42,19 @@ const isFocusLost = () =>
   document.activeElement === null || document.activeElement === document.body;
 
 /**
- * Focuses the search field that controls the list, or the list.
+ * Focuses the search field that controls the list, otherwise the list, as
+ * the Select panel does on opening: on a touch device the list takes the
+ * focus, since the on-screen keyboard would cover it. Relies on the
+ * `aria-controls` of the Select search field: without it the list takes
+ * the focus.
  */
 const moveFocusToList = (list: HTMLElement) => {
   const root = list.getRootNode() as Document | ShadowRoot;
-  const field = root.querySelector<HTMLElement>(`[aria-controls="${list.id}"]`);
+  const field = isTouchableDevice()
+    ? null
+    : root.querySelector<HTMLElement>(`[aria-controls="${list.id}"]`);
 
-  (field ?? list).focus();
+  (field ?? list).focus({ preventScroll: true });
 };
 
 /**

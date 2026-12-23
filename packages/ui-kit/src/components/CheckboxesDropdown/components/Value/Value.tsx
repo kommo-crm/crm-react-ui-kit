@@ -1,4 +1,11 @@
-import React, { forwardRef, useEffect, useMemo, useRef } from 'react';
+import React, {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from 'react';
 import cx from 'classnames';
 
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
@@ -40,19 +47,37 @@ export const Value = forwardRef<El, ValueProps>((props, ref) => {
 
   const refs = useMemo(() => mergeRefs(buttonRef, ref), [buttonRef, ref]);
 
-  const wasOpenedRef = useRef(isOpened);
+  const isOpenedRef = useRef(isOpened);
 
   /**
-   * Closing the list returns the focus to the button, unless the focus
+   * Layout effects run before the cleanups of passive effects, so the
+   * cleanup below reads the state of the update that runs it.
+   */
+  useLayoutEffect(() => {
+    isOpenedRef.current = isOpened;
+  }, [isOpened]);
+
+  /**
+   * Returns the focus to the button after the list closes, unless the focus
    * has left the list for another element.
    */
-  useEffect(() => {
-    if (wasOpenedRef.current && !isOpened && !keepOutsideFocus.current) {
+  const returnFocus = useCallback(() => {
+    if (!isOpenedRef.current && !keepOutsideFocus.current) {
       buttonRef.current?.focus();
     }
+  }, [buttonRef, keepOutsideFocus]);
 
-    wasOpenedRef.current = isOpened;
-  }, [buttonRef, isOpened, keepOutsideFocus]);
+  /**
+   * The focus returns in the cleanup of the open list: React runs every
+   * cleanup of an update before its effects, so a list that opens in the
+   * same update takes the focus after it wherever it stands in the tree.
+   * StrictMode runs the cleanup of a list that stays open: the ref skips it.
+   */
+  useEffect(() => {
+    if (isOpened) {
+      return returnFocus;
+    }
+  }, [isOpened, returnFocus]);
 
   const rows = createValueDescriber(labels, maxVisibleValues)(value, selection);
 

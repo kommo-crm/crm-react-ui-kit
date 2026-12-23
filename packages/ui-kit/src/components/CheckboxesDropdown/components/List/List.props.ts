@@ -11,8 +11,9 @@ export interface ListProps {
    */
   children: React.ReactNode;
   /**
-   * Element to render the panel into, e.g. to get out of a parent with
-   * `overflow: hidden`. The panel stays over the border of the dropdown.
+   * Element to render the panel into, as `container` of `Select.List`.
+   * The panel takes its top, left and width from the nearest positioned
+   * ancestor there: the consumer places the container over the dropdown.
    */
   container?: Element | DocumentFragment | null;
   /**

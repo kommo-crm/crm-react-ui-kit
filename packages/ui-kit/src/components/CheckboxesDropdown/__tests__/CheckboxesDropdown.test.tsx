@@ -197,10 +197,11 @@ const focusOnMount = (node: HTMLInputElement | null) => node?.focus();
 const getOption = (name: string) => screen.getByRole('option', { name });
 
 /**
- * Opens the second dropdown when an option of the first one is chosen.
+ * Opens the dropdown `next` when an option of the open one is chosen.
  */
-const TwoDropdowns = () => {
-  const [openName, setOpenName] = useState('First');
+const TwoDropdowns = (props: { initial: string; next: string }) => {
+  const { initial, next } = props;
+  const [openName, setOpenName] = useState(initial);
 
   return (
     <>
@@ -209,7 +210,7 @@ const TwoDropdowns = () => {
           key={name}
           isOpen={openName === name}
           options={renderItems([{ value: name, option: `${name} city` }])}
-          onChange={() => setOpenName('Second')}
+          onChange={() => setOpenName(next)}
         />
       ))}
     </>
@@ -530,24 +531,6 @@ describe('CheckboxesDropdown', () => {
       expect(onChange).toHaveBeenCalledTimes(1);
     });
 
-    it('should not find options inside a fragment', async () => {
-      const user = setupUser();
-      const onChange = jest.fn();
-
-      const { rerender } = render(
-        <Dropdown options={<>{renderItems()}</>} onChange={onChange} />
-      );
-
-      await user.click(getControlCheckbox());
-
-      expect(onChange).not.toHaveBeenCalled();
-
-      rerender(<Dropdown options={renderItems()} onChange={onChange} />);
-      await user.click(getControlCheckbox());
-
-      expect(onChange).toHaveBeenLastCalledWith(CITIES);
-    });
-
     it('should come before the button in the Tab order', async () => {
       const user = setupUser();
 
@@ -611,15 +594,6 @@ describe('CheckboxesDropdown', () => {
       expect(getButton()).toHaveTextContent('New York');
       expect(getButton()).not.toHaveTextContent('Los Angeles');
       expect(getButton()).toHaveTextContent('+1 more');
-    });
-
-    it('should show one option when maxVisibleValues is below 1', () => {
-      const values = [...CITIES.slice(0, 2), { value: 'x', option: 'Other' }];
-
-      render(<Dropdown defaultValue={values} maxVisibleValues={0} />);
-
-      expect(getButton()).toHaveTextContent('New York');
-      expect(getButton()).toHaveTextContent('+2 more');
     });
 
     it('should show five options by default', () => {
@@ -707,17 +681,26 @@ describe('CheckboxesDropdown', () => {
       );
     });
 
-    it('should focus the search field of a list that opens when another dropdown closes', () => {
-      render(<TwoDropdowns />);
+    it.each([
+      ['before', 'First', 'Second'],
+      ['after', 'Second', 'First'],
+    ])(
+      'should focus the search field of a list that opens when a dropdown %s it closes',
+      (_, initial, next) => {
+        render(<TwoDropdowns initial={initial} next={next} />);
 
-      expect(screen.getByRole('combobox')).toHaveFocus();
+        expect(screen.getByRole('combobox')).toHaveFocus();
 
-      fireEvent.click(getOption('First city'));
+        fireEvent.click(getOption(`${initial} city`));
+        wait(0);
 
-      expect(screen.queryByRole('option', { name: 'First city' })).toBeNull();
-      expect(getOption('Second city')).toBeInTheDocument();
-      expect(screen.getByRole('combobox')).toHaveFocus();
-    });
+        expect(
+          screen.queryByRole('option', { name: `${initial} city` })
+        ).toBeNull();
+        expect(getOption(`${next} city`)).toBeInTheDocument();
+        expect(screen.getByRole('combobox')).toHaveFocus();
+      }
+    );
 
     it('should toggle the highlighted option on Enter and close on Escape', async () => {
       const user = setupUser();

@@ -59,7 +59,8 @@ const NO_HOVERED_INDEX = -1;
 /**
  * Checks that the key toggles the highlighted row: Enter in the search field
  * or in the list, Space only in the list. A field inside an option keeps
- * its keys.
+ * its keys. Relies on the roles Select gives its search field and list: if
+ * they change, a held key toggles the row again on each repeat.
  */
 const isToggleKey = (event: React.KeyboardEvent) => {
   const { target, key } = event;
@@ -193,8 +194,10 @@ const CheckboxesDropdownRoot = forwardRef<El, CheckboxesDropdownProps>(
     }, [commit, isDisabled, items, selection]);
 
     /**
-     * The options part of Select calls it on Enter and on a click: the row
-     * of select all comes with its own value.
+     * The options part of Select calls it on Enter, and on Space in a list
+     * without a search field; a click goes to the row itself. The row of
+     * select all comes with its own value. If Select stops calling it on
+     * these keys, the keyboard no longer toggles the rows.
      */
     const handleSelectChange = (item: SelectItem) => {
       if (item.value === SELECT_ALL_VALUE) {
