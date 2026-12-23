@@ -648,14 +648,14 @@ test.describe('Pill Measurements', () => {
     await mount(
       <PillPlaygroundItem
         appearance={appearance}
-        props={CHANNEL_TAG}
+        props={{ ...CHANNEL_TAG, color: '#10599D' }}
         theme={SolidTheme}
       />
     );
 
     const pill = page.getByTestId(TEST_ID);
 
-    await expect(pill.locator('span')).toHaveCSS('color', 'rgb(54, 59, 68)');
+    await expect(pill.locator('span')).toHaveCSS('color', 'rgb(16, 89, 157)');
     await expect(pill).toHaveCSS('border-top-color', TRANSPARENT);
   });
 
