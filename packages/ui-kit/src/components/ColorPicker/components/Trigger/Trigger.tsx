@@ -28,15 +28,29 @@ export const Trigger = forwardRef<HTMLElement, ColorPickerTriggerProps>(
         onKeyDown={(event) => {
           onKeyDown?.(event);
 
-          if (
-            !event.defaultPrevented &&
-            !event.nativeEvent.isComposing &&
-            event.altKey &&
-            event.key === KeyboardKey.ARROW_DOWN &&
-            !open
-          ) {
+          const { isComposing, keyCode } = event.nativeEvent;
+
+          if (event.defaultPrevented || isComposing) {
+            return;
+          }
+
+          if (event.altKey && event.key === KeyboardKey.ARROW_DOWN && !open) {
             event.preventDefault();
             requestOpen(true);
+          }
+
+          /**
+           * A click on an editable trigger keeps the focus in it, so Popup
+           * does not receive this Escape.
+           */
+          if (
+            event.key === KeyboardKey.ESCAPE &&
+            keyCode !== 229 &&
+            open &&
+            isEditable(event.currentTarget)
+          ) {
+            event.preventDefault();
+            requestOpen(false);
           }
         }}
         onClick={(event) => {

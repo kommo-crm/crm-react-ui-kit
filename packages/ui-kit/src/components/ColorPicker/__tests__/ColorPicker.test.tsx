@@ -995,6 +995,103 @@ describe('ColorPicker', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
+  it('closes on Escape in an editable trigger and keeps its focus and text', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+    const onOpenChange = jest.fn();
+
+    render(
+      <ColorPicker
+        theme={ColorPickerPrimaryTheme}
+        onChange={onChange}
+        onOpenChange={onOpenChange}
+      >
+        <ColorPicker.Trigger>
+          <input aria-label="Color" defaultValue="Accent" />
+        </ColorPicker.Trigger>
+        <ColorPicker.Content>
+          <ColorPicker.Controls />
+        </ColorPicker.Content>
+      </ColorPicker>
+    );
+    const field = screen.getByRole('textbox', { name: 'Color' });
+
+    await user.click(field);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(field).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(field).toHaveFocus();
+    expect(field).toHaveValue('Accent');
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('keeps the popup open on Escape the consumer prevents on an editable trigger', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <ColorPicker theme={ColorPickerPrimaryTheme}>
+        <ColorPicker.Trigger onKeyDown={(event) => event.preventDefault()}>
+          <input aria-label="Color" />
+        </ColorPicker.Trigger>
+        <ColorPicker.Content>
+          <ColorPicker.Controls />
+        </ColorPicker.Content>
+      </ColorPicker>
+    );
+
+    await user.click(screen.getByRole('textbox', { name: 'Color' }));
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('keeps the popup open on Escape in a button trigger, as Select does', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <ColorPicker theme={ColorPickerPrimaryTheme}>
+        <ColorPicker.Trigger>
+          <button type="button">Color</button>
+        </ColorPicker.Trigger>
+        <ColorPicker.Content>
+          <ColorPicker.Controls />
+        </ColorPicker.Content>
+      </ColorPicker>
+    );
+    const button = screen.getByRole('button', { name: 'Color' });
+
+    await user.click(button);
+    act(() => button.focus());
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('leaves Escape to the page when the popup of an editable trigger is closed', async () => {
+    const user = userEvent.setup();
+    const onPageKeyDown = jest.fn(
+      (event: KeyboardEvent) => event.defaultPrevented
+    );
+
+    render(
+      <ColorPicker theme={ColorPickerPrimaryTheme}>
+        <ColorPicker.Trigger>
+          <input aria-label="Color" />
+        </ColorPicker.Trigger>
+        <ColorPicker.Content>
+          <ColorPicker.Controls />
+        </ColorPicker.Content>
+      </ColorPicker>
+    );
+    document.addEventListener('keydown', onPageKeyDown);
+
+    act(() => screen.getByRole('textbox', { name: 'Color' }).focus());
+    await user.keyboard('{Escape}');
+    document.removeEventListener('keydown', onPageKeyDown);
+    expect(onPageKeyDown).toHaveBeenCalledTimes(1);
+    expect(onPageKeyDown).toHaveReturnedWith(false);
+  });
+
   it('links the trigger to the popup by its id', async () => {
     const user = userEvent.setup();
     const page = (id?: string) => (
