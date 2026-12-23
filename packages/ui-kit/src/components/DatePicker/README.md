@@ -97,7 +97,7 @@ The prop sets the visible month and the day that takes focus. It selects nothing
 
 ## Content and keyboard
 
-Place one trigger and one popup in the same root. Supply `isOpen` and `onOpenChange` to control visibility or `isDefaultOpen` to start open. The non-modal dialog aligns to the trigger with a 2 px gap. It prefers the space below, then the space above. When neither side fits the whole calendar, it opens below and scrolls the nearest scrollable container as far as needed and available.
+Place one trigger and one popup in the same root. Keep `DatePicker.Content` rendered while the popup is closed: without it the trigger does not open anything. Supply `isOpen` and `onOpenChange` to control visibility or `isDefaultOpen` to start open. The non-modal dialog aligns to the trigger with a 2 px gap. It prefers the space below, then the space above. When neither side fits the whole calendar, it opens below and scrolls the nearest scrollable container as far as needed and available.
 
 The popup is rendered at the end of the body with `position: fixed` and without a `z-index`. When the picker stands inside a layer that has one, such as a modal, pass a higher value through `className` or `style`:
 
@@ -107,7 +107,7 @@ The popup is rendered at the end of the body with `position: fixed` and without 
 </DatePicker.Content>
 ```
 
-Enter or Space opens the calendar. Arrow keys move by day or week, Home and End move to the bounds of the configured week, and Page Up and Page Down change the month. Selecting a date or completing a range closes the popup. Escape discards an unfinished range and restores focus to the trigger. Clicking outside dismisses the calendar and leaves focus with the clicked control. A modal around the picker receives the same Escape and the same click, so a press of Escape or a click on the backdrop can close both. An inline calendar stays visible after selection.
+Enter, Space or Alt+Arrow Down opens the calendar. Arrow keys move by day or week, Home and End move to the bounds of the configured week, and Page Up and Page Down change the month. Selecting a date or completing a range closes the popup. Escape discards an unfinished range and restores focus to the trigger. Clicking outside dismisses the calendar and leaves focus with the clicked control. A modal around the picker receives the same Escape and the same click, so a press of Escape or a click on the backdrop can close both. A click on the `<label>` of an open field closes the calendar and opens it again, as in `Select`. An inline calendar stays visible after selection.
 
 Tab from the last control of the popup closes it and moves focus to the control that follows the trigger on the page. Shift+Tab from the first control closes it and focuses the trigger.
 

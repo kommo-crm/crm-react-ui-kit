@@ -9,6 +9,8 @@ import React, {
 } from 'react';
 import cx from 'classnames';
 
+import { KeyboardKey } from '@ui-kit/lib/keyboard';
+
 import type { DatePickerWeekStart } from '../../DatePicker.props';
 import { InDatePickerContent, useDatePicker } from '../../DatePicker.context';
 import {
@@ -35,21 +37,21 @@ const keyboardTarget = (
   weekStart: DatePickerWeekStart
 ) => {
   switch (key) {
-    case 'ArrowRight':
+    case KeyboardKey.ARROW_RIGHT:
       return offsetDay(day, 1);
-    case 'ArrowLeft':
+    case KeyboardKey.ARROW_LEFT:
       return offsetDay(day, -1);
-    case 'ArrowDown':
+    case KeyboardKey.ARROW_DOWN:
       return offsetDay(day, 7);
-    case 'ArrowUp':
+    case KeyboardKey.ARROW_UP:
       return offsetDay(day, -7);
-    case 'Home':
+    case KeyboardKey.HOME:
       return startOfWeek(day, weekStart);
-    case 'End':
+    case KeyboardKey.END:
       return offsetDay(startOfWeek(day, weekStart), 6);
-    case 'PageUp':
+    case KeyboardKey.PAGE_UP:
       return offsetMonth(day, -1);
-    case 'PageDown':
+    case KeyboardKey.PAGE_DOWN:
       return offsetMonth(day, 1);
     default:
       return undefined;
@@ -167,7 +169,7 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
         return;
       }
 
-      if (event.repeat && event.key === 'Enter') {
+      if (event.repeat && event.key === KeyboardKey.ENTER) {
         /**
          * Ignores auto-repeat: the first press already opened the popup or
          * selected a day, and the repeats would select the focused day again.
@@ -177,23 +179,27 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
         return;
       }
 
-      if (event.key === 'Escape' && pending && !inPopup) {
+      if (event.key === KeyboardKey.ESCAPE && pending && !inPopup) {
         event.preventDefault();
         setPending(null);
 
         return;
       }
 
-      const target = event.target;
-
-      if (
-        !(target instanceof HTMLButtonElement) ||
-        !isDay(target.dataset.day)
-      ) {
+      if (event.altKey || event.ctrlKey || event.metaKey) {
         return;
       }
 
-      const next = keyboardTarget(target.dataset.day, event.key, weekStart);
+      /**
+       * A click on an unavailable day leaves focus on the grid itself.
+       */
+      const origin =
+        event.target === event.currentTarget
+          ? active
+          : (event.target as HTMLElement).dataset.day;
+      const next = isDay(origin)
+        ? keyboardTarget(origin, event.key, weekStart)
+        : undefined;
 
       if (!next) {
         return;
@@ -289,7 +295,7 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
               isToday && s.today
             )}
             aria-label={day}
-            aria-current={isToday ? 'date' : undefined}
+            aria-current={day === today ? 'date' : undefined}
             disabled={disabled}
             tabIndex={!disabled && day === active ? 0 : -1}
             onClick={() => select(day)}

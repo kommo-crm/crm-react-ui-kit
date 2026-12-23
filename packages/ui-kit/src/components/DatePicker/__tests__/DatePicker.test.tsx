@@ -1,10 +1,14 @@
 import React from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
-import { DatePicker, DatePickerPrimaryTheme } from '..';
+import {
+  DatePicker,
+  DatePickerPrimaryTheme,
+  type DatePickerThemeType,
+} from '..';
 
 import { ENGLISH_LABELS } from './DatePicker.labels';
 
@@ -14,6 +18,17 @@ const wrapper = ({ children }: React.PropsWithChildren) => (
     labels={ENGLISH_LABELS}
     defaultValue="2024-02-29"
   >
+    {children}
+  </DatePicker>
+);
+
+const openWrapper = ({ children }: React.PropsWithChildren) => (
+  <DatePicker
+    theme={DatePickerPrimaryTheme}
+    labels={ENGLISH_LABELS}
+    isDefaultOpen
+  >
+    <DatePicker.Trigger>Open</DatePicker.Trigger>
     {children}
   </DatePicker>
 );
@@ -51,6 +66,303 @@ describe('DatePicker', () => {
     displayName: 'DatePicker.Calendar',
     props: {},
     wrapper,
+  });
+
+  itFollowsComponentContract({
+    component: DatePicker.Content,
+    displayName: 'DatePicker.Content',
+    props: { children: null },
+    wrapper: openWrapper,
+  });
+
+  it('should pass ref, className and rest props to DatePicker.Trigger', () => {
+    const ref = React.createRef<HTMLButtonElement>();
+
+    render(
+      <DatePicker.Trigger ref={ref} className="custom" data-custom="">
+        Open
+      </DatePicker.Trigger>,
+      { wrapper }
+    );
+    const trigger = screen.getByRole('button', { name: 'Open' });
+
+    expect(ref.current).toBe(trigger);
+    expect(trigger).toHaveClass('custom');
+    expect(trigger).toHaveAttribute('data-custom');
+  });
+
+  it('opens on Alt+Arrow Down unless the consumer cancels the key', async () => {
+    const user = userEvent.setup();
+    const handleKeyDown = jest.fn();
+
+    render(
+      <DatePicker theme={DatePickerPrimaryTheme} labels={ENGLISH_LABELS}>
+        <DatePicker.Trigger onKeyDown={handleKeyDown}>Open</DatePicker.Trigger>
+        <DatePicker.Content>
+          <DatePicker.Calendar />
+        </DatePicker.Content>
+      </DatePicker>
+    );
+    handleKeyDown.mockImplementation((event: React.KeyboardEvent) =>
+      event.preventDefault()
+    );
+    screen.getByRole('button', { name: 'Open' }).focus();
+    await user.keyboard('{Alt>}{ArrowDown}{/Alt}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    handleKeyDown.mockReset();
+    await user.keyboard('{Alt>}{ArrowDown}{/Alt}');
+    expect(handleKeyDown).toHaveBeenCalled();
+    expect(screen.getByRole('dialog')).toBeVisible();
+  });
+
+  it('opens only while the trigger is enabled', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = jest.fn();
+    const field = (isDisabled: boolean) => (
+      <DatePicker
+        theme={DatePickerPrimaryTheme}
+        labels={ENGLISH_LABELS}
+        onOpenChange={onOpenChange}
+      >
+        <DatePicker.Trigger disabled={isDisabled}>Open</DatePicker.Trigger>
+        <DatePicker.Content>
+          <DatePicker.Calendar />
+        </DatePicker.Content>
+      </DatePicker>
+    );
+    const { rerender } = render(field(true));
+
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    expect(onOpenChange).not.toHaveBeenCalled();
+    rerender(field(false));
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    expect(onOpenChange.mock.calls).toEqual([[true]]);
+  });
+
+  it('keeps the popup and the started range when the format changes', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+    const field = (format: 'DD.MM.YYYY' | 'MM/DD/YYYY') => (
+      <DatePicker
+        mode="range"
+        theme={DatePickerPrimaryTheme}
+        labels={ENGLISH_LABELS}
+        defaultValue={{ start: '2026-10-06', end: '2026-10-10' }}
+        onChange={onChange}
+      >
+        <DatePicker.Trigger>
+          <DatePicker.Value format={format} />
+        </DatePicker.Trigger>
+        <DatePicker.Content>
+          <DatePicker.Calendar />
+        </DatePicker.Content>
+      </DatePicker>
+    );
+    const { rerender } = render(field('DD.MM.YYYY'));
+
+    await user.click(
+      screen.getByRole('button', { name: '06.10.2026 - 10.10.2026' })
+    );
+    await user.click(screen.getByRole('button', { name: '2026-10-12' }));
+    rerender(field('MM/DD/YYYY'));
+    expect(
+      screen.getByRole('button', { name: '10/06/2026 - 10/10/2026' })
+    ).toBeVisible();
+    expect(onChange).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: '2026-10-15' }));
+    expect(onChange.mock.calls).toEqual([
+      [{ start: '2026-10-12', end: '2026-10-15' }],
+    ]);
+  });
+
+  it('selects a range across the New Year', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <DatePicker
+        mode="range"
+        theme={DatePickerPrimaryTheme}
+        labels={ENGLISH_LABELS}
+        defaultValue={{ start: '2026-12-30', end: '2026-12-30' }}
+      >
+        <DatePicker.Button>
+          <DatePicker.Value />
+        </DatePicker.Button>
+        <DatePicker.Calendar />
+      </DatePicker>
+    );
+    await user.click(screen.getByRole('button', { name: '2026-12-30' }));
+    await user.click(screen.getByRole('button', { name: 'Next month' }));
+    await user.click(screen.getByRole('button', { name: '2027-01-02' }));
+    expect(
+      screen.getByRole('button', { name: '30.12.2026 - 02.01.2027' })
+    ).toBeVisible();
+    expect(
+      screen.getByRole('button', { name: '2027-01-01' }).parentElement
+    ).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('keeps two pickers with the same date apart', async () => {
+    const user = userEvent.setup();
+    const field = (name: string) => (
+      <DatePicker
+        theme={DatePickerPrimaryTheme}
+        labels={ENGLISH_LABELS}
+        defaultValue="2026-10-06"
+      >
+        <DatePicker.Trigger asChild>
+          <DatePicker.Button aria-label={name}>
+            <DatePicker.Value />
+          </DatePicker.Button>
+        </DatePicker.Trigger>
+        <DatePicker.Content aria-label={`${name} calendar`}>
+          <DatePicker.Calendar />
+        </DatePicker.Content>
+      </DatePicker>
+    );
+
+    render(field('First'));
+    render(field('Second'));
+    const first = screen.getByRole('button', { name: 'First' });
+    const second = screen.getByRole('button', { name: 'Second' });
+
+    await user.click(first);
+    expect(first).toHaveAttribute(
+      'aria-controls',
+      screen.getByRole('dialog', { name: 'First calendar' }).id
+    );
+    expect(second).toHaveAttribute('aria-expanded', 'false');
+    await user.click(screen.getByRole('button', { name: '2026-10-12' }));
+    expect(first).toHaveAccessibleDescription('12.10.2026');
+    expect(second).toHaveAccessibleDescription('06.10.2026');
+  });
+
+  it('gives an open popup the updated theme of its own root', () => {
+    const field = (theme: DatePickerThemeType) => (
+      <>
+        <DatePicker
+          theme={theme}
+          labels={ENGLISH_LABELS}
+          isDefaultOpen
+          data-testid="root"
+        >
+          <DatePicker.Trigger>Open</DatePicker.Trigger>
+          <DatePicker.Content>
+            <DatePicker.Calendar />
+          </DatePicker.Content>
+        </DatePicker>
+        <DatePicker
+          theme={DatePickerPrimaryTheme}
+          labels={ENGLISH_LABELS}
+          data-testid="other"
+        >
+          {null}
+        </DatePicker>
+      </>
+    );
+    const { rerender } = render(field(DatePickerPrimaryTheme));
+    const width = (element: HTMLElement) =>
+      getComputedStyle(element).getPropertyValue(
+        '--crm-ui-kit-date-picker-calendar-width'
+      );
+
+    expect(width(screen.getByRole('dialog'))).toBe('239px');
+    rerender(
+      field({
+        ...DatePickerPrimaryTheme,
+        '--crm-ui-kit-date-picker-calendar-width': '300px',
+      })
+    );
+    expect(width(screen.getByRole('dialog'))).toBe('300px');
+    expect(width(screen.getByTestId('other'))).toBe('239px');
+  });
+
+  it('moves Tab from the grid to the active day after a click on an unavailable day', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <DatePicker
+        theme={DatePickerPrimaryTheme}
+        labels={ENGLISH_LABELS}
+        defaultValue="2026-10-15"
+      >
+        <DatePicker.Trigger>Open</DatePicker.Trigger>
+        <DatePicker.Content>
+          <DatePicker.Calendar />
+        </DatePicker.Content>
+      </DatePicker>
+    );
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    await user.click(screen.getByRole('button', { name: '2026-09-28' }));
+    expect(screen.getByRole('grid')).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: '2026-10-15' })).toHaveFocus();
+  });
+
+  it('leaves Tab to a control of the popup that uses it', async () => {
+    const user = userEvent.setup();
+    const handleKeyDown = jest.fn();
+    const field = (isTabUsed: boolean) => (
+      <DatePicker
+        theme={DatePickerPrimaryTheme}
+        labels={ENGLISH_LABELS}
+        isDefaultOpen
+      >
+        <DatePicker.Trigger>Open</DatePicker.Trigger>
+        <DatePicker.Content onKeyDown={handleKeyDown}>
+          <DatePicker.Calendar />
+          <textarea
+            aria-label="Note"
+            onKeyDown={(event) => {
+              if (isTabUsed) {
+                event.preventDefault();
+              }
+            }}
+          />
+        </DatePicker.Content>
+      </DatePicker>
+    );
+    const { rerender } = render(field(true));
+
+    await user.click(screen.getByRole('textbox', { name: 'Note' }));
+    await user.tab();
+    expect(screen.getByRole('textbox', { name: 'Note' })).toHaveFocus();
+    expect(handleKeyDown).toHaveBeenCalledTimes(1);
+    rerender(field(false));
+    await user.tab();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('closes on Tab from the trigger when the owner renders on the key', async () => {
+    const user = userEvent.setup();
+
+    const Form = () => {
+      const [keys, setKeys] = React.useState(0);
+
+      return (
+        <div onKeyDown={() => setKeys(keys + 1)} role="presentation">
+          <DatePicker
+            theme={DatePickerPrimaryTheme}
+            labels={ENGLISH_LABELS}
+            onOpenChange={() => undefined}
+            isDefaultOpen
+          >
+            <DatePicker.Trigger>Open</DatePicker.Trigger>
+            <DatePicker.Content>
+              <DatePicker.Calendar />
+            </DatePicker.Content>
+          </DatePicker>
+          <button type="button">After</button>
+        </div>
+      );
+    };
+
+    render(<Form />);
+    act(() => screen.getByRole('button', { name: 'Open' }).focus());
+    expect(screen.getByRole('dialog')).toBeVisible();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('allows a controlled popup to stay open and cancels the pending range on dismissal', async () => {
@@ -154,6 +466,11 @@ describe('DatePicker', () => {
     ).toHaveFocus();
     await user.click(screen.getByText('February 2024'));
     await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(toggle).toHaveFocus();
+    await user.click(toggle);
+    await user.click(screen.getByText('February 2024'));
+    await user.tab({ shift: true });
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(toggle).toHaveFocus();
   });
@@ -264,6 +581,7 @@ describe('DatePicker', () => {
           <DatePicker.Value format={format} />
         </DatePicker.Button>
         <span id="tip">Check out</span>
+        <DatePicker.Calendar />
       </DatePicker>
     );
     const { rerender } = render(field('2024-02-31', 'DD.MM.YYYY'));
@@ -285,9 +603,9 @@ describe('DatePicker', () => {
 
     input.focus();
     await user.keyboard('abc123');
-    expect(screen.queryByRole('textbox')).toBeNull();
-    expect(input).toHaveAccessibleDescription('Check out 2024-02-29');
     expect(onChange).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: '2024-02-12' }));
+    expect(onChange.mock.calls).toEqual([['2024-02-12']]);
   });
 
   it('composes the trigger with a custom button, honors cancellation and restores focus on selection', async () => {
@@ -529,6 +847,31 @@ describe('DatePicker', () => {
     expect(days.at(-1)).toBe('9999-12-31');
     expect(days.every((day) => /^\d{4}-\d{2}-\d{2}$/.test(day))).toBe(true);
     expect(screen.getAllByRole('gridcell')).toHaveLength(42);
+    expect(screen.getByRole('button', { name: 'Next month' })).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: 'Previous month' })
+    ).toBeEnabled();
+  });
+
+  it('stops at the first supported month', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <DatePicker
+        theme={DatePickerPrimaryTheme}
+        labels={ENGLISH_LABELS}
+        defaultValue="0001-01-02"
+      >
+        <DatePicker.Calendar />
+      </DatePicker>
+    );
+    expect(
+      screen.getByRole('button', { name: 'Previous month' })
+    ).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Next month' })).toBeEnabled();
+    screen.getByRole('button', { name: '0001-01-02' }).focus();
+    await user.keyboard('{ArrowLeft}{ArrowLeft}');
+    expect(screen.getByRole('button', { name: '0001-01-01' })).toHaveFocus();
   });
 
   it('leaves a calendar without available days by Tab and Shift+Tab', async () => {

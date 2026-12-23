@@ -19,6 +19,9 @@ export default {
   'Today': 'Hoy',
   'Date range': 'Intervalo de fechas',
   'Travel calendar': 'Calendario del viaje',
+  'Reschedule meeting': 'Reprogramar la reunión',
+  'Choose a meeting date': 'Elige la fecha de la reunión',
+  'Date format': 'Formato de fecha',
   'Travel date': 'Fecha del viaje',
   /**
    * Used in sidebar

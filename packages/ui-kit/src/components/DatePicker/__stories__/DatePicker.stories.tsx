@@ -5,7 +5,7 @@ import { useArgs } from '@storybook/preview-api';
 import { CanvasCentered } from '@storybook-utils/constants';
 import { i18n } from '@i18n';
 
-import { Button, ButtonPrimaryTheme } from '../../Button';
+import { Button, ButtonPrimaryTheme } from '@ui-kit/components/Button';
 import {
   Select,
   SelectArrowTheme,
@@ -13,7 +13,8 @@ import {
   SelectItemTheme,
   SelectListTheme,
   SelectRootTheme,
-} from '../../Select';
+} from '@ui-kit/components/Select';
+
 import {
   DatePicker,
   DatePickerPrimaryTheme,

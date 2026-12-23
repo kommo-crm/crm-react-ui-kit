@@ -131,3 +131,92 @@ export const FormPicker = ({
     </ComponentPlayground>
   );
 };
+
+/**
+ * Puts a picker with no room for the calendar on either side into a block that
+ * clips it, into a fixed layer over a scrollable page, or onto the page itself.
+ */
+export const CrampedPicker = ({
+  appearance,
+  place,
+}: Pick<PlaygroundProps, 'appearance'> & {
+  place: 'clipped' | 'fixed' | 'page';
+}) => {
+  const picker = (
+    <DatePicker
+      theme={DatePickerPrimaryTheme}
+      labels={ENGLISH_LABELS}
+      defaultValue="2026-10-06"
+    >
+      <DatePicker.Trigger>Choose day</DatePicker.Trigger>
+      <DatePicker.Content aria-label="Choose dates">
+        <DatePicker.Calendar />
+      </DatePicker.Content>
+    </DatePicker>
+  );
+
+  return (
+    <ComponentPlayground appearance={appearance} props={{ place }}>
+      {() => (
+        <div style={{ height: 2000 }}>
+          <div
+            data-testid="place"
+            style={
+              {
+                clipped: { height: 240, overflow: 'hidden' },
+                fixed: { position: 'fixed', inset: 0 },
+                page: {},
+              }[place] as React.CSSProperties
+            }
+          >
+            <div style={{ paddingTop: 180, paddingBottom: 400 }}>{picker}</div>
+          </div>
+        </div>
+      )}
+    </ComponentPlayground>
+  );
+};
+
+/**
+ * Shows the parts with the content of an application: an own trigger without a
+ * layout of its own, a long text in a field with a narrow parent.
+ */
+export const ContentPicker = ({
+  appearance,
+  labels = ENGLISH_LABELS,
+}: Pick<PlaygroundProps, 'appearance' | 'labels'>) => {
+  return (
+    <ComponentPlayground appearance={appearance} props={{}}>
+      {() => (
+        <div style={{ width: 180 }}>
+          <DatePicker
+            theme={DatePickerPrimaryTheme}
+            labels={labels}
+            defaultValue="2026-09-06"
+          >
+            <DatePicker.Trigger>
+              <DatePicker.Icon data-testid="icon" /> <DatePicker.Value />
+            </DatePicker.Trigger>
+          </DatePicker>
+          <DatePicker
+            theme={DatePickerPrimaryTheme}
+            labels={labels}
+            defaultValue="2026-09-06"
+          >
+            <DatePicker.Trigger asChild>
+              <DatePicker.Button aria-label="Date">
+                <DatePicker.Icon />
+                <DatePicker.Value data-testid="long">
+                  Domingo 6 de septiembre de 2026, Constantinopolitanischerweg
+                </DatePicker.Value>
+              </DatePicker.Button>
+            </DatePicker.Trigger>
+            <DatePicker.Content aria-label="Choose dates">
+              <DatePicker.Calendar />
+            </DatePicker.Content>
+          </DatePicker>
+        </div>
+      )}
+    </ComponentPlayground>
+  );
+};

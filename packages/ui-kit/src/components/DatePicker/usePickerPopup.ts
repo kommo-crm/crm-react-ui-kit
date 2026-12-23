@@ -1,4 +1,5 @@
 import {
+  type KeyboardEvent as ReactKeyboardEvent,
   useCallback,
   useEffect,
   useId,
@@ -6,6 +7,8 @@ import {
   useRef,
   useState,
 } from 'react';
+
+import { KeyboardKey } from '@ui-kit/lib/keyboard';
 
 import { focusActiveDay } from './components/Calendar/focusActiveDay';
 
@@ -33,23 +36,18 @@ const tabbables = (root: ParentNode) =>
 /**
  * Checks whether Tab from the focused element leaves the popup: no control of
  * the popup follows it, or precedes it for Shift+Tab, in the document order.
+ * Focus can also stand on the panel or on the grid, with the controls inside.
  */
 const leavesPopup = (
   panel: HTMLElement,
   focused: Element,
   backward: boolean
 ) => {
-  if (focused === panel) {
-    return backward || !tabbables(panel).length;
-  }
+  const order = [panel, ...panel.querySelectorAll('*')];
+  const position = order.indexOf(focused);
+  const rest = backward ? order.slice(0, position) : order.slice(position + 1);
 
-  const position = backward
-    ? Node.DOCUMENT_POSITION_PRECEDING
-    : Node.DOCUMENT_POSITION_FOLLOWING;
-
-  return !tabbables(panel).some(
-    (element) => focused.compareDocumentPosition(element) === position
-  );
+  return !tabbables(panel).some((element) => rest.includes(element));
 };
 
 const focusDay = (surface: HTMLDivElement | null) => {
@@ -117,81 +115,98 @@ export const usePickerPopup = (
     }
   }, [open, anchor]);
 
+  const latestRequest = useRef(request);
+
+  latestRequest.current = request;
+
+  /**
+   * Closes the popup when Tab leaves it. `DatePicker.Content` calls it for the
+   * keys of its React tree, after the handlers of the controls inside.
+   */
+  const leaveByTab = (event: ReactKeyboardEvent) => {
+    const panel = surface.current;
+    const focused = anchor?.ownerDocument.activeElement;
+
+    if (
+      event.key !== KeyboardKey.TAB ||
+      event.defaultPrevented ||
+      !anchor ||
+      !panel ||
+      !focused ||
+      !panel.contains(focused) ||
+      !leavesPopup(panel, focused, event.shiftKey)
+    ) {
+      return;
+    }
+
+    request(false);
+    anchor.focus();
+
+    /**
+     * The popup is rendered at the end of the body. Tab leaves it as if it
+     * stood right after the trigger: focus moves to the trigger, and the
+     * browser moves it on to the next control in its own tab order.
+     * Shift+Tab stops at the trigger.
+     */
+    if (event.shiftKey) {
+      event.preventDefault();
+    }
+  };
+
   useEffect(() => {
     if (!open || !anchor) {
       return;
     }
 
-    const trigger = anchor;
-    const doc = trigger.ownerDocument;
-    let tabFromInside = false;
+    const doc = anchor.ownerDocument;
+    let isTabPressed = false;
 
-    const handleKey = (event: KeyboardEvent) => {
+    const trackTab = (event: KeyboardEvent) => {
       const panel = surface.current;
       const path = event.composedPath();
 
-      tabFromInside =
-        event.key === 'Tab' &&
-        !!panel &&
-        (path.includes(panel) || path.includes(trigger));
-
-      if (!tabFromInside || !panel || !path.includes(panel)) {
-        return;
-      }
-
-      const focused = doc.activeElement;
-
-      if (
-        event.defaultPrevented ||
-        !focused ||
-        !panel.contains(focused) ||
-        !leavesPopup(panel, focused, event.shiftKey)
-      ) {
-        return;
-      }
-
-      tabFromInside = false;
-      request(false);
-      trigger.focus();
-
-      /**
-       * The popup is rendered at the end of the body. Tab leaves it as if it
-       * stood right after the trigger: focus moves to the trigger, and the
-       * browser moves it on to the next control in its own tab order.
-       * Shift+Tab stops at the trigger.
-       */
-      if (event.shiftKey) {
-        event.preventDefault();
-      }
+      isTabPressed =
+        event.key === KeyboardKey.TAB &&
+        (path.includes(anchor) || (!!panel && path.includes(panel)));
     };
 
     const handleExit = (event: FocusEvent) => {
-      if (!tabFromInside) {
+      if (!isTabPressed) {
         return;
       }
 
-      tabFromInside = false;
+      isTabPressed = false;
       const next = event.relatedTarget as Node | null;
 
-      if (!trigger.contains(next) && !surface.current?.contains(next)) {
-        request(false);
+      if (!anchor.contains(next) && !surface.current?.contains(next)) {
+        latestRequest.current(false);
       }
     };
 
     const reset = () => {
-      tabFromInside = false;
+      isTabPressed = false;
     };
 
-    doc.addEventListener('keydown', handleKey, true);
+    doc.addEventListener('keydown', trackTab, true);
     doc.addEventListener('focusout', handleExit, true);
     doc.addEventListener('keyup', reset, true);
 
     return () => {
-      doc.removeEventListener('keydown', handleKey, true);
+      doc.removeEventListener('keydown', trackTab, true);
       doc.removeEventListener('focusout', handleExit, true);
       doc.removeEventListener('keyup', reset, true);
     };
-  }, [anchor, open, request]);
+  }, [anchor, open]);
 
-  return { id, open, defaultId, setId, anchor, setAnchor, surface, request };
+  return {
+    id,
+    open,
+    defaultId,
+    setId,
+    anchor,
+    setAnchor,
+    surface,
+    request,
+    leaveByTab,
+  };
 };

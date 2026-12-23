@@ -31,4 +31,20 @@ export const enum KeyboardKey {
    * Represents the Arrow Right key.
    */
   ARROW_RIGHT = 'ArrowRight',
+  /**
+   * Represents the Home key.
+   */
+  HOME = 'Home',
+  /**
+   * Represents the End key.
+   */
+  END = 'End',
+  /**
+   * Represents the Page Up key.
+   */
+  PAGE_UP = 'PageUp',
+  /**
+   * Represents the Page Down key.
+   */
+  PAGE_DOWN = 'PageDown',
 }

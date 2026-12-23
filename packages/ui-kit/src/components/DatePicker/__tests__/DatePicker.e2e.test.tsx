@@ -6,6 +6,8 @@ import { Appearance } from '@ui-kit/lib/appearance';
 import { Platform } from '@ui-kit/lib/platform';
 
 import {
+  ContentPicker,
+  CrampedPicker,
   DatePickerPlayground,
   FormPicker,
   ScrollablePicker,
@@ -712,5 +714,168 @@ test.describe('DatePicker', () => {
       await expect(dialog).toHaveCount(0);
       await expect(trigger).toBeFocused();
     }
+  });
+
+  test('scrolls only an ancestor that the user can scroll back', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await page.setViewportSize({ width: 600, height: 400 });
+
+    for (const place of ['clipped', 'fixed', 'page'] as const) {
+      const picker = await mount(
+        <CrampedPicker appearance={appearance} place={place} />
+      );
+      const trigger = page.getByRole('button', { name: 'Choose day' });
+      const dialog = page.getByRole('dialog');
+
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await trigger.click();
+      await expect.poll(() => measureGap(trigger, dialog)).toEqual([0, 2]);
+      expect(
+        await page.getByTestId('place').evaluate((node) => node.scrollTop)
+      ).toBe(0);
+
+      const scrolled = await page.evaluate(() => window.scrollY);
+
+      if (place === 'fixed') {
+        expect(scrolled).toBe(0);
+      } else {
+        expect(scrolled).toBeGreaterThan(0);
+      }
+
+      await picker.unmount();
+    }
+  });
+
+  test('keeps its size with application texts, a narrow parent and another font', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    const labels = (september: string) => ({
+      ...ENGLISH_LABELS,
+      months: ENGLISH_LABELS.months.map((name) =>
+        name === 'September' ? september : name
+      ),
+    });
+    const picker = await mount(
+      <ContentPicker appearance={appearance} labels={labels('Septiembre')} />
+    );
+    const field = page.getByRole('button', { name: 'Date', exact: true });
+    const value = page.getByTestId('long');
+    const icon = page.getByTestId('icon');
+
+    expect(await offsetIn(icon, icon)).toEqual([0, 0, 11, 11]);
+    expect(await offsetIn(icon.locator('svg'), icon)).toEqual([0, 0, 11, 11]);
+    expect(await offsetIn(field, field)).toEqual([0, 0, 239, 35]);
+    expect(await offsetIn(value, field)).toEqual([29, 8, 200, 20]);
+    expect(
+      await value.evaluate((node) => node.scrollWidth > node.clientWidth)
+    ).toBe(true);
+
+    await field.click();
+    const calendar = page.getByRole('dialog').getByRole('group');
+    const title = calendar.locator('[aria-live]');
+
+    for (const [name, isFontMissing] of [
+      ['Septiembre', false],
+      ['Setembro', false],
+      ['Septiembre', true],
+    ] as const) {
+      await picker.update(
+        <ContentPicker appearance={appearance} labels={labels(name)} />
+      );
+      await expect(title).toHaveText(`${name} 2026`);
+
+      if (isFontMissing) {
+        await page.addStyleTag({
+          content: '* { font-family: monospace !important; }',
+        });
+      }
+
+      expect(await offsetIn(calendar, calendar)).toEqual([0, 0, 239, 237]);
+      expect((await title.boundingBox())!.height).toBe(20);
+      expect(
+        await title.evaluate((node) => node.scrollWidth <= node.clientWidth)
+      ).toBe(true);
+    }
+  });
+
+  test('shows the browser focus outline for the keyboard', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <DatePickerPlayground isRange={false} appearance={appearance} />
+    );
+    const field = page.getByRole('button', { name: 'Date', exact: true });
+    const day = page.getByRole('button', { name: '2026-10-06' });
+    const next = page.getByRole('button', { name: 'Next month' });
+
+    await expect(field).toHaveCSS('outline-style', 'none');
+    await page.keyboard.press('Tab');
+    await field.focus();
+    await expect(field).not.toHaveCSS('outline-style', 'none');
+    await page.keyboard.press('Enter');
+    await expect(day).toBeFocused();
+    await expect(day).not.toHaveCSS('outline-style', 'none');
+    await page.keyboard.press('Shift+Tab');
+    await expect(next).toBeFocused();
+    await expect(next).not.toHaveCSS('outline-style', 'none');
+  });
+
+  test.describe('touch', () => {
+    test.use({ hasTouch: true });
+
+    test('selects a range by two taps in the reverse order', async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await mount(<DatePickerPlayground isRange appearance={appearance} />);
+      const field = page.getByRole('button', { name: 'Date', exact: true });
+
+      await field.tap();
+      await page.getByRole('button', { name: '2026-10-15' }).tap();
+      await expect(field).toContainText('06.10.2026 - 10.10.2026');
+      await page.getByRole('button', { name: '2026-10-12' }).tap();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      await expect(field).toContainText('12.10.2026 - 15.10.2026');
+    });
+  });
+
+  test.describe('daylight saving time', () => {
+    /**
+     * Midnight of September 6, 2026 does not exist in this time zone.
+     */
+    test.use({ timezoneId: 'America/Santiago' });
+
+    test('keeps the calendar day when the clocks change at midnight', async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await page.clock.setFixedTime(new Date('2026-09-06T15:00:00Z'));
+      await mount(
+        <DatePickerPlayground isRange={false} isEmpty appearance={appearance} />
+      );
+      const field = page.getByRole('button', { name: 'Date', exact: true });
+      const day = (date: string) => page.getByRole('button', { name: date });
+
+      await field.press('Enter');
+      await expect(day('2026-09-06')).toBeFocused();
+      await expect(day('2026-09-06')).toHaveAttribute('aria-current', 'date');
+      await page.keyboard.press('ArrowLeft');
+      await expect(day('2026-09-05')).toBeFocused();
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('ArrowRight');
+      await expect(day('2026-09-07')).toBeFocused();
+      await page.keyboard.press('ArrowLeft');
+      await page.keyboard.press('Enter');
+      await expect(field).toContainText('06.09.2026');
+    });
   });
 });

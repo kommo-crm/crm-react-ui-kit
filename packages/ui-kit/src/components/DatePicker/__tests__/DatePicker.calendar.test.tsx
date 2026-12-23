@@ -1,9 +1,14 @@
 import '@testing-library/jest-dom';
-import React from 'react';
+import React, { useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { DatePicker, DatePickerPrimaryTheme, type DatePickerLabels } from '..';
+import {
+  DatePicker,
+  DatePickerPrimaryTheme,
+  type DatePickerLabels,
+  type DatePickerRange,
+} from '..';
 
 import { ENGLISH_LABELS } from './DatePicker.labels';
 
@@ -201,12 +206,103 @@ describe('DatePicker.Calendar', () => {
 
     previousDayButton.focus();
     await user.keyboard('{Enter}');
-    onChange.mockClear();
+    expect(onChange.mock.calls).toEqual([['2026-10-11']]);
     rerender(view(0));
-    expect(previousDayButton.isConnected).toBe(false);
     expect(day(11)).toHaveFocus();
-    expect(document.activeElement).toHaveAttribute('data-day', '2026-10-11');
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('moves by a week with the vertical arrows and by a month with Page Up', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <DatePicker {...base} defaultValue="2026-10-15">
+        <DatePicker.Calendar />
+      </DatePicker>
+    );
+    day(15).focus();
+    await user.keyboard('{ArrowDown}');
+    expect(day(22)).toHaveFocus();
+    await user.keyboard('{ArrowUp}{ArrowUp}');
+    expect(day(8)).toHaveFocus();
+    await user.keyboard('{PageUp}');
+    expect(screen.getByRole('button', { name: '2026-09-08' })).toHaveFocus();
+  });
+
+  it('leaves the arrows with a modifier to the browser', async () => {
+    render(
+      <DatePicker {...base} defaultValue="2026-10-15">
+        <DatePicker.Calendar />
+      </DatePicker>
+    );
+    day(15).focus();
+
+    for (const modifier of ['altKey', 'ctrlKey', 'metaKey']) {
+      expect(
+        fireEvent.keyDown(day(15), { key: 'ArrowLeft', [modifier]: true })
+      ).toBe(true);
+      expect(day(15)).toHaveFocus();
+    }
+
+    expect(fireEvent.keyDown(day(15), { key: 'ArrowLeft' })).toBe(false);
+    expect(day(14)).toHaveFocus();
+  });
+
+  it('moves from the active day after a click on an unavailable day', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <DatePicker {...base} defaultValue="2026-10-15">
+        <DatePicker.Calendar />
+      </DatePicker>
+    );
+    await user.click(screen.getByRole('button', { name: '2026-09-28' }));
+    expect(screen.getByRole('grid')).toHaveFocus();
+    await user.keyboard('{ArrowRight}');
+    expect(day(16)).toHaveFocus();
+  });
+
+  it('keeps an inline range in the application until Done and drops a started one on Escape', async () => {
+    const user = userEvent.setup();
+    const handleApply = jest.fn();
+
+    const Editor = () => {
+      const [draft, setDraft] = useState<DatePickerRange | null>(null);
+
+      return (
+        <DatePicker
+          {...base}
+          mode="range"
+          value={draft}
+          onChange={(range) => setDraft(range)}
+        >
+          <DatePicker.Calendar defaultVisibleDate="2026-10-05" />
+          <button type="button" onClick={() => handleApply(draft)}>
+            Done
+          </button>
+        </DatePicker>
+      );
+    };
+
+    render(<Editor />);
+    const selected = () =>
+      screen
+        .getAllByRole('gridcell')
+        .filter((cell) => cell.getAttribute('aria-selected') === 'true');
+
+    await user.click(day(6));
+    expect(selected()).toHaveLength(1);
+    await user.keyboard('{Escape}');
+    expect(selected()).toHaveLength(0);
+    await user.click(day(12));
+    await user.click(day(14));
+    expect(selected()).toHaveLength(3);
+    expect(handleApply).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    expect(handleApply).toHaveBeenCalledWith({
+      start: '2026-10-12',
+      end: '2026-10-14',
+    });
   });
 
   describe('defaultVisibleDate', () => {
@@ -226,6 +322,21 @@ describe('DatePicker.Calendar', () => {
     afterEach(() => {
       jest.useRealTimers();
     });
+
+    it.each([undefined, '2026-12-20'])(
+      'marks today for screen readers with maxDate %s',
+      (maxDate) => {
+        render(
+          <DatePicker {...base} maxDate={maxDate}>
+            <DatePicker.Calendar />
+          </DatePicker>
+        );
+        const current = document.querySelectorAll('[aria-current="date"]');
+
+        expect(current).toHaveLength(1);
+        expect(current[0]).toHaveAttribute('data-day', '2026-12-23');
+      }
+    );
 
     it.each([
       {

@@ -11,9 +11,10 @@ import type { DatePickerContentProps } from './Content.props';
 import s from './DatePickerContent.module.css';
 
 export const Content = forwardRef<HTMLDivElement, DatePickerContentProps>(
-  ({ children, className, id, ...props }, ref) => {
+  ({ children, className, id, onKeyDown, ...props }, ref) => {
     const { popup, themeClass } = useDatePicker('DatePicker.Content');
-    const { anchor, open, request, setId, defaultId, surface } = popup;
+    const { anchor, open, request, setId, defaultId, surface, leaveByTab } =
+      popup;
     const mergedRef = useMemo(
       () => mergeRefs<HTMLDivElement>(surface, ref),
       [surface, ref]
@@ -35,6 +36,10 @@ export const Content = forwardRef<HTMLDivElement, DatePickerContentProps>(
         anchor={anchor}
         isOpen={open}
         onRequestClose={(reason) => request(false, reason === 'escape')}
+        onKeyDown={(event) => {
+          onKeyDown?.(event);
+          leaveByTab(event);
+        }}
         overflowBehavior="scroll"
         className={cx(s.content, themeClass, className)}
       >

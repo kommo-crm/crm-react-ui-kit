@@ -17,7 +17,8 @@ export type DatePickerCalendarProps = Omit<
    * Day to open on while nothing is selected, in YYYY-MM-DD format. Sets the
    * visible month and the day that takes focus, without selecting it. A day
    * outside the limits gives way to the nearest available one. Read when the
-   * calendar mounts: for a popup, on every opening.
+   * calendar mounts, for a popup on every opening, and when the value is reset
+   * to null.
    * @default today
    */
   defaultVisibleDate?: string;

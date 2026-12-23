@@ -1,6 +1,7 @@
 import React, { forwardRef, useMemo } from 'react';
 import { Slot } from '@radix-ui/react-slot';
 
+import { KeyboardKey } from '@ui-kit/lib/keyboard';
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { useDatePicker } from '../../DatePicker.context';
@@ -38,7 +39,7 @@ export const Trigger = forwardRef<HTMLButtonElement, DatePickerTriggerProps>(
           if (
             !event.defaultPrevented &&
             event.repeat &&
-            event.key === 'Enter'
+            event.key === KeyboardKey.ENTER
           ) {
             /**
              * Ignores auto-repeat of the Enter that selected a day and moved
@@ -52,7 +53,7 @@ export const Trigger = forwardRef<HTMLButtonElement, DatePickerTriggerProps>(
           if (
             !event.defaultPrevented &&
             event.altKey &&
-            event.key === 'ArrowDown'
+            event.key === KeyboardKey.ARROW_DOWN
           ) {
             event.preventDefault();
             popup.request(true, true);
