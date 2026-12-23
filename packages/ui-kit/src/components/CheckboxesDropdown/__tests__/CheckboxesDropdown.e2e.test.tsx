@@ -1,0 +1,342 @@
+import React from 'react';
+import { expect } from '@playwright/experimental-ct-react';
+import { type Page } from '@playwright/test';
+
+import { test } from '@crm-react-ui-kit-e2e/test';
+
+import { Platform } from '@ui-kit/lib/platform';
+
+import {
+  DROPDOWN_CLASS_NAME,
+  LIST_CLASS_NAME,
+  type CheckboxesDropdownScenario,
+} from './CheckboxesDropdown.e2e-constants';
+import { CheckboxesDropdownPlaygroundItem } from './CheckboxesDropdown.e2e-playground';
+
+const SNAPSHOT_SCENARIOS: CheckboxesDropdownScenario[] = [
+  'none',
+  'one',
+  'some',
+  'six',
+  'all',
+  'label',
+  'labelSix',
+  'twoVisible',
+  'error',
+  'invalid',
+  'disabled',
+  'loading',
+  'narrow',
+  'longText',
+  'opened',
+  'openedSome',
+  'openedAll',
+  'openedNoSearch',
+  'query',
+  'nothingFound',
+  'icons',
+  'customOption',
+  'loadingMore',
+  'narrowOpened',
+];
+
+/**
+ * Loads the fonts before the dropdown mounts: an open panel scrolls into
+ * view by the height it has at that moment, which a fallback font changes.
+ * Moves the mouse to the corner: the page is shared by the tests of a worker,
+ * and a pointer left by a hover case would highlight a row of the next one.
+ */
+test.beforeEach(async ({ page }) => {
+  await page.mouse.move(0, 0);
+  await page.evaluate(async () => {
+    const loads: Promise<FontFace>[] = [];
+
+    document.fonts.forEach((font) => {
+      loads.push(font.load());
+    });
+
+    await Promise.all(loads);
+  });
+});
+
+/**
+ * Waits until floating-ui has placed the panel.
+ */
+const waitForPlacement = (page: Page) => {
+  return page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+      })
+  );
+};
+
+const getControl = (page: Page) =>
+  page.locator(`.${DROPDOWN_CLASS_NAME} > div`).first();
+
+const getButton = (page: Page) =>
+  page.locator(`.${DROPDOWN_CLASS_NAME} button`).first();
+
+const getPanel = (page: Page) => page.locator(`.${LIST_CLASS_NAME}`);
+
+const getBackground = (element: Element) =>
+  getComputedStyle(element).backgroundColor;
+
+const bounds = (element: Element) => {
+  const { left, top, width, height } = element.getBoundingClientRect();
+
+  return { left, top, width, height };
+};
+
+test.describe('CheckboxesDropdown', () => {
+  test.skip(
+    ({ platform }) => platform !== Platform.WEB,
+    'The dropdown has no platform-specific styles'
+  );
+
+  for (const scenario of SNAPSHOT_SCENARIOS) {
+    test(
+      scenario,
+      async ({ mount, page, appearance, expectScreenshotClippedToContent }) => {
+        await mount(
+          <CheckboxesDropdownPlaygroundItem
+            appearance={appearance}
+            props={{ scenario }}
+          />
+        );
+        await waitForPlacement(page);
+        await expectScreenshotClippedToContent();
+      }
+    );
+  }
+
+  test('focus from the keyboard draws the focus border around the control', async ({
+    mount,
+    page,
+    appearance,
+    expectScreenshotClippedToContent,
+  }) => {
+    await mount(
+      <CheckboxesDropdownPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'some' }}
+      />
+    );
+
+    await page.getByRole('checkbox', { name: 'Select all' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(getButton(page)).toBeFocused();
+
+    const outline = await getButton(page).evaluate((node) => {
+      const after = getComputedStyle(node, '::after');
+
+      return { content: after.content, borderStyle: after.borderTopStyle };
+    });
+
+    expect(outline).toEqual({ content: '""', borderStyle: 'solid' });
+    await expectScreenshotClippedToContent();
+  });
+});
+
+test.describe('CheckboxesDropdown Hover', () => {
+  test.skip(
+    ({ platform, browserName }) =>
+      platform !== Platform.WEB || browserName === 'firefox',
+    'Hover styles apply under (hover: hover), which headless Firefox does not match'
+  );
+
+  test('hover changes the background of the control', async ({
+    mount,
+    page,
+    appearance,
+    expectScreenshotClippedToContent,
+  }) => {
+    await mount(
+      <CheckboxesDropdownPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'none' }}
+      />
+    );
+
+    const control = getControl(page);
+    const before = await control.evaluate(getBackground);
+
+    await getButton(page).hover();
+    await expect.poll(() => control.evaluate(getBackground)).not.toBe(before);
+    await expectScreenshotClippedToContent();
+  });
+
+  test('a hovered option gets the hover background', async ({
+    mount,
+    page,
+    appearance,
+    expectScreenshotClippedToContent,
+  }) => {
+    await mount(
+      <CheckboxesDropdownPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'openedSome' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const option = page.getByRole('option', { name: 'Chicago' });
+    const before = await option.evaluate(getBackground);
+
+    await option.hover();
+    await expect.poll(() => option.evaluate(getBackground)).not.toBe(before);
+    await expectScreenshotClippedToContent();
+  });
+});
+
+test.describe('CheckboxesDropdown Geometry', () => {
+  test.skip(
+    ({ platform }) => platform !== Platform.WEB,
+    'Sizes are checked in the desktop browsers'
+  );
+
+  test('the open panel covers the control: same left, top and width', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <CheckboxesDropdownPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'none' }}
+      />
+    );
+
+    const closed = await getControl(page).evaluate(bounds);
+
+    await getButton(page).click();
+    await expect(getPanel(page)).toBeVisible();
+    await expect
+      .poll(async () => {
+        const { left, top, width } = await getPanel(page).evaluate(bounds);
+
+        return { left, top, width };
+      })
+      .toEqual({ left: closed.left, top: closed.top, width: closed.width });
+  });
+
+  test('the closed control is 36 px high', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <CheckboxesDropdownPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'none' }}
+      />
+    );
+
+    expect((await getControl(page).evaluate(bounds)).height).toBe(36);
+  });
+
+  test('six selected values make a column of five rows and the rest label, 176 px high', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <CheckboxesDropdownPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'six' }}
+      />
+    );
+
+    await expect(getButton(page)).toContainText('+1 options');
+    expect((await getControl(page).evaluate(bounds)).height).toBe(176);
+  });
+
+  test('the error text starts 4 px under the control', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <CheckboxesDropdownPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'error' }}
+      />
+    );
+
+    const control = await getControl(page).evaluate(bounds);
+    const error = await page
+      .getByText('Select at least one city')
+      .evaluate(bounds);
+
+    expect(error.top - (control.top + control.height)).toBe(4);
+  });
+
+  test('an option with fields grows to 52 px and keeps the checkbox in the middle', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <CheckboxesDropdownPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'customOption' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const row = page.getByRole('option').last();
+    const box = await row.evaluate(bounds);
+    const checkbox = await row
+      .locator('input[type="checkbox"]')
+      .locator('..')
+      .evaluate(bounds);
+
+    expect(box.height).toBe(52);
+    expect(checkbox.top + checkbox.height / 2).toBe(box.top + box.height / 2);
+  });
+
+  test('a query hides the select all row', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <CheckboxesDropdownPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'query' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    await expect(
+      page.getByRole('option', { name: 'San Antonio' })
+    ).toBeVisible();
+    await expect(page.getByRole('option', { name: /Select/ })).toHaveCount(0);
+  });
+
+  test('in a narrow parent the checkbox and the arrow keep their size', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <CheckboxesDropdownPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'narrow' }}
+      />
+    );
+
+    const checkbox = await page
+      .getByRole('checkbox', { name: 'Select all' })
+      .locator('..')
+      .evaluate(bounds);
+    const arrow = await getButton(page)
+      .locator('svg')
+      .last()
+      .locator('..')
+      .evaluate(bounds);
+
+    expect(checkbox.width).toBe(20);
+    expect(arrow.width).toBe(20);
+  });
+});

@@ -222,6 +222,37 @@ export default {
   'Long currency query': 'Moneda utilizada para transferencias internacionales',
 
   /**
+   * CheckboxesDropdown
+   */
+  'Without Search': 'Sin búsqueda',
+  'With Label': 'Con etiqueta',
+  'Load More': 'Cargar más',
+  'Custom Option': 'Opción personalizada',
+  'None selected': 'Nada seleccionado',
+  'All': 'Todos',
+  'options': 'opciones',
+  'Select all': 'Seleccionar todo',
+  'Select none': 'No seleccionar nada',
+  'Cities:': 'Ciudades:',
+  'Cities': 'Ciudades',
+  'Select at least one city': 'Selecciona al menos una ciudad',
+  'Custom time': 'Hora personalizada',
+  'Hours': 'Horas',
+  'Minutes': 'Minutos',
+  '0 h': '0 h',
+  '0 m': '0 min',
+  'New York': 'Nueva York',
+  'Los Angeles': 'Los Ángeles',
+  'Chicago': 'Chicago',
+  'Houston': 'Houston',
+  'Phoenix': 'Phoenix',
+  'Philadelphia': 'Filadelfia',
+  'San Antonio': 'San Antonio',
+  'San Diego': 'San Diego',
+  'Dallas': 'Dallas',
+  'Austin': 'Austin',
+
+  /**
    * ScrollArea
    */
   'Long text': 'Texto largo',

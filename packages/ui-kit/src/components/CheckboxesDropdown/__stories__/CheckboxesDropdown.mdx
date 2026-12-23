@@ -1,0 +1,92 @@
+import { Title, Meta, Canvas, Controls, ArgTypes } from '@storybook/blocks';
+import { CodeBlock } from '@storybook-utils/components';
+import * as CheckboxesDropdownStories from './CheckboxesDropdown.stories';
+import { CheckboxesDropdown } from '..';
+import { i18n } from '@i18n';
+import ReactMarkdown from 'react-markdown';
+
+<Meta of={CheckboxesDropdownStories} />
+
+<Title>CheckboxesDropdown</Title>
+
+<Canvas of={CheckboxesDropdownStories.Default} />
+
+<ReactMarkdown>{'## ' + i18n.t('Usage')}</ReactMarkdown>
+
+<CodeBlock of={CheckboxesDropdownStories.Default} />
+
+<ReactMarkdown>{'## ' + i18n.t('Props')}</ReactMarkdown>
+
+<Controls />
+
+### CheckboxesDropdown.Control
+
+<ArgTypes of={CheckboxesDropdown.Control} />
+
+### CheckboxesDropdown.CheckboxSelectAll
+
+<ArgTypes of={CheckboxesDropdown.CheckboxSelectAll} />
+
+### CheckboxesDropdown.Button
+
+<ArgTypes of={CheckboxesDropdown.Button} />
+
+### CheckboxesDropdown.Value
+
+<ArgTypes of={CheckboxesDropdown.Value} />
+
+### CheckboxesDropdown.ValueList
+
+<ArgTypes of={CheckboxesDropdown.ValueList} />
+
+### CheckboxesDropdown.Arrow
+
+<ArgTypes of={CheckboxesDropdown.Arrow} />
+
+### CheckboxesDropdown.ErrorMessage
+
+<ArgTypes of={CheckboxesDropdown.ErrorMessage} />
+
+### CheckboxesDropdown.List
+
+<ArgTypes of={CheckboxesDropdown.List} />
+
+### CheckboxesDropdown.Search
+
+Takes the props of `Select.Search` without `theme`.
+
+### CheckboxesDropdown.Options
+
+<ArgTypes of={CheckboxesDropdown.Options} />
+
+### CheckboxesDropdown.SelectAll
+
+<ArgTypes of={CheckboxesDropdown.SelectAll} />
+
+### CheckboxesDropdown.Item
+
+<ArgTypes of={CheckboxesDropdown.Item} />
+
+### CheckboxesDropdown.Checkbox
+
+<ArgTypes of={CheckboxesDropdown.Checkbox} />
+
+### CheckboxesDropdown.Icon
+
+<ArgTypes of={CheckboxesDropdown.Icon} />
+
+### CheckboxesDropdown.Option
+
+<ArgTypes of={CheckboxesDropdown.Option} />
+
+### CheckboxesDropdown.Loading
+
+Takes the props of `Select.Loading`.
+
+### CheckboxesDropdown.Empty
+
+Takes the props of `Select.Empty` without `theme`.
+
+### CheckboxesDropdown.LoadingMore
+
+Takes the props of `Select.LoadingMore` without `theme`.
