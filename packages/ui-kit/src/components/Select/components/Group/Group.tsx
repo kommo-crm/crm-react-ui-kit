@@ -40,10 +40,6 @@ export const SelectGroup = forwardRef<HTMLLIElement, SelectGroupProps>(
       '--crm-ui-kit-option-group-index': String(index),
     };
 
-    const listboxProps = isListbox
-      ? { 'role': 'group', 'aria-labelledby': titleId }
-      : {};
-
     /**
      * The options that are shown come from the slot, in place of `children`
      * in `rest`.
@@ -52,7 +48,7 @@ export const SelectGroup = forwardRef<HTMLLIElement, SelectGroupProps>(
       <GroupSlotContext.Provider value={null}>
         <li
           {...rest}
-          {...listboxProps}
+          {...(isListbox ? { role: 'presentation' } : {})}
           ref={ref}
           className={cx(s.group, themeClassName, className)}
         >
@@ -68,10 +64,9 @@ export const SelectGroup = forwardRef<HTMLLIElement, SelectGroupProps>(
             <span className={s.title_text}>{title}</span>
           </div>
           <ul
+            role={isListbox ? 'group' : 'list'}
+            aria-labelledby={titleId}
             className={s.options}
-            {...(isListbox
-              ? { role: 'presentation' }
-              : { 'role': 'list', 'aria-labelledby': titleId })}
           >
             {options}
           </ul>

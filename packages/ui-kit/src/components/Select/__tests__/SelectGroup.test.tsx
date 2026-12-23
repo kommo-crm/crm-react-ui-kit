@@ -421,7 +421,9 @@ describe('Select.Group', () => {
     await waitFor(() => expect(getOptionNames()).toEqual(['Reply time']));
 
     expect(
-      screen.getAllByRole('group').map((group) => group.textContent)
+      screen
+        .getAllByRole('group')
+        .map((group) => group.parentElement?.textContent)
     ).toEqual(['ConversationsReply time']);
     expect(getHighlighted()).toBe('Reply time');
   });
@@ -579,7 +581,7 @@ describe('Select.Group', () => {
       />
     );
 
-    expect(screen.getByRole('group')).toHaveTextContent(
+    expect(screen.getByRole('group').parentElement).toHaveTextContent(
       'LeadsDateFooter of the group'
     );
     expect(getOptionNames()).toEqual(['Date']);
@@ -593,6 +595,12 @@ describe('Select.Group', () => {
     });
 
     expect(within(group).getAllByRole('option')).toHaveLength(2);
+
+    /**
+     * HTML does not allow the role `group` on `li`.
+     */
+    expect(group.tagName).toBe('UL');
+    expect(group.parentElement).toHaveAttribute('role', 'presentation');
     expect(screen.getByText('Conversations').parentElement).toHaveAttribute(
       'title',
       'Conversations'
