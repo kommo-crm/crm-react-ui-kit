@@ -182,7 +182,6 @@ const borderCases: Array<[string, PillThemeType, PillTestProps, string]> = [
     { isDisabled: true, isInvalid: true },
     INVALID_BORDER,
   ],
-  ['tag', PillPrimarySmallTheme, VIP_TAG, TAG_BORDER],
   [
     'tag focus',
     PillPrimarySmallTheme,

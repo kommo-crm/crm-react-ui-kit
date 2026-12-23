@@ -22,23 +22,6 @@ const getPlainText = (children: React.ReactNode) => {
 };
 
 /**
- * Returns the color props as CSS variables, skipping empty ones. A variable
- * keeps `:focus` and `.invalid` stronger: an inline `border-color` would hide
- * the border of the state.
- */
-const getColorStyle = (colors: Record<string, string | undefined>) => {
-  const style: Record<string, string> = {};
-
-  Object.entries(colors).forEach(([key, value]) => {
-    if (value) {
-      style[key] = value;
-    }
-  });
-
-  return style as React.CSSProperties;
-};
-
-/**
  * Compact label with one selected value.
  */
 export const Pill = forwardRef<HTMLElement, PillProps>((props, ref) => {
@@ -59,17 +42,19 @@ export const Pill = forwardRef<HTMLElement, PillProps>((props, ref) => {
 
   const themeClassName = useThemeClassName<PillThemeType>(theme);
 
-  const rootStyle: React.CSSProperties = {
-    ...getColorStyle({
-      /**
-       * Not a key of the theme: the background of the theme stays under the layer.
-       */
-      '--crm-ui-kit-pill-layer-color': backgroundColor,
-      '--crm-ui-kit-pill-color': color,
-      '--crm-ui-kit-pill-border-color': borderColor,
-    }),
+  /**
+   * Variables keep `:focus` and `.invalid` stronger: an inline `border-color`
+   * would hide the border of the state. React skips empty values.
+   */
+  const rootStyle = {
+    /**
+     * Not a key of the theme: the background of the theme stays under the layer.
+     */
+    '--crm-ui-kit-pill-layer-color': backgroundColor,
+    '--crm-ui-kit-pill-color': color,
+    '--crm-ui-kit-pill-border-color': borderColor,
     ...style,
-  };
+  } as React.CSSProperties;
 
   const isButton = Tag === 'button';
 

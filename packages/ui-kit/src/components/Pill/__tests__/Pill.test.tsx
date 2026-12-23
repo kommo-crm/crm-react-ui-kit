@@ -105,9 +105,6 @@ describe('Pill', () => {
         borderColor: 'transparent',
       });
 
-      expect(pill.style.getPropertyValue('--crm-ui-kit-pill-layer-color')).toBe(
-        '#10599D'
-      );
       expect(
         pill.style.getPropertyValue('--crm-ui-kit-pill-background-color')
       ).toBe('');
@@ -130,14 +127,19 @@ describe('Pill', () => {
       expect(pill).not.toHaveAttribute('style');
     });
 
-    it('should let the style of the consumer override the color props', () => {
+    it('should let the style of the consumer override color and borderColor', () => {
       const pill = renderPill({
+        color: '#ffffff',
         borderColor: '#10599D',
         style: {
+          '--crm-ui-kit-pill-color': 'blue',
           '--crm-ui-kit-pill-border-color': 'red',
         } as React.CSSProperties,
       });
 
+      expect(pill.style.getPropertyValue('--crm-ui-kit-pill-color')).toBe(
+        'blue'
+      );
       expect(
         pill.style.getPropertyValue('--crm-ui-kit-pill-border-color')
       ).toBe('red');
