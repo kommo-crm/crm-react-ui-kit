@@ -1,5 +1,5 @@
-import React, { type ReactNode, useState } from 'react';
-import { fireEvent, render } from '@testing-library/react';
+import React, { createRef, type ReactNode, useRef, useState } from 'react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import '@testing-library/jest-dom';
@@ -69,6 +69,69 @@ describe('Popup', () => {
     fireEvent.keyDown(view.getByText('Control'), { key: 'Escape' });
     expect(view.queryByText('Control')).toBeNull();
     expect(document.activeElement).toBe(trigger);
+  });
+
+  it('leaves focus where the owner moves it on Escape', () => {
+    const Harness = () => {
+      const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null);
+      const [isOpen, setIsOpen] = useState(true);
+      const next = useRef<HTMLButtonElement>(null);
+
+      return (
+        <>
+          <button ref={setTrigger}>Trigger</button>
+          <button ref={next}>Next</button>
+          <Popup
+            anchor={trigger}
+            isOpen={isOpen}
+            onRequestClose={() => {
+              setIsOpen(false);
+              next.current?.focus();
+            }}
+          >
+            <button>Control</button>
+          </Popup>
+        </>
+      );
+    };
+
+    const view = render(<Harness />);
+
+    view.getByText('Control').focus();
+    fireEvent.keyDown(view.getByText('Control'), { key: 'Escape' });
+    expect(view.queryByText('Control')).toBeNull();
+    expect(view.getByText('Next')).toHaveFocus();
+  });
+
+  it('should pass ref, className, handlers and rest props to the panel', () => {
+    const ref = createRef<HTMLDivElement>();
+    const handleKeyDown = jest.fn();
+    const handleClickCapture = jest.fn();
+    const handleRequestClose = jest.fn();
+    const anchor = document.body.appendChild(document.createElement('button'));
+
+    render(
+      <Popup
+        ref={ref}
+        anchor={anchor}
+        isOpen
+        onRequestClose={handleRequestClose}
+        className="custom"
+        data-testid="panel"
+        onKeyDown={handleKeyDown}
+        onClickCapture={handleClickCapture}
+      />
+    );
+    const panel = screen.getByTestId('panel');
+
+    expect(Popup.displayName).toBe('Popup');
+    expect(ref.current).toBe(panel);
+    expect(panel).toHaveClass('custom');
+    fireEvent.keyDown(panel, { key: 'a' });
+    fireEvent.click(panel);
+    expect(handleKeyDown).toHaveBeenCalledTimes(1);
+    expect(handleClickCapture).toHaveBeenCalledTimes(1);
+    anchor.remove();
   });
 
   describe('dismissal', () => {
@@ -142,6 +205,8 @@ describe('Popup', () => {
 
       await user.click(view.getByText('Portalled'));
       expect(onRequest).not.toHaveBeenCalled();
+      await user.click(view.getByText('Outside'));
+      expect(onRequest.mock.calls).toEqual([['outside']]);
     });
 
     it('stays open when a press starts inside and ends outside', async () => {
@@ -154,6 +219,8 @@ describe('Popup', () => {
       ]);
       expect(onRequest).not.toHaveBeenCalled();
       expect(view.getByText('Control')).toBeVisible();
+      await user.click(view.getByText('Outside'));
+      expect(onRequest.mock.calls).toEqual([['outside']]);
     });
 
     it('ignores Escape from an input method', async () => {
@@ -163,7 +230,13 @@ describe('Popup', () => {
         key: 'Escape',
         isComposing: true,
       });
+      fireEvent.keyDown(view.getByText('Control'), {
+        key: 'Escape',
+        keyCode: 229,
+      });
       expect(onRequest).not.toHaveBeenCalled();
+      fireEvent.keyDown(view.getByText('Control'), { key: 'Escape' });
+      expect(onRequest.mock.calls).toEqual([['escape']]);
     });
 
     it('leaves Escape to a control of the panel that uses it', async () => {
@@ -177,6 +250,9 @@ describe('Popup', () => {
       await user.click(view.getByLabelText('Search'));
       await user.keyboard('{Escape}');
       expect(onRequest).not.toHaveBeenCalled();
+      await user.click(view.getByText('Control'));
+      await user.keyboard('{Escape}');
+      expect(onRequest.mock.calls).toEqual([['escape']]);
     });
 
     it('closes on Escape after a click on plain text of the panel', async () => {

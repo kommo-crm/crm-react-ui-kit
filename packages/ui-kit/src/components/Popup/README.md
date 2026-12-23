@@ -46,12 +46,12 @@ function Details({
 
 The callback ref supplies the actual trigger element. Once `isOpen` is true and `anchor` exists, Popup portals a single div into `anchor.ownerDocument.body`. Its `ref`, children and div attributes reach that surface. The owner supplies its theme, dimensions, stacking style and any role or accessible name required by the interaction. It also handles keyboard opening and initial focus.
 
-| Prop               | Meaning                                                                                                                                                                                             |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `side`             | Preferred side, `bottom` (default) or `top`. Read the resolved side from `data-side` on the panel.                                                                                                  |
-| `align`            | `start` (default) or `center`. The panel shifts horizontally to stay in view.                                                                                                                       |
-| `gap`              | Distance in CSS pixels from the trigger to the panel edge. When omitted, the panel's computed `scroll-margin-top` sets the gap on either side, with a default of zero.                              |
-| `overflowBehavior` | `flip` (default) can switch sides as space changes. `scroll` chooses a side once per opening. If neither fits, it keeps the preferred side and scrolls the clipping ancestors as far as they allow. |
+| Prop               | Meaning                                                                                                                                                                                                     |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `side`             | Preferred side, `bottom` (default) or `top`. Read the resolved side from `data-side` on the panel.                                                                                                          |
+| `align`            | `start` (default) or `center`. The panel shifts horizontally to stay in view.                                                                                                                               |
+| `gap`              | Distance in CSS pixels from the trigger to the panel edge. When omitted, the panel's computed `scroll-margin-top` sets the gap on either side, with a default of zero.                                      |
+| `overflowBehavior` | `flip` (default) can switch sides as space changes. `scroll` chooses a side once per opening. If neither fits, it keeps the preferred side and scrolls the nearest scrollable ancestor as far as it allows. |
 
 ## Dismissal and focus
 
@@ -61,6 +61,9 @@ Popup closes the same way as the list of `Select`. The owner receives `onRequest
 - **Escape.** The panel handles the key while focus is inside it, including after a click on its plain text. Escape on the trigger does nothing, so move focus into the panel on opening. The panel skips an event with `defaultPrevented` and marks the one it handles, so a control of the panel or a nested panel closes first.
 - **Focus.** When the owner closes Popup synchronously on Escape, focus returns to the connected trigger unless the owner moved it elsewhere. The owner handles focus after a deferred close, selection or removal of the trigger. Popup allows Tab to leave and leaves page scrolling to the host.
 
-A modal around the trigger is not aware of the panel. If it listens for Escape on the document and for clicks on its backdrop, the same action closes the panel and the modal.
+Known limitations, the same as in `Select`:
 
-[DatePicker and ColorPicker integration examples](./picker-examples.md) show how two owners use the anchored panel with different focus and theme requirements.
+- A modal around the trigger is not aware of the panel. If it listens for Escape on the document and for clicks on its backdrop, the same action closes the panel and the modal.
+- A click on the `<label>` of the trigger counts as a click outside. The panel closes, and the click that the label passes to the trigger opens it again.
+- A held Escape closes nested panels one after another.
+- Clicks are tracked in the main document. A panel whose trigger is inside an iframe does not close on a click outside it in that iframe.
