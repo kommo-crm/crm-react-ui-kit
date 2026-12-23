@@ -4,6 +4,7 @@ import { type Page } from '@playwright/test';
 
 import { test } from '@crm-react-ui-kit-e2e/test';
 
+import { Appearance } from '@ui-kit/lib/appearance';
 import { Platform } from '@ui-kit/lib/platform';
 
 import {
@@ -78,6 +79,32 @@ const getButton = (page: Page) =>
   page.locator(`.${DROPDOWN_CLASS_NAME} button`).first();
 
 const getPanel = (page: Page) => page.locator(`.${LIST_CLASS_NAME}`);
+
+/**
+ * Colours of the design in both appearances.
+ */
+const COLORS = {
+  [Appearance.DEFAULT]: {
+    background: 'rgb(255, 255, 255)',
+    border: 'rgb(197, 197, 197)',
+    text: 'rgb(54, 59, 68)',
+    secondaryText: 'rgb(146, 152, 155)',
+    controlHover: 'rgb(251, 251, 251)',
+    optionHover: 'rgb(245, 245, 245)',
+  },
+  [Appearance.ALTERNATIVE]: {
+    background: 'rgb(21, 48, 67)',
+    border: 'rgb(89, 102, 131)',
+    text: 'rgb(242, 242, 242)',
+    secondaryText: 'rgb(127, 139, 164)',
+    controlHover: 'rgb(15, 34, 49)',
+    optionHover: 'rgb(15, 34, 49)',
+  },
+};
+
+const FOCUS_COLOR = 'rgb(0, 87, 169)';
+
+const ERROR_COLOR = 'rgb(243, 117, 117)';
 
 const getBackground = (element: Element) =>
   getComputedStyle(element).backgroundColor;
@@ -338,5 +365,90 @@ test.describe('CheckboxesDropdown Geometry', () => {
 
     expect(checkbox.width).toBe(20);
     expect(arrow.width).toBe(20);
+  });
+
+  test('colours, borders and fonts follow the design', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    const colors = COLORS[appearance];
+
+    await mount(
+      <CheckboxesDropdownPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'error' }}
+      />
+    );
+
+    const control = getControl(page);
+    const value = page.getByText('None selected');
+    const error = page.getByText('Select at least one city');
+
+    await expect(control).toHaveCSS('background-color', colors.background);
+    await expect(control).toHaveCSS('border-top-color', ERROR_COLOR);
+    await expect(control).toHaveCSS('border-top-width', '1px');
+    await expect(control).toHaveCSS('border-top-left-radius', '4px');
+    await expect(value).toHaveCSS('color', colors.text);
+    await expect(value).toHaveCSS('font-size', '15px');
+    await expect(value).toHaveCSS('line-height', '20px');
+    await expect(error).toHaveCSS('color', ERROR_COLOR);
+    await expect(error).toHaveCSS('font-size', '13px');
+    await expect(error).toHaveCSS('line-height', '15px');
+  });
+
+  test('the open panel and its rows take the design colours', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    const colors = COLORS[appearance];
+
+    await mount(
+      <CheckboxesDropdownPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'openedSome' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const panel = getPanel(page);
+    const selectAll = page.getByRole('option', { name: 'Select none' });
+    const option = page.getByRole('option', { name: 'Chicago' });
+
+    await expect(panel).toHaveCSS('border-top-color', colors.border);
+    await expect(panel).toHaveCSS('border-top-left-radius', '4px');
+    await expect(panel).toHaveCSS('background-color', colors.background);
+    await expect(selectAll).toHaveCSS('color', colors.secondaryText);
+    await expect(option).toHaveCSS('color', colors.text);
+    await expect(option).toHaveCSS('background-color', colors.background);
+    expect((await option.evaluate(bounds)).height).toBe(36);
+  });
+
+  test('the closed control has the default border and the focus border on focus', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <CheckboxesDropdownPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'none' }}
+      />
+    );
+
+    await expect(getControl(page)).toHaveCSS(
+      'border-top-color',
+      COLORS[appearance].border
+    );
+
+    await page.getByRole('checkbox', { name: 'Select all' }).focus();
+    await page.keyboard.press('Tab');
+
+    expect(
+      await getButton(page).evaluate(
+        (node) => getComputedStyle(node, '::after').borderTopColor
+      )
+    ).toBe(FOCUS_COLOR);
   });
 });
