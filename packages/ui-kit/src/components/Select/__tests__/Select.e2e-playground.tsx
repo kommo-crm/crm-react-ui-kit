@@ -132,22 +132,6 @@ export const SelectPlaygroundItemWithJsxOptions = (
   props: ComponentPlaygroundProps<SelectTestProps>
 ) => <SelectPlayground {...props} items={jsxItems} />;
 
-export const SelectPlacementPlayground = ({
-  appearance,
-  isClipped,
-}: Pick<ComponentPlaygroundProps<SelectTestProps>, 'appearance'> & {
-  isClipped: boolean;
-}) => (
-  <div
-    data-testid="bounds"
-    style={isClipped ? { height: 220, overflow: 'auto' } : undefined}
-  >
-    <div style={{ height: 158 }} />
-    <SelectPlaygroundItem appearance={appearance} props={{}} />
-    <div style={{ height: 450 }} />
-  </div>
-);
-
 export const SelectScrollablePlayground = (
   props: ComponentPlaygroundProps<SelectTestProps>
 ) => (
@@ -159,3 +143,34 @@ export const SelectScrollablePlayground = (
     }))}
   />
 );
+
+export const SelectPlacementPlayground = ({
+  appearance,
+  isClipped,
+  isHidden,
+  isScrollable,
+  props = {},
+}: Pick<ComponentPlaygroundProps<SelectTestProps>, 'appearance'> & {
+  isClipped?: boolean;
+  isHidden?: boolean;
+  isScrollable?: boolean;
+  props?: SelectTestProps;
+}) => {
+  const Playground = isScrollable
+    ? SelectScrollablePlayground
+    : SelectPlaygroundItem;
+
+  return (
+    <div
+      data-testid="bounds"
+      style={{
+        ...(isClipped && { height: 220, overflow: 'auto' }),
+        ...(isHidden && { display: 'none' }),
+      }}
+    >
+      <div style={{ height: 158 }} />
+      <Playground appearance={appearance} props={props} />
+      <div style={{ height: 450 }} />
+    </div>
+  );
+};

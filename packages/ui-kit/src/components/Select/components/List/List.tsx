@@ -47,6 +47,7 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
     onChange = noop,
     hoveredIndex,
     value,
+    buttonRef,
   } = useSelectContext(DISPLAY_NAME);
 
   const { items, itemsMap } = useMemo(() => {
@@ -101,11 +102,11 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
 
   useLayoutEffect(() => {
     if (isOpened && popupRef.current && listRef.current) {
-      return positionList(popupRef.current, listRef.current);
+      return positionList(popupRef.current, listRef.current, buttonRef.current);
     }
 
     return undefined;
-  }, [isOpened, container]);
+  }, [isOpened, container, buttonRef]);
 
   return (
     <ListPortal container={container}>
