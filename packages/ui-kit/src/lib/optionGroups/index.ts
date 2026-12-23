@@ -4,3 +4,4 @@ export {
   type IndexedOption,
 } from './collectOptionGroups';
 export { useGroupTitles } from './useGroupTitles';
+export { useTitleClick } from './useTitleClick';

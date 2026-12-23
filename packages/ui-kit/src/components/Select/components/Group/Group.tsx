@@ -34,7 +34,7 @@ export const SelectGroup = forwardRef<HTMLLIElement, SelectGroupProps>(
       );
     }
 
-    const { index, options, isListbox, scrollToGroup } = slot;
+    const { index, options, isListbox, onTitleClick } = slot;
 
     const titleStyle: CrmUiKitCSSProperties = {
       '--crm-ui-kit-option-group-index': String(index),
@@ -59,7 +59,7 @@ export const SelectGroup = forwardRef<HTMLLIElement, SelectGroupProps>(
             style={titleStyle}
             title={title}
             onMouseDown={handleTitleMouseDown}
-            onClick={() => scrollToGroup(index)}
+            onClick={(event) => onTitleClick(event, index)}
           >
             <span className={s.title_text}>{title}</span>
           </div>

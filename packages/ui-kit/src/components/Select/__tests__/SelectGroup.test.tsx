@@ -230,6 +230,127 @@ describe('Select.Group', () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
+  it('should not select the option that a click on a title brings under the pointer of a double click', () => {
+    const onChange = jest.fn();
+
+    mockLayout();
+    render(<GroupedSelect onChange={onChange} />);
+
+    const option = screen.getByRole('option', { name: 'Channel' });
+
+    fireEvent.click(screen.getByText('Conversations'), {
+      clientX: 40,
+      clientY: 100,
+    });
+    fireEvent.click(option, { clientX: 42, clientY: 101 });
+    expect(onChange).not.toHaveBeenCalled();
+
+    fireEvent.click(option, { clientX: 42, clientY: 160 });
+    expect(onChange.mock.calls).toEqual([[createItem('Channel')]]);
+  });
+
+  it('should select an option right after a click on a title that does not scroll the list', () => {
+    const onChange = jest.fn();
+
+    render(<GroupedSelect onChange={onChange} />);
+    fireEvent.click(screen.getByText('Conversations'));
+    fireEvent.click(screen.getByRole('option', { name: 'Channel' }));
+
+    expect(onChange.mock.calls).toEqual([[createItem('Channel')]]);
+  });
+
+  it('should open at the first option of a repeated value and keep the highlight on the second one', async () => {
+    const groups = [
+      { id: 'first', title: 'Contact', options: ['Phone', 'Email'] },
+      { id: 'second', title: 'Company', options: ['Address', 'Phone'] },
+    ];
+    const user = userEvent.setup();
+    const getSelect = () => (
+      <GroupedSelect
+        defaultValue={createItem('Phone')}
+        options={renderGroups(groups)}
+      />
+    );
+    const getHighlightedIndex = () =>
+      screen
+        .getAllByRole('option')
+        .findIndex((option) => option.classList.contains('hovered'));
+
+    const { rerender } = render(getSelect());
+
+    await waitFor(() => expect(getHighlightedIndex()).toBe(0));
+    await user.keyboard('{ArrowUp}');
+    expect(getHighlightedIndex()).toBe(3);
+
+    rerender(getSelect());
+    expect(getHighlightedIndex()).toBe(3);
+  });
+
+  it('should move the highlight to a value that the consumer changes in an open list', async () => {
+    const onChange = jest.fn();
+    const user = userEvent.setup();
+    const getSelect = (value: string) => (
+      <GroupedSelect value={createItem(value)} onChange={onChange} isOpen />
+    );
+
+    mockLayout();
+
+    const { rerender } = render(getSelect('Date'));
+
+    await waitFor(() => expect(getHighlighted()).toBe('Date'));
+    rerender(getSelect('Phone'));
+    expect(getHighlighted()).toBe('Phone');
+    expect(getViewport().scrollTop).toBeGreaterThan(0);
+
+    await user.keyboard('{ArrowUp}');
+    expect(getHighlighted()).toBe('Contact name');
+    await user.keyboard('{Enter}');
+    expect(onChange.mock.calls).toEqual([[createItem('Contact name')]]);
+  });
+
+  it('should not scroll to an option that is clicked in a list that stays open', async () => {
+    const ControlledSelect = () => {
+      const [value, setValue] = React.useState(createItem('Date'));
+      const handleChange = (item: SelectItem) => setValue(item);
+
+      return <GroupedSelect value={value} onChange={handleChange} isOpen />;
+    };
+
+    const user = userEvent.setup();
+
+    mockLayout();
+    render(<ControlledSelect />);
+    await waitFor(() => expect(getHighlighted()).toBe('Date'));
+
+    const { scrollTop } = getViewport();
+
+    await user.click(screen.getByRole('option', { name: 'Phone' }));
+    expect(getHighlighted()).toBe('Phone');
+    expect(screen.getByRole('option', { name: 'Phone' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+    expect(getViewport().scrollTop).toBe(scrollTop);
+  });
+
+  it('should keep the highlight of a query when the consumer changes the value', async () => {
+    const user = userEvent.setup();
+    const getSelect = (value: string) => (
+      <GroupedSelect value={createItem(value)} isOpen />
+    );
+
+    const { rerender } = render(getSelect('Date'));
+
+    await user.type(screen.getByRole('combobox'), 'o');
+    await waitFor(() =>
+      expect(getOptionNames()).toEqual(['Contact name', 'Phone'])
+    );
+    expect(getHighlighted()).toBe('Contact name');
+
+    rerender(getSelect('Phone'));
+    expect(getHighlighted()).toBe('Contact name');
+  });
+
   it('should keep the focus on the options when the list has no search field', async () => {
     const user = userEvent.setup();
 
@@ -259,7 +380,10 @@ describe('Select.Group', () => {
 
     await user.click(second);
     expect(getViewport().scrollTop).toBe(3 * ROW_HEIGHT - ROW_HEIGHT);
-    await user.click(first);
+    /**
+     * Another point: at the same one it is the second click of a double click.
+     */
+    fireEvent.click(first, { clientY: 100 });
     expect(getViewport().scrollTop).toBe(0);
   });
 

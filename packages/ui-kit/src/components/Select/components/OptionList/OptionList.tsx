@@ -21,6 +21,7 @@ import {
   collectOptionGroups,
   type IndexedOption,
   useGroupTitles,
+  useTitleClick,
 } from '@ui-kit/lib/optionGroups';
 
 import { mergeRefs } from '@ui-kit/lib/utils';
@@ -143,12 +144,21 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
         (!matches || matches(option.props.item)),
     });
 
+    const indexes = new Map<SelectItem['value'], number>();
+
+    /**
+     * Groups can repeat a value: the list goes to its first option.
+     */
+    options.forEach(({ props: { item } }, index) => {
+      if (!collected.hasGroups || !indexes.has(item.value)) {
+        indexes.set(item.value, index);
+      }
+    });
+
     return {
       ...collected,
       items: options.map((option) => ({ ...option.props.item })),
-      itemsMap: new Map<SelectItem['value'], number>(
-        options.map((option, index) => [option.props.item.value, index])
-      ),
+      itemsMap: indexes,
     };
   }, [children, hasQuery, isHidden, matches]);
 
@@ -156,6 +166,11 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     viewportRef,
     listRef,
     entries,
+  });
+
+  const { handleTitleClick, handleClickCapture } = useTitleClick({
+    viewportRef,
+    scrollToGroup,
   });
 
   const handleHoveredIndexChange = (index: number) => {
@@ -392,6 +407,8 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
    */
   const highlightedItemsRef = useRef<SelectItem[]>([]);
 
+  const highlightedValueRef = useRef(value?.value);
+
   /**
    * A new query highlights the first found option, an empty one the value,
    * as on open. It runs before the browser paints, so Enter after
@@ -426,6 +443,19 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     if (isHighlightPendingRef.current) {
       isHighlightPendingRef.current = false;
       highlightOption(query || valueIndex === undefined ? 0 : valueIndex);
+    } else if (
+      hasGroups &&
+      !query &&
+      isHighlightSharedRef.current &&
+      highlightedValueRef.current !== value?.value &&
+      valueIndex !== undefined &&
+      items[hoveredIndex]?.value !== value?.value
+    ) {
+      /**
+       * The consumer has changed the value of an open list. An option that
+       * the user selects is highlighted already.
+       */
+      highlightOption(valueIndex);
     } else if (hasGroups && highlightedItemsRef.current !== items) {
       /**
        * A new portion can add options to a group in the middle: the highlight
@@ -433,9 +463,12 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
        * time or again scroll to it.
        */
       const highlighted = highlightedItemsRef.current[hoveredIndex];
-      const nextIndex = highlighted
+      const isInPlace =
+        highlighted && items[hoveredIndex]?.value === highlighted.value;
+      const movedIndex = highlighted
         ? itemsMap.get(highlighted.value)
         : valueIndex;
+      const nextIndex = isInPlace ? hoveredIndex : movedIndex;
 
       if (nextIndex !== undefined) {
         const highlight = isHighlightSharedRef.current
@@ -447,6 +480,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     }
 
     highlightedItemsRef.current = items;
+    highlightedValueRef.current = value?.value;
     isHighlightSharedRef.current = items.length > 0;
   });
 
@@ -471,14 +505,14 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
             options: entry.options.map(renderOption),
             rest: entry.rest,
             isListbox,
-            scrollToGroup,
+            onTitleClick: handleTitleClick,
           }}
         >
           {entry.group}
         </GroupSlotContext.Provider>
       )
     );
-  }, [entries, isListbox, listId, scrollToGroup]);
+  }, [entries, isListbox, listId, handleTitleClick]);
 
   const handleScroll = () => {
     updateTitles();
@@ -519,6 +553,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       })}
       tabIndex={-1}
       onScroll={handleScroll}
+      onClickCapture={handleClickCapture}
     >
       <ul
         {...rest}

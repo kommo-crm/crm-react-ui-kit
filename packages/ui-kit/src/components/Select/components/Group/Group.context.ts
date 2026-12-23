@@ -1,4 +1,4 @@
-import { createContext, type ReactNode } from 'react';
+import { createContext, type MouseEvent, type ReactNode } from 'react';
 
 export interface GroupSlot {
   /**
@@ -18,9 +18,9 @@ export interface GroupSlot {
    */
   isListbox: boolean;
   /**
-   * Scrolls the list to the group at an index.
+   * Scrolls the list to the group at an index on a click on its title.
    */
-  scrollToGroup: (index: number) => void;
+  onTitleClick: (event: MouseEvent, index: number) => void;
 }
 
 /**

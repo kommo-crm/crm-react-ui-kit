@@ -2,6 +2,7 @@ import {
   type ReactElement,
   type RefObject,
   useCallback,
+  useEffect,
   useLayoutEffect,
   useRef,
 } from 'react';
@@ -203,6 +204,27 @@ export const useGroupTitles = ({
     firstPinnedRef.current = null;
     updateTitles();
   }, [entries, updateTitles]);
+
+  /**
+   * Sizes change without a scroll too: a picture loads in an option, a hidden
+   * container of the list becomes visible. The entries are a dependency
+   * because the elements of a list that shows again are new.
+   */
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    const list = listRef.current;
+
+    if (!viewport || !list) {
+      return undefined;
+    }
+
+    const observer = new ResizeObserver(updateTitles);
+
+    observer.observe(viewport);
+    observer.observe(list);
+
+    return () => observer.disconnect();
+  }, [entries, updateTitles, viewportRef, listRef]);
 
   return { updateTitles, scrollToGroup, scrollToOption };
 };

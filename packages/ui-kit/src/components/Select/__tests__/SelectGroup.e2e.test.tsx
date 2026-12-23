@@ -302,7 +302,13 @@ test.describe('Select Group Behaviour', () => {
       'Conversations',
       'Contact',
     ].entries()) {
-      await getBox(page).locator(`[title="${name}"]`).click();
+      /**
+       * The next title comes to the place of the clicked one: a click at
+       * the same point would be the second one of a double click.
+       */
+      await getBox(page)
+        .locator(`[title="${name}"]`)
+        .click({ position: { x: 40 * (group + 1), y: ROW_HEIGHT / 2 } });
       await waitForFrames(page);
 
       const { visible, scrollTop } = await readTitles(page);
@@ -346,6 +352,97 @@ test.describe('Select Group Behaviour', () => {
     await expect(getBox(page).getByText('Loyalty level')).toBeInViewport({
       ratio: 1,
     });
+  });
+
+  test('a double click on a title does not select the option that comes under the pointer', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectGroupPlaygroundItem
+        appearance={appearance}
+        props={{ groupsCount: 3 }}
+      />
+    );
+    await waitForFrames(page);
+
+    const title = await getBox(page)
+      .locator('[title="Conversations"]')
+      .boundingBox();
+    const x = (title?.x ?? 0) + 60;
+    const y = (title?.y ?? 0) + ROW_HEIGHT / 2;
+
+    await page.mouse.dblclick(x, y);
+    await waitForFrames(page);
+
+    const { visible, scrollTop } = await readTitles(page);
+
+    expect(scrollTop).toBeGreaterThan(0);
+    expect(visible).toContainEqual({ name: 'Conversations', top: ROW_HEIGHT });
+    await expect(getButton(page)).toHaveText('Field');
+
+    /**
+     * The same point selects the option when it is not a double click.
+     */
+    await page.waitForTimeout(600);
+    await page.mouse.click(x, y);
+    await expect(getBox(page)).toHaveCount(0);
+    await expect(getButton(page)).not.toHaveText('Field');
+  });
+
+  test('pins up to four titles in a list that opens in a hidden container', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await page.addStyleTag({
+      content: `body:not([data-shown]) .${GROUP_SELECT_CLASS_NAME} { display: none; }`,
+    });
+    await mount(
+      <SelectGroupPlaygroundItem appearance={appearance} props={{}} />
+    );
+    await waitForFrames(page);
+    await page.evaluate(() => {
+      document.body.dataset.shown = '';
+    });
+    await waitForFrames(page);
+
+    const { visible } = await readTitles(page);
+
+    expect(visible.map(({ name }) => name)).toEqual([
+      'Leads',
+      'Conversations',
+      'Contact',
+      'Company',
+    ]);
+  });
+
+  test('keeps the title of the current group at the top when the options grow', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectGroupPlaygroundItem appearance={appearance} props={{}} />
+    );
+    await scrollTo(page, 8 * ROW_HEIGHT);
+    await getBox(page)
+      .locator('[role="option"]')
+      .evaluateAll((options: HTMLElement[]) => {
+        for (const option of options.slice(0, 4)) {
+          option.style.height = '76px';
+        }
+      });
+    await waitForFrames(page);
+
+    const { visible, groupTops, scrollTop } = await readTitles(page);
+    const current = groupTops.filter((top) => top <= scrollTop).length - 1;
+
+    expect(visible[0].name).toBe(
+      ['Leads', 'Conversations', 'Contact'][current]
+    );
+    expect(visible[0].top).toBeLessThanOrEqual(0);
   });
 
   test('opens at the selected option of a far group', async ({
@@ -521,6 +618,33 @@ test.describe('Select Group Touch', () => {
     expect(scrollTop).toBeCloseTo(groupTops[1], 0);
     expect(visible[0]).toEqual({ name: 'Conversations', top: 0 });
   });
+
+  test('a double tap on a title does not select the option that comes under the finger', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectGroupPlaygroundItem
+        appearance={appearance}
+        props={{ groupsCount: 3 }}
+      />
+    );
+    await waitForFrames(page);
+
+    const title = await getBox(page)
+      .locator('[title="Conversations"]')
+      .boundingBox();
+    const x = (title?.x ?? 0) + 60;
+    const y = (title?.y ?? 0) + ROW_HEIGHT / 2;
+
+    await page.touchscreen.tap(x, y);
+    await page.touchscreen.tap(x, y);
+    await waitForFrames(page);
+
+    expect((await readTitles(page)).scrollTop).toBeGreaterThan(0);
+    await expect(getButton(page)).toHaveText('Field');
+  });
 });
 
 /**
@@ -586,6 +710,26 @@ test.describe('Select Group Design', () => {
     await expect(title).toHaveCSS('cursor', 'pointer');
     await expect(title).toHaveCSS('color', colors.text);
     await expect(title).toHaveCSS('background-color', colors.background);
+  });
+
+  test('a page rule for `span` does not change the title', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await page.addStyleTag({
+      content: 'span { font: 400 19px/29px serif; color: red; }',
+    });
+    await mount(
+      <SelectGroupPlaygroundItem appearance={appearance} props={{}} />
+    );
+
+    const text = getTitles(page).first().locator('span');
+
+    await expect(text).toHaveCSS('font-size', '15px');
+    await expect(text).toHaveCSS('line-height', '20px');
+    await expect(text).toHaveCSS('font-weight', '700');
+    await expect(text).toHaveCSS('color', TITLE_COLORS[appearance].text);
   });
 
   test('the corners of the list cut the first title when there is no search field', async ({

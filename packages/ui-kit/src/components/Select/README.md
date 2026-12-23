@@ -82,3 +82,4 @@ Wrap options in `Select.Group` to show them under a title. While the list scroll
 - The search looks through the options, not through the titles. A group without a found option is hidden.
 - Options outside the groups go before the first group, for example `Select.EmptyValueItem`.
 - All groups of a list use the same `--crm-ui-kit-select-group-title-height`: the places of the pinned titles are counted from it.
+- Keep the default height of the list: four pinned titles and the search field take 181 px of its 300, and a lower list leaves little room for the options.
