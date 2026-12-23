@@ -273,6 +273,18 @@ describe('Select.Group', () => {
       expect(onChange.mock.calls).toEqual([[createItem('Reply time')]]);
     });
 
+    it('should end with a click at another point', () => {
+      const { onChange, option } = openAndClickTitle();
+
+      fireEvent.click(screen.getByText('Conversations'), {
+        detail: 1,
+        clientX: 90,
+        clientY: 100,
+      });
+      fireEvent.click(option, { detail: 1, clientX: 40, clientY: 100 });
+      expect(onChange).toHaveBeenCalledTimes(1);
+    });
+
     it('should follow the pause that the system sets for a double click', async () => {
       const { onChange, option } = openAndClickTitle();
 
