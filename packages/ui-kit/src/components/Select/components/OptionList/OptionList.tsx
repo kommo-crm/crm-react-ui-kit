@@ -13,7 +13,8 @@ import cx from 'classnames';
 
 import { useKeyboardListNavigation } from '@kommo-crm/react-hooks';
 
-import { CustomScrollClassName } from '@ui-kit/stylesheets/utils/BaseClasses';
+import { ScrollArea } from '@ui-kit/components/ScrollArea';
+import { DropdownListScrollAreaTheme } from '@ui-kit/components/DropdownList/DropdownList.theme';
 
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
 
@@ -142,6 +143,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     hasGroups,
     items,
     itemsMap,
+    loadCount,
   } = useMemo(() => {
     const { options, ...collected } = collectOptionGroups({
       children,
@@ -168,6 +170,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       ...collected,
       items: options.map((option) => ({ ...option.props.item })),
       itemsMap: indexes,
+      loadCount: options.filter(({ type }) => type !== EmptyValueItem).length,
     };
   }, [children, hasQuery, isHidden, matches]);
 
@@ -245,7 +248,6 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   /**
    * Index that the list has highlighted by itself after a change of the query,
    * the value or the options; null – the highlight stays on its option.
-   * Only a list with groups reads it.
    */
   const ownHighlightRef = useRef<number | null>(null);
 
@@ -264,10 +266,31 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
    * a new portion can move the value to another index, and the hook would
    * take the highlight back to it.
    */
-  const hoveredIndexOfHook =
+  const navigationIndex =
     value && !query && !(hasGroups && isHighlightSharedRef.current)
       ? (valueIndex ?? -1)
       : hoveredIndex;
+
+  const navigationIndexRef = useRef(navigationIndex);
+
+  /**
+   * Gives the Select the index of the value when it changes without
+   * a query, e.g. the value comes with the answer of a server: the hook
+   * takes a new index only for itself, so Enter would select another
+   * option than the highlighted one. A list with groups highlights the value
+   * by itself, with a scroll to it.
+   */
+  useLayoutEffect(() => {
+    if (navigationIndexRef.current === navigationIndex) {
+      return;
+    }
+
+    navigationIndexRef.current = navigationIndex;
+
+    if (!hasGroups && navigationIndex !== hoveredIndex) {
+      onHoveredIndexChange(navigationIndex);
+    }
+  }, [hasGroups, navigationIndex, hoveredIndex, onHoveredIndexChange]);
 
   const {
     onKeyDown: navigate,
@@ -283,7 +306,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
      * Look up options only in this list.
      */
     listRef,
-    hoveredIndex: hoveredIndexOfHook,
+    hoveredIndex: navigationIndex,
     onHoveredIndexChange: (index) => handleHoveredIndexChangeRef.current(index),
   });
 
@@ -382,14 +405,15 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const loadedCountRef = useRef<number | null>(null);
 
   /**
-   * Calls `onLoadMore` once for each number of the options, when the end
+   * Calls `onLoadMore` once for each number of the options without
+   * `Select.EmptyValueItem`, when the end
    * of the scroll area is in view: a list that fits into the area is
    * at its end too. A rounded scroll position may stop short of the end
    * by a pixel.
    */
   const handleLoadMore = () => {
     const viewport = viewportRef.current;
-    const count = items.length;
+    const count = loadCount;
 
     if (
       !onLoadMore ||
@@ -449,13 +473,14 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
 
   /**
    * Returns the index of the option that the user has highlighted: it stays on
-   * its option when a new portion adds others to a group in the middle.
+   * its option when the options before it change, e.g. a new portion adds
+   * others to a group in the middle or a key hides `Select.EmptyValueItem`.
    * undefined – the highlight is of the list, -1 – the option is gone.
    */
   const findUserIndex = () => {
     const previous = highlightedItemsRef.current[hoveredIndex];
 
-    if (!previous || ownHighlightRef.current === hoveredIndex) {
+    if (!previous || ownHighlightRef.current !== null) {
       return undefined;
     }
 
@@ -478,6 +503,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
    */
   useLayoutEffect(() => {
     if (
+      hasGroups &&
       lastHoveredIndexRef.current !== hoveredIndex &&
       ownHighlightRef.current !== hoveredIndex
     ) {
@@ -502,14 +528,27 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     if (isHidden) {
       isHighlightSharedRef.current = false;
 
+      /**
+       * Plain options that show again keep the index of the highlight.
+       */
+      if (!hasGroups) {
+        highlightedItemsRef.current = items;
+      }
+
       return;
     }
 
     if (isHighlightPendingRef.current) {
       const index = hasGroups ? (ownIndex ?? 0) : Math.max(ownIndex ?? 0, 0);
 
+      /**
+       * The highlight stays first in the answer of a server: it does not
+       * continue the previous options. Plain options that have changed with
+       * the query are the answer already.
+       */
       isHighlightPendingRef.current = false;
-      ownHighlightRef.current = index;
+      ownHighlightRef.current =
+        hasGroups || highlightedItemsRef.current === items ? index : null;
       highlightOption(index);
     } else if (
       hasGroups &&
@@ -524,7 +563,22 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
        */
       ownHighlightRef.current = ownIndex;
       highlightOption(ownIndex);
-    } else if (hasGroups && highlightedItemsRef.current !== items) {
+    } else if (!hasGroups && highlightedItemsRef.current !== items) {
+      const userIndex = findUserIndex() ?? -1;
+
+      ownHighlightRef.current = null;
+
+      /**
+       * A highlight that follows the value is set by its index instead.
+       */
+      if (
+        userIndex !== -1 &&
+        userIndex !== hoveredIndex &&
+        navigationIndex === hoveredIndex
+      ) {
+        onHoveredIndexChange(userIndex);
+      }
+    } else if (highlightedItemsRef.current !== items) {
       const userIndex = findUserIndex();
       const isUserOptionGone = userIndex === -1;
       const nextIndex = isUserOptionGone
@@ -590,25 +644,35 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   }, [entries, isListbox, listId, stickyTitles, handleTitleClick]);
 
   /**
-   * A press on the scrollbar targets the scroll area itself. It keeps the focus
-   * in the field or the list: the scroll area is not a part to type into.
+   * A press on the scrollbar or on the empty part of the scroll area keeps the
+   * focus in the field or the list: they are not parts to type into.
    */
   useEffect(() => {
     const viewport = viewportRef.current;
+    /**
+     * Relies on Radix ScrollArea placing the scrollbar and the viewport in one
+     * root: if an upgrade moves the scrollbar out, a press on it takes the focus.
+     */
+    const root = viewport?.parentElement;
 
-    if (!viewport) {
+    if (!viewport || !root) {
       return undefined;
     }
 
     const handleMouseDown = (event: MouseEvent) => {
-      if (event.target === viewport) {
+      const { target } = event;
+
+      if (
+        target === viewport ||
+        !(target instanceof Node && viewport.contains(target))
+      ) {
         event.preventDefault();
       }
     };
 
-    viewport.addEventListener('mousedown', handleMouseDown);
+    root.addEventListener('mousedown', handleMouseDown);
 
-    return () => viewport.removeEventListener('mousedown', handleMouseDown);
+    return () => root.removeEventListener('mousedown', handleMouseDown);
   }, [isHidden]);
 
   if (isHidden) {
@@ -616,11 +680,10 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   }
 
   return (
-    <div
+    <ScrollArea
       ref={viewportRef}
-      className={cx(s.viewport, CustomScrollClassName, {
-        [s.grouped]: hasGroups,
-      })}
+      theme={DropdownListScrollAreaTheme}
+      className={cx(s.scroll_area, { [s.grouped]: hasGroups })}
       tabIndex={-1}
       onScroll={handleLoadMore}
       onMouseDownCapture={handleMouseDownCapture}
@@ -639,7 +702,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       <SelectOptionsProvider registerLoadingMore={registerLoadingMore}>
         {restChildren}
       </SelectOptionsProvider>
-    </div>
+    </ScrollArea>
   );
 });
 

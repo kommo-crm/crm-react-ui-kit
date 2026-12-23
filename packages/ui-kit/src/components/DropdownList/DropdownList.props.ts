@@ -1,9 +1,9 @@
-import { HTMLAttributes } from 'react';
+import { HTMLAttributes, UIEventHandler } from 'react';
 
 import { DropdownListThemeType } from './DropdownList.theme';
 
 export interface DropdownListProps
-  extends Omit<HTMLAttributes<HTMLUListElement>, 'onSelect'> {
+  extends Omit<HTMLAttributes<HTMLUListElement>, 'onSelect' | 'onScroll'> {
   /**
    * Object with CSS theme properties.
    */
@@ -28,6 +28,11 @@ export interface DropdownListProps
    * A callback that works on selecting a list item.
    */
   onSelect?: (index: number) => void;
+  /**
+   * A callback that works on scrolling the options. The event comes from
+   * the scroll area around the list, not from the list itself.
+   */
+  onScroll?: UIEventHandler<HTMLDivElement>;
   /**
    * A callback that works on opening/closing a component.
    */

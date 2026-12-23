@@ -4,9 +4,7 @@ import '@testing-library/jest-dom';
 
 import '@ui-kit/tests/unit/resizeObserver';
 
-import { DropdownList, DropdownListTheme } from '..';
-
-type DropdownListProps = React.ComponentPropsWithoutRef<typeof DropdownList>;
+import { DropdownList, DropdownListProps, DropdownListTheme } from '..';
 
 const DropdownListWithRef = (props: DropdownListProps) => {
   const listRef = useRef<HTMLUListElement>(null);
@@ -51,23 +49,25 @@ describe('DropdownList', () => {
   it('should apply custom className', () => {
     const customClass = 'my-custom-class';
 
-    renderDropdownList({ className: customClass });
+    const { container } = renderDropdownList({ className: customClass });
 
-    expect(
-      screen.getByRole('list').closest('.my-custom-class')
-    ).toBeInTheDocument();
+    expect(container.firstElementChild).toHaveClass(customClass);
   });
 
-  it('should call onScroll callback when scrolled', () => {
-    const onScroll = jest.fn();
+  it('should call onScroll with the scroll area when scrolled', () => {
+    const targets: HTMLDivElement[] = [];
 
-    renderDropdownList({ onScroll });
+    renderDropdownList({
+      onScroll: (event) => targets.push(event.currentTarget),
+    });
 
-    const element = screen.getByRole('list');
+    const viewport = screen
+      .getByRole('list')
+      .closest('[data-radix-scroll-area-viewport]')!;
 
-    fireEvent.scroll(element.closest('[data-radix-scroll-area-viewport]')!);
+    fireEvent.scroll(viewport);
 
-    expect(onScroll).toHaveBeenCalled();
+    expect(targets).toEqual([viewport]);
   });
 
   it('should handle keyboard navigation', () => {

@@ -30,9 +30,7 @@ const getTitles = (page: Page) =>
   getBox(page).locator('li > [role="presentation"][title]');
 
 const getViewport = (page: Page) =>
-  getBox(page)
-    .locator('> div')
-    .filter({ has: page.locator('ul') });
+  getBox(page).locator('[data-radix-scroll-area-viewport]');
 
 const scrollTo = async (page: Page, scrollTop: number) => {
   await getViewport(page).evaluate((viewport, top) => {

@@ -151,7 +151,9 @@ const ROW_HEIGHT = 36;
 const VIEWPORT_HEIGHT = 261;
 
 const getViewport = () => {
-  const viewport = screen.getByRole('listbox').parentElement;
+  const viewport = screen
+    .getByRole('listbox')
+    .closest<HTMLElement>('[data-radix-scroll-area-viewport]');
 
   if (!viewport) {
     throw new Error('The list has no scroll area');
@@ -1147,6 +1149,8 @@ describe('Select.Group', () => {
     });
 
     it('should keep the highlight on its option when the first key hides the empty value', () => {
+      const onLoadMore = jest.fn();
+
       render(
         <GroupedSelect
           options={[
@@ -1159,6 +1163,7 @@ describe('Select.Group', () => {
           ]}
           onSearch={handleSearch}
           searchDelay={DELAY}
+          onLoadMore={onLoadMore}
         />
       );
 
@@ -1172,6 +1177,7 @@ describe('Select.Group', () => {
       type('p');
       expect(getOptionNames()).not.toContain('No field selected');
       expect(getHighlighted()).toBe('Stage');
+      expect(onLoadMore).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -1620,6 +1626,78 @@ describe('Select.Group', () => {
       rerender(<GroupedSelect />);
       await user.keyboard('{ArrowUp}');
       expect(isHighlightShown()).toBe(true);
+    });
+
+    it('should keep the option of the user in the groups that show again after loading', async () => {
+      const user = userEvent.setup();
+      const getSelect = (isLoading: boolean) => (
+        <GroupedSelect
+          value={createItem('Channel')}
+          states={isLoading && <Select.Loading />}
+        />
+      );
+
+      const { rerender } = render(getSelect(false));
+
+      await waitFor(() => expect(getHighlighted()).toBe('Channel'));
+      await user.keyboard('{ArrowUp}');
+
+      const highlighted = getHighlighted();
+
+      expect(highlighted).not.toBe('Channel');
+      rerender(getSelect(true));
+      rerender(getSelect(true));
+      rerender(getSelect(false));
+      expect(getHighlighted()).toBe(highlighted);
+    });
+
+    it('should follow the first found plain option when the options of the same query change', async () => {
+      const user = userEvent.setup();
+      const { rerender } = render(
+        <GroupedSelect options={renderPlain(['a1', 'b1', 'b2'])} />
+      );
+
+      await user.type(screen.getByRole('combobox'), 'b');
+      expect(getHighlighted()).toBe('b1');
+      rerender(
+        <GroupedSelect options={renderPlain(['a1', 'b0', 'b1', 'b2'])} />
+      );
+      expect(getHighlighted()).toBe('b1');
+    });
+
+    it('should keep the index of the highlight in plain options that show again after loading', async () => {
+      const user = userEvent.setup();
+      const getSelect = (options: string[], isLoading = false) => (
+        <GroupedSelect
+          options={renderPlain(options)}
+          states={isLoading && <Select.Loading />}
+        />
+      );
+
+      const { rerender } = render(getSelect(['a', 'b', 'c']));
+
+      await waitFor(() => expect(screen.getByRole('combobox')).toHaveFocus());
+      await user.keyboard('{ArrowDown>2/}');
+      expect(getHighlighted()).toBe('b');
+      rerender(getSelect(['a', 'b', 'c'], true));
+      rerender(getSelect(['z', 'a', 'b', 'c']));
+      expect(getHighlighted()).toBe('a');
+    });
+
+    it('should keep the index of the highlight in the plain answer to a query', async () => {
+      const user = userEvent.setup();
+      const onSearch = jest.fn();
+      const getSelect = (options: string[]) => (
+        <GroupedSelect options={renderPlain(options)} onSearch={onSearch} />
+      );
+
+      const { rerender } = render(getSelect(['a', 'b', 'c']));
+
+      await user.type(screen.getByRole('combobox'), 'x');
+      await user.keyboard('{ArrowDown}');
+      expect(getHighlighted()).toBe('b');
+      rerender(getSelect(['c', 'a', 'b']));
+      expect(getHighlighted()).toBe('a');
     });
 
     it('should highlight the value when the groups come back after a plain answer to a query', async () => {
