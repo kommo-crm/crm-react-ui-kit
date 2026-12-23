@@ -693,6 +693,23 @@ test.describe('DatePicker', () => {
     await expect(trigger).not.toBeFocused();
   });
 
+  test('stays closed after Enter in a control of the popup closes it', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(<SavingPicker appearance={appearance} />);
+    const trigger = page.getByRole('button', { name: 'Due date' });
+    const dialog = page.getByRole('dialog');
+
+    await trigger.press('Enter');
+    await page.getByRole('textbox', { name: 'Note' }).press('Enter');
+    await expect(trigger).toBeFocused();
+    await expect(dialog).toHaveCount(0);
+    await trigger.press('Enter');
+    await expect(dialog).toBeVisible();
+  });
+
   test('keeps the field, caption and weekday typography under a global span rule', async ({
     mount,
     page,

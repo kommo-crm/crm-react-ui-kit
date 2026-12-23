@@ -96,11 +96,9 @@ export const usePickerPopup = (
   const focusedPanel = useRef<HTMLDivElement | null>(null);
 
   /**
-   * After focus or a press inside the popup, closing it returns focus to the
-   * trigger. The owner can close the popup without a request, for example from
-   * a button of the popup that is disabled by then. The browser has already
-   * moved focus from such a button to the page, so neither the active element
-   * nor a blur tells whether the user has left the popup.
+   * After focus or a click inside, closing the popup returns focus to the
+   * trigger, until a click outside. The active element does not tell it: the
+   * button that closes the popup can be disabled by then and lose focus.
    */
   const markInside = useCallback(() => {
     focusOnClose.current = true;
@@ -156,7 +154,13 @@ export const usePickerPopup = (
         focusedPanel.current = surface.current;
         focusDay(surface.current);
       }
-    } else if (!open && focusOnClose.current) {
+
+      return;
+    }
+
+    focusedPanel.current = null;
+
+    if (!open && focusOnClose.current) {
       /**
        * The update that closes the popup can also replace the trigger. The
        * effect runs again as soon as the new one is the anchor.
@@ -180,8 +184,8 @@ export const usePickerPopup = (
   }, [open, anchor]);
 
   /**
-   * A press outside cancels the return of focus. The window gets the press
-   * before React does, so `DatePicker.Content` marks a press inside after it,
+   * A click outside cancels the return of focus. The window gets the click
+   * before React does, so `DatePicker.Content` marks a click inside after it,
    * also when it comes from a portal of the content.
    */
   useEffect(() => {
@@ -195,9 +199,9 @@ export const usePickerPopup = (
       focusOnClose.current = false;
     };
 
-    view.addEventListener('pointerdown', markOutside, true);
+    view.addEventListener('click', markOutside, true);
 
-    return () => view.removeEventListener('pointerdown', markOutside, true);
+    return () => view.removeEventListener('click', markOutside, true);
   }, [anchor, open]);
 
   const latestRequest = useRef(request);

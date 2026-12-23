@@ -1,4 +1,4 @@
-import React, { forwardRef, useMemo } from 'react';
+import React, { forwardRef, useMemo, useRef } from 'react';
 import { Slot } from '@radix-ui/react-slot';
 
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
@@ -9,7 +9,7 @@ import { useDatePicker } from '../../DatePicker.context';
 import type { DatePickerTriggerProps } from './Trigger.props';
 
 export const Trigger = forwardRef<HTMLButtonElement, DatePickerTriggerProps>(
-  ({ asChild, onClick, onKeyDown, ...props }, ref) => {
+  ({ asChild, onClick, onKeyDown, onKeyPress, ...props }, ref) => {
     const { popup } = useDatePicker('DatePicker.Trigger');
     const { setAnchor } = popup;
     const mergedRef = useMemo(
@@ -17,6 +17,7 @@ export const Trigger = forwardRef<HTMLButtonElement, DatePickerTriggerProps>(
       [ref, setAnchor]
     );
     const Component = asChild ? Slot : 'button';
+    const isEnterOwn = useRef(false);
 
     return (
       <Component
@@ -28,6 +29,7 @@ export const Trigger = forwardRef<HTMLButtonElement, DatePickerTriggerProps>(
         aria-controls={popup.open ? (popup.id ?? undefined) : undefined}
         onClick={(event) => {
           onClick?.(event);
+          isEnterOwn.current = false;
 
           if (!event.defaultPrevented) {
             popup.request(!popup.open, true);
@@ -35,6 +37,8 @@ export const Trigger = forwardRef<HTMLButtonElement, DatePickerTriggerProps>(
         }}
         onKeyDown={(event) => {
           onKeyDown?.(event);
+          isEnterOwn.current =
+            event.key === KeyboardKey.ENTER && !event.defaultPrevented;
 
           if (
             !event.defaultPrevented &&
@@ -57,6 +61,17 @@ export const Trigger = forwardRef<HTMLButtonElement, DatePickerTriggerProps>(
           ) {
             event.preventDefault();
             popup.request(true, true);
+          }
+        }}
+        onKeyPress={(event) => {
+          onKeyPress?.(event);
+
+          /**
+           * A control of the popup can close it on the keydown of Enter. Focus
+           * is back here by the keypress, which would open the popup again.
+           */
+          if (event.key === KeyboardKey.ENTER && !isEnterOwn.current) {
+            event.preventDefault();
           }
         }}
       />

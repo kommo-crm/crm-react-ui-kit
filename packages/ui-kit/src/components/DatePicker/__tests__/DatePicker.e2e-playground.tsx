@@ -131,8 +131,8 @@ export const FormPicker = ({
 
 /**
  * Closes the popup from its own button, which is disabled until the window gets
- * the `saved` event, or from a button outside, which is disabled while the
- * popup is closed.
+ * the `saved` event, by Enter in its input, or from a button outside, which is
+ * there only while the popup is open.
  */
 export const SavingPicker = ({
   appearance,
@@ -152,6 +152,12 @@ export const SavingPicker = ({
     );
   };
 
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === 'Enter') {
+      setIsOpen(false);
+    }
+  };
+
   return (
     <ComponentPlayground appearance={appearance} props={{}}>
       {() => (
@@ -168,16 +174,18 @@ export const SavingPicker = ({
               <button type="button" disabled={isSaving} onClick={handleSave}>
                 Save
               </button>
+              <input aria-label="Note" onKeyDown={handleKeyDown} />
             </DatePicker.Content>
           </DatePicker>
-          <button
-            type="button"
-            disabled={!isOpen}
-            style={{ marginLeft: 300 }}
-            onClick={() => setIsOpen(false)}
-          >
-            Cancel
-          </button>
+          {isOpen && (
+            <button
+              type="button"
+              style={{ marginLeft: 300 }}
+              onClick={() => setIsOpen(false)}
+            >
+              Cancel
+            </button>
+          )}
         </>
       )}
     </ComponentPlayground>

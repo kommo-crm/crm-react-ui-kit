@@ -17,7 +17,7 @@ export const Content = forwardRef<HTMLDivElement, DatePickerContentProps>(
       className,
       id,
       onFocus,
-      onPointerDownCapture,
+      onClickCapture,
       onKeyDown,
       'aria-label': ariaLabel = 'Calendar',
       ...props
@@ -60,8 +60,8 @@ export const Content = forwardRef<HTMLDivElement, DatePickerContentProps>(
           onFocus?.(event);
           markInside();
         }}
-        onPointerDownCapture={(event) => {
-          onPointerDownCapture?.(event);
+        onClickCapture={(event) => {
+          onClickCapture?.(event);
           markInside();
         }}
         onKeyDown={(event) => {
