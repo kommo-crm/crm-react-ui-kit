@@ -53,7 +53,7 @@ interface PillOwnProps {
 
 /**
  * `ref`, `className`, `style` and the rest attributes go to the root `<span>`.
- * `title` replaces the tooltip taken from the text, an empty `title` removes it.
+ * `title` replaces the tooltip taken from the text. An empty `title` removes it.
  * `style` is stronger than `color` and `borderColor`.
  */
 interface PillSpanProps
@@ -69,7 +69,7 @@ interface PillSpanProps
 
 /**
  * `ref`, `className`, `style` and the rest attributes go to the root `<button>`.
- * It has `type="button"` by default, `isDisabled` sets its `disabled`.
+ * It has `type="button"` by default. `isDisabled` sets its `disabled`.
  * `title` and `style` work as on a `<span>`.
  */
 interface PillButtonProps

@@ -29,7 +29,10 @@
   }
 }
 
-/* Resets the margin and the cursor of the browser: the rest is set by `.pill`. */
+/*
+ * Resets a margin of the page for `button` and sets the cursor.
+ * The rest is set by `.pill`.
+ */
 .button {
   margin: 0;
   cursor: pointer;

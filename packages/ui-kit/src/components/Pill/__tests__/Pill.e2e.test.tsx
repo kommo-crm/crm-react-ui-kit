@@ -258,7 +258,7 @@ const screenBackgroundCases: Array<
 ];
 
 /**
- * Runs in the browser: returns the color of a pixel of a PNG of an element,
+ * Runs in the browser: returns the color of a pixel of a PNG of an element.
  * `x` and `y` are CSS pixels of the element of the width `width`.
  */
 const readPixel = async ({
