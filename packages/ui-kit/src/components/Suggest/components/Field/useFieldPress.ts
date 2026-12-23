@@ -60,6 +60,14 @@ export const useFieldPress = (options: FieldPressOptions) => {
     };
 
     /**
+     * The focus can come from the code during a press outside, e.g. from
+     * `onMouseDown` of a button: the `click` after it would close the list.
+     */
+    const handleFocusIn = () => {
+      isPressInsideRef.current = true;
+    };
+
+    /**
      * A press on the icon or the spinner keeps the focus in the input: leaving
      * it would end the edit.
      */
@@ -85,11 +93,13 @@ export const useFieldPress = (options: FieldPressOptions) => {
     };
 
     doc.addEventListener('pointerdown', handlePointerDown, true);
+    root.addEventListener('focusin', handleFocusIn);
     root.addEventListener('mousedown', handleMouseDown);
     doc.addEventListener('click', handleClick, true);
 
     return () => {
       doc.removeEventListener('pointerdown', handlePointerDown, true);
+      root.removeEventListener('focusin', handleFocusIn);
       root.removeEventListener('mousedown', handleMouseDown);
       doc.removeEventListener('click', handleClick, true);
     };

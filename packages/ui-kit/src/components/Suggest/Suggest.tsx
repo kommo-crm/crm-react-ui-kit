@@ -61,6 +61,7 @@ const SuggestRoot = (props: SuggestProps) => {
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const afterRef = useRef<HTMLSpanElement>(null);
   const isListPressRef = useRef(false);
   const isFocusReturnRef = useRef(false);
   const scrollToOptionRef = useRef<((index: number) => void) | null>(null);
@@ -153,7 +154,7 @@ const SuggestRoot = (props: SuggestProps) => {
       isQuery={isQuery}
       isLoading={isLoading}
       isWaiting={isWaiting}
-      isOpen={isOpen}
+      isOpen={isOpen && isLongEnough}
       isShown={isShown}
       isAutocompleteEnabled={isAutocompleteEnabled}
       isHighlightEnabled={isHighlightEnabled}
@@ -164,6 +165,7 @@ const SuggestRoot = (props: SuggestProps) => {
       panelRef={panelRef}
       frame={frame}
       setFrame={setFrame}
+      afterRef={afterRef}
       isListPressRef={isListPressRef}
       isFocusReturnRef={isFocusReturnRef}
       scrollToOptionRef={scrollToOptionRef}

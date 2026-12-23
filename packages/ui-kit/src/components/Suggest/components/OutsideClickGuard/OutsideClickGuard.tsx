@@ -16,9 +16,10 @@ interface OutsideClickGuardProps extends GuardProps {
 }
 
 /**
- * Events that end a press. A press that becomes a drag gives no `mouseup`.
+ * Events that end a press. A press that becomes a drag gives no `mouseup`, nor
+ * does the one that opens the context menu on macOS.
  */
-const PRESS_ENDS = ['mouseup', 'dragend', 'pointercancel'];
+const PRESS_ENDS = ['mouseup', 'dragend', 'contextmenu', 'pointercancel'];
 
 const ignoreClick = () => undefined;
 

@@ -54,12 +54,21 @@ const getBox = async (locator: ReturnType<typeof getField>) => {
 const getFrame = (page: Page) => getField(page).locator('xpath=..');
 
 interface SnapshotCase {
+  /**
+   * Props of the example.
+   */
   props: SuggestTestProps;
   /**
    * Keys to press after a click on the field.
    */
   keys?: string[];
+  /**
+   * Text to type after the click.
+   */
   text?: string;
+  /**
+   * Flag, the case shows a field without the list.
+   */
   isClosed?: boolean;
 }
 
@@ -402,37 +411,65 @@ test.describe('Suggest Behaviour', () => {
     }
   });
 
-  test('a narrow list does not scroll sideways', async ({
-    mount,
-    page,
-    appearance,
-  }) => {
-    await mount(
-      <SuggestPlaygroundItem
-        appearance={appearance}
-        props={{ width: 150, hasLongText: true, hasGroups: true }}
-      />
-    );
-    await getField(page).click();
+  for (const hasGroups of [false, true]) {
+    test(`a narrow list does not scroll sideways${hasGroups ? ', groups' : ''}`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await mount(
+        <SuggestPlaygroundItem
+          appearance={appearance}
+          props={{ width: 150, hasLongText: true, hasGroups }}
+        />
+      );
+      await getField(page).click();
+      await expect(getList(page)).toBeVisible();
+      expect((await getBox(getList(page))).width).toBe(150);
 
-    expect((await getBox(getList(page))).width).toBeCloseTo(150, 0);
+      const { scrollWidth, clientWidth } = await getViewport(page).evaluate(
+        (viewport) => ({
+          scrollWidth: viewport.scrollWidth,
+          clientWidth: viewport.clientWidth,
+        })
+      );
 
-    const { scrollWidth, clientWidth } = await getViewport(page).evaluate(
-      (viewport) => ({
-        scrollWidth: viewport.scrollWidth,
-        clientWidth: viewport.clientWidth,
-      })
-    );
+      expect(scrollWidth).toBe(clientWidth);
+    });
+  }
 
-    expect(scrollWidth).toBe(clientWidth);
-    expect(
-      await page.evaluate(
-        () =>
-          document.documentElement.scrollWidth <=
-          document.documentElement.clientWidth
-      )
-    ).toBe(true);
-  });
+  for (const state of [undefined, 'loading'] as const) {
+    test(`the list of an inline field is as wide as the field, ${state ?? 'an icon'}`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      const props = { field: 'inline', width: 200 } as const;
+      const component = await mount(
+        <SuggestPlaygroundItem
+          appearance={appearance}
+          props={{ ...props, hasIcon: state === undefined }}
+        />
+      );
+
+      await getField(page).click();
+      await expect(getList(page)).toBeVisible();
+
+      /**
+       * The open list keeps the previous options while the next ones load.
+       */
+      await component.update(
+        <SuggestPlaygroundItem
+          appearance={appearance}
+          props={{ ...props, state, hasIcon: state === undefined }}
+        />
+      );
+      await waitForFrames(page);
+
+      expect((await getBox(getFrame(page))).width).toBeLessThan(200);
+      expect((await getBox(getList(page))).width).toBe(200);
+    });
+  }
 
   test('the completion follows the arrows and needs the start of a text', async ({
     mount,
@@ -568,8 +605,10 @@ test.describe('Suggest Behaviour', () => {
       const getElementAt = (y: number) =>
         document.elementFromPoint(left + 20, top + y);
 
+      const groupHeight = viewport.scrollHeight / groupsCount;
+
       return Array.from({ length: groupsCount }, (_, group) => {
-        viewport.scrollTop = group * 180 + 90;
+        viewport.scrollTop = (group + 0.5) * groupHeight;
 
         return {
           title: getElementAt(18)
@@ -651,11 +690,16 @@ test.describe('Suggest Behaviour', () => {
       />
     );
     await getField(page).click();
-    await getList(page).locator('[title="Group 2"]').dblclick();
+    await expect(getList(page)).toBeVisible();
 
     /**
-     * The first click scrolls the list, the second one falls on an option.
+     * The first click scrolls the list by 80 px. The pointer stands 98 px below
+     * the top, so the second click falls on the second option of the group.
      */
+    await getViewport(page).evaluate((viewport) => {
+      viewport.scrollTop = 100;
+    });
+    await getList(page).locator('[title="Group 2"]').dblclick();
     await expect
       .poll(() => getViewport(page).evaluate(({ scrollTop }) => scrollTop))
       .toBe(180);

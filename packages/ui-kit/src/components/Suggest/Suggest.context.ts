@@ -107,6 +107,11 @@ export interface SuggestContextProps {
    */
   setFrame: (frame: HTMLElement | null) => void;
   /**
+   * Icon or spinner at the end of the field. `InlineInput` renders it next
+   * to the frame, not inside.
+   */
+  afterRef: RefObject<HTMLSpanElement>;
+  /**
    * Flag, the last press belongs to the list or to an element that its content
    * renders elsewhere: the click after it is not a click outside.
    */

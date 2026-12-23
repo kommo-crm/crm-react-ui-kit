@@ -5,6 +5,7 @@ import React, {
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -15,7 +16,7 @@ import cx from 'classnames';
 import { isComposingKey } from '@ui-kit/components/Select/utils/isComposingKey';
 import { Spinner, SpinnerPrimaryTheme } from '@ui-kit/components/Spinner';
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
-import { mergeRefs } from '@ui-kit/lib/utils';
+import { isValidRenderValue, mergeRefs } from '@ui-kit/lib/utils';
 
 import { getOptionId, useSuggestContext } from '../../Suggest.context';
 import { getTabStops } from '../../utils/controls';
@@ -82,6 +83,7 @@ export const useField = (
     isListPressRef,
     isFocusReturnRef,
     setFrame,
+    afterRef,
     scrollToOptionRef,
     setActiveIndex,
     open,
@@ -104,6 +106,19 @@ export const useField = (
   useLayoutEffect(() => {
     setFrame(inputRef.current?.parentElement ?? null);
   });
+
+  /**
+   * The list has nothing to stand under without the field. In StrictMode
+   * effects also run again for a field that stays on the page.
+   */
+  useEffect(
+    () => () => {
+      if (!inputRef.current) {
+        close();
+      }
+    },
+    [inputRef, close]
+  );
 
   const isEditable = !isDisabled && !readOnly;
 
@@ -299,6 +314,12 @@ export const useField = (
     }
   };
 
+  const endContent = isLoading ? (
+    <Spinner theme={SpinnerPrimaryTheme} />
+  ) : (
+    after
+  );
+
   const activeItem = hasOptions ? list.items[activeIndex] : undefined;
 
   const completion =
@@ -326,7 +347,11 @@ export const useField = (
       'readOnly': readOnly,
       'value': text,
       'isPlaceholderVisibleOnFocus': true,
-      'after': isLoading ? <Spinner theme={SpinnerPrimaryTheme} /> : after,
+      'after': isValidRenderValue(endContent) ? (
+        <span ref={afterRef} className={s.after}>
+          {endContent}
+        </span>
+      ) : undefined,
       'role': 'combobox',
       'aria-expanded': hasOptions,
       'aria-controls': hasOptions ? listId : undefined,

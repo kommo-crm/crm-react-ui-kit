@@ -88,6 +88,7 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
     inputRef,
     panelRef,
     frame,
+    afterRef,
     isListPressRef,
     scrollToOptionRef,
     setList,
@@ -108,8 +109,8 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
    * each option.
    */
   const matches = useMemo(
-    () => (query && filter ? filter(query) : null),
-    [query, filter]
+    () => (isOpen && query && filter ? filter(query) : null),
+    [isOpen, query, filter]
   );
 
   /**
@@ -231,7 +232,7 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
     }
   });
 
-  const width = useFrameWidth(frame, isShown);
+  const width = useFrameWidth(frame, afterRef, isShown);
 
   /**
    * `Popup` measures the panel again on a new object.
@@ -294,10 +295,10 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
   const handleFocus = (event: FocusEvent<D>) => {
     onFocus?.(event);
 
-    if (event.target === event.currentTarget) {
-      returnFocus();
-    } else {
+    if (event.target !== event.currentTarget) {
       isFocusInsideRef.current = true;
+    } else if (!event.defaultPrevented) {
+      returnFocus();
     }
   };
 

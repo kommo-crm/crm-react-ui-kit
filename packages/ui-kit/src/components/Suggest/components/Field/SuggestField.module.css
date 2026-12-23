@@ -5,6 +5,15 @@
   position: relative;
 }
 
+/**
+ * Fills the place of the icon: the list ends where the field does.
+ */
+.after {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+}
+
 :where(.field) input {
   text-overflow: ellipsis;
 }

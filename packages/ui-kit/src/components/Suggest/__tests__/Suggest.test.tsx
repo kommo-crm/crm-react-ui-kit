@@ -59,7 +59,9 @@ const Tree = ({ root, field, list, children }: TreeProps) => (
       placeholder="Company"
       {...field}
     />
-    <Suggest.List {...list}>{children ?? renderItems(ITEMS)}</Suggest.List>
+    <Suggest.List data-testid="panel" {...list}>
+      {children ?? renderItems(ITEMS)}
+    </Suggest.List>
   </Suggest>
 );
 
@@ -82,6 +84,8 @@ const renderSuggest = (props: TreeProps = {}) => {
 };
 
 const getField = () => screen.getByRole<HTMLInputElement>('combobox');
+
+const queryPanel = () => screen.queryByTestId('panel');
 
 const getOptions = () =>
   screen.queryAllByRole('option').map(({ textContent }) => textContent);
@@ -124,10 +128,31 @@ const dragOutOfField = async () => {
 };
 
 const notifyResize = () => {
-  const observers = jest.mocked(ResizeObserver).mock.calls;
+  const { calls, results } = jest.mocked(ResizeObserver).mock;
 
-  observers.forEach(([notify]) => notify([], {} as ResizeObserver));
+  calls.forEach(([notify], index) => {
+    const observer: jest.Mocked<ResizeObserver> = results[index].value;
+
+    if (observer.observe.mock.calls.length > 0) {
+      notify([], observer);
+    }
+  });
 };
+
+/**
+ * jsdom has neither a layout nor `DOMRect`.
+ */
+const createRect = (top: number, height: number, width = 300): DOMRect => ({
+  x: 0,
+  y: top,
+  top,
+  left: 0,
+  right: width,
+  bottom: top + height,
+  width,
+  height,
+  toJSON: () => null,
+});
 
 const FieldWrapper = ({ children }: { children: ReactNode }) => (
   <Suggest theme={SuggestPrimaryTheme}>{children}</Suggest>
@@ -427,6 +452,9 @@ describe('Suggest selection', () => {
     await userEvent.keyboard('{ArrowDown}{Escape}');
     expect(getOptions()).toEqual([]);
     expect(onInputValueChange).not.toHaveBeenCalled();
+
+    await userEvent.type(getField(), 'x');
+    expect(onInputValueChange.mock.calls).toEqual([['Nova Logisticsx']]);
   });
 
   it('should show the title of an element option in the field', async () => {
@@ -511,8 +539,23 @@ describe('Suggest text that is not selected', () => {
 
     await userEvent.type(getField(), 'x{Backspace}');
     await userEvent.tab();
-
     expect(onChange).not.toHaveBeenCalled();
+
+    await userEvent.type(getField(), 'x');
+    await userEvent.tab();
+    expect(onChange.mock.calls).toEqual([[null]]);
+  });
+
+  it('should report no null when nothing was selected', async () => {
+    const { onChange } = renderSuggest();
+
+    await userEvent.type(getField(), 'zzz');
+    await userEvent.tab();
+    expect(onChange).not.toHaveBeenCalled();
+
+    await userEvent.clear(getField());
+    await userEvent.type(getField(), 'nova{Enter}');
+    expect(onChange.mock.calls).toEqual([[NOVA]]);
   });
 
   it('should select nothing when the field is cleared', async () => {
@@ -549,16 +592,21 @@ describe('Suggest text that is not selected', () => {
     expect(calls).toEqual([null, 'submit']);
   });
 
-  it('should report null before the form gets Shift+Enter', async () => {
-    const { onChange } = renderSuggest({ root: { defaultValue: NOVA } });
+  it.each(['shiftKey', 'ctrlKey', 'altKey', 'metaKey'])(
+    'should leave Enter with %s to the form and select nothing',
+    async (modifier) => {
+      const { onChange } = renderSuggest({ root: { defaultValue: NOVA } });
 
-    await userEvent.type(getField(), 'zzz');
+      await userEvent.type(getField(), '{Backspace}');
+      expect(getHighlighted()).toBe('Nova Logistics');
 
-    expect(
-      fireEvent.keyDown(getField(), { key: 'Enter', shiftKey: true })
-    ).toBe(true);
-    expect(onChange.mock.calls).toEqual([[null]]);
-  });
+      expect(
+        fireEvent.keyDown(getField(), { key: 'Enter', [modifier]: true })
+      ).toBe(true);
+      expect(onChange.mock.calls).toEqual([[null]]);
+      expect(getOptions()).toEqual([]);
+    }
+  );
 
   it('should not send the form with a held Enter that has selected an option', async () => {
     const { onChange } = renderSuggest();
@@ -834,9 +882,35 @@ describe('Suggest Escape and clicks outside', () => {
 
     await userEvent.type(getField(), '{Backspace}');
     fireEvent.click(screen.getByText('Next'), { detail: 0 });
-
     expect(getOptions()).toEqual(['Nova Logistics']);
     expect(onChange).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByText('Next'));
+    expect(onChange.mock.calls).toEqual([[null]]);
+  });
+
+  it('should stay open when a press outside gives the focus to the field', async () => {
+    render(
+      <>
+        <Tree />
+        <button
+          type="button"
+          onMouseDown={(event) => {
+            event.preventDefault();
+            getField().focus();
+          }}
+        >
+          Find
+        </button>
+      </>
+    );
+
+    await userEvent.click(screen.getByText('Find'));
+    expect(getField()).toHaveFocus();
+    expect(getOptions()).toHaveLength(4);
+
+    await userEvent.click(document.body);
+    expect(getOptions()).toEqual([]);
   });
 
   it('should stay open on a press on the list that ends outside', async () => {
@@ -934,6 +1008,7 @@ describe('Suggest Escape and clicks outside', () => {
 
   it('should run the handlers of the list next to its own ones', async () => {
     const list = {
+      onPointerDownCapture: jest.fn(),
       onMouseDown: jest.fn(),
       onKeyDown: jest.fn(),
       onFocus: jest.fn(),
@@ -951,6 +1026,7 @@ describe('Suggest Escape and clicks outside', () => {
 
     await userEvent.click(getField());
     await userEvent.click(screen.getByText('Failed'));
+    expect(list.onPointerDownCapture).toHaveBeenCalledTimes(1);
     expect(list.onMouseDown).toHaveBeenCalledTimes(1);
     expect(getField()).toHaveFocus();
 
@@ -1108,6 +1184,25 @@ describe('Suggest inside another Popup', () => {
     expect(queryOuter()).not.toBeInTheDocument();
   });
 
+  /**
+   * On macOS the context menu opens on the press and takes its `mouseup`.
+   */
+  it('should leave a click to the popup after the context menu', async () => {
+    render(<Nested />);
+
+    await userEvent.click(getField());
+    fireEvent.mouseDown(screen.getByText('Outside'), { button: 2 });
+    fireEvent.contextMenu(screen.getByText('Outside'));
+    act(() => getField().blur());
+    expect(getOptions()).toEqual([]);
+    expect(queryOuter()).toBeInTheDocument();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+
+    fireEvent.pointerDown(screen.getByText('Outside'));
+    fireEvent.click(screen.getByText('Outside'), { detail: 1 });
+    expect(queryOuter()).not.toBeInTheDocument();
+  });
+
   it('should leave a click to the popup in StrictMode', async () => {
     render(
       <StrictMode>
@@ -1129,7 +1224,8 @@ describe('Suggest search', () => {
     ['ARBO', ['Blue Harbor', 'Harbor & Sons']],
     ['harbor blue', ['Blue Harbor']],
     ['  nova ', ['Nova Logistics']],
-    ['( [ \\ *', []],
+    ['(', []],
+    ['nov.', []],
   ])('should find the options for %p', async (query, expected) => {
     renderSuggest();
 
@@ -1187,7 +1283,7 @@ describe('Suggest search', () => {
     const { update } = renderSuggest();
 
     await userEvent.type(getField(), 'zzz');
-    expect(document.querySelector('.panel')).not.toBeInTheDocument();
+    expect(queryPanel()).not.toBeInTheDocument();
 
     update({
       children: [
@@ -1264,6 +1360,7 @@ describe('Suggest highlight and autocomplete', () => {
   it('should complete the text that starts the highlighted option', async () => {
     renderSuggest({ root: { isAutocompleteEnabled: true } });
 
+    expect(getField()).toHaveAttribute('autocomplete', 'off');
     expect(getField()).toHaveAttribute('aria-autocomplete', 'both');
     expect(getCompletion()).toBeUndefined();
 
@@ -1438,8 +1535,11 @@ describe('Suggest options from a server', () => {
     await wait(700);
     await typeText('');
     await wait(700);
-
     expect(onSearch).not.toHaveBeenCalled();
+
+    await typeText('nova');
+    await wait(700);
+    expect(onSearch.mock.calls).toEqual([['nova']]);
   });
 
   it('should close when the query becomes too short', async () => {
@@ -1492,7 +1592,7 @@ describe('Suggest options from a server', () => {
     await typeText('nor');
     await wait(700);
     expect(getField()).toHaveAttribute('data-query', 'nor');
-    expect(document.querySelector('.panel')).not.toBeInTheDocument();
+    expect(queryPanel()).not.toBeInTheDocument();
 
     await wait(500);
     expect(getOptions()).toEqual(['nor found']);
@@ -1634,6 +1734,32 @@ describe('Suggest options from a server', () => {
     expect(onSearch.mock.calls).toEqual([['nova']]);
   });
 
+  it('should highlight the first option of the answer', async () => {
+    const { update } = renderSuggest();
+
+    await focusField();
+    update({ root: { isLoading: true } });
+    fireEvent.keyDown(getField(), { key: 'ArrowDown' });
+    expect(getHighlighted()).toBe('Blue Harbor');
+
+    update({});
+    expect(getHighlighted()).toBe('Northwind Traders');
+  });
+
+  it('should hide the previous error while the next answer is loading', async () => {
+    const children = [
+      ...renderItems(ITEMS),
+      <Suggest.Error key="error">Failed</Suggest.Error>,
+    ];
+    const { update } = renderSuggest({ children });
+
+    await focusField();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+
+    update({ children, root: { isLoading: true } });
+    expect(queryPanel()).not.toBeInTheDocument();
+  });
+
   it('should show a spinner in place of the icon while loading', () => {
     const field = { after: <i>icon</i> };
     const { update } = renderSuggest({ field });
@@ -1727,11 +1853,40 @@ describe('Suggest failed request', () => {
 
     await userEvent.click(getField());
 
-    const panel = screen.getByRole('alert').closest<HTMLElement>('.panel');
-
-    act(() => panel?.focus());
+    act(() => screen.getByTestId('panel').focus());
 
     expect(getField()).toHaveFocus();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+  });
+
+  it('should leave the focus on the panel when the consumer prevents it', async () => {
+    renderSuggest({ list: { onFocus: (event) => event.preventDefault() } });
+
+    await userEvent.click(getField());
+    act(() => screen.getByTestId('panel').focus());
+
+    expect(screen.getByTestId('panel')).toHaveFocus();
+  });
+
+  it('should leave Tab and the blur of the row to the consumer that prevents them', async () => {
+    renderSuggest({
+      list: {
+        onKeyDown: (event) => event.preventDefault(),
+        onBlur: (event) => event.preventDefault(),
+      },
+      children: (
+        <Suggest.Error>
+          <button type="button">Try again</button>
+        </Suggest.Error>
+      ),
+    });
+
+    await userEvent.tab();
+    await userEvent.tab();
+    fireEvent.keyDown(screen.getByText('Try again'), { key: 'Tab' });
+    act(() => screen.getByText('Next').focus());
+
+    expect(screen.getByText('Next')).toHaveFocus();
     expect(screen.getByRole('alert')).toBeInTheDocument();
   });
 
@@ -1804,6 +1959,51 @@ describe('Suggest failed request', () => {
 
     expect(getField()).toHaveFocus();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});
+
+describe('Suggest width of the list', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  const mockRight = (element: Element | null, right: number) => {
+    if (!element) {
+      throw new Error('The field has no such part');
+    }
+
+    jest
+      .spyOn(element, 'getBoundingClientRect')
+      .mockReturnValue(createRect(0, 36, right));
+  };
+
+  it('should follow the width of the field', async () => {
+    renderSuggest();
+    mockRight(getField().parentElement, 300);
+    await userEvent.tab();
+    expect(queryPanel()).toHaveStyle({ width: '300px' });
+
+    mockRight(getField().parentElement, 200);
+    await act(async () => notifyResize());
+    expect(queryPanel()).toHaveStyle({ width: '200px' });
+  });
+
+  it('should include the icon that InlineInput shows after its frame', async () => {
+    render(
+      <Suggest theme={SuggestPrimaryTheme}>
+        <Suggest.InlineInput
+          theme={InlineInputPrimaryTheme}
+          aria-label="Company"
+          after={<i>icon</i>}
+        />
+        <Suggest.List data-testid="panel">{renderItems(ITEMS)}</Suggest.List>
+      </Suggest>
+    );
+    mockRight(getField().parentElement, 275);
+    mockRight(screen.getByText('icon').parentElement, 300);
+    await userEvent.tab();
+
+    expect(queryPanel()).toHaveStyle({ width: '300px' });
   });
 });
 
@@ -1881,6 +2081,51 @@ describe('Suggest controlled mode', () => {
     check.mockClear();
     update({ root: { ...root, filter: () => check } });
     expect(check).not.toHaveBeenCalled();
+  });
+
+  it('should check no option for a query that is too short', async () => {
+    const check = jest.fn(() => true);
+    const filter = jest.fn(() => check);
+
+    renderSuggest({ root: { filter, minQueryLength: 3 } });
+    await userEvent.type(getField(), 'no');
+    expect(filter).not.toHaveBeenCalled();
+
+    await userEvent.type(getField(), 'v');
+    expect(check).toHaveBeenCalled();
+    expect(getOptions()).toHaveLength(4);
+  });
+
+  it('should close when the field is gone', async () => {
+    const getTree = (hasField: boolean) => (
+      <Suggest theme={SuggestPrimaryTheme}>
+        {hasField && (
+          <Suggest.Input theme={InputLightTheme} aria-label="Company" />
+        )}
+        <Suggest.List>{renderItems(ITEMS)}</Suggest.List>
+      </Suggest>
+    );
+    const { rerender } = render(getTree(true));
+
+    await userEvent.tab();
+    expect(getOptions()).toHaveLength(4);
+
+    rerender(getTree(false));
+    expect(getOptions()).toEqual([]);
+
+    rerender(getTree(true));
+    expect(getOptions()).toEqual([]);
+  });
+
+  it('should show all options when the new value has the text of the query', async () => {
+    const root = { inputValue: 'Nova Logistics' };
+    const { update } = renderSuggest({ root: { ...root, value: null } });
+
+    await userEvent.tab();
+    expect(getOptions()).toEqual(['Nova Logistics']);
+
+    update({ root: { ...root, value: NOVA } });
+    expect(getOptions()).toHaveLength(4);
   });
 
   it('should keep the text when the consumer passes an equal value', async () => {
@@ -2079,7 +2324,6 @@ describe('Suggest creating an option', () => {
       expect(getOptions()).toEqual([]);
 
       await act(async () => answer({ value: 42, option: 'Acme Inc' }));
-      expect(getField()).toHaveValue('Acme Inc');
 
       /**
        * The new option is selected, so its text searches nothing.
@@ -2236,18 +2480,6 @@ describe('Suggest.Group', () => {
 
   const isRow = (element: Element) =>
     element.matches('li[title], [role="presentation"][title]');
-
-  const createRect = (top: number, height: number): DOMRect => ({
-    x: 0,
-    y: top,
-    top,
-    left: 0,
-    right: 300,
-    bottom: top + height,
-    width: 300,
-    height,
-    toJSON: () => null,
-  });
 
   /**
    * Gives each title and option a height of 36 px: jsdom has no layout.

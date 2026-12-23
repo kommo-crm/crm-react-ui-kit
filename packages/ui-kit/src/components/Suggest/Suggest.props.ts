@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 
-import { type SearchFilterProps } from '../Search';
+import { type SearchFilterProps } from '@ui-kit/components/Search';
 
 import { type SuggestThemeType } from './Suggest.themes';
 import { type SuggestFilter, type SuggestItem } from './Suggest.types';
@@ -21,9 +21,9 @@ interface SuggestBaseProps {
    */
   defaultValue?: SuggestItem | null;
   /**
-   * Called when an option is selected, and with `null` when the user leaves
-   * the field with a text that was not selected from the list. Keep the value
-   * on `null` when a selection is required: the field shows its text again.
+   * Called when an option is selected, and with `null` when the user changes
+   * the text of a selected option and leaves the field. Keep the value on `null`
+   * when a selection is required: the field shows its text again.
    */
   onChange?: (item: SuggestItem | null) => void;
   /**

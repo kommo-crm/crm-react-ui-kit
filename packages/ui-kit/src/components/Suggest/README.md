@@ -80,7 +80,7 @@ function CompanyField() {
 | `theme`                 | `SuggestThemeType`                    | —                 | **Required.** Theme of the list and of the completion. The field has a theme of its own                           |
 | `value`                 | `SuggestItem \| null`                 | —                 | Selected option in controlled mode                                                                                |
 | `defaultValue`          | `SuggestItem \| null`                 | `null`            | Initially selected option in uncontrolled mode                                                                    |
-| `onChange`              | `(item: SuggestItem \| null) => void` | —                 | Called with the selected option, and with `null` when the user leaves a text that was not selected                |
+| `onChange`              | `(item: SuggestItem \| null) => void` | —                 | Called with the selected option, and with `null` when the user edits the text of a selected option and leaves     |
 | `inputValue`            | `string`                              | —                 | Text of the field in controlled mode                                                                              |
 | `defaultInputValue`     | `string`                              | text of the value | Initial text in uncontrolled mode                                                                                 |
 | `onInputValueChange`    | `(text: string) => void`              | —                 | Called when `Suggest` changes the text: typing, selecting, Escape, a refused `null`. Not called for a new `value` |
@@ -226,7 +226,7 @@ A field with `isDisabled` loses the focus. Return it with `focus()` through `ref
 
 - A new `value` changes the text of the field, unless `inputValue` is controlled.
 - `value` that becomes `null` clears the text. The `null` that answers `onChange(null)` leaves it.
-- Set the new `value` in `onChange` itself, not after a request. A `value` that stays the same counts as a refusal and brings the text of the option back; a `null` that comes later clears the field.
+- Set the new `value` in `onChange` itself, not after a request. A `value` that stays the same after `onChange(null)` counts as a refusal and brings the text of the option back; a `null` that comes later clears the field. An option that you refuse leaves its text in the field: control `inputValue` to change it.
 - A clear button in `after` needs a controlled `inputValue`: during an edit `value` can be `null` already, and only the text is left to clear.
 
 ## Theming
@@ -284,7 +284,7 @@ const LowSuggestTheme: SuggestThemeType = {
 ## Keyboard Navigation
 
 - **Arrow Down/Up**: Opens the list, then highlights the next/previous option, wrapping around at the ends
-- **Enter**: Selects the highlighted option and does not submit the form; with a closed list works as in a usual field. A held key does not submit the form. Enter with Shift, Ctrl, Alt or Meta selects nothing, closes the list and goes to the form
+- **Enter**: Selects the highlighted option and does not submit the form; with a closed list works as in a usual field, except that with `filter={null}` a query waiting for `searchDelay` is sent first and the form is not. A held key does not submit the form. Enter with Shift, Ctrl, Alt or Meta selects nothing, closes the list and goes to the form
 - **Escape**: Closes the list and calls `preventDefault()`; with a closed list is left to the page
 - **Tab**: Closes the list without a selection. In a row with a link moves the focus to the link; from the link Tab closes the list and goes on to the control after the field, Shift+Tab returns to the field
 

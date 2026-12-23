@@ -29,24 +29,55 @@ export interface SuggestTestProps {
    * Text of the selected option.
    */
   value?: string;
+  /**
+   * Shows the options in groups.
+   */
   hasGroups?: boolean;
   /**
-   * Shows this number of groups with four options in each; a single group has
-   * twelve, to scroll.
+   * Shows this number of groups with four options in each; one and two groups
+   * have twelve, to scroll.
    */
   groupsCount?: number;
+  /**
+   * Titles that stay in view.
+   * @default 'single'
+   */
   stickyTitles?: 'single' | 'stack';
   /**
    * Color of the first title.
    */
   titleColor?: string;
+  /**
+   * Shows options that are wider than the list; with groups, a long title.
+   */
   hasLongText?: boolean;
+  /**
+   * Shows options with an element instead of a string.
+   */
   hasElements?: boolean;
+  /**
+   * Shows the spinner in the field or the row with an error.
+   */
   state?: 'loading' | 'error';
+  /**
+   * Completes the query with the highlighted option.
+   */
   isAutocompleteEnabled?: boolean;
+  /**
+   * Marks the query in the options.
+   */
   isHighlightEnabled?: boolean;
+  /**
+   * Turns the field off.
+   */
   isDisabled?: boolean;
+  /**
+   * Shows the field with the text of an error.
+   */
   isInvalid?: boolean;
+  /**
+   * Number of characters that opens the list.
+   */
   minQueryLength?: number;
   /**
    * Shows `Suggest.Empty` when no option matches.
@@ -61,6 +92,9 @@ export interface SuggestTestProps {
    * Shows an icon at the end of the field.
    */
   hasIcon?: boolean;
+  /**
+   * Width of the parent of the field.
+   */
   width?: number;
   /**
    * Empty space above the field: with a large one the list opens at the top.
