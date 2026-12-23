@@ -452,6 +452,22 @@ describe('CheckboxesDropdown', () => {
       expect(onChange).toHaveBeenLastCalledWith(CITIES);
     });
 
+    it('should put className on the wrapper of the kit checkbox', () => {
+      render(
+        <CheckboxesDropdown theme={CheckboxesDropdownPrimaryTheme}>
+          <CheckboxesDropdown.Control>
+            <CheckboxesDropdown.CheckboxSelectAll
+              theme={CheckboxLightTheme}
+              className="custom"
+              aria-label="Select all cities"
+            />
+          </CheckboxesDropdown.Control>
+        </CheckboxesDropdown>
+      );
+
+      expect(getControlCheckbox().parentElement).toHaveClass('custom');
+    });
+
     it('should be disabled with isDisabled', async () => {
       const user = setupUser();
       const onChange = jest.fn();
