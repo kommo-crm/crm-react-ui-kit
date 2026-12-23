@@ -4,9 +4,9 @@ import { type Locator, type Page } from '@playwright/test';
 
 import { test } from '@crm-react-ui-kit-e2e/test';
 
-import { Platform } from '@ui-kit/lib/platform';
-
 import { multiCartesian, prettyProps } from '@ui-kit/tests/e2e/utils';
+
+import { Platform } from '@ui-kit/lib/platform';
 
 import {
   SelectFieldPlayground,
@@ -87,6 +87,15 @@ const getEdge = (locator: Locator, side: 'top' | 'bottom') =>
   locator.evaluate((node, edge) => node.getBoundingClientRect()[edge], side);
 
 /**
+ * The playground prints its props above the Select in PT Sans. Once the font
+ * loads, the line changes height and moves the Select by a few pixels.
+ */
+const waitForFonts = (page: Page) =>
+  page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+
+/**
  * A list that was hidden is placed in the frame that shows it.
  */
 const waitForPlacement = (page: Page) =>
@@ -156,9 +165,7 @@ test.describe('Select placement', () => {
           isClipped={isClipped}
         />
       );
-      await page.evaluate(async () => {
-        await document.fonts.ready;
-      });
+      await waitForFonts(page);
 
       const button = page.getByRole('button');
       const list = page.getByRole('list');
@@ -262,6 +269,7 @@ test.describe('Select placement', () => {
           isScrollable
         />
       );
+      await waitForFonts(page);
       const button = page.getByRole('button');
       const list = page.getByRole('list');
       const popup = page.locator('.select-popup');
@@ -291,6 +299,7 @@ test.describe('Select placement', () => {
         props={{ useHeightWrapper: true }}
       />
     );
+    await waitForFonts(page);
     await page.getByRole('button').click();
     await expect(page.getByRole('list')).toBeFocused();
     await expectOpenedUp(page);
@@ -302,6 +311,7 @@ test.describe('Select placement', () => {
       await mount(
         <SelectGeometryPlayground appearance={appearance} {...geometry} />
       );
+      await waitForFonts(page);
       const button = page.getByRole('button');
 
       await button.click();
@@ -312,7 +322,7 @@ test.describe('Select placement', () => {
     });
   }
 
-  test('opens up from the bottom of a container without the button', async ({
+  test('opens down in a container without the button', async ({
     page,
     mount,
     appearance,
@@ -321,10 +331,45 @@ test.describe('Select placement', () => {
     await mount(
       <SelectGeometryPlayground appearance={appearance} container="sibling" />
     );
+    await waitForFonts(page);
     await page.getByRole('button').click();
     await expect(page.getByRole('list')).toBeFocused();
-    expect(await getEdge(page.locator('.select-popup'), 'bottom')).toBeCloseTo(
-      await getEdge(page.getByTestId('sibling'), 'bottom'),
+    expect(await getEdge(page.locator('.select-popup'), 'top')).toBeCloseTo(
+      await getEdge(page.getByTestId('sibling'), 'top'),
+      0
+    );
+  });
+
+  test('opens the search panel down in a container without the button', async ({
+    page,
+    mount,
+    appearance,
+    platform,
+  }) => {
+    await page.setViewportSize({ width: 420, height: 270 });
+    await mount(
+      <SelectGeometryPlayground
+        appearance={appearance}
+        container="sibling"
+        isSearchable
+      />
+    );
+    await waitForFonts(page);
+    await page.getByRole('button').click();
+    const field = page.getByRole('combobox', { name: 'Search' });
+
+    /**
+     * On a touch screen the options take the focus instead of the field: the
+     * on-screen keyboard would cover the list.
+     */
+    await (platform === Platform.WEB
+      ? expect(field).toBeFocused()
+      : expect(page.getByRole('listbox')).toBeFocused());
+    /**
+     * The search panel is 1 px higher than its anchor, as in the design.
+     */
+    expect(await getEdge(page.locator('.select-popup'), 'top')).toBeCloseTo(
+      (await getEdge(page.getByTestId('sibling'), 'top')) - 1,
       0
     );
   });
@@ -357,6 +402,7 @@ test.describe('Select placement', () => {
       await mount(
         <SelectGeometryPlayground appearance={appearance} {...geometry} />
       );
+      await waitForFonts(page);
 
       const button = page.getByRole('button');
       const popup = page.locator('.select-popup');
@@ -399,6 +445,7 @@ test.describe('Select placement', () => {
       await mount(
         <SelectGeometryPlayground appearance={appearance} {...geometry} />
       );
+      await waitForFonts(page);
       const button = page.getByRole('button');
       const popup = page.locator('.select-popup');
 
@@ -444,6 +491,7 @@ test.describe('Select placement', () => {
       await mount(
         <SelectGeometryPlayground appearance={appearance} {...geometry} />
       );
+      await waitForFonts(page);
       await page.evaluate((top) => window.scrollTo(0, top), scrollY);
 
       const button = page.getByRole('button');
@@ -480,6 +528,7 @@ test.describe('Select placement', () => {
       node.style.display = 'block';
     });
     await expect(page.getByRole('list')).toBeFocused();
+    await waitForFonts(page);
     await expectOpenedUp(page);
   });
 
@@ -552,6 +601,7 @@ test('scrolls the options on a tap on the track', async ({
   await mount(
     <SelectScrollablePlayground appearance={appearance} props={{}} />
   );
+  await waitForFonts(page);
   const button = page.getByRole('button');
 
   await button.tap();
@@ -591,6 +641,7 @@ test('scrolls long options with the kit scrollbar and the keyboard', async ({
   await mount(
     <SelectScrollablePlayground appearance={appearance} props={{}} />
   );
+  await waitForFonts(page);
   const button = page.getByRole('button');
 
   await button.click();
@@ -636,6 +687,7 @@ test.describe('Select Measurements', () => {
         props={{ isDefaultOpen: true }}
       />
     );
+    await waitForFonts(page);
 
     const getHeight = (element: Element) =>
       element.getBoundingClientRect().height;
