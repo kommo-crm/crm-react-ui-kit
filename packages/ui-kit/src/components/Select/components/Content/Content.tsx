@@ -135,6 +135,24 @@ export const Content = (props: ContentProps) => {
    */
   const isSearchable = searchOwner !== null;
 
+  /**
+   * Focuses the search field or the options, unless a part of the box already
+   * has the focus, e.g. the field that took it on mount.
+   */
+  const focusBox = useCallback(() => {
+    const box = boxRef.current;
+
+    if (
+      !box ||
+      box.contains(document.activeElement) ||
+      focusedPart.current === document.activeElement
+    ) {
+      return;
+    }
+
+    focusDefaultPart(box, listRef.current);
+  }, []);
+
   useLayoutEffect(() => {
     const box = boxRef.current;
 
@@ -142,18 +160,26 @@ export const Content = (props: ContentProps) => {
       return undefined;
     }
 
-    return positionList(box, () => {
-      if (
-        box.contains(document.activeElement) ||
-        focusedPart.current === document.activeElement
-      ) {
-        return;
-      }
+    return positionList(box, focusBox, buttonRef.current);
+  }, [isOpened, container, isSearchable, buttonRef, focusBox]);
 
-      focusDefaultPart(box, listRef.current);
-    });
-  }, [isOpened, container, isSearchable]);
+  /**
+   * Moves the focus into the box on opening. A layout effect is too early:
+   * a Select that closes in the same update returns the focus to its button
+   * in the cleanup of its effect.
+   */
+  useEffect(() => {
+    if (isOpened) {
+      focusBox();
+    }
+  }, [isOpened, focusBox]);
 
+  /**
+   * Returns the focus into the box when the focus is on the page and the
+   * focused part of the box has unmounted. Runs when the box opens,
+   * `Select.Loading` or `Select.Error` mounts or unmounts, the search field
+   * is added or removed, or the box moves to another container.
+   */
   useLayoutEffect(() => {
     const box = boxRef.current;
     const previous = focusedPart.current;
@@ -166,7 +192,7 @@ export const Content = (props: ContentProps) => {
     ) {
       focusDefaultPart(box, listRef.current);
     }
-  }, [isOpened, isLoading, isError]);
+  }, [isOpened, isLoading, isError, isSearchable, container]);
 
   /**
    * Flag, the latest press started inside the box. A text selection dragged
@@ -287,8 +313,8 @@ export const Content = (props: ContentProps) => {
    * it opened, e.g. after loading, take the focus as on open, unless
    * the content of the box holds it. Options that mount with the box get
    * no `boxRef` yet: React sets the ref of the box after the effects of its
-   * children, so the focus on open is left to the placement of the box,
-   * and a search field keeps it.
+   * children, so the focus on open is left to the effect of the box on
+   * opening, and a search field keeps it.
    */
   const registerNavigation = useCallback(
     (navigate: KeyboardEventHandler<HTMLElement> | null) => {

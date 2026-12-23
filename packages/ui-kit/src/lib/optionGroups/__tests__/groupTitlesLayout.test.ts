@@ -7,7 +7,7 @@ import {
 
 const TITLE_HEIGHT = 36;
 const OPTION_HEIGHT = 36;
-const OPTIONS_PER_GROUP = 5;
+const OPTIONS_PER_GROUP = 8;
 const GROUP_HEIGHT = TITLE_HEIGHT + OPTIONS_PER_GROUP * OPTION_HEIGHT;
 const VIEWPORT_HEIGHT = 261;
 
@@ -17,18 +17,18 @@ const createLayout = (
 ): GroupTitlesLayout => ({
   stickyTitles,
   titleHeight: TITLE_HEIGHT,
-  groupTops: Array.from({ length: groupsCount }, (_, i) => i * GROUP_HEIGHT),
+  groupsCount,
 });
 
 /**
  * Tops of the titles in the scroll area at a scroll position.
  */
 const getTitleTops = (
-  { stickyTitles, groupTops }: GroupTitlesLayout,
+  { stickyTitles, groupsCount }: GroupTitlesLayout,
   scrollTop: number
 ) =>
-  groupTops.map((groupTop, index) => {
-    const flowTop = groupTop - scrollTop;
+  Array.from({ length: groupsCount }, (_, index) => {
+    const flowTop = index * GROUP_HEIGHT - scrollTop;
 
     if (stickyTitles === 'single') {
       return Math.min(
@@ -37,7 +37,7 @@ const getTitleTops = (
       );
     }
 
-    const max = VIEWPORT_HEIGHT - (groupTops.length - index) * TITLE_HEIGHT;
+    const max = VIEWPORT_HEIGHT - (groupsCount - index) * TITLE_HEIGHT;
 
     return Math.max(index * TITLE_HEIGHT, Math.min(max, flowTop));
   });
@@ -46,15 +46,17 @@ describe('groupTitlesLayout', () => {
   it('should scroll a group to the top when one title is pinned', () => {
     const layout = createLayout('single', 6);
 
-    expect(getGroupScrollTop(layout, 0)).toBe(0);
-    expect(getGroupScrollTop(layout, 4)).toBe(4 * GROUP_HEIGHT);
+    expect(getGroupScrollTop(layout, 0, TITLE_HEIGHT)).toBe(0);
+    expect(getGroupScrollTop(layout, 4, 4 * GROUP_HEIGHT + TITLE_HEIGHT)).toBe(
+      4 * GROUP_HEIGHT
+    );
   });
 
   it('should scroll a group to its place in the stack', () => {
     const layout = createLayout('stack', 6);
 
-    expect(getGroupScrollTop(layout, 0)).toBe(0);
-    expect(getGroupScrollTop(layout, 4)).toBe(
+    expect(getGroupScrollTop(layout, 0, TITLE_HEIGHT)).toBe(0);
+    expect(getGroupScrollTop(layout, 4, 4 * GROUP_HEIGHT + TITLE_HEIGHT)).toBe(
       4 * GROUP_HEIGHT - 4 * TITLE_HEIGHT
     );
   });
@@ -79,7 +81,7 @@ describe('groupTitlesLayout', () => {
       for (let group = 0; group < groupsCount; group += 1) {
         for (let index = 0; index < OPTIONS_PER_GROUP; index += 1) {
           const top =
-            layout.groupTops[group] + TITLE_HEIGHT + index * OPTION_HEIGHT;
+            group * GROUP_HEIGHT + TITLE_HEIGHT + index * OPTION_HEIGHT;
 
           const scrollTop = Math.max(
             0,
@@ -117,11 +119,7 @@ describe('groupTitlesLayout', () => {
   ])(
     'should center an option before the groups in the free area (%s)',
     (stickyTitles, areaHeight) => {
-      const layout: GroupTitlesLayout = {
-        stickyTitles,
-        titleHeight: TITLE_HEIGHT,
-        groupTops: [10 * OPTION_HEIGHT],
-      };
+      const layout = createLayout(stickyTitles, 1);
 
       expect(
         getOptionScrollTop(

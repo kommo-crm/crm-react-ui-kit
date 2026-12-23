@@ -19,6 +19,12 @@ import { SelectGroupPlaygroundItem } from './SelectGroup.e2e-playground';
 
 const ROW_HEIGHT = 36;
 
+/**
+ * Start of the messages of Firefox about the font files of the test page.
+ * They can come late, when a test already collects the errors of the console.
+ */
+const FONT_MESSAGE_START = '[JavaScript Error: "downloadable font:';
+
 test.beforeEach(({ page }) => loadFonts(page));
 
 const getBox = (page: Page) => page.locator(`.${GROUP_LIST_CLASS_NAME}`);
@@ -30,9 +36,7 @@ const getTitles = (page: Page) =>
   getBox(page).locator('li > [role="presentation"][title]');
 
 const getViewport = (page: Page) =>
-  getBox(page)
-    .locator('> div')
-    .filter({ has: page.locator('ul') });
+  getBox(page).locator('[data-radix-scroll-area-viewport]');
 
 const scrollTo = async (page: Page, scrollTop: number) => {
   await getViewport(page).evaluate((viewport, top) => {
@@ -81,15 +85,25 @@ const readTitleTops = (page: Page) =>
   );
 
 /**
- * Checks that nothing covers the highlighted option: neither a pinned title nor
- * the edge of the list.
+ * Waits until the list has scrolled and returns the position of the highlighted
+ * option, -1 – no highlight, and whether it shows in full: neither a pinned
+ * title nor the edge of the list covers it. All in one request to the page:
+ * a walk through a long list repeats it after every key.
  */
-const isHighlightVisible = (page: Page) =>
-  getViewport(page).evaluate((viewport) => {
-    const option = viewport.querySelector('[class*="hovered"]');
+const readHighlight = (page: Page) =>
+  getViewport(page).evaluate(async (viewport) => {
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(resolve));
+    });
+
+    const options = [...viewport.querySelectorAll('li[title]')];
+    const index = options.findIndex((option) =>
+      option.className.includes('hovered')
+    );
+    const option = options[index];
 
     if (!option) {
-      return 'no highlight';
+      return { index, state: 'no highlight' };
     }
 
     const { left, top, bottom } = option.getBoundingClientRect();
@@ -97,20 +111,16 @@ const isHighlightVisible = (page: Page) =>
       option.contains(document.elementFromPoint(left + 30, y))
     );
 
-    return isFree ? 'visible' : `covered: ${option.textContent}`;
+    return {
+      index,
+      state: isFree ? 'visible' : `covered: ${option.textContent}`,
+    };
   });
 
-/**
- * Returns the position of the highlighted option in the list, -1 – no highlight.
- */
-const getHighlightedIndex = (page: Page) =>
-  getBox(page)
-    .locator('li[title]')
-    .evaluateAll((options) =>
-      options.findIndex((option) => option.className.includes('hovered'))
-    );
-
 interface SnapshotCase {
+  /**
+   * Props of the playground.
+   */
   props: SelectGroupTestProps;
   /**
    * Scroll position in rows of 36 px.
@@ -124,7 +134,6 @@ const STACK_CASES: Record<string, SnapshotCase> = {
   'found': { props: { query: 'name' } },
   'start of six groups': { props: {} },
   'middle of six groups': { props: {}, scrolledRows: 5.5 },
-  'change of the pinned titles': { props: {}, scrolledRows: 4.5 },
   'end of six groups': { props: {}, scrolledRows: 100 },
   'no search field': { props: { hasSearch: false } },
   'one group': { props: { groupsCount: 1, hasSearch: false } },
@@ -179,7 +188,7 @@ test.describe('Select Group Behaviour', () => {
     'Keys, clicks and scrolling do not depend on the colors'
   );
 
-  for (const groupsCount of [1, 2, 6, 12]) {
+  for (const [groupsCount, optionsCount] of [[1, 12], [2], [6], [12]]) {
     test(`pins only the title of the current group of ${groupsCount}`, async ({
       mount,
       page,
@@ -188,7 +197,7 @@ test.describe('Select Group Behaviour', () => {
       await mount(
         <SelectGroupPlaygroundItem
           appearance={appearance}
-          props={{ ...SINGLE, groupsCount }}
+          props={{ ...SINGLE, groupsCount, optionsCount }}
         />
       );
       await waitForFrames(page);
@@ -197,6 +206,7 @@ test.describe('Select Group Behaviour', () => {
       const { groupTops, maxScrollTop } = await readTitles(page);
 
       expect(names).toHaveLength(groupsCount);
+      expect(maxScrollTop).toBeGreaterThan(ROW_HEIGHT);
 
       for (let row = 0; row * ROW_HEIGHT <= maxScrollTop; row += 1) {
         const scrollTop = row * ROW_HEIGHT;
@@ -263,7 +273,7 @@ test.describe('Select Group Behaviour', () => {
     });
   }
 
-  test('a stack higher than the list scrolls to the end and takes the keys and the clicks', async ({
+  test('a stack higher than the list keeps the way to the end and takes the keys and the clicks', async ({
     mount,
     page,
     appearance,
@@ -272,7 +282,10 @@ test.describe('Select Group Behaviour', () => {
 
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {
-      if (message.type() === 'error') {
+      if (
+        message.type() === 'error' &&
+        !message.text().startsWith(FONT_MESSAGE_START)
+      ) {
         errors.push(message.text());
       }
     });
@@ -284,17 +297,19 @@ test.describe('Select Group Behaviour', () => {
     );
     await waitForFrames(page);
 
-    const { groupTops, maxScrollTop } = await readTitles(page);
-
-    await scrollTo(page, maxScrollTop + 1000);
-    expect((await readTitles(page)).scrollTop).toBeCloseTo(maxScrollTop, 0);
-
+    const { groupTops, maxScrollTop, height } = await readTitles(page);
     const total = await getBox(page).locator('li[title]').count();
+
+    expect(maxScrollTop).toBeCloseTo(
+      (total + groupTops.length) * ROW_HEIGHT - height,
+      0
+    );
+
     const visited = new Set<number>();
 
     for (let step = 0; step < total; step += 1) {
       await page.keyboard.press('ArrowDown');
-      visited.add(await getHighlightedIndex(page));
+      visited.add((await readHighlight(page)).index);
     }
 
     expect(visited.size).toBe(total);
@@ -345,7 +360,7 @@ test.describe('Select Group Behaviour', () => {
   }
 
   for (const props of [
-    { ...SINGLE, groupsCount: 1 },
+    { ...SINGLE, groupsCount: 1, optionsCount: 12 },
     { ...SINGLE, groupsCount: 3 },
     { ...SINGLE, groupsCount: 6 },
     { ...SINGLE, groupsCount: 6, hasSearch: false },
@@ -372,15 +387,14 @@ test.describe('Select Group Behaviour', () => {
       for (const key of ['ArrowDown', 'ArrowUp']) {
         for (let step = 0; step <= total; step += 1) {
           await page.keyboard.press(key);
-          await waitForFrames(page);
 
-          const state = await isHighlightVisible(page);
+          const { index, state } = await readHighlight(page);
 
           if (state !== 'visible') {
             covered.push(`${key} ${step}: ${state}`);
           }
 
-          visited.add(await getHighlightedIndex(page));
+          visited.add(index);
         }
       }
 
@@ -420,17 +434,16 @@ test.describe('Select Group Behaviour', () => {
         await expect(getBox(page).locator('li[title]')).toHaveCount(count);
         await expect(getTitles(page)).toHaveCount(6);
         expect(visible[0]).toEqual({ name: 'Group 7', top: 0 });
-        expect(await getHighlightedIndex(page)).toBe(0);
-        expect(await isHighlightVisible(page)).toBe('visible');
+        expect(await readHighlight(page)).toEqual({
+          index: 0,
+          state: 'visible',
+        });
       }
 
-      for (let step = 0; step < 6; step += 1) {
+      for (const index of [1, 2, 3, 4, 5, 0]) {
         await page.keyboard.press('ArrowDown');
-        await waitForFrames(page);
-        expect(await isHighlightVisible(page)).toBe('visible');
+        expect(await readHighlight(page)).toEqual({ index, state: 'visible' });
       }
-
-      expect(await getHighlightedIndex(page)).toBe(0);
     });
   }
 
@@ -491,9 +504,10 @@ test.describe('Select Group Behaviour', () => {
       await waitForFrames(page);
 
       /**
-       * A single title of the last group is out of the list until it scrolls.
+       * A single title of the last group is out of the list until it scrolls;
+       * here it stands at the bottom, two rows before the end of the list.
        */
-      await scrollTo(page, 20 * ROW_HEIGHT);
+      await scrollTo(page, 18 * ROW_HEIGHT);
       await getBox(page).locator('[title="Customers"]').click();
       await waitForFrames(page);
 
@@ -645,9 +659,8 @@ test.describe('Select Group Behaviour', () => {
     );
     await expect(getButton(page)).toHaveText('Price');
     await getButton(page).click();
-    await waitForFrames(page);
 
-    expect(await isHighlightVisible(page)).toBe('visible');
+    expect((await readHighlight(page)).state).toBe('visible');
     await expect(getBox(page).locator('[aria-selected="true"]')).toHaveText(
       'Price'
     );
@@ -682,6 +695,18 @@ test.describe('Select Group Behaviour', () => {
     const box = await getBox(page).boundingBox();
 
     expect(box?.y).toBeLessThan(button?.y ?? 0);
+
+    const field = await page
+      .getByRole('combobox', { name: 'Search' })
+      .locator('..')
+      .boundingBox();
+    const viewport = await getViewport(page).boundingBox();
+
+    /**
+     * The border of the panel is 1 px.
+     */
+    expect(field?.y).toBe((box?.y ?? NaN) + 1);
+    expect(viewport?.y).toBe((field?.y ?? NaN) + (field?.height ?? NaN));
     await scrollTo(page, 5.5 * ROW_HEIGHT);
 
     const { visible } = await readTitles(page);

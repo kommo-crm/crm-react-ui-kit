@@ -1,4 +1,4 @@
-import React, { type ReactNode, useState } from 'react';
+import React, { type ReactNode, useLayoutEffect, useState } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
@@ -14,6 +14,7 @@ import { noop } from '@ui-kit/utils';
 import {
   Select,
   SelectItemTheme,
+  SelectEmptyValueItemTheme,
   SelectListTheme,
   SelectStatusTheme,
   SelectSearchTheme,
@@ -443,6 +444,31 @@ describe('Select.Empty', () => {
     expect(region).toHaveClass('row');
   });
 
+  it('should not show its row before the options report their number', () => {
+    const rows: string[] = [];
+
+    const Probe = () => {
+      useLayoutEffect(() => {
+        rows.push(...screen.getByRole('status').classList);
+      }, []);
+
+      return null;
+    };
+
+    render(
+      <StatusSelect
+        empty={
+          <>
+            {EMPTY}
+            <Probe />
+          </>
+        }
+      />
+    );
+
+    expect(rows).not.toContain('row');
+  });
+
   it('should show its row for a list without options', () => {
     render(<StatusSelect options={[]} empty={EMPTY} />);
 
@@ -510,7 +536,9 @@ describe('Select.Options onLoadMore', () => {
   const sizes = { scrollHeight: 0, clientHeight: 0 };
 
   const getViewport = () => {
-    return screen.getByRole('list').parentElement as HTMLElement;
+    return screen
+      .getByRole('list')
+      .closest('[data-radix-scroll-area-viewport]') as HTMLElement;
   };
 
   const scrollTo = (scrollTop: number) => {
@@ -690,54 +718,69 @@ describe('Select.Options onLoadMore', () => {
     expect(onLoadMore).toHaveBeenCalledTimes(2);
   });
 
-  it('should wait for onSearch to call it for the options of a server', async () => {
-    const onLoadMore = jest.fn();
-    const answer = { finish: noop };
+  it.each([
+    ['', []],
+    [
+      ' after a hidden Select.EmptyValueItem',
+      [
+        <Select.EmptyValueItem
+          key="none"
+          theme={SelectEmptyValueItemTheme}
+          item={{ value: 'none', option: 'No item' }}
+        />,
+      ],
+    ],
+  ])(
+    'should wait for onSearch to call it for the options of a server%s',
+    async (_, emptyValue) => {
+      const onLoadMore = jest.fn();
+      const answer = { finish: noop };
 
-    const RemoteSelect = () => {
-      const [isLoading, setIsLoading] = useState(false);
+      const RemoteSelect = () => {
+        const [isLoading, setIsLoading] = useState(false);
 
-      answer.finish = () => setIsLoading(false);
+        answer.finish = () => setIsLoading(false);
 
-      return (
-        <StatusSelect
-          search={
-            <Select.Search
-              theme={SelectSearchTheme}
-              filter={null}
-              searchDelay={300}
-              onSearch={() => setIsLoading(true)}
-            >
-              <Select.SearchInput aria-label="Search" />
-            </Select.Search>
-          }
-          loading={isLoading ? <Select.Loading /> : null}
-          options={renderItems(ITEMS)}
-          onLoadMore={onLoadMore}
-        />
-      );
-    };
+        return (
+          <StatusSelect
+            search={
+              <Select.Search
+                theme={SelectSearchTheme}
+                filter={null}
+                searchDelay={300}
+                onSearch={() => setIsLoading(true)}
+              >
+                <Select.SearchInput aria-label="Search" />
+              </Select.Search>
+            }
+            loading={isLoading ? <Select.Loading /> : null}
+            options={[...emptyValue, ...renderItems(ITEMS)]}
+            onLoadMore={onLoadMore}
+          />
+        );
+      };
 
-    const user = setupUser();
+      const user = setupUser();
 
-    render(<RemoteSelect />);
+      render(<RemoteSelect />);
 
-    expect(onLoadMore).toHaveBeenCalledTimes(1);
+      expect(onLoadMore).toHaveBeenCalledTimes(1);
 
-    await user.type(screen.getByRole('combobox', { name: 'Search' }), 'u');
+      await user.type(screen.getByRole('combobox', { name: 'Search' }), 'u');
 
-    expect(onLoadMore).toHaveBeenCalledTimes(1);
+      expect(onLoadMore).toHaveBeenCalledTimes(1);
 
-    act(() => {
-      jest.advanceTimersByTime(300);
-    });
+      act(() => {
+        jest.advanceTimersByTime(300);
+      });
 
-    expect(onLoadMore).toHaveBeenCalledTimes(1);
+      expect(onLoadMore).toHaveBeenCalledTimes(1);
 
-    act(() => {
-      answer.finish();
-    });
+      act(() => {
+        answer.finish();
+      });
 
-    expect(onLoadMore).toHaveBeenCalledTimes(2);
-  });
+      expect(onLoadMore).toHaveBeenCalledTimes(2);
+    }
+  );
 });
