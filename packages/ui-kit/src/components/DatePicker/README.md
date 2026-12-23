@@ -107,7 +107,7 @@ The popup is rendered at the end of the body with `position: fixed` and without 
 </DatePicker.Content>
 ```
 
-Enter or Space opens the calendar. Arrow keys move by day or week, Home and End move to the bounds of the configured week, and Page Up and Page Down change the month. Selecting a date or completing a range closes the popup. Escape discards an unfinished range and restores focus to the trigger. Clicking outside dismisses the calendar and leaves focus with the clicked control. An inline calendar stays visible after selection.
+Enter or Space opens the calendar. Arrow keys move by day or week, Home and End move to the bounds of the configured week, and Page Up and Page Down change the month. Selecting a date or completing a range closes the popup. Escape discards an unfinished range and restores focus to the trigger. Clicking outside dismisses the calendar and leaves focus with the clicked control. A modal around the picker receives the same Escape and the same click, so a press of Escape or a click on the backdrop can close both. An inline calendar stays visible after selection.
 
 Tab from the last control of the popup closes it and moves focus to the control that follows the trigger on the page. Shift+Tab from the first control closes it and focuses the trigger.
 

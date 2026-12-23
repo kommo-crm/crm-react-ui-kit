@@ -129,6 +129,62 @@ describe('DatePicker', () => {
     expect(screen.getByRole('button', { name: 'Open' })).toHaveFocus();
   });
 
+  it('keeps the keyboard in the popup after a click on the caption', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <DatePicker
+        theme={DatePickerPrimaryTheme}
+        labels={ENGLISH_LABELS}
+        defaultValue="2024-02-12"
+      >
+        <DatePicker.Trigger>Open</DatePicker.Trigger>
+        <DatePicker.Content>
+          <DatePicker.Calendar />
+        </DatePicker.Content>
+      </DatePicker>
+    );
+    const toggle = screen.getByRole('button', { name: 'Open' });
+
+    await user.click(toggle);
+    await user.click(screen.getByText('February 2024'));
+    await user.tab();
+    expect(
+      screen.getByRole('button', { name: 'Previous month' })
+    ).toHaveFocus();
+    await user.click(screen.getByText('February 2024'));
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(toggle).toHaveFocus();
+  });
+
+  it('closes on a second click on the trigger and on a click outside', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <>
+        <DatePicker theme={DatePickerPrimaryTheme} labels={ENGLISH_LABELS}>
+          <DatePicker.Trigger>Open</DatePicker.Trigger>
+          <DatePicker.Content>
+            <DatePicker.Calendar />
+          </DatePicker.Content>
+        </DatePicker>
+        <button>Outside</button>
+      </>
+    );
+    const toggle = screen.getByRole('button', { name: 'Open' });
+    const outside = screen.getByRole('button', { name: 'Outside' });
+
+    await user.click(toggle);
+    expect(screen.getByRole('dialog')).toBeVisible();
+    await user.click(toggle);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await user.click(toggle);
+    await user.click(outside);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(outside).toHaveFocus();
+  });
+
   it('dismisses only the nested picker on Escape', async () => {
     const user = userEvent.setup();
 
