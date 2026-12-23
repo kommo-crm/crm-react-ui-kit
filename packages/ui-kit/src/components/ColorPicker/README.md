@@ -22,7 +22,7 @@ import '@kommo-crm/crm-react-ui-kit/assets/ColorPicker.css';
 </ColorPicker>;
 ```
 
-The root accepts `value` or `defaultValue` (initially white) and reports user edits through `onChange` as lowercase `#rrggbb`. Open state is independent: pass `isOpen` and `onOpen` to control it, or set `isDefaultOpen`. Both modes are selected at mount.
+The root accepts `value` or `defaultValue` (initially white) and reports user edits through `onChange` as lowercase `#rrggbb`. Open state is independent: pass `isOpen` and `onOpenChange` to control it, or set `isDefaultOpen`. Both modes are selected at mount.
 
 | Part     | Behavior                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

@@ -40,7 +40,7 @@ export interface ColorPickerProps
   /**
    * Reports a request to change popup visibility.
    */
-  onOpen?: (isOpen: boolean) => void;
+  onOpenChange?: (isOpen: boolean) => void;
 }
 
 export interface ColorPickerTriggerProps

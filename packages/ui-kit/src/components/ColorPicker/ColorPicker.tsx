@@ -32,7 +32,7 @@ const Root = forwardRef<HTMLDivElement, ColorPickerProps>((props, ref) => {
     onChange,
     isOpen,
     isDefaultOpen = false,
-    onOpen,
+    onOpenChange,
     className,
     children,
     ...rest
@@ -130,9 +130,9 @@ const Root = forwardRef<HTMLDivElement, ColorPickerProps>((props, ref) => {
         setLocalOpen(next);
       }
 
-      onOpen?.(next);
+      onOpenChange?.(next);
     },
-    [open, controlsOpen, onOpen]
+    [open, controlsOpen, onOpenChange]
   );
 
   return (

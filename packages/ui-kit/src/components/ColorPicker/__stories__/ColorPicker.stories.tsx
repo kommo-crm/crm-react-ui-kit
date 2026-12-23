@@ -45,8 +45,8 @@ const meta = {
         props.onChange?.(value);
         updateArgs({ value });
       },
-      onOpen: (isOpen) => {
-        props.onOpen?.(isOpen);
+      onOpenChange: (isOpen) => {
+        props.onOpenChange?.(isOpen);
         updateArgs({ isOpen });
       },
     });

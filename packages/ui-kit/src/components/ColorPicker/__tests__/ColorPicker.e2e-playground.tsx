@@ -200,7 +200,7 @@ export const ColorPickerInlinePlaygroundItem = ({
 
 /**
  * Owner of the open state with an editable field as the trigger.
- * Writes each `onOpen` report into a node: a test reads them from the page.
+ * Writes each `onOpenChange` report into a node: a test reads them from the page.
  */
 const FieldPicker = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -212,7 +212,7 @@ const FieldPicker = () => {
         theme={ColorPickerPrimaryTheme}
         defaultValue={VALUE}
         isOpen={isOpen}
-        onOpen={(next) => {
+        onOpenChange={(next) => {
           setReports((list) => [...list, next]);
           setIsOpen(next);
         }}

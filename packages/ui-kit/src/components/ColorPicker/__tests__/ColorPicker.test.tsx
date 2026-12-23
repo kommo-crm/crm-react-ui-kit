@@ -159,13 +159,13 @@ describe('ColorPicker', () => {
 
   it('preserves the child ref, respects cancelled clicks and requests controlled opening', async () => {
     const ref = createRef<HTMLButtonElement>();
-    const onOpen = jest.fn();
+    const onOpenChange = jest.fn();
     const user = userEvent.setup();
     const picker = (cancel: boolean) => (
       <ColorPicker
         theme={ColorPickerPrimaryTheme}
         isOpen={false}
-        onOpen={onOpen}
+        onOpenChange={onOpenChange}
       >
         <ColorPicker.Trigger>
           <button
@@ -190,10 +190,10 @@ describe('ColorPicker', () => {
 
     expect(ref.current).toBe(button);
     await user.click(button);
-    expect(onOpen).not.toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
     rerender(picker(false));
     await user.click(button);
-    expect(onOpen).toHaveBeenCalledWith(true);
+    expect(onOpenChange).toHaveBeenCalledWith(true);
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
@@ -242,10 +242,14 @@ describe('ColorPicker', () => {
 
   it('keeps the popup open when the owner rejects closing', async () => {
     const user = userEvent.setup();
-    const onOpen = jest.fn();
+    const onOpenChange = jest.fn();
 
     render(
-      <ColorPicker theme={ColorPickerPrimaryTheme} isOpen onOpen={onOpen}>
+      <ColorPicker
+        theme={ColorPickerPrimaryTheme}
+        isOpen
+        onOpenChange={onOpenChange}
+      >
         <ColorPicker.Trigger>
           <button type="button">Color</button>
         </ColorPicker.Trigger>
@@ -256,7 +260,7 @@ describe('ColorPicker', () => {
     );
 
     await user.keyboard('{Escape}');
-    expect(onOpen.mock.calls).toEqual([[false]]);
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
@@ -299,7 +303,7 @@ describe('ColorPicker', () => {
           <ColorPicker
             theme={ColorPickerPrimaryTheme}
             isOpen={isOpen}
-            onOpen={(value) => setIsOpen(value)}
+            onOpenChange={(value) => setIsOpen(value)}
           >
             <ColorPicker.Trigger>
               <button type="button">Color</button>
