@@ -5,7 +5,8 @@ import { type SelectStatusThemeType } from '../Status';
 /**
  * Props of `Select.Empty`. `ref`, `className` and the rest of the props go
  * to its `div` with `role="status"`, which stays in the list box while
- * the list is open.
+ * the list is open. It counts the options of `Select.Options`: without
+ * `Select.Options` in the list box it shows nothing.
  */
 export type SelectEmptyProps = Omit<
   ComponentPropsWithoutRef<'div'>,

@@ -93,7 +93,9 @@ export type SelectProps = {
 
 export type SelectContextProps = BaseSelectProps & {
   /**
-   * Trigger of this Select, used for focus and outside presses.
+   * Button of this Select. It gets the focus back when the list closes,
+   * a list that opens up is aligned with it, and a press on it is not
+   * an outside press.
    */
   buttonRef: React.RefObject<HTMLButtonElement>;
   /**
@@ -168,7 +170,9 @@ export type SelectType = React.ForwardRefExoticComponent<
     SelectErrorProps & React.RefAttributes<HTMLDivElement>
   >;
   /**
-   * Row inside the list box shown when no option is shown.
+   * Row inside the list box shown when no option is shown. It counts
+   * the options of `Select.Options`: without `Select.Options` in the list
+   * box it shows nothing.
    */
   Empty: React.ForwardRefExoticComponent<
     SelectEmptyProps & React.RefAttributes<HTMLDivElement>

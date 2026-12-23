@@ -13,7 +13,10 @@ import {
   SEARCH_SELECT_CLASS_NAME,
   type SelectSearchScenario,
 } from './SelectSearch.e2e-constants';
-import { SelectSearchPlaygroundItem } from './SelectSearch.e2e-playground';
+import {
+  SelectSearchHiddenPlayground,
+  SelectSearchPlaygroundItem,
+} from './SelectSearch.e2e-playground';
 
 const SNAPSHOT_SCENARIOS: SelectSearchScenario[] = [
   'opened',
@@ -222,6 +225,28 @@ test.describe('Select Search Behaviour', () => {
     });
   }
 
+  test('a hidden container that shows an open search panel places it above the button and focuses the field', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await page.setViewportSize({ width: 420, height: 240 });
+    await mount(<SelectSearchHiddenPlayground appearance={appearance} />);
+    await page.getByTestId('bounds').evaluate((node) => {
+      node.style.display = 'block';
+    });
+    await waitForPlacement(page);
+
+    const button = page.locator(`.${SEARCH_SELECT_CLASS_NAME} button`);
+    const getBottom = (element: Element) =>
+      element.getBoundingClientRect().bottom;
+
+    await expect(getInput(page)).toBeFocused();
+    expect(await getBox(page).evaluate(getBottom)).toBe(
+      (await button.evaluate(getBottom)) + 1
+    );
+  });
+
   test('a click inside the outer panel closes only the nested one while the outer Select renders a new onOpenChange', async ({
     mount,
     page,
@@ -429,7 +454,9 @@ test.describe('Select Search Behaviour', () => {
         LOADS_ATTRIBUTE
       );
     const options = getBox(page).getByRole('listbox');
-    const viewport = options.locator('..');
+    const viewport = options.locator(
+      'xpath=ancestor::*[@data-radix-scroll-area-viewport][1]'
+    );
     const field = getInput(page);
     const scrollToLastOption = () =>
       options.evaluate((list) => {
@@ -492,6 +519,43 @@ test.describe('Select Search Touch', () => {
     await getInput(page).tap();
 
     await expect(getInput(page)).toBeFocused();
+  });
+
+  test('a tap on the track scrolls the options and does not select one', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectSearchPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'closed' }}
+      />
+    );
+
+    const button = page.locator(`.${SEARCH_SELECT_CLASS_NAME} button`);
+    const value = await button.textContent();
+
+    await button.tap();
+    await waitForPlacement(page);
+
+    const box = getBox(page);
+    const viewport = box.locator('[data-radix-scroll-area-viewport]');
+    const track = box.locator('[data-orientation="vertical"]');
+    const getScrollTop = () => viewport.evaluate((node) => node.scrollTop);
+
+    await expect(track).toBeVisible();
+
+    const bar = await track.boundingBox();
+
+    if (!bar) {
+      throw new Error('Scrollbar is missing');
+    }
+
+    await track.tap({ position: { x: 4, y: bar.height - 10 } });
+    await expect.poll(getScrollTop).toBeGreaterThan(0);
+    await expect(box).toBeVisible();
+    await expect(button).toHaveText(value ?? '');
   });
 });
 

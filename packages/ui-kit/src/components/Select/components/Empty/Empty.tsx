@@ -32,7 +32,12 @@ export const SelectEmpty = forwardRef<HTMLDivElement, SelectEmptyProps>(
 
     const themeClassName = useThemeClassName<SelectStatusThemeType>(theme);
 
-    const isShown = !isLoading && !isError && !optionsCount;
+    /**
+     * `null` – the options have not reported their number yet: a row shown
+     * for one render would move the value from the middle of the list
+     * on open.
+     */
+    const isShown = !isLoading && !isError && optionsCount === 0;
 
     return (
       <div

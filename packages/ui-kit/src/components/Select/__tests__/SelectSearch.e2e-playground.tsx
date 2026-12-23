@@ -415,3 +415,22 @@ export const SelectSearchPlaygroundItem = (
     </ComponentPlayground>
   );
 };
+
+/**
+ * Open search panel inside a container that is hidden on mount, near
+ * the bottom of the window.
+ */
+export const SelectSearchHiddenPlayground = (
+  props: Pick<ComponentPlaygroundProps<SelectSearchTestProps>, 'appearance'>
+) => {
+  const { appearance } = props;
+
+  return (
+    <div data-testid="bounds" style={{ display: 'none', paddingTop: 160 }}>
+      <SelectSearchPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'opened' }}
+      />
+    </div>
+  );
+};

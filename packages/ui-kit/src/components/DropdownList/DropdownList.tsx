@@ -4,25 +4,24 @@ import { useKeyboardListNavigation } from '@kommo-crm/react-hooks';
 
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 
-import {
-  ScrollArea,
-  ScrollAreaSurfaceTheme,
-} from '@ui-kit/components/ScrollArea';
+import { ScrollArea } from '@ui-kit/components/ScrollArea';
 
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { noop } from '@ui-kit/utils';
 
 import { DropdownListProps } from './DropdownList.props';
-import { DropdownListThemeType } from './DropdownList.theme';
+import {
+  DropdownListScrollAreaTheme,
+  DropdownListThemeType,
+} from './DropdownList.theme';
 
 import s from './DropdownList.module.css';
 
 type L = HTMLUListElement;
 
-type Props = Omit<DropdownListProps, 'onScroll'> & {
+type Props = DropdownListProps & {
   popupRef?: React.Ref<HTMLDivElement>;
-  onScroll?: React.UIEventHandler<HTMLDivElement>;
 };
 
 export const DropdownList = forwardRef<L, Props>((props, ref) => {
@@ -83,13 +82,14 @@ export const DropdownList = forwardRef<L, Props>((props, ref) => {
   return (
     isOpened && (
       <div
+        role="presentation"
         ref={popupRef}
         className={cx(s.popup, themeClassName, className)}
         onMouseDown={handlePopupMouseDown}
       >
         <ScrollArea
           ref={viewportRef}
-          theme={ScrollAreaSurfaceTheme}
+          theme={DropdownListScrollAreaTheme}
           className={s.scroll_area}
           onScroll={onScroll}
           tabIndex={-1}

@@ -23,6 +23,7 @@ import {
 
 import { type SelectItem } from '../Select.types';
 import { SelectRootTheme } from '../Select.theme';
+import { positionList } from '../components/List/positionList';
 import { createDefaultFilter } from '../utils/createDefaultFilter/createDefaultFilter';
 import { type SelectSearchProps } from '../components/Search';
 
@@ -35,6 +36,15 @@ afterEach(() => {
     jest.runOnlyPendingTimers();
   });
   jest.useRealTimers();
+});
+
+/**
+ * Calls the real placement and records its arguments.
+ */
+jest.mock('../components/List/positionList', () => {
+  const actual = jest.requireActual('../components/List/positionList');
+
+  return { ...actual, positionList: jest.fn(actual.positionList) };
 });
 
 const CURRENCIES: SelectItem[] = [
@@ -358,6 +368,40 @@ describe('Select.Search', () => {
       expect(getHighlighted()).toBe(CURRENCIES[0].option);
     });
 
+    it('should keep the highlight on its option when a key hides Select.EmptyValueItem', async () => {
+      const user = setupUser();
+
+      const getHighlighted = () => {
+        const id = getInput().getAttribute('aria-activedescendant');
+
+        return id ? document.getElementById(id)?.textContent : null;
+      };
+
+      render(
+        <SearchSelect
+          value={CURRENCIES[2]}
+          searchProps={{ onSearch: noop, filter: null, searchDelay: 300 }}
+          options={[
+            <Select.EmptyValueItem
+              key="none"
+              theme={SelectEmptyValueItemTheme}
+              item={{ value: 0, option: 'Not selected' }}
+            />,
+            ...renderItems(),
+          ]}
+        />
+      );
+
+      await user.keyboard('{ArrowDown}');
+
+      const highlighted = getHighlighted();
+
+      await user.type(getInput(), 'e');
+
+      expect(highlighted).toBe(CURRENCIES[3].option);
+      expect(getHighlighted()).toBe(highlighted);
+    });
+
     it('should hide Select.EmptyValueItem as soon as the query is not empty', async () => {
       const user = setupUser();
 
@@ -384,6 +428,16 @@ describe('Select.Search', () => {
     });
   });
 
+  it('should place the panel by the button of its Select', () => {
+    render(<SearchSelect />);
+
+    expect(positionList).toHaveBeenCalledWith(
+      expect.any(HTMLElement),
+      expect.any(Function),
+      screen.getByRole('button', { name: 'Currency' })
+    );
+  });
+
   it('should select the first found option on Enter right after typing', async () => {
     const user = setupUser();
     const onChange = jest.fn();
@@ -395,6 +449,57 @@ describe('Select.Search', () => {
 
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledWith(CURRENCIES[3]);
+  });
+
+  it('should select the highlighted option when the value comes with the answer to an empty query', async () => {
+    const user = setupUser();
+    const onChange = jest.fn();
+    const searchProps = { onSearch: noop, filter: null };
+    const renderSelect = (value: SelectItem, items: SelectItem[]) => (
+      <SearchSelect
+        value={value}
+        searchProps={searchProps}
+        options={renderItems(items)}
+        onChange={onChange}
+      />
+    );
+
+    const { rerender } = render(renderSelect(CURRENCIES[0], CURRENCIES));
+
+    await user.type(getInput(), 'x');
+    rerender(renderSelect(CURRENCIES[0], [CURRENCIES[1]]));
+    await user.clear(getInput());
+    rerender(renderSelect(CURRENCIES[3], [CURRENCIES[1]]));
+    rerender(renderSelect(CURRENCIES[3], CURRENCIES));
+
+    const id = getInput().getAttribute('aria-activedescendant');
+    const highlighted = id ? document.getElementById(id)?.textContent : null;
+
+    await user.keyboard('{Enter}');
+
+    expect(highlighted).toBe(CURRENCIES[3].option);
+    expect(onChange).toHaveBeenCalledWith(CURRENCIES[3]);
+  });
+
+  it('should highlight the first option of the answer of a server', async () => {
+    const user = setupUser();
+    const onChange = jest.fn();
+    const searchProps = { onSearch: noop, filter: null };
+    const renderSelect = (items: SelectItem[]) => (
+      <SearchSelect
+        searchProps={searchProps}
+        options={renderItems(items)}
+        onChange={onChange}
+      />
+    );
+
+    const { rerender } = render(renderSelect(CURRENCIES));
+
+    await user.type(getInput(), 'r');
+    rerender(renderSelect([CURRENCIES[1], CURRENCIES[3], CURRENCIES[0]]));
+    await user.keyboard('{Enter}');
+
+    expect(onChange).toHaveBeenCalledWith(CURRENCIES[1]);
   });
 
   it('should highlight the first found option, not the value', async () => {
