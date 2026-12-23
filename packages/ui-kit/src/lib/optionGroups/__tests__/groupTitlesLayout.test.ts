@@ -71,9 +71,9 @@ describe('groupTitlesLayout', () => {
   });
 
   it('should not divide by a title without a height', () => {
-    expect(
-      getFirstPinnedTitle({ ...createLayout(6), titleHeight: 0 }, 5000)
-    ).toBe(2);
+    const layout = { ...createLayout(6), titleHeight: 0 };
+
+    expect(getFirstPinnedTitle(layout, layout.groupTops[1])).toBe(1);
   });
 
   it('should scroll a group to its place among the pinned titles', () => {

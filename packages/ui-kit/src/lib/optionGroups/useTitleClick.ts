@@ -27,9 +27,20 @@ const getClickPoint = (event: MouseEvent): ClickPoint => ({
   time: event.timeStamp,
 });
 
-const isRepeated = (previous: ClickPoint, next: ClickPoint) =>
-  next.time - previous.time < DOUBLE_CLICK_DELAY &&
-  Math.hypot(next.x - previous.x, next.y - previous.y) < DOUBLE_CLICK_DISTANCE;
+/**
+ * `event.detail` counts the clicks of a mouse with the pause that the system
+ * sets. It does not count taps on iOS, so we compare the time too; 0 – a script
+ * calls `click()`.
+ */
+const isRepeated = (previous: ClickPoint, event: MouseEvent) => {
+  const { x, y, time } = getClickPoint(event);
+
+  return (
+    event.detail > 0 &&
+    (event.detail > 1 || time - previous.time < DOUBLE_CLICK_DELAY) &&
+    Math.hypot(x - previous.x, y - previous.y) < DOUBLE_CLICK_DISTANCE
+  );
+};
 
 /**
  * Scrolls the list to the group of a clicked title. The scroll brings another
@@ -42,7 +53,6 @@ export const useTitleClick = ({
 }: UseTitleClickParams) => {
   /**
    * Last click of the series that has scrolled the list; null – no click has.
-   * We compare the points: `event.detail` does not count taps on iOS.
    */
   const scrollClickRef = useRef<ClickPoint | null>(null);
 
@@ -59,19 +69,28 @@ export const useTitleClick = ({
     [viewportRef, scrollToGroup]
   );
 
-  const handleClickCapture = useCallback((event: MouseEvent) => {
-    const point = getClickPoint(event);
+  /**
+   * Keeps the focus where it is: a press on an option takes it to the list.
+   */
+  const handleMouseDownCapture = useCallback((event: MouseEvent) => {
+    const { current: scrollClick } = scrollClickRef;
 
-    if (!scrollClickRef.current || !isRepeated(scrollClickRef.current, point)) {
-      scrollClickRef.current = null;
-
-      return;
+    if (scrollClick && isRepeated(scrollClick, event)) {
+      event.preventDefault();
     }
-
-    scrollClickRef.current = point;
-    event.preventDefault();
-    event.stopPropagation();
   }, []);
 
-  return { handleTitleClick, handleClickCapture };
+  const handleClickCapture = useCallback((event: MouseEvent) => {
+    const { current: scrollClick } = scrollClickRef;
+
+    if (scrollClick && isRepeated(scrollClick, event)) {
+      scrollClickRef.current = getClickPoint(event);
+      event.preventDefault();
+      event.stopPropagation();
+    } else {
+      scrollClickRef.current = null;
+    }
+  }, []);
+
+  return { handleTitleClick, handleMouseDownCapture, handleClickCapture };
 };

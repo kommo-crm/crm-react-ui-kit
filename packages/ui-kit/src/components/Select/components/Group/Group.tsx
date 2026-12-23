@@ -59,7 +59,11 @@ export const SelectGroup = forwardRef<HTMLLIElement, SelectGroupProps>(
             style={titleStyle}
             title={title}
             onMouseDown={handleTitleMouseDown}
-            onClick={(event) => onTitleClick(event, index)}
+            onClick={(event) => {
+              if (!event.defaultPrevented) {
+                onTitleClick(event, index);
+              }
+            }}
           >
             <span className={s.title_text}>{title}</span>
           </div>

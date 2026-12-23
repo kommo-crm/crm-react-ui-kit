@@ -381,6 +381,7 @@ test.describe('Select Group Behaviour', () => {
     expect(scrollTop).toBeGreaterThan(0);
     expect(visible).toContainEqual({ name: 'Conversations', top: ROW_HEIGHT });
     await expect(getButton(page)).toHaveText('Field');
+    await expect(page.getByRole('combobox', { name: 'Search' })).toBeFocused();
 
     /**
      * The same point selects the option when it is not a double click.

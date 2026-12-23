@@ -90,7 +90,9 @@ describe('collectOptionGroups', () => {
     });
 
     expect(entries).toEqual([
-      expect.objectContaining({ rest: [<hr key=".1" />] }),
+      expect.objectContaining({
+        rest: [expect.objectContaining({ type: 'hr' })],
+      }),
     ]);
     expect(collect([<Option key="a" name="a" />, <hr key="line" />])).toEqual({
       names: ['a'],

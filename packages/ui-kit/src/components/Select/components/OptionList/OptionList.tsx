@@ -168,10 +168,8 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     entries,
   });
 
-  const { handleTitleClick, handleClickCapture } = useTitleClick({
-    viewportRef,
-    scrollToGroup,
-  });
+  const { handleTitleClick, handleMouseDownCapture, handleClickCapture } =
+    useTitleClick({ viewportRef, scrollToGroup });
 
   const handleHoveredIndexChange = (index: number) => {
     if (hasGroups) {
@@ -410,6 +408,30 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const highlightedValueRef = useRef(value?.value);
 
   /**
+   * Index that the list has highlighted after a change of the query. It is
+   * the highlight of the user as soon as it moves.
+   */
+  const ownHighlightRef = useRef<number | null>(null);
+
+  /**
+   * Returns the index of the highlight in new options, undefined – it stays.
+   * A new portion can add options to a group in the middle: the highlight of
+   * the user stays on its option, not on its index. The one of the list goes to
+   * the first found option again: new options are the answer to a server search.
+   */
+  const getIndexInNewOptions = () => {
+    const previous = highlightedItemsRef.current[hoveredIndex];
+
+    if (!previous || ownHighlightRef.current === hoveredIndex) {
+      return query ? 0 : valueIndex;
+    }
+
+    return items[hoveredIndex]?.value === previous.value
+      ? hoveredIndex
+      : itemsMap.get(previous.value);
+  };
+
+  /**
    * A new query highlights the first found option, an empty one the value,
    * as on open. It runs before the browser paints, so Enter after
    * `flushSync` in the search field selects from the new options.
@@ -442,35 +464,33 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
 
     if (isHighlightPendingRef.current) {
       isHighlightPendingRef.current = false;
-      highlightOption(query || valueIndex === undefined ? 0 : valueIndex);
+      ownHighlightRef.current =
+        query || valueIndex === undefined ? 0 : valueIndex;
+      highlightOption(ownHighlightRef.current);
     } else if (
       hasGroups &&
       !query &&
-      isHighlightSharedRef.current &&
-      highlightedValueRef.current !== value?.value &&
-      valueIndex !== undefined &&
-      items[hoveredIndex]?.value !== value?.value
+      value &&
+      highlightedValueRef.current !== value.value &&
+      highlightedItemsRef.current[hoveredIndex]?.value !== value.value
     ) {
       /**
        * The consumer has changed the value of an open list. An option that
-       * the user selects is highlighted already.
+       * the user selects was highlighted before the options changed.
        */
-      highlightOption(valueIndex);
+      highlightOption(valueIndex ?? -1);
     } else if (hasGroups && highlightedItemsRef.current !== items) {
-      /**
-       * A new portion can add options to a group in the middle: the highlight
-       * stays on its option, not on its index. Options that show for the first
-       * time or again scroll to it.
-       */
-      const highlighted = highlightedItemsRef.current[hoveredIndex];
-      const isInPlace =
-        highlighted && items[hoveredIndex]?.value === highlighted.value;
-      const movedIndex = highlighted
-        ? itemsMap.get(highlighted.value)
-        : valueIndex;
-      const nextIndex = isInPlace ? hoveredIndex : movedIndex;
+      const nextIndex = getIndexInNewOptions();
+
+      ownHighlightRef.current =
+        ownHighlightRef.current === hoveredIndex
+          ? (nextIndex ?? hoveredIndex)
+          : null;
 
       if (nextIndex !== undefined) {
+        /**
+         * Options that show for the first time or again scroll to it.
+         */
         const highlight = isHighlightSharedRef.current
           ? onHoveredIndexChange
           : highlightOption;
@@ -515,7 +535,10 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   }, [entries, isListbox, listId, handleTitleClick]);
 
   const handleScroll = () => {
-    updateTitles();
+    if (hasGroups) {
+      updateTitles();
+    }
+
     handleLoadMore();
   };
 
@@ -553,6 +576,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       })}
       tabIndex={-1}
       onScroll={handleScroll}
+      onMouseDownCapture={handleMouseDownCapture}
       onClickCapture={handleClickCapture}
     >
       <ul

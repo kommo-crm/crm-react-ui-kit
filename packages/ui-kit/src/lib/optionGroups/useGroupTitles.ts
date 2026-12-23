@@ -79,6 +79,7 @@ export const useGroupTitles = ({
   entries,
 }: UseGroupTitlesParams) => {
   const entriesRef = useRef(entries);
+  const hasTitles = entries.some(({ type }) => type === 'group');
 
   /**
    * Index of the first pinned title that the titles have; null – the list has
@@ -207,14 +208,14 @@ export const useGroupTitles = ({
 
   /**
    * Sizes change without a scroll too: a picture loads in an option, a hidden
-   * container of the list becomes visible. The entries are a dependency
-   * because the elements of a list that shows again are new.
+   * container of the list becomes visible. The elements of the list are new
+   * only after it had no entries at all, and then it had no titles.
    */
   useEffect(() => {
     const viewport = viewportRef.current;
     const list = listRef.current;
 
-    if (!viewport || !list) {
+    if (!hasTitles || !viewport || !list) {
       return undefined;
     }
 
@@ -224,7 +225,7 @@ export const useGroupTitles = ({
     observer.observe(list);
 
     return () => observer.disconnect();
-  }, [entries, updateTitles, viewportRef, listRef]);
+  }, [hasTitles, updateTitles, viewportRef, listRef]);
 
   return { updateTitles, scrollToGroup, scrollToOption };
 };
