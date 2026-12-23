@@ -747,6 +747,8 @@ describe('ColorPicker', () => {
     rerender(picker('#0000ff'));
     rerender(picker('#808080'));
     expect(hueTop()).toBeCloseTo(100 / 3);
+    rerender(picker('#808080'));
+    expect(hueTop()).toBeCloseTo(100 / 3);
     rerender(picker('#000000'));
     rerender(picker('#0000ff'));
     rerender(picker('#000000'));
@@ -890,10 +892,13 @@ describe('ColorPicker', () => {
 
   it('skips the Alt+ArrowDown opening the consumer prevents on Trigger', async () => {
     const user = userEvent.setup();
+    let isPrevented = true;
 
     render(
       <ColorPicker theme={ColorPickerPrimaryTheme}>
-        <ColorPicker.Trigger onKeyDown={(event) => event.preventDefault()}>
+        <ColorPicker.Trigger
+          onKeyDown={(event) => isPrevented && event.preventDefault()}
+        >
           <button type="button">Color</button>
         </ColorPicker.Trigger>
         <ColorPicker.Content>
@@ -905,6 +910,9 @@ describe('ColorPicker', () => {
     act(() => screen.getByRole('button', { name: 'Color' }).focus());
     await user.keyboard('{Alt>}{ArrowDown}{/Alt}');
     expect(screen.queryByRole('dialog')).toBeNull();
+    isPrevented = false;
+    await user.keyboard('{Alt>}{ArrowDown}{/Alt}');
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
   it('keeps the mode it was mounted in and shows white for an invalid value', () => {
@@ -1029,10 +1037,13 @@ describe('ColorPicker', () => {
 
   it('keeps the popup open on Escape the consumer prevents on an editable trigger', async () => {
     const user = userEvent.setup();
+    let isPrevented = true;
 
     render(
       <ColorPicker theme={ColorPickerPrimaryTheme}>
-        <ColorPicker.Trigger onKeyDown={(event) => event.preventDefault()}>
+        <ColorPicker.Trigger
+          onKeyDown={(event) => isPrevented && event.preventDefault()}
+        >
           <input aria-label="Color" />
         </ColorPicker.Trigger>
         <ColorPicker.Content>
@@ -1044,6 +1055,9 @@ describe('ColorPicker', () => {
     await user.click(screen.getByRole('textbox', { name: 'Color' }));
     await user.keyboard('{Escape}');
     expect(screen.getByRole('dialog')).toBeInTheDocument();
+    isPrevented = false;
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('keeps the popup open on Escape in a button trigger, as Select does', async () => {
@@ -1065,6 +1079,9 @@ describe('ColorPicker', () => {
     act(() => button.focus());
     await user.keyboard('{Escape}');
     expect(screen.getByRole('dialog')).toBeInTheDocument();
+    act(() => getHex().focus());
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('leaves Escape to the page when the popup of an editable trigger is closed', async () => {
@@ -1085,11 +1102,13 @@ describe('ColorPicker', () => {
     );
     document.addEventListener('keydown', onPageKeyDown);
 
-    act(() => screen.getByRole('textbox', { name: 'Color' }).focus());
+    await user.click(screen.getByRole('textbox', { name: 'Color' }));
+    await user.keyboard('{Escape}');
     await user.keyboard('{Escape}');
     document.removeEventListener('keydown', onPageKeyDown);
-    expect(onPageKeyDown).toHaveBeenCalledTimes(1);
-    expect(onPageKeyDown).toHaveReturnedWith(false);
+    expect(onPageKeyDown).toHaveBeenCalledTimes(2);
+    expect(onPageKeyDown).toHaveNthReturnedWith(1, true);
+    expect(onPageKeyDown).toHaveNthReturnedWith(2, false);
   });
 
   it('links the trigger to the popup by its id', async () => {
@@ -1134,6 +1153,10 @@ describe('ColorPicker', () => {
     await user.clear(hex);
     await user.type(hex, 'a1b2c3');
     fireEvent.keyDown(hex, { key: 'Enter', isComposing: true });
+    /**
+     * Safari confirms a composition with keyCode 229 and isComposing false.
+     */
+    fireEvent.keyDown(hex, { key: 'Enter', keyCode: 229 });
     expect(onChange).not.toHaveBeenCalled();
     fireEvent.keyDown(hex, { key: 'Enter' });
     expect(onChange.mock.calls).toEqual([['#a1b2c3']]);
@@ -1156,6 +1179,7 @@ describe('ColorPicker', () => {
       altKey: true,
       isComposing: true,
     });
+    fireEvent.keyDown(field, { key: 'ArrowDown', altKey: true, keyCode: 229 });
     expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.keyDown(field, { key: 'ArrowDown', altKey: true });
     expect(screen.getByRole('dialog')).toBeInTheDocument();

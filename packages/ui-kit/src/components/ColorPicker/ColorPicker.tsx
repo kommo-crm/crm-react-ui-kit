@@ -82,7 +82,14 @@ const Root = forwardRef<HTMLDivElement, ColorPickerProps>((props, ref) => {
     if (renderedHex.current !== hex) {
       renderedHex.current = hex;
       shown.current = { hsv, hex };
-      selectionIsShown.current = hex === selectionHex;
+
+      /**
+       * Only a selection sets the flag back: an owner that returns to the
+       * selected RGB keeps its own coordinates on the next renders too.
+       */
+      if (hex !== selectionHex) {
+        selectionIsShown.current = false;
+      }
     }
   });
 

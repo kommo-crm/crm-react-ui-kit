@@ -30,7 +30,10 @@ export const Trigger = forwardRef<HTMLElement, ColorPickerTriggerProps>(
 
           const { isComposing, keyCode } = event.nativeEvent;
 
-          if (event.defaultPrevented || isComposing) {
+          /**
+           * Safari confirms a composition with keyCode 229 and isComposing false.
+           */
+          if (event.defaultPrevented || isComposing || keyCode === 229) {
             return;
           }
 
@@ -45,7 +48,6 @@ export const Trigger = forwardRef<HTMLElement, ColorPickerTriggerProps>(
            */
           if (
             event.key === KeyboardKey.ESCAPE &&
-            keyCode !== 229 &&
             open &&
             isEditable(event.currentTarget)
           ) {

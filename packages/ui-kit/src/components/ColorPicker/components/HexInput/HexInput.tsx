@@ -100,7 +100,16 @@ export const HexInput = () => {
       onPointerDown={() => setPointerFocus(true)}
       onChange={(event) => setTyped({ base: hex, text: event.target.value })}
       onKeyDown={(event) => {
-        if (event.key === KeyboardKey.ENTER && !event.nativeEvent.isComposing) {
+        const { isComposing, keyCode } = event.nativeEvent;
+
+        /**
+         * Safari confirms a composition with keyCode 229 and isComposing false.
+         */
+        if (
+          event.key === KeyboardKey.ENTER &&
+          !isComposing &&
+          keyCode !== 229
+        ) {
           event.preventDefault();
           commit();
         }
