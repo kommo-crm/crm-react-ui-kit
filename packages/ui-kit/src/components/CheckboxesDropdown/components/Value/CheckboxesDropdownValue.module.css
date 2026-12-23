@@ -1,29 +1,66 @@
+/**
+ * The click area of the button covers the whole border of the dropdown,
+ * so a click on the arrow or on the padding opens the list. The checkbox
+ * of the border lies over this area.
+ */
 .value {
   display: flex;
   flex: 1 1 auto;
-  align-items: flex-start;
-  gap: var(--crm-ui-kit-checkboxes-dropdown-value-label-gap);
+  flex-direction: column;
+  gap: var(--crm-ui-kit-checkboxes-dropdown-value-row-gap);
   min-width: 0;
+  padding: 0;
 
   color: var(--crm-ui-kit-checkboxes-dropdown-value-color);
+  font: inherit;
   font-size: var(--crm-ui-kit-checkboxes-dropdown-value-font-size);
   line-height: var(--crm-ui-kit-checkboxes-dropdown-value-line-height);
+  text-align: start;
+
+  background: none;
+  border: 0;
+  outline: none;
+  cursor: pointer;
+
+  &::before {
+    content: '';
+
+    position: absolute;
+    inset: 0;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  /**
+   * The focus colours the border of the dropdown: the line lies over it.
+   */
+  &:focus-visible::after {
+    content: '';
+
+    position: absolute;
+    inset: calc(-1 * var(--crm-ui-kit-checkboxes-dropdown-button-border-width));
+
+    border-width: var(--crm-ui-kit-checkboxes-dropdown-button-border-width);
+    border-style: solid;
+    border-color: var(
+      --crm-ui-kit-checkboxes-dropdown-button-focused-border-color
+    );
+    border-radius: var(--crm-ui-kit-checkboxes-dropdown-button-border-radius);
+
+    pointer-events: none;
+  }
 }
 
-.label {
-  flex: none;
-  max-width: 100%;
-  overflow: hidden;
-
-  color: var(--crm-ui-kit-checkboxes-dropdown-value-label-color);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.text {
+/**
+ * The width is capped by the button: an older Chromium does not stretch
+ * a flex item inside a `button` to its width, and the ellipsis is lost.
+ */
+.row {
   display: block;
-  flex: 1 1 auto;
   min-width: 0;
+  max-width: 100%;
   overflow: hidden;
 
   white-space: nowrap;

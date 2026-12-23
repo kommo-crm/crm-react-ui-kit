@@ -9,7 +9,11 @@ import { i18n } from '@i18n';
 
 import { CheckboxLightTheme } from '@ui-kit/components/Checkbox';
 import { Label, LabelTheme } from '@ui-kit/components/Label';
-import { Text, TextPrimaryTheme } from '@ui-kit/components/Text';
+import {
+  Text,
+  TextErrorTheme,
+  TextPrimaryTheme,
+} from '@ui-kit/components/Text';
 import { type SelectItem } from '@ui-kit/components/Select';
 import { Input, InputLightTheme } from '@ui-kit/components/Input';
 
@@ -51,6 +55,8 @@ import {
   CheckboxesDropdownPrimaryTheme,
 } from '@kommo-crm/crm-react-ui-kit/CheckboxesDropdown';
 import { CheckboxLightTheme } from '@kommo-crm/crm-react-ui-kit/Checkbox';
+import { Label, LabelTheme } from '@kommo-crm/crm-react-ui-kit/Label';
+import { Text, TextPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Text';
 
 const cities = [
 ${CITY_NAMES.map((name) => `  { value: '${name}', option: '${i18n.t(name)}' },`).join('\n')}
@@ -60,68 +66,67 @@ function App() {
   const [value, setValue] = useState([]);
 
   return (
-    <CheckboxesDropdown
-      theme={CheckboxesDropdownPrimaryTheme}
-      style={{ width: '300px' }}
-      value={value}
-      onChange={setValue}
+    <Label
+      theme={LabelTheme}
+      text={
+        <Text theme={TextPrimaryTheme} size="l">
+          ${i18n.t('Cities')}
+        </Text>
+      }
+      textPlacement="top"
+      htmlFor="cities"
     >
-      <CheckboxesDropdown.Control>
-        <CheckboxesDropdown.CheckboxSelectAll
-          theme={CheckboxLightTheme}
-          aria-label="${i18n.t('Select all')}"
-        />
+      <CheckboxesDropdown
+        theme={CheckboxesDropdownPrimaryTheme}
+        style={{ width: '300px' }}
+        value={value}
+        onChange={setValue}
+      >
         <CheckboxesDropdown.Button>
-          <CheckboxesDropdown.Value>
-            {({ selection }) => {
-              if (selection === 'none') {
-                return '${i18n.t('None selected')}';
-              }
-
-              if (selection === 'all') {
-                return '${i18n.t('All')}';
-              }
-
-              return (
-                <CheckboxesDropdown.ValueList
-                  getMoreLabel={(count) => \`+\${count} ${i18n.t('options')}\`}
-                />
-              );
+          <CheckboxesDropdown.CheckboxSelectAll
+            theme={CheckboxLightTheme}
+            aria-label="${i18n.t('Select all')}"
+          />
+          <CheckboxesDropdown.Value
+            id="cities"
+            labels={{
+              none: '${i18n.t('None selected')}',
+              all: '${i18n.t('All')}',
+              more: (count) => \`+\${count} ${i18n.t('options')}\`,
             }}
-          </CheckboxesDropdown.Value>
+          />
           <CheckboxesDropdown.Arrow />
         </CheckboxesDropdown.Button>
-      </CheckboxesDropdown.Control>
-      <CheckboxesDropdown.List>
-        <CheckboxesDropdown.Search>
-          <CheckboxesDropdown.SearchIcon />
-          <CheckboxesDropdown.SearchInput
-            aria-label="${i18n.t('Search')}"
-            placeholder="${i18n.t('Search')}"
-          />
-          <CheckboxesDropdown.SearchClear />
-        </CheckboxesDropdown.Search>
-        <CheckboxesDropdown.Options>
-          <CheckboxesDropdown.SelectAll>
-            {({ selection }) => (
-              <>
-                <CheckboxesDropdown.CheckboxSelectAll theme={CheckboxLightTheme} />
-                <CheckboxesDropdown.Option>
-                  {selection === 'none' ? '${i18n.t('Select all')}' : '${i18n.t('Select none')}'}
-                </CheckboxesDropdown.Option>
-              </>
-            )}
-          </CheckboxesDropdown.SelectAll>
-          {cities.map((item) => (
-            <CheckboxesDropdown.Item key={item.value} item={item}>
-              <CheckboxesDropdown.Checkbox theme={CheckboxLightTheme} />
-              <CheckboxesDropdown.Option>{item.option}</CheckboxesDropdown.Option>
-            </CheckboxesDropdown.Item>
-          ))}
-        </CheckboxesDropdown.Options>
-        <CheckboxesDropdown.Empty>${i18n.t('No options found')}</CheckboxesDropdown.Empty>
-      </CheckboxesDropdown.List>
-    </CheckboxesDropdown>
+        <CheckboxesDropdown.List>
+          <CheckboxesDropdown.Search>
+            <CheckboxesDropdown.SearchIcon />
+            <CheckboxesDropdown.SearchInput
+              aria-label="${i18n.t('Search')}"
+              placeholder="${i18n.t('Search')}"
+            />
+            <CheckboxesDropdown.SearchClear />
+          </CheckboxesDropdown.Search>
+          <CheckboxesDropdown.Options>
+            <CheckboxesDropdown.SelectAllItem>
+              <CheckboxesDropdown.CheckboxSelectAll theme={CheckboxLightTheme} />
+              <CheckboxesDropdown.SelectAllOption
+                labels={{
+                  selectAll: '${i18n.t('Select all')}',
+                  selectNone: '${i18n.t('Select none')}',
+                }}
+              />
+            </CheckboxesDropdown.SelectAllItem>
+            {cities.map((item) => (
+              <CheckboxesDropdown.Item key={item.value} item={item}>
+                <CheckboxesDropdown.Checkbox theme={CheckboxLightTheme} />
+                <CheckboxesDropdown.Option>{item.option}</CheckboxesDropdown.Option>
+              </CheckboxesDropdown.Item>
+            ))}
+          </CheckboxesDropdown.Options>
+          <CheckboxesDropdown.Empty>${i18n.t('No options found')}</CheckboxesDropdown.Empty>
+        </CheckboxesDropdown.List>
+      </CheckboxesDropdown>
+    </Label>
   );
 }
 `;
@@ -136,13 +141,9 @@ interface RenderOptions {
    */
   hasSearch?: boolean;
   /**
-   * Text before the value inside the button.
+   * Id of the error text that describes the value.
    */
-  label?: string;
-  /**
-   * Error text under the control.
-   */
-  error?: string;
+  errorId?: string;
   /**
    * Icon before the text of each option.
    */
@@ -156,9 +157,9 @@ interface RenderOptions {
    */
   onLoadMore?: () => void;
   /**
-   * Id of the button for an outer label.
+   * Id of the value for an outer label.
    */
-  buttonId?: string;
+  valueId?: string;
 }
 
 const renderItems = (items: SelectItem[], icon?: React.ReactNode) => {
@@ -178,47 +179,31 @@ const renderCheckboxesDropdown = (
   const {
     items = getCities(),
     hasSearch = true,
-    label,
-    error,
+    errorId,
     icon,
     after,
     onLoadMore,
-    buttonId,
+    valueId,
   } = options;
 
   return (
     <CheckboxesDropdown style={{ width: '300px' }} {...props}>
-      <CheckboxesDropdown.Control>
+      <CheckboxesDropdown.Button>
         <CheckboxesDropdown.CheckboxSelectAll
           theme={CheckboxLightTheme}
           aria-label={i18n.t('Select all')}
         />
-        <CheckboxesDropdown.Button id={buttonId}>
-          <CheckboxesDropdown.Value label={label}>
-            {({ selection }) => {
-              if (selection === 'none') {
-                return i18n.t('None selected');
-              }
-
-              if (selection === 'all') {
-                return i18n.t('All');
-              }
-
-              return (
-                <CheckboxesDropdown.ValueList
-                  getMoreLabel={(count) => `+${count} ${i18n.t('options')}`}
-                />
-              );
-            }}
-          </CheckboxesDropdown.Value>
-          <CheckboxesDropdown.Arrow />
-        </CheckboxesDropdown.Button>
-      </CheckboxesDropdown.Control>
-      {error && (
-        <CheckboxesDropdown.ErrorMessage>
-          {error}
-        </CheckboxesDropdown.ErrorMessage>
-      )}
+        <CheckboxesDropdown.Value
+          id={valueId}
+          aria-describedby={errorId}
+          labels={{
+            none: i18n.t('None selected'),
+            all: i18n.t('All'),
+            more: (count) => `+${count} ${i18n.t('options')}`,
+          }}
+        />
+        <CheckboxesDropdown.Arrow />
+      </CheckboxesDropdown.Button>
       <CheckboxesDropdown.List>
         {hasSearch && (
           <CheckboxesDropdown.Search>
@@ -234,20 +219,15 @@ const renderCheckboxesDropdown = (
           onLoadMore={onLoadMore}
           aria-label={hasSearch ? undefined : i18n.t('Cities')}
         >
-          <CheckboxesDropdown.SelectAll>
-            {({ selection }) => (
-              <>
-                <CheckboxesDropdown.CheckboxSelectAll
-                  theme={CheckboxLightTheme}
-                />
-                <CheckboxesDropdown.Option>
-                  {selection === 'none'
-                    ? i18n.t('Select all')
-                    : i18n.t('Select none')}
-                </CheckboxesDropdown.Option>
-              </>
-            )}
-          </CheckboxesDropdown.SelectAll>
+          <CheckboxesDropdown.SelectAllItem>
+            <CheckboxesDropdown.CheckboxSelectAll theme={CheckboxLightTheme} />
+            <CheckboxesDropdown.SelectAllOption
+              labels={{
+                selectAll: i18n.t('Select all'),
+                selectNone: i18n.t('Select none'),
+              }}
+            />
+          </CheckboxesDropdown.SelectAllItem>
           {renderItems(items, icon)}
           {after}
         </CheckboxesDropdown.Options>
@@ -258,6 +238,29 @@ const renderCheckboxesDropdown = (
     </CheckboxesDropdown>
   );
 };
+
+/**
+ * Renders the dropdown with an outer label linked to the value by `htmlFor`:
+ * without it a click on the label reaches the first checkbox inside.
+ */
+const renderWithLabel = (
+  props: CheckboxesDropdownProps,
+  textPlacement: 'left' | 'top',
+  valueId: string
+) => (
+  <Label
+    theme={LabelTheme}
+    text={
+      <Text theme={TextPrimaryTheme} size="l">
+        {i18n.t('Cities')}
+      </Text>
+    }
+    textPlacement={textPlacement}
+    htmlFor={valueId}
+  >
+    {renderCheckboxesDropdown(props, { valueId })}
+  </Label>
+);
 
 const meta = {
   title: 'Components/CheckboxesDropdown',
@@ -308,6 +311,20 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   args: { value: [] },
+  render: (props) => {
+    const [{ value = [] }, setArgs] = useArgs<CheckboxesDropdownProps>();
+
+    const handleChange = (next: SelectItem[]) => {
+      props.onChange?.(next);
+      setArgs({ value: next });
+    };
+
+    return renderWithLabel(
+      { ...props, value, onChange: handleChange },
+      'top',
+      'cities'
+    );
+  },
 };
 
 export const Uncontrolled: Story = {
@@ -322,48 +339,22 @@ export const WithoutSearch: Story = {
 export const WithLabel: Story = {
   render: (props) => (
     <div style={{ display: 'grid', gap: '24px' }}>
-      {renderCheckboxesDropdown(
-        { ...props, defaultValue: getCities().slice(0, 3) },
-        { label: i18n.t('Cities:') }
-      )}
-      <Label
-        theme={LabelTheme}
-        text={
-          <Text theme={TextPrimaryTheme} size="l">
-            {i18n.t('Cities')}
-          </Text>
-        }
-        textPlacement="left"
-        htmlFor="checkboxes-dropdown-left"
-      >
-        {renderCheckboxesDropdown(props, {
-          buttonId: 'checkboxes-dropdown-left',
-        })}
-      </Label>
-      <Label
-        theme={LabelTheme}
-        text={
-          <Text theme={TextPrimaryTheme} size="l">
-            {i18n.t('Cities')}
-          </Text>
-        }
-        textPlacement="top"
-        htmlFor="checkboxes-dropdown-top"
-      >
-        {renderCheckboxesDropdown(props, {
-          buttonId: 'checkboxes-dropdown-top',
-        })}
-      </Label>
+      {renderWithLabel(props, 'left', 'checkboxes-dropdown-left')}
+      {renderWithLabel(props, 'top', 'checkboxes-dropdown-top')}
     </div>
   ),
 };
 
 export const Invalid: Story = {
   args: { isInvalid: true },
-  render: (props) =>
-    renderCheckboxesDropdown(props, {
-      error: i18n.t('Select at least one city'),
-    }),
+  render: (props) => (
+    <div style={{ display: 'grid', gap: '4px' }}>
+      {renderCheckboxesDropdown(props, { errorId: 'cities-error' })}
+      <Text id="cities-error" theme={TextErrorTheme} size="s">
+        {i18n.t('Select at least one city')}
+      </Text>
+    </div>
+  ),
 };
 
 export const Disabled: Story = {

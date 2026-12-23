@@ -18,6 +18,10 @@ describe('getSelection', () => {
     ],
     ['some with values and no options', ['ny'], [], 'some'],
   ])('should return %s', (_, values, items, expected) => {
-    expect(getSelection(new Set(values), items)).toBe(expected);
+    expect(getSelection(new Set(values), items, true)).toBe(expected);
+  });
+
+  it('should return some for an incomplete list with every option selected', () => {
+    expect(getSelection(new Set(['ny', 'la']), ITEMS, false)).toBe('some');
   });
 });

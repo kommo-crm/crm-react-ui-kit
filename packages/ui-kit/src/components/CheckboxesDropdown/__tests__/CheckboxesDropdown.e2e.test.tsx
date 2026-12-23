@@ -20,10 +20,7 @@ const SNAPSHOT_SCENARIOS: CheckboxesDropdownScenario[] = [
   'some',
   'six',
   'all',
-  'label',
-  'labelSix',
   'twoVisible',
-  'error',
   'invalid',
   'disabled',
   'loading',
@@ -308,26 +305,6 @@ test.describe('CheckboxesDropdown Geometry', () => {
     expect((await getControl(page).evaluate(bounds)).height).toBe(176);
   });
 
-  test('the error text starts 4 px under the control', async ({
-    mount,
-    page,
-    appearance,
-  }) => {
-    await mount(
-      <CheckboxesDropdownPlaygroundItem
-        appearance={appearance}
-        props={{ scenario: 'error' }}
-      />
-    );
-
-    const control = await getControl(page).evaluate(bounds);
-    const error = await page
-      .getByText('Select at least one city')
-      .evaluate(bounds);
-
-    expect(error.top - (control.top + control.height)).toBe(4);
-  });
-
   test('an option with fields grows to 52 px and keeps the checkbox in the middle', async ({
     mount,
     page,
@@ -387,7 +364,7 @@ test.describe('CheckboxesDropdown Geometry', () => {
       .getByRole('checkbox', { name: 'Select all' })
       .locator('..')
       .evaluate(bounds);
-    const arrow = await getButton(page)
+    const arrow = await getControl(page)
       .locator('svg')
       .last()
       .locator('..')
@@ -407,13 +384,12 @@ test.describe('CheckboxesDropdown Geometry', () => {
     await mount(
       <CheckboxesDropdownPlaygroundItem
         appearance={appearance}
-        props={{ scenario: 'error' }}
+        props={{ scenario: 'invalid' }}
       />
     );
 
     const control = getControl(page);
     const value = page.getByText('None selected');
-    const error = page.getByText('Select at least one city');
 
     await expect(control).toHaveCSS('background-color', colors.background);
     await expect(control).toHaveCSS('border-top-color', ERROR_COLOR);
@@ -422,9 +398,6 @@ test.describe('CheckboxesDropdown Geometry', () => {
     await expect(value).toHaveCSS('color', colors.text);
     await expect(value).toHaveCSS('font-size', '15px');
     await expect(value).toHaveCSS('line-height', '20px');
-    await expect(error).toHaveCSS('color', ERROR_COLOR);
-    await expect(error).toHaveCSS('font-size', '13px');
-    await expect(error).toHaveCSS('line-height', '15px');
   });
 
   test('the open panel and its rows take the design colours', async ({
@@ -505,5 +478,38 @@ test.describe('CheckboxesDropdown Geometry', () => {
     await expect(
       page.getByRole('checkbox', { name: 'Select all' })
     ).toBeChecked();
+  });
+
+  test('a click on the arrow or on the padding of the border opens the list', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <CheckboxesDropdownPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'none' }}
+      />
+    );
+
+    const control = await getControl(page).evaluate(bounds);
+    const arrow = await page
+      .locator(`.${DROPDOWN_CLASS_NAME} [aria-hidden]`)
+      .last()
+      .evaluate(bounds);
+
+    await page.mouse.click(
+      arrow.left + arrow.width / 2,
+      arrow.top + arrow.height / 2
+    );
+
+    await expect(getButton(page)).toHaveAttribute('aria-expanded', 'true');
+
+    await page.keyboard.press('Escape');
+    await expect(getButton(page)).toHaveAttribute('aria-expanded', 'false');
+
+    await page.mouse.click(control.left + control.width - 2, control.top + 2);
+
+    await expect(getButton(page)).toHaveAttribute('aria-expanded', 'true');
   });
 });

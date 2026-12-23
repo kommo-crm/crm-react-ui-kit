@@ -1,34 +1,23 @@
 import type React from 'react';
 
-import { type SelectItem } from '@ui-kit/components/Select/Select.types';
-
-import { type CheckboxesDropdownSelection } from '../../CheckboxesDropdown.types';
-
-export interface ValueState {
-  /**
-   * How many of the passed options are selected.
-   */
-  selection: CheckboxesDropdownSelection;
-  /**
-   * Selected options in the order of selection.
-   */
-  value: SelectItem[];
-}
+import { type ValueLabels } from '../../utils/createValueDescriber';
 
 /**
  * Props of the value. `ref`, `className` and the rest of the props go
- * to the outer `span`.
+ * to the native `button` that opens the list; its click area covers
+ * the whole border of `CheckboxesDropdown.Button`.
  */
 export interface ValueProps
-  extends Omit<React.ComponentPropsWithoutRef<'span'>, 'children'> {
+  extends Omit<React.ComponentPropsWithoutRef<'button'>, 'children'> {
   /**
-   * Text before the value, e.g. `Cities:`. With a column of values it stays
-   * in the first row.
+   * Texts of the value: `none` with no option selected, `all` with every
+   * option of a complete list selected, `more` after the shown options.
    */
-  label?: React.ReactNode;
+  labels: ValueLabels;
   /**
-   * Renders the text of the selection, e.g. a text for none and for all
-   * and `CheckboxesDropdown.ValueList` for some.
+   * How many selected options are shown in a column before the text
+   * about the rest. A number below 1 shows one option.
+   * @default 5
    */
-  children: (state: ValueState) => React.ReactNode;
+  maxVisibleValues?: number;
 }

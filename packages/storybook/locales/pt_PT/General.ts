@@ -233,7 +233,6 @@ export default {
   'options': 'opções',
   'Select all': 'Selecionar tudo',
   'Select none': 'Desmarcar tudo',
-  'Cities:': 'Cidades:',
   'Cities': 'Cidades',
   'Select at least one city': 'Selecione pelo menos uma cidade',
   'Custom time': 'Hora personalizada',

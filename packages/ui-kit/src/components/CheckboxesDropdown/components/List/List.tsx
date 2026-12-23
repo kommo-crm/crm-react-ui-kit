@@ -33,8 +33,7 @@ const listTheme: DropdownListThemeType = {
     'var(--crm-ui-kit-checkboxes-dropdown-list-border-radius)',
   '--crm-ui-kit-list-background-color':
     'var(--crm-ui-kit-checkboxes-dropdown-list-background-color)',
-  '--crm-ui-kit-list-color':
-    'var(--crm-ui-kit-checkboxes-dropdown-option-color)',
+  '--crm-ui-kit-list-color': 'var(--crm-ui-kit-checkboxes-dropdown-item-color)',
   '--crm-ui-kit-list-outline': 'none',
   '--crm-ui-kit-list-z-index': '30',
 };

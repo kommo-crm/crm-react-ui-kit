@@ -41,6 +41,17 @@ const LONG_ITEMS: SelectItem[] = [
   },
 ];
 
+const VALUE_LABELS = {
+  none: 'None selected',
+  all: 'All',
+  more: (count: number) => `+${count} options`,
+};
+
+const SELECT_ALL_LABELS = {
+  selectAll: 'Select all',
+  selectNone: 'Select none',
+};
+
 interface TestDropdownProps {
   /**
    * Options of the list.
@@ -62,14 +73,6 @@ interface TestDropdownProps {
    * Query of the search field.
    */
   query?: string;
-  /**
-   * Text before the value.
-   */
-  label?: string;
-  /**
-   * Error text under the control.
-   */
-  error?: string;
   /**
    * Most rows of the value column.
    */
@@ -111,8 +114,6 @@ const TestDropdown = (props: TestDropdownProps) => {
     isOpen = false,
     hasSearch = true,
     query,
-    label,
-    error,
     maxVisibleValues,
     icon,
     after,
@@ -140,38 +141,17 @@ const TestDropdown = (props: TestDropdownProps) => {
         isDisabled={isDisabled}
         isLoading={isLoading}
       >
-        <CheckboxesDropdown.Control>
+        <CheckboxesDropdown.Button>
           <CheckboxesDropdown.CheckboxSelectAll
             theme={CheckboxLightTheme}
             aria-label="Select all"
           />
-          <CheckboxesDropdown.Button>
-            <CheckboxesDropdown.Value label={label}>
-              {({ selection }) => {
-                if (selection === 'none') {
-                  return 'None selected';
-                }
-
-                if (selection === 'all') {
-                  return 'All';
-                }
-
-                return (
-                  <CheckboxesDropdown.ValueList
-                    maxVisibleValues={maxVisibleValues}
-                    getMoreLabel={(count) => `+${count} options`}
-                  />
-                );
-              }}
-            </CheckboxesDropdown.Value>
-            <CheckboxesDropdown.Arrow />
-          </CheckboxesDropdown.Button>
-        </CheckboxesDropdown.Control>
-        {error && (
-          <CheckboxesDropdown.ErrorMessage>
-            {error}
-          </CheckboxesDropdown.ErrorMessage>
-        )}
+          <CheckboxesDropdown.Value
+            labels={VALUE_LABELS}
+            maxVisibleValues={maxVisibleValues}
+          />
+          <CheckboxesDropdown.Arrow />
+        </CheckboxesDropdown.Button>
         <CheckboxesDropdown.List className={LIST_CLASS_NAME}>
           {hasSearch && (
             <CheckboxesDropdown.Search
@@ -189,18 +169,12 @@ const TestDropdown = (props: TestDropdownProps) => {
           <CheckboxesDropdown.Options
             aria-label={hasSearch ? undefined : 'Cities'}
           >
-            <CheckboxesDropdown.SelectAll>
-              {({ selection }) => (
-                <>
-                  <CheckboxesDropdown.CheckboxSelectAll
-                    theme={CheckboxLightTheme}
-                  />
-                  <CheckboxesDropdown.Option>
-                    {selection === 'none' ? 'Select all' : 'Select none'}
-                  </CheckboxesDropdown.Option>
-                </>
-              )}
-            </CheckboxesDropdown.SelectAll>
+            <CheckboxesDropdown.SelectAllItem>
+              <CheckboxesDropdown.CheckboxSelectAll
+                theme={CheckboxLightTheme}
+              />
+              <CheckboxesDropdown.SelectAllOption labels={SELECT_ALL_LABELS} />
+            </CheckboxesDropdown.SelectAllItem>
             {items.map((item) => (
               <CheckboxesDropdown.Item key={item.value} item={item}>
                 <CheckboxesDropdown.Checkbox theme={CheckboxLightTheme} />
@@ -235,16 +209,10 @@ const renderScenario = (scenario: CheckboxesDropdownScenario) => {
       return <TestDropdown defaultValue={CITIES.slice(0, 6)} />;
     case 'all':
       return <TestDropdown defaultValue={CITIES} />;
-    case 'label':
-      return <TestDropdown label="Cities:" defaultValue={CITIES.slice(0, 1)} />;
-    case 'labelSix':
-      return <TestDropdown label="Cities:" defaultValue={CITIES.slice(0, 6)} />;
     case 'twoVisible':
       return (
         <TestDropdown maxVisibleValues={2} defaultValue={CITIES.slice(0, 3)} />
       );
-    case 'error':
-      return <TestDropdown isInvalid error="Select at least one city" />;
     case 'invalid':
       return <TestDropdown isInvalid />;
     case 'disabled':
@@ -258,7 +226,6 @@ const renderScenario = (scenario: CheckboxesDropdownScenario) => {
         <TestDropdown
           items={LONG_ITEMS}
           defaultValue={LONG_ITEMS.slice(0, 1)}
-          label="Respuesta:"
           isOpen
         />
       );

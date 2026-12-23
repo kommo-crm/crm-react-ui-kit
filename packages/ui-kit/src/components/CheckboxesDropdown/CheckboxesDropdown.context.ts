@@ -18,7 +18,8 @@ export interface CheckboxesDropdownContextProps {
    */
   selectedValues: ReadonlySet<SelectItem['value']>;
   /**
-   * How many of the passed options are selected.
+   * How many of the passed options are selected; never all for
+   * an incomplete list.
    */
   selection: CheckboxesDropdownSelection;
   /**
@@ -63,14 +64,6 @@ export interface CheckboxesDropdownContextProps {
    * Class of the theme for the list rendered into another container.
    */
   themeClassName: string;
-  /**
-   * Id of the mounted error message; undefined – none is mounted.
-   */
-  errorId: string | undefined;
-  /**
-   * Sets the id of the mounted error message.
-   */
-  setErrorId: (id: string | undefined) => void;
 }
 
 export const [CheckboxesDropdownProvider, useCheckboxesDropdownContext] =

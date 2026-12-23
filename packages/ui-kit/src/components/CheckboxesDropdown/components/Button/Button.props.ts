@@ -1,12 +1,13 @@
 import type React from 'react';
 
 /**
- * Props of the button that opens the list. `ref`, `className` and the rest
- * of the props go to the native `button`.
+ * Props of the border of the closed dropdown. `ref`, `className` and the rest
+ * of the props go to the `div` with the border.
  */
-export interface ButtonProps extends React.ComponentPropsWithoutRef<'button'> {
+export interface ButtonProps extends React.ComponentPropsWithoutRef<'div'> {
   /**
-   * Usually `CheckboxesDropdown.Value` and `CheckboxesDropdown.Arrow`.
+   * `CheckboxesDropdown.CheckboxSelectAll`, `CheckboxesDropdown.Value` and
+   * `CheckboxesDropdown.Arrow`.
    */
   children: React.ReactNode;
 }

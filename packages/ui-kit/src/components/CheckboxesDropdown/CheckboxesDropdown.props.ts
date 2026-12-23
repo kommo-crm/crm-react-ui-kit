@@ -54,7 +54,8 @@ export interface CheckboxesDropdownProps
   onOpenChange?: (isOpen: boolean) => void;
   /**
    * Shows that the value did not pass validation: the border gets
-   * the error colour. Mount `CheckboxesDropdown.ErrorMessage` for the text.
+   * the error colour. The text of the error is rendered by the consumer
+   * next to the dropdown and linked with `aria-describedby` on `Value`.
    * @default false
    */
   isInvalid?: boolean;
@@ -70,10 +71,9 @@ export interface CheckboxesDropdownProps
    */
   isLoading?: boolean;
   /**
-   * `CheckboxesDropdown.Control`, `CheckboxesDropdown.ErrorMessage` and
-   * `CheckboxesDropdown.List`. The dropdown reads its options from
-   * the tree: `List` and `Options` have to be direct children,
-   * not inside a fragment or a wrapper.
+   * `CheckboxesDropdown.Button` and `CheckboxesDropdown.List`. The dropdown
+   * reads its options from the tree: `List` and `Options` have to be direct
+   * children, not inside a fragment or a wrapper.
    */
   children: React.ReactNode;
 }

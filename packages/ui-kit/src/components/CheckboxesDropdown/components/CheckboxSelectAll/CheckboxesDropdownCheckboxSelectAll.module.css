@@ -1,4 +1,11 @@
+/**
+ * The checkbox lies over the click area of `CheckboxesDropdown.Value`,
+ * which covers the whole border.
+ */
 .checkbox_select_all {
+  position: relative;
+  z-index: 1;
+
   display: flex;
   flex: none;
 }

@@ -15,7 +15,7 @@ import { isOption } from '@ui-kit/components/Select/utils/isOption';
 import { type SelectItem } from '@ui-kit/components/Select/Select.types';
 
 import { SELECT_ALL_ITEM } from '../../utils/selectAllItem';
-import { SelectAll } from '../SelectAll/SelectAll';
+import { SelectAllItem } from '../SelectAllItem/SelectAllItem';
 
 import s from './CheckboxesDropdownOptions.module.css';
 
@@ -28,7 +28,7 @@ type El = HTMLUListElement;
  */
 export type OptionsProps = Omit<OptionListProps, 'children'> & {
   /**
-   * `CheckboxesDropdown.SelectAll`, then `CheckboxesDropdown.Item`
+   * `CheckboxesDropdown.SelectAllItem`, then `CheckboxesDropdown.Item`
    * elements, then other content such as `CheckboxesDropdown.LoadingMore`.
    * A direct child with the prop `item` is an option.
    */
@@ -58,7 +58,7 @@ const NO_SEARCH: SelectSearchState = { query: '', filter: null };
 const isSelectAllRow = (
   row: React.ReactNode
 ): row is React.ReactElement<{ item?: SelectItem }> =>
-  React.isValidElement(row) && row.type === SelectAll;
+  React.isValidElement(row) && row.type === SelectAllItem;
 
 export const Options = forwardRef<El, OptionsProps>((props, ref) => {
   const { children, className, ...rest } = props;

@@ -8,6 +8,11 @@
   margin-inline-start: auto;
 
   color: var(--crm-ui-kit-checkboxes-dropdown-arrow-color);
+
+  /**
+   * A click on the arrow reaches the click area of the value under it.
+   */
+  pointer-events: none;
 }
 
 .icon {

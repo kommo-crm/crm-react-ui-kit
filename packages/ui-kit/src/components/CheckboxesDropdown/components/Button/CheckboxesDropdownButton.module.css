@@ -1,51 +1,38 @@
-/**
- * The button covers the control up to its end edge, so a click on the
- * padding of the control opens the list too.
- */
 .button {
+  position: relative;
+
   display: flex;
-  flex: 1 1 auto;
   align-items: flex-start;
-  gap: var(--crm-ui-kit-checkboxes-dropdown-control-gap);
+  gap: var(--crm-ui-kit-checkboxes-dropdown-button-gap);
+  box-sizing: border-box;
   min-width: 0;
-  margin: calc(-1 * var(--crm-ui-kit-checkboxes-dropdown-control-padding-block))
-    calc(-1 * var(--crm-ui-kit-checkboxes-dropdown-control-padding-inline))
-    calc(-1 * var(--crm-ui-kit-checkboxes-dropdown-control-padding-block)) 0;
-  padding: var(--crm-ui-kit-checkboxes-dropdown-control-padding-block)
-    var(--crm-ui-kit-checkboxes-dropdown-control-padding-inline)
-    var(--crm-ui-kit-checkboxes-dropdown-control-padding-block) 0;
+  min-height: var(--crm-ui-kit-checkboxes-dropdown-button-min-height);
+  padding: var(--crm-ui-kit-checkboxes-dropdown-button-padding-block)
+    var(--crm-ui-kit-checkboxes-dropdown-button-padding-inline);
 
-  color: inherit;
-  font: inherit;
-  text-align: start;
+  background-color: var(
+    --crm-ui-kit-checkboxes-dropdown-button-background-color
+  );
+  border-width: var(--crm-ui-kit-checkboxes-dropdown-button-border-width);
+  border-style: solid;
+  border-color: var(--crm-ui-kit-checkboxes-dropdown-button-border-color);
+  border-radius: var(--crm-ui-kit-checkboxes-dropdown-button-border-radius);
 
-  background: none;
-  border: 0;
-  outline: none;
-  cursor: pointer;
-
-  &:disabled {
-    cursor: default;
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(
+        --crm-ui-kit-checkboxes-dropdown-button-hover-background-color
+      );
+    }
   }
+}
 
-  /**
-   * The focus colours the border of the control: the line lies over it.
-   */
-  &:focus-visible::after {
-    content: '';
+.invalid {
+  border-color: var(
+    --crm-ui-kit-checkboxes-dropdown-button-invalid-border-color
+  );
+}
 
-    position: absolute;
-    inset: calc(
-      -1 * var(--crm-ui-kit-checkboxes-dropdown-control-border-width)
-    );
-
-    border-width: var(--crm-ui-kit-checkboxes-dropdown-control-border-width);
-    border-style: solid;
-    border-color: var(
-      --crm-ui-kit-checkboxes-dropdown-control-focused-border-color
-    );
-    border-radius: var(--crm-ui-kit-checkboxes-dropdown-control-border-radius);
-
-    pointer-events: none;
-  }
+.disabled {
+  opacity: var(--crm-ui-kit-checkboxes-dropdown-button-disabled-opacity);
 }

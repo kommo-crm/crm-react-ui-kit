@@ -58,6 +58,22 @@ const setupUser = () => {
   });
 };
 
+const VALUE_LABELS = {
+  none: 'None selected',
+  all: 'All',
+  more: (count: number) => `+${count} more`,
+};
+
+/**
+ * Stands for the loading of the next portion of options.
+ */
+const handleLoadMore = () => undefined;
+
+const SELECT_ALL_LABELS = {
+  selectAll: 'Select all',
+  selectNone: 'Select none',
+};
+
 const renderItems = (items = CITIES) => {
   return items.map((item) => (
     <CheckboxesDropdown.Item key={item.value} item={item}>
@@ -80,8 +96,8 @@ interface DropdownProps
   options?: ReactNode;
   hasSearch?: boolean;
   filter?: SelectFilter | null;
-  error?: string;
   maxVisibleValues?: number;
+  hasLoadMore?: boolean;
 }
 
 const Dropdown = (props: DropdownProps) => {
@@ -89,60 +105,34 @@ const Dropdown = (props: DropdownProps) => {
     options = renderItems(),
     hasSearch = true,
     filter,
-    error,
     maxVisibleValues,
+    hasLoadMore = false,
     ...rest
   } = props;
 
+  const onLoadMore = hasLoadMore ? handleLoadMore : undefined;
+
   return (
     <CheckboxesDropdown theme={CheckboxesDropdownPrimaryTheme} {...rest}>
-      <CheckboxesDropdown.Control>
+      <CheckboxesDropdown.Button>
         <CheckboxesDropdown.CheckboxSelectAll
           theme={CheckboxLightTheme}
           aria-label="Select all cities"
         />
-        <CheckboxesDropdown.Button>
-          <CheckboxesDropdown.Value label="Cities:">
-            {({ selection }) => {
-              if (selection === 'none') {
-                return 'None selected';
-              }
-
-              if (selection === 'all') {
-                return 'All';
-              }
-
-              return (
-                <CheckboxesDropdown.ValueList
-                  maxVisibleValues={maxVisibleValues}
-                  getMoreLabel={(count) => `+${count} more`}
-                />
-              );
-            }}
-          </CheckboxesDropdown.Value>
-          <CheckboxesDropdown.Arrow />
-        </CheckboxesDropdown.Button>
-      </CheckboxesDropdown.Control>
-      {error && (
-        <CheckboxesDropdown.ErrorMessage>
-          {error}
-        </CheckboxesDropdown.ErrorMessage>
-      )}
+        <CheckboxesDropdown.Value
+          aria-label="Cities"
+          labels={VALUE_LABELS}
+          maxVisibleValues={maxVisibleValues}
+        />
+        <CheckboxesDropdown.Arrow />
+      </CheckboxesDropdown.Button>
       <CheckboxesDropdown.List>
         {hasSearch && renderSearch(filter)}
-        <CheckboxesDropdown.Options>
-          <CheckboxesDropdown.SelectAll>
-            {({ selection }) => (
-              <>
-                <CheckboxesDropdown.CheckboxSelectAll
-                  theme={CheckboxLightTheme}
-                />
-                <CheckboxesDropdown.Option>
-                  {selection === 'none' ? 'Select all' : 'Select none'}
-                </CheckboxesDropdown.Option>
-              </>
-            )}
-          </CheckboxesDropdown.SelectAll>
+        <CheckboxesDropdown.Options onLoadMore={onLoadMore}>
+          <CheckboxesDropdown.SelectAllItem>
+            <CheckboxesDropdown.CheckboxSelectAll theme={CheckboxLightTheme} />
+            <CheckboxesDropdown.SelectAllOption labels={SELECT_ALL_LABELS} />
+          </CheckboxesDropdown.SelectAllItem>
           {options}
         </CheckboxesDropdown.Options>
         <CheckboxesDropdown.Empty>No options found</CheckboxesDropdown.Empty>
@@ -176,7 +166,7 @@ const getControlCheckbox = () => {
   return screen.getByRole('checkbox', { name: 'Select all cities' });
 };
 
-const getButton = () => screen.getByRole('button', { name: /Cities:/ });
+const getButton = () => screen.getByRole('button', { name: 'Cities' });
 
 const handlePreventRepeat = (event: React.KeyboardEvent) => {
   if (event.repeat) {
@@ -191,21 +181,19 @@ const getOption = (name: string) => screen.getByRole('option', { name });
 describe('CheckboxesDropdown', () => {
   it('should define every part', () => {
     const parts = [
-      'Control',
       'CheckboxSelectAll',
       'Checkbox',
       'Button',
       'Value',
-      'ValueList',
       'Arrow',
-      'ErrorMessage',
       'List',
       'Search',
       'SearchIcon',
       'SearchInput',
       'SearchClear',
       'Options',
-      'SelectAll',
+      'SelectAllItem',
+      'SelectAllOption',
       'Item',
       'Icon',
       'Option',
@@ -455,13 +443,13 @@ describe('CheckboxesDropdown', () => {
     it('should put className on the wrapper of the kit checkbox', () => {
       render(
         <CheckboxesDropdown theme={CheckboxesDropdownPrimaryTheme}>
-          <CheckboxesDropdown.Control>
+          <CheckboxesDropdown.Button>
             <CheckboxesDropdown.CheckboxSelectAll
               theme={CheckboxLightTheme}
               className="custom"
               aria-label="Select all cities"
             />
-          </CheckboxesDropdown.Control>
+          </CheckboxesDropdown.Button>
         </CheckboxesDropdown>
       );
 
@@ -561,30 +549,43 @@ describe('CheckboxesDropdown', () => {
   });
 
   describe('button and value', () => {
-    it('should render the text of the selection with the label', () => {
-      const valueChildren = jest.fn().mockReturnValue('Text');
+    it('should show the text for none and for all', async () => {
+      const user = setupUser();
 
+      render(<Dropdown />);
+
+      expect(getButton()).toHaveTextContent('None selected');
+
+      await user.click(getControlCheckbox());
+
+      expect(getButton()).toHaveTextContent(/^All$/);
+    });
+
+    it('should list the options of an incomplete list selected in full', () => {
       render(
-        <CheckboxesDropdown
-          theme={CheckboxesDropdownPrimaryTheme}
+        <Dropdown
           defaultValue={[CITIES[0]]}
-        >
-          <CheckboxesDropdown.Value label="Cities:">
-            {valueChildren}
-          </CheckboxesDropdown.Value>
-          <CheckboxesDropdown.List>
-            <CheckboxesDropdown.Options>
-              {renderItems()}
-            </CheckboxesDropdown.Options>
-          </CheckboxesDropdown.List>
-        </CheckboxesDropdown>
+          filter={null}
+          options={renderItems([CITIES[0]])}
+        />
       );
 
-      expect(valueChildren).toHaveBeenLastCalledWith({
-        selection: 'some',
-        value: [CITIES[0]],
-      });
-      expect(screen.getByText('Cities:')).toBeInTheDocument();
+      expect(getButton()).toHaveTextContent(/^New York$/);
+      expect(getControlCheckbox()).toHaveProperty('indeterminate', true);
+    });
+
+    it('should list the options of a list with onLoadMore selected in full', () => {
+      render(<Dropdown defaultValue={CITIES} hasLoadMore />);
+
+      expect(getButton()).toHaveTextContent('New York');
+      expect(getButton()).not.toHaveTextContent(/^All$/);
+      expect(getControlCheckbox()).toHaveProperty('indeterminate', true);
+    });
+
+    it('should show select none in the row of an incomplete list selected in full', () => {
+      render(<Dropdown isDefaultOpen defaultValue={CITIES} hasLoadMore />);
+
+      expect(getOption('Select none')).toHaveAttribute('aria-checked', 'mixed');
     });
 
     it('should show the options of a column up to maxVisibleValues and the rest count', () => {
@@ -616,8 +617,21 @@ describe('CheckboxesDropdown', () => {
       expect(getButton()).toHaveTextContent('+1 more');
     });
 
-    it('should describe the button by the error message', () => {
-      render(<Dropdown isInvalid error="Select a city" />);
+    it('should describe the button by the text the consumer links', () => {
+      render(
+        <>
+          <CheckboxesDropdown theme={CheckboxesDropdownPrimaryTheme} isInvalid>
+            <CheckboxesDropdown.Button>
+              <CheckboxesDropdown.Value
+                aria-label="Cities"
+                aria-describedby="error"
+                labels={VALUE_LABELS}
+              />
+            </CheckboxesDropdown.Button>
+          </CheckboxesDropdown>
+          <span id="error">Select a city</span>
+        </>
+      );
 
       expect(getButton()).toHaveAccessibleDescription('Select a city');
       expect(getButton()).toHaveAttribute('aria-haspopup', 'listbox');
@@ -1129,13 +1143,6 @@ describe('CheckboxesDropdown', () => {
     );
 
     itFollowsComponentContract({
-      component: CheckboxesDropdown.Control,
-      displayName: 'CheckboxesDropdown.Control',
-      props: { children: null },
-      wrapper: Root,
-    });
-
-    itFollowsComponentContract({
       component: CheckboxesDropdown.CheckboxSelectAll,
       displayName: 'CheckboxesDropdown.CheckboxSelectAll',
       props: { theme: CheckboxLightTheme },
@@ -1152,14 +1159,7 @@ describe('CheckboxesDropdown', () => {
     itFollowsComponentContract({
       component: CheckboxesDropdown.Value,
       displayName: 'CheckboxesDropdown.Value',
-      props: { children: () => 'None selected' },
-      wrapper: Root,
-    });
-
-    itFollowsComponentContract({
-      component: CheckboxesDropdown.ValueList,
-      displayName: 'CheckboxesDropdown.ValueList',
-      props: { getMoreLabel: (count: number) => `+${count}` },
+      props: { labels: VALUE_LABELS },
       wrapper: Root,
     });
 
@@ -1167,13 +1167,6 @@ describe('CheckboxesDropdown', () => {
       component: CheckboxesDropdown.Arrow,
       displayName: 'CheckboxesDropdown.Arrow',
       props: {},
-      wrapper: Root,
-    });
-
-    itFollowsComponentContract({
-      component: CheckboxesDropdown.ErrorMessage,
-      displayName: 'CheckboxesDropdown.ErrorMessage',
-      props: { children: 'Error' },
       wrapper: Root,
     });
 
@@ -1215,10 +1208,17 @@ describe('CheckboxesDropdown', () => {
     });
 
     itFollowsComponentContract({
-      component: CheckboxesDropdown.SelectAll,
-      displayName: 'CheckboxesDropdown.SelectAll',
-      props: { children: () => 'Select all' },
+      component: CheckboxesDropdown.SelectAllItem,
+      displayName: 'CheckboxesDropdown.SelectAllItem',
+      props: { children: 'Select all' },
       wrapper: InOptions,
+    });
+
+    itFollowsComponentContract({
+      component: CheckboxesDropdown.SelectAllOption,
+      displayName: 'CheckboxesDropdown.SelectAllOption',
+      props: { labels: SELECT_ALL_LABELS },
+      wrapper: Root,
     });
 
     itFollowsComponentContract({

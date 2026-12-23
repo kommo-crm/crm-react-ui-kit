@@ -29,14 +29,11 @@ import {
   DISPLAY_NAME,
 } from './CheckboxesDropdown.context';
 
-import { Control } from './components/Control';
 import { CheckboxSelectAll } from './components/CheckboxSelectAll';
 import { Checkbox } from './components/Checkbox';
 import { Button } from './components/Button';
 import { Value } from './components/Value';
-import { ValueList } from './components/ValueList';
 import { Arrow } from './components/Arrow';
-import { ErrorMessage } from './components/ErrorMessage';
 import { List } from './components/List';
 import {
   Search,
@@ -45,7 +42,7 @@ import {
   SearchInput,
 } from './components/Search';
 import { Options } from './components/Options';
-import { SelectAll } from './components/SelectAll';
+import { SelectAllItem, SelectAllOption } from './components/SelectAllItem';
 import { Item } from './components/Item';
 import { Icon } from './components/Icon';
 import { Option } from './components/Option';
@@ -108,7 +105,6 @@ const CheckboxesDropdownRoot = forwardRef<El, CheckboxesDropdownProps>(
     const [ownValue, setOwnValue] = useState(defaultValue);
     const [ownIsOpen, setOwnIsOpen] = useState(isDefaultOpen);
     const [hoveredIndex, setHoveredIndex] = useState(NO_HOVERED_INDEX);
-    const [errorId, setErrorId] = useState<string>();
 
     const buttonRef = useRef<HTMLButtonElement>(null);
     const keepOutsideFocus = useRef(false);
@@ -129,8 +125,13 @@ const CheckboxesDropdownRoot = forwardRef<El, CheckboxesDropdownProps>(
       }
     }
 
-    const items = useMemo(
-      () => getOptionItems(children, List, Options),
+    const { items, isComplete } = useMemo(
+      () =>
+        getOptionItems(children, {
+          list: List,
+          search: Search,
+          options: Options,
+        }),
       [children]
     );
 
@@ -140,8 +141,8 @@ const CheckboxesDropdownRoot = forwardRef<El, CheckboxesDropdownProps>(
     );
 
     const selection = useMemo(
-      () => getSelection(selectedValues, items),
-      [selectedValues, items]
+      () => getSelection(selectedValues, items, isComplete),
+      [selectedValues, items, isComplete]
     );
 
     /**
@@ -269,8 +270,6 @@ const CheckboxesDropdownRoot = forwardRef<El, CheckboxesDropdownProps>(
           buttonRef={buttonRef}
           keepOutsideFocus={keepOutsideFocus}
           themeClassName={themeClassName}
-          errorId={errorId}
-          setErrorId={setErrorId}
         >
           <ContentPresenceContext.Provider value={false}>
             <div
@@ -292,13 +291,14 @@ CheckboxesDropdownRoot.displayName = DISPLAY_NAME;
 
 export const CheckboxesDropdown = Object.assign(CheckboxesDropdownRoot, {
   /**
-   * Border of the closed dropdown with `CheckboxSelectAll` and `Button`.
+   * Border of the closed dropdown with `CheckboxSelectAll`, `Value`
+   * and `Arrow`.
    */
-  Control,
+  Button,
   /**
    * Checkbox that shows whether none, some or all options are selected.
-   * In `Control` a click selects every option or clears the selection,
-   * in `SelectAll` it only shows the state of the row.
+   * In `Button` a click selects every option or clears the selection,
+   * in `SelectAllItem` it only shows the state of the row.
    */
   CheckboxSelectAll,
   /**
@@ -306,27 +306,16 @@ export const CheckboxesDropdown = Object.assign(CheckboxesDropdownRoot, {
    */
   Checkbox,
   /**
-   * Button that opens and closes the list.
-   */
-  Button,
-  /**
-   * Text of the selection inside `Button`, rendered by a function.
+   * Button that opens and closes the list, with the text of the selection:
+   * the text for none, for all, or the selected options in a column.
    */
   Value,
-  /**
-   * Selected options in a column and the text about the rest.
-   */
-  ValueList,
   /**
    * Arrow inside `Button`; a spinner while the options load.
    */
   Arrow,
   /**
-   * Error text under the control; mount it when there is an error.
-   */
-  ErrorMessage,
-  /**
-   * Panel with the search field and the options over the control.
+   * Panel with the search field and the options over the border of `Button`.
    */
   List,
   /**
@@ -346,13 +335,17 @@ export const CheckboxesDropdown = Object.assign(CheckboxesDropdownRoot, {
    */
   SearchClear,
   /**
-   * Scrollable rows: `SelectAll`, `Item` elements and `LoadingMore`.
+   * Scrollable rows: `SelectAllItem`, `Item` elements and `LoadingMore`.
    */
   Options,
   /**
    * First row that selects every option or clears the selection.
    */
-  SelectAll,
+  SelectAllItem,
+  /**
+   * Text of the select all row for none and for some or all selected.
+   */
+  SelectAllOption,
   /**
    * Option with a checkbox.
    */
