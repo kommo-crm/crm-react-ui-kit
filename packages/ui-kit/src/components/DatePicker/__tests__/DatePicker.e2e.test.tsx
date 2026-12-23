@@ -662,7 +662,7 @@ test.describe('DatePicker', () => {
     await expect(trigger).toBeFocused();
   });
 
-  test('returns focus to the trigger when a button of the popup is disabled before it closes the popup', async ({
+  test('returns focus to the trigger from a disabled button of the popup, not from a button outside', async ({
     mount,
     page,
     appearance,
@@ -675,6 +675,11 @@ test.describe('DatePicker', () => {
     await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(trigger).toBeFocused();
+
+    await trigger.press('Enter');
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(trigger).not.toBeFocused();
   });
 
   test('keeps the field, caption and weekday typography under a global span rule', async ({

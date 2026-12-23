@@ -20,7 +20,12 @@ const DISPLAY_NAME = 'DatePicker.Button';
 
 export const Button = forwardRef<HTMLButtonElement, DatePickerButtonProps>(
   ({ children, className, 'aria-describedby': describedBy, ...props }, ref) => {
-    const { value } = useDatePicker(DISPLAY_NAME);
+    /**
+     * The field takes nothing from the root, but fails outside of it like the
+     * other parts.
+     */
+    useDatePicker(DISPLAY_NAME);
+
     const valueId = useId();
     const button = useRef<HTMLButtonElement>(null);
     const mergedRef = useMemo(() => mergeRefs(button, ref), [ref]);
@@ -36,12 +41,11 @@ export const Button = forwardRef<HTMLButtonElement, DatePickerButtonProps>(
 
     /**
      * An aria-label, aria-labelledby or label element replaces the visible
-     * date in the name, so the date goes to the description. Without them the
-     * visible date names the field, and a description would repeat it.
+     * text in the name, so the text goes to the description. Without them the
+     * visible text names the field, and a description would repeat it.
      */
     const describe =
-      !!value &&
-      (hasLabel || !!(props['aria-label'] || props['aria-labelledby']));
+      hasLabel || !!(props['aria-label'] || props['aria-labelledby']);
 
     return (
       <button

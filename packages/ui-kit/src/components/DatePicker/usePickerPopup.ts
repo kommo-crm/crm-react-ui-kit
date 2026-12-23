@@ -95,13 +95,15 @@ export const usePickerPopup = (
   const focusOnClose = useRef(false);
 
   /**
-   * Focus has entered the popup, so closing it has to return focus to the
-   * trigger. The owner can close the popup without a request, for example from
-   * a button of the popup. That button can stand in a portal or be disabled by
-   * then, so the active element does not tell whether focus was inside.
+   * While focus is in the popup, closing it has to return focus to the trigger.
+   * The owner can close the popup without a request, for example from a button
+   * of the popup. That button can stand in a portal or be disabled by then, so
+   * the active element does not tell whether focus was inside. React does not
+   * report the blur of an element that it disables or removes itself, so only
+   * the user takes focus out.
    */
-  const trackFocus = useCallback(() => {
-    focusOnClose.current = true;
+  const trackFocus = useCallback((isInside: boolean) => {
+    focusOnClose.current = isInside;
   }, []);
 
   /**
@@ -148,6 +150,14 @@ export const usePickerPopup = (
     if (open && anchor) {
       focusDay(surface.current);
     } else if (!open && focusOnClose.current) {
+      /**
+       * The update that closes the popup can also replace the trigger. The
+       * effect runs again as soon as the new one is the anchor.
+       */
+      if (anchor && !anchor.isConnected) {
+        return;
+      }
+
       const active = anchor?.ownerDocument.activeElement;
 
       /**

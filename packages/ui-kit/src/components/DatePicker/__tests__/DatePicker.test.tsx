@@ -1,5 +1,5 @@
 import React from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -666,7 +666,7 @@ describe('DatePicker', () => {
     const button = screen.getByRole('button', { name: 'Travel date' });
 
     expect(button).toHaveTextContent('');
-    expect(button).toHaveAccessibleDescription('Check out');
+    expect(button).toHaveAccessibleDescription(/^Check out\s*$/);
 
     for (const [format, expected] of [
       ['DD.MM.YYYY', '29.02.2024'],
@@ -922,6 +922,83 @@ describe('DatePicker', () => {
     }
   );
 
+  it('leaves focus on the page when an element outside closes the popup through isOpen', async () => {
+    const user = userEvent.setup();
+
+    const Field = () => {
+      const [isOpen, setIsOpen] = React.useState(false);
+
+      /**
+       * A browser applies the update between the click listeners of the root
+       * and of the document. Under act it waits, so flushSync applies it.
+       */
+      const handleClick = () => flushSync(() => setIsOpen(false));
+
+      return (
+        <>
+          <DatePicker
+            theme={DatePickerPrimaryTheme}
+            labels={englishLabels}
+            isOpen={isOpen}
+            onOpenChange={(next) => setIsOpen(next)}
+          >
+            <DatePicker.Trigger>Date</DatePicker.Trigger>
+            <DatePicker.Content>
+              <DatePicker.Calendar />
+            </DatePicker.Content>
+          </DatePicker>
+          {isOpen && (
+            <button type="button" onClick={handleClick}>
+              Cancel
+            </button>
+          )}
+        </>
+      );
+    };
+
+    render(<Field />);
+    await user.click(screen.getByRole('button', { name: 'Date' }));
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.body).toHaveFocus();
+  });
+
+  it('returns focus to the trigger that replaces the previous one on selection', async () => {
+    const user = userEvent.setup();
+
+    const Field = () => {
+      const [date, setDate] = React.useState<string | null>(null);
+
+      return (
+        <DatePicker
+          theme={DatePickerPrimaryTheme}
+          labels={englishLabels}
+          value={date}
+          onChange={(next) => setDate(next)}
+        >
+          <DatePicker.Trigger asChild>
+            {date ? (
+              <DatePicker.Button>
+                <DatePicker.Value />
+              </DatePicker.Button>
+            ) : (
+              <button type="button">Add a date</button>
+            )}
+          </DatePicker.Trigger>
+          <DatePicker.Content>
+            <DatePicker.Calendar defaultVisibleDate="2026-10-15" />
+          </DatePicker.Content>
+        </DatePicker>
+      );
+    };
+
+    render(<Field />);
+    await user.click(screen.getByRole('button', { name: 'Add a date' }));
+    await user.click(screen.getByRole('button', { name: '2026-10-16' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('button', { name: '16.10.2026' })).toHaveFocus();
+  });
+
   it('closes on Tab from a radio group and stays open before other last controls', async () => {
     const user = userEvent.setup();
     const field = (content: React.ReactNode) => (
@@ -1086,6 +1163,22 @@ describe('DatePicker', () => {
     await user.tab({ shift: true });
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(trigger).toHaveFocus();
+  });
+
+  it('describes a named empty field with the text of the application', () => {
+    render(
+      <DatePicker theme={DatePickerPrimaryTheme} labels={englishLabels}>
+        <DatePicker.Trigger asChild>
+          <DatePicker.Button aria-label="Due date">
+            <DatePicker.Value>Any date</DatePicker.Value>
+          </DatePicker.Button>
+        </DatePicker.Trigger>
+      </DatePicker>
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Due date' })
+    ).toHaveAccessibleDescription('Any date');
   });
 
   it('describes a field named by a label element with the selected date', () => {

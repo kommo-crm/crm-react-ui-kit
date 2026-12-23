@@ -130,7 +130,8 @@ export const FormPicker = ({
 };
 
 /**
- * Closes the popup from its own button, which is disabled while it saves.
+ * Closes the popup from its own button, which is disabled while it saves, or
+ * from a button outside, which is disabled while the popup is closed.
  */
 export const SavingPicker = ({
   appearance,
@@ -149,20 +150,30 @@ export const SavingPicker = ({
   return (
     <ComponentPlayground appearance={appearance} props={{}}>
       {() => (
-        <DatePicker
-          theme={DatePickerPrimaryTheme}
-          labels={englishLabels}
-          isOpen={isOpen}
-          onOpenChange={(next) => setIsOpen(next)}
-        >
-          <DatePicker.Trigger>Due date</DatePicker.Trigger>
-          <DatePicker.Content aria-label="Choose dates">
-            <DatePicker.Calendar />
-            <button type="button" disabled={isSaving} onClick={handleSave}>
-              Save
-            </button>
-          </DatePicker.Content>
-        </DatePicker>
+        <>
+          <DatePicker
+            theme={DatePickerPrimaryTheme}
+            labels={englishLabels}
+            isOpen={isOpen}
+            onOpenChange={(next) => setIsOpen(next)}
+          >
+            <DatePicker.Trigger>Due date</DatePicker.Trigger>
+            <DatePicker.Content aria-label="Choose dates">
+              <DatePicker.Calendar />
+              <button type="button" disabled={isSaving} onClick={handleSave}>
+                Save
+              </button>
+            </DatePicker.Content>
+          </DatePicker>
+          <button
+            type="button"
+            disabled={!isOpen}
+            style={{ marginLeft: 300 }}
+            onClick={() => setIsOpen(false)}
+          >
+            Cancel
+          </button>
+        </>
       )}
     </ComponentPlayground>
   );

@@ -9,7 +9,7 @@ export type DatePickerFormat =
 
 /**
  * className, ref and native attributes target the text element.
- * `DatePicker.Button` sets its `id` to describe itself with the date.
+ * `DatePicker.Button` sets its `id` to describe itself with the text.
  */
 export interface DatePickerValueProps
   extends Omit<ComponentPropsWithoutRef<'span'>, 'id'> {

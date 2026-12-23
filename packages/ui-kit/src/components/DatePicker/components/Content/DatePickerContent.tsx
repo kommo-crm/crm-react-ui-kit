@@ -16,6 +16,7 @@ export const Content = forwardRef<HTMLDivElement, DatePickerContentProps>(
       children,
       className,
       id,
+      onBlur,
       onFocus,
       onKeyDown,
       'aria-label': ariaLabel = 'Calendar',
@@ -57,7 +58,11 @@ export const Content = forwardRef<HTMLDivElement, DatePickerContentProps>(
         onRequestClose={(reason) => request(false, reason === 'escape')}
         onFocus={(event) => {
           onFocus?.(event);
-          trackFocus();
+          trackFocus(true);
+        }}
+        onBlur={(event) => {
+          onBlur?.(event);
+          trackFocus(false);
         }}
         onKeyDown={(event) => {
           onKeyDown?.(event);
