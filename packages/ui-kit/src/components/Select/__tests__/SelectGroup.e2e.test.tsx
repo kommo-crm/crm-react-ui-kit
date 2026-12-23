@@ -686,6 +686,18 @@ test.describe('Select Group Behaviour', () => {
     const box = await getBox(page).boundingBox();
 
     expect(box?.y).toBeLessThan(button?.y ?? 0);
+
+    const field = await page
+      .getByRole('combobox', { name: 'Search' })
+      .locator('..')
+      .boundingBox();
+    const viewport = await getViewport(page).boundingBox();
+
+    /**
+     * The border of the panel is 1 px.
+     */
+    expect(field?.y).toBe((box?.y ?? NaN) + 1);
+    expect(viewport?.y).toBe((field?.y ?? NaN) + (field?.height ?? NaN));
     await scrollTo(page, 5.5 * ROW_HEIGHT);
 
     const { visible } = await readTitles(page);

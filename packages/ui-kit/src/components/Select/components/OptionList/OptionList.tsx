@@ -240,14 +240,16 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const valueIndex = value ? itemsMap.get(value.value) : undefined;
 
   /**
-   * Flag, the highlight of the Select belongs to the shown options: it is false
-   * until they show for the first time and again.
+   * Flag, the last render has shown options: the highlight of the Select is
+   * the index of one of them. False on open, after an empty list and after
+   * `Select.Loading` or `Select.Error`.
    */
   const isHighlightSharedRef = useRef(false);
 
   /**
-   * Index that the list has highlighted by itself after a change of the query,
-   * the value or the options; null – the highlight stays on its option.
+   * Index that the list has highlighted by itself after a new query, and with
+   * groups after a change of the value or the options too; null – the highlight
+   * has moved from it. With groups a moved highlight stays on its option.
    */
   const ownHighlightRef = useRef<number | null>(null);
 
@@ -262,9 +264,9 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
    * With a query the highlight is the one of the Select: the query
    * moves it to the first found option, not to the value.
    *
-   * With groups the highlight of the Select counts from the first one on:
-   * a new portion can move the value to another index, and the hook would
-   * take the highlight back to it.
+   * Shown groups keep the highlight of the Select: a new portion can move
+   * the value to another index, and the hook would take the highlight back
+   * to it from the option of the user.
    */
   const navigationIndex =
     value && !query && !(hasGroups && isHighlightSharedRef.current)
@@ -460,6 +462,12 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const isHighlightPendingRef = useRef(false);
 
   /**
+   * Flag, the query has changed and the plain options have not: the next ones
+   * are the answer of a server and do not continue the previous ones.
+   */
+  const isAnswerPendingRef = useRef(false);
+
+  /**
    * Options that the highlighted index of the Select counts in.
    */
   const highlightedItemsRef = useRef<SelectItem[]>([]);
@@ -472,15 +480,15 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const ownIndex = listQuery ? 0 : value && (valueIndex ?? -1);
 
   /**
-   * Returns the index of the option that the user has highlighted: it stays on
-   * its option when the options before it change, e.g. a new portion adds
-   * others to a group in the middle or a key hides `Select.EmptyValueItem`.
-   * undefined – the highlight is of the list, -1 – the option is gone.
+   * Returns the index of the highlighted option among the new options: it moves
+   * when a portion adds others before it or a key hides
+   * `Select.EmptyValueItem`. undefined – nothing was highlighted,
+   * -1 – the option is gone.
    */
-  const findUserIndex = () => {
+  const findHighlightedIndex = () => {
     const previous = highlightedItemsRef.current[hoveredIndex];
 
-    if (!previous || ownHighlightRef.current !== null) {
+    if (!previous) {
       return undefined;
     }
 
@@ -493,7 +501,6 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
    * A new query highlights the first found option, an empty one the value,
    * as on open. It runs before the browser paints, so Enter right after
    * a key in the search field selects from the new options.
-   * A highlight that moves away from the index of the list is of the user.
    * Under `Select.Loading` the highlight waits for the options of
    * the answer: the navigation has no list to highlight in.
    *
@@ -503,7 +510,6 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
    */
   useLayoutEffect(() => {
     if (
-      hasGroups &&
       lastHoveredIndexRef.current !== hoveredIndex &&
       ownHighlightRef.current !== hoveredIndex
     ) {
@@ -528,27 +534,15 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     if (isHidden) {
       isHighlightSharedRef.current = false;
 
-      /**
-       * Plain options that show again keep the index of the highlight.
-       */
-      if (!hasGroups) {
-        highlightedItemsRef.current = items;
-      }
-
       return;
     }
 
     if (isHighlightPendingRef.current) {
       const index = hasGroups ? (ownIndex ?? 0) : Math.max(ownIndex ?? 0, 0);
 
-      /**
-       * The highlight stays first in the answer of a server: it does not
-       * continue the previous options. Plain options that have changed with
-       * the query are the answer already.
-       */
       isHighlightPendingRef.current = false;
-      ownHighlightRef.current =
-        hasGroups || highlightedItemsRef.current === items ? index : null;
+      isAnswerPendingRef.current = highlightedItemsRef.current === items;
+      ownHighlightRef.current = index;
       highlightOption(index);
     } else if (
       hasGroups &&
@@ -564,22 +558,27 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       ownHighlightRef.current = ownIndex;
       highlightOption(ownIndex);
     } else if (!hasGroups && highlightedItemsRef.current !== items) {
-      const userIndex = findUserIndex() ?? -1;
-
-      ownHighlightRef.current = null;
+      const index = findHighlightedIndex() ?? -1;
 
       /**
-       * A highlight that follows the value is set by its index instead.
+       * Options that show again keep the index of the highlight.
+       * A highlight that follows the value is set by its index.
        */
       if (
-        userIndex !== -1 &&
-        userIndex !== hoveredIndex &&
+        index !== -1 &&
+        index !== hoveredIndex &&
+        isHighlightSharedRef.current &&
+        !isAnswerPendingRef.current &&
         navigationIndex === hoveredIndex
       ) {
-        onHoveredIndexChange(userIndex);
+        onHoveredIndexChange(index);
       }
+
+      isAnswerPendingRef.current = false;
     } else if (highlightedItemsRef.current !== items) {
-      const userIndex = findUserIndex();
+      const userIndex =
+        ownHighlightRef.current === null ? findHighlightedIndex() : undefined;
+
       const isUserOptionGone = userIndex === -1;
       const nextIndex = isUserOptionGone
         ? (ownIndex ?? 0)

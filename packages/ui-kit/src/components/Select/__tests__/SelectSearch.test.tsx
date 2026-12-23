@@ -83,6 +83,10 @@ interface SearchSelectProps {
   searchProps?: SearchFilterProps<SelectFilter> &
     Omit<SelectSearchProps, 'theme' | 'children' | 'onSearch' | 'filter'>;
   options?: ReactNode;
+  /**
+   * State part before the options, e.g. `Select.Loading`.
+   */
+  states?: ReactNode;
   value?: SelectItem;
   isOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -93,6 +97,7 @@ const SearchSelect = (props: SearchSelectProps) => {
   const {
     searchProps,
     options = renderItems(),
+    states,
     value,
     isOpen,
     onOpenChange,
@@ -115,6 +120,7 @@ const SearchSelect = (props: SearchSelectProps) => {
         <Select.Search theme={SelectSearchTheme} {...searchProps}>
           {renderField()}
         </Select.Search>
+        {states}
         <Select.Options>{options}</Select.Options>
       </Select.List>
     </Select>
@@ -500,6 +506,69 @@ describe('Select.Search', () => {
     await user.keyboard('{Enter}');
 
     expect(onChange).toHaveBeenCalledWith(CURRENCIES[1]);
+  });
+
+  describe('the highlight after a change of the options', () => {
+    const [DOLLAR, EURO, DIRHAM, PESO] = CURRENCIES;
+
+    const getHighlighted = () => {
+      const id = getInput().getAttribute('aria-activedescendant');
+
+      return id ? document.getElementById(id)?.textContent : null;
+    };
+
+    const renderSelect = (items: SelectItem[], isLoading = false) => (
+      <SearchSelect
+        searchProps={{ onSearch: noop, filter: null }}
+        options={renderItems(items)}
+        states={isLoading && <Select.Loading />}
+      />
+    );
+
+    it('should stay on the first found option when others come before it', async () => {
+      const user = setupUser();
+      const { rerender } = render(
+        <SearchSelect options={renderItems([DOLLAR, PESO])} />
+      );
+
+      await user.type(getInput(), 'e');
+      expect(getHighlighted()).toBe(PESO.option);
+      rerender(<SearchSelect options={renderItems([EURO, DOLLAR, PESO])} />);
+      expect(getHighlighted()).toBe(PESO.option);
+    });
+
+    it('should stay on the first option of an answer when a portion comes before it', async () => {
+      const user = setupUser();
+      const { rerender } = render(renderSelect([DOLLAR, EURO]));
+
+      await user.type(getInput(), 'e');
+      rerender(renderSelect([DIRHAM, EURO]));
+      expect(getHighlighted()).toBe(DIRHAM.option);
+      rerender(renderSelect([PESO, DIRHAM, EURO]));
+      expect(getHighlighted()).toBe(DIRHAM.option);
+    });
+
+    it('should keep its index in the answer after an arrow', async () => {
+      const user = setupUser();
+      const { rerender } = render(renderSelect([DOLLAR, EURO, DIRHAM]));
+
+      await user.type(getInput(), 'e');
+      await user.keyboard('{ArrowDown}');
+      expect(getHighlighted()).toBe(EURO.option);
+      rerender(renderSelect([DIRHAM, DOLLAR, EURO]));
+      expect(getHighlighted()).toBe(DOLLAR.option);
+    });
+
+    it('should keep its index in the options that show again after loading', async () => {
+      const user = setupUser();
+      const { rerender } = render(renderSelect([DOLLAR, EURO]));
+
+      await user.keyboard('{ArrowDown>2/}');
+      expect(getHighlighted()).toBe(EURO.option);
+      rerender(renderSelect([DOLLAR, EURO], true));
+      rerender(renderSelect([PESO, DOLLAR, EURO]));
+      expect(getHighlighted()).toBe(DOLLAR.option);
+    });
   });
 
   it('should highlight the first found option, not the value', async () => {
