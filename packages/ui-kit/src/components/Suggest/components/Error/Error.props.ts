@@ -5,7 +5,8 @@ import { type ComponentPropsWithoutRef, type ReactNode } from 'react';
  * child of `Suggest.List`. While it is there, the options are hidden. `ref`,
  * `className` and the rest of the props go to the `div` of the row.
  */
-export interface ErrorProps extends ComponentPropsWithoutRef<'div'> {
+export interface ErrorProps
+  extends Omit<ComponentPropsWithoutRef<'div'>, 'role'> {
   /**
    * Content of the row: a text and a link to try again.
    */

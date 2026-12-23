@@ -2143,6 +2143,77 @@ describe('Suggest types', () => {
 
     expect([...valid, invalid]).toHaveLength(4);
   });
+
+  it('should not take the props that Suggest sets itself', () => {
+    const field = { 'theme': InputLightTheme, 'data-id': 'field' };
+    const inline = { theme: InlineInputPrimaryTheme };
+    const option = { 'item': NOVA, 'data-id': 'option' };
+
+    const valid = [
+      <Suggest.Input
+        key="field"
+        {...field}
+        ref={focusOnMount}
+        id="company"
+        name="company"
+        autoComplete="organization"
+        aria-describedby="hint"
+        isReadonly
+      />,
+      <Suggest.InlineInput key="inline" {...inline} maxLength={10} />,
+      <Suggest.Item
+        key="option"
+        {...option}
+        ref={() => undefined}
+        title="Nova"
+        lang="en"
+        aria-label="Nova"
+      />,
+    ];
+
+    const invalid = [
+      // @ts-expect-error the field is a combobox
+      <Suggest.Input key="field-role" {...field} role="searchbox" />,
+      // @ts-expect-error the placeholder is always visible in focus
+      <Suggest.Input key="a" {...field} isPlaceholderVisibleOnFocus={false} />,
+      // @ts-expect-error the field is a combobox
+      <Suggest.InlineInput key="inline-role" {...inline} role="searchbox" />,
+      // @ts-expect-error the list sets the id
+      <Suggest.Item key="option-id" {...option} id="nova" />,
+      // @ts-expect-error the list sets the role
+      <Suggest.Item key="option-role" {...option} role="menuitem" />,
+      // @ts-expect-error the group has no role of its own
+      <Suggest.Group key="group" title="A" role="group">
+        {[]}
+      </Suggest.Group>,
+      // @ts-expect-error the row is a status
+      <Suggest.Empty key="empty" role="note">
+        None
+      </Suggest.Empty>,
+      // @ts-expect-error the row is an alert
+      <Suggest.Error key="error" role="note">
+        Failed
+      </Suggest.Error>,
+    ];
+
+    /**
+     * JSX accepts any attribute with a hyphen, so these ones are checked
+     * on the types of the props.
+     */
+    const attributes: Pick<
+      React.ComponentProps<typeof Suggest.Input>,
+      // @ts-expect-error Suggest sets the ARIA of the combobox
+      'aria-expanded'
+    > | null = null;
+    const selected: Pick<
+      React.ComponentProps<typeof Suggest.Item>,
+      // @ts-expect-error the list sets the selected option
+      'aria-selected'
+    > | null = null;
+
+    expect([...valid, ...invalid]).toHaveLength(11);
+    expect([attributes, selected]).toEqual([null, null]);
+  });
 });
 
 describe('Suggest.Group', () => {

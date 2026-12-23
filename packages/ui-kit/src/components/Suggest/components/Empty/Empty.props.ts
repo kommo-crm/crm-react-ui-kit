@@ -5,7 +5,8 @@ import { type ComponentPropsWithoutRef, type ReactNode } from 'react';
  * `Suggest.List`. Without it the list with no matching option is closed. `ref`,
  * `className` and the rest of the props go to the `div` of the row.
  */
-export interface EmptyProps extends ComponentPropsWithoutRef<'div'> {
+export interface EmptyProps
+  extends Omit<ComponentPropsWithoutRef<'div'>, 'role'> {
   /**
    * Content of the row, e.g. “Nothing found”.
    */

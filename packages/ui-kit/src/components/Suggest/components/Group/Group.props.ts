@@ -7,7 +7,7 @@ import { type ComponentPropsWithoutRef, type ReactNode } from 'react';
  * (`display: contents`).
  */
 export interface GroupProps
-  extends Omit<ComponentPropsWithoutRef<'li'>, 'title' | 'children'> {
+  extends Omit<ComponentPropsWithoutRef<'li'>, 'title' | 'children' | 'role'> {
   /**
    * Name of the group. A click on it scrolls the list to the group;
    * `stickyTitles` of `Suggest.List` pins it. One line, a longer name ends with
