@@ -7,6 +7,7 @@ import { test } from '@crm-react-ui-kit-e2e/test';
 import { multiCartesian, prettyProps } from '@ui-kit/tests/e2e/utils';
 
 import {
+  SelectFieldPlayground,
   SelectGeometryPlayground,
   type SelectGeometryProps,
   SelectPlacementPlayground,
@@ -164,7 +165,7 @@ test.describe('Select placement', () => {
             const read = () => {
               const node = document.querySelector<HTMLElement>('.select-popup');
 
-              if (node && getComputedStyle(node).visibility === 'visible') {
+              if (node && getComputedStyle(node).opacity === '1') {
                 resolve(node.getBoundingClientRect().bottom);
               } else {
                 requestAnimationFrame(read);
@@ -409,6 +410,35 @@ test.describe('Select placement', () => {
     await expect(page.getByRole('list')).toBeFocused();
     await expectOpenedUp(page);
   });
+
+  for (const isFieldAlwaysShown of [false, true]) {
+    test(`leaves the focus in a field of the button that ${isFieldAlwaysShown ? 'had it before the opening' : 'appears on opening'}`, async ({
+      page,
+      mount,
+      appearance,
+    }) => {
+      await mount(
+        <SelectFieldPlayground
+          appearance={appearance}
+          isFieldAlwaysShown={isFieldAlwaysShown}
+        />
+      );
+
+      const field = page.getByTestId('field');
+
+      if (isFieldAlwaysShown) {
+        await field.focus();
+        await page.keyboard.press('ArrowDown');
+      } else {
+        await page.getByRole('button').click();
+      }
+
+      await expect(page.getByRole('list')).toBeVisible();
+      await page.keyboard.type('a');
+      await expect(field).toHaveValue('a');
+      await expect(field).toBeFocused();
+    });
+  }
 });
 
 test('scrolls the options on a tap on the track', async ({

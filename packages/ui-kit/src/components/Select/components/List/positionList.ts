@@ -46,7 +46,8 @@ export const positionList = (
   list: HTMLUListElement,
   button: HTMLButtonElement | null
 ) => {
-  const { top, bottom, visibility } = popup.style;
+  const { top, bottom, opacity } = popup.style;
+  const { activeElement } = document;
   let cancelled = false;
   let observer: ResizeObserver | undefined;
 
@@ -58,7 +59,10 @@ export const positionList = (
     }
 
     observer?.disconnect();
-    popup.style.visibility = 'hidden';
+    /**
+     * `visibility: hidden` would take the focus away from the list.
+     */
+    popup.style.opacity = '0';
 
     const inset = parseFloat(getComputedStyle(popup).top) || 0;
     const upwardInset = getUpwardInset(anchor, button, inset);
@@ -99,9 +103,23 @@ export const positionList = (
      * Scrolls only when a part of the list is out of view.
      */
     popup.scrollIntoView({ block: 'nearest' });
-    popup.style.visibility = visibility;
-    list.focus({ preventScroll: true });
+    popup.style.opacity = opacity;
+
+    /**
+     * An open list takes the focus when its hidden container is shown, unless
+     * the user or the consumer has moved the focus by then.
+     */
+    if (observer && document.activeElement === activeElement) {
+      list.focus({ preventScroll: true });
+    }
   };
+
+  /**
+   * The focus moves before the list is placed: a parent that focuses its own
+   * field on open, for example a field inside the button, does it later and
+   * keeps the focus.
+   */
+  list.focus({ preventScroll: true });
 
   if (popup.offsetParent) {
     void place();
@@ -114,7 +132,6 @@ export const positionList = (
       void place();
     });
     observer.observe(popup);
-    list.focus({ preventScroll: true });
   }
 
   return () => {
@@ -122,6 +139,6 @@ export const positionList = (
     observer?.disconnect();
     popup.style.top = top;
     popup.style.bottom = bottom;
-    popup.style.visibility = visibility;
+    popup.style.opacity = opacity;
   };
 };

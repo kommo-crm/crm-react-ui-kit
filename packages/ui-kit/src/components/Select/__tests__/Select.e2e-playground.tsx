@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   ComponentPlayground,
@@ -172,6 +172,65 @@ export const SelectPlacementPlayground = ({
       <Playground appearance={appearance} props={props} />
       <div style={{ height: 450 }} />
     </div>
+  );
+};
+
+/**
+ * Select with a text field inside the button. The consumer opens the list and
+ * moves the focus to the field.
+ */
+export const SelectFieldPlayground = ({
+  appearance,
+  isFieldAlwaysShown,
+}: Pick<ComponentPlaygroundProps<SelectTestProps>, 'appearance'> & {
+  isFieldAlwaysShown: boolean;
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const fieldRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      fieldRef.current?.focus();
+    }
+  }, [isOpen]);
+
+  return (
+    <ComponentPlayground appearance={appearance} props={{}}>
+      {() => (
+        <Select theme={SelectRootTheme} isOpen={isOpen}>
+          <Select.Button
+            theme={SelectButtonLightTheme}
+            onClick={() => setIsOpen(true)}
+          >
+            {isOpen || isFieldAlwaysShown ? (
+              <input
+                ref={fieldRef}
+                data-testid="field"
+                aria-label="Option name"
+                onKeyDown={(event) => {
+                  event.stopPropagation();
+
+                  if (event.key === 'ArrowDown') {
+                    setIsOpen(true);
+                  }
+                }}
+              />
+            ) : null}
+            <Select.Value placeholder="Select option" />
+          </Select.Button>
+          <Select.List theme={ListTheme} className="select-popup">
+            {textItems.map((item, index) => (
+              <Select.Item
+                theme={SelectItemTheme}
+                key={item.value}
+                item={item}
+                index={index}
+              />
+            ))}
+          </Select.List>
+        </Select>
+      )}
+    </ComponentPlayground>
   );
 };
 
