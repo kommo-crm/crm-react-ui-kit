@@ -75,6 +75,26 @@ describe('DatePicker', () => {
     wrapper: openWrapper,
   });
 
+  it('names the dialog "Calendar" unless the application names it', () => {
+    const { rerender } = render(
+      <DatePicker.Content>{null}</DatePicker.Content>,
+      {
+        wrapper: openWrapper,
+      }
+    );
+    const dialog = screen.getByRole('dialog');
+
+    expect(dialog).toHaveAccessibleName('Calendar');
+    rerender(
+      <DatePicker.Content aria-label={undefined}>{null}</DatePicker.Content>
+    );
+    expect(dialog).toHaveAccessibleName('Calendar');
+    rerender(
+      <DatePicker.Content aria-label="Dates">{null}</DatePicker.Content>
+    );
+    expect(dialog).toHaveAccessibleName('Dates');
+  });
+
   it('should pass ref, className and rest props to DatePicker.Trigger', () => {
     const ref = React.createRef<HTMLButtonElement>();
 

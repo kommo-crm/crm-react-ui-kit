@@ -116,15 +116,11 @@ export const FormPicker = ({
               <button type="button" style={{ display: 'none' }}>
                 Clear
               </button>
+              <button type="button" style={{ visibility: 'hidden' }}>
+                Apply
+              </button>
             </DatePicker.Content>
           </DatePicker>
-          <input type="hidden" name="due" value="2026-10-15" />
-          <button type="button" style={{ display: 'none' }}>
-            Hidden
-          </button>
-          <button type="button" style={{ visibility: 'hidden' }}>
-            Invisible
-          </button>
           <button type="button">After</button>
           <button type="button">Page end</button>
         </div>

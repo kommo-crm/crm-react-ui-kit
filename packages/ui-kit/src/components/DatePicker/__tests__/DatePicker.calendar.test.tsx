@@ -136,6 +136,25 @@ describe('DatePicker.Calendar', () => {
     ]);
   });
 
+  it.each([
+    ['minDate is later than maxDate', { minDate: '2026-11-15' }],
+    ['minDate is impossible', { minDate: '2026-02-30' }],
+    ['maxRangeDays is below one', { maxRangeDays: 0 }],
+  ])('has no selectable day when %s', (_, limits) => {
+    const view = (props: object) => (
+      <DatePicker {...base} {...bounds} mode="range" {...props}>
+        <DatePicker.Calendar />
+      </DatePicker>
+    );
+    const { rerender } = render(view({}));
+    const selectable = () =>
+      screen.getByRole('grid').querySelectorAll('button:enabled');
+
+    expect(selectable()).toHaveLength(16);
+    rerender(view(limits));
+    expect(selectable()).toHaveLength(0);
+  });
+
   it('cancels an excluded range start and permits a one-day range', async () => {
     const onChange = jest.fn();
     const view = (minDate: string, maxRangeDays: number) => (
@@ -163,11 +182,6 @@ describe('DatePicker.Calendar', () => {
       start: '2026-10-15',
       end: '2026-10-15',
     });
-    rerender(view('2026-11-15', 1));
-    expect(screen.getByRole('grid').querySelector('button:enabled')).toBeNull();
-    rerender(view(bounds.minDate, 0));
-    expect(screen.getByRole('grid').querySelector('button:enabled')).toBeNull();
-    expect(onChange).toHaveBeenCalledTimes(1);
   });
 
   it('counts the range limit in calendar days across months and years', async () => {
@@ -381,7 +395,26 @@ describe('DatePicker.Calendar', () => {
     }
   );
 
-  it('keeps an inline range in the application until Done and drops a started one on Escape', async () => {
+  it('leaves focus in another control when a month arrow is disabled later', async () => {
+    const user = userEvent.setup();
+    const view = (maxDate: string) => (
+      <>
+        <DatePicker {...base} defaultValue="2026-10-15" maxDate={maxDate}>
+          <DatePicker.Calendar />
+        </DatePicker>
+        <input aria-label="Note" />
+      </>
+    );
+    const { rerender } = render(view('2026-12-20'));
+
+    await user.click(screen.getByRole('button', { name: 'Next month' }));
+    await user.click(screen.getByRole('textbox', { name: 'Note' }));
+    rerender(view('2026-11-20'));
+    expect(screen.getByRole('button', { name: 'Next month' })).toBeDisabled();
+    expect(screen.getByRole('textbox', { name: 'Note' })).toHaveFocus();
+  });
+
+  it('gives the application a completed inline range and drops a started one on Escape', async () => {
     const user = userEvent.setup();
     const handleApply = jest.fn();
 
@@ -416,7 +449,6 @@ describe('DatePicker.Calendar', () => {
     await user.click(day(12));
     await user.click(day(14));
     expect(selected()).toHaveLength(3);
-    expect(handleApply).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: 'Done' }));
     expect(handleApply).toHaveBeenCalledWith({
       start: '2026-10-12',

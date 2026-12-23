@@ -39,7 +39,8 @@ export interface DatePickerLabels {
 
 interface SelectionProps<T> {
   /**
-   * Committed selection. Pass null for an empty controlled field.
+   * Committed selection. Pass null for an empty controlled field. An
+   * impossible date or a range that ends before it starts counts as empty.
    */
   value?: T | null;
   /**
@@ -76,11 +77,13 @@ export type DatePickerProps = Omit<
    */
   weekStart?: DatePickerWeekStart;
   /**
-   * Earliest selectable day, inclusive, in YYYY-MM-DD format.
+   * Earliest selectable day, inclusive, in YYYY-MM-DD format. No day can be
+   * selected when the date is impossible or later than `maxDate`.
    */
   minDate?: string;
   /**
-   * Latest selectable day, inclusive, in YYYY-MM-DD format.
+   * Latest selectable day, inclusive, in YYYY-MM-DD format. No day can be
+   * selected when the date is impossible or earlier than `minDate`.
    */
   maxDate?: string;
   /**
@@ -118,7 +121,8 @@ export type DatePickerProps = Omit<
          */
         mode: 'range';
         /**
-         * Maximum number of calendar days, counting both endpoints.
+         * Maximum number of calendar days, counting both endpoints. A whole
+         * number from one: no day can be selected with any other value.
          */
         maxRangeDays?: number;
       } & SelectionProps<DatePickerRange>)
@@ -169,7 +173,7 @@ export interface PickerState
   /**
    * Applies the selection and reports it to the consumer.
    */
-  commit: (value: Selection) => void;
+  commit: (value: string | DatePickerRange) => void;
   /**
    * Resolved first weekday, from zero for Sunday to six for Saturday.
    */

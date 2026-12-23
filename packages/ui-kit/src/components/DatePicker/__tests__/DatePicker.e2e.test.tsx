@@ -614,7 +614,7 @@ test.describe('DatePicker', () => {
     await expectDay(today, TRANSPARENT, COLORS[appearance].muted, '400');
   });
 
-  test('keeps the form tab order, the month arrows and a held Enter in check', async ({
+  test('ignores a held Enter, follows the form tab order and keeps focus when a month arrow is disabled', async ({
     mount,
     page,
     appearance,
@@ -630,8 +630,15 @@ test.describe('DatePicker', () => {
       page.getByRole('button', { name: '2026-10-15' })
     ).toBeFocused();
     await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    await expect(dialog).toBeVisible();
+    await page.keyboard.down('Enter');
+    await expect(dialog).toHaveCount(0);
     await page.keyboard.down('Enter');
     await page.keyboard.up('Enter');
+    await expect(trigger).toBeFocused();
+    await expect(dialog).toHaveCount(0);
+    await trigger.press('Enter');
     await expect(dialog).toBeVisible();
 
     await page.keyboard.press('Tab');

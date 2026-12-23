@@ -11,6 +11,8 @@ export interface DatePickerButtonProps
   > {
   /**
    * Content of the field, typically `DatePicker.Icon` and `DatePicker.Value`.
+   * Put your own text into `DatePicker.Value`: the text of this part describes
+   * a field that has an accessible name of its own.
    */
   children: ReactNode;
 }

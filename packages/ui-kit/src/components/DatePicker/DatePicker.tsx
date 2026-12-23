@@ -6,8 +6,8 @@ import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 import { DatePickerProvider } from './DatePicker.context';
 import type {
   DatePickerProps,
+  DatePickerRange,
   RangeDraft,
-  Selection,
 } from './DatePicker.props';
 /**
  * The build names the stylesheet of a part after its file, so a second
@@ -74,7 +74,7 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
     setDraft({ signature, day: null });
   }
 
-  const commit = (next: Selection) => {
+  const commit = (next: string | DatePickerRange) => {
     setDraft({ signature, day: null });
 
     if (!controlled) {
@@ -85,7 +85,7 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
       if (typeof next !== 'string') {
         onChange?.(next);
       }
-    } else if (next === null || typeof next === 'string') {
+    } else if (typeof next === 'string') {
       onChange?.(next);
     }
   };

@@ -98,12 +98,7 @@ export const calendarBounds = (
     return null;
   }
 
-  if (
-    maxRangeDays === undefined ||
-    !pending ||
-    pending < minimum ||
-    pending > maximum
-  ) {
+  if (maxRangeDays === undefined || !pending) {
     return { minimum, maximum };
   }
 

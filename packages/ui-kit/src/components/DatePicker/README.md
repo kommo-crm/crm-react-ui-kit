@@ -47,9 +47,9 @@ const labels = {
 
 ## Trigger and field
 
-`DatePicker.Trigger` renders a button. Pass text, an icon or both as children. With `asChild`, supply one focusable button component that forwards its props and ref. An icon-only trigger needs an accessible name. The trigger anchors the dialog and receives focus after selection or Escape.
+`DatePicker.Trigger` renders a button. Pass text, an icon or both as children. With `asChild`, supply one focusable button component that forwards its props and ref. An icon-only trigger needs an accessible name. The trigger anchors the dialog and receives focus after selection or Escape, and when your own control inside the dialog closes it through `isOpen`.
 
-`DatePicker.Button` is the supplied button styled as a field. Activate it to pick from the calendar. Typing and pasting leave the value unchanged. Compose it from `DatePicker.Icon`, a decorative calendar icon, and `DatePicker.Value`, the formatted selection. Change their order or omit the icon as needed. Children of either part replace its icon or text.
+`DatePicker.Button` is the supplied button styled as a field. Activate it to pick from the calendar. Typing and pasting leave the value unchanged. Compose it from `DatePicker.Icon`, a decorative calendar icon, and `DatePicker.Value`, the formatted selection. Change their order or omit the icon as needed. Children of either part replace its icon or text. Put your own text into `DatePicker.Value` rather than next to it: a field named by `aria-label` or a label reads the text of this part as its description.
 
 ```tsx
 <DatePicker.Trigger asChild>
@@ -93,7 +93,7 @@ The prop sets the visible month and the day that takes focus. It selects nothing
 
 `labels` holds the texts of the calendar: month names from January, short weekday names from Sunday whatever the value of `weekStart`, and the accessible names of the two month arrows. The kit has no built-in translations, so all four fields are required. Build the object once in the application and pass it to every picker. The dialog takes its name from `aria-label` of `DatePicker.Content`. Each day button has its full ISO date as its accessible name, for example `2026-01-05`.
 
-`minDate` and `maxDate` are inclusive. In range mode, `maxRangeDays` counts both endpoints. With the limits above, choosing October 10 allows October 5 through 16 for the second day.
+`minDate` and `maxDate` are inclusive. In range mode, `maxRangeDays` counts both endpoints. Limits that contradict each other, an impossible date and a `maxRangeDays` below one leave no day to select. With the limits above, choosing October 10 allows October 5 through 16 for the second day.
 
 ## Content and keyboard
 
