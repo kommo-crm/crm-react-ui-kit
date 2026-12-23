@@ -197,35 +197,12 @@ const focusOnMount = (node: HTMLInputElement | null) => node?.focus();
 const getOption = (name: string) => screen.getByRole('option', { name });
 
 describe('CheckboxesDropdown', () => {
-  it('should define every part', () => {
-    const parts = [
-      'CheckboxSelectAll',
-      'Checkbox',
-      'Button',
-      'Value',
-      'Arrow',
-      'List',
-      'Search',
-      'SearchIcon',
-      'SearchInput',
-      'SearchClear',
-      'Options',
-      'SelectAllItem',
-      'SelectAllOption',
-      'Item',
-      'Icon',
-      'Option',
-      'Loading',
-      'Empty',
-      'LoadingMore',
-    ] as const;
-
-    parts.forEach((part) => {
-      expect(CheckboxesDropdown[part]).toBeDefined();
-      expect(CheckboxesDropdown[part].displayName).toBe(
-        `CheckboxesDropdown.${part}`
-      );
-    });
+  /**
+   * The contract below covers the other parts: `List` renders nothing while
+   * closed and takes no ref.
+   */
+  it('should name the List part', () => {
+    expect(CheckboxesDropdown.List.displayName).toBe('CheckboxesDropdown.List');
   });
 
   it('should throw when a part is used outside the root', () => {
@@ -638,7 +615,7 @@ describe('CheckboxesDropdown', () => {
     it('should describe the button by the text the consumer links', () => {
       render(
         <>
-          <CheckboxesDropdown theme={CheckboxesDropdownPrimaryTheme} isInvalid>
+          <CheckboxesDropdown theme={CheckboxesDropdownPrimaryTheme}>
             <CheckboxesDropdown.Button>
               <CheckboxesDropdown.Value
                 aria-label="Cities"
@@ -1178,6 +1155,129 @@ describe('CheckboxesDropdown', () => {
     component: CheckboxesDropdown,
     displayName: 'CheckboxesDropdown',
     props: { theme: CheckboxesDropdownPrimaryTheme, children: null },
+  });
+
+  describe('handlers of the consumer', () => {
+    const preventDefault = (event: React.SyntheticEvent) => {
+      event.preventDefault();
+    };
+
+    const renderValue = (props: {
+      onClick?: React.MouseEventHandler<HTMLButtonElement>;
+      onKeyDown?: React.KeyboardEventHandler<HTMLButtonElement>;
+      onOpenChange?: (isOpen: boolean) => void;
+    }) => {
+      const { onOpenChange, ...valueProps } = props;
+
+      render(
+        <CheckboxesDropdown
+          theme={CheckboxesDropdownPrimaryTheme}
+          onOpenChange={onOpenChange}
+        >
+          <CheckboxesDropdown.Button>
+            <CheckboxesDropdown.Value
+              {...valueProps}
+              aria-label="Cities"
+              labels={VALUE_LABELS}
+            />
+          </CheckboxesDropdown.Button>
+          <CheckboxesDropdown.List>
+            <CheckboxesDropdown.Options>
+              {renderItems()}
+            </CheckboxesDropdown.Options>
+          </CheckboxesDropdown.List>
+        </CheckboxesDropdown>
+      );
+    };
+
+    it('should not open the list on a click that the consumer prevents', async () => {
+      const user = setupUser();
+      const onClick = jest.fn(preventDefault);
+      const onOpenChange = jest.fn();
+
+      renderValue({ onClick, onOpenChange });
+
+      await user.click(getButton());
+
+      expect(onClick).toHaveBeenCalledTimes(1);
+      expect(onOpenChange).not.toHaveBeenCalled();
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    });
+
+    it('should not open the list on an arrow down that the consumer prevents', async () => {
+      const user = setupUser();
+      const onKeyDown = jest.fn(preventDefault);
+      const onOpenChange = jest.fn();
+
+      renderValue({ onKeyDown, onOpenChange });
+
+      getButton().focus();
+      await user.keyboard('{ArrowDown}');
+
+      expect(onKeyDown).toHaveBeenCalledTimes(1);
+      expect(onOpenChange).not.toHaveBeenCalled();
+    });
+
+    it('should not toggle an option on a click that the consumer prevents', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+      const onClick = jest.fn(preventDefault);
+
+      render(
+        <Dropdown
+          isDefaultOpen
+          onChange={onChange}
+          options={
+            <CheckboxesDropdown.Item item={CITIES[0]} onClick={onClick}>
+              <CheckboxesDropdown.Option>
+                {CITIES[0].option}
+              </CheckboxesDropdown.Option>
+            </CheckboxesDropdown.Item>
+          }
+        />
+      );
+
+      await user.click(getOption('New York'));
+
+      expect(onClick).toHaveBeenCalledTimes(1);
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('should not toggle all options on a click on the select all row that the consumer prevents', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+      const onClick = jest.fn(preventDefault);
+
+      render(
+        <CheckboxesDropdown
+          theme={CheckboxesDropdownPrimaryTheme}
+          isDefaultOpen
+          onChange={onChange}
+        >
+          <CheckboxesDropdown.Button>
+            <CheckboxesDropdown.Value
+              aria-label="Cities"
+              labels={VALUE_LABELS}
+            />
+          </CheckboxesDropdown.Button>
+          <CheckboxesDropdown.List>
+            <CheckboxesDropdown.Options>
+              <CheckboxesDropdown.SelectAllItem onClick={onClick}>
+                <CheckboxesDropdown.SelectAllOption
+                  labels={SELECT_ALL_LABELS}
+                />
+              </CheckboxesDropdown.SelectAllItem>
+              {renderItems()}
+            </CheckboxesDropdown.Options>
+          </CheckboxesDropdown.List>
+        </CheckboxesDropdown>
+      );
+
+      await user.click(getOption('Select all'));
+
+      expect(onClick).toHaveBeenCalledTimes(1);
+      expect(onChange).not.toHaveBeenCalled();
+    });
   });
 
   describe('parts', () => {

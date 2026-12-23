@@ -40,7 +40,8 @@ const DISPLAY_NAME = 'CheckboxesDropdown.Options';
 /**
  * Carries the item of the select all row: the Select options part takes
  * a direct child with `item` for an option, so the row is navigated
- * and chosen as the first option.
+ * and chosen as the first option. If Select stops reading `item` of a child,
+ * the row drops out of the keyboard navigation.
  */
 const SelectAllSlot = ({
   children,
@@ -52,6 +53,8 @@ const SelectAllSlot = ({
 /**
  * Search state of a panel without a search field: the Select options part
  * then renders a listbox of options, as with a field, and shows them all.
+ * Relies on the private search state of Select: if its fields change, the
+ * panel without a field loses the listbox or filters the options.
  */
 const NO_SEARCH: SelectSearchState = { query: '', listQuery: '', filter: null };
 

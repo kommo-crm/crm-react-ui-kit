@@ -1,4 +1,10 @@
-import React, { forwardRef, useContext, useLayoutEffect, useRef } from 'react';
+import React, {
+  forwardRef,
+  useContext,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from 'react';
 
 import { Checkbox as KitCheckbox } from '@ui-kit/components/Checkbox/Checkbox';
 
@@ -28,6 +34,7 @@ export const CheckboxSelectAll = forwardRef<El, CheckboxProps>((props, ref) => {
   const rowState = useContext(RowCheckboxContext);
 
   const inputRef = useRef<El>(null);
+  const refs = useMemo(() => mergeRefs(inputRef, ref), [ref]);
 
   const isIndeterminate = selection === 'some';
 
@@ -71,7 +78,7 @@ export const CheckboxSelectAll = forwardRef<El, CheckboxProps>((props, ref) => {
     >
       <KitCheckbox
         {...rest}
-        ref={mergeRefs(inputRef, ref)}
+        ref={refs}
         className={className}
         isChecked={selection !== 'none'}
         checkedStyle={isIndeterminate ? 'indeterminate' : 'mark'}

@@ -1,5 +1,6 @@
 /**
- * The gap after the icon is narrower than the gap of the row.
+ * The icon stands only in a row of `Item`: the margin subtracts the gap of
+ * the row, so the text starts `item-icon-gap` after the icon.
  */
 .icon {
   display: flex;

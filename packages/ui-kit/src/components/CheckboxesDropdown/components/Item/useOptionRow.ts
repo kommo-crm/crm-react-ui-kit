@@ -58,6 +58,11 @@ export const useOptionRow = (options: UseOptionRowOptions) => {
 
   const { hoveredIndex, onHoveredIndexChange } = useSelectContext(displayName);
 
+  /**
+   * Relies on the private slot of a Select option: the options part gives each
+   * row its index and id. If Select stops providing it, the row loses the
+   * highlight and the screen reader no longer hears it as active.
+   */
   const slot = useContext(ItemSlotContext);
   const rowId = useId();
   const rowRef = useRef<El>(null);

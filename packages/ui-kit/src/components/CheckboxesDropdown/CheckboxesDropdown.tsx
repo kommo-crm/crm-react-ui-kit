@@ -271,6 +271,12 @@ const CheckboxesDropdownRoot = forwardRef<El, CheckboxesDropdownProps>(
           keepOutsideFocus={keepOutsideFocus}
           themeClassName={themeClassName}
         >
+          {/**
+           * Relies on the private presence context of the Select panel, as the
+           * Select root does: a dropdown inside an outer Select panel starts
+           * its own parts. If Select stops reading this context, the parts of
+           * such a dropdown take the outer panel for their own.
+           */}
           <ContentPresenceContext.Provider value={false}>
             <div
               {...rest}

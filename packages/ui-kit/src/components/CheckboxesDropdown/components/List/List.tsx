@@ -46,7 +46,9 @@ export const List = (props: ListProps) => {
   /**
    * The Select panel draws the parts while it is open, and with a search
    * field it gets the geometry of the Select search panel: the dropdown
-   * places it over its own control instead.
+   * places it over its own control instead. Relies on the internal Select
+   * panel, whose `optionsRef` is required: the dropdown gives no ref to the
+   * options. If the props of the panel change, the dropdown stops compiling.
    */
   return (
     <Content
