@@ -550,6 +550,11 @@ describe('ColorPicker', () => {
     const hex = getHex();
 
     await user.click(hex);
+    /**
+     * Input focuses its field in the frame after mousedown. Tab within that
+     * frame gets its focus taken back to HEX, so Shift+Tab leaves the field.
+     */
+    await act(() => new Promise(requestAnimationFrame));
     expect(hex.closest('.hex')).toHaveClass('pointerFocus');
     await user.tab();
     await user.tab({ shift: true });
