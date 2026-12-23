@@ -105,6 +105,19 @@ const CheckboxesDropdownRoot = forwardRef<El, CheckboxesDropdownProps>(
 
     const value = (isControlled ? valueProp : ownValue) ?? NO_VALUE;
     const isOpened = isOpenControlled ? Boolean(isOpenProp) : ownIsOpen;
+    const [wasOpened, setWasOpened] = useState(isOpened);
+
+    /**
+     * Each opening starts without a highlighted row, a controlled one too:
+     * the first arrow down highlights select all.
+     */
+    if (wasOpened !== isOpened) {
+      setWasOpened(isOpened);
+
+      if (isOpened) {
+        setHoveredIndex(NO_HOVERED_INDEX);
+      }
+    }
 
     const items = useMemo(
       () => getOptionItems(children, List, Options),
@@ -161,15 +174,11 @@ const CheckboxesDropdownRoot = forwardRef<El, CheckboxesDropdownProps>(
     );
 
     const handleToggleAll = useCallback(() => {
-      if (isDisabled) {
+      if (isDisabled || items.length === 0) {
         return;
       }
 
-      if (selection !== 'none') {
-        commit([]);
-      } else if (items.length > 0) {
-        commit(items);
-      }
+      commit(selection === 'none' ? items : []);
     }, [commit, isDisabled, items, selection]);
 
     /**

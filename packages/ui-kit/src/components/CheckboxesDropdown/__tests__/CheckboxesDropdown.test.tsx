@@ -424,24 +424,49 @@ describe('CheckboxesDropdown', () => {
       expect(onChange).toHaveBeenLastCalledWith(CITIES);
     });
 
+    it('should select all once on a click of the box inside an outer label', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+
+      const { container } = render(
+        <label htmlFor="outer-button">
+          Cities
+          <Dropdown onChange={onChange} />
+        </label>
+      );
+
+      const box = getControlCheckbox().nextElementSibling as HTMLElement;
+
+      await user.click(box);
+
+      expect(container.querySelector('label label')).toBeNull();
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenLastCalledWith(CITIES);
+    });
+
     it('should be disabled with isDisabled', async () => {
       const user = setupUser();
       const onChange = jest.fn();
 
-      render(<Dropdown isDisabled onChange={onChange} />);
+      const { rerender } = render(<Dropdown isDisabled onChange={onChange} />);
 
       expect(getControlCheckbox()).toBeDisabled();
 
       await user.click(getControlCheckbox());
 
       expect(onChange).not.toHaveBeenCalled();
+
+      rerender(<Dropdown onChange={onChange} />);
+      await user.click(getControlCheckbox());
+
+      expect(onChange).toHaveBeenLastCalledWith(CITIES);
     });
 
     it('should keep its look but ignore clicks while loading', async () => {
       const user = setupUser();
       const onChange = jest.fn();
 
-      render(<Dropdown isLoading onChange={onChange} />);
+      const { rerender } = render(<Dropdown isLoading onChange={onChange} />);
 
       expect(getControlCheckbox()).toBeEnabled();
       expect(getControlCheckbox()).toHaveAttribute('aria-disabled', 'true');
@@ -450,28 +475,50 @@ describe('CheckboxesDropdown', () => {
 
       expect(onChange).not.toHaveBeenCalled();
       expect(getControlCheckbox()).not.toBeChecked();
+
+      rerender(<Dropdown onChange={onChange} />);
+      await user.click(getControlCheckbox());
+
+      expect(onChange).toHaveBeenLastCalledWith(CITIES);
     });
 
-    it('should do nothing without options', async () => {
+    it.each([
+      ['an empty value', []],
+      ['values of options not loaded yet', [CITIES[0]]],
+    ])('should do nothing without options and %s', async (_, value) => {
       const user = setupUser();
       const onChange = jest.fn();
 
-      render(<Dropdown options={null} onChange={onChange} />);
+      const { rerender } = render(
+        <Dropdown options={null} value={value} onChange={onChange} />
+      );
 
       await user.click(getControlCheckbox());
 
       expect(onChange).not.toHaveBeenCalled();
+
+      rerender(<Dropdown value={value} onChange={onChange} />);
+      await user.click(getControlCheckbox());
+
+      expect(onChange).toHaveBeenCalledTimes(1);
     });
 
     it('should not find options inside a fragment', async () => {
       const user = setupUser();
       const onChange = jest.fn();
 
-      render(<Dropdown options={<>{renderItems()}</>} onChange={onChange} />);
+      const { rerender } = render(
+        <Dropdown options={<>{renderItems()}</>} onChange={onChange} />
+      );
 
       await user.click(getControlCheckbox());
 
       expect(onChange).not.toHaveBeenCalled();
+
+      rerender(<Dropdown options={renderItems()} onChange={onChange} />);
+      await user.click(getControlCheckbox());
+
+      expect(onChange).toHaveBeenLastCalledWith(CITIES);
     });
 
     it('should come before the button in the Tab order', async () => {
@@ -570,9 +617,12 @@ describe('CheckboxesDropdown', () => {
 
       expect(container.querySelector('svg')).toBeInTheDocument();
 
+      expect(container.querySelector('.spinner')).not.toBeInTheDocument();
+
       rerender(<Dropdown isLoading />);
 
       expect(container.querySelector('svg')).not.toBeInTheDocument();
+      expect(container.querySelector('.spinner')).toBeInTheDocument();
     });
 
     it('should call onOpenChange of a controlled list without opening it', async () => {
@@ -677,6 +727,21 @@ describe('CheckboxesDropdown', () => {
       expect(onChange).toHaveBeenLastCalledWith(CITIES);
     });
 
+    it('should open again without a highlighted row', async () => {
+      const user = setupUser();
+
+      render(<Dropdown />);
+
+      getButton().focus();
+      await user.keyboard('{Enter}');
+      await user.keyboard('{ArrowDown}{ArrowDown}{Escape}');
+      await user.keyboard('{Enter}');
+
+      expect(screen.getByRole('combobox')).not.toHaveAttribute(
+        'aria-activedescendant'
+      );
+    });
+
     it('should navigate a list without a search field from the listbox', async () => {
       const user = setupUser();
       const onChange = jest.fn();
@@ -751,6 +816,22 @@ describe('CheckboxesDropdown', () => {
       </CheckboxesDropdown.Item>,
     ];
 
+    it('should toggle once on a click on the checkbox of the row', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+
+      render(<Dropdown isDefaultOpen onChange={onChange} />);
+
+      const checkbox = within(getOption('Chicago')).getByRole('checkbox', {
+        hidden: true,
+      });
+
+      await user.click(checkbox);
+
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenLastCalledWith([CITIES[2]]);
+    });
+
     it('should toggle on a click on its text and not on its field', async () => {
       const user = setupUser();
       const onChange = jest.fn();
@@ -783,6 +864,17 @@ describe('CheckboxesDropdown', () => {
 
       expect(screen.getByRole('combobox')).toHaveFocus();
 
+      await user.keyboard('{Escape}');
+
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    });
+
+    it('should close the list on Escape in its field', async () => {
+      const user = setupUser();
+
+      render(<Dropdown isDefaultOpen options={renderCustom()} />);
+
+      await user.click(screen.getByRole('textbox', { name: 'Hours' }));
       await user.keyboard('{Escape}');
 
       expect(screen.queryByRole('listbox')).not.toBeInTheDocument();

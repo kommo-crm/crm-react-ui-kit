@@ -152,7 +152,7 @@ The kit has no texts of its own: the consumer passes every text, the names of th
 
 - `selection` is `'none'`, `'some'` or `'all'`: all when every passed option is selected.
 - The root reads the options from the tree without mounting the panel: the direct children with `item` of `Options`, which is a direct child of `List`, which is a direct child of the root. Options inside a fragment or a wrapper are not found, so the checkbox of the control and the select all row do not see them.
-- The select all row and the checkbox of the control select every passed option when none is selected and clear the whole value otherwise, values that are not among the options included.
+- The select all row and the checkbox of the control select every passed option when none is selected and clear the whole value otherwise, values that are not among the options included. Without options they do nothing.
 - A selected value that is not among the options, e.g. one on a page that is not loaded yet, stays selected and is shown by its `option`.
 - After a new portion of options the state `all` becomes `some`.
 - The select all row is hidden while a query is applied and when there are no options.

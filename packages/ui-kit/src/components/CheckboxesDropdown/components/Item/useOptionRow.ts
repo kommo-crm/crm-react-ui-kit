@@ -42,9 +42,8 @@ const moveFocusToList = (row: El) => {
     return;
   }
 
-  const field = document.querySelector<HTMLElement>(
-    `[aria-controls="${list.id}"]`
-  );
+  const root = list.getRootNode() as Document | ShadowRoot;
+  const field = root.querySelector<HTMLElement>(`[aria-controls="${list.id}"]`);
 
   (field ?? list).focus();
 };

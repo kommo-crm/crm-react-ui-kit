@@ -1,7 +1,6 @@
 import React, { forwardRef, useContext, useLayoutEffect, useRef } from 'react';
 
 import { Checkbox as KitCheckbox } from '@ui-kit/components/Checkbox/Checkbox';
-import { Label, LabelTheme } from '@ui-kit/components/Label';
 
 import { mergeRefs } from '@ui-kit/lib/utils';
 import { noop } from '@ui-kit/utils';
@@ -49,14 +48,26 @@ export const CheckboxSelectAll = forwardRef<El, CheckboxProps>((props, ref) => {
   }
 
   /**
-   * The kit checkbox hides its input: a click on the box reaches it only
-   * through a label.
+   * The kit checkbox hides its input: a click on the box is passed to it.
+   * A label would do the same, but a label inside an outer label is invalid.
    */
+  const handleBoxClick = (event: React.MouseEvent<HTMLSpanElement>) => {
+    if (event.target === inputRef.current) {
+      return;
+    }
+
+    /**
+     * Cancels the activation of an outer label: it would click its own control.
+     */
+    event.preventDefault();
+    inputRef.current?.click();
+  };
+
   return (
-    <Label
-      theme={LabelTheme}
-      textPlacement="left"
+    <span
+      role="presentation"
       className={s.checkbox_select_all}
+      onClick={handleBoxClick}
     >
       <KitCheckbox
         {...rest}
@@ -72,7 +83,7 @@ export const CheckboxSelectAll = forwardRef<El, CheckboxProps>((props, ref) => {
         aria-disabled={isLoading || undefined}
         onChange={handleChange}
       />
-    </Label>
+    </span>
   );
 });
 

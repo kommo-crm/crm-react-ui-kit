@@ -53,9 +53,7 @@ import {
 import { CheckboxLightTheme } from '@kommo-crm/crm-react-ui-kit/Checkbox';
 
 const cities = [
-  { value: 'New York', option: '${i18n.t('New York')}' },
-  { value: 'Los Angeles', option: '${i18n.t('Los Angeles')}' },
-  { value: 'Chicago', option: '${i18n.t('Chicago')}' },
+${CITY_NAMES.map((name) => `  { value: '${name}', option: '${i18n.t(name)}' },`).join('\n')}
 ];
 
 function App() {
@@ -64,6 +62,7 @@ function App() {
   return (
     <CheckboxesDropdown
       theme={CheckboxesDropdownPrimaryTheme}
+      style={{ width: '300px' }}
       value={value}
       onChange={setValue}
     >

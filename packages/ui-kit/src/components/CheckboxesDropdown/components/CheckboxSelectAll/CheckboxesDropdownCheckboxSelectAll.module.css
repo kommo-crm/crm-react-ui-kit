@@ -1,3 +1,4 @@
 .checkbox_select_all {
+  display: flex;
   flex: none;
 }

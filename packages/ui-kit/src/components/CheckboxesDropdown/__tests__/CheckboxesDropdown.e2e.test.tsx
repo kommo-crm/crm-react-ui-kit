@@ -107,9 +107,6 @@ const FOCUS_COLOR = 'rgb(0, 87, 169)';
 
 const ERROR_COLOR = 'rgb(243, 117, 117)';
 
-const getBackground = (element: Element) =>
-  getComputedStyle(element).backgroundColor;
-
 const bounds = (element: Element) => {
   const { left, top, width, height } = element.getBoundingClientRect();
 
@@ -187,10 +184,16 @@ test.describe('CheckboxesDropdown Hover', () => {
     );
 
     const control = getControl(page);
-    const before = await control.evaluate(getBackground);
 
+    await expect(control).toHaveCSS(
+      'background-color',
+      COLORS[appearance].background
+    );
     await getButton(page).hover();
-    await expect.poll(() => control.evaluate(getBackground)).not.toBe(before);
+    await expect(control).toHaveCSS(
+      'background-color',
+      COLORS[appearance].controlHover
+    );
     await expectScreenshotClippedToContent();
   });
 
@@ -209,10 +212,12 @@ test.describe('CheckboxesDropdown Hover', () => {
     await waitForPlacement(page);
 
     const option = page.getByRole('option', { name: 'Chicago' });
-    const before = await option.evaluate(getBackground);
 
     await option.hover();
-    await expect.poll(() => option.evaluate(getBackground)).not.toBe(before);
+    await expect(option).toHaveCSS(
+      'background-color',
+      COLORS[appearance].optionHover
+    );
     await expectScreenshotClippedToContent();
   });
 
