@@ -481,6 +481,27 @@ describe('Select.Search', () => {
     expect(onChange).toHaveBeenCalledWith(CURRENCIES[3]);
   });
 
+  it('should highlight the first option of the answer of a server', async () => {
+    const user = setupUser();
+    const onChange = jest.fn();
+    const searchProps = { onSearch: noop, filter: null };
+    const renderSelect = (items: SelectItem[]) => (
+      <SearchSelect
+        searchProps={searchProps}
+        options={renderItems(items)}
+        onChange={onChange}
+      />
+    );
+
+    const { rerender } = render(renderSelect(CURRENCIES));
+
+    await user.type(getInput(), 'r');
+    rerender(renderSelect([CURRENCIES[1], CURRENCIES[3], CURRENCIES[0]]));
+    await user.keyboard('{Enter}');
+
+    expect(onChange).toHaveBeenCalledWith(CURRENCIES[1]);
+  });
+
   it('should highlight the first found option, not the value', async () => {
     const user = setupUser();
     const onChange = jest.fn();

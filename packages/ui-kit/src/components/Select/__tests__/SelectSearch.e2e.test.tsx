@@ -429,7 +429,9 @@ test.describe('Select Search Behaviour', () => {
         LOADS_ATTRIBUTE
       );
     const options = getBox(page).getByRole('listbox');
-    const viewport = options.locator('..');
+    const viewport = options.locator(
+      'xpath=ancestor::*[@data-radix-scroll-area-viewport][1]'
+    );
     const field = getInput(page);
     const scrollToLastOption = () =>
       options.evaluate((list) => {

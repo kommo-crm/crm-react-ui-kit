@@ -343,24 +343,36 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
 
   /**
    * Options and query of the previous render, for the highlight to follow
-   * its option.
+   * its option. `isAnswerPending` – the query changed and the options did
+   * not: the next options are the answer of a server to the query.
    */
-  const shownRef = useRef({ items, listQuery });
+  const shownRef = useRef({ items, listQuery, isAnswerPending: false });
 
   /**
    * Keeps the highlight on its option when the options before it change
    * with the same query, e.g. a key hides `Select.EmptyValueItem`:
    * the highlight is an index, so it would move to the next option.
    * A highlight that follows the value is set by its index instead.
+   * The answer of a server to a new query keeps the highlight on its first
+   * option: it does not continue the previous options.
    */
   useLayoutEffect(() => {
     const previous = shownRef.current;
+    const isItemsChanged = previous.items !== items;
+    const isQueryChanged = previous.listQuery !== listQuery;
 
-    shownRef.current = { items, listQuery };
+    shownRef.current = {
+      items,
+      listQuery,
+      isAnswerPending: isQueryChanged
+        ? !isItemsChanged
+        : previous.isAnswerPending && !isItemsChanged,
+    };
 
     if (
-      previous.items === items ||
-      previous.listQuery !== listQuery ||
+      !isItemsChanged ||
+      isQueryChanged ||
+      previous.isAnswerPending ||
       navigationIndex !== hoveredIndex
     ) {
       return;
