@@ -1078,16 +1078,41 @@ describe('Select.Group', () => {
       expect(getHighlighted()).toBe('c');
     });
 
-    it('should highlight the first option when the option of the user is gone without a query', async () => {
-      const user = userEvent.setup();
-      const { rerender } = render(<TestSelect options={['a', 'b', 'c']} />);
+    it.each([
+      ['the first option', undefined, 'b0'],
+      ['the value', 'b6', 'b6'],
+    ])(
+      'should highlight %s and scroll to it when the option of the user is gone without a query',
+      async (_, value, highlighted) => {
+        const user = userEvent.setup();
+        const getOptions = (last: string) => [
+          ...Array.from({ length: 12 }, (_item, index) => `b${index}`),
+          last,
+        ];
 
-      await waitFor(() => expect(screen.getByRole('combobox')).toHaveFocus());
-      await user.keyboard('{ArrowDown}{ArrowDown}');
-      expect(getHighlighted()).toBe('b');
-      rerender(<TestSelect options={['x', 'y', 'z']} />);
-      expect(getHighlighted()).toBe('x');
-    });
+        const isVisible = () => {
+          const option = screen.getByRole('option', { name: highlighted });
+          const { top } = option.getBoundingClientRect();
+
+          return top >= ROW_HEIGHT && top <= VIEWPORT_HEIGHT - ROW_HEIGHT;
+        };
+
+        mockLayout();
+
+        const { rerender } = render(
+          <TestSelect options={getOptions('last')} value={value} />
+        );
+
+        await waitFor(() => expect(screen.getByRole('combobox')).toHaveFocus());
+        await user.keyboard('{ArrowDown}'.repeat(value ? 6 : 13));
+        expect(getHighlighted()).toBe('last');
+        expect(isVisible()).toBe(false);
+
+        rerender(<TestSelect options={getOptions('other')} value={value} />);
+        expect(getHighlighted()).toBe(highlighted);
+        expect(isVisible()).toBe(true);
+      }
+    );
 
     it('should highlight the first option of an answer without the option of the user', async () => {
       const user = userEvent.setup();

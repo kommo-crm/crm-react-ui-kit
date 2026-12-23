@@ -21,7 +21,8 @@ export interface SelectGroupProps
   title: string;
   /**
    * Options of the group. A direct child with the prop `item` is an option,
-   * as in `Select.Options`. A group without a shown option is not rendered.
+   * as in `Select.Options`. The other children follow the options. A group
+   * without a shown option is not rendered.
    */
   children: ReactNode;
   /**
