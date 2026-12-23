@@ -245,8 +245,8 @@ When used as part of `crm-ui-kit-full-component`, do NOT run `yarn lint` after t
 
 The templates above are the source of truth — do NOT read these proactively. Open ONE of these files only if the user's request hits a specific edge case the templates don't cover:
 
-| Edge case                                    | File to read (one only)                               |
-| -------------------------------------------- | ----------------------------------------------------- |
+| Edge case                                    | File to read (one only)                                  |
+| -------------------------------------------- | -------------------------------------------------------- |
 | Optional theme keys (e.g. focus-visible)     | `packages/ui-kit/src/components/Button/Button.themes.ts` |
 | `VisuallyHiddenInput` form-control wrapping  | `packages/ui-kit/src/components/Switcher/Switcher.tsx`   |
 | Internal sub-component (e.g. `<Name>.Label`) | `packages/ui-kit/src/components/Switcher/Switcher.tsx`   |

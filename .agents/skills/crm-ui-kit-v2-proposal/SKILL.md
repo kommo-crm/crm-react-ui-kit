@@ -48,14 +48,14 @@ Major
 
 **File a V2 proposal** when the change lands on one of those bullets:
 
-| CONTRIBUTING → Major | What it looks like in this repo |
-| --- | --- |
-| Removal of a component | Drop a component from the public exports once another one covers its cases |
-| Removal of a prop from a component | Remove `Button.showSuccessfulStateRef` / `showInvalidAnimationRef` in favour of an imperative handle on the component ref |
-| Change to the type accepted for a prop | Make `Ribbon.children` required, dropping the childless standalone mode |
-| Change to the type accepted for a prop | Rename `Label.text` to `label` to match `Ribbon.label` — a rename is a removal plus an addition, so it inherits the Major classification |
-| Breaking changes to minimum version of dependencies | Raise the `react` peer range from `^18.0` to `^19.0` |
-| Breaking changes to public Sass variables, functions and mixins | See the mapping below — read this bullet as **CSS custom properties and exported `*ThemeType` objects** |
+| CONTRIBUTING → Major                                            | What it looks like in this repo                                                                                                          |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Removal of a component                                          | Drop a component from the public exports once another one covers its cases                                                               |
+| Removal of a prop from a component                              | Remove `Button.showSuccessfulStateRef` / `showInvalidAnimationRef` in favour of an imperative handle on the component ref                |
+| Change to the type accepted for a prop                          | Make `Ribbon.children` required, dropping the childless standalone mode                                                                  |
+| Change to the type accepted for a prop                          | Rename `Label.text` to `label` to match `Ribbon.label` — a rename is a removal plus an addition, so it inherits the Major classification |
+| Breaking changes to minimum version of dependencies             | Raise the `react` peer range from `^18.0` to `^19.0`                                                                                     |
+| Breaking changes to public Sass variables, functions and mixins | See the mapping below — read this bullet as **CSS custom properties and exported `*ThemeType` objects**                                  |
 
 ### The one documented extension to the list
 
@@ -65,15 +65,15 @@ So the "public Sass variables, functions and mixins" bullet is applied to that s
 
 **Do NOT file a V2 proposal** — use another channel instead:
 
-| Case | Where it goes |
-| --- | --- |
-| New component, new prop, additional accepted type | [Feature request](https://github.com/kommo-crm/crm-react-ui-kit/issues/new?labels=Feature+request&template=FEATURE_REQUEST.yml) |
-| Bug, wrong behavior, broken markup | [Issue](https://github.com/kommo-crm/crm-react-ui-kit/issues/new?template=ISSUE.yml) |
-| Deprecation ahead of removal | Ships as a minor — do it now, then file the V2 proposal for the removal |
-| Renaming, adding or removing the CSS classes a component emits | **Patch** in CONTRIBUTING — ships now, even though it breaks anyone selecting on those classes |
-| Legacy logic removal with no public API change | **Patch** — "changes that do not impact public APIs" — ships now |
-| Architecture or internal rework with no public API change | **Patch** — ships now |
-| Code style, naming of private helpers, private CSS variables | Just do it in the current PR |
+| Case                                                           | Where it goes                                                                                                                   |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| New component, new prop, additional accepted type              | [Feature request](https://github.com/kommo-crm/crm-react-ui-kit/issues/new?labels=Feature+request&template=FEATURE_REQUEST.yml) |
+| Bug, wrong behavior, broken markup                             | [Issue](https://github.com/kommo-crm/crm-react-ui-kit/issues/new?template=ISSUE.yml)                                            |
+| Deprecation ahead of removal                                   | Ships as a minor — do it now, then file the V2 proposal for the removal                                                         |
+| Renaming, adding or removing the CSS classes a component emits | **Patch** in CONTRIBUTING — ships now, even though it breaks anyone selecting on those classes                                  |
+| Legacy logic removal with no public API change                 | **Patch** — "changes that do not impact public APIs" — ships now                                                                |
+| Architecture or internal rework with no public API change      | **Patch** — ships now                                                                                                           |
+| Code style, naming of private helpers, private CSS variables   | Just do it in the current PR                                                                                                    |
 
 The three rows marked **Patch** are where this classification goes wrong most often. "Architecture rework" and "legacy logic removal" are not qualifying reasons in themselves — they qualify **only** when they take a component, a prop, a public token or a peer-dependency range with them. Reworking how theming is implemented internally, while every exported `*ThemeType` and every `--crm-ui-kit-*` token keeps its name and meaning, is a patch. Ask what a consumer would have to edit in their own code; if the answer is "nothing", it is not a V2 proposal.
 
@@ -210,11 +210,11 @@ command -v gh >/dev/null && gh auth status 2>&1 | head -3 || echo "no gh"
 [ -n "$GH_TOKEN$GITHUB_TOKEN" ] && echo "token in env" || echo "no token in env"
 ```
 
-| Result | Path | Announce |
-| --- | --- | --- |
-| `gh` present and authenticated | 3b | "I will create the Issue with `gh`." |
-| No `gh`, but `GH_TOKEN`/`GITHUB_TOKEN` set | 3c | "No `gh`, I will create it through the API with the token from env." |
-| Neither | 3d | "Neither `gh` nor a token: I will open a prefilled form, you only press Create." |
+| Result                                     | Path | Announce                                                                         |
+| ------------------------------------------ | ---- | -------------------------------------------------------------------------------- |
+| `gh` present and authenticated             | 3b   | "I will create the Issue with `gh`."                                             |
+| No `gh`, but `GH_TOKEN`/`GITHUB_TOKEN` set | 3c   | "No `gh`, I will create it through the API with the token from env."             |
+| Neither                                    | 3d   | "Neither `gh` nor a token: I will open a prefilled form, you only press Create." |
 
 **A token exported in an interactive shell does not reach these commands.** Each
 command runs in a fresh shell initialised from the user's profile, so shell state
@@ -387,7 +387,7 @@ invisible until much later: a PR number instead of an issue number, an Issue
 filed in the upstream repository by mistake, a missing label that keeps it out of
 the backlog, or a prefill that arrived truncated.
 
-```bash
+````bash
 python3 - "kommo-crm/crm-react-ui-kit" "<number>" <<'PY'
 import json, sys, urllib.request, urllib.error
 
@@ -451,19 +451,19 @@ if problems:
 print(f'OK    #{NUM} {d["html_url"]}')
 print(f'      marker: @uikit-v2 Issue: #{NUM}')
 PY
-```
+````
 
 On `FAIL`, **do not insert the marker** — a marker pointing at a PR or at an
 Issue in the wrong repository is worse than no marker, because cleanup work will
 trust it. Report which check failed and what fixes it:
 
-| Failure | Fix |
-| --- | --- |
-| is a pull request | Ask for the Issue number, not the PR number |
-| lives in another repo | The Issue must be transferred, or refiled in the target repo |
-| label `uikit-v2` missing | Add the label to the existing Issue — never open a second one |
+| Failure                             | Fix                                                               |
+| ----------------------------------- | ----------------------------------------------------------------- |
+| is a pull request                   | Ask for the Issue number, not the PR number                       |
+| lives in another repo               | The Issue must be transferred, or refiled in the target repo      |
+| label `uikit-v2` missing            | Add the label to the existing Issue — never open a second one     |
 | a required section empty or missing | The prefill was truncated; the user edits the Issue to fill it in |
-| state is closed | Confirm with the user whether this proposal was rejected |
+| state is closed                     | Confirm with the user whether this proposal was rejected          |
 
 On `OK`, go straight to Phase 4 and insert the marker in the same turn.
 
@@ -483,7 +483,7 @@ const legacyChildlessMode = children === undefined;
 }
 ```
 
-**Marking a public prop.** The marker goes *between* the prop's doc block and the
+**Marking a public prop.** The marker goes _between_ the prop's doc block and the
 prop itself, so the doc block stays untouched:
 
 ```ts
@@ -592,7 +592,7 @@ If a PR is open for the work that surfaced the problem, add the Issue link to th
 
 - Do NOT create the Issue and stop there. Without the marker the backlog item is unfindable during cleanup — that is the whole point of the process.
 - Do NOT insert a marker before the Issue exists. `Issue: #TBD`, `Issue: #?` and a bare `@uikit-v2` are all failures.
-- Do NOT leave the credential check until the end. Discovering there is no token *after* drafting the whole proposal wastes the user's turn and reads as the skill failing, when the honest answer was available in one command at the start.
+- Do NOT leave the credential check until the end. Discovering there is no token _after_ drafting the whole proposal wastes the user's turn and reads as the skill failing, when the honest answer was available in one command at the start.
 - Do NOT treat an SSH remote, an SSH key, or working `git push` as API authentication. None of them can create an Issue.
 - Do NOT require `gh`. If a token is present, path 3c does the same job with `curl`.
 - Do NOT pass any label other than `uikit-v2` to `gh issue create` — one unknown label aborts the whole call and no Issue is created. Check the label exists first (3b) instead of guessing.
