@@ -90,8 +90,10 @@ const blur = (page: Page) =>
   page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 
 /**
- * Waits for the fonts and two frames: the fonts move the trigger,
- * and the popup follows it on the next frame.
+ * Waits for the fonts and two frames before a measurement or a pointer.
+ * The playground prints its props above the picker in PT Sans: once the font
+ * loads, the line changes height and moves the picker by a few pixels, and
+ * the popup follows its trigger on the next frame.
  */
 const settle = (page: Page) =>
   page.evaluate(async () => {
@@ -169,7 +171,7 @@ test.describe('ColorPicker Keyboard Focus', () => {
 
     await expect(input).toBeFocused();
     await expect(input).toHaveCSS('outline-style', 'solid');
-    await page.evaluate(() => document.fonts.ready);
+    await settle(page);
     await input.evaluate((node: HTMLInputElement) => {
       node.style.caretColor = 'transparent';
     });
@@ -300,6 +302,7 @@ test.describe('ColorPicker Measurements', () => {
         props={{ align: 'start' }}
       />
     );
+    await settle(page);
 
     const { trigger, dialog } = parts(page);
 
@@ -588,6 +591,7 @@ test.describe('ColorPicker Pointer', () => {
         props={{ value: '#00ff00' }}
       />
     );
+    await settle(page);
 
     const { hue, marker } = controls(page);
     const hueBox = await box(hue);
@@ -628,6 +632,7 @@ test.describe('ColorPicker Pointer', () => {
         props={{ value: '#800000' }}
       />
     );
+    await settle(page);
 
     const { range, dot } = controls(page);
     const rangeBox = await box(range);
@@ -677,6 +682,7 @@ test.describe('ColorPicker Touch', () => {
         props={{ isScrollable: true }}
       />
     );
+    await settle(page);
 
     const cdp = await page.context().newCDPSession(page);
     const { range } = controls(page);
@@ -736,6 +742,7 @@ test.describe('ColorPicker Touch', () => {
         props={{ isScrollable: true }}
       />
     );
+    await settle(page);
 
     const cdp = await page.context().newCDPSession(page);
     const rangeBox = await box(controls(page).range);
@@ -779,6 +786,7 @@ test.describe('ColorPicker Controlled Open', () => {
     await mount(
       <ColorPickerFieldPlaygroundItem appearance={appearance} props={{}} />
     );
+    await settle(page);
 
     const field = page.locator(`#${FIELD_ID}`);
     const reports = page.locator(`#${OPEN_REPORTS_ID}`);
