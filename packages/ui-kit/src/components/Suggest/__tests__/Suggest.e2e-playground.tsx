@@ -102,7 +102,9 @@ const SuggestExample = (props: SuggestTestProps) => {
   const fieldProps = {
     'aria-label': 'Company',
     'placeholder': 'Company',
-    'after': hasIcon ? <SettingsIcon width={20} height={20} /> : undefined,
+    'after': hasIcon ? (
+      <SettingsIcon width={20} height={20} color="var(--playwright-text)" />
+    ) : undefined,
     isDisabled,
     isInvalid,
     'invalidDescription': isInvalid ? 'Select a company' : undefined,
@@ -228,6 +230,16 @@ export const SuggestDisabledOnRequest = () => {
     </div>
   );
 };
+
+/**
+ * Shows how the browser itself leaves the last field of a page.
+ */
+export const PlainFields = () => (
+  <div style={{ margin: 24 }}>
+    <input aria-label="Previous" />
+    <input aria-label="Last" />
+  </div>
+);
 
 /**
  * Row with an error, whose button shows the options, and controls around

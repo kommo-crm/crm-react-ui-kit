@@ -16,7 +16,7 @@ import cx from 'classnames';
 import { isComposingKey } from '@ui-kit/components/Select/utils/isComposingKey';
 import { Spinner, SpinnerPrimaryTheme } from '@ui-kit/components/Spinner';
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
-import { isValidRenderValue, mergeRefs } from '@ui-kit/lib/utils';
+import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { getOptionId, useSuggestContext } from '../../Suggest.context';
 import { getTabStops } from '../../utils/controls';
@@ -83,7 +83,6 @@ export const useField = (
     isListPressRef,
     isFocusReturnRef,
     setFrame,
-    afterRef,
     scrollToOptionRef,
     setActiveIndex,
     open,
@@ -347,11 +346,7 @@ export const useField = (
       'readOnly': readOnly,
       'value': text,
       'isPlaceholderVisibleOnFocus': true,
-      'after': isValidRenderValue(endContent) ? (
-        <span ref={afterRef} className={s.after}>
-          {endContent}
-        </span>
-      ) : undefined,
+      'after': endContent,
       'role': 'combobox',
       'aria-expanded': hasOptions,
       'aria-controls': hasOptions ? listId : undefined,

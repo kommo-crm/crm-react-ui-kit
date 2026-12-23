@@ -103,7 +103,7 @@ const getCompletionNode = () =>
   document.querySelector('span[aria-hidden="true"]');
 
 const getCompletion = () =>
-  getCompletionNode()?.firstChild?.lastChild?.textContent;
+  getCompletionNode()?.lastChild?.lastChild?.textContent;
 
 const getFieldRoot = () => getField().closest('.field');
 
@@ -127,13 +127,20 @@ const dragOutOfField = async () => {
   fireEvent.click(document.body, { detail: 1 });
 };
 
-const notifyResize = () => {
+/**
+ * Without a target notifies all the observers that observe anything.
+ */
+const notifyResize = (target?: Element | null) => {
   const { calls, results } = jest.mocked(ResizeObserver).mock;
 
   calls.forEach(([notify], index) => {
     const observer: jest.Mocked<ResizeObserver> = results[index].value;
 
-    if (observer.observe.mock.calls.length > 0) {
+    if (
+      observer.observe.mock.calls.some(
+        ([element]) => !target || element === target
+      )
+    ) {
       notify([], observer);
     }
   });
@@ -142,12 +149,17 @@ const notifyResize = () => {
 /**
  * jsdom has neither a layout nor `DOMRect`.
  */
-const createRect = (top: number, height: number, width = 300): DOMRect => ({
-  x: 0,
+const createRect = (
+  top: number,
+  height: number,
+  width = 300,
+  left = 0
+): DOMRect => ({
+  x: left,
   y: top,
   top,
-  left: 0,
-  right: width,
+  left,
+  right: left + width,
   bottom: top + height,
   width,
   height,
@@ -1385,6 +1397,34 @@ describe('Suggest highlight and autocomplete', () => {
     expect(getCompletion()).toBeUndefined();
   });
 
+  it('should keep the completion in place with styles of the page for inputs', async () => {
+    render(
+      <div className="page">
+        <style>{'.page input { width: 100%; padding: 0 10px; }'}</style>
+        <Tree root={{ isAutocompleteEnabled: true }} />
+      </div>
+    );
+    await userEvent.tab();
+
+    expect(getField()).toHaveStyle({ width: '100%', padding: '0px 10px' });
+    expect(getCompletionNode()?.firstChild).toHaveStyle({
+      width: '0px',
+      padding: '0px',
+    });
+  });
+
+  it('should keep the completion out of the form', async () => {
+    render(
+      <form aria-label="Form">
+        <Tree root={{ isAutocompleteEnabled: true }} />
+      </form>
+    );
+    await userEvent.tab();
+
+    expect(getCompletion()).toBe('Northwind Traders');
+    expect(screen.getByRole<HTMLFormElement>('form').elements).toHaveLength(1);
+  });
+
   it('should show the placeholder in place of a completion that does not fit', async () => {
     const scrollWidth = jest
       .spyOn(Element.prototype, 'scrollWidth', 'get')
@@ -1404,7 +1444,7 @@ describe('Suggest highlight and autocomplete', () => {
      * The field gets wider while the completion is shown.
      */
     scrollWidth.mockReturnValue(100);
-    act(notifyResize);
+    act(() => notifyResize());
     expect(getCompletionNode()).toHaveStyle({ visibility: 'visible' });
     expect(getFieldRoot()).toHaveClass('completed');
 
@@ -1962,49 +2002,118 @@ describe('Suggest failed request', () => {
   });
 });
 
+it.each([0, ''])(
+  'should leave the text of the field in place with an empty icon %p',
+  (after) => {
+    render(
+      <Suggest theme={SuggestPrimaryTheme}>
+        <Suggest.Input
+          theme={InputLightTheme}
+          aria-label="Company"
+          after={after}
+        />
+      </Suggest>
+    );
+
+    expect(getField()).not.toHaveClass('has_after');
+  }
+);
+
 describe('Suggest width of the list', () => {
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
-  const mockRight = (element: Element | null, right: number) => {
+  const mockWidth = (element: Element | null, width: number, left = 0) => {
     if (!element) {
       throw new Error('The field has no such part');
     }
 
     jest
       .spyOn(element, 'getBoundingClientRect')
-      .mockReturnValue(createRect(0, 36, right));
+      .mockReturnValue(createRect(0, 36, width, left));
   };
 
   it('should follow the width of the field', async () => {
     renderSuggest();
-    mockRight(getField().parentElement, 300);
+    mockWidth(getField().parentElement, 300);
     await userEvent.tab();
     expect(queryPanel()).toHaveStyle({ width: '300px' });
 
-    mockRight(getField().parentElement, 200);
+    mockWidth(getField().parentElement, 200);
     await act(async () => notifyResize());
     expect(queryPanel()).toHaveStyle({ width: '200px' });
   });
 
-  it('should include the icon that InlineInput shows after its frame', async () => {
-    render(
-      <Suggest theme={SuggestPrimaryTheme}>
-        <Suggest.InlineInput
-          theme={InlineInputPrimaryTheme}
-          aria-label="Company"
-          after={<i>icon</i>}
-        />
-        <Suggest.List data-testid="panel">{renderItems(ITEMS)}</Suggest.List>
-      </Suggest>
-    );
-    mockRight(getField().parentElement, 275);
-    mockRight(screen.getByText('icon').parentElement, 300);
+  it('should be the same for a field beyond the start of the page', async () => {
+    renderSuggest();
+    mockWidth(getField().parentElement, 300, -380);
     await userEvent.tab();
 
     expect(queryPanel()).toHaveStyle({ width: '300px' });
   });
+
+  it('should follow the icon when the frame has a fixed width', async () => {
+    const renderTree = (isLoading: boolean) => (
+      <Suggest theme={SuggestPrimaryTheme} isLoading={isLoading}>
+        <Suggest.InlineInput
+          theme={InlineInputPrimaryTheme}
+          aria-label="Company"
+        />
+        <Suggest.List data-testid="panel">{renderItems(ITEMS)}</Suggest.List>
+      </Suggest>
+    );
+    let end = 325;
+
+    /**
+     * The spinner is a `span`, the frame is not.
+     */
+    jest
+      .spyOn(HTMLSpanElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(() => createRect(0, 36, end));
+
+    const { rerender } = render(renderTree(false));
+
+    mockWidth(getField().parentElement, 300);
+    await userEvent.tab();
+    expect(queryPanel()).toHaveStyle({ width: '300px' });
+
+    rerender(renderTree(true));
+    expect(queryPanel()).toHaveStyle({ width: '325px' });
+
+    end = 340;
+    await act(async () =>
+      notifyResize(getFieldRoot()?.querySelector('span.after'))
+    );
+    expect(queryPanel()).toHaveStyle({ width: '340px' });
+
+    rerender(renderTree(false));
+    expect(queryPanel()).toHaveStyle({ width: '300px' });
+  });
+
+  it.each([
+    ['an icon', <i key="icon">0</i>],
+    ['a zero', 0],
+  ])(
+    'should include %s that InlineInput shows after its frame',
+    async (_name, after) => {
+      render(
+        <Suggest theme={SuggestPrimaryTheme}>
+          <Suggest.InlineInput
+            theme={InlineInputPrimaryTheme}
+            aria-label="Company"
+            after={after}
+          />
+          <Suggest.List data-testid="panel">{renderItems(ITEMS)}</Suggest.List>
+        </Suggest>
+      );
+      mockWidth(getField().parentElement, 275);
+      mockWidth(getFieldRoot()?.querySelector('span.after') ?? null, 300);
+      await userEvent.tab();
+
+      expect(queryPanel()).toHaveStyle({ width: '300px' });
+    }
+  );
 });
 
 describe('Suggest controlled mode', () => {

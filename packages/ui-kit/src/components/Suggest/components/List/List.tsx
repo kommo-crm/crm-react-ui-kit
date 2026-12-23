@@ -88,7 +88,7 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
     inputRef,
     panelRef,
     frame,
-    afterRef,
+    after,
     isListPressRef,
     scrollToOptionRef,
     setList,
@@ -232,7 +232,7 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
     }
   });
 
-  const width = useFrameWidth(frame, afterRef, isShown);
+  const width = useFrameWidth(frame, after, isShown);
 
   /**
    * `Popup` measures the panel again on a new object.

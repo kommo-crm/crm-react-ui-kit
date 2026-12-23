@@ -4,7 +4,8 @@
 .completion {
   position: absolute;
 
-  display: block;
+  display: flex;
+  align-items: baseline;
   margin: 0;
 
   overflow: hidden;
@@ -16,6 +17,30 @@
   pointer-events: none;
 }
 
+/**
+ * Takes no width and only gives the baseline to the text.
+ */
+.strut {
+  flex: none;
+  box-sizing: border-box;
+
+  visibility: hidden;
+
+  font: inherit;
+}
+
+/**
+ * The margins keep a high line from moving the strut.
+ */
+.text {
+  flex: none;
+  padding: 0;
+  margin: -1em 0;
+
+  font: inherit;
+  color: inherit;
+}
+
 .typed {
   display: inline;
   padding: 0;
@@ -24,13 +49,4 @@
   visibility: hidden;
 
   font: inherit;
-}
-
-.text {
-  display: block;
-  padding: 0;
-  margin: 0;
-
-  font: inherit;
-  color: inherit;
 }

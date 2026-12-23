@@ -56,12 +56,12 @@ const SuggestRoot = (props: SuggestProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [frame, setFrame] = useState<HTMLElement | null>(null);
+  const [after, setAfter] = useState<HTMLElement | null>(null);
   const [list, setList] = useState(EMPTY_LIST);
 
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const afterRef = useRef<HTMLSpanElement>(null);
   const isListPressRef = useRef(false);
   const isFocusReturnRef = useRef(false);
   const scrollToOptionRef = useRef<((index: number) => void) | null>(null);
@@ -165,7 +165,8 @@ const SuggestRoot = (props: SuggestProps) => {
       panelRef={panelRef}
       frame={frame}
       setFrame={setFrame}
-      afterRef={afterRef}
+      after={after}
+      setAfter={setAfter}
       isListPressRef={isListPressRef}
       isFocusReturnRef={isFocusReturnRef}
       scrollToOptionRef={scrollToOptionRef}

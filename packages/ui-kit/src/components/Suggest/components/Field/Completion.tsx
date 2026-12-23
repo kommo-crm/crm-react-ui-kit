@@ -38,6 +38,19 @@ const COPIED_STYLES = [
 ] as const;
 
 /**
+ * The styles of the page for all inputs do not reach the strut: with a width
+ * or a padding of its own it would move the text.
+ */
+const STRUT_STYLE = {
+  width: 0,
+  minWidth: 0,
+  height: 'inherit',
+  padding: 0,
+  margin: 0,
+  border: 'none',
+} as const;
+
+/**
  * Shows the rest of the highlighted option after the typed text. `Input` has
  * no place for it, so it goes into the frame of the field through a portal and
  * takes the box and the font of the input.
@@ -49,7 +62,6 @@ export const Completion = (props: CompletionProps) => {
     useSuggestContext(fieldName);
 
   const ref = useRef<HTMLSpanElement>(null);
-  const textRef = useRef<HTMLSpanElement>(null);
 
   /**
    * The text of a field that has scrolled does not start at its left edge,
@@ -57,10 +69,9 @@ export const Completion = (props: CompletionProps) => {
    */
   const place = useLatestCallback(() => {
     const node = ref.current;
-    const textNode = textRef.current;
     const input = inputRef.current;
 
-    if (!node || !textNode || !input) {
+    if (!node || !input) {
       return;
     }
 
@@ -79,10 +90,6 @@ export const Completion = (props: CompletionProps) => {
 
     const isFit = node.scrollWidth <= node.clientWidth;
 
-    /**
-     * The browser centers the text of an input by whole pixels, rounded up.
-     */
-    textNode.style.marginTop = `${Math.ceil((offsetHeight - textNode.offsetHeight) / 2)}px`;
     node.style.visibility = isFit ? 'visible' : 'hidden';
     onFitChange(isFit);
   });
@@ -113,7 +120,19 @@ export const Completion = (props: CompletionProps) => {
       aria-hidden="true"
       className={cx(s.completion, themeClassName)}
     >
-      <span ref={textRef} className={s.text}>
+      {/**
+       * The browser sets the baseline of an empty input as in the field: each
+       * one rounds the center in its own way.
+       */}
+      <input
+        className={s.strut}
+        style={STRUT_STYLE}
+        form=""
+        tabIndex={-1}
+        readOnly
+        value=""
+      />
+      <span className={s.text}>
         <span className={s.typed}>{text}</span>
         {completion}
       </span>

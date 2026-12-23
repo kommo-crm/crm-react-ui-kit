@@ -1,4 +1,4 @@
-import { type RefObject, useLayoutEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 
 /**
  * Returns the width of the field while the list is shown: from the start of its
@@ -6,7 +6,7 @@ import { type RefObject, useLayoutEffect, useState } from 'react';
  */
 export const useFrameWidth = (
   frame: HTMLElement | null,
-  afterRef: RefObject<HTMLElement>,
+  after: HTMLElement | null,
   isShown: boolean
 ) => {
   const [width, setWidth] = useState(0);
@@ -16,15 +16,13 @@ export const useFrameWidth = (
       return undefined;
     }
 
-    /**
-     * The frame gets narrower when the icon appears, so it is enough to
-     * observe the frame.
-     */
     const measure = () => {
       const { left, right } = frame.getBoundingClientRect();
-      const after = afterRef.current?.getBoundingClientRect();
+      const end = after
+        ? Math.max(right, after.getBoundingClientRect().right)
+        : right;
 
-      setWidth(Math.max(right, after?.right ?? 0) - left);
+      setWidth(end - left);
     };
 
     measure();
@@ -33,8 +31,12 @@ export const useFrameWidth = (
 
     observer.observe(frame);
 
+    if (after) {
+      observer.observe(after);
+    }
+
     return () => observer.disconnect();
-  }, [frame, afterRef, isShown]);
+  }, [frame, after, isShown]);
 
   return width;
 };

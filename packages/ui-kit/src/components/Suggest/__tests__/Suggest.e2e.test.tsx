@@ -18,6 +18,7 @@ import {
   VALUE_TEST_ID,
 } from './Suggest.e2e-constants';
 import {
+  PlainFields,
   SuggestDisabledOnRequest,
   SuggestPlaygroundItem,
   SuggestRetry,
@@ -156,10 +157,18 @@ test.describe('Suggest', () => {
             props={{ hasGroups: true, titleColor }}
           />
         );
+        test.skip(
+          !(await page.evaluate(() => matchMedia('(hover: hover)').matches)),
+          'The browser has no mouse here, so the title has no hover'
+        );
         await getField(page).click();
-        await page
-          .getByText(titleColor ? 'Leads' : 'Contact', { exact: true })
-          .hover();
+
+        const title = getList(page).locator(
+          `[title="${titleColor ? 'Leads' : 'Contact'}"]`
+        );
+
+        await title.hover();
+        await expect(title).toHaveCSS('background-image', /linear-gradient/);
         await expectScreenshotClippedToContent();
       }
     );
@@ -464,10 +473,12 @@ test.describe('Suggest Behaviour', () => {
           props={{ ...props, state, hasIcon: state === undefined }}
         />
       );
-      await waitForFrames(page);
-
-      expect((await getBox(getFrame(page))).width).toBeLessThan(200);
-      expect((await getBox(getList(page))).width).toBe(200);
+      await expect
+        .poll(async () => (await getBox(getFrame(page))).width)
+        .toBeLessThan(200);
+      await expect
+        .poll(async () => (await getBox(getList(page))).width)
+        .toBe(200);
     });
   }
 
@@ -782,8 +793,13 @@ test.describe('Suggest Behaviour', () => {
     await expect(getField(page)).toHaveValue('Contoso');
   });
 
-  for (const field of ['input', 'inline'] as const) {
-    test(`the completion of ${field} continues the typed text`, async ({
+  for (const [field, text] of [
+    ['input', 'Nor'],
+    ['input', ''],
+    ['inline', 'Nor'],
+    ['inline', ''],
+  ] as const) {
+    test(`the completion of ${field} continues the text: "${text}"`, async ({
       mount,
       page,
       appearance,
@@ -795,7 +811,7 @@ test.describe('Suggest Behaviour', () => {
         />
       );
       await getField(page).click();
-      await page.keyboard.type('Nor');
+      await page.keyboard.type(text);
 
       const getClip = async () => {
         const { x, y, height } = await getBox(getField(page));
@@ -903,11 +919,33 @@ test.describe('Suggest Behaviour', () => {
     );
   });
 
+  /**
+   * Firefox can keep the last field as the active element of the page after
+   * the focus has gone to the browser.
+   */
+  const isActive = (field: ReturnType<typeof getField>) =>
+    field.evaluate(
+      (node) => node === document.activeElement && document.hasFocus()
+    );
+
   for (const hasNext of [true, false]) {
     test(`Tab goes through the row with an error ${hasNext ? 'to the next field' : 'and leaves the last field'}`, async ({
       mount,
       page,
     }) => {
+      let isLastActive = false;
+
+      if (!hasNext) {
+        const plain = await mount(<PlainFields />);
+        const last = page.getByRole('textbox', { name: 'Last' });
+
+        await last.click();
+        await page.keyboard.press('Tab');
+        await waitForFrames(page);
+        isLastActive = await isActive(last);
+        await plain.unmount();
+      }
+
       await mount(<SuggestRetry hasNext={hasNext} />);
       await getField(page).click();
 
@@ -924,10 +962,12 @@ test.describe('Suggest Behaviour', () => {
       await page.keyboard.press('Tab');
       await page.keyboard.press('Tab');
       await expect(getList(page)).toHaveCount(0);
-      await expect(getField(page)).not.toBeFocused();
 
       if (hasNext) {
         await expect(page.getByTestId(NEXT_TEST_ID)).toBeFocused();
+      } else {
+        await waitForFrames(page);
+        expect(await isActive(getField(page))).toBe(isLastActive);
       }
     });
   }
