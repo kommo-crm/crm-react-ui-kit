@@ -2,18 +2,12 @@ import React from 'react';
 
 import { type PillThemeType } from './Pill.themes';
 
-/**
- * `ref`, `className`, `style` and the rest attributes go to the root `<span>`.
- * `title` replaces the tooltip taken from the text, an empty `title` removes it.
- */
-export interface PillProps extends React.ComponentPropsWithoutRef<'span'> {
+interface PillOwnProps {
   /**
-   * Object with CSS properties of the theme. Sizes: `PillPrimaryTheme` (24 px) and
-   * `PillPrimarySmallTheme` (20 px). A tag color is set by overriding
-   * `--crm-ui-kit-pill-border-color` and `--crm-ui-kit-pill-background-color`.
-   * Every new theme object adds a `<style>` element with its values as is:
-   * create the theme of a color once and check a color from data first, for
-   * example with `/^[\da-f]{6}$/i`.
+   * Object with CSS properties of the theme. It sets the size and the default
+   * colors: `PillPrimaryTheme` (24 px) and `PillPrimarySmallTheme` (20 px).
+   * A solid background of `backgroundColor` or another opacity is a theme of the
+   * consumer with its own `--crm-ui-kit-pill-background-opacity`.
    */
   theme: PillThemeType;
   /**
@@ -23,15 +17,69 @@ export interface PillProps extends React.ComponentPropsWithoutRef<'span'> {
    */
   children?: React.ReactNode;
   /**
+   * Background color, any CSS color, such as the color of a tag as is. It is
+   * drawn with the opacity of the theme, 0.3 in the themes of the kit, and the
+   * background of the page shows through it. An empty string or no value
+   * gives the solid background of the theme.
+   */
+  backgroundColor?: string;
+  /**
+   * Text color, any CSS color. An empty string or no value gives the text
+   * color of the theme. That one is light in the alternative appearance, so a
+   * light `backgroundColor` needs `color` too.
+   */
+  color?: string;
+  /**
+   * Border color, any CSS color. `transparent` hides the border and keeps the
+   * size. An empty string or no value gives the border color of the theme.
+   * The borders of Focus and Invalid are drawn over it.
+   */
+  borderColor?: string;
+  /**
    * Shows that the value did not pass validation.
    *
    * @default false
    */
   isInvalid?: boolean;
   /**
-   * Shows the pill of a disabled field. Changes the look only.
+   * Shows the pill of a disabled field. A button also gets the native
+   * `disabled` and does not react to a click; a `<span>` changes the look only.
    *
    * @default false
    */
   isDisabled?: boolean;
 }
+
+/**
+ * `ref`, `className`, `style` and the rest attributes go to the root `<span>`.
+ * `title` replaces the tooltip taken from the text, an empty `title` removes it.
+ * `style` is stronger than the color props.
+ */
+interface PillSpanProps
+  extends PillOwnProps,
+    Omit<React.ComponentPropsWithoutRef<'span'>, keyof PillOwnProps> {
+  /**
+   * Tag of the root: `button` for a pill that reacts to a click.
+   *
+   * @default span
+   */
+  as?: 'span';
+}
+
+/**
+ * `ref`, `className`, `style` and the rest attributes go to the root `<button>`.
+ * It has `type="button"` by default, `isDisabled` sets its `disabled`.
+ */
+interface PillButtonProps
+  extends PillOwnProps,
+    Omit<
+      React.ComponentPropsWithoutRef<'button'>,
+      keyof PillOwnProps | 'disabled'
+    > {
+  /**
+   * Tag of the root: `button` for a pill that reacts to a click.
+   */
+  as: 'button';
+}
+
+export type PillProps = PillSpanProps | PillButtonProps;

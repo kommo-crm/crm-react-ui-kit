@@ -29,6 +29,39 @@
   }
 }
 
+/* Resets the margin and the cursor of the browser: the rest is set by `.pill`. */
+.button {
+  margin: 0;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+/*
+ * `backgroundColor` is a layer under the text: `opacity` works in the browsers of the
+ * core, `color-mix()` does not. The layer goes under the border, so it fills
+ * a transparent border too. The label is painted over it: both are positioned,
+ * and the label comes later.
+ */
+.tinted {
+  position: relative;
+  background-color: transparent;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: calc(-1 * var(--crm-ui-kit-pill-border-width));
+    right: calc(-1 * var(--crm-ui-kit-pill-border-width));
+    bottom: calc(-1 * var(--crm-ui-kit-pill-border-width));
+    left: calc(-1 * var(--crm-ui-kit-pill-border-width));
+    border-radius: inherit;
+    background-color: var(--crm-ui-kit-pill-background-color);
+    opacity: var(--crm-ui-kit-pill-background-opacity);
+  }
+}
+
 /* One class: `.pill:focus` is stronger, so Focus wins over Invalid. */
 .invalid {
   border-color: var(--crm-ui-kit-pill-invalid-border-color);
@@ -39,6 +72,8 @@
 }
 
 .label {
+  position: relative;
+
   /* A rule of the page for `span` or `*` is stronger than inheritance. */
   font: inherit;
   color: inherit;

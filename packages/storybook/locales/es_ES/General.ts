@@ -220,4 +220,5 @@ export default {
    * Pill
    */
   'Focus on click': 'Foco al hacer clic',
+  'Tag color': 'Color de la etiqueta',
 };

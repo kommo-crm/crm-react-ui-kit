@@ -220,4 +220,5 @@ export default {
    * Pill
    */
   'Focus on click': 'Focus on click',
+  'Tag color': 'Tag color',
 };

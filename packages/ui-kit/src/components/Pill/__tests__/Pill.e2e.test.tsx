@@ -30,22 +30,41 @@ const TEST_ID = 'pill';
  */
 const FOCUS: PillTestProps = { id: FOCUSABLE_ELEMENT_ID, tabIndex: -1 };
 
-const VipTagTheme: PillThemeType = {
-  ...PillPrimarySmallTheme,
-  '--crm-ui-kit-pill-border-color': '#10599D',
-  '--crm-ui-kit-pill-background-color':
-    'color-mix(in srgb, #10599D 30%, var(--crm-ui-kit-palette-background-primary))',
+const VIP_TAG: PillTestProps = {
+  backgroundColor: '#10599D',
+  borderColor: '#10599D',
 };
 
 /**
  * Its border differs from the focused one: the VIP border is close to it.
  */
-const PartnerTagTheme: PillThemeType = {
-  ...PillPrimarySmallTheme,
-  '--crm-ui-kit-pill-border-color': '#6A0F49',
-  '--crm-ui-kit-pill-background-color':
-    'color-mix(in srgb, #6A0F49 30%, var(--crm-ui-kit-palette-background-primary))',
+const PARTNER_TAG: PillTestProps = {
+  backgroundColor: '#6A0F49',
+  borderColor: '#6A0F49',
 };
+
+/**
+ * A solid background without a border, as a channel of the AI agent: a theme
+ * of the consumer with its own opacity.
+ */
+const SolidTheme: PillThemeType = {
+  ...PillPrimarySmallTheme,
+  '--crm-ui-kit-pill-background-opacity': '1',
+};
+
+const CHANNEL_TAG: PillTestProps = {
+  backgroundColor: '#C1E0FF',
+  color: '#363B44',
+  borderColor: 'transparent',
+};
+
+/**
+ * The button has the geometry of the `<span>`: the names keep the existing cases.
+ */
+const TAGS: Array<[string, PillTestProps]> = [
+  ['', {}],
+  [' button', { as: 'button' }],
+];
 
 const THEMES: Array<[PillThemeName, PillThemeType]> = [
   ['PillPrimaryTheme', PillPrimaryTheme],
@@ -81,14 +100,7 @@ const COLORS = {
 const FOCUSED_BORDER = 'rgb(19, 117, 171)';
 const INVALID_BORDER = 'rgb(243, 117, 117)';
 const TAG_BORDER = 'rgb(16, 89, 157)';
-/**
- * 30% of the VIP color mixed with the background.
- * Browsers round the last digits differently.
- */
-const TAG_BACKGROUND = {
-  [Appearance.DEFAULT]: /^color\(srgb 0\.7188\d* 0\.8047\d* 0\.8847\d*\)$/,
-  [Appearance.ALTERNATIVE]: /^color\(srgb 0\.0764\d* 0\.2364\d* 0\.3686\d*\)$/,
-};
+const TRANSPARENT = 'rgba(0, 0, 0, 0)';
 
 /**
  * 1px of the border and 5px of the padding.
@@ -121,12 +133,23 @@ const stateCases: Array<[string, PillTestProps]> = [
   ['disabled focus', { ...FOCUS, isDisabled: true }],
   ['disabled invalid', { isDisabled: true, isInvalid: true }],
   ['empty', { children: '' }],
+  ['button', { as: 'button' }],
+  ['button disabled', { as: 'button', isDisabled: true }],
 ];
 
 const tagCases: Array<[string, PillThemeType, PillTestProps]> = [
-  ['vip', VipTagTheme, { children: 'VIP' }],
-  ['partner focus', PartnerTagTheme, { ...FOCUS, children: 'Partner' }],
-  ['vip invalid', VipTagTheme, { children: 'VIP', isInvalid: true }],
+  ['vip', PillPrimarySmallTheme, { ...VIP_TAG, children: 'VIP' }],
+  [
+    'partner focus',
+    PillPrimarySmallTheme,
+    { ...PARTNER_TAG, ...FOCUS, children: 'Partner' },
+  ],
+  [
+    'vip invalid',
+    PillPrimarySmallTheme,
+    { ...VIP_TAG, children: 'VIP', isInvalid: true },
+  ],
+  ['channel', SolidTheme, { ...CHANNEL_TAG, children: 'WhatsApp' }],
 ];
 
 /**
@@ -153,9 +176,19 @@ const borderCases: Array<[string, PillThemeType, PillTestProps, string]> = [
     { isDisabled: true, isInvalid: true },
     INVALID_BORDER,
   ],
-  ['tag', VipTagTheme, {}, TAG_BORDER],
-  ['tag focus', VipTagTheme, FOCUS, FOCUSED_BORDER],
-  ['tag invalid', VipTagTheme, { isInvalid: true }, INVALID_BORDER],
+  ['tag', PillPrimarySmallTheme, VIP_TAG, TAG_BORDER],
+  [
+    'tag focus',
+    PillPrimarySmallTheme,
+    { ...VIP_TAG, ...FOCUS },
+    FOCUSED_BORDER,
+  ],
+  [
+    'tag invalid',
+    PillPrimarySmallTheme,
+    { ...VIP_TAG, isInvalid: true },
+    INVALID_BORDER,
+  ],
 ];
 
 /**
@@ -272,43 +305,53 @@ test.describe('Pill Measurements', () => {
       await expect(pill.locator('span')).toHaveCSS('color', colors.text);
     });
 
-    test(`geometry ${themeName}`, async ({ mount, page, appearance }) => {
-      await mount(
-        <PillPlaygroundItem appearance={appearance} props={{}} theme={theme} />
-      );
+    for (const [tagName, tagProps] of TAGS) {
+      test(`geometry${tagName} ${themeName}`, async ({
+        mount,
+        page,
+        appearance,
+      }) => {
+        await mount(
+          <PillPlaygroundItem
+            appearance={appearance}
+            props={tagProps}
+            theme={theme}
+          />
+        );
 
-      const pill = page.getByTestId(TEST_ID);
-      const label = pill.locator('span');
-      const { height, paddingTop } = SIZES[themeName];
-      const { fontSize, lineHeight } = FONTS[themeName];
+        const pill = page.getByTestId(TEST_ID);
+        const label = pill.locator('span');
+        const { height, paddingTop } = SIZES[themeName];
+        const { fontSize, lineHeight } = FONTS[themeName];
 
-      await expect(pill).toHaveCSS('border-top-width', '1px');
-      await expect(pill).toHaveCSS('border-top-left-radius', '4px');
-      await expect(pill).toHaveCSS('padding-top', `${paddingTop}px`);
-      await expect(pill).toHaveCSS('padding-left', '5px');
-      await expect(label).toHaveCSS('font-size', fontSize);
-      await expect(label).toHaveCSS('line-height', lineHeight);
-      await expect(label).toHaveCSS('font-weight', '400');
+        await expect(pill).toHaveCSS('border-top-width', '1px');
+        await expect(pill).toHaveCSS('border-top-left-radius', '4px');
+        await expect(pill).toHaveCSS('padding-top', `${paddingTop}px`);
+        await expect(pill).toHaveCSS('padding-left', '5px');
+        await expect(label).toHaveCSS('font-size', fontSize);
+        await expect(label).toHaveCSS('line-height', lineHeight);
+        await expect(label).toHaveCSS('font-weight', '400');
 
-      const offsets = await pill.evaluate((node) => {
-        const root = node.getBoundingClientRect();
-        const text = node.firstElementChild!.getBoundingClientRect();
+        const offsets = await pill.evaluate((node) => {
+          const root = node.getBoundingClientRect();
+          const text = node.firstElementChild!.getBoundingClientRect();
 
-        return {
-          height: root.height,
-          left: text.left - root.left,
-          right: root.right - text.right,
-          top: text.top - root.top,
-          bottom: root.bottom - text.bottom,
-        };
+          return {
+            height: root.height,
+            left: text.left - root.left,
+            right: root.right - text.right,
+            top: text.top - root.top,
+            bottom: root.bottom - text.bottom,
+          };
+        });
+
+        expect(offsets.height).toBe(height);
+        expect(offsets.left).toBeCloseTo(TEXT_OFFSET, 1);
+        expect(offsets.right).toBeCloseTo(TEXT_OFFSET, 1);
+        expect(offsets.top).toBeCloseTo(1 + paddingTop, 1);
+        expect(offsets.bottom).toBeCloseTo(1 + paddingTop, 1);
       });
-
-      expect(offsets.height).toBe(height);
-      expect(offsets.left).toBeCloseTo(TEXT_OFFSET, 1);
-      expect(offsets.right).toBeCloseTo(TEXT_OFFSET, 1);
-      expect(offsets.top).toBeCloseTo(1 + paddingTop, 1);
-      expect(offsets.bottom).toBeCloseTo(1 + paddingTop, 1);
-    });
+    }
 
     test(`parent with a scroll ${themeName}`, async ({
       mount,
@@ -366,16 +409,85 @@ test.describe('Pill Measurements', () => {
     await mount(
       <PillPlaygroundItem
         appearance={appearance}
-        props={{ children: 'VIP' }}
-        theme={VipTagTheme}
+        props={{ ...VIP_TAG, children: 'VIP' }}
+        theme={PillPrimarySmallTheme}
+      />
+    );
+
+    const pill = page.getByTestId(TEST_ID);
+    const layer = await pill.evaluate((node) => {
+      const { backgroundColor, opacity, top, left } = getComputedStyle(
+        node,
+        '::before'
+      );
+
+      return { backgroundColor, opacity, top, left };
+    });
+
+    await expect(pill).toHaveCSS('background-color', TRANSPARENT);
+    await expect(pill.locator('span')).toHaveCSS(
+      'color',
+      COLORS[appearance].text
+    );
+    expect(layer).toEqual({
+      backgroundColor: TAG_BORDER,
+      opacity: '0.3',
+      top: '-1px',
+      left: '-1px',
+    });
+  });
+
+  test('text color', async ({ mount, page, appearance }) => {
+    await mount(
+      <PillPlaygroundItem
+        appearance={appearance}
+        props={CHANNEL_TAG}
+        theme={SolidTheme}
       />
     );
 
     const pill = page.getByTestId(TEST_ID);
 
+    await expect(pill.locator('span')).toHaveCSS('color', 'rgb(54, 59, 68)');
+    await expect(pill).toHaveCSS('border-top-color', TRANSPARENT);
+  });
+
+  test('empty color props', async ({ mount, page, appearance }) => {
+    await mount(
+      <PillPlaygroundItem
+        appearance={appearance}
+        props={{ backgroundColor: '', color: '', borderColor: '' }}
+        theme={PillPrimaryTheme}
+      />
+    );
+
+    const pill = page.getByTestId(TEST_ID);
+    const colors = COLORS[appearance];
+
+    await expect(pill).toHaveCSS('background-color', colors.background);
+    await expect(pill).toHaveCSS('border-top-color', colors.border);
+    await expect(pill.locator('span')).toHaveCSS('color', colors.text);
+    expect(
+      await pill.evaluate((node) => getComputedStyle(node, '::before').content)
+    ).toBe('none');
+  });
+
+  test('button', async ({ mount, page, appearance }) => {
+    await mount(
+      <PillPlaygroundItem
+        appearance={appearance}
+        props={{ as: 'button' }}
+        theme={PillPrimaryTheme}
+      />
+    );
+
+    const pill = page.getByTestId(TEST_ID);
+
+    await expect(pill).toHaveCSS('margin-top', '0px');
+    await expect(pill).toHaveCSS('cursor', 'pointer');
     await expect(pill).toHaveCSS(
       'background-color',
-      TAG_BACKGROUND[appearance]
+      COLORS[appearance].background
     );
     await expect(pill.locator('span')).toHaveCSS(
       'color',

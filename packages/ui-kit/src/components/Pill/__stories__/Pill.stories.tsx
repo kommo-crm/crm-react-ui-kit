@@ -64,6 +64,10 @@ const meta = {
       mapping: themeMap,
     },
     children: { control: 'text' },
+    as: { control: 'select', options: ['span', 'button'] },
+    backgroundColor: { control: 'color' },
+    color: { control: 'color' },
+    borderColor: { control: 'color' },
   },
   args: {
     theme: PillPrimaryTheme,
@@ -91,11 +95,35 @@ export const Primary: Story = {
 };
 
 /**
+ * The color of a tag goes to `backgroundColor` and `borderColor` as is: the theme draws
+ * `backgroundColor` with the opacity 0.3.
+ */
+export const TagColor: Story = {
+  args: {
+    theme: PillPrimarySmallTheme,
+    backgroundColor: '#10599D',
+    borderColor: '#10599D',
+  },
+  parameters: {
+    docs: {
+      source: {
+        language: 'tsx',
+        code: `import { Pill, PillPrimarySmallTheme } from '@kommo-crm/crm-react-ui-kit/Pill';
+
+<Pill theme={PillPrimarySmallTheme} backgroundColor="#10599D" borderColor="#10599D">
+  ${i18n.t('Value')}
+</Pill>`,
+      },
+    },
+  },
+};
+
+/**
  * One element of a page has focus at a time: the story focuses the pill of
  * the first row, the one of the second row gets focus on a click.
  */
 export const States: Story = {
-  parameters: { controls: { exclude: /^(theme|is.*)$/ } },
+  parameters: { controls: { exclude: /^(theme|as|is.*)$/ } },
   render: (props) => (
     <div style={COLUMN_STYLE}>
       {renderStates({ ...props, theme: PillPrimaryTheme })}
