@@ -12,6 +12,8 @@ import { Label, LabelTheme } from '@ui-kit/components/Label';
 import { type SelectItem } from '@ui-kit/components/Select';
 import { type SelectFilter } from '@ui-kit/components/Select/Select.types';
 
+import { type SearchFilterProps } from '@ui-kit/components/Search';
+
 import {
   CheckboxesDropdown,
   type CheckboxesDropdownProps,
@@ -35,6 +37,12 @@ const CITIES: SelectItem[] = [
   { value: 'ch', option: 'Chicago' },
 ];
 
+/**
+ * Matches the options whose text contains the query, case-insensitive.
+ */
+const containsFilter: SelectFilter = (query) => (item) =>
+  String(item.option).toLowerCase().includes(query.toLowerCase());
+
 const wait = (ms: number) => {
   act(() => {
     jest.advanceTimersByTime(ms);
@@ -57,6 +65,11 @@ const setupUser = () => {
     delay: null,
   });
 };
+
+/**
+ * Search props of the dropdown that the tests vary.
+ */
+type SearchPartProps = SearchFilterProps<SelectFilter>;
 
 const VALUE_LABELS = {
   none: 'None selected',
@@ -83,8 +96,11 @@ const renderItems = (items = CITIES) => {
   ));
 };
 
-const renderSearch = (filter?: SelectFilter | null) => (
-  <CheckboxesDropdown.Search filter={filter}>
+const renderSearch = (
+  filter?: SelectFilter | null,
+  search?: SearchPartProps
+) => (
+  <CheckboxesDropdown.Search {...(search ?? { filter })}>
     <CheckboxesDropdown.SearchIcon />
     <CheckboxesDropdown.SearchInput aria-label="Search" />
     <CheckboxesDropdown.SearchClear />
@@ -96,6 +112,7 @@ interface DropdownProps
   options?: ReactNode;
   hasSearch?: boolean;
   filter?: SelectFilter | null;
+  search?: SearchPartProps;
   maxVisibleValues?: number;
   hasLoadMore?: boolean;
 }
@@ -105,6 +122,7 @@ const Dropdown = (props: DropdownProps) => {
     options = renderItems(),
     hasSearch = true,
     filter,
+    search,
     maxVisibleValues,
     hasLoadMore = false,
     ...rest
@@ -127,7 +145,7 @@ const Dropdown = (props: DropdownProps) => {
         <CheckboxesDropdown.Arrow />
       </CheckboxesDropdown.Button>
       <CheckboxesDropdown.List>
-        {hasSearch && renderSearch(filter)}
+        {hasSearch && renderSearch(filter, search)}
         <CheckboxesDropdown.Options onLoadMore={onLoadMore}>
           <CheckboxesDropdown.SelectAllItem>
             <CheckboxesDropdown.CheckboxSelectAll theme={CheckboxLightTheme} />
@@ -908,6 +926,72 @@ describe('CheckboxesDropdown', () => {
 
       expect(screen.queryByText('Select all')).not.toBeInTheDocument();
       expect(screen.getAllByRole('option')).toHaveLength(CITIES.length);
+    });
+  });
+
+  describe('search', () => {
+    it('should filter the options on each key without a pause', async () => {
+      const user = setupUser();
+
+      render(<Dropdown isDefaultOpen />);
+
+      await user.type(screen.getByRole('combobox'), 'chi');
+
+      expect(screen.getAllByRole('option')).toHaveLength(1);
+      expect(getOption('Chicago')).toBeInTheDocument();
+    });
+
+    it('should call onSearch after searchDelay and keep the filter instant', async () => {
+      const user = setupUser();
+      const onSearch = jest.fn();
+
+      render(
+        <Dropdown
+          isDefaultOpen
+          search={{ onSearch, filter: containsFilter, searchDelay: 300 }}
+        />
+      );
+
+      await user.type(screen.getByRole('combobox'), 'chi');
+
+      expect(screen.getAllByRole('option')).toHaveLength(1);
+      expect(onSearch).not.toHaveBeenCalledWith('chi');
+
+      wait(300);
+
+      expect(onSearch).toHaveBeenLastCalledWith('chi');
+    });
+
+    it('should keep the select all row until onSearch gets the query with filter={null}', async () => {
+      const user = setupUser();
+      const onSearch = jest.fn();
+
+      render(
+        <Dropdown
+          isDefaultOpen
+          search={{ onSearch, filter: null, searchDelay: 300 }}
+        />
+      );
+
+      await user.type(screen.getByRole('combobox'), 'chi');
+
+      expect(screen.getByText('Select all')).toBeInTheDocument();
+
+      wait(300);
+
+      expect(screen.queryByText('Select all')).not.toBeInTheDocument();
+    });
+
+    it('should call onSearch on each key without searchDelay', async () => {
+      const user = setupUser();
+      const onSearch = jest.fn();
+
+      render(<Dropdown isDefaultOpen search={{ onSearch, filter: null }} />);
+
+      await user.type(screen.getByRole('combobox'), 'ch');
+
+      expect(onSearch).toHaveBeenNthCalledWith(1, 'c');
+      expect(onSearch).toHaveBeenNthCalledWith(2, 'ch');
     });
   });
 

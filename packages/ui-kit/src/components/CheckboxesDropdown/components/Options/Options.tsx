@@ -53,7 +53,7 @@ const SelectAllSlot = ({
  * Search state of a panel without a search field: the Select options part
  * then renders a listbox of options, as with a field, and shows them all.
  */
-const NO_SEARCH: SelectSearchState = { query: '', filter: null };
+const NO_SEARCH: SelectSearchState = { query: '', listQuery: '', filter: null };
 
 const isSelectAllRow = (
   row: React.ReactNode
@@ -68,7 +68,11 @@ export const Options = forwardRef<El, OptionsProps>((props, ref) => {
   const { hoveredIndex } = useSelectContext(DISPLAY_NAME);
   const { listId } = useContentPart(DISPLAY_NAME);
 
-  const hasQuery = Boolean(searchState?.query);
+  /**
+   * The row set follows the query of the options shown: with `filter={null}`
+   * it changes when `onSearch` gets the query, as the highlight does.
+   */
+  const hasQuery = Boolean(searchState?.listQuery);
 
   /**
    * Without a search field the listbox holds the focus and points

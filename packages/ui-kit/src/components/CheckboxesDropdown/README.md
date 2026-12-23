@@ -131,7 +131,7 @@ The kit has no texts of its own: the consumer passes every text, the names of th
 | `Value`                           | `button`       | `labels: { none, all, more: (count) => ReactNode }`, `maxVisibleValues` (`5`), attributes of `button`         |
 | `Arrow`                           | `span`         | `children` — own icon                                                                                         |
 | `List`                            | panel `div`    | `children`, `container`, `className`; no `ref`                                                                |
-| `Search`                          | `div`          | `value`, `onChange`, `onSearch`, `filter` — as in `Select.Search`                                             |
+| `Search`                          | `div`          | `value`, `onChange`, `onSearch`, `filter` (required with `onSearch`), `searchDelay` — as in `Select.Search`   |
 | `Options`                         | `ul`           | `children`, `onLoadMore`                                                                                      |
 | `SelectAllItem`                   | `li`           | `children`                                                                                                    |
 | `SelectAllOption`                 | `span`         | `labels: { selectAll, selectNone }`, the props of `Option`                                                    |
