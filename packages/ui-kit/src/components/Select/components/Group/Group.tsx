@@ -35,10 +35,12 @@ export const SelectGroup = forwardRef<HTMLLIElement, SelectGroupProps>(
       );
     }
 
-    const { index, options, isListbox, onTitleClick } = slot;
+    const { index, options, isListbox, groupsCount, onTitleClick } = slot;
+    const isStack = slot.stickyTitles === 'stack';
 
     const titleStyle: CrmUiKitCSSProperties = {
       '--crm-ui-kit-option-group-index': String(index),
+      '--crm-ui-kit-option-groups-count': String(groupsCount),
     };
 
     /**
@@ -71,14 +73,18 @@ export const SelectGroup = forwardRef<HTMLLIElement, SelectGroupProps>(
         <li
           {...itemProps}
           ref={ref}
-          className={cx(s.group, themeClassName, className)}
+          className={cx(
+            { [s.group_stack]: isStack },
+            themeClassName,
+            className
+          )}
         >
           <div
             ref={titleRef}
             id={titleId}
             role="presentation"
-            className={s.title}
-            style={titleStyle}
+            className={cx(s.title, isStack ? s.title_stack : s.title_single)}
+            style={isStack ? titleStyle : undefined}
             title={title}
             onMouseDown={handleTitleMouseDown}
           >

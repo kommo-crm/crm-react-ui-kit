@@ -13,6 +13,10 @@ export const GROUP_SELECT_CLASS_NAME = 'e2e-select-group';
 export const OWN_THEME_FONT = 'Georgia';
 
 export interface SelectGroupTestProps {
+  /**
+   * Default – `stack`: the caption of a snapshot shows only the props of its case.
+   */
+  stickyTitles?: 'single' | 'stack';
   groupsCount?: number;
   optionsCount?: number;
   isClosed?: boolean;

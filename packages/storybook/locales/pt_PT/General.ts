@@ -242,6 +242,12 @@ export default {
   'Field': 'Campo',
   'No field selected': 'Nenhum campo selecionado',
   'Long group title': 'Campos do contato vinculado ao lead',
+  'Groups': 'Grupos',
+  'Sticky Group Titles': 'Títulos de grupo fixos',
+  'Stacked Group Titles': 'Títulos de grupo empilhados',
+  'Groups Without Search': 'Grupos sem pesquisa',
+  'Option Before Groups': 'Opção antes dos grupos',
+  'Long Group Titles': 'Títulos de grupo longos',
 
   /**
    * ScrollArea

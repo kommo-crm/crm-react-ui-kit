@@ -63,7 +63,10 @@ Place `Select.EmptyValueItem` directly inside `Select.Options` to offer a select
 
 ## Groups of options
 
-Wrap options in `Select.Group` to show them under a title. While the list scrolls, up to four titles stay in view: the current group at the top and the next ones at the bottom. A click on a title scrolls the list to its group.
+Wrap options in `Select.Group` to show them under a title. A click on a title scrolls the list to its group. `stickyTitles` of `Select.Options` sets the titles that stay in view while the list scrolls:
+
+- `single`, the default: only the title of the current group, at the top. The next title pushes it out.
+- `stack`: all titles. The passed ones collect at the top, the next ones wait at the bottom. They take the place of the options, so use `single` for a list with many groups: with the default height and a search field, one option fits between six titles and none between seven.
 
 ```tsx
 <Select.Options>
@@ -82,6 +85,5 @@ Wrap options in `Select.Group` to show them under a title. While the list scroll
 - Each `value` is unique in the whole list, not only in its group. Titles can repeat.
 - The search looks through the options, not through the titles. A group without a found option is hidden.
 - Options outside the groups go before the first group, for example `Select.EmptyValueItem`.
-- All groups of a list use the same `--crm-ui-kit-select-group-title-height`: the places of the pinned titles are counted from it.
+- All groups of a list use the same `--crm-ui-kit-select-group-title-height`: the places of the titles in a stack are counted from it.
 - To keep the list in place on a click on a title, call `event.preventDefault()` in `onClick` of the group.
-- Keep the default height of the list: four pinned titles and the search field take 181 px of its 300, and a lower list leaves little room for the options.

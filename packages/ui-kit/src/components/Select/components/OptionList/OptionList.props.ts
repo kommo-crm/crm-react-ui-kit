@@ -1,5 +1,12 @@
 import { type ComponentPropsWithoutRef, ReactNode } from 'react';
 
+import { type StickyTitles } from '@ui-kit/lib/optionGroups';
+
+/**
+ * Titles of the groups that stay in view while the list scrolls.
+ */
+export type SelectStickyTitles = StickyTitles;
+
 /**
  * Props of the options part. `ref`, `className` and the rest of the props go
  * to the `ul` with the options inside the scrollable area.
@@ -26,4 +33,14 @@ export type OptionListProps = Omit<
    * and not while `Select.LoadingMore` or `Select.Loading` is mounted.
    */
   onLoadMore?: () => void;
+  /**
+   * Titles of the groups that stay in view while the list scrolls.
+   * `single` – only the title of the current group, at the top: the next one
+   * pushes it out. `stack` – all titles: the passed ones collect at the top,
+   * the next ones wait at the bottom. The titles of a stack take the place
+   * of the options, so use `single` for a list with many groups.
+   *
+   * @default 'single'
+   */
+  stickyTitles?: SelectStickyTitles;
 };

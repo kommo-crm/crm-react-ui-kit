@@ -26,6 +26,7 @@ import {
   SelectStatusTheme,
   type SelectItem,
   type SelectProps,
+  type SelectStickyTitles,
 } from '..';
 
 interface TestGroup {
@@ -64,6 +65,7 @@ interface GroupedSelectProps extends Omit<SelectProps, 'theme' | 'children'> {
   onSearch?: (query: string) => void;
   hasSearch?: boolean;
   states?: ReactNode;
+  stickyTitles?: SelectStickyTitles;
 }
 
 const GroupedSelect = ({
@@ -71,6 +73,7 @@ const GroupedSelect = ({
   onSearch,
   hasSearch = true,
   states,
+  stickyTitles,
   ...selectProps
 }: GroupedSelectProps) => (
   <Select {...selectProps} theme={SelectRootTheme} isDefaultOpen>
@@ -87,7 +90,7 @@ const GroupedSelect = ({
         </Select.Search>
       )}
       {states}
-      <Select.Options>{options}</Select.Options>
+      <Select.Options stickyTitles={stickyTitles}>{options}</Select.Options>
       <Select.Empty theme={SelectStatusTheme}>No options found</Select.Empty>
     </Select.List>
   </Select>
@@ -107,21 +110,16 @@ const getViewport = () => {
 };
 
 /**
- * Returns the different values that the titles have in a variable.
+ * Returns the index and the count that place each title in the stack.
  */
-const getTitleVariables = (name: string) => {
-  const titles = getViewport().querySelectorAll<HTMLElement>(
-    '[role="presentation"][title]'
-  );
-
-  return [
-    ...new Set(
-      Array.from(titles, ({ style }) =>
-        style.getPropertyValue(`--crm-ui-kit-option-groups-${name}`)
+const getStackPlaces = () =>
+  Array.from(
+    getViewport().querySelectorAll<HTMLElement>('[role="presentation"][title]'),
+    ({ style }) =>
+      ['group-index', 'groups-count'].map((name) =>
+        style.getPropertyValue(`--crm-ui-kit-option-${name}`)
       )
-    ),
-  ];
-};
+  );
 
 const createRect = (top: number, height: number): DOMRect => ({
   x: 0,
@@ -225,9 +223,9 @@ describe('Select.Group', () => {
     await user.click(screen.getByText('Conversations'));
 
     /**
-     * The group starts at row 4. One title stays pinned above it.
+     * The group starts at row 4.
      */
-    expect(getViewport().scrollTop).toBe(4 * ROW_HEIGHT - ROW_HEIGHT);
+    expect(getViewport().scrollTop).toBe(4 * ROW_HEIGHT);
     expect(screen.getByRole('combobox')).toHaveFocus();
     expect(getHighlighted()).toBe('Date');
     expect(screen.getByRole('option', { name: 'Date' })).toHaveAttribute(
@@ -662,7 +660,7 @@ describe('Select.Group', () => {
     const [first, second] = screen.getAllByText('Contact');
 
     await user.click(second);
-    expect(getViewport().scrollTop).toBe(3 * ROW_HEIGHT - ROW_HEIGHT);
+    expect(getViewport().scrollTop).toBe(3 * ROW_HEIGHT);
     /**
      * Another point: at the same one it is the second click of a double click.
      */
@@ -693,7 +691,7 @@ describe('Select.Group', () => {
     await user.click(screen.getByText('Contact'));
 
     expect(onClick).toHaveBeenCalledTimes(1);
-    expect(getViewport().scrollTop).toBe(3 * ROW_HEIGHT);
+    expect(getViewport().scrollTop).toBe(4 * ROW_HEIGHT);
   });
 
   it.each([true, false])(
@@ -744,64 +742,76 @@ describe('Select.Group', () => {
     expect(onChange.mock.calls).toEqual([[createItem('Phone')]]);
   });
 
-  it('should scroll the highlighted option to the middle between the pinned titles', async () => {
+  it.each<[SelectStickyTitles | undefined, number, number]>([
+    [undefined, 1, 0],
+    ['single', 1, 0],
+    ['stack', 2, 1],
+  ])(
+    'should scroll the highlighted option to the middle of the free area (stickyTitles: %s)',
+    async (stickyTitles, above, below) => {
+      const user = userEvent.setup();
+
+      mockLayout();
+      render(
+        <GroupedSelect
+          defaultValue={createItem('Budget')}
+          stickyTitles={stickyTitles}
+        />
+      );
+      await waitFor(() => expect(getHighlighted()).toBe('Budget'));
+      await user.keyboard('{ArrowDown}');
+
+      /**
+       * Channel is at row 5, in the second of three shown groups.
+       */
+      const area = VIEWPORT_HEIGHT - (above + below) * ROW_HEIGHT;
+
+      expect(getHighlighted()).toBe('Channel');
+      expect(getViewport().scrollTop).toBe(
+        5 * ROW_HEIGHT - above * ROW_HEIGHT - (area - ROW_HEIGHT) / 2
+      );
+    }
+  );
+
+  it('should scroll to the place of a clicked title in the stack', async () => {
     const user = userEvent.setup();
 
     mockLayout();
-    render(<GroupedSelect defaultValue={createItem('Budget')} />);
-    await waitFor(() => expect(getHighlighted()).toBe('Budget'));
-    await user.keyboard('{ArrowDown}');
+    render(<GroupedSelect stickyTitles="stack" />);
+    await user.click(screen.getByText('Conversations'));
 
     /**
-     * Channel is at row 5: two titles are pinned above it, one below.
+     * The group starts at row 4. One title stays pinned above it.
      */
-    const area = VIEWPORT_HEIGHT - 3 * ROW_HEIGHT;
-
-    expect(getHighlighted()).toBe('Channel');
-    expect(getViewport().scrollTop).toBe(
-      5 * ROW_HEIGHT - 2 * ROW_HEIGHT - (area - ROW_HEIGHT) / 2
-    );
+    expect(getViewport().scrollTop).toBe(4 * ROW_HEIGHT - ROW_HEIGHT);
   });
 
-  it('should replace the first of the four pinned titles while the list scrolls', () => {
-    mockLayout();
-    render(
+  it('should place in the stack the title of a group that a new portion adds', () => {
+    const { rerender } = render(
       <GroupedSelect
-        options={renderGroups(
-          ['1', '2', '3', '4', '5', '6'].map((id) => ({
-            id,
-            title: `Group ${id}`,
-            options: [`${id} a`, `${id} b`],
-          }))
-        )}
+        options={renderGroups(GROUPS.slice(0, 1))}
+        stickyTitles="stack"
       />
     );
 
-    const viewport = getViewport();
-
-    const getFirstPinned = (scrollTop: number) => {
-      viewport.scrollTop = scrollTop;
-      fireEvent.scroll(viewport);
-
-      return getTitleVariables('first-pinned');
-    };
-
-    expect(getTitleVariables('pinned-count')).toEqual(['4']);
-    expect(getFirstPinned(0)).toEqual(['0']);
-    expect(getFirstPinned(2.5 * ROW_HEIGHT)).toEqual(['0.5']);
-    expect(getFirstPinned(3 * ROW_HEIGHT)).toEqual(['1']);
-    expect(getFirstPinned(20 * ROW_HEIGHT)).toEqual(['2']);
+    expect(getStackPlaces()).toEqual([['0', '1']]);
+    rerender(<GroupedSelect stickyTitles="stack" />);
+    expect(getStackPlaces()).toEqual([
+      ['0', '3'],
+      ['1', '3'],
+      ['2', '3'],
+    ]);
   });
 
-  it('should pin the title of a group that a new portion adds', () => {
-    const { rerender } = render(
-      <GroupedSelect options={renderGroups(GROUPS.slice(0, 1))} />
-    );
+  it('should change the pinned titles of an open list with the same options', () => {
+    const options = renderGroups();
+    const { rerender } = render(<GroupedSelect options={options} />);
+    const title = screen.getByTitle('Leads');
 
-    expect(getTitleVariables('pinned-count')).toEqual(['1']);
-    rerender(<GroupedSelect options={renderGroups(GROUPS.slice(0, 2))} />);
-    expect(getTitleVariables('pinned-count')).toEqual(['2']);
-    expect(getTitleVariables('first-pinned')).toEqual(['0']);
+    expect(title).toHaveClass('title_single');
+    rerender(<GroupedSelect options={options} stickyTitles="stack" />);
+    expect(title).toHaveClass('title_stack');
+    expect(title).not.toHaveClass('title_single');
   });
 
   it('should show the found options under their titles and hide the groups without them', async () => {

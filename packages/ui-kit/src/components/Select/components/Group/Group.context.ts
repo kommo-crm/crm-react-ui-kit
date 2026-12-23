@@ -1,5 +1,7 @@
 import { createContext, type MouseEvent, type ReactNode } from 'react';
 
+import { type StickyTitles } from '@ui-kit/lib/optionGroups';
+
 export interface GroupSlot {
   /**
    * Position of the group among the shown groups.
@@ -17,6 +19,14 @@ export interface GroupSlot {
    * Flag, the options are a listbox: the list box has a search field.
    */
   isListbox: boolean;
+  /**
+   * Number of the shown groups.
+   */
+  groupsCount: number;
+  /**
+   * Titles that stay in view while the list scrolls.
+   */
+  stickyTitles: StickyTitles;
   /**
    * Scrolls the list to the group at an index on a click on its title.
    */

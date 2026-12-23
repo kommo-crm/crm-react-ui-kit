@@ -118,7 +118,7 @@ interface SnapshotCase {
   scrolledRows?: number;
 }
 
-const SNAPSHOT_CASES: Record<string, SnapshotCase> = {
+const STACK_CASES: Record<string, SnapshotCase> = {
   'opened': { props: { groupsCount: 2, optionsCount: 3 } },
   'selected': { props: { groupsCount: 2, optionsCount: 3, value: 'Date' } },
   'found': { props: { query: 'name' } },
@@ -133,6 +133,16 @@ const SNAPSHOT_CASES: Record<string, SnapshotCase> = {
   },
   'long titles': { props: { titles: 'long' } },
   'narrow': { props: { titles: 'long', width: 150 } },
+};
+
+const SINGLE: SelectGroupTestProps = { stickyTitles: 'single' };
+
+const SNAPSHOT_CASES: Record<string, SnapshotCase> = {
+  ...STACK_CASES,
+  'single title at the start': { props: SINGLE },
+  'single title in the middle': { props: SINGLE, scrolledRows: 6.5 },
+  'next title pushes the single one': { props: SINGLE, scrolledRows: 4.5 },
+  'single title at the end': { props: SINGLE, scrolledRows: 100 },
 };
 
 test.describe('Select Group', () => {
@@ -169,8 +179,52 @@ test.describe('Select Group Behaviour', () => {
     'Keys, clicks and scrolling do not depend on the colors'
   );
 
-  for (const groupsCount of [2, 4, 6, 12]) {
-    test(`pins the current title and the nearest ones, up to four, of ${groupsCount} groups`, async ({
+  for (const groupsCount of [1, 2, 6, 12]) {
+    test(`pins only the title of the current group of ${groupsCount}`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await mount(
+        <SelectGroupPlaygroundItem
+          appearance={appearance}
+          props={{ ...SINGLE, groupsCount }}
+        />
+      );
+      await waitForFrames(page);
+
+      const names = await getTitles(page).allTextContents();
+      const { groupTops, maxScrollTop } = await readTitles(page);
+
+      expect(names).toHaveLength(groupsCount);
+
+      for (let row = 0; row * ROW_HEIGHT <= maxScrollTop; row += 1) {
+        const scrollTop = row * ROW_HEIGHT;
+
+        await scrollTo(page, scrollTop);
+
+        const { visible, height } = await readTitles(page);
+        const current = groupTops.filter((top) => top <= scrollTop).length - 1;
+        const next = groupTops
+          .map((top, index) => ({ name: names[index], top: top - scrollTop }))
+          .filter(({ top }, index) => index > current && top < height);
+
+        /**
+         * The next titles stand where their groups start, not at the bottom.
+         */
+        expect(visible).toEqual([
+          {
+            name: names[current],
+            top: Math.min(0, (next[0]?.top ?? height) - ROW_HEIGHT),
+          },
+          ...next,
+        ]);
+      }
+    });
+  }
+
+  for (const groupsCount of [2, 4, 6]) {
+    test(`pins all titles in the stack of ${groupsCount} groups`, async ({
       mount,
       page,
       appearance,
@@ -183,83 +237,124 @@ test.describe('Select Group Behaviour', () => {
       );
       await waitForFrames(page);
 
-      const { groupTops, maxScrollTop, height } = await readTitles(page);
       const names = await getTitles(page).allTextContents();
-      const count = Math.min(4, groupsCount);
+      const { groupTops, maxScrollTop } = await readTitles(page);
 
       expect(names).toHaveLength(groupsCount);
 
-      for (const [group, groupTop] of groupTops.entries()) {
-        const first = Math.min(group, groupsCount - count);
-        const scrollTop = groupTop - (group - first) * ROW_HEIGHT;
+      for (let row = 0; row * ROW_HEIGHT <= maxScrollTop; row += 1) {
+        await scrollTo(page, row * ROW_HEIGHT);
 
-        if (scrollTop <= maxScrollTop) {
-          await scrollTo(page, scrollTop);
+        const { visible, height, scrollTop } = await readTitles(page);
 
-          const { visible } = await readTitles(page);
-          const above = group - first + 1;
+        expect(visible.map(({ name }) => name)).toEqual(names);
+        visible.forEach(({ top }, index) => {
+          const bottomPlace = height - (groupsCount - index) * ROW_HEIGHT;
 
-          expect(visible.map(({ name }) => name)).toEqual(
-            names.slice(first, first + count)
+          expect(top).toBeCloseTo(
+            Math.max(
+              index * ROW_HEIGHT,
+              Math.min(bottomPlace, groupTops[index] - scrollTop)
+            ),
+            0
           );
-
-          visible.forEach(({ top }, index) => {
-            if (index < above) {
-              expect(top).toBeCloseTo(index * ROW_HEIGHT, 0);
-            } else {
-              expect(top).toBeLessThanOrEqual(
-                height - (count - index) * ROW_HEIGHT + 0.5
-              );
-            }
-          });
-        }
+        });
       }
-
-      await scrollTo(page, maxScrollTop);
-
-      const last = await readTitles(page);
-
-      expect(last.visible.map(({ name }) => name)).toEqual(names.slice(-count));
     });
   }
 
-  test('moves the pinned titles no faster than the list', async ({
+  test('a stack higher than the list scrolls to the end and takes the keys and the clicks', async ({
     mount,
     page,
     appearance,
   }) => {
+    const errors: string[] = [];
+
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') {
+        errors.push(message.text());
+      }
+    });
     await mount(
-      <SelectGroupPlaygroundItem appearance={appearance} props={{}} />
+      <SelectGroupPlaygroundItem
+        appearance={appearance}
+        props={{ groupsCount: 12 }}
+      />
     );
     await waitForFrames(page);
 
-    const step = 6;
-    const { maxScrollTop } = await readTitles(page);
-    let previous = await readTitleTops(page);
-    let maxStep = 0;
+    const { groupTops, maxScrollTop } = await readTitles(page);
 
-    for (let top = step; top < maxScrollTop; top += step) {
-      await scrollTo(page, top);
+    await scrollTo(page, maxScrollTop + 1000);
+    expect((await readTitles(page)).scrollTop).toBeCloseTo(maxScrollTop, 0);
 
-      const tops = await readTitleTops(page);
+    const total = await getBox(page).locator('li[title]').count();
+    const visited = new Set<number>();
 
-      for (const [index, titleTop] of tops.entries()) {
-        maxStep = Math.max(maxStep, Math.abs(titleTop - previous[index]));
-      }
-
-      previous = tops;
+    for (let step = 0; step < total; step += 1) {
+      await page.keyboard.press('ArrowDown');
+      visited.add(await getHighlightedIndex(page));
     }
 
-    expect(maxStep).toBeGreaterThan(0);
-    expect(maxStep).toBeLessThanOrEqual(step + 1);
+    expect(visited.size).toBe(total);
+
+    await getBox(page).locator('[title="Conversations"]').click();
+    await waitForFrames(page);
+    expect((await readTitles(page)).scrollTop).toBeCloseTo(
+      groupTops[1] - ROW_HEIGHT,
+      0
+    );
+    expect(errors).toEqual([]);
   });
 
+  for (const stickyTitles of ['single', 'stack'] as const) {
+    test(`moves the pinned titles no faster than the list: ${stickyTitles}`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await mount(
+        <SelectGroupPlaygroundItem
+          appearance={appearance}
+          props={{ stickyTitles }}
+        />
+      );
+      await waitForFrames(page);
+
+      const step = 6;
+      const { maxScrollTop } = await readTitles(page);
+      let previous = await readTitleTops(page);
+      let maxStep = 0;
+
+      for (let top = step; top < maxScrollTop; top += step) {
+        await scrollTo(page, top);
+
+        const tops = await readTitleTops(page);
+
+        for (const [index, titleTop] of tops.entries()) {
+          maxStep = Math.max(maxStep, Math.abs(titleTop - previous[index]));
+        }
+
+        previous = tops;
+      }
+
+      expect(maxStep).toBeGreaterThan(0);
+      expect(maxStep).toBeLessThanOrEqual(step + 1);
+    });
+  }
+
   for (const props of [
-    { groupsCount: 4 },
+    { ...SINGLE, groupsCount: 1 },
+    { ...SINGLE, groupsCount: 3 },
+    { ...SINGLE, groupsCount: 6 },
+    { ...SINGLE, groupsCount: 6, hasSearch: false },
+    { ...SINGLE, groupsCount: 12, hasOptionBefore: true },
+    { ...SINGLE, groupsCount: 12, hasSearch: false },
+    { groupsCount: 3 },
     { groupsCount: 6 },
     { groupsCount: 6, hasSearch: false },
-    { groupsCount: 12, hasOptionBefore: true },
-  ]) {
+  ] as SelectGroupTestProps[]) {
     test(`the arrows show every option in full: ${JSON.stringify(props)}`, async ({
       mount,
       page,
@@ -289,7 +384,7 @@ test.describe('Select Group Behaviour', () => {
         }
       }
 
-      expect(total).toBeGreaterThan(15);
+      expect(total).toBeGreaterThan(props.groupsCount ?? 0);
       expect(visited.size).toBe(total);
       expect(covered).toEqual([]);
     });
@@ -303,7 +398,7 @@ test.describe('Select Group Behaviour', () => {
     await mount(
       <SelectGroupPlaygroundItem
         appearance={appearance}
-        props={{ value: 'Date' }}
+        props={{ ...SINGLE, value: 'Date' }}
       />
     );
     await waitForFrames(page);
@@ -337,7 +432,48 @@ test.describe('Select Group Behaviour', () => {
     );
   });
 
-  test('a click on the title of the last short group scrolls to the end and keeps the title in view', async ({
+  for (const stickyTitles of ['single', 'stack'] as const) {
+    test(`a click on the title of the last short group shows the title at its place with an option under it: ${stickyTitles}`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await mount(
+        <SelectGroupPlaygroundItem
+          appearance={appearance}
+          props={{ stickyTitles }}
+        />
+      );
+      await waitForFrames(page);
+
+      /**
+       * A single title of the last group is out of the list until it scrolls.
+       */
+      await scrollTo(page, 20 * ROW_HEIGHT);
+      await getBox(page).locator('[title="Customers"]').click();
+      await waitForFrames(page);
+
+      const { visible, scrollTop, maxScrollTop, groupTops } =
+        await readTitles(page);
+      const pinnedAbove = stickyTitles === 'stack' ? 5 : 0;
+
+      expect(scrollTop).toBeCloseTo(
+        Math.min(maxScrollTop, groupTops[5] - pinnedAbove * ROW_HEIGHT),
+        0
+      );
+      expect(visible.at(-1)?.name).toBe('Customers');
+      /**
+       * Six pinned titles leave the room for one option.
+       */
+      await expect(
+        getBox(page).getByText(
+          stickyTitles === 'stack' ? 'Next purchase' : 'Loyalty level'
+        )
+      ).toBeInViewport({ ratio: 1 });
+    });
+  }
+
+  test('a click on a title puts it at its place in the stack', async ({
     mount,
     page,
     appearance,
@@ -347,25 +483,19 @@ test.describe('Select Group Behaviour', () => {
     );
     await waitForFrames(page);
 
-    /**
-     * The title of the last group is out of the list until it scrolls.
-     */
-    await scrollTo(page, 9 * ROW_HEIGHT);
-    await getBox(page).locator('[title="Customers"]').click();
-    await waitForFrames(page);
+    const { groupTops } = await readTitles(page);
 
-    const { visible, scrollTop, maxScrollTop } = await readTitles(page);
+    for (const [index, name] of ['Conversations', 'Contact'].entries()) {
+      const group = index + 1;
 
-    expect(scrollTop).toBeCloseTo(maxScrollTop, 0);
-    expect(visible.map(({ name }) => name)).toEqual([
-      'Contact',
-      'Company',
-      'Products',
-      'Customers',
-    ]);
-    await expect(getBox(page).getByText('Loyalty level')).toBeInViewport({
-      ratio: 1,
-    });
+      await getBox(page).locator(`[title="${name}"]`).click();
+      await waitForFrames(page);
+
+      const { visible, scrollTop } = await readTitles(page);
+
+      expect(scrollTop).toBeCloseTo(groupTops[group] - group * ROW_HEIGHT, 0);
+      expect(visible[group]).toEqual({ name, top: group * ROW_HEIGHT });
+    }
   });
 
   test('a double click on a title does not select the option that comes under the pointer', async ({
@@ -406,7 +536,7 @@ test.describe('Select Group Behaviour', () => {
     await expect(getButton(page)).not.toHaveText('Field');
   });
 
-  test('pins up to four titles in a list that opens in a hidden container', async ({
+  test('pins the titles of the stack in a list that opens in a hidden container', async ({
     mount,
     page,
     appearance,
@@ -423,14 +553,11 @@ test.describe('Select Group Behaviour', () => {
     });
     await waitForFrames(page);
 
+    const names = await getTitles(page).allTextContents();
     const { visible } = await readTitles(page);
 
-    expect(visible.map(({ name }) => name)).toEqual([
-      'Leads',
-      'Conversations',
-      'Contact',
-      'Company',
-    ]);
+    expect(names).toHaveLength(6);
+    expect(visible.map(({ name }) => name)).toEqual(names);
   });
 
   test('keeps the title of the current group at the top when the options grow', async ({
@@ -439,16 +566,13 @@ test.describe('Select Group Behaviour', () => {
     appearance,
   }) => {
     await mount(
-      <SelectGroupPlaygroundItem appearance={appearance} props={{}} />
+      <SelectGroupPlaygroundItem appearance={appearance} props={SINGLE} />
     );
-    /**
-     * Scroll anchoring moves the list by itself, and the `scroll` event places
-     * the titles in place of the resize observer.
-     */
     await getViewport(page).evaluate((viewport: HTMLElement) => {
       viewport.style.setProperty('overflow-anchor', 'none');
     });
     await scrollTo(page, 8 * ROW_HEIGHT);
+    expect((await readTitles(page)).visible[0].name).toBe('Conversations');
     await getBox(page)
       .locator('[role="option"]')
       .evaluateAll((options: HTMLElement[]) => {
@@ -458,13 +582,10 @@ test.describe('Select Group Behaviour', () => {
       });
     await waitForFrames(page);
 
-    const { visible, groupTops, scrollTop } = await readTitles(page);
-    const current = groupTops.filter((top) => top <= scrollTop).length - 1;
-
-    expect(visible[0].name).toBe(
-      ['Leads', 'Conversations', 'Contact'][current]
-    );
-    expect(visible[0].top).toBeLessThanOrEqual(0);
+    expect((await readTitles(page)).visible[0]).toEqual({
+      name: 'Leads',
+      top: 0,
+    });
   });
 
   test('opens at the selected option of a far group', async ({
@@ -475,7 +596,7 @@ test.describe('Select Group Behaviour', () => {
     await mount(
       <SelectGroupPlaygroundItem
         appearance={appearance}
-        props={{ value: 'Price', isClosed: true }}
+        props={{ ...SINGLE, value: 'Price', isClosed: true }}
       />
     );
     await expect(getButton(page)).toHaveText('Price');
@@ -491,7 +612,7 @@ test.describe('Select Group Behaviour', () => {
     );
   });
 
-  test('pins the titles in a list that opens above the button', async ({
+  test('pins the title in a list that opens above the button', async ({
     mount,
     page,
     appearance,
@@ -500,7 +621,7 @@ test.describe('Select Group Behaviour', () => {
     await mount(
       <SelectGroupPlaygroundItem
         appearance={appearance}
-        props={{ isClosed: true }}
+        props={{ ...SINGLE, isClosed: true }}
       />
     );
     await getButton(page).evaluate((button, className) => {
@@ -521,13 +642,7 @@ test.describe('Select Group Behaviour', () => {
 
     const { visible } = await readTitles(page);
 
-    expect(visible.map(({ name }) => name)).toEqual([
-      'Conversations',
-      'Contact',
-      'Company',
-      'Products',
-    ]);
-    expect(visible[0].top).toBe(0);
+    expect(visible[0]).toEqual({ name: 'Conversations', top: 0 });
   });
 
   test('a narrow list with long titles does not scroll sideways', async ({
@@ -629,7 +744,7 @@ test.describe('Select Group Touch', () => {
     appearance,
   }) => {
     await mount(
-      <SelectGroupPlaygroundItem appearance={appearance} props={{}} />
+      <SelectGroupPlaygroundItem appearance={appearance} props={SINGLE} />
     );
     await waitForFrames(page);
     await getBox(page).locator('[title="Conversations"]').tap();
@@ -784,7 +899,11 @@ test.describe('Select Group Design', () => {
     await mount(
       <SelectGroupPlaygroundItem
         appearance={appearance}
-        props={{ theme: 'own', hasSearch: false }}
+        props={{
+          theme: 'own',
+          hasSearch: false,
+          groupsCount: 4,
+        }}
       />
     );
     await waitForFrames(page);
@@ -796,15 +915,15 @@ test.describe('Select Group Design', () => {
 
     const { groupTops } = await readTitles(page);
 
-    await scrollTo(page, groupTops[1]);
+    await scrollTo(page, groupTops[1] - 48);
 
     const { visible, height } = await readTitles(page);
 
     expect(visible).toEqual([
-      { name: 'Conversations', top: 0 },
-      { name: 'Contact', top: height - 3 * 48 },
-      { name: 'Company', top: height - 2 * 48 },
-      { name: 'Products', top: height - 48 },
+      { name: 'Leads', top: 0 },
+      { name: 'Conversations', top: 48 },
+      { name: 'Contact', top: height - 2 * 48 },
+      { name: 'Company', top: height - 48 },
     ]);
   });
 });

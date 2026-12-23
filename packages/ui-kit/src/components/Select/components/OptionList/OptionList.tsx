@@ -61,7 +61,14 @@ const isGroup = (child: ReactNode): child is ReactElement<SelectGroupProps> =>
   React.isValidElement(child) && child.type === SelectGroup;
 
 export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
-  const { children, className, id, onLoadMore, ...rest } = props;
+  const {
+    children,
+    className,
+    id,
+    onLoadMore,
+    stickyTitles = 'single',
+    ...rest
+  } = props;
 
   const {
     isOpened,
@@ -162,10 +169,11 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     };
   }, [children, hasQuery, isHidden, matches]);
 
-  const { updateTitles, scrollToGroup, scrollToOption } = useGroupTitles({
+  const { scrollToGroup, scrollToOption } = useGroupTitles({
     viewportRef,
     listRef,
     entries,
+    stickyTitles,
   });
 
   const { handleTitleClick, handleMouseDownCapture, handleClickCapture } =
@@ -519,6 +527,8 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   });
 
   const optionElements = useMemo(() => {
+    const groupsCount = entries.filter(({ type }) => type === 'group').length;
+
     const renderOption = ({ option, index }: IndexedOption<OptionElement>) => (
       <ItemSlotContext.Provider
         key={option.key}
@@ -539,6 +549,8 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
             options: entry.options.map(renderOption),
             rest: entry.rest,
             isListbox,
+            groupsCount,
+            stickyTitles,
             onTitleClick: handleTitleClick,
           }}
         >
@@ -546,15 +558,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
         </GroupSlotContext.Provider>
       )
     );
-  }, [entries, isListbox, listId, handleTitleClick]);
-
-  const handleScroll = () => {
-    if (hasGroups) {
-      updateTitles();
-    }
-
-    handleLoadMore();
-  };
+  }, [entries, isListbox, listId, stickyTitles, handleTitleClick]);
 
   /**
    * A press on the scrollbar targets the scroll area itself. It keeps the focus
@@ -589,7 +593,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
         [s.grouped]: hasGroups,
       })}
       tabIndex={-1}
-      onScroll={handleScroll}
+      onScroll={handleLoadMore}
       onMouseDownCapture={handleMouseDownCapture}
       onClickCapture={handleClickCapture}
     >

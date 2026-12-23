@@ -37,6 +37,7 @@ import {
   SelectItemTheme,
   SelectListTheme,
   SelectIconTheme,
+  type SelectStickyTitles,
 } from '..';
 import { SelectRootTheme } from '../Select.theme';
 
@@ -619,6 +620,12 @@ export const getSelectPropsDocs = () =>
         '() => void',
         'Called at the end of the scrollable list to request the next page.',
       ],
+      [
+        'stickyTitles',
+        "'single' | 'stack'",
+        'Titles of the groups that stay in view while the list scrolls. `single` pins only the title of the current group, at the top. `stack` pins all titles: the passed ones collect at the top, the next ones wait at the bottom. Use `single` for a list with many groups.',
+        "'single'",
+      ],
       className,
       ['ref', 'Ref<HTMLUListElement>', 'Ref to the rendered DOM element.'],
     ]),
@@ -632,7 +639,7 @@ export const getSelectPropsDocs = () =>
       [
         'title',
         'string',
-        'Name of the group. It sticks while the list scrolls, and a click scrolls the list to the group. A long name ends with an ellipsis and shows in full in the native tooltip.',
+        'Name of the group. A click on it scrolls the list to the group. A long name ends with an ellipsis and shows in full in the native tooltip.',
         'required',
       ],
       [
@@ -1239,6 +1246,7 @@ const getFieldGroups = (t: (key: string) => string) =>
 
 interface GroupsExampleProps
   extends Pick<SelectProps, 'onChange' | 'isDisabled' | 'isInvalid'> {
+  stickyTitles?: SelectStickyTitles;
   groupsCount?: number;
   hasSearch?: boolean;
   hasOptionBefore?: boolean;
@@ -1251,6 +1259,7 @@ interface GroupsExampleProps
 }
 
 const GroupsExample = ({
+  stickyTitles,
   groupsCount,
   hasSearch = true,
   hasOptionBefore = false,
@@ -1280,7 +1289,7 @@ const GroupsExample = ({
               <Select.SearchClear />
             </Select.Search>
           )}
-          <Select.Options>
+          <Select.Options stickyTitles={stickyTitles}>
             {hasOptionBefore && (
               <Select.EmptyValueItem
                 theme={SelectItemTheme}
@@ -1330,6 +1339,10 @@ export const Groups: SelectStory = {
 
 export const StickyGroupTitles: SelectStory = {
   render: (props) => <GroupsExample {...props} />,
+};
+
+export const StackedGroupTitles: SelectStory = {
+  render: (props) => <GroupsExample {...props} stickyTitles="stack" />,
 };
 
 export const GroupsWithoutSearch: SelectStory = {

@@ -242,6 +242,12 @@ export default {
   'Field': 'Field',
   'No field selected': 'No field selected',
   'Long group title': 'Fields of the contact linked to the lead',
+  'Groups': 'Groups',
+  'Sticky Group Titles': 'Sticky Group Titles',
+  'Stacked Group Titles': 'Stacked Group Titles',
+  'Groups Without Search': 'Groups Without Search',
+  'Option Before Groups': 'Option Before Groups',
+  'Long Group Titles': 'Long Group Titles',
 
   /**
    * ScrollArea

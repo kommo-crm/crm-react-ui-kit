@@ -1,10 +1,14 @@
 /**
- * The most titles pinned at once: the title of the current group
- * and the nearest ones.
+ * Titles that stay in view while the list scrolls: only the one of the current
+ * group, or all of them.
  */
-const MAX_PINNED_TITLES = 4;
+export type StickyTitles = 'single' | 'stack';
 
 export interface GroupTitlesLayout {
+  /**
+   * Titles that stay in view.
+   */
+  stickyTitles: StickyTitles;
   /**
    * Height of a title, the same for all groups of the list.
    */
@@ -32,46 +36,17 @@ export interface OptionBox {
   group: number;
 }
 
-const clamp = (value: number, min: number, max: number) =>
-  Math.max(min, Math.min(value, max));
-
-export const getPinnedTitlesCount = (groupsCount: number) =>
-  Math.min(groupsCount, MAX_PINNED_TITLES);
-
 /**
- * Returns the largest index of the first pinned title: the last titles
- * collect at the top.
+ * Returns the number of the titles pinned above and below the options
+ * of a group.
  */
-const getLastFirstTitle = (groupsCount: number) =>
-  groupsCount - getPinnedTitlesCount(groupsCount);
-
-/**
- * Returns the index of the first pinned title when a group is the current one.
- */
-const getFirstTitleOfGroup = (layout: GroupTitlesLayout, group: number) =>
-  clamp(group, 0, getLastFirstTitle(layout.groupTops.length));
-
-/**
- * Returns the fractional index of the first pinned title. It grows by one while
- * the next title travels its own height to the top edge: the next title pushes
- * the current one out, and a new one comes in at the bottom.
- */
-export const getFirstPinnedTitle = (
-  { titleHeight, groupTops }: GroupTitlesLayout,
-  scrollTop: number
-) => {
-  const last = getLastFirstTitle(groupTops.length);
-
-  return groupTops.slice(1, last + 1).reduce((first, groupTop) => {
-    const distance = groupTop - scrollTop;
-
-    if (distance <= 0) {
-      return first + 1;
-    }
-
-    return distance < titleHeight ? first + 1 - distance / titleHeight : first;
-  }, 0);
-};
+const getPinnedTitles = (
+  { stickyTitles, groupTops }: GroupTitlesLayout,
+  group: number
+) =>
+  stickyTitles === 'single'
+    ? { above: Math.min(group + 1, 1), below: 0 }
+    : { above: group + 1, below: groupTops.length - group - 1 };
 
 /**
  * Returns the scroll position that puts the title of a group at its place
@@ -79,7 +54,7 @@ export const getFirstPinnedTitle = (
  */
 export const getGroupScrollTop = (layout: GroupTitlesLayout, group: number) =>
   layout.groupTops[group] -
-  (group - getFirstTitleOfGroup(layout, group)) * layout.titleHeight;
+  (getPinnedTitles(layout, group).above - 1) * layout.titleHeight;
 
 /**
  * Returns the scroll position that puts an option in the middle of the area
@@ -90,11 +65,9 @@ export const getOptionScrollTop = (
   { top, height, group }: OptionBox,
   viewportHeight: number
 ) => {
-  const first = getFirstTitleOfGroup(layout, group);
-  const areaTop = (group - first + 1) * layout.titleHeight;
-  const areaHeight =
-    viewportHeight -
-    getPinnedTitlesCount(layout.groupTops.length) * layout.titleHeight;
+  const { above, below } = getPinnedTitles(layout, group);
+  const areaTop = above * layout.titleHeight;
+  const areaHeight = viewportHeight - (above + below) * layout.titleHeight;
 
   return top - areaTop - (areaHeight - height) / 2;
 };

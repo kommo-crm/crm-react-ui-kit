@@ -67,6 +67,7 @@ const createItem = (option: string) => ({ value: option, option });
 
 const GroupedSelect = (props: SelectGroupTestProps) => {
   const {
+    stickyTitles = 'stack',
     groupsCount = 6,
     optionsCount,
     isClosed = false,
@@ -113,7 +114,7 @@ const GroupedSelect = (props: SelectGroupTestProps) => {
               Couldn&apos;t load data.
             </Select.Error>
           )}
-          <Select.Options>
+          <Select.Options stickyTitles={stickyTitles}>
             {hasOptionBefore && (
               <Select.EmptyValueItem
                 theme={SelectItemTheme}

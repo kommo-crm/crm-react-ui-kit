@@ -1,29 +1,12 @@
-import {
-  type ReactElement,
-  type RefObject,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-} from 'react';
+import { type ReactElement, type RefObject, useCallback } from 'react';
 
 import { type OptionGroupsEntry } from './collectOptionGroups';
 import {
-  getFirstPinnedTitle,
   getGroupScrollTop,
   getOptionScrollTop,
-  getPinnedTitlesCount,
   type GroupTitlesLayout,
+  type StickyTitles,
 } from './groupTitlesLayout';
-
-/**
- * Variables of every title, which its styles read: the fractional index of
- * the first pinned title and the number of the pinned ones. The scroll area
- * does not hold them: the options would inherit them, and the browser would
- * restyle the whole list on a scroll.
- */
-const FIRST_PINNED_VARIABLE = '--crm-ui-kit-option-groups-first-pinned';
-const PINNED_COUNT_VARIABLE = '--crm-ui-kit-option-groups-pinned-count';
 
 interface UseGroupTitlesParams {
   /**
@@ -39,6 +22,10 @@ interface UseGroupTitlesParams {
    * Options and groups that the list shows.
    */
   entries: OptionGroupsEntry<ReactElement, ReactElement>[];
+  /**
+   * Titles that stay in view.
+   */
+  stickyTitles: StickyTitles;
 }
 
 /**
@@ -73,23 +60,15 @@ const findOption = (
 };
 
 /**
- * Pins the titles of the groups while the list scrolls and scrolls the list
- * to a group or an option with regard to the pinned titles.
+ * Scrolls the list to a group or an option with regard to the pinned titles.
+ * The styles pin the titles themselves: the hook does not listen to the scroll.
  */
 export const useGroupTitles = ({
   viewportRef,
   listRef,
   entries,
+  stickyTitles,
 }: UseGroupTitlesParams) => {
-  const entriesRef = useRef(entries);
-  const hasTitles = entries.some(({ type }) => type === 'group');
-
-  /**
-   * Index of the first pinned title that the titles have; null – the list has
-   * changed, and its titles have none.
-   */
-  const firstPinnedRef = useRef<number | null>(null);
-
   /**
    * A pinned title does not tell where its group starts: we count from
    * the options, which stay in the flow.
@@ -104,65 +83,27 @@ export const useGroupTitles = ({
 
     const contentTop =
       viewport.getBoundingClientRect().top - viewport.scrollTop;
-    const groupTops: number[] = [];
-    let titleHeight = 0;
+    const layout: GroupTitlesLayout = {
+      stickyTitles,
+      titleHeight: 0,
+      groupTops: [],
+    };
 
     const elements = getChildren(list);
 
-    entriesRef.current.forEach((entry, position) => {
+    entries.forEach((entry, position) => {
       const [title, options] = getChildren(elements[position]);
 
       if (entry.type === 'group' && title && options) {
-        titleHeight = title.getBoundingClientRect().height;
-        groupTops.push(
-          options.getBoundingClientRect().top - contentTop - titleHeight
+        layout.titleHeight = title.getBoundingClientRect().height;
+        layout.groupTops.push(
+          options.getBoundingClientRect().top - contentTop - layout.titleHeight
         );
       }
     });
 
-    const layout: GroupTitlesLayout = { titleHeight, groupTops };
-
     return { viewport, list, contentTop, layout };
-  }, [viewportRef, listRef]);
-
-  /**
-   * Moves the pinned titles to the current scroll position.
-   */
-  const updateTitles = useCallback(() => {
-    const viewport = viewportRef.current;
-    const list = listRef.current;
-    const groupsCount = entriesRef.current.filter(
-      ({ type }) => type === 'group'
-    ).length;
-
-    if (!viewport || !list || groupsCount === 0) {
-      return;
-    }
-
-    /**
-     * All titles stay pinned while they fit: the scroll position is not needed.
-     */
-    const count = getPinnedTitlesCount(groupsCount);
-    const layout = count === groupsCount ? null : measure()?.layout;
-    const first = layout ? getFirstPinnedTitle(layout, viewport.scrollTop) : 0;
-
-    if (firstPinnedRef.current === first) {
-      return;
-    }
-
-    firstPinnedRef.current = first;
-
-    const elements = getChildren(list);
-
-    entriesRef.current.forEach(({ type }, position) => {
-      const [title] = getChildren(elements[position]);
-
-      if (type === 'group' && title) {
-        title.style.setProperty(PINNED_COUNT_VARIABLE, String(count));
-        title.style.setProperty(FIRST_PINNED_VARIABLE, String(first));
-      }
-    });
-  }, [measure, viewportRef, listRef]);
+  }, [viewportRef, listRef, entries, stickyTitles]);
 
   const scrollToGroup = useCallback(
     (group: number) => {
@@ -170,17 +111,15 @@ export const useGroupTitles = ({
 
       if (measured) {
         measured.viewport.scrollTop = getGroupScrollTop(measured.layout, group);
-        updateTitles();
       }
     },
-    [measure, updateTitles]
+    [measure]
   );
 
   const scrollToOption = useCallback(
     (index: number) => {
       const measured = measure();
-      const option =
-        measured && findOption(measured.list, entriesRef.current, index);
+      const option = measured && findOption(measured.list, entries, index);
 
       if (!measured || !option?.element) {
         return;
@@ -194,41 +133,9 @@ export const useGroupTitles = ({
         { top: top - contentTop, height, group: option.group },
         viewport.clientHeight
       );
-      updateTitles();
     },
-    [measure, updateTitles]
+    [measure, entries]
   );
 
-  /**
-   * Runs before the browser paints: a changed list never shows the titles
-   * of the previous one.
-   */
-  useLayoutEffect(() => {
-    entriesRef.current = entries;
-    firstPinnedRef.current = null;
-    updateTitles();
-  }, [entries, updateTitles]);
-
-  /**
-   * Sizes change without a scroll too: a picture loads in an option, a hidden
-   * container of the list becomes visible. The elements of the list are new
-   * only after it had no entries at all, and then it had no titles.
-   */
-  useEffect(() => {
-    const viewport = viewportRef.current;
-    const list = listRef.current;
-
-    if (!hasTitles || !viewport || !list) {
-      return undefined;
-    }
-
-    const observer = new ResizeObserver(updateTitles);
-
-    observer.observe(viewport);
-    observer.observe(list);
-
-    return () => observer.disconnect();
-  }, [hasTitles, updateTitles, viewportRef, listRef]);
-
-  return { updateTitles, scrollToGroup, scrollToOption };
+  return { scrollToGroup, scrollToOption };
 };

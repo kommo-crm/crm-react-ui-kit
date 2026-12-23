@@ -16,6 +16,7 @@ export {
   type SelectGroupThemeType,
   type SelectGroupProps,
 } from './components/Group';
+export { type SelectStickyTitles } from './components/OptionList';
 export { SelectItemTheme, type SelectItemThemeType } from './components/Item';
 export {
   SelectArrowTheme,

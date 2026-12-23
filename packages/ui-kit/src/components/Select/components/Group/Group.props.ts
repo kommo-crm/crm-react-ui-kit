@@ -5,7 +5,8 @@ import { type SelectGroupThemeType } from './Group.theme';
 /**
  * Props of a group of options, a direct child of `Select.Options`. `ref`,
  * `className` and the rest of the props go to the `li` around the title
- * and the options. The `li` has no box of its own (`display: contents`).
+ * and the options. In a stack of titles the `li` has no box of its own
+ * (`display: contents`).
  */
 export interface SelectGroupProps
   extends Omit<ComponentPropsWithoutRef<'li'>, 'title' | 'children'> {
@@ -14,8 +15,8 @@ export interface SelectGroupProps
    */
   theme: SelectGroupThemeType;
   /**
-   * Name of the group. It sticks while the list scrolls, a click scrolls
-   * the list to the group. One line, a longer name ends with an ellipsis
+   * Name of the group. A click on it scrolls the list to the group; `stickyTitles`
+   * of `Select.Options` pins it. One line, a longer name ends with an ellipsis
    * and shows in full in the native tooltip.
    */
   title: string;

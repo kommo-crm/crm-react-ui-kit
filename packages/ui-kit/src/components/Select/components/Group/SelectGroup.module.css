@@ -2,32 +2,37 @@
  * Without a box of its own the group does not limit its title, which sticks
  * within the whole list.
  */
-.group {
+.group_stack {
   display: contents;
 }
 
 /**
- * The list sets on a title the number of the pinned titles and the index of
- * the first one. A title sticks at its place among them, at the top or at the bottom.
- * A title before the first one or after the last one goes out of the scroll area.
+ * The passed titles collect at the top, the next ones wait at the bottom.
  */
-.title {
-  position: sticky;
+.title_stack {
   top: calc(
-    (
-        var(--crm-ui-kit-option-group-index) -
-          var(--crm-ui-kit-option-groups-first-pinned)
-      ) *
+    var(--crm-ui-kit-option-group-index) *
       var(--crm-ui-kit-select-group-title-height)
   );
   bottom: calc(
     (
-        var(--crm-ui-kit-option-groups-first-pinned) +
-          var(--crm-ui-kit-option-groups-pinned-count) - 1 -
+        var(--crm-ui-kit-option-groups-count) - 1 -
           var(--crm-ui-kit-option-group-index)
       ) *
       var(--crm-ui-kit-select-group-title-height)
   );
+}
+
+/**
+ * The end of the group pushes its title out, and the title of the next group
+ * takes the place.
+ */
+.title_single {
+  top: 0;
+}
+
+.title {
+  position: sticky;
   z-index: 1;
 
   display: flex;
