@@ -120,6 +120,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     rest: restChildren,
     items,
     itemsMap,
+    loadCount,
   } = useMemo(() => {
     const map = new Map<SelectItem['value'], number>();
     const shown: OptionElement[] = [];
@@ -142,6 +143,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       rest: others,
       items: shown.map((child) => ({ ...child.props.item })),
       itemsMap: map,
+      loadCount: shown.filter((child) => child.type !== EmptyValueItem).length,
     };
   }, [children, hasQuery, isHidden, matches]);
 
@@ -181,6 +183,35 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     [onChange, items]
   );
 
+  /**
+   * A value that is gone from the children highlights nothing:
+   * without an index the hook would highlight the first option.
+   * With a query the highlight is the one of the Select: the query
+   * moves it to the first found option, not to the value.
+   */
+  const navigationIndex =
+    value && !query ? (itemsMap.get(value.value) ?? -1) : hoveredIndex;
+
+  const navigationIndexRef = useRef(navigationIndex);
+
+  /**
+   * Gives the Select the index of the value when it changes without
+   * a query, e.g. the value comes with the answer of a server: the hook
+   * takes a new index only for itself, so Enter would select another
+   * option than the highlighted one.
+   */
+  useLayoutEffect(() => {
+    if (navigationIndexRef.current === navigationIndex) {
+      return;
+    }
+
+    navigationIndexRef.current = navigationIndex;
+
+    if (navigationIndex !== hoveredIndex) {
+      onHoveredIndexChange(navigationIndex);
+    }
+  }, [navigationIndex, hoveredIndex, onHoveredIndexChange]);
+
   const {
     onKeyDown: navigate,
     updateListPosition,
@@ -194,14 +225,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
      * Look up options only in this list.
      */
     listRef,
-    /**
-     * A value that is gone from the children highlights nothing:
-     * without an index the hook would highlight the first option.
-     * With a query the highlight is the one of the Select: the query
-     * moves it to the first found option, not to the value.
-     */
-    hoveredIndex:
-      value && !query ? (itemsMap.get(value.value) ?? -1) : hoveredIndex,
+    hoveredIndex: navigationIndex,
     onHoveredIndexChange: handleHoveredIndexChange,
   });
 
@@ -270,14 +294,15 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const loadedCountRef = useRef<number | null>(null);
 
   /**
-   * Calls `onLoadMore` once for each number of the options, when the end
+   * Calls `onLoadMore` once for each number of the options without
+   * `Select.EmptyValueItem`, when the end
    * of the scroll area is in view: a list that fits into the area is
    * at its end too. A rounded scroll position may stop short of the end
    * by a pixel.
    */
   const handleLoadMore = () => {
     const viewport = viewportRef.current;
-    const count = items.length;
+    const count = loadCount;
 
     if (
       !onLoadMore ||
@@ -314,6 +339,46 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   }, [isHidden]);
 
   const listQueryRef = useRef(listQuery);
+
+  /**
+   * Options and query of the previous render, for the highlight to follow
+   * its option.
+   */
+  const shownRef = useRef({ items, listQuery });
+
+  /**
+   * Keeps the highlight on its option when the options before it change
+   * with the same query, e.g. a key hides `Select.EmptyValueItem`:
+   * the highlight is an index, so it would move to the next option.
+   * A highlight that follows the value is set by its index instead.
+   */
+  useLayoutEffect(() => {
+    const previous = shownRef.current;
+
+    shownRef.current = { items, listQuery };
+
+    if (
+      previous.items === items ||
+      previous.listQuery !== listQuery ||
+      navigationIndex !== hoveredIndex
+    ) {
+      return;
+    }
+
+    const highlighted = previous.items[hoveredIndex];
+    const index = highlighted ? itemsMap.get(highlighted.value) : undefined;
+
+    if (index !== undefined && index !== hoveredIndex) {
+      onHoveredIndexChange(index);
+    }
+  }, [
+    items,
+    itemsMap,
+    listQuery,
+    navigationIndex,
+    hoveredIndex,
+    onHoveredIndexChange,
+  ]);
 
   const hasSearchRef = useRef(searchState !== null);
 

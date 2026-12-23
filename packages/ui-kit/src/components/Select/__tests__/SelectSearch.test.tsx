@@ -358,6 +358,40 @@ describe('Select.Search', () => {
       expect(getHighlighted()).toBe(CURRENCIES[0].option);
     });
 
+    it('should keep the highlight on its option when a key hides Select.EmptyValueItem', async () => {
+      const user = setupUser();
+
+      const getHighlighted = () => {
+        const id = getInput().getAttribute('aria-activedescendant');
+
+        return id ? document.getElementById(id)?.textContent : null;
+      };
+
+      render(
+        <SearchSelect
+          value={CURRENCIES[2]}
+          searchProps={{ onSearch: noop, filter: null, searchDelay: 300 }}
+          options={[
+            <Select.EmptyValueItem
+              key="none"
+              theme={SelectEmptyValueItemTheme}
+              item={{ value: 0, option: 'Not selected' }}
+            />,
+            ...renderItems(),
+          ]}
+        />
+      );
+
+      await user.keyboard('{ArrowDown}');
+
+      const highlighted = getHighlighted();
+
+      await user.type(getInput(), 'e');
+
+      expect(highlighted).toBe(CURRENCIES[3].option);
+      expect(getHighlighted()).toBe(highlighted);
+    });
+
     it('should hide Select.EmptyValueItem as soon as the query is not empty', async () => {
       const user = setupUser();
 
@@ -394,6 +428,36 @@ describe('Select.Search', () => {
     await user.type(getInput(), 'arg{Enter}');
 
     expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith(CURRENCIES[3]);
+  });
+
+  it('should select the highlighted option when the value comes with the answer to an empty query', async () => {
+    const user = setupUser();
+    const onChange = jest.fn();
+    const searchProps = { onSearch: noop, filter: null };
+    const renderSelect = (value: SelectItem, items: SelectItem[]) => (
+      <SearchSelect
+        value={value}
+        searchProps={searchProps}
+        options={renderItems(items)}
+        onChange={onChange}
+      />
+    );
+
+    const { rerender } = render(renderSelect(CURRENCIES[0], CURRENCIES));
+
+    await user.type(getInput(), 'x');
+    rerender(renderSelect(CURRENCIES[0], [CURRENCIES[1]]));
+    await user.clear(getInput());
+    rerender(renderSelect(CURRENCIES[3], [CURRENCIES[1]]));
+    rerender(renderSelect(CURRENCIES[3], CURRENCIES));
+
+    const id = getInput().getAttribute('aria-activedescendant');
+    const highlighted = id ? document.getElementById(id)?.textContent : null;
+
+    await user.keyboard('{Enter}');
+
+    expect(highlighted).toBe(CURRENCIES[3].option);
     expect(onChange).toHaveBeenCalledWith(CURRENCIES[3]);
   });
 
