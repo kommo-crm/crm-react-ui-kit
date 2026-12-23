@@ -12,7 +12,8 @@ import cx from 'classnames';
 
 import { useKeyboardListNavigation } from '@kommo-crm/react-hooks';
 
-import { CustomScrollClassName } from '@ui-kit/stylesheets/utils/BaseClasses';
+import { ScrollArea } from '@ui-kit/components/ScrollArea';
+import { DropdownListScrollAreaTheme } from '@ui-kit/components/DropdownList/DropdownList.theme';
 
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
 
@@ -438,25 +439,35 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   );
 
   /**
-   * A press on the scrollbar targets the scroll area itself. It keeps the focus
-   * in the field or the list: the scroll area is not a part to type into.
+   * A press on the scrollbar or on the empty part of the scroll area keeps the
+   * focus in the field or the list: they are not parts to type into.
    */
   useEffect(() => {
     const viewport = viewportRef.current;
+    /**
+     * Relies on Radix ScrollArea placing the scrollbar and the viewport in one
+     * root: if an upgrade moves the scrollbar out, a press on it takes the focus.
+     */
+    const root = viewport?.parentElement;
 
-    if (!viewport) {
+    if (!viewport || !root) {
       return undefined;
     }
 
     const handleMouseDown = (event: MouseEvent) => {
-      if (event.target === viewport) {
+      const { target } = event;
+
+      if (
+        target === viewport ||
+        !(target instanceof Node && viewport.contains(target))
+      ) {
         event.preventDefault();
       }
     };
 
-    viewport.addEventListener('mousedown', handleMouseDown);
+    root.addEventListener('mousedown', handleMouseDown);
 
-    return () => viewport.removeEventListener('mousedown', handleMouseDown);
+    return () => root.removeEventListener('mousedown', handleMouseDown);
   }, [isHidden]);
 
   if (isHidden) {
@@ -464,9 +475,10 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   }
 
   return (
-    <div
+    <ScrollArea
       ref={viewportRef}
-      className={cx(s.viewport, CustomScrollClassName)}
+      theme={DropdownListScrollAreaTheme}
+      className={s.scroll_area}
       tabIndex={-1}
       onScroll={handleLoadMore}
     >
@@ -483,7 +495,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       <SelectOptionsProvider registerLoadingMore={registerLoadingMore}>
         {restChildren}
       </SelectOptionsProvider>
-    </div>
+    </ScrollArea>
   );
 });
 

@@ -6,9 +6,16 @@
   outline: var(--crm-ui-kit-list-outline);
 }
 
-.viewport {
+.scroll_area {
   min-height: 0;
-  overflow: auto;
   border-bottom-right-radius: var(--crm-ui-kit-list-inner-border-radius);
   border-bottom-left-radius: var(--crm-ui-kit-list-inner-border-radius);
+}
+
+/**
+ * Chromium moves a tap to the nearest element that reacts to a pointer. Without
+ * a hover rule the track is not one, so a tap on it selects an option.
+ */
+.scroll_area > [data-orientation='vertical']:hover {
+  touch-action: none;
 }

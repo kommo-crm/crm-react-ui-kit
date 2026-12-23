@@ -536,7 +536,9 @@ describe('Select.Options onLoadMore', () => {
   const sizes = { scrollHeight: 0, clientHeight: 0 };
 
   const getViewport = () => {
-    return screen.getByRole('list').parentElement as HTMLElement;
+    return screen
+      .getByRole('list')
+      .closest('[data-radix-scroll-area-viewport]') as HTMLElement;
   };
 
   const scrollTo = (scrollTop: number) => {

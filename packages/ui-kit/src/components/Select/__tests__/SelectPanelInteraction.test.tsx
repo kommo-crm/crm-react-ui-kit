@@ -218,9 +218,12 @@ describe('Select panel interactions', () => {
       </Panel>
     );
 
-    const list = screen.getByRole('listbox');
-    const viewport = list.parentElement as HTMLElement;
+    const viewport = screen
+      .getByRole('listbox')
+      .closest('[data-radix-scroll-area-viewport]') as HTMLElement;
+    const root = viewport.parentElement as HTMLElement;
 
+    expect(fireEvent.mouseDown(root)).toBe(false);
     expect(fireEvent.mouseDown(viewport)).toBe(false);
     expect(fireEvent.mouseDown(screen.getByRole('option'))).toBe(true);
   });
