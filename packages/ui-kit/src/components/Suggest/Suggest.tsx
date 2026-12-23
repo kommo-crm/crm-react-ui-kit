@@ -21,7 +21,7 @@ import { SuggestItem } from './components/Item';
 import { SuggestList } from './components/List';
 import { OutsideClickGuard } from './components/OutsideClickGuard';
 
-import { type SuggestListState, SuggestProvider } from './Suggest.context';
+import { EMPTY_LIST, SuggestProvider } from './Suggest.context';
 import { ROOT_DISPLAY_NAME } from './Suggest.parts';
 import { type SuggestProps } from './Suggest.props';
 import { type SuggestThemeType } from './Suggest.themes';
@@ -56,16 +56,12 @@ const SuggestRoot = (props: SuggestProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [frame, setFrame] = useState<HTMLElement | null>(null);
-  const [list, setList] = useState<SuggestListState>({
-    items: [],
-    hasEmpty: false,
-    hasError: false,
-  });
+  const [list, setList] = useState(EMPTY_LIST);
 
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const isFieldClickRef = useRef(false);
+  const isListPressRef = useRef(false);
   const isFocusReturnRef = useRef(false);
   const scrollToOptionRef = useRef<((index: number) => void) | null>(null);
 
@@ -157,6 +153,7 @@ const SuggestRoot = (props: SuggestProps) => {
       isQuery={isQuery}
       isLoading={isLoading}
       isWaiting={isWaiting}
+      isOpen={isOpen}
       isShown={isShown}
       isAutocompleteEnabled={isAutocompleteEnabled}
       isHighlightEnabled={isHighlightEnabled}
@@ -167,7 +164,7 @@ const SuggestRoot = (props: SuggestProps) => {
       panelRef={panelRef}
       frame={frame}
       setFrame={setFrame}
-      isFieldClickRef={isFieldClickRef}
+      isListPressRef={isListPressRef}
       isFocusReturnRef={isFocusReturnRef}
       scrollToOptionRef={scrollToOptionRef}
       setList={setList}

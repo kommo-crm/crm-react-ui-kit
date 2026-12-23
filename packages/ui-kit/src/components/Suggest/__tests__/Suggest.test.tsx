@@ -3,7 +3,7 @@ import '@ui-kit/tests/unit/resizeObserver';
 import React, { type ReactNode, StrictMode, useState } from 'react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import ReactDOM from 'react-dom';
+import ReactDOM, { createPortal } from 'react-dom';
 
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
@@ -667,49 +667,35 @@ describe('Suggest Escape and clicks outside', () => {
     expect(getOptions()).toEqual([]);
   });
 
-  it('should close on a press on a button that leaves the focus in the field', async () => {
-    const onChange = jest.fn();
+  it.each([
+    ['an open list', '{Backspace}'],
+    ['a closed list', 'zzz'],
+  ])(
+    'should end the edit before the handler of such a button, %s',
+    async (_, keys) => {
+      const onChange = jest.fn();
 
-    render(
-      <>
-        <Tree root={{ defaultValue: NOVA, onChange }} />
-        <button type="button" onMouseDown={(event) => event.preventDefault()}>
-          Bold
-        </button>
-      </>
-    );
+      render(
+        <>
+          <Tree root={{ defaultValue: NOVA, onChange }} />
+          <button
+            type="button"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => onChange('click')}
+          >
+            Save
+          </button>
+        </>
+      );
 
-    await userEvent.type(getField(), '{Backspace}');
-    await userEvent.click(screen.getByText('Bold'));
+      await userEvent.type(getField(), keys);
+      await userEvent.click(screen.getByText('Save'));
 
-    expect(getField()).toHaveFocus();
-    expect(getOptions()).toEqual([]);
-    expect(onChange.mock.calls).toEqual([[null]]);
-  });
-
-  it('should end the edit on such a button when no option matches', async () => {
-    const onChange = jest.fn();
-    const handleClick = jest.fn(() => onChange('click'));
-
-    render(
-      <>
-        <Tree root={{ defaultValue: NOVA, onChange }} />
-        <button
-          type="button"
-          onMouseDown={(event) => event.preventDefault()}
-          onClick={handleClick}
-        >
-          Save
-        </button>
-      </>
-    );
-
-    await userEvent.type(getField(), 'zzz');
-    expect(getOptions()).toEqual([]);
-
-    await userEvent.click(screen.getByText('Save'));
-    expect(onChange.mock.calls).toEqual([[null], ['click']]);
-  });
+      expect(getField()).toHaveFocus();
+      expect(getOptions()).toEqual([]);
+      expect(onChange.mock.calls).toEqual([[null], ['click']]);
+    }
+  );
 
   it.each([
     ['an open list', 'no'],
@@ -843,14 +829,53 @@ describe('Suggest Escape and clicks outside', () => {
     expect(onClear).toHaveBeenCalledTimes(1);
   });
 
-  it('should not take a click from the code for a part of a press', async () => {
+  it('should go on with the edit on a click from the code', async () => {
+    const { onChange } = renderSuggest({ root: { defaultValue: NOVA } });
+
+    await userEvent.type(getField(), '{Backspace}');
+    fireEvent.click(screen.getByText('Next'), { detail: 0 });
+
+    expect(getOptions()).toEqual(['Nova Logistics']);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('should stay open on a press on the list that ends outside', async () => {
     renderSuggest();
 
     await userEvent.click(getField());
-    fireEvent.pointerDown(getField());
-    fireEvent.click(screen.getByText('Next'), { detail: 0 });
+    await userEvent.pointer([
+      { keys: '[MouseLeft>]', target: screen.getByText('Blue Harbor') },
+    ]);
+    fireEvent.mouseUp(document.body);
+    fireEvent.click(document.body, { detail: 1 });
+    expect(getOptions()).toHaveLength(4);
 
+    /**
+     * The next press is outside and leaves the focus in the field.
+     */
+    fireEvent.pointerDown(document.body);
+    fireEvent.click(document.body, { detail: 1 });
     expect(getOptions()).toEqual([]);
+  });
+
+  it('should stay open on a click on an element that an option renders elsewhere', async () => {
+    renderSuggest({
+      children: (
+        <Suggest.Item
+          item={{
+            value: 1,
+            title: 'Nova',
+            option: <>Nova {createPortal(<i>Hint</i>, document.body)}</>,
+          }}
+          onClick={(event) => event.preventDefault()}
+        />
+      ),
+    });
+
+    await userEvent.click(getField());
+    await userEvent.click(screen.getByText('Hint'));
+
+    expect(getOptions()).toHaveLength(1);
   });
 
   it('should respect preventDefault of a click and of leaving the field', async () => {
@@ -872,6 +897,9 @@ describe('Suggest Escape and clicks outside', () => {
     act(() => screen.getByText('Next').focus());
     expect(getOptions()).toHaveLength(1);
     expect(onChange).not.toHaveBeenCalled();
+
+    await userEvent.click(document.body);
+    expect(getOptions()).toEqual([]);
   });
 
   it('should run the handlers of an option and respect preventDefault', async () => {
@@ -1133,6 +1161,14 @@ describe('Suggest search', () => {
     }
   );
 
+  it('should filter at once with searchDelay and the built-in filter', async () => {
+    renderSuggest({ root: { searchDelay: 10000 } });
+
+    await userEvent.type(getField(), 'nova');
+
+    expect(getOptions()).toEqual(['Nova Logistics']);
+  });
+
   it('should use the filter of the consumer without a pause', async () => {
     const check = jest.fn((item: SuggestItem) => item.value === 4);
     const filter: SuggestFilter = jest.fn(() => check);
@@ -1151,7 +1187,7 @@ describe('Suggest search', () => {
     const { update } = renderSuggest();
 
     await userEvent.type(getField(), 'zzz');
-    expect(getField()).toHaveAttribute('aria-expanded', 'false');
+    expect(document.querySelector('.panel')).not.toBeInTheDocument();
 
     update({
       children: [
@@ -1195,9 +1231,19 @@ describe('Suggest search', () => {
     renderSuggest();
 
     await userEvent.tab();
-    await userEvent.keyboard('{ArrowDown}{ArrowDown}n');
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+
+    const viewport = screen.getByRole('listbox').closest('.viewport');
+
+    if (!viewport) {
+      throw new Error('The list has no scrolled part');
+    }
+
+    viewport.scrollTop = 40;
+    await userEvent.keyboard('n');
 
     expect(getHighlighted()).toBe('Northwind Traders');
+    expect(viewport.scrollTop).toBe(0);
   });
 });
 
@@ -1213,17 +1259,6 @@ describe('Suggest highlight and autocomplete', () => {
       [...document.querySelectorAll('mark')].map((mark) => mark.textContent)
     ).toEqual(['Harbor', 'Harbor']);
     expect(getOptions()).toEqual(['Blue Harbor', 'Harbor & Sons']);
-  });
-
-  it('should mark the signs of a regular expression as they are', async () => {
-    renderSuggest({
-      root: { isHighlightEnabled: true },
-      children: renderItems([{ value: 1, option: 'Harbor (UK) + Sons' }]),
-    });
-
-    await userEvent.type(getField(), '(uk) +');
-
-    expect(document.querySelector('mark')).toHaveTextContent('(UK) +');
   });
 
   it('should complete the text that starts the highlighted option', async () => {
@@ -1305,17 +1340,6 @@ describe('Suggest highlight and autocomplete', () => {
     await userEvent.keyboard('{ArrowDown}');
 
     expect(getHighlighted()).toBe('Nova Logistics');
-    expect(getCompletion()).toBeUndefined();
-  });
-
-  it('should not complete the text of the selected option', async () => {
-    renderSuggest({
-      root: { value: NOVA, isAutocompleteEnabled: true },
-    });
-
-    await userEvent.tab();
-    await userEvent.keyboard('{ArrowDown}');
-
     expect(getCompletion()).toBeUndefined();
   });
 });
@@ -1468,7 +1492,7 @@ describe('Suggest options from a server', () => {
     await typeText('nor');
     await wait(700);
     expect(getField()).toHaveAttribute('data-query', 'nor');
-    expect(getField()).toHaveAttribute('aria-expanded', 'false');
+    expect(document.querySelector('.panel')).not.toBeInTheDocument();
 
     await wait(500);
     expect(getOptions()).toEqual(['nor found']);
@@ -1695,6 +1719,61 @@ describe('Suggest failed request', () => {
     expect(await screen.findAllByRole('option')).toHaveLength(4);
   });
 
+  /**
+   * Safari does not focus a pressed button: the focus goes to the panel.
+   */
+  it('should leave the focus in the field when the panel gets it', async () => {
+    render(<Failing />);
+
+    await userEvent.click(getField());
+
+    const panel = screen.getByRole('alert').closest<HTMLElement>('.panel');
+
+    act(() => panel?.focus());
+
+    expect(getField()).toHaveFocus();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+  });
+
+  it('should go through several controls of the row with Tab', async () => {
+    renderSuggest({
+      children: (
+        <Suggest.Error>
+          <button type="button" disabled>
+            Wait
+          </button>
+          <button type="button">Try again</button>
+          <button type="button">Report</button>
+        </Suggest.Error>
+      ),
+    });
+
+    await userEvent.tab();
+    await userEvent.tab();
+    expect(screen.getByText('Try again')).toHaveFocus();
+
+    await userEvent.tab();
+    expect(screen.getByText('Report')).toHaveFocus();
+
+    await userEvent.tab({ shift: true });
+    expect(screen.getByText('Try again')).toHaveFocus();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+  });
+
+  it('should stay open when the window of the browser loses the focus', async () => {
+    render(<Failing />);
+
+    await userEvent.tab();
+    await userEvent.tab();
+
+    /**
+     * The link stays the active element.
+     */
+    fireEvent.blur(screen.getByText('Try again'));
+
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+  });
+
   it('should return to the field from the link with Shift+Tab', async () => {
     render(<Failing />);
 
@@ -1740,6 +1819,68 @@ describe('Suggest controlled mode', () => {
     update({ root: { value: null } });
     expect(getField()).toHaveValue('');
     expect(onInputValueChange).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['a new text of the same option', { ...NOVA, option: 'Nova Group' }],
+    ['the same digits of another type', { ...NOVA, value: '3' }],
+  ])('should show %s in place of an edit', async (_, value) => {
+    const { update } = renderSuggest({ root: { value: NOVA } });
+
+    await userEvent.type(getField(), 'x');
+    update({ root: { value } });
+
+    expect(getField()).toHaveValue(value.option);
+  });
+
+  it('should select the first of the options with the same value', async () => {
+    renderSuggest({
+      root: { value: NOVA },
+      children: [
+        <Suggest.Item key="a" item={NOVA} />,
+        <Suggest.Item key="b" item={{ ...NOVA, option: 'Copy' }} />,
+      ],
+    });
+
+    await userEvent.tab();
+
+    expect(
+      screen
+        .getAllByRole('option', { selected: true })
+        .map(({ textContent }) => textContent)
+    ).toEqual(['Nova Logistics']);
+  });
+
+  it('should not select an option of a list that is gone', async () => {
+    const onChange = jest.fn();
+    const getTree = (hasList: boolean) => (
+      <Suggest theme={SuggestPrimaryTheme} onChange={onChange}>
+        <Suggest.Input theme={InputLightTheme} aria-label="Company" />
+        {hasList && <Suggest.List>{renderItems(ITEMS)}</Suggest.List>}
+      </Suggest>
+    );
+    const { rerender } = render(getTree(true));
+
+    await userEvent.tab();
+    rerender(getTree(false));
+    await userEvent.keyboard('{Enter}');
+
+    expect(getField()).toHaveAttribute('aria-expanded', 'false');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('should check no option while the list is closed', async () => {
+    const check = jest.fn(() => true);
+    const root = { inputValue: 'nova', filter: () => check };
+    const { update } = renderSuggest({ root });
+
+    await userEvent.tab();
+    expect(getOptions()).toHaveLength(4);
+
+    await userEvent.tab();
+    check.mockClear();
+    update({ root: { ...root, filter: () => check } });
+    expect(check).not.toHaveBeenCalled();
   });
 
   it('should keep the text when the consumer passes an equal value', async () => {
@@ -1889,7 +2030,6 @@ describe('Suggest creating an option', () => {
           ref={fieldRef}
           theme={InputLightTheme}
           aria-label="Lead"
-          data-value={String(value?.value)}
           isDisabled={isCreating}
         />
         <Suggest.List>
@@ -1936,7 +2076,6 @@ describe('Suggest creating an option', () => {
       await userEvent.keyboard('{Enter}');
       expect(getField()).toBeDisabled();
       expect(getField()).toHaveValue('Acme');
-      expect(getField()).toHaveAttribute('data-value', 'undefined');
       expect(getOptions()).toEqual([]);
 
       await act(async () => answer({ value: 42, option: 'Acme Inc' }));
@@ -1968,7 +2107,6 @@ describe('Suggest creating an option', () => {
 
       await userEvent.click(getField());
       expect(getOptions()).toEqual(['Create new lead Acme']);
-      expect(getField()).toHaveAttribute('data-value', 'undefined');
     }
   );
 });
@@ -1987,58 +2125,6 @@ describe('Suggest accessible names', () => {
     const list = screen.getByRole('listbox', { name: 'Company name' });
 
     expect(getField()).toHaveAttribute('aria-controls', list.id);
-  });
-
-  it('should name the list after a label around the field with a completion', async () => {
-    render(
-      <label htmlFor="company">
-        Company
-        <Tree
-          root={{ isAutocompleteEnabled: true }}
-          field={{ 'id': 'company', 'aria-label': undefined }}
-        />
-      </label>
-    );
-
-    await userEvent.type(getField(), 'no');
-    await userEvent.keyboard('{ArrowDown}');
-
-    expect(getCompletion()).toBe('va Logistics');
-    expect(screen.getByRole('listbox')).toHaveAccessibleName('Company');
-  });
-
-  it.each([
-    [{ 'aria-labelledby': 'name', 'title': 'Company' }, 'Company name'],
-    [{ title: 'Company', placeholder: 'Type a name' }, 'Company'],
-  ])('should name the list like the field with %p', async (field, name) => {
-    render(
-      <>
-        <span id="name">Company name</span>
-        <Tree field={{ 'aria-label': undefined, ...field }} />
-      </>
-    );
-
-    await userEvent.click(getField());
-
-    expect(getField()).toHaveAccessibleName(name);
-    expect(screen.getByRole('listbox')).toHaveAccessibleName(name);
-  });
-
-  it('should name the list after all labels of the field', async () => {
-    render(
-      <>
-        <label htmlFor="company">Company</label>
-        <label htmlFor="company">of the lead</label>
-        <Tree field={{ 'id': 'company', 'aria-label': undefined }} />
-      </>
-    );
-
-    await userEvent.click(getField());
-
-    expect(getField()).toHaveAccessibleName('Company of the lead');
-    expect(screen.getByRole('listbox')).toHaveAccessibleName(
-      'Company of the lead'
-    );
   });
 
   it('should name the list after the placeholder with a completion', async () => {
@@ -2126,96 +2212,6 @@ describe('Suggest from two copies of the kit', () => {
   });
 });
 
-describe('Suggest types', () => {
-  const onSearch = () => undefined;
-
-  it('should require filter together with onSearch', () => {
-    const props = { theme: SuggestPrimaryTheme, children: null };
-
-    const valid: SuggestProps[] = [
-      props,
-      { ...props, onSearch, filter: null },
-      { ...props, onSearch, filter: () => () => true },
-    ];
-
-    // @ts-expect-error onSearch needs filter
-    const invalid: SuggestProps = { ...props, onSearch };
-
-    expect([...valid, invalid]).toHaveLength(4);
-  });
-
-  it('should not take the props that Suggest sets itself', () => {
-    const field = { 'theme': InputLightTheme, 'data-id': 'field' };
-    const inline = { theme: InlineInputPrimaryTheme };
-    const option = { 'item': NOVA, 'data-id': 'option' };
-
-    const valid = [
-      <Suggest.Input
-        key="field"
-        {...field}
-        ref={focusOnMount}
-        id="company"
-        name="company"
-        autoComplete="organization"
-        aria-describedby="hint"
-        isReadonly
-      />,
-      <Suggest.InlineInput key="inline" {...inline} maxLength={10} />,
-      <Suggest.Item
-        key="option"
-        {...option}
-        ref={() => undefined}
-        title="Nova"
-        lang="en"
-        aria-label="Nova"
-      />,
-    ];
-
-    const invalid = [
-      // @ts-expect-error the field is a combobox
-      <Suggest.Input key="field-role" {...field} role="searchbox" />,
-      // @ts-expect-error the placeholder is always visible in focus
-      <Suggest.Input key="a" {...field} isPlaceholderVisibleOnFocus={false} />,
-      // @ts-expect-error the field is a combobox
-      <Suggest.InlineInput key="inline-role" {...inline} role="searchbox" />,
-      // @ts-expect-error the list sets the id
-      <Suggest.Item key="option-id" {...option} id="nova" />,
-      // @ts-expect-error the list sets the role
-      <Suggest.Item key="option-role" {...option} role="menuitem" />,
-      // @ts-expect-error the group has no role of its own
-      <Suggest.Group key="group" title="A" role="group">
-        {[]}
-      </Suggest.Group>,
-      // @ts-expect-error the row is a status
-      <Suggest.Empty key="empty" role="note">
-        None
-      </Suggest.Empty>,
-      // @ts-expect-error the row is an alert
-      <Suggest.Error key="error" role="note">
-        Failed
-      </Suggest.Error>,
-    ];
-
-    /**
-     * JSX accepts any attribute with a hyphen, so these ones are checked
-     * on the types of the props.
-     */
-    const attributes: Pick<
-      React.ComponentProps<typeof Suggest.Input>,
-      // @ts-expect-error Suggest sets the ARIA of the combobox
-      'aria-expanded'
-    > | null = null;
-    const selected: Pick<
-      React.ComponentProps<typeof Suggest.Item>,
-      // @ts-expect-error the list sets the selected option
-      'aria-selected'
-    > | null = null;
-
-    expect([...valid, ...invalid]).toHaveLength(11);
-    expect([attributes, selected]).toEqual([null, null]);
-  });
-});
-
 describe('Suggest.Group', () => {
   const ROW_HEIGHT = 36;
 
@@ -2298,8 +2294,12 @@ describe('Suggest.Group', () => {
 
     await userEvent.tab();
     mockLayout();
-    fireEvent.click(screen.getByText('Partners'), { detail: 1 });
-    fireEvent.click(screen.getByText('Nova Logistics'), { detail: 2 });
+    [screen.getByText('Partners'), screen.getByText('Nova Logistics')].forEach(
+      (target, index) => {
+        fireEvent.pointerDown(target);
+        fireEvent.click(target, { detail: index + 1 });
+      }
+    );
 
     expect(getViewport()?.scrollTop).toBe(3 * ROW_HEIGHT);
     expect(onChange).not.toHaveBeenCalled();

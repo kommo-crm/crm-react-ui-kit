@@ -35,7 +35,9 @@ interface SuggestBaseProps {
    */
   defaultInputValue?: string;
   /**
-   * Called on every change of the text: typing, selecting an option, Escape.
+   * Called when `Suggest` changes the text: typing, selecting an option, Escape
+   * and the return of the text after a refused `null`. A new `value` changes
+   * the text of an uncontrolled field without a call.
    */
   onInputValueChange?: (text: string) => void;
   /**

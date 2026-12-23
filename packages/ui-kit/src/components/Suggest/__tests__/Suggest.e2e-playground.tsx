@@ -44,7 +44,7 @@ const createGroups = (count: number) =>
   Array.from({ length: count }, (_, group) => ({
     title: `Group ${group + 1}`,
     options: Array.from(
-      { length: 4 },
+      { length: count === 1 ? 12 : 4 },
       (__, option) => `Option ${group + 1}.${option + 1}`
     ),
   }));

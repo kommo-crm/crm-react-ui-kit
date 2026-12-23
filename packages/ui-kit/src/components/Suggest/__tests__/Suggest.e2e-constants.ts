@@ -31,7 +31,8 @@ export interface SuggestTestProps {
   value?: string;
   hasGroups?: boolean;
   /**
-   * Shows this number of groups with four options in each.
+   * Shows this number of groups with four options in each; a single group has
+   * twelve, to scroll.
    */
   groupsCount?: number;
   stickyTitles?: 'single' | 'stack';

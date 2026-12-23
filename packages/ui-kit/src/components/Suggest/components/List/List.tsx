@@ -4,6 +4,7 @@ import React, {
   type FocusEvent,
   isValidElement,
   type MouseEvent,
+  type PointerEvent,
   type ReactElement,
   type ReactNode,
   useLayoutEffect,
@@ -31,7 +32,7 @@ import {
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { useLatestCallback } from '../../hooks/useLatestCallback';
-import { useSuggestContext } from '../../Suggest.context';
+import { EMPTY_LIST, useSuggestContext } from '../../Suggest.context';
 import { LIST_DISPLAY_NAME } from '../../Suggest.parts';
 import { findControl, getTabStops } from '../../utils/controls';
 
@@ -65,7 +66,9 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
     className,
     style,
     onMouseDown,
+    onPointerDownCapture,
     onKeyDown,
+    onFocus,
     onBlur,
     ...rest
   } = props;
@@ -76,6 +79,7 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
     query,
     filter,
     isWaiting,
+    isOpen,
     isShown,
     isHighlightEnabled,
     activeIndex,
@@ -84,7 +88,7 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
     inputRef,
     panelRef,
     frame,
-    isFieldClickRef,
+    isListPressRef,
     scrollToOptionRef,
     setList,
     setActiveIndex,
@@ -108,6 +112,12 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
     [query, filter]
   );
 
+  /**
+   * A closed list collects nothing: on a page with many fields every render
+   * would check all their options.
+   */
+  const shownChildren = isOpen ? children : null;
+
   const {
     entries,
     items,
@@ -115,7 +125,7 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
     rest: rows,
   } = useMemo(() => {
     const collected = collectOptionGroups({
-      children,
+      children: shownChildren,
       isOption,
       isGroup,
       isShown: (option: OptionElement) =>
@@ -128,7 +138,7 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
       groupsCount: collected.entries.filter(({ type }) => type === 'group')
         .length,
     };
-  }, [children, matches]);
+  }, [shownChildren, matches]);
 
   const hasEmpty = rows.some(isEmptyRow);
   const hasError = rows.some(isErrorRow);
@@ -149,6 +159,11 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
       setList({ items, hasEmpty, hasError });
     }
   }, [list, items, hasEmpty, hasError, setList]);
+
+  /**
+   * The keys of the field select the options of this list only.
+   */
+  useLayoutEffect(() => () => setList(EMPTY_LIST), [setList]);
 
   const { scrollToGroup, scrollToOption } = useGroupTitles({
     viewportRef,
@@ -272,6 +287,25 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
     }
   };
 
+  /**
+   * Safari does not focus a pressed button or link: the focus goes
+   * to the panel, where the keys of the field do not work.
+   */
+  const handleFocus = (event: FocusEvent<D>) => {
+    onFocus?.(event);
+
+    if (event.target === event.currentTarget) {
+      returnFocus();
+    } else {
+      isFocusInsideRef.current = true;
+    }
+  };
+
+  const handlePointerDownCapture = (event: PointerEvent<D>) => {
+    onPointerDownCapture?.(event);
+    isListPressRef.current = true;
+  };
+
   const handleBlur = (event: FocusEvent<D>) => {
     onBlur?.(event);
 
@@ -292,13 +326,14 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
     }
   };
 
+  /**
+   * The field handles a click outside itself, before the page does.
+   */
   const handleRequestClose = (reason: PopupCloseReason) => {
     if (reason === 'escape') {
       isFocusInsideRef.current = false;
       returnFocus();
       cancel();
-    } else if (!isFieldClickRef.current) {
-      leave();
     }
   };
 
@@ -380,10 +415,8 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
       style={panelStyle}
       onMouseDown={handleMouseDown}
       onKeyDown={handleKeyDown}
-      onFocus={(event) => {
-        rest.onFocus?.(event);
-        isFocusInsideRef.current = true;
-      }}
+      onPointerDownCapture={handlePointerDownCapture}
+      onFocus={handleFocus}
       onBlur={handleBlur}
     >
       {isShown && renderContent()}

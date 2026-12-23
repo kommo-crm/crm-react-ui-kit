@@ -29,6 +29,12 @@ const getField = (page: Page) => page.getByRole('combobox');
 
 const getList = (page: Page) => page.getByTestId(LIST_TEST_ID);
 
+/**
+ * Part of the list that scrolls.
+ */
+const getViewport = (page: Page) =>
+  getList(page).locator('[class*="viewport"]').first();
+
 const getOption = (page: Page, name: string) =>
   page.getByRole('option', { name, exact: true });
 
@@ -366,6 +372,9 @@ test.describe('Suggest Behaviour', () => {
     );
     await getField(page).click();
 
+    const getActive = () =>
+      getField(page).getAttribute('aria-activedescendant');
+
     const isActiveVisible = () =>
       getField(page).evaluate((field) => {
         const id = field.getAttribute('aria-activedescendant') ?? '';
@@ -384,7 +393,10 @@ test.describe('Suggest Behaviour', () => {
 
     for (const key of ['ArrowDown', 'ArrowUp']) {
       for (let step = 0; step < 11; step += 1) {
+        const previous = await getActive();
+
         await page.keyboard.press(key);
+        await expect.poll(getActive).not.toBe(previous);
         await expect.poll(isActiveVisible).toBe(true);
       }
     }
@@ -405,15 +417,14 @@ test.describe('Suggest Behaviour', () => {
 
     expect((await getBox(getList(page))).width).toBeCloseTo(150, 0);
 
-    const overflow = await getList(page).evaluate((list) =>
-      [list, ...list.querySelectorAll('*')].some(
-        (element) =>
-          getComputedStyle(element).overflowX === 'scroll' &&
-          element.scrollWidth > element.clientWidth
-      )
+    const { scrollWidth, clientWidth } = await getViewport(page).evaluate(
+      (viewport) => ({
+        scrollWidth: viewport.scrollWidth,
+        clientWidth: viewport.clientWidth,
+      })
     );
 
-    expect(overflow).toBe(false);
+    expect(scrollWidth).toBe(clientWidth);
     expect(
       await page.evaluate(
         () =>
@@ -421,6 +432,31 @@ test.describe('Suggest Behaviour', () => {
           document.documentElement.clientWidth
       )
     ).toBe(true);
+  });
+
+  test('the completion follows the arrows and needs the start of a text', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SuggestPlaygroundItem
+        appearance={appearance}
+        props={{ isAutocompleteEnabled: true }}
+      />
+    );
+    await getField(page).click();
+    await page.keyboard.type('no');
+
+    const completion = page.locator('span[aria-hidden="true"]');
+
+    await expect(completion).toHaveText('northwind Traders');
+    await page.keyboard.press('ArrowDown');
+    await expect(completion).toHaveText('nova Logistics');
+
+    await getField(page).fill('harbor');
+    await expect(getOption(page, 'Blue Harbor')).toBeVisible();
+    await expect(completion).toHaveCount(0);
   });
 
   test('a completion of a text longer than the field is hidden', async ({
@@ -521,33 +557,28 @@ test.describe('Suggest Behaviour', () => {
    * top: the title, and the group of the option under the title.
    */
   const scrollThroughGroups = (page: Page, count: number) =>
-    getList(page).evaluate((list, groupsCount) => {
-      const viewport = list
-        .querySelector('[role="listbox"]')
-        ?.closest('[class*="viewport"]');
-
-      if (!viewport) {
-        throw new Error('The list has no scrolled part');
-      }
-
+    getViewport(page).evaluate((viewport, groupsCount) => {
       const titles = [
-        ...list.querySelectorAll<HTMLElement>('[role="presentation"][title]'),
+        ...viewport.querySelectorAll<HTMLElement>(
+          '[role="presentation"][title]'
+        ),
       ];
 
       const { left, top } = viewport.getBoundingClientRect();
-      const getGroupAt = (y: number) =>
-        document
-          .elementFromPoint(left + 20, top + y)
-          ?.closest('li[role="presentation"]')
-          ?.querySelector('[title]')
-          ?.getAttribute('title');
+      const getElementAt = (y: number) =>
+        document.elementFromPoint(left + 20, top + y);
 
       return Array.from({ length: groupsCount }, (_, group) => {
         viewport.scrollTop = group * 180 + 90;
 
         return {
-          title: getGroupAt(18),
-          group: getGroupAt(45),
+          title: getElementAt(18)
+            ?.closest('div[role="presentation"][title]')
+            ?.getAttribute('title'),
+          group: getElementAt(45)
+            ?.closest('li[role="presentation"]')
+            ?.querySelector('[title]')
+            ?.getAttribute('title'),
           visible: titles
             .filter((title) => {
               const box = title.getBoundingClientRect();
@@ -580,6 +611,7 @@ test.describe('Suggest Behaviour', () => {
         page,
         groupsCount
       )) {
+        expect(group).toBeDefined();
         expect(title).toBe(group);
         expect(visible[0]).toBe(group);
       }
@@ -621,9 +653,15 @@ test.describe('Suggest Behaviour', () => {
     await getField(page).click();
     await getList(page).locator('[title="Group 2"]').dblclick();
 
-    await expect(getOption(page, 'Option 2.1')).toBeInViewport({ ratio: 1 });
+    /**
+     * The first click scrolls the list, the second one falls on an option.
+     */
+    await expect
+      .poll(() => getViewport(page).evaluate(({ scrollTop }) => scrollTop))
+      .toBe(180);
     await expect(getField(page)).toBeFocused();
     await expect(getField(page)).toHaveValue('');
+    await expect(getList(page)).toBeVisible();
   });
 
   test('a click selects an option and leaves the focus in the field', async ({

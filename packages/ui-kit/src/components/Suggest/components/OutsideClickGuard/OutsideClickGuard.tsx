@@ -25,9 +25,8 @@ const ignoreClick = () => undefined;
 const Guard = ({ inputRef }: GuardProps) => {
   /**
    * A guard that lives for less than a timer stays in the stack for good, and
-   * the stack skips only an empty ref: with `inputRef` it would take every
-   * next click outside. In a layout effect `inputRef` can still be empty:
-   * `Input` sets its ref again on each render.
+   * only an empty ref is skipped there. We fill it after the layout effects:
+   * `Input` sets `inputRef` again on each render.
    */
   const ref = useRef<HTMLInputElement | null>(null);
 
@@ -46,9 +45,8 @@ const Guard = ({ inputRef }: GuardProps) => {
 
 /**
  * Holds a place in the stack of outside clicks until the press that closes
- * the list ends. The field loses the focus on `mousedown` and the list is
- * gone before `click`: without the guard the click would close a panel around
- * the field too.
+ * the list ends: the list is gone before `click`, which would close a panel
+ * around the field too.
  */
 export const OutsideClickGuard = (props: OutsideClickGuardProps) => {
   const { isShown, inputRef } = props;

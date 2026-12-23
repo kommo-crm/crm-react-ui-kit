@@ -79,7 +79,7 @@ export const useField = (
     listId,
     inputRef,
     panelRef,
-    isFieldClickRef,
+    isListPressRef,
     isFocusReturnRef,
     setFrame,
     scrollToOptionRef,
@@ -124,25 +124,18 @@ export const useField = (
   }, [isDisabled, inputRef]);
 
   /**
-   * The open list handles a click outside itself. With a closed one a button
-   * that leaves the focus in the field would get the previous value under
-   * the new text.
+   * A button that leaves the focus in the field gets no blur of it: without
+   * the click its handler would read the previous value under the new text.
    */
   useFieldPress({
     isEnabled: isEditable,
     inputRef,
     rootClassName: s.field,
-    onClick: ({ isFieldClick, isPress }) => {
+    isListPressRef,
+    onClickOutside: () => {
       const input = inputRef.current;
 
-      isFieldClickRef.current = isFieldClick;
-
-      if (
-        isPress &&
-        !isFieldClick &&
-        !isShown &&
-        input?.ownerDocument.activeElement === input
-      ) {
+      if (isShown || input?.ownerDocument.activeElement === input) {
         leave();
       }
     },
@@ -239,9 +232,8 @@ export const useField = (
   };
 
   /**
-   * The panel stands at the end of the page: Tab goes to a control
-   * of a state row, e.g. the link to try again. Without it the list closes
-   * at once: the browser looks for the next control after the handler and would
+   * The panel stands at the end of the page, so Tab goes to a control of its
+   * state row by hand. Without one the list closes at once: the browser would
    * stop at the scrolled part of the list.
    */
   const handleTab = (event: KeyboardEvent<I>) => {

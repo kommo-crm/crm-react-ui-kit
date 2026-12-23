@@ -191,6 +191,9 @@ const SERVER_USAGE = `
 const CREATE_USAGE = `
 const CREATE = 'create';
 
+const canCreate =
+  text.trim() !== '' && !companies.some(({ option }) => option === text.trim());
+
 const handleChange = async (item: SuggestItem | null) => {
   if (item?.value !== CREATE) {
     setValue(item);
@@ -229,7 +232,7 @@ const handleChange = async (item: SuggestItem | null) => {
     {companies.map((item) => (
       <Suggest.Item key={item.value} item={item} />
     ))}
-    {text && (
+    {canCreate && (
       <Suggest.Item
         item={{ value: CREATE, option: \`${i18n.t('Create company')} \${text}\`, title: text }}
       />

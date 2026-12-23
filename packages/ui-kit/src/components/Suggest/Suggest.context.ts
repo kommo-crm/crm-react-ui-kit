@@ -20,6 +20,15 @@ export interface SuggestListState {
   hasError: boolean;
 }
 
+/**
+ * State of a list that shows nothing.
+ */
+export const EMPTY_LIST: SuggestListState = {
+  items: [],
+  hasEmpty: false,
+  hasError: false,
+};
+
 export interface SuggestContextProps {
   /**
    * Class of the theme, for the list and the completion.
@@ -53,6 +62,10 @@ export interface SuggestContextProps {
    * Flag, the options of the query have not come yet.
    */
   isWaiting: boolean;
+  /**
+   * Flag, the list is open or opens once there is something to show.
+   */
+  isOpen: boolean;
   /**
    * Flag, the list is on the page.
    */
@@ -94,11 +107,10 @@ export interface SuggestContextProps {
    */
   setFrame: (frame: HTMLElement | null) => void;
   /**
-   * Flag, the last click belongs to the field: it is not a click outside.
-   * `Popup` knows only the frame of the field, without the text of an error
-   * and a selection that ends outside.
+   * Flag, the last press belongs to the list or to an element that its content
+   * renders elsewhere: the click after it is not a click outside.
    */
-  isFieldClickRef: MutableRefObject<boolean>;
+  isListPressRef: MutableRefObject<boolean>;
   /**
    * Flag, the focus goes from the list back to the field: it does not open
    * the list.

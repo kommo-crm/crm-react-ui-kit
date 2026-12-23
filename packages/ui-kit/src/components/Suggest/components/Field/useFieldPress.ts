@@ -1,19 +1,12 @@
-import { type RefObject, useEffect, useRef } from 'react';
+import {
+  type MutableRefObject,
+  type RefObject,
+  useEffect,
+  useRef,
+} from 'react';
 
 import { useLatestCallback } from '../../hooks/useLatestCallback';
 import { findControl } from '../../utils/controls';
-
-interface PageClick {
-  /**
-   * Flag, the click belongs to the field, not to the page around it.
-   */
-  isFieldClick: boolean;
-  /**
-   * Flag, the click ends a press. Enter in a form and `element.click()` give
-   * a click without one.
-   */
-  isPress: boolean;
-}
 
 interface FieldPressOptions {
   /**
@@ -29,20 +22,27 @@ interface FieldPressOptions {
    */
   rootClassName: string;
   /**
-   * Callback on each click on the page.
+   * Flag, the last press belongs to the list.
    */
-  onClick: (click: PageClick) => void;
+  isListPressRef: MutableRefObject<boolean>;
+  /**
+   * Callback on a click outside the field and the list, before the handlers
+   * of the page.
+   */
+  onClickOutside: () => void;
 }
 
 /**
- * Tells the clicks of the field from the clicks outside. A selection of the
- * text that ends outside gives a click on the page, yet it belongs to the field.
+ * Tells the clicks of the field and the list from the clicks outside. A press
+ * that ends outside gives a click on the page, yet it belongs to the part
+ * where it has started.
  */
 export const useFieldPress = (options: FieldPressOptions) => {
-  const { isEnabled, inputRef, rootClassName, onClick } = options;
+  const { isEnabled, inputRef, rootClassName, isListPressRef, onClickOutside } =
+    options;
 
   const isPressInsideRef = useRef(false);
-  const handleFieldClick = useLatestCallback(onClick);
+  const handleClickOutside = useLatestCallback(onClickOutside);
 
   useEffect(() => {
     const input = inputRef.current;
@@ -53,10 +53,10 @@ export const useFieldPress = (options: FieldPressOptions) => {
     }
 
     const doc = input.ownerDocument;
-    const isInside = (event: Event) => event.composedPath().includes(root);
 
     const handlePointerDown = (event: Event) => {
-      isPressInsideRef.current = isInside(event);
+      isPressInsideRef.current = event.composedPath().includes(root);
+      isListPressRef.current = false;
     };
 
     /**
@@ -69,15 +69,19 @@ export const useFieldPress = (options: FieldPressOptions) => {
       }
     };
 
+    /**
+     * Enter in a form and `element.click()` give a click with `detail` 0:
+     * it belongs to no press, and the user is still in the field.
+     */
     const handleClick = (event: globalThis.MouseEvent) => {
-      const isPress = event.detail !== 0;
-      const isDragOut = isPress && isPressInsideRef.current;
+      const isOwn =
+        event.detail === 0 ||
+        isPressInsideRef.current ||
+        isListPressRef.current;
 
-      isPressInsideRef.current = false;
-      handleFieldClick({
-        isFieldClick: isDragOut || isInside(event),
-        isPress,
-      });
+      if (!isOwn) {
+        handleClickOutside();
+      }
     };
 
     doc.addEventListener('pointerdown', handlePointerDown, true);
@@ -89,5 +93,5 @@ export const useFieldPress = (options: FieldPressOptions) => {
       root.removeEventListener('mousedown', handleMouseDown);
       doc.removeEventListener('click', handleClick, true);
     };
-  }, [isEnabled, inputRef, rootClassName, handleFieldClick]);
+  }, [isEnabled, inputRef, rootClassName, isListPressRef, handleClickOutside]);
 };

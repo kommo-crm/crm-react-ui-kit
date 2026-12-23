@@ -75,22 +75,22 @@ function CompanyField() {
 
 ### [Suggest](./Suggest.tsx)
 
-| Prop                    | Type                                  | Default           | Description                                                                                        |
-| ----------------------- | ------------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------- |
-| `theme`                 | `SuggestThemeType`                    | —                 | **Required.** Theme of the list and of the completion. The field has a theme of its own            |
-| `value`                 | `SuggestItem \| null`                 | —                 | Selected option in controlled mode                                                                 |
-| `defaultValue`          | `SuggestItem \| null`                 | `null`            | Initially selected option in uncontrolled mode                                                     |
-| `onChange`              | `(item: SuggestItem \| null) => void` | —                 | Called with the selected option, and with `null` when the user leaves a text that was not selected |
-| `inputValue`            | `string`                              | —                 | Text of the field in controlled mode                                                               |
-| `defaultInputValue`     | `string`                              | text of the value | Initial text in uncontrolled mode                                                                  |
-| `onInputValueChange`    | `(text: string) => void`              | —                 | Called on every change of the text: typing, selecting an option, Escape                            |
-| `filter`                | `SuggestFilter \| null`               | search by words   | Check of the options for a query; `null` shows them as they are. Required together with `onSearch` |
-| `onSearch`              | `(query: string) => void`             | —                 | Called with the trimmed query                                                                      |
-| `searchDelay`           | `number`                              | —                 | Pause before `onSearch`, in milliseconds                                                           |
-| `minQueryLength`        | `number`                              | `0`               | Number of characters from which the list opens                                                     |
-| `isLoading`             | `boolean`                             | `false`           | Shows a spinner in the field; the list opens when the options are loaded                           |
-| `isAutocompleteEnabled` | `boolean`                             | `false`           | Completes the query with the rest of the highlighted option                                        |
-| `isHighlightEnabled`    | `boolean`                             | `false`           | Marks the part of an option that matches the query                                                 |
+| Prop                    | Type                                  | Default           | Description                                                                                                       |
+| ----------------------- | ------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `theme`                 | `SuggestThemeType`                    | —                 | **Required.** Theme of the list and of the completion. The field has a theme of its own                           |
+| `value`                 | `SuggestItem \| null`                 | —                 | Selected option in controlled mode                                                                                |
+| `defaultValue`          | `SuggestItem \| null`                 | `null`            | Initially selected option in uncontrolled mode                                                                    |
+| `onChange`              | `(item: SuggestItem \| null) => void` | —                 | Called with the selected option, and with `null` when the user leaves a text that was not selected                |
+| `inputValue`            | `string`                              | —                 | Text of the field in controlled mode                                                                              |
+| `defaultInputValue`     | `string`                              | text of the value | Initial text in uncontrolled mode                                                                                 |
+| `onInputValueChange`    | `(text: string) => void`              | —                 | Called when `Suggest` changes the text: typing, selecting, Escape, a refused `null`. Not called for a new `value` |
+| `filter`                | `SuggestFilter \| null`               | search by words   | Check of the options for a query; `null` shows them as they are. Required together with `onSearch`                |
+| `onSearch`              | `(query: string) => void`             | —                 | Called with the trimmed query                                                                                     |
+| `searchDelay`           | `number`                              | —                 | Pause before `onSearch`, in milliseconds                                                                          |
+| `minQueryLength`        | `number`                              | `0`               | Number of characters from which the list opens                                                                    |
+| `isLoading`             | `boolean`                             | `false`           | Shows a spinner in the field; the list opens when the options are loaded                                          |
+| `isAutocompleteEnabled` | `boolean`                             | `false`           | Completes the query with the rest of the highlighted option                                                       |
+| `isHighlightEnabled`    | `boolean`                             | `false`           | Marks the part of an option that matches the query                                                                |
 
 `SuggestItem` has a unique `value`, an `option` and an optional `title`. `title` is the text in the field and in the native tooltip; it is required when `option` is an element.
 
