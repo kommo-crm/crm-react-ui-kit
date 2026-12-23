@@ -15,7 +15,9 @@
 /**
  * Chromium moves a tap to the nearest element that reacts to a pointer. Without
  * a hover rule the track is not one, so a tap on it selects an option.
+ * Relies on Radix ScrollArea rendering the scrollbar as a direct child of the
+ * root with `data-orientation`. `:where` keeps the specificity of `:hover`.
  */
-.scroll_area > [data-orientation='vertical']:hover {
+:where(.scroll_area > [data-orientation='vertical']):hover {
   touch-action: none;
 }

@@ -495,6 +495,43 @@ test.describe('Select Search Touch', () => {
 
     await expect(getInput(page)).toBeFocused();
   });
+
+  test('a tap on the track scrolls the options and does not select one', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectSearchPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'closed' }}
+      />
+    );
+
+    const button = page.locator(`.${SEARCH_SELECT_CLASS_NAME} button`);
+    const value = await button.textContent();
+
+    await button.tap();
+    await waitForPlacement(page);
+
+    const box = getBox(page);
+    const viewport = box.locator('[data-radix-scroll-area-viewport]');
+    const track = box.locator('[data-orientation="vertical"]');
+    const getScrollTop = () => viewport.evaluate((node) => node.scrollTop);
+
+    await expect(track).toBeVisible();
+
+    const bar = await track.boundingBox();
+
+    if (!bar) {
+      throw new Error('Scrollbar is missing');
+    }
+
+    await track.tap({ position: { x: 4, y: bar.height - 10 } });
+    await expect.poll(getScrollTop).toBeGreaterThan(0);
+    await expect(box).toBeVisible();
+    await expect(button).toHaveText(value ?? '');
+  });
 });
 
 /**
