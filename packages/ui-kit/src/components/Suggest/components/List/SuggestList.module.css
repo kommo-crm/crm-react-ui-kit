@@ -1,0 +1,29 @@
+/**
+ * The gap to the field on either side: Popup reads it from here.
+ */
+.panel {
+  overflow: hidden;
+  z-index: var(--crm-ui-kit-suggest-list-z-index);
+  box-sizing: border-box;
+  margin: 0;
+  scroll-margin-top: var(--crm-ui-kit-suggest-list-gap);
+
+  border: var(--crm-ui-kit-suggest-list-border-width) solid;
+  border-color: var(--crm-ui-kit-suggest-list-border-color);
+  border-radius: var(--crm-ui-kit-suggest-list-border-radius);
+  outline: none;
+  box-shadow: var(--crm-ui-kit-suggest-list-box-shadow);
+
+  background-color: var(--crm-ui-kit-suggest-list-background-color);
+}
+
+.scroll_area {
+  max-height: var(--crm-ui-kit-suggest-list-max-height);
+}
+
+.options {
+  padding: 0;
+  margin: 0;
+
+  list-style-type: none;
+}

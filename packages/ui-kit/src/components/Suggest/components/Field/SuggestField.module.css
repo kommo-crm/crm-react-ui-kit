@@ -1,0 +1,10 @@
+/**
+ * The completion is placed by the offsets of the input, which count from here.
+ */
+.field {
+  position: relative;
+}
+
+.field input {
+  text-overflow: ellipsis;
+}

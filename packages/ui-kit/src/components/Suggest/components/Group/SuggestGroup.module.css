@@ -1,0 +1,85 @@
+.group {
+  list-style-type: none;
+}
+
+/**
+ * Without a box of its own the group does not limit its title, which sticks
+ * within the whole list.
+ */
+.group_stack {
+  display: contents;
+}
+
+.title {
+  position: sticky;
+  z-index: 1;
+
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--crm-ui-kit-suggest-group-title-height);
+  padding: var(--crm-ui-kit-suggest-group-title-padding);
+
+  cursor: pointer;
+
+  font-family: var(--crm-ui-kit-suggest-group-title-font);
+  font-size: var(--crm-ui-kit-suggest-group-title-font-size);
+  font-weight: var(--crm-ui-kit-suggest-group-title-font-weight);
+  line-height: var(--crm-ui-kit-suggest-group-title-line-height);
+  color: var(--crm-ui-kit-suggest-group-title-color);
+  text-transform: uppercase;
+  letter-spacing: var(--crm-ui-kit-suggest-group-title-letter-spacing);
+
+  background-color: var(--crm-ui-kit-suggest-group-title-background-color);
+}
+
+@media (hover: hover) {
+  .title:hover {
+    background-image: linear-gradient(
+      var(--crm-ui-kit-suggest-group-title-hovered-overlay-color),
+      var(--crm-ui-kit-suggest-group-title-hovered-overlay-color)
+    );
+  }
+}
+
+/**
+ * The end of the group pushes its title out, and the title of the next group
+ * takes the place.
+ */
+.title_single {
+  top: 0;
+}
+
+/**
+ * The passed titles collect at the top, the next ones wait at the bottom.
+ */
+.title_stack {
+  top: calc(
+    var(--crm-ui-kit-option-group-index) *
+      var(--crm-ui-kit-suggest-group-title-height)
+  );
+  bottom: calc(
+    (
+        var(--crm-ui-kit-option-groups-count) - 1 -
+          var(--crm-ui-kit-option-group-index)
+      ) *
+      var(--crm-ui-kit-suggest-group-title-height)
+  );
+}
+
+.title_text {
+  overflow: hidden;
+  min-width: 0;
+
+  font: inherit;
+  color: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.options {
+  padding: 0;
+  margin: 0;
+
+  list-style-type: none;
+}

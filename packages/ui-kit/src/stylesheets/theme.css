@@ -4,6 +4,7 @@
   --crm-ui-kit-color-white: #ffffff;
   --crm-ui-kit-color-white-smoke: #f1f1f1;
   --crm-ui-kit-color-platinum: #e3e3e3;
+  --crm-ui-kit-color-platinum-translucent: rgb(230 230 230 / 50%);
   --crm-ui-kit-color-very-light-gray: #cdcdcd;
   --crm-ui-kit-color-bright-gray: #ededed;
   --crm-ui-kit-color-cultured: #f5f5f5;
@@ -28,6 +29,8 @@
   --crm-ui-kit-color-bright-blue: #158fd2;
   --crm-ui-kit-color-curious-blue: #2f96d1;
   --crm-ui-kit-color-blueberry: #4c8bf7;
+  --crm-ui-kit-color-pale-cornflower-blue: #99ccff;
+  --crm-ui-kit-color-primrose: #f2f0ad;
   --crm-ui-kit-color-dodger-blue: #1691ff;
   --crm-ui-kit-color-cobalt-blue: #0057a9;
   --crm-ui-kit-color-cerulean-blue: #4077d6;

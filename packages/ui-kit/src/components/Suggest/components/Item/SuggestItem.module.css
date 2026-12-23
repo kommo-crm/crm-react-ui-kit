@@ -1,0 +1,27 @@
+.item {
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: var(--crm-ui-kit-suggest-item-padding);
+
+  cursor: pointer;
+  list-style-type: none;
+
+  font-family: var(--crm-ui-kit-suggest-item-font);
+  font-size: var(--crm-ui-kit-suggest-item-font-size);
+  font-weight: var(--crm-ui-kit-suggest-item-font-weight);
+  line-height: var(--crm-ui-kit-suggest-item-line-height);
+  color: var(--crm-ui-kit-suggest-item-color);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.active {
+  background-color: var(--crm-ui-kit-suggest-item-hovered-background-color);
+}
+
+.highlight {
+  font: inherit;
+  color: var(--crm-ui-kit-suggest-highlight-color);
+
+  background-color: var(--crm-ui-kit-suggest-highlight-background-color);
+}

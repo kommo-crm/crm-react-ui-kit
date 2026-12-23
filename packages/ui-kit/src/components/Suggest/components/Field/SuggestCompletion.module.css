@@ -1,0 +1,20 @@
+/**
+ * Lies over the input: its background is not transparent.
+ */
+.completion {
+  position: absolute;
+
+  overflow: hidden;
+  box-sizing: border-box;
+
+  color: var(--crm-ui-kit-suggest-autocomplete-color);
+  white-space: pre;
+
+  pointer-events: none;
+}
+
+.typed {
+  visibility: hidden;
+
+  font: inherit;
+}

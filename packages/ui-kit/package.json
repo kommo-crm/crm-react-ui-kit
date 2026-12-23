@@ -12,6 +12,7 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./Suggest": "./dist/components/Suggest/index.js",
     "./ScrollArea": "./dist/components/ScrollArea/index.js",
     "./Grid": "./dist/components/Grid/index.js",
     "./AspectRatio": "./dist/components/AspectRatio/index.js",
@@ -74,6 +75,9 @@
   },
   "typesVersions": {
     "*": {
+      "Suggest": [
+        "./dist/components/Suggest/index.d.ts"
+      ],
       "ScrollArea": [
         "./dist/components/ScrollArea/index.d.ts"
       ],
