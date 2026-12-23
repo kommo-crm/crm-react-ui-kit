@@ -54,16 +54,20 @@ describe('DropdownList', () => {
     expect(container.firstElementChild).toHaveClass(customClass);
   });
 
-  it('should call onScroll callback when scrolled', () => {
-    const onScroll = jest.fn();
+  it('should call onScroll with the scroll area when scrolled', () => {
+    const targets: HTMLDivElement[] = [];
 
-    renderDropdownList({ onScroll });
+    renderDropdownList({
+      onScroll: (event) => targets.push(event.currentTarget),
+    });
 
-    const element = screen.getByRole('list');
+    const viewport = screen
+      .getByRole('list')
+      .closest('[data-radix-scroll-area-viewport]')!;
 
-    fireEvent.scroll(element.closest('[data-radix-scroll-area-viewport]')!);
+    fireEvent.scroll(viewport);
 
-    expect(onScroll).toHaveBeenCalled();
+    expect(targets).toEqual([viewport]);
   });
 
   it('should handle keyboard navigation', () => {

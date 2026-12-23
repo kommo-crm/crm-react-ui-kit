@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { HTMLAttributes, ReactNode } from 'react';
 
 import { DropdownListProps as BaseListProps } from '@ui-kit/components/DropdownList';
 
@@ -14,7 +14,12 @@ export type ListPortalProps = {
   container?: Element | DocumentFragment | null;
 };
 
-export type ListProps = BaseListProps &
+/**
+ * `Select.List` does not pass `onScroll` down, so its type stays the one of
+ * the `ul` that receives `ref`.
+ */
+export type ListProps = Omit<BaseListProps, 'onScroll'> &
+  Pick<HTMLAttributes<HTMLUListElement>, 'onScroll'> &
   ListPortalProps & {
     /**
      * Custom CSS class on the dropdown. With `Select.Options`, the class

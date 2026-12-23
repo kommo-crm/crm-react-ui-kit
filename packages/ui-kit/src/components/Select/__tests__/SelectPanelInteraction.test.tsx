@@ -211,6 +211,47 @@ describe('Select panel interactions', () => {
     expect(screen.queryByRole('combobox')).toBeNull();
   });
 
+  it('moves the focus to the search field of a panel that opens when another Select closes', () => {
+    const TwoSelects = () => {
+      const [openName, setOpenName] = useState('First');
+
+      return (
+        <>
+          {['First', 'Second'].map((name) => (
+            <Select
+              key={name}
+              theme={SelectRootTheme}
+              isOpen={openName === name}
+              onChange={() => setOpenName('Second')}
+            >
+              <Select.Button theme={SelectButtonLightTheme}>
+                {name}
+              </Select.Button>
+              <Select.List theme={SelectListTheme}>
+                <Field label={name} />
+                <Select.Options>
+                  <Select.Item
+                    theme={SelectItemTheme}
+                    item={{ value: 1, option: `${name} option` }}
+                  />
+                </Select.Options>
+              </Select.List>
+            </Select>
+          ))}
+        </>
+      );
+    };
+
+    render(<TwoSelects />);
+
+    expect(screen.getByRole('combobox', { name: 'First' })).toHaveFocus();
+
+    fireEvent.click(screen.getByText('First option'));
+
+    expect(screen.queryByRole('combobox', { name: 'First' })).toBeNull();
+    expect(screen.getByRole('combobox', { name: 'Second' })).toHaveFocus();
+  });
+
   it('moves the focus to a search field that mounts in the open panel', async () => {
     const { rerender } = render(<Panel />);
 

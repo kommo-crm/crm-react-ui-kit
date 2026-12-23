@@ -20,9 +20,8 @@ import s from './DropdownList.module.css';
 
 type L = HTMLUListElement;
 
-type Props = Omit<DropdownListProps, 'onScroll'> & {
+type Props = DropdownListProps & {
   popupRef?: React.Ref<HTMLDivElement>;
-  onScroll?: React.UIEventHandler<HTMLElement>;
 };
 
 export const DropdownList = forwardRef<L, Props>((props, ref) => {

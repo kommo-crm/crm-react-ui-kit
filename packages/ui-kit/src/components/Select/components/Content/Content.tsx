@@ -135,6 +135,24 @@ export const Content = (props: ContentProps) => {
    */
   const isSearchable = searchOwner !== null;
 
+  /**
+   * Focuses the search field or the options, unless a part of the box already
+   * has the focus, e.g. the field that took it on mount.
+   */
+  const focusBox = useCallback(() => {
+    const box = boxRef.current;
+
+    if (
+      !box ||
+      box.contains(document.activeElement) ||
+      focusedPart.current === document.activeElement
+    ) {
+      return;
+    }
+
+    focusDefaultPart(box, listRef.current);
+  }, []);
+
   useLayoutEffect(() => {
     const box = boxRef.current;
 
@@ -142,21 +160,19 @@ export const Content = (props: ContentProps) => {
       return undefined;
     }
 
-    return positionList(
-      box,
-      () => {
-        if (
-          box.contains(document.activeElement) ||
-          focusedPart.current === document.activeElement
-        ) {
-          return;
-        }
+    return positionList(box, focusBox, buttonRef.current);
+  }, [isOpened, container, isSearchable, buttonRef, focusBox]);
 
-        focusDefaultPart(box, listRef.current);
-      },
-      buttonRef.current
-    );
-  }, [isOpened, container, isSearchable, buttonRef]);
+  /**
+   * Moves the focus into the box on opening. A layout effect is too early:
+   * a Select that closes in the same update returns the focus to its button
+   * in the cleanup of its effect.
+   */
+  useEffect(() => {
+    if (isOpened) {
+      focusBox();
+    }
+  }, [isOpened, focusBox]);
 
   useLayoutEffect(() => {
     const box = boxRef.current;

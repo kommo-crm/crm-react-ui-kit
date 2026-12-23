@@ -42,7 +42,8 @@ export const DropdownListTheme: DropdownListThemeType = {
 };
 
 /**
- * The track of the list is a rectangle: the popup rounds the outer corners.
+ * The track is a rectangle: `.scroll_area` clips it to the rounded corners of
+ * the popup.
  */
 export const DropdownListScrollAreaTheme: ScrollAreaThemeType = {
   ...ScrollAreaSurfaceTheme,

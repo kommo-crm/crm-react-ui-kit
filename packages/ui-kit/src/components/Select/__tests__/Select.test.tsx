@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
@@ -93,6 +93,96 @@ describe('Select', () => {
     fireEvent.click(button);
 
     expect(screen.queryByText('list')).not.toBeInTheDocument();
+  });
+
+  it('should return the focus to the button when the list closes', () => {
+    renderSelect();
+
+    const button = screen.getByRole('button');
+
+    fireEvent.click(button);
+
+    const list = screen.getByRole('list');
+
+    expect(list).toHaveFocus();
+
+    fireEvent.keyDown(list, { code: 'Escape' });
+
+    expect(list).not.toBeInTheDocument();
+    expect(button).toHaveFocus();
+  });
+
+  it('should move the focus to the list that opens when another one closes', () => {
+    const TwoSelects = () => {
+      const [openName, setOpenName] = useState('First');
+
+      return (
+        <>
+          {['First', 'Second'].map((name) => (
+            <Select
+              key={name}
+              theme={SelectRootTheme}
+              isOpen={openName === name}
+              onChange={() => setOpenName('Second')}
+            >
+              <Select.Button theme={SelectButtonLightTheme}>
+                {name}
+              </Select.Button>
+              <Select.List theme={SelectListTheme}>
+                {defaultItems.map((item, index) => (
+                  <Select.Item
+                    theme={SelectItemTheme}
+                    key={item.value}
+                    item={item}
+                    index={index}
+                  />
+                ))}
+              </Select.List>
+            </Select>
+          ))}
+        </>
+      );
+    };
+
+    render(<TwoSelects />);
+
+    const firstList = screen.getByRole('list');
+
+    expect(firstList).toHaveFocus();
+
+    fireEvent.click(screen.getByText('Option 2'));
+
+    expect(firstList).not.toBeInTheDocument();
+    expect(screen.getByRole('list')).toHaveFocus();
+  });
+
+  it('should leave the focus in a field when the container of an open list changes', () => {
+    const renderWithContainer = (container: HTMLElement | null) => (
+      <>
+        <input />
+        <Select theme={SelectRootTheme} isOpen>
+          <Select.Button theme={SelectButtonLightTheme}>Button</Select.Button>
+          <Select.List theme={SelectListTheme} container={container}>
+            {defaultItems.map((item, index) => (
+              <Select.Item
+                theme={SelectItemTheme}
+                key={item.value}
+                item={item}
+                index={index}
+              />
+            ))}
+          </Select.List>
+        </Select>
+      </>
+    );
+
+    const { rerender } = render(renderWithContainer(null));
+    const field = screen.getByRole('textbox');
+
+    field.focus();
+    rerender(renderWithContainer(document.body));
+
+    expect(field).toHaveFocus();
   });
 
   it('should selects an item from the dropdown list', () => {
