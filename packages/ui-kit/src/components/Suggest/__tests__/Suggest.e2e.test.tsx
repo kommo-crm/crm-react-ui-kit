@@ -803,6 +803,7 @@ test.describe('Suggest Behaviour', () => {
       mount,
       page,
       appearance,
+      browserName,
     }) => {
       await mount(
         <SuggestPlaygroundItem
@@ -883,8 +884,18 @@ test.describe('Suggest Behaviour', () => {
       const completedBox = await getTextBox(completed);
       const typedBox = await getTextBox(typed);
 
-      expect(completedBox.top).toBe(typedBox.top);
-      expect(completedBox.bottom).toBe(typedBox.bottom);
+      /**
+       * WebKit places the text of an input and of a line by their own
+       * subpixels: one pixel of a screenshot is half a pixel of the page.
+       */
+      const tolerance = browserName === 'webkit' ? 1 : 0;
+
+      expect(Math.abs(completedBox.top - typedBox.top)).toBeLessThanOrEqual(
+        tolerance
+      );
+      expect(
+        Math.abs(completedBox.bottom - typedBox.bottom)
+      ).toBeLessThanOrEqual(tolerance);
       expect(completedBox.left).toBe(typedBox.left);
 
       /**

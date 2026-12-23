@@ -94,11 +94,11 @@ function CompanyField() {
 
 `SuggestItem` has a unique `value`, an `option` and an optional `title`. `title` is the text in the field and in the native tooltip; it is required when `option` is an element.
 
-### [Suggest.Input](./components/Field/Input.tsx) and [Suggest.InlineInput](./components/Field/InlineInput.tsx)
+### [Suggest.Input](./components/Field/SuggestInput.tsx) and [Suggest.InlineInput](./components/Field/SuggestInlineInput.tsx)
 
 Take the props of `Input` and `InlineInput`, `theme` included, without the ones that `Suggest` sets itself: `value`, `defaultValue`, `onChange`, `isPlaceholderVisibleOnFocus`, `role`, `aria-expanded`, `aria-controls`, `aria-activedescendant` and `aria-autocomplete`. The handlers of the consumer run before the built-in ones, and `event.preventDefault()` cancels the built-in one. While `isLoading`, the spinner takes the place of `after`.
 
-### [Suggest.List](./components/List/List.tsx)
+### [Suggest.List](./components/List/SuggestList.tsx)
 
 | Prop           | Type                  | Default  | Description                                                   |
 | -------------- | --------------------- | -------- | ------------------------------------------------------------- |

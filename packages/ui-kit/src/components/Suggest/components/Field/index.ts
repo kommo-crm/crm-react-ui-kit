@@ -1,5 +1,5 @@
-export { SuggestInput } from './Input';
-export { SuggestInlineInput } from './InlineInput';
+export { SuggestInput } from './SuggestInput';
+export { SuggestInlineInput } from './SuggestInlineInput';
 export {
   type SuggestInputProps,
   type SuggestInlineInputProps,
