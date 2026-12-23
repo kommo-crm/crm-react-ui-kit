@@ -81,15 +81,25 @@ const readTitleTops = (page: Page) =>
   );
 
 /**
- * Checks that nothing covers the highlighted option: neither a pinned title nor
- * the edge of the list.
+ * Waits until the list has scrolled and returns the position of the highlighted
+ * option, -1 – no highlight, and whether it shows in full: neither a pinned
+ * title nor the edge of the list covers it. All in one request to the page:
+ * a walk through a long list repeats it after every key.
  */
-const isHighlightVisible = (page: Page) =>
-  getViewport(page).evaluate((viewport) => {
-    const option = viewport.querySelector('[class*="hovered"]');
+const readHighlight = (page: Page) =>
+  getViewport(page).evaluate(async (viewport) => {
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(resolve));
+    });
+
+    const options = [...viewport.querySelectorAll('li[title]')];
+    const index = options.findIndex((option) =>
+      option.className.includes('hovered')
+    );
+    const option = options[index];
 
     if (!option) {
-      return 'no highlight';
+      return { index, state: 'no highlight' };
     }
 
     const { left, top, bottom } = option.getBoundingClientRect();
@@ -97,18 +107,11 @@ const isHighlightVisible = (page: Page) =>
       option.contains(document.elementFromPoint(left + 30, y))
     );
 
-    return isFree ? 'visible' : `covered: ${option.textContent}`;
+    return {
+      index,
+      state: isFree ? 'visible' : `covered: ${option.textContent}`,
+    };
   });
-
-/**
- * Returns the position of the highlighted option in the list, -1 – no highlight.
- */
-const getHighlightedIndex = (page: Page) =>
-  getBox(page)
-    .locator('li[title]')
-    .evaluateAll((options) =>
-      options.findIndex((option) => option.className.includes('hovered'))
-    );
 
 interface SnapshotCase {
   props: SelectGroupTestProps;
@@ -294,7 +297,7 @@ test.describe('Select Group Behaviour', () => {
 
     for (let step = 0; step < total; step += 1) {
       await page.keyboard.press('ArrowDown');
-      visited.add(await getHighlightedIndex(page));
+      visited.add((await readHighlight(page)).index);
     }
 
     expect(visited.size).toBe(total);
@@ -372,15 +375,14 @@ test.describe('Select Group Behaviour', () => {
       for (const key of ['ArrowDown', 'ArrowUp']) {
         for (let step = 0; step <= total; step += 1) {
           await page.keyboard.press(key);
-          await waitForFrames(page);
 
-          const state = await isHighlightVisible(page);
+          const { index, state } = await readHighlight(page);
 
           if (state !== 'visible') {
             covered.push(`${key} ${step}: ${state}`);
           }
 
-          visited.add(await getHighlightedIndex(page));
+          visited.add(index);
         }
       }
 
@@ -420,17 +422,16 @@ test.describe('Select Group Behaviour', () => {
         await expect(getBox(page).locator('li[title]')).toHaveCount(count);
         await expect(getTitles(page)).toHaveCount(6);
         expect(visible[0]).toEqual({ name: 'Group 7', top: 0 });
-        expect(await getHighlightedIndex(page)).toBe(0);
-        expect(await isHighlightVisible(page)).toBe('visible');
+        expect(await readHighlight(page)).toEqual({
+          index: 0,
+          state: 'visible',
+        });
       }
 
-      for (let step = 0; step < 6; step += 1) {
+      for (const index of [1, 2, 3, 4, 5, 0]) {
         await page.keyboard.press('ArrowDown');
-        await waitForFrames(page);
-        expect(await isHighlightVisible(page)).toBe('visible');
+        expect(await readHighlight(page)).toEqual({ index, state: 'visible' });
       }
-
-      expect(await getHighlightedIndex(page)).toBe(0);
     });
   }
 
@@ -645,9 +646,8 @@ test.describe('Select Group Behaviour', () => {
     );
     await expect(getButton(page)).toHaveText('Price');
     await getButton(page).click();
-    await waitForFrames(page);
 
-    expect(await isHighlightVisible(page)).toBe('visible');
+    expect((await readHighlight(page)).state).toBe('visible');
     await expect(getBox(page).locator('[aria-selected="true"]')).toHaveText(
       'Price'
     );
