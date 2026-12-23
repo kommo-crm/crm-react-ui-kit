@@ -12,6 +12,17 @@ Import `ForkGroup` and `ForkGroupPrimaryTheme` from `@kommo-crm/crm-react-ui-kit
 
 The theme is inherited through CSS. Root spacing applies to the list. Item tokens control the card, border, typography and keyboard outline. Icon, Title and Description tokens control their respective parts.
 
+Each child of Title is a separate item, and the badge aligns to the end of the line. Wrap formatted text in one element:
+
+```tsx
+<ForkGroup.Title>
+  <span>
+    Plan <strong>Pro</strong>
+  </span>
+  <Badge theme={BadgeNeutralTheme}>Recommended</Badge>
+</ForkGroup.Title>
+```
+
 Tab and Shift+Tab move between enabled buttons. Enter and Space activate the focused button. Pointer hover and active press highlight the border. Keyboard focus has a separate outline. Each button defaults to type="button". Handle navigation in its onClick handler. The group stores no selection.
 
 ## Decisions
