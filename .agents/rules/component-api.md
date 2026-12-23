@@ -13,7 +13,7 @@ paths:
 - A prop type is as narrow as what the component supports at runtime. Every value the type allows works: `0`, negative numbers, an empty string, an empty array, `null`.
 - Use a string-literal union for a closed set of values (for example, `'up' | 'down'`) or an internal `const enum` for named members. A switch that handles every member uses a `never` check so adding a member exposes missing cases. Keep open-ended strings such as labels and IDs typed as `string`. Narrow external input to the closed type only after validating its value.
 - A stateful component supports both the controlled and the uncontrolled mode and stays in the mode it was mounted in.
-- The props of one state have matching names: the state, its default and the callback on change. The callback gets the new value and runs on every change.
+- The props of one state have matching names: the state, its default and the callback on change. The callback gets the new value and runs on every change that the component makes, not when the consumer passes another value.
   - The main value: `value`, `defaultValue`, `onChange`. In a checkbox: `isChecked`, `isDefaultChecked` and `onChange` with the native event.
   - Any other state: `<name>`, `default<Name>`, `on<Name>Change`, for example `inputValue`, `defaultInputValue`, `onInputValueChange`.
   - A boolean state keeps `is` in the props and drops it in the callback: `isOpen`, `isDefaultOpen`, `onOpenChange`.
