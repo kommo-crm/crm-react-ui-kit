@@ -60,7 +60,8 @@ const CHANNEL_TAG: PillTestProps = {
 };
 
 /**
- * The button has the geometry of the `<span>`: the names keep the existing cases.
+ * The button has the geometry of the `<span>`.
+ * The `<span>` case has no suffix in its name.
  */
 const TAGS: Array<[string, PillTestProps]> = [
   ['', {}],
@@ -140,8 +141,6 @@ const stateCases: Array<[string, PillTestProps]> = [
   ['disabled focus', { ...FOCUS, isDisabled: true }],
   ['disabled invalid', { isDisabled: true, isInvalid: true }],
   ['empty', { children: '' }],
-  ['button', { as: 'button' }],
-  ['button disabled', { as: 'button', isDisabled: true }],
 ];
 
 const tagCases: Array<[string, PillThemeType, PillTestProps]> = [
@@ -702,6 +701,21 @@ test.describe('Pill Measurements', () => {
       'color',
       COLORS[appearance].text
     );
+  });
+
+  test('button disabled', async ({ mount, page, appearance }) => {
+    await mount(
+      <PillPlaygroundItem
+        appearance={appearance}
+        props={{ as: 'button', isDisabled: true }}
+        theme={PillPrimaryTheme}
+      />
+    );
+
+    const pill = page.getByTestId(TEST_ID);
+
+    await expect(pill).toHaveCSS('cursor', 'default');
+    await expect(pill).toHaveCSS('opacity', '0.4');
   });
 
   test('disabled', async ({ mount, page, appearance }) => {
