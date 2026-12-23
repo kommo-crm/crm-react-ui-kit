@@ -7,6 +7,7 @@ export type {
   ColorPickerProps,
   ColorPickerTriggerProps,
   ColorPickerContentProps,
+  ColorPickerControlsProps,
   ColorPickerRangeProps,
   ColorPickerHueSliderProps,
   ColorPickerHexInputProps,

@@ -88,7 +88,7 @@ describe('ColorPicker', () => {
     ),
   });
 
-  for (const name of ['HexInput', 'Range', 'HueSlider'] as const) {
+  for (const name of ['Controls', 'HexInput', 'Range', 'HueSlider'] as const) {
     itFollowsComponentContract({
       component: ColorPicker[name],
       displayName: `ColorPicker.${name}`,
@@ -96,6 +96,40 @@ describe('ColorPicker', () => {
       wrapper,
     });
   }
+
+  it('renders any Content children in source order and focuses the HEX field inside Controls', () => {
+    render(
+      <ColorPicker theme={ColorPickerPrimaryTheme} isDefaultOpen>
+        <ColorPicker.Trigger>
+          <button type="button">Color</button>
+        </ColorPicker.Trigger>
+        <ColorPicker.Content>
+          <label>
+            <input type="checkbox" /> Transparent
+          </label>
+          <ColorPicker.Controls data-testid="controls">
+            <ColorPicker.Range />
+            <ColorPicker.HexInput />
+            <ColorPicker.HueSlider />
+          </ColorPicker.Controls>
+          <span>Applies to the chat button</span>
+        </ColorPicker.Content>
+      </ColorPicker>
+    );
+    const checkbox = screen.getByRole('checkbox', { name: 'Transparent' });
+    const controls = screen.getByTestId('controls');
+    const note = screen.getByText('Applies to the chat button');
+    const hex = screen.getByRole('textbox', { name: 'Hex color' });
+
+    expect(checkbox.compareDocumentPosition(controls)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    );
+    expect(controls.compareDocumentPosition(note)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    );
+    expect(controls).toContainElement(hex);
+    expect(hex).toHaveFocus();
+  });
 
   it('preserves the child ref, respects cancelled clicks and requests controlled opening', async () => {
     const ref = createRef<HTMLButtonElement>();

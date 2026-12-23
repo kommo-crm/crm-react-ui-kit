@@ -13,16 +13,7 @@ import s from '../../ColorPicker.styles';
 
 export const Content = forwardRef<HTMLDivElement, ColorPickerContentProps>(
   (
-    {
-      before,
-      after,
-      children,
-      side = 'bottom',
-      align = 'center',
-      id,
-      className,
-      ...rest
-    },
+    { children, side = 'bottom', align = 'center', id, className, ...rest },
     ref
   ) => {
     const { anchor, open, requestOpen, panelId, setContentId, themeClass } =
@@ -59,11 +50,7 @@ export const Content = forwardRef<HTMLDivElement, ColorPickerContentProps>(
           </svg>
         </div>
         <div className={s.body}>
-          {before}
-          <PickerContentProvider inContent>
-            <div className={s.controls}>{children}</div>
-          </PickerContentProvider>
-          {after}
+          <PickerContentProvider inContent>{children}</PickerContentProvider>
         </div>
       </Popup>
     );

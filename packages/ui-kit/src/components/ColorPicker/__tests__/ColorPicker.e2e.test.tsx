@@ -314,7 +314,9 @@ test.describe('ColorPicker Measurements', () => {
     const root = page.locator(`#${INLINE_ID}`);
     const colors = COLORS[appearance];
     const geometry = await root.evaluate((node) => {
-      const [range, hex, hue] = Array.from(node.children) as HTMLElement[];
+      const [range, hex, hue] = Array.from(
+        node.firstElementChild!.children
+      ) as HTMLElement[];
       const input = hex.querySelector('input')!;
       const prefix = hex.querySelector('[aria-hidden="true"]')!;
       const dot = range.firstElementChild!;
@@ -458,7 +460,7 @@ test.describe('ColorPicker Measurements', () => {
       <ColorPickerInlinePlaygroundItem appearance={appearance} props={{}} />
     );
 
-    const range = page.locator(`#${INLINE_ID} > div`).first();
+    const range = page.locator(`#${INLINE_ID} > div > div`).first();
     const png = (await range.screenshot()).toString('base64');
     /**
      * Points away from the marker; hue 235° comes from #404dd4.
@@ -518,9 +520,9 @@ test.describe('ColorPicker Measurements', () => {
     );
 
     const sizes = await page.locator(`#${INLINE_ID}`).evaluate((node) => {
-      const [range, hex, hue] = Array.from(node.children).map((el) =>
-        el.getBoundingClientRect()
-      );
+      const [range, hex, hue] = Array.from(
+        node.firstElementChild!.children
+      ).map((el) => el.getBoundingClientRect());
       const parent = node.parentElement!.getBoundingClientRect();
 
       return {
@@ -552,9 +554,9 @@ const lastChange = async (page: Page) => (await changes(page)).at(-1);
  * the hue slider and its marker.
  */
 const controls = (page: Page) => {
-  const root = page.locator(`#${INLINE_ID}`);
-  const range = root.locator('> div').first();
-  const hue = root.locator('> div').last();
+  const grid = page.locator(`#${INLINE_ID} > div`);
+  const range = grid.locator('> div').first();
+  const hue = grid.locator('> div').last();
 
   return {
     range,

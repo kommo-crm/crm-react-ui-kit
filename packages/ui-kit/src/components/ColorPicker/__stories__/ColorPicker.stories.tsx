@@ -21,9 +21,11 @@ const renderPicker = (props: ColorPickerProps) => (
         </Button>
       </ColorPicker.Trigger>
       <ColorPicker.Content>
-        <ColorPicker.Range />
-        <ColorPicker.HexInput aria-label={i18n.t('Hex color')} />
-        <ColorPicker.HueSlider />
+        <ColorPicker.Controls>
+          <ColorPicker.Range />
+          <ColorPicker.HexInput aria-label={i18n.t('Hex color')} />
+          <ColorPicker.HueSlider />
+        </ColorPicker.Controls>
       </ColorPicker.Content>
     </ColorPicker>
   </div>

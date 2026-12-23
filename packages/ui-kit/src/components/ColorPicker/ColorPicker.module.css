@@ -5,8 +5,7 @@
 .trigger {
   vertical-align: middle;
 }
-.controls,
-.root:where(:has(> .range)) {
+.controls {
   display: inline-grid;
   grid-template-columns:
     minmax(0, var(--crm-ui-kit-color-picker-range-size))

@@ -10,7 +10,7 @@ export interface ColorPickerProps
    */
   theme: ColorPickerThemeType;
   /**
-   * Trigger and content, or the three inline controls.
+   * Trigger and Content, or Controls inline.
    */
   children: ReactNode;
   /**
@@ -56,7 +56,7 @@ export type ColorPickerAlign = 'start' | 'center';
 
 /**
  * className, ref and native attributes target the popup surface,
- * which holds the arrow and the controls. The surface has
+ * which holds the arrow and the children. The surface has
  * `role="dialog"` and `aria-label="Color picker"` unless they are passed.
  */
 export interface ColorPickerContentProps
@@ -71,14 +71,18 @@ export interface ColorPickerContentProps
    * @default 'center'
    */
   align?: ColorPickerAlign;
+}
+
+/**
+ * className, ref and native attributes target the grid
+ * that places Range, HexInput and HueSlider.
+ */
+export interface ColorPickerControlsProps
+  extends ComponentPropsWithoutRef<'div'> {
   /**
-   * Additional form content above the color controls.
+   * Range, HexInput and HueSlider.
    */
-  before?: ReactNode;
-  /**
-   * Additional form content below the color controls.
-   */
-  after?: ReactNode;
+  children: ReactNode;
 }
 
 /**

@@ -70,7 +70,7 @@ export interface ColorPickerPlaygroundProps {
    */
   align?: ColorPickerAlign;
   /**
-   * Form content placed above or below the controls.
+   * Form content placed in Content before or after Controls.
    */
   slot?: 'before' | 'after';
   /**
@@ -123,27 +123,22 @@ export const ColorPickerPlaygroundItem = ({
               Accent color
             </Button>
           </ColorPicker.Trigger>
-          <ColorPicker.Content
-            side={side}
-            align={align}
-            before={
-              slot === 'before' && (
-                <Text theme={TextPrimaryTheme} size="l">
-                  {slotText ?? 'Transparent'}
-                </Text>
-              )
-            }
-            after={
-              slot === 'after' && (
-                <Text theme={TextPrimaryTheme} size="l">
-                  {slotText ?? 'Closed button'}
-                </Text>
-              )
-            }
-          >
-            <ColorPicker.Range />
-            <ColorPicker.HexInput aria-label="Hex color" />
-            <ColorPicker.HueSlider />
+          <ColorPicker.Content side={side} align={align}>
+            {slot === 'before' && (
+              <Text theme={TextPrimaryTheme} size="l">
+                {slotText ?? 'Transparent'}
+              </Text>
+            )}
+            <ColorPicker.Controls>
+              <ColorPicker.Range />
+              <ColorPicker.HexInput aria-label="Hex color" />
+              <ColorPicker.HueSlider />
+            </ColorPicker.Controls>
+            {slot === 'after' && (
+              <Text theme={TextPrimaryTheme} size="l">
+                {slotText ?? 'Closed button'}
+              </Text>
+            )}
           </ColorPicker.Content>
         </ColorPicker>
       </div>
@@ -185,9 +180,11 @@ const InlinePicker = ({
         defaultValue={value ?? VALUE}
         onChange={(next) => setChanges((list) => [...list, next])}
       >
-        <ColorPicker.Range />
-        <ColorPicker.HexInput aria-label="Hex color" />
-        <ColorPicker.HueSlider />
+        <ColorPicker.Controls>
+          <ColorPicker.Range />
+          <ColorPicker.HexInput aria-label="Hex color" />
+          <ColorPicker.HueSlider />
+        </ColorPicker.Controls>
       </ColorPicker>
       <output id={CHANGES_ID} hidden>
         {changes.join(' ')}
@@ -232,9 +229,11 @@ const FieldPicker = () => {
           <input id={FIELD_ID} aria-label="Color name" defaultValue="Accent" />
         </ColorPicker.Trigger>
         <ColorPicker.Content>
-          <ColorPicker.Range />
-          <ColorPicker.HexInput aria-label="Hex color" />
-          <ColorPicker.HueSlider />
+          <ColorPicker.Controls>
+            <ColorPicker.Range />
+            <ColorPicker.HexInput aria-label="Hex color" />
+            <ColorPicker.HueSlider />
+          </ColorPicker.Controls>
         </ColorPicker.Content>
       </ColorPicker>
       <output id={OPEN_REPORTS_ID}>{reports.join(' ')}</output>
