@@ -4,14 +4,15 @@ import { ComponentPlayground } from '@ui-kit/tests/e2e/ComponentPlayground';
 
 import { DatePicker, DatePickerPrimaryTheme } from '..';
 
-import { ENGLISH_LABELS } from './DatePicker.labels';
+import { englishLabels } from '../__stories__/DatePicker.labels';
+
 import type { PlaygroundProps } from './DatePicker.e2e-playground.props';
 
 export const DatePickerPlayground = ({
   appearance,
   isRange,
   format,
-  labels = ENGLISH_LABELS,
+  labels = englishLabels,
   weekStart = 1,
   withCustomTrigger,
   withBounds,
@@ -79,7 +80,7 @@ export const ScrollablePicker = ({
           <div style={{ paddingTop: 380, paddingBottom: 600 }}>
             <DatePicker
               theme={DatePickerPrimaryTheme}
-              labels={ENGLISH_LABELS}
+              labels={englishLabels}
               defaultValue="2026-10-06"
             >
               <DatePicker.Trigger>Choose day</DatePicker.Trigger>
@@ -104,7 +105,7 @@ export const FormPicker = ({
           <button type="button">Before</button>
           <DatePicker
             theme={DatePickerPrimaryTheme}
-            labels={ENGLISH_LABELS}
+            labels={englishLabels}
             defaultValue="2026-10-15"
             minDate="2026-09-10"
             maxDate="2026-11-20"
@@ -145,7 +146,7 @@ export const CrampedPicker = ({
   const picker = (
     <DatePicker
       theme={DatePickerPrimaryTheme}
-      labels={ENGLISH_LABELS}
+      labels={englishLabels}
       defaultValue="2026-10-06"
     >
       <DatePicker.Trigger>Choose day</DatePicker.Trigger>
@@ -183,7 +184,7 @@ export const CrampedPicker = ({
  */
 export const ContentPicker = ({
   appearance,
-  labels = ENGLISH_LABELS,
+  labels = englishLabels,
 }: Pick<PlaygroundProps, 'appearance' | 'labels'>) => {
   return (
     <ComponentPlayground appearance={appearance} props={{}}>

@@ -5,6 +5,8 @@ import { test } from '@crm-react-ui-kit-e2e/test';
 import { Appearance } from '@ui-kit/lib/appearance';
 import { Platform } from '@ui-kit/lib/platform';
 
+import { englishLabels } from '../__stories__/DatePicker.labels';
+
 import {
   ContentPicker,
   CrampedPicker,
@@ -12,7 +14,6 @@ import {
   FormPicker,
   ScrollablePicker,
 } from './DatePicker.e2e-playground';
-import { ENGLISH_LABELS } from './DatePicker.labels';
 
 const measureGap = async (anchor: Locator, dialog: Locator, above = false) => {
   const field = await anchor.boundingBox();
@@ -530,8 +531,8 @@ test.describe('DatePicker', () => {
     appearance,
   }) => {
     const labels = {
-      ...ENGLISH_LABELS,
-      months: ENGLISH_LABELS.months.map((name) =>
+      ...englishLabels,
+      months: englishLabels.months.map((name) =>
         name === 'October' ? 'Octubre' : name
       ),
     };
@@ -755,8 +756,8 @@ test.describe('DatePicker', () => {
     appearance,
   }) => {
     const labels = (september: string) => ({
-      ...ENGLISH_LABELS,
-      months: ENGLISH_LABELS.months.map((name) =>
+      ...englishLabels,
+      months: englishLabels.months.map((name) =>
         name === 'September' ? september : name
       ),
     });

@@ -10,12 +10,12 @@ import {
   type DatePickerThemeType,
 } from '..';
 
-import { ENGLISH_LABELS } from './DatePicker.labels';
+import { englishLabels } from '../__stories__/DatePicker.labels';
 
 const wrapper = ({ children }: React.PropsWithChildren) => (
   <DatePicker
     theme={DatePickerPrimaryTheme}
-    labels={ENGLISH_LABELS}
+    labels={englishLabels}
     defaultValue="2024-02-29"
   >
     {children}
@@ -25,7 +25,7 @@ const wrapper = ({ children }: React.PropsWithChildren) => (
 const openWrapper = ({ children }: React.PropsWithChildren) => (
   <DatePicker
     theme={DatePickerPrimaryTheme}
-    labels={ENGLISH_LABELS}
+    labels={englishLabels}
     isDefaultOpen
   >
     <DatePicker.Trigger>Open</DatePicker.Trigger>
@@ -39,7 +39,7 @@ describe('DatePicker', () => {
     displayName: 'DatePicker',
     props: {
       theme: DatePickerPrimaryTheme,
-      labels: ENGLISH_LABELS,
+      labels: englishLabels,
       children: null,
     },
   });
@@ -96,7 +96,7 @@ describe('DatePicker', () => {
     const handleKeyDown = jest.fn();
 
     render(
-      <DatePicker theme={DatePickerPrimaryTheme} labels={ENGLISH_LABELS}>
+      <DatePicker theme={DatePickerPrimaryTheme} labels={englishLabels}>
         <DatePicker.Trigger onKeyDown={handleKeyDown}>Open</DatePicker.Trigger>
         <DatePicker.Content>
           <DatePicker.Calendar />
@@ -121,7 +121,7 @@ describe('DatePicker', () => {
     const field = (isDisabled: boolean) => (
       <DatePicker
         theme={DatePickerPrimaryTheme}
-        labels={ENGLISH_LABELS}
+        labels={englishLabels}
         onOpenChange={onOpenChange}
       >
         <DatePicker.Trigger disabled={isDisabled}>Open</DatePicker.Trigger>
@@ -146,7 +146,7 @@ describe('DatePicker', () => {
       <DatePicker
         mode="range"
         theme={DatePickerPrimaryTheme}
-        labels={ENGLISH_LABELS}
+        labels={englishLabels}
         defaultValue={{ start: '2026-10-06', end: '2026-10-10' }}
         onChange={onChange}
       >
@@ -182,7 +182,7 @@ describe('DatePicker', () => {
       <DatePicker
         mode="range"
         theme={DatePickerPrimaryTheme}
-        labels={ENGLISH_LABELS}
+        labels={englishLabels}
         defaultValue={{ start: '2026-12-30', end: '2026-12-30' }}
       >
         <DatePicker.Button>
@@ -207,7 +207,7 @@ describe('DatePicker', () => {
     const field = (name: string) => (
       <DatePicker
         theme={DatePickerPrimaryTheme}
-        labels={ENGLISH_LABELS}
+        labels={englishLabels}
         defaultValue="2026-10-06"
       >
         <DatePicker.Trigger asChild>
@@ -242,7 +242,7 @@ describe('DatePicker', () => {
       <>
         <DatePicker
           theme={theme}
-          labels={ENGLISH_LABELS}
+          labels={englishLabels}
           isDefaultOpen
           data-testid="root"
         >
@@ -253,7 +253,7 @@ describe('DatePicker', () => {
         </DatePicker>
         <DatePicker
           theme={DatePickerPrimaryTheme}
-          labels={ENGLISH_LABELS}
+          labels={englishLabels}
           data-testid="other"
         >
           {null}
@@ -283,7 +283,7 @@ describe('DatePicker', () => {
     render(
       <DatePicker
         theme={DatePickerPrimaryTheme}
-        labels={ENGLISH_LABELS}
+        labels={englishLabels}
         defaultValue="2026-10-15"
       >
         <DatePicker.Trigger>Open</DatePicker.Trigger>
@@ -305,7 +305,7 @@ describe('DatePicker', () => {
     const field = (isTabUsed: boolean) => (
       <DatePicker
         theme={DatePickerPrimaryTheme}
-        labels={ENGLISH_LABELS}
+        labels={englishLabels}
         isDefaultOpen
       >
         <DatePicker.Trigger>Open</DatePicker.Trigger>
@@ -343,7 +343,7 @@ describe('DatePicker', () => {
         <div onKeyDown={() => setKeys(keys + 1)} role="presentation">
           <DatePicker
             theme={DatePickerPrimaryTheme}
-            labels={ENGLISH_LABELS}
+            labels={englishLabels}
             onOpenChange={() => undefined}
             isDefaultOpen
           >
@@ -374,7 +374,7 @@ describe('DatePicker', () => {
       return (
         <DatePicker
           theme={DatePickerPrimaryTheme}
-          labels={ENGLISH_LABELS}
+          labels={englishLabels}
           mode="range"
           isOpen={open}
           defaultValue={{ start: '2024-02-01', end: '2024-02-02' }}
@@ -419,7 +419,7 @@ describe('DatePicker', () => {
     render(
       <DatePicker
         theme={DatePickerPrimaryTheme}
-        labels={ENGLISH_LABELS}
+        labels={englishLabels}
         isDefaultOpen
         defaultValue="2024-02-29"
       >
@@ -447,7 +447,7 @@ describe('DatePicker', () => {
     render(
       <DatePicker
         theme={DatePickerPrimaryTheme}
-        labels={ENGLISH_LABELS}
+        labels={englishLabels}
         defaultValue="2024-02-12"
       >
         <DatePicker.Trigger>Open</DatePicker.Trigger>
@@ -480,7 +480,7 @@ describe('DatePicker', () => {
 
     render(
       <>
-        <DatePicker theme={DatePickerPrimaryTheme} labels={ENGLISH_LABELS}>
+        <DatePicker theme={DatePickerPrimaryTheme} labels={englishLabels}>
           <DatePicker.Trigger>Open</DatePicker.Trigger>
           <DatePicker.Content>
             <DatePicker.Calendar />
@@ -508,12 +508,12 @@ describe('DatePicker', () => {
     render(
       <DatePicker
         theme={DatePickerPrimaryTheme}
-        labels={ENGLISH_LABELS}
+        labels={englishLabels}
         isDefaultOpen
       >
         <DatePicker.Trigger>Outer</DatePicker.Trigger>
         <DatePicker.Content aria-label="Outer calendar">
-          <DatePicker theme={DatePickerPrimaryTheme} labels={ENGLISH_LABELS}>
+          <DatePicker theme={DatePickerPrimaryTheme} labels={englishLabels}>
             <DatePicker.Trigger>Inner</DatePicker.Trigger>
             <DatePicker.Content aria-label="Inner calendar">
               <DatePicker.Calendar />
@@ -541,7 +541,7 @@ describe('DatePicker', () => {
       <DatePicker
         mode="range"
         theme={DatePickerPrimaryTheme}
-        labels={ENGLISH_LABELS}
+        labels={englishLabels}
         value={{ start: '2024-02-01', end: '2024-02-02' }}
         onChange={onChange}
       >
@@ -573,7 +573,7 @@ describe('DatePicker', () => {
     ) => (
       <DatePicker
         theme={DatePickerPrimaryTheme}
-        labels={ENGLISH_LABELS}
+        labels={englishLabels}
         value={date}
         onChange={onChange}
       >
@@ -614,7 +614,7 @@ describe('DatePicker', () => {
     const field = (cancel: boolean) => (
       <DatePicker
         theme={DatePickerPrimaryTheme}
-        labels={ENGLISH_LABELS}
+        labels={englishLabels}
         defaultValue="2024-02-29"
       >
         <DatePicker.Trigger asChild>
@@ -656,7 +656,7 @@ describe('DatePicker', () => {
     render(
       <DatePicker
         theme={DatePickerPrimaryTheme}
-        labels={ENGLISH_LABELS}
+        labels={englishLabels}
         defaultValue="2024-01-31"
       >
         <DatePicker.Button aria-label="Day">
@@ -682,7 +682,7 @@ describe('DatePicker', () => {
     render(
       <DatePicker
         theme={DatePickerPrimaryTheme}
-        labels={ENGLISH_LABELS}
+        labels={englishLabels}
         defaultValue="2026-10-15"
         onChange={onChange}
       >
@@ -716,7 +716,7 @@ describe('DatePicker', () => {
     render(
       <DatePicker
         theme={DatePickerPrimaryTheme}
-        labels={ENGLISH_LABELS}
+        labels={englishLabels}
         defaultValue="2026-10-15"
         minDate="2026-09-10"
         maxDate="2026-11-20"
@@ -750,7 +750,7 @@ describe('DatePicker', () => {
         <button type="button">Before</button>
         <DatePicker
           theme={DatePickerPrimaryTheme}
-          labels={ENGLISH_LABELS}
+          labels={englishLabels}
           defaultValue="2026-10-15"
         >
           <DatePicker.Trigger>Date</DatePicker.Trigger>
@@ -780,7 +780,7 @@ describe('DatePicker', () => {
       <>
         <DatePicker
           theme={DatePickerPrimaryTheme}
-          labels={ENGLISH_LABELS}
+          labels={englishLabels}
           isOpen={open}
           defaultValue="2026-10-15"
         >
@@ -806,7 +806,7 @@ describe('DatePicker', () => {
     render(
       <DatePicker
         theme={DatePickerPrimaryTheme}
-        labels={ENGLISH_LABELS}
+        labels={englishLabels}
         defaultValue="2026-10-06"
       >
         <DatePicker.Trigger asChild>
@@ -833,7 +833,7 @@ describe('DatePicker', () => {
     render(
       <DatePicker
         theme={DatePickerPrimaryTheme}
-        labels={ENGLISH_LABELS}
+        labels={englishLabels}
         defaultValue="9999-12-30"
       >
         <DatePicker.Calendar />
@@ -859,7 +859,7 @@ describe('DatePicker', () => {
     render(
       <DatePicker
         theme={DatePickerPrimaryTheme}
-        labels={ENGLISH_LABELS}
+        labels={englishLabels}
         defaultValue="0001-01-02"
       >
         <DatePicker.Calendar />
@@ -880,7 +880,7 @@ describe('DatePicker', () => {
     render(
       <DatePicker
         theme={DatePickerPrimaryTheme}
-        labels={ENGLISH_LABELS}
+        labels={englishLabels}
         defaultValue="2026-10-15"
         minDate="2026-10-20"
         maxDate="2026-10-10"
@@ -913,7 +913,7 @@ describe('DatePicker', () => {
         <label htmlFor="travel">Travel date</label>
         <DatePicker
           theme={DatePickerPrimaryTheme}
-          labels={ENGLISH_LABELS}
+          labels={englishLabels}
           defaultValue="2026-10-06"
         >
           <DatePicker.Trigger asChild>
@@ -934,7 +934,7 @@ describe('DatePicker', () => {
     const picker = (text?: string) => (
       <DatePicker
         theme={DatePickerPrimaryTheme}
-        labels={ENGLISH_LABELS}
+        labels={englishLabels}
         defaultValue="2026-10-06"
       >
         <DatePicker.Trigger>

@@ -10,13 +10,13 @@ import {
   type DatePickerRange,
 } from '..';
 
-import { ENGLISH_LABELS } from './DatePicker.labels';
+import { englishLabels } from '../__stories__/DatePicker.labels';
 
 const bounds = {
   minDate: '2026-10-05',
   maxDate: '2026-10-20',
 };
-const base = { theme: DatePickerPrimaryTheme, labels: ENGLISH_LABELS };
+const base = { theme: DatePickerPrimaryTheme, labels: englishLabels };
 const day = (number: number) =>
   screen.getByLabelText(`2026-10-${String(number).padStart(2, '0')}`, {
     selector: 'button',
@@ -66,7 +66,7 @@ describe('DatePicker.Calendar', () => {
     expect(screen.getByRole('grid', { name: 'Month 1 2027' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Back' })).toBeEnabled();
 
-    rerender(view(1, { ...ENGLISH_LABELS, weekdays }));
+    rerender(view(1, { ...englishLabels, weekdays }));
     expect(headers()).toEqual([...weekdays.slice(1), weekdays[0]]);
     expect(screen.getByRole('grid', { name: 'January 2027' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Next month' })).toBeEnabled();
