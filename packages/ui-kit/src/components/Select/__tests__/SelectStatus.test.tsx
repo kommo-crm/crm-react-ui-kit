@@ -1,4 +1,4 @@
-import React, { type ReactNode } from 'react';
+import React, { type ReactNode, useState } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
@@ -354,9 +354,6 @@ describe('Select.Loading', () => {
 
     rerender(renderServerSelect(true, CURRENCIES));
     await user.type(screen.getByRole('combobox'), 'e');
-    act(() => {
-      jest.advanceTimersByTime(150);
-    });
     rerender(renderServerSelect(false, found));
     await user.keyboard('{Enter}');
 
@@ -440,9 +437,6 @@ describe('Select.Empty', () => {
     const region = screen.getByRole('status');
 
     await user.type(screen.getByRole('combobox'), 'zzz');
-    act(() => {
-      jest.advanceTimersByTime(150);
-    });
 
     expect(screen.getByRole('status')).toBe(region);
     expect(region).toHaveTextContent('No options found');
@@ -692,8 +686,56 @@ describe('Select.Options onLoadMore', () => {
         onLoadMore={onLoadMore}
       />
     );
+
+    expect(onLoadMore).toHaveBeenCalledTimes(2);
+  });
+
+  it('should wait for onSearch to call it for the options of a server', async () => {
+    const onLoadMore = jest.fn();
+    const answer = { finish: noop };
+
+    const RemoteSelect = () => {
+      const [isLoading, setIsLoading] = useState(false);
+
+      answer.finish = () => setIsLoading(false);
+
+      return (
+        <StatusSelect
+          search={
+            <Select.Search
+              theme={SelectSearchTheme}
+              filter={null}
+              searchDelay={300}
+              onSearch={() => setIsLoading(true)}
+            >
+              <Select.SearchInput aria-label="Search" />
+            </Select.Search>
+          }
+          loading={isLoading ? <Select.Loading /> : null}
+          options={renderItems(ITEMS)}
+          onLoadMore={onLoadMore}
+        />
+      );
+    };
+
+    const user = setupUser();
+
+    render(<RemoteSelect />);
+
+    expect(onLoadMore).toHaveBeenCalledTimes(1);
+
+    await user.type(screen.getByRole('combobox', { name: 'Search' }), 'u');
+
+    expect(onLoadMore).toHaveBeenCalledTimes(1);
+
     act(() => {
-      jest.advanceTimersByTime(150);
+      jest.advanceTimersByTime(300);
+    });
+
+    expect(onLoadMore).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      answer.finish();
     });
 
     expect(onLoadMore).toHaveBeenCalledTimes(2);

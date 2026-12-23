@@ -27,7 +27,8 @@ export type SelectSearchScenario =
   | 'retry'
   | 'loadMore'
   | 'nested'
-  | 'portalled';
+  | 'portalled'
+  | 'emptyValue';
 
 export interface SelectSearchTestProps {
   scenario: SelectSearchScenario;

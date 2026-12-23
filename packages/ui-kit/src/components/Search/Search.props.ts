@@ -43,6 +43,45 @@ export interface SearchProps
   inputAriaProps?: SearchInputAriaProps;
 }
 
+/**
+ * Props of the search of a component that finds its own options. With
+ * `onSearch` the consumer has to pass `filter`, a function or `null`:
+ * the options found elsewhere would otherwise be filtered again by the kit.
+ */
+export type SearchFilterProps<Filter> = {
+  /**
+   * Pause after the last change of the query before `onSearch`,
+   * in milliseconds. Without it `onSearch` is called on each change.
+   * It does not delay `filter`.
+   */
+  searchDelay?: number;
+} & (
+  | {
+      /**
+       * Callback with the trimmed query, e.g. to load the options found
+       * on a server.
+       */
+      onSearch: (query: string) => void;
+      /**
+       * Check of the options for a query; `null` – the kit shows
+       * the options as they are. Required with `onSearch`.
+       */
+      filter: Filter | null;
+    }
+  | {
+      /**
+       * Callback with the trimmed query, e.g. to load the options found
+       * on a server.
+       */
+      onSearch?: undefined;
+      /**
+       * Check of the options for a query; `null` – the kit shows
+       * the options as they are. Without it the kit uses its own search.
+       */
+      filter?: Filter | null;
+    }
+);
+
 export type SearchInputAriaProps = React.AriaAttributes & {
   /**
    * Role of the native input.

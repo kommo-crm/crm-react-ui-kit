@@ -4,6 +4,8 @@ import '@testing-library/jest-dom';
 
 import '@ui-kit/tests/unit/resizeObserver';
 
+import { type SearchFilterProps } from '@ui-kit/components/Search';
+
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
 import {
@@ -34,6 +36,16 @@ const InList = ({ children }: { children: ReactNode }) => (
   </InSelect>
 );
 
+/**
+ * Returns the search props: with `onSearch` the field needs `filter`.
+ */
+const getSearchProps = (
+  onSearch?: (query: string) => void,
+  filter?: SelectFilter
+): SearchFilterProps<SelectFilter> => {
+  return onSearch ? { onSearch, filter: filter ?? null } : { filter };
+};
+
 interface ExampleProps {
   id?: string;
   value?: SelectItem;
@@ -60,8 +72,7 @@ const Example = ({
     <Select.List theme={SelectListTheme}>
       <Select.Search
         theme={SelectSearchTheme}
-        filter={filter}
-        onSearch={onSearch}
+        {...getSearchProps(onSearch, filter)}
       >
         <Select.SearchInput aria-label="Search" />
       </Select.Search>
