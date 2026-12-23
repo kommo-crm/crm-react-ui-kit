@@ -17,7 +17,7 @@ A compound component that shows the progress of a multi-step process: the steps 
 
 `Stepper` consists of two parts:
 
-- `Stepper` — the root: an ordered list that stores the current step and applies the theme
+- `Stepper` — the root: an ordered list that knows which step is current and applies the theme
 - `Stepper.Item` — a single step; the consumer passes its value and label, and the kit draws the number, the check of a completed step and the arrow between steps
 
 The number, the check and the arrow are not separate parts: their look and order come from the design, so a consumer has nothing to compose there.
@@ -77,7 +77,7 @@ The root component. Renders an `ol` with `role="list"`; `ref`, `className` and t
 | `defaultVisitedValues` | `readonly string[]`       | `[]`    | Steps after `defaultValue` that can be selected from the first render, in uncontrolled mode |
 | `onChange`             | `(value: string) => void` | —       | Called with the selected step. Selecting the current step does not call it                  |
 
-`Stepper` is generic over the step values and takes their type from `value` and `visitedValues`, or from `defaultValue` and `defaultVisitedValues`. When both are typed as `'plan' | 'details'`, `onChange` gets the same union; a history typed as `string[]` widens it to `string`. A single string literal narrows the type to that one value: pass the union explicitly, `<Stepper<Step> defaultValue="plan">`. TypeScript does not check `Stepper.Item` values against the union: keep them in it yourself.
+`Stepper` is generic over the step values and takes their type from `value` and `visitedValues`, or from `defaultValue` and `defaultVisitedValues`. When both are typed as `'plan' | 'details'`, `onChange` gets the same union; a history typed as `string[]` widens it to `string`. A single string literal narrows the type to that one value: pass the union explicitly, `<Stepper<Step> defaultValue="plan">`. TypeScript does not check that the `Stepper.Item` values belong to the union.
 
 ### [Stepper.Item](./Stepper.tsx)
 
@@ -90,7 +90,7 @@ A single step. Renders an `li`; `ref`, `className` and the native attributes go 
 
 ## Controlled and Uncontrolled Modes
 
-In **controlled** mode the parent stores the current step and the history: pass `value`, `visitedValues` and `onChange`. `Stepper` does not add the steps that were current to `visitedValues`: the parent decides what stays available. Without `onChange` the steps are plain text, and the stepper only shows the progress.
+In **controlled** mode the parent stores the current step and the history: pass `value`, `visitedValues` and `onChange`. `Stepper` does not add the steps that were current to `visitedValues`: the parent decides what stays available. Without `onChange` the steps are plain text, and the stepper only shows the progress. To refuse a step for a while, for example during saving, keep `onChange` and leave `value` as it is: when `onChange` disappears, the buttons turn into text and lose the focus.
 
 In **uncontrolled** mode `Stepper` stores both itself: pass `defaultValue` and, if needed, `defaultVisitedValues`. After a return to an earlier step, the step that was current and all steps before it stay available. `onChange` is optional and only reports the change. To start over, change `key`.
 
@@ -98,7 +98,9 @@ The types do not allow props of both modes together. The mode is chosen on mount
 
 ## Theming
 
-`Stepper` is styled through CSS custom properties passed to the root as the `theme` prop. Start from `StepperPrimaryTheme` and override the keys you need. The theme object must be a stable reference.
+`Stepper` is styled through CSS custom properties passed to the root as the `theme` prop. Start from `StepperPrimaryTheme` and override the keys you need.
+
+The theme object must be a stable reference (a module-level constant or a `useMemo` result) — a new object on every render creates a new generated class each time.
 
 ## Accessibility
 
@@ -112,4 +114,5 @@ The types do not allow props of both modes together. The mode is chosen on mount
 - The root reads the step order from its children, so `Stepper.Item` elements may come from arrays, conditions and fragments. A `Stepper.Item` inside another component throws an error: the root cannot see it and cannot give it a number
 - With a current value that no step has, there is no current step and no completed steps, and the user can select only the visited steps
 - Values in `visitedValues` that no step has are ignored
+- A step with the `hidden` attribute still counts: the other steps keep their numbers. To remove a step from the process, do not render its `Stepper.Item`
 - `Stepper` changes the history only together with the current step, so the history has no callback of its own

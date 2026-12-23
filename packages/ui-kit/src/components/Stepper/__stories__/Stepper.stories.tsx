@@ -10,6 +10,8 @@ import { Stepper } from '../Stepper';
 import { StepperPrimaryTheme } from '../Stepper.themes';
 import type { ControlledStepperProps } from '../Stepper.props';
 
+const themeMap = { StepperPrimaryTheme };
+
 const steps = [
   { value: 'general', label: i18n.t('General') },
   { value: 'team', label: i18n.t('Team') },
@@ -63,8 +65,8 @@ const meta = {
   argTypes: {
     theme: {
       control: 'select',
-      options: ['StepperPrimaryTheme'],
-      mapping: { StepperPrimaryTheme },
+      options: Object.keys(themeMap),
+      mapping: themeMap,
     },
     value: { control: 'select', options: steps.map(({ value }) => value) },
     visitedValues: { control: false },

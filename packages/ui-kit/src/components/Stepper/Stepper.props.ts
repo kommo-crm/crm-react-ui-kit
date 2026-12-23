@@ -127,7 +127,7 @@ export interface StepperContextProps {
    */
   visitedValues: readonly string[];
   /**
-   * Flag, whether the available steps are buttons.
+   * Whether the available steps are buttons.
    */
   isInteractive: boolean;
   /**

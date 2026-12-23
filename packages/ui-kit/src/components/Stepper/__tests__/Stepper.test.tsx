@@ -211,6 +211,29 @@ describe('Stepper', () => {
     });
   });
 
+  it('accepts an empty string as the current value', () => {
+    const handleChange = jest.fn();
+    const { rerender } = render(
+      <Stepper theme={theme} value="" onChange={handleChange}>
+        {items(['a', 'b'])}
+      </Stepper>
+    );
+
+    expect(view()).toEqual(['1A', '2B']);
+    rerender(
+      <Stepper theme={theme} value="" onChange={handleChange}>
+        {items(['', 'b'])}
+      </Stepper>
+    );
+    expect(view()).toEqual(['1 btn current', '2B']);
+    rerender(
+      <Stepper theme={theme} value="b" onChange={handleChange}>
+        {items(['', 'b'])}
+      </Stepper>
+    );
+    expect(view()).toEqual([' btn', '2B btn current']);
+  });
+
   describe('steps', () => {
     it('numbers inserted, reordered and removed steps and keeps the history by value', () => {
       const props = {

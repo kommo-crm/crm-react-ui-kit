@@ -16,6 +16,7 @@ test.describe('Stepper', () => {
 
   test('four states', async ({
     mount,
+    page,
     appearance,
     expectScreenshotClippedToContent,
   }) => {
@@ -37,6 +38,10 @@ test.describe('Stepper', () => {
     const separator = items.nth(1).locator('svg').first();
 
     await expect(separator).toHaveCSS('width', '20px');
+    /**
+     * A font that loads between the measurements changes the label width.
+     */
+    await page.evaluate(() => document.fonts.ready);
     const [previous, chevron, number, label] = await Promise.all([
       items.first().boundingBox(),
       separator.boundingBox(),
@@ -79,7 +84,7 @@ test.describe('Stepper', () => {
     await expect(list).toBeHidden();
   });
 
-  test('keeps label and number spacing under global typography', async ({
+  test('keeps its typography under global styles', async ({
     mount,
     appearance,
     page,
@@ -106,6 +111,23 @@ test.describe('Stepper', () => {
     await expect(content.getByRole('button').first()).toHaveCSS(
       'letter-spacing',
       /^(normal|0px)$/
+    );
+    /**
+     * The test page sets PT Sans for every element, so the theme gets another
+     * font here.
+     */
+    await content
+      .getByRole('list')
+      .evaluate((list) =>
+        list.style.setProperty('--crm-ui-kit-stepper-font', 'Courier')
+      );
+    await expect(currentItem.locator('span[aria-hidden]')).toHaveCSS(
+      'font-family',
+      /^Courier/
+    );
+    await expect(content.getByRole('button').first()).toHaveCSS(
+      'font-family',
+      /^Courier/
     );
   });
 

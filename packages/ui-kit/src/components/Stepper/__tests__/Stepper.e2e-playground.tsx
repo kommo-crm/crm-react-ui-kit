@@ -6,8 +6,6 @@ import type { Appearance } from '@ui-kit/lib/appearance';
 import { Stepper } from '../Stepper';
 import { StepperPrimaryTheme } from '../Stepper.themes';
 
-import '@ui-kit/stylesheets/playwright/index.css';
-
 type Example = 'states' | 'long' | 'full' | 'static' | 'formatted' | 'heavy';
 
 const labels = ['Step', 'Step', 'Step', 'Step'];
