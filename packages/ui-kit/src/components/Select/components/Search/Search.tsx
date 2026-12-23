@@ -108,7 +108,7 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
     [ref]
   );
 
-  const { applyPending, reset } = useAppliedQuery({
+  const { appliedQuery, applyPending, reset } = useAppliedQuery({
     query,
     onSearch,
     isActive: isShown,
@@ -125,10 +125,18 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
     if (isShown) {
       setSearchState({
         query: trimmedQuery,
+        listQuery: filter === null ? appliedQuery : trimmedQuery,
         filter,
       });
     }
-  }, [isShown, searchOwner, trimmedQuery, filter, setSearchState]);
+  }, [
+    isShown,
+    searchOwner,
+    trimmedQuery,
+    appliedQuery,
+    filter,
+    setSearchState,
+  ]);
 
   useLayoutEffect(() => {
     if (!isShown) {

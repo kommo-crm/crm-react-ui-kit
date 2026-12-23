@@ -308,6 +308,26 @@ describe('Select.Search', () => {
       expect(onSearch.mock.calls).toEqual([['eur'], ['']]);
     });
 
+    it('should send a pending query to onSearch and select a found option on Enter', async () => {
+      const user = setupUser();
+      const onSearch = jest.fn();
+      const onChange = jest.fn();
+
+      render(
+        <SearchSelect
+          onChange={onChange}
+          searchProps={{ onSearch, filter: byTitle, searchDelay: 300 }}
+        />
+      );
+
+      await user.keyboard('{ArrowDown}');
+      await user.type(getInput(), 'arg{Enter}');
+
+      expect(onSearch.mock.calls).toEqual([['arg'], ['']]);
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenCalledWith(CURRENCIES[3]);
+    });
+
     it('should hide Select.EmptyValueItem as soon as the query is not empty', async () => {
       const user = setupUser();
 
@@ -324,6 +344,8 @@ describe('Select.Search', () => {
           ]}
         />
       );
+
+      expect(getOptionTexts()).toContain('Not selected');
 
       await user.type(getInput(), 'e');
 

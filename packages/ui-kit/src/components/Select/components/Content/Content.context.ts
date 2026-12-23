@@ -13,9 +13,15 @@ import { type SelectFilter } from '../../Select.types';
 
 export interface SelectSearchState {
   /**
-   * Query that `Select.Search` has applied, trimmed; '' – no query.
+   * Query of the search field, trimmed; '' – no query.
    */
   query: string;
+  /**
+   * Query of the options shown, trimmed: `query` with a filter, the query
+   * sent to `onSearch` with `filter={null}`, as the options of a server
+   * come after it.
+   */
+  listQuery: string;
   /**
    * Check of the options for a query; null – the options are shown as they
    * are, e.g. when they come from a server.

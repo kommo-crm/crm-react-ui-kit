@@ -99,6 +99,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const query = searchState?.query ?? '';
   const hasQuery = Boolean(query);
   const filter = searchState?.filter ?? null;
+  const listQuery = searchState?.listQuery ?? '';
 
   /**
    * The check is created once per change of the query and the filter:
@@ -312,7 +313,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     }
   }, [isHidden]);
 
-  const appliedQueryRef = useRef(query);
+  const listQueryRef = useRef(listQuery);
 
   const hasSearchRef = useRef(searchState !== null);
 
@@ -338,8 +339,8 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
 
     hasSearchRef.current = searchState !== null;
 
-    if (appliedQueryRef.current !== query) {
-      appliedQueryRef.current = query;
+    if (listQueryRef.current !== listQuery) {
+      listQueryRef.current = listQuery;
       isHighlightPendingRef.current = true;
 
       if (hadSearch) {
@@ -355,7 +356,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
 
     const valueIndex = value ? itemsMap.get(value.value) : undefined;
 
-    updateListPosition(query || valueIndex === undefined ? 0 : valueIndex);
+    updateListPosition(listQuery || valueIndex === undefined ? 0 : valueIndex);
   });
 
   const optionElements = useMemo(
