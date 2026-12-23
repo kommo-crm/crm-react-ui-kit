@@ -1,5 +1,6 @@
 import React from 'react';
 import { expect } from '@playwright/experimental-ct-react';
+import { type Locator, type Page } from '@playwright/test';
 
 import { test } from '@crm-react-ui-kit-e2e/test';
 
@@ -190,6 +191,139 @@ const borderCases: Array<[string, PillThemeType, PillTestProps, string]> = [
     INVALID_BORDER,
   ],
 ];
+
+/**
+ * A layer of a tag paints over a border: the computed style keeps the color
+ * of the border then, so these cases read the pixels of the screen.
+ */
+const screenBorderCases: Array<[string, PillThemeType, PillTestProps, string]> =
+  [
+    ['pale tag', PillPrimarySmallTheme, VIP_TAG, TAG_BORDER],
+    [
+      'pale tag invalid',
+      PillPrimarySmallTheme,
+      { ...VIP_TAG, isInvalid: true },
+      INVALID_BORDER,
+    ],
+    [
+      'solid tag invalid',
+      SolidTheme,
+      { ...CHANNEL_TAG, isInvalid: true },
+      INVALID_BORDER,
+    ],
+    [
+      'solid tag focus',
+      SolidTheme,
+      { ...CHANNEL_TAG, ...FOCUS },
+      FOCUSED_BORDER,
+    ],
+  ];
+
+/**
+ * Pale tags on the background of the theme, whatever is under the pill;
+ * a theme with a transparent background shows the parent through the tag.
+ */
+const TransparentTheme: PillThemeType = {
+  ...PillPrimarySmallTheme,
+  '--crm-ui-kit-pill-background-color': 'transparent',
+};
+
+const screenBackgroundCases: Array<
+  [string, PillThemeType, string, Record<Appearance, number[]>]
+> = [
+  [
+    'on white',
+    PillPrimarySmallTheme,
+    '#ffffff',
+    {
+      [Appearance.DEFAULT]: [183, 205, 226],
+      [Appearance.ALTERNATIVE]: [20, 60, 94],
+    },
+  ],
+  [
+    'on grey',
+    PillPrimarySmallTheme,
+    '#f1f1f1',
+    {
+      [Appearance.DEFAULT]: [183, 205, 226],
+      [Appearance.ALTERNATIVE]: [20, 60, 94],
+    },
+  ],
+  [
+    'transparent theme on blue',
+    TransparentTheme,
+    '#4c8bf7',
+    {
+      [Appearance.DEFAULT]: [58, 124, 220],
+      [Appearance.ALTERNATIVE]: [58, 124, 220],
+    },
+  ],
+];
+
+/**
+ * Runs in the browser: returns the color of a pixel of a PNG of an element,
+ * `x` and `y` are CSS pixels of the element of the width `width`.
+ */
+const readPixel = async ({
+  src,
+  x,
+  y,
+  width,
+}: {
+  src: string;
+  x: number;
+  y: number;
+  width: number;
+}) => {
+  const image = new Image();
+
+  image.src = src;
+  await image.decode();
+
+  const canvas = document.createElement('canvas');
+  const scale = image.width / width;
+
+  canvas.width = image.width;
+  canvas.height = image.height;
+
+  const context = canvas.getContext('2d')!;
+
+  context.drawImage(image, 0, 0);
+
+  return Array.from(
+    context.getImageData(Math.floor(x * scale), Math.floor(y * scale), 1, 1)
+      .data
+  ).slice(0, 3);
+};
+
+/**
+ * Returns the color of a pixel of the element on the screen.
+ */
+const readScreenPixel = async (
+  page: Page,
+  element: Locator,
+  x: (width: number) => number,
+  y: number
+) => {
+  const { width } = (await element.boundingBox())!;
+  const screenshot = await element.screenshot();
+
+  return page.evaluate(readPixel, {
+    src: `data:image/png;base64,${screenshot.toString('base64')}`,
+    x: x(width),
+    y,
+    width,
+  });
+};
+
+/**
+ * Browsers round the blending of the layer differently.
+ */
+const expectColor = (actual: number[], expected: number[]) => {
+  actual.forEach((channel, index) => {
+    expect(Math.abs(channel - expected[index])).toBeLessThanOrEqual(1);
+  });
+};
 
 /**
  * Runs in the browser.
@@ -405,6 +539,65 @@ test.describe('Pill Measurements', () => {
     });
   }
 
+  for (const [name, theme, props, color] of screenBorderCases) {
+    test(`border on the screen ${name}`, async ({
+      mount,
+      page,
+      appearance,
+      setFocusOnElement,
+    }) => {
+      await mount(
+        <PillPlaygroundItem
+          appearance={appearance}
+          props={props}
+          theme={theme}
+        />
+      );
+
+      if (props.id === FOCUSABLE_ELEMENT_ID) {
+        await setFocusOnElement();
+      }
+
+      const pixel = await readScreenPixel(
+        page,
+        page.getByTestId(TEST_ID),
+        (width) => width / 2,
+        0
+      );
+
+      expect(`rgb(${pixel.join(', ')})`).toBe(color);
+    });
+  }
+
+  for (const [name, theme, parent, colors] of screenBackgroundCases) {
+    test(`tag background on the screen ${name}`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await mount(
+        <PillPlaygroundItem
+          appearance={appearance}
+          props={VIP_TAG}
+          theme={theme}
+        />
+      );
+
+      const pill = page.getByTestId(TEST_ID);
+
+      await pill.evaluate((node, color) => {
+        node.parentElement!.style.background = color;
+      }, parent);
+
+      /**
+       * 3 px from the left edge: inside the padding, before the text.
+       */
+      const pixel = await readScreenPixel(page, pill, () => 3, 10);
+
+      expectColor(pixel, colors[appearance]);
+    });
+  }
+
   test('tag color', async ({ mount, page, appearance }) => {
     await mount(
       <PillPlaygroundItem
@@ -424,7 +617,10 @@ test.describe('Pill Measurements', () => {
       return { backgroundColor, opacity, top, left };
     });
 
-    await expect(pill).toHaveCSS('background-color', TRANSPARENT);
+    await expect(pill).toHaveCSS(
+      'background-color',
+      COLORS[appearance].background
+    );
     await expect(pill.locator('span')).toHaveCSS(
       'color',
       COLORS[appearance].text

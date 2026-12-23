@@ -40,14 +40,17 @@
 }
 
 /*
- * `backgroundColor` is a layer under the text: `opacity` works in the browsers of the
- * core, `color-mix()` does not. The layer goes under the border, so it fills
- * a transparent border too. The label is painted over it: both are positioned,
- * and the label comes later.
+ * `backgroundColor` is a layer over the background of the theme, as in the design:
+ * `opacity` works in the browsers of the core, `color-mix()` does not. The layer
+ * spreads under the border, so it fills a transparent border too: the background
+ * of the theme stays inside the border, otherwise it would show at the rounded
+ * corners of a solid layer. A positioned layer is painted over the border of the
+ * root, so `::after` draws the border again on top, with the color of the state.
+ * The label is painted over the layer: both are positioned, the label comes later.
  */
 .tinted {
   position: relative;
-  background-color: transparent;
+  background-clip: padding-box;
 
   &::before {
     content: '';
@@ -57,8 +60,22 @@
     bottom: calc(-1 * var(--crm-ui-kit-pill-border-width));
     left: calc(-1 * var(--crm-ui-kit-pill-border-width));
     border-radius: inherit;
-    background-color: var(--crm-ui-kit-pill-background-color);
+    background-color: var(--crm-ui-kit-pill-layer-color);
     opacity: var(--crm-ui-kit-pill-background-opacity);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: calc(-1 * var(--crm-ui-kit-pill-border-width));
+    right: calc(-1 * var(--crm-ui-kit-pill-border-width));
+    bottom: calc(-1 * var(--crm-ui-kit-pill-border-width));
+    left: calc(-1 * var(--crm-ui-kit-pill-border-width));
+    border-width: var(--crm-ui-kit-pill-border-width);
+    border-style: solid;
+    border-color: inherit;
+    border-radius: inherit;
+    pointer-events: none;
   }
 }
 

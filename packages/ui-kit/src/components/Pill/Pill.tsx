@@ -22,13 +22,11 @@ const getPlainText = (children: React.ReactNode) => {
 };
 
 /**
- * Returns the color props as variables of the theme, skipping empty ones.
- * A variable keeps `:focus` and `.invalid` stronger: an inline `border-color`
- * would hide the border of the state.
+ * Returns the color props as CSS variables, skipping empty ones. A variable
+ * keeps `:focus` and `.invalid` stronger: an inline `border-color` would hide
+ * the border of the state.
  */
-const getColorStyle = (
-  colors: Partial<Record<keyof PillThemeType, string>>
-) => {
+const getColorStyle = (colors: Record<string, string | undefined>) => {
   const style: Record<string, string> = {};
 
   Object.entries(colors).forEach(([key, value]) => {
@@ -63,7 +61,10 @@ export const Pill = forwardRef<HTMLElement, PillProps>((props, ref) => {
 
   const rootStyle: React.CSSProperties = {
     ...getColorStyle({
-      '--crm-ui-kit-pill-background-color': backgroundColor,
+      /**
+       * Not a key of the theme: the background of the theme stays under the layer.
+       */
+      '--crm-ui-kit-pill-layer-color': backgroundColor,
       '--crm-ui-kit-pill-color': color,
       '--crm-ui-kit-pill-border-color': borderColor,
     }),

@@ -104,16 +104,19 @@ describe('Pill', () => {
   });
 
   describe('colors', () => {
-    it('should set the color props as variables of the theme', () => {
+    it('should set the color props as CSS variables', () => {
       const pill = renderPill({
         backgroundColor: '#10599D',
         color: '#ffffff',
         borderColor: 'transparent',
       });
 
+      expect(pill.style.getPropertyValue('--crm-ui-kit-pill-layer-color')).toBe(
+        '#10599D'
+      );
       expect(
         pill.style.getPropertyValue('--crm-ui-kit-pill-background-color')
-      ).toBe('#10599D');
+      ).toBe('');
       expect(pill.style.getPropertyValue('--crm-ui-kit-pill-color')).toBe(
         '#ffffff'
       );
@@ -135,14 +138,14 @@ describe('Pill', () => {
 
     it('should let the style of the consumer override the color props', () => {
       const pill = renderPill({
-        backgroundColor: '#10599D',
+        borderColor: '#10599D',
         style: {
-          '--crm-ui-kit-pill-background-color': 'red',
+          '--crm-ui-kit-pill-border-color': 'red',
         } as React.CSSProperties,
       });
 
       expect(
-        pill.style.getPropertyValue('--crm-ui-kit-pill-background-color')
+        pill.style.getPropertyValue('--crm-ui-kit-pill-border-color')
       ).toBe('red');
     });
   });

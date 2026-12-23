@@ -6,8 +6,9 @@ interface PillOwnProps {
   /**
    * Object with CSS properties of the theme. It sets the size and the default
    * colors: `PillPrimaryTheme` (24 px) and `PillPrimarySmallTheme` (20 px).
-   * A solid background of `backgroundColor` or another opacity is a theme of the
-   * consumer with its own `--crm-ui-kit-pill-background-opacity`.
+   * A solid `backgroundColor` or another opacity is a theme of the consumer
+   * with its own `--crm-ui-kit-pill-background-opacity`; a see-through tag is
+   * a theme with `--crm-ui-kit-pill-background-color: transparent`.
    */
   theme: PillThemeType;
   /**
@@ -18,9 +19,9 @@ interface PillOwnProps {
   children?: React.ReactNode;
   /**
    * Background color, any CSS color, such as the color of a tag as is. It is
-   * drawn with the opacity of the theme, 0.3 in the themes of the kit, and the
-   * background of the page shows through it. An empty string or no value
-   * gives the solid background of the theme.
+   * drawn with the opacity of the theme, 0.3 in the themes of the kit, over
+   * the background of the theme, so a tag looks the same on any page. An
+   * empty string or no value gives the background of the theme alone.
    */
   backgroundColor?: string;
   /**
