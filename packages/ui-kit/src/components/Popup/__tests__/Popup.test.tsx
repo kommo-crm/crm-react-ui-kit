@@ -194,6 +194,9 @@ describe('Popup', () => {
       await user.click(view.getByText('Trigger'));
       expect(onRequest).not.toHaveBeenCalled();
       expect(view.queryByText('Control')).toBeNull();
+      await user.click(view.getByText('Trigger'));
+      await user.click(view.getByText('Outside'));
+      expect(onRequest.mock.calls).toEqual([['outside']]);
     });
 
     it('stays open on a click in a portal of the content', async () => {
