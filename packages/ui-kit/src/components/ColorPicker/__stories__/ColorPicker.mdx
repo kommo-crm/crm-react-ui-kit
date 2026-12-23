@@ -23,11 +23,7 @@ import {
     </Button>
   </ColorPicker.Trigger>
   <ColorPicker.Content side="bottom" align="center">
-    <ColorPicker.Controls>
-      <ColorPicker.Range />
-      <ColorPicker.HexInput aria-label="Hex color" />
-      <ColorPicker.HueSlider />
-    </ColorPicker.Controls>
+    <ColorPicker.Controls />
   </ColorPicker.Content>
 </ColorPicker>;
 ```
@@ -47,16 +43,8 @@ Children can be any JSX: they stack in a column in the order they are written.
 
 ### ColorPicker.Controls
 
-Lays out Range, HexInput and HueSlider. Place other content next to Controls, not inside it.
-
-### ColorPicker.Range
-
-Drag to select saturation and brightness.
-
-### ColorPicker.HexInput
-
-Enter or blur commits six hexadecimal digits. The field also accepts a pasted hash.
-
-### ColorPicker.HueSlider
-
-Drag to select hue. Use the HEX field to enter any RGB color with the keyboard.
+Renders the color area, the HEX field and the hue slider; it takes no children.
+Drag the area to select saturation and brightness, and the slider to select hue.
+Enter or blur commits six hexadecimal digits typed in the HEX field, which also accepts a pasted hash
+and is the keyboard alternative to both pointer controls.
+Place other content next to Controls in Content.

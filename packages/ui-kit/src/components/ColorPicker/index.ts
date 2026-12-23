@@ -8,9 +8,6 @@ export type {
   ColorPickerTriggerProps,
   ColorPickerContentProps,
   ColorPickerControlsProps,
-  ColorPickerRangeProps,
-  ColorPickerHueSliderProps,
-  ColorPickerHexInputProps,
   ColorPickerSide,
   ColorPickerAlign,
 } from './ColorPicker.props';

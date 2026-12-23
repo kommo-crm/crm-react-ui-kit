@@ -74,36 +74,10 @@ export interface ColorPickerContentProps
 }
 
 /**
- * className, ref and native attributes target the grid
- * that places Range, HexInput and HueSlider.
+ * className, ref and native attributes target the grid that places
+ * the color area, the HEX field and the hue slider.
  */
-export interface ColorPickerControlsProps
-  extends ComponentPropsWithoutRef<'div'> {
-  /**
-   * Range, HexInput and HueSlider.
-   */
-  children: ReactNode;
-}
-
-/**
- * className, ref and native attributes target the control box;
- * the marker inside is decorative.
- */
-export type ColorPickerRangeProps = Omit<
+export type ColorPickerControlsProps = Omit<
   ComponentPropsWithoutRef<'div'>,
-  'children'
->;
-/**
- * className, ref and native attributes target the slider box;
- * the track and the marker inside are decorative.
- */
-export type ColorPickerHueSliderProps = ColorPickerRangeProps;
-
-/**
- * className styles the wrapper. The ref and native attributes target the text input.
- * The input has `aria-label="Hex color"` unless a label is passed.
- */
-export type ColorPickerHexInputProps = Omit<
-  ComponentPropsWithoutRef<'input'>,
-  'value' | 'defaultValue' | 'type' | 'children'
+  'children' | 'onChange' | 'defaultValue'
 >;

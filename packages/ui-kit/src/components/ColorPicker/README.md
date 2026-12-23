@@ -17,27 +17,20 @@ import '@kommo-crm/crm-react-ui-kit/assets/ColorPicker.css';
     </Button>
   </ColorPicker.Trigger>
   <ColorPicker.Content side="bottom" align="center">
-    <ColorPicker.Controls>
-      <ColorPicker.Range />
-      <ColorPicker.HexInput aria-label="Hex color" />
-      <ColorPicker.HueSlider />
-    </ColorPicker.Controls>
+    <ColorPicker.Controls />
   </ColorPicker.Content>
 </ColorPicker>;
 ```
 
 The root accepts `value` or `defaultValue` (initially white) and reports user edits through `onChange` as lowercase `#rrggbb`. Open state is independent: pass `isOpen` and `onOpen` to control it, or set `isDefaultOpen`. Both modes are selected at mount.
 
-| Part      | Behavior                                                                                                                                                                                                                                                                                                                                         |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Trigger   | Accepts one focusable child that forwards attributes, handlers and its ref. A button toggles the popup. Clicking an editable field opens it and keeps the field editable.                                                                                                                                                                        |
-| Content   | Portals the themed surface to the trigger's document. The arrow points toward the trigger and follows the actual side after a flip. Choose `top` or `bottom`, and `center` or `start`. Children can be any JSX and stack in a column in source order. The surface is a dialog named “Color picker”; pass a localized `aria-label` to replace it. |
-| Controls  | Lays out the three editing parts: HexInput under Range, HueSlider beside them. Put other content next to it.                                                                                                                                                                                                                                     |
-| Range     | Drag horizontally to set saturation and vertically to set brightness.                                                                                                                                                                                                                                                                            |
-| HexInput  | Accepts six hexadecimal digits, with an optional pasted hash. Enter or blur commits a valid draft. An invalid draft restores the selected value. Its default name is “Hex color”; supply a localized `aria-label`.                                                                                                                               |
-| HueSlider | Drag on the vertical spectrum to set hue. The hue is retained when the selected color is gray.                                                                                                                                                                                                                                                   |
+| Part     | Behavior                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Trigger  | Accepts one focusable child that forwards attributes, handlers and its ref. A button toggles the popup. Clicking an editable field opens it and keeps the field editable.                                                                                                                                                                                                                                                                                                                        |
+| Content  | Portals the themed surface to the trigger's document. The arrow points toward the trigger and follows the actual side after a flip. Choose `top` or `bottom`, and `center` or `start`. Children can be any JSX and stack in a column in source order. The surface is a dialog named “Color picker”.                                                                                                                                                                                              |
+| Controls | Renders the color area, the HEX field under it and the hue slider beside them; it takes no children. Drag the area horizontally to set saturation and vertically to set brightness. Drag the hue slider to set hue; a gray color keeps its hue. The HEX field, named “Hex color”, accepts six hexadecimal digits with an optional pasted hash: Enter or blur commits a valid draft, an invalid one restores the selected value. Browser autocomplete is off. Put other content next to Controls. |
 
-For inline editing, place Controls directly inside the root. They share the same value and theme as the popup editor.
+For inline editing, place Controls directly inside the root. It shares the value and theme of the root.
 
 Native buttons, including `<input type="button">`, toggle the popup on click, Enter or Space. Clicking an editable trigger keeps focus in that field. Alt+Down Arrow opens the popup and focuses the HEX editor. Enter in an editable trigger retains the form’s native behavior.
 

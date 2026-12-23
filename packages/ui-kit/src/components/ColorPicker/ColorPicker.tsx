@@ -20,9 +20,6 @@ import {
 import type { ColorPickerProps } from './ColorPicker.props';
 import { Content } from './components/Content/Content';
 import { Controls } from './components/Controls/Controls';
-import { HexInput } from './components/HexInput/HexInput';
-import { HueSlider } from './components/HueSlider/HueSlider';
-import { Range } from './components/Range/Range';
 import { Trigger } from './components/Trigger/Trigger';
 
 import s from './ColorPicker.styles';
@@ -163,7 +160,4 @@ export const ColorPicker = Object.assign(Root, {
   Trigger,
   Content,
   Controls,
-  Range,
-  HexInput,
-  HueSlider,
 });

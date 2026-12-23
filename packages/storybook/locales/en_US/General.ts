@@ -186,5 +186,4 @@ export default {
    * ColorPicker
    */
   'Accent color': 'Accent color',
-  'Hex color': 'Hex color',
 };

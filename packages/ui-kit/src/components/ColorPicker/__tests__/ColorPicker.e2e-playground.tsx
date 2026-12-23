@@ -129,11 +129,7 @@ export const ColorPickerPlaygroundItem = ({
                 {slotText ?? 'Transparent'}
               </Text>
             )}
-            <ColorPicker.Controls>
-              <ColorPicker.Range />
-              <ColorPicker.HexInput aria-label="Hex color" />
-              <ColorPicker.HueSlider />
-            </ColorPicker.Controls>
+            <ColorPicker.Controls />
             {slot === 'after' && (
               <Text theme={TextPrimaryTheme} size="l">
                 {slotText ?? 'Closed button'}
@@ -180,11 +176,7 @@ const InlinePicker = ({
         defaultValue={value ?? VALUE}
         onChange={(next) => setChanges((list) => [...list, next])}
       >
-        <ColorPicker.Controls>
-          <ColorPicker.Range />
-          <ColorPicker.HexInput aria-label="Hex color" />
-          <ColorPicker.HueSlider />
-        </ColorPicker.Controls>
+        <ColorPicker.Controls />
       </ColorPicker>
       <output id={CHANGES_ID} hidden>
         {changes.join(' ')}
@@ -229,11 +221,7 @@ const FieldPicker = () => {
           <input id={FIELD_ID} aria-label="Color name" defaultValue="Accent" />
         </ColorPicker.Trigger>
         <ColorPicker.Content>
-          <ColorPicker.Controls>
-            <ColorPicker.Range />
-            <ColorPicker.HexInput aria-label="Hex color" />
-            <ColorPicker.HueSlider />
-          </ColorPicker.Controls>
+          <ColorPicker.Controls />
         </ColorPicker.Content>
       </ColorPicker>
       <output id={OPEN_REPORTS_ID}>{reports.join(' ')}</output>

@@ -1,9 +1,8 @@
-import React, { forwardRef, useLayoutEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import cx from 'classnames';
 
 import { Input, InputLightTheme } from '@ui-kit/components/Input';
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
-import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { fromHex, normalizeHex } from '../../color';
 import { isEditable, isPointerInput } from '../../inputModality';
@@ -12,7 +11,6 @@ import {
   usePickerColor,
   usePickerPopup,
 } from '../../ColorPicker.context';
-import type { ColorPickerHexInputProps } from '../../ColorPicker.props';
 
 import s from '../../ColorPicker.styles';
 
@@ -27,117 +25,90 @@ const inputTheme = {
   '--crm-ui-kit-input-height': '100%',
 };
 
-export const HexInput = forwardRef<HTMLInputElement, ColorPickerHexInputProps>(
-  (props, ref) => {
-    const { className, onPointerDown, onBlur, onChange, onKeyDown, ...rest } =
-      props;
-    const { hex, hsv, begin, select } = usePickerColor('ColorPicker.HexInput');
-    const { anchor } = usePickerPopup('ColorPicker.HexInput');
-    const { inContent: inPopup } = usePickerContent('ColorPicker.HexInput');
-    const input = useRef<HTMLInputElement>(null);
-    /**
-     * Typed text with the color it was typed over; a new color drops it.
-     */
-    const [typed, setTyped] = useState<{ base: string; text: string } | null>(
-      null
-    );
-    const draft = typed?.base === hex ? typed.text : null;
-    const [pointerFocus, setPointerFocus] = useState(false);
+export const HexInput = () => {
+  const { hex, hsv, begin, select } = usePickerColor('ColorPicker.Controls');
+  const { anchor } = usePickerPopup('ColorPicker.Controls');
+  const { inContent: inPopup } = usePickerContent('ColorPicker.Controls');
+  const input = useRef<HTMLInputElement>(null);
+  /**
+   * Typed text with the color it was typed over; a new color drops it.
+   */
+  const [typed, setTyped] = useState<{ base: string; text: string } | null>(
+    null
+  );
+  const draft = typed?.base === hex ? typed.text : null;
+  const [pointerFocus, setPointerFocus] = useState(false);
 
-    useLayoutEffect(() => {
-      if (inPopup) {
-        const byPointer = Boolean(
-          input.current && isPointerInput(input.current.ownerDocument)
-        );
-        const takesFocus = !byPointer || !isEditable(anchor);
+  useLayoutEffect(() => {
+    if (inPopup) {
+      const byPointer = Boolean(
+        input.current && isPointerInput(input.current.ownerDocument)
+      );
+      const takesFocus = !byPointer || !isEditable(anchor);
 
-        /**
-         * Marks only a focus this effect gives itself: Tab from an editable
-         * trigger reaches the field later and shows the keyboard outline.
-         */
-        setPointerFocus(takesFocus && byPointer);
+      /**
+       * Marks only a focus this effect gives itself: Tab from an editable
+       * trigger reaches the field later and shows the keyboard outline.
+       */
+      setPointerFocus(takesFocus && byPointer);
 
-        if (takesFocus) {
-          input.current?.focus({ preventScroll: true });
-        }
+      if (takesFocus) {
+        input.current?.focus({ preventScroll: true });
       }
-    }, [anchor, inPopup]);
+    }
+  }, [anchor, inPopup]);
 
-    const commit = () => {
-      if (draft !== null) {
-        const next = normalizeHex('#' + draft.replace(/^#/, ''), hex);
+  const commit = () => {
+    if (draft !== null) {
+      const next = normalizeHex('#' + draft.replace(/^#/, ''), hex);
 
-        if (next !== hex) {
-          begin();
-          select(fromHex(next, hsv));
-        }
+      if (next !== hex) {
+        begin();
+        select(fromHex(next, hsv));
       }
+    }
 
-      setTyped(null);
-    };
+    setTyped(null);
+  };
 
-    return (
-      <Input
-        aria-label="Hex color"
-        {...rest}
-        ref={mergeRefs(input, ref)}
-        type="text"
-        theme={inputTheme}
-        className={cx(s.hex, pointerFocus && s.pointerFocus, className)}
-        before={
-          <span
-            className={s.prefix}
-            aria-hidden="true"
-            onMouseDown={(event) => {
-              /**
-               * Keeps the focus in the field: a blur would commit the draft.
-               * A click on the prefix of an unfocused field reaches Input,
-               * which focuses its text input.
-               */
-              event.preventDefault();
-              setPointerFocus(true);
-            }}
-          >
-            #
-          </span>
-        }
-        value={draft ?? hex.slice(1)}
-        onPointerDown={(event) => {
-          onPointerDown?.(event);
-
-          if (!event.defaultPrevented) {
-            setPointerFocus(true);
-          }
-        }}
-        onChange={(event) => {
-          onChange?.(event);
-
-          if (!event.defaultPrevented) {
-            setTyped({ base: hex, text: event.target.value });
-          }
-        }}
-        onKeyDown={(event) => {
-          onKeyDown?.(event);
-
-          if (
-            !event.defaultPrevented &&
-            event.key === KeyboardKey.ENTER &&
-            !event.nativeEvent.isComposing
-          ) {
+  return (
+    <Input
+      aria-label="Hex color"
+      ref={input}
+      type="text"
+      autoComplete="off"
+      theme={inputTheme}
+      className={cx(s.hex, pointerFocus && s.pointerFocus)}
+      before={
+        <span
+          className={s.prefix}
+          aria-hidden="true"
+          onMouseDown={(event) => {
+            /**
+             * Keeps the focus in the field: a blur would commit the draft.
+             * A click on the prefix of an unfocused field reaches Input,
+             * which focuses its text input.
+             */
             event.preventDefault();
-            commit();
-          }
-        }}
-        onBlur={(event) => {
-          onBlur?.(event);
-          setPointerFocus(false);
-
-          if (!event.defaultPrevented) {
-            commit();
-          }
-        }}
-      />
-    );
-  }
-);
-HexInput.displayName = 'ColorPicker.HexInput';
+            setPointerFocus(true);
+          }}
+        >
+          #
+        </span>
+      }
+      value={draft ?? hex.slice(1)}
+      onPointerDown={() => setPointerFocus(true)}
+      onChange={(event) => setTyped({ base: hex, text: event.target.value })}
+      onKeyDown={(event) => {
+        if (event.key === KeyboardKey.ENTER && !event.nativeEvent.isComposing) {
+          event.preventDefault();
+          commit();
+        }
+      }}
+      onBlur={() => {
+        setPointerFocus(false);
+        commit();
+      }}
+    />
+  );
+};
