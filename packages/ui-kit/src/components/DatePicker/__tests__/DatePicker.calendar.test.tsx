@@ -208,4 +208,136 @@ describe('DatePicker.Calendar', () => {
     expect(document.activeElement).toHaveAttribute('data-day', '2026-10-11');
     expect(onChange).not.toHaveBeenCalled();
   });
+
+  describe('defaultVisibleDate', () => {
+    const activeDay = () =>
+      screen
+        .getByRole('grid')
+        .querySelector('button[tabindex="0"]')
+        ?.getAttribute('data-day');
+
+    beforeEach(() => {
+      jest.useFakeTimers({
+        now: new Date(2026, 11, 23, 12),
+        advanceTimers: true,
+      });
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it.each([
+      {
+        name: 'the date',
+        date: '2026-10-06',
+        props: {},
+        day: '2026-10-06',
+        month: 'October 2026',
+      },
+      {
+        name: 'today without it',
+        date: undefined,
+        props: {},
+        day: '2026-12-23',
+        month: 'December 2026',
+      },
+      {
+        name: 'today when it is impossible',
+        date: '2026-02-30',
+        props: {},
+        day: '2026-12-23',
+        month: 'December 2026',
+      },
+      {
+        name: 'minDate when it is earlier',
+        date: '2026-10-06',
+        props: { minDate: '2027-01-05' },
+        day: '2027-01-05',
+        month: 'January 2027',
+      },
+      {
+        name: 'maxDate when it is later',
+        date: '2027-05-01',
+        props: { maxDate: '2026-11-20' },
+        day: '2026-11-20',
+        month: 'November 2026',
+      },
+      {
+        name: 'the selected date',
+        date: '2026-10-06',
+        props: { defaultValue: '2026-03-15' },
+        day: '2026-03-15',
+        month: 'March 2026',
+      },
+    ])('opens on $name', ({ date, props, day: expectedDay, month }) => {
+      render(
+        <DatePicker {...base} {...props}>
+          <DatePicker.Calendar defaultVisibleDate={date} />
+        </DatePicker>
+      );
+
+      expect(screen.getByRole('grid', { name: month })).toBeVisible();
+      expect(activeDay()).toBe(expectedDay);
+      expect(
+        screen.queryAllByRole('gridcell', { selected: true })
+      ).toHaveLength('defaultValue' in props ? 1 : 0);
+    });
+
+    it('gives way to the start of a selected range', () => {
+      render(
+        <DatePicker
+          {...base}
+          mode="range"
+          defaultValue={{ start: '2026-01-10', end: '2026-04-01' }}
+        >
+          <DatePicker.Calendar defaultVisibleDate="2026-10-06" />
+        </DatePicker>
+      );
+
+      expect(activeDay()).toBe('2026-01-10');
+    });
+
+    it('is read on every opening of the popup and selects nothing', async () => {
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+      const onChange = jest.fn();
+      const view = (date: string) => (
+        <DatePicker {...base} onChange={onChange}>
+          <DatePicker.Trigger>Open</DatePicker.Trigger>
+          <DatePicker.Content>
+            <DatePicker.Calendar defaultVisibleDate={date} />
+          </DatePicker.Content>
+        </DatePicker>
+      );
+      const { rerender } = render(view('2026-10-06'));
+      const trigger = screen.getByRole('button', { name: 'Open' });
+
+      await user.click(trigger);
+      expect(screen.getByLabelText('2026-10-06')).toHaveFocus();
+      await user.keyboard('{PageDown}{PageDown}{Escape}');
+      await user.click(trigger);
+      expect(screen.getByLabelText('2026-10-06')).toHaveFocus();
+      rerender(view('2027-02-10'));
+      expect(screen.getByLabelText('2026-10-06')).toHaveFocus();
+      await user.keyboard('{Escape}');
+      await user.click(trigger);
+      expect(screen.getByLabelText('2027-02-10')).toHaveFocus();
+      expect(onChange).not.toHaveBeenCalled();
+      await user.keyboard('{Enter}');
+      expect(onChange.mock.calls).toEqual([['2027-02-10']]);
+    });
+
+    it('is where an inline calendar returns after its value is reset', () => {
+      const view = (value: string | null) => (
+        <DatePicker {...base} value={value}>
+          <DatePicker.Calendar defaultVisibleDate="2026-10-06" />
+        </DatePicker>
+      );
+      const { rerender } = render(view('2026-03-15'));
+
+      expect(activeDay()).toBe('2026-03-15');
+      rerender(view(null));
+      expect(activeDay()).toBe('2026-10-06');
+    });
+  });
 });

@@ -14,6 +14,9 @@ export default {
     'Contenido del diálogo, habitualmente `DatePicker.Calendar`.',
   'datepicker-calendar-caption':
     'Muestra el mes y el año o solo el mes. El nombre accesible de la cuadrícula incluye el año en ambos formatos.',
+  'datepicker-calendar-default-visible-date':
+    'Día en el que se abre el calendario mientras no hay nada seleccionado, en formato YYYY-MM-DD. Define el mes visible y el día que recibe el foco, sin seleccionarlo. La ventana emergente lo lee en cada apertura.',
+  'Today': 'Hoy',
   'Date range': 'Intervalo de fechas',
   'Travel calendar': 'Calendario del viaje',
   'Travel date': 'Fecha del viaje',

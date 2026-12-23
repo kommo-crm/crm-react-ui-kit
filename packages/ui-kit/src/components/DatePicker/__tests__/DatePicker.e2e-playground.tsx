@@ -16,6 +16,7 @@ export const DatePickerPlayground = ({
   withCustomTrigger,
   withBounds,
   isEmpty,
+  defaultVisibleDate,
 }: PlaygroundProps) => {
   const initial = isRange
     ? {
@@ -49,6 +50,7 @@ export const DatePickerPlayground = ({
           <DatePicker.Content aria-label="Choose dates">
             <DatePicker.Calendar
               captionFormat={withBounds ? 'month' : 'month-year'}
+              defaultVisibleDate={defaultVisibleDate}
             />
           </DatePicker.Content>
         </DatePicker>

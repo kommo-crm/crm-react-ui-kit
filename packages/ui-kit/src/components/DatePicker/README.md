@@ -83,6 +83,14 @@ Single selection uses a Gregorian calendar date in `YYYY-MM-DD` format. Range mo
 
 `weekStart` sets the first column, from 0 (Sunday) through 6 (Saturday), and defaults to 1 (Monday). The caption shows the month and year by default. With `captionFormat="month"`, the grid's accessible name still includes the year.
 
+An empty calendar opens on today. Pass `defaultVisibleDate` to open it on another day, for example to open the "to" field in the month of the "from" field:
+
+```tsx
+<DatePicker.Calendar defaultVisibleDate={from ?? undefined} />
+```
+
+The prop sets the visible month and the day that takes focus. It selects nothing and does not call `onChange`. A selected date, or the start of a selected range, takes priority. A day outside `minDate` and `maxDate` gives way to the nearest available one, and an impossible date is ignored. A popup reads the prop on every opening. An inline calendar reads it when it mounts and when its value is reset to `null`.
+
 `labels` holds the texts of the calendar: month names from January, short weekday names from Sunday whatever the value of `weekStart`, and the accessible names of the two month arrows. The kit has no built-in translations, so all four fields are required. Build the object once in the application and pass it to every picker. The dialog takes its name from `aria-label` of `DatePicker.Content`. Each day button has its full ISO date as its accessible name, for example `2026-01-05`.
 
 `minDate` and `maxDate` are inclusive. In range mode, `maxRangeDays` counts both endpoints. With the limits above, choosing October 10 allows October 5 through 16 for the second day.

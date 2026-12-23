@@ -14,6 +14,9 @@ export default {
     'Dialog content, typically `DatePicker.Calendar`.',
   'datepicker-calendar-caption':
     'Shows the month and year or just the month. The accessible name of the grid includes the year in both formats.',
+  'datepicker-calendar-default-visible-date':
+    'Day to open on while nothing is selected, in YYYY-MM-DD format. Sets the visible month and the day that takes focus, without selecting it. A popup reads it on every opening.',
+  'Today': 'Today',
   'Date range': 'Date range',
   'Travel calendar': 'Travel calendar',
   'Travel date': 'Travel date',

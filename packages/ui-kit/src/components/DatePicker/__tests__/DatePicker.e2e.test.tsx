@@ -497,6 +497,31 @@ test.describe('DatePicker', () => {
     await expect(trigger).toBeFocused();
   });
 
+  test('an empty picker opens on the given date', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await page.clock.setFixedTime(new Date('2026-10-07T12:00:00Z'));
+    await mount(
+      <DatePickerPlayground
+        isRange={false}
+        appearance={appearance}
+        isEmpty
+        defaultVisibleDate="2027-02-10"
+      />
+    );
+    await page.getByRole('button', { name: 'Date', exact: true }).click();
+    await expect(
+      page.getByRole('grid', { name: 'February 2027' })
+    ).toBeVisible();
+    const day = page.getByRole('button', { name: '2027-02-10' });
+
+    await expect(day).toBeFocused();
+    await expect(day).toHaveCSS('background-color', TRANSPARENT);
+    await expect(page.locator('[aria-selected="true"]')).toHaveCount(0);
+  });
+
   test('custom trigger, month headings and week start', async ({
     mount,
     page,

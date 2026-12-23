@@ -57,7 +57,10 @@ const keyboardTarget = (
 };
 
 export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
-  ({ className, captionFormat = 'month-year', ...props }, ref) => {
+  (
+    { className, captionFormat = 'month-year', defaultVisibleDate, ...props },
+    ref
+  ) => {
     const inPopup = useContext(InDatePickerContent);
     const {
       range,
@@ -98,7 +101,9 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
       return day;
     };
 
-    const [cursor, setCursor] = useState(start ?? today);
+    const initialDay =
+      start ?? (isDay(defaultVisibleDate) ? defaultVisibleDate : today);
+    const [cursor, setCursor] = useState(initialDay);
     const [previous, setPrevious] = useState(signature);
 
     const active = clamp(cursor);
@@ -111,7 +116,7 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
       setPrevious(signature);
 
       if (active !== start && active !== end) {
-        setCursor(clamp(start ?? today));
+        setCursor(clamp(initialDay));
       }
     }
 

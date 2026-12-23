@@ -96,6 +96,7 @@ export const PUBLIC_API = `
 | ${i18n.t('Name')} | ${i18n.t('Default')} | ${i18n.t('Description')} |
 | --- | --- | --- |
 | \`captionFormat\` | \`'month-year'\` | ${i18n.t('datepicker-calendar-caption')} \`'month-year'\`, \`'month'\`. |
+| \`defaultVisibleDate\` | ${i18n.t('Today')} | ${i18n.t('datepicker-calendar-default-visible-date')} |
 `;
 
 const renderPicker = (
@@ -268,6 +269,22 @@ export const CalendarLabels: StoryObj<typeof meta> = {
   render: (props) => (
     <DatePicker {...props}>
       <DatePicker.Calendar />
+    </DatePicker>
+  ),
+};
+
+export const OpeningDate: StoryObj<typeof meta> = {
+  render: (props) => (
+    <DatePicker {...props}>
+      <DatePicker.Trigger asChild>
+        <DatePicker.Button aria-label={i18n.t('Travel date')}>
+          <DatePicker.Icon />
+          <DatePicker.Value />
+        </DatePicker.Button>
+      </DatePicker.Trigger>
+      <DatePicker.Content aria-label={i18n.t('Choose a travel date')}>
+        <DatePicker.Calendar defaultVisibleDate="2027-02-10" />
+      </DatePicker.Content>
     </DatePicker>
   ),
 };
