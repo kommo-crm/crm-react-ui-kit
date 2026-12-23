@@ -120,7 +120,7 @@ export const TagColor: Story = {
 
 /**
  * One element of a page has focus at a time: the story focuses the pill of
- * the first row, the one of the second row gets focus on a click.
+ * the first row and the one of the second row gets focus on a click.
  */
 export const States: Story = {
   parameters: {

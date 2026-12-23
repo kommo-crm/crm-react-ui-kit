@@ -9,7 +9,7 @@ import { type PillThemeType } from './Pill.themes';
 import s from './Pill.module.css';
 
 /**
- * Returns the text of `children`, `undefined` when it is empty or has elements.
+ * Returns the text of `children` or `undefined` when it is empty or has elements.
  */
 const getPlainText = (children: React.ReactNode) => {
   const nodes = React.Children.toArray(children);

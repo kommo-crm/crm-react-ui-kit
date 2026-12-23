@@ -44,7 +44,7 @@
 
 /*
  * `backgroundColor` is a layer over the background of the theme, as in the design.
- * The label is painted over it: both are positioned, the label comes later.
+ * The label is painted over it: both are positioned and the label comes later.
  */
 .tinted {
   position: relative;
@@ -64,7 +64,7 @@
     border-radius: inherit;
   }
 
-  /* `opacity` works in the browsers of the core, `color-mix()` does not. */
+  /* `opacity` works in the browsers of the core and `color-mix()` does not. */
   &::before {
     background-color: var(--crm-ui-kit-pill-layer-color);
     opacity: var(--crm-ui-kit-pill-background-opacity);
