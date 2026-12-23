@@ -1,11 +1,4 @@
 export default {
-  'Create a reminder': 'Crear un recordatorio',
-  'Schedule a reminder': 'Programar un recordatorio',
-  'Recommended': 'Recomendado',
-  'Choose a date on your calendar.': 'Elige una fecha en tu calendario.',
-  'Duplicate a reminder': 'Duplicar un recordatorio',
-  'Start with an existing reminder.': 'Usa un recordatorio existente.',
-
   /**
    * Used in sidebar
    */
@@ -222,4 +215,14 @@ export default {
    * ScrollArea
    */
   'Long text': 'Texto largo',
+
+  /**
+   * ForkGroup
+   */
+  'Create a reminder': 'Crear un recordatorio',
+  'Schedule a reminder': 'Programar un recordatorio',
+  'Recommended': 'Recomendado',
+  'Choose a date on your calendar.': 'Elige una fecha en tu calendario.',
+  'Duplicate a reminder': 'Duplicar un recordatorio',
+  'Start with an existing reminder.': 'Usa un recordatorio existente.',
 };

@@ -40,7 +40,22 @@ import * as Stories from './ForkGroup.stories';
       <td>isDisabled</td>
       <td>boolean</td>
       <td>false</td>
-      <td>Prevents activation and skips the button when tabbing.</td>
+      <td>Prevents activation and skips the action in keyboard navigation.</td>
+    </tr>
+    <tr>
+      <td>onClick</td>
+      <td>MouseEventHandler&lt;HTMLButtonElement&gt;</td>
+      <td>—</td>
+      <td>Runs the action of this card.</td>
+    </tr>
+    <tr>
+      <td>type</td>
+      <td>&quot;button&quot; | &quot;submit&quot; | &quot;reset&quot;</td>
+      <td>&quot;button&quot;</td>
+      <td>
+        Native button type. The default keeps the card from submitting a parent
+        form.
+      </td>
     </tr>
   </tbody>
 </table>
@@ -82,7 +97,7 @@ import * as Stories from './ForkGroup.stories';
       <td>children</td>
       <td>ReactNode</td>
       <td>—</td>
-      <td>Labels the action and can include a badge.</td>
+      <td>Labels the action and may include a non-interactive badge.</td>
     </tr>
   </tbody>
 </table>
@@ -103,7 +118,7 @@ import * as Stories from './ForkGroup.stories';
       <td>children</td>
       <td>ReactNode</td>
       <td>—</td>
-      <td>Provides supporting text below the title.</td>
+      <td>Provides supporting text that wraps below the title.</td>
     </tr>
   </tbody>
 </table>

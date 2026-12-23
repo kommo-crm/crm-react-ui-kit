@@ -11,4 +11,10 @@ export interface ItemProps
    * @default false
    */
   isDisabled?: boolean;
+  /**
+   * Native button type. The default keeps the card from submitting a parent
+   * form.
+   * @default 'button'
+   */
+  type?: ComponentPropsWithoutRef<'button'>['type'];
 }
