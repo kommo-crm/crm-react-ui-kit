@@ -139,6 +139,125 @@ test.describe('Suggest', () => {
   });
 });
 
+const COLORS = {
+  [Appearance.DEFAULT]: {
+    text: 'rgb(54, 59, 68)',
+    completion: 'rgb(181, 181, 181)',
+    background: 'rgb(255, 255, 255)',
+    border: 'rgb(197, 197, 197)',
+    active: 'rgb(245, 245, 245)',
+  },
+  [Appearance.ALTERNATIVE]: {
+    text: 'rgb(242, 242, 242)',
+    completion: 'rgb(105, 118, 141)',
+    background: 'rgb(21, 48, 67)',
+    border: 'rgb(89, 102, 131)',
+    active: 'rgb(15, 34, 49)',
+  },
+};
+
+/**
+ * Color of the text on the backgrounds that both themes share.
+ */
+const DARK_TEXT = 'rgb(54, 59, 68)';
+
+test.describe('Suggest Measurements', () => {
+  test.skip(
+    ({ platform }) => platform !== Platform.WEB,
+    'The component has no platform-specific styles'
+  );
+
+  test('the list and an option', async ({ mount, page, appearance }) => {
+    await mount(
+      <SuggestPlaygroundItem
+        appearance={appearance}
+        props={{ isAutocompleteEnabled: true, isHighlightEnabled: true }}
+      />
+    );
+    await getField(page).click();
+    await page.keyboard.type('n');
+
+    const colors = COLORS[appearance];
+    const list = getList(page);
+    const active = getOption(page, 'Northwind Traders');
+    const mark = active.locator('mark');
+
+    await expect(list).toHaveCSS('border-top-width', '1px');
+    await expect(list).toHaveCSS('border-top-color', colors.border);
+    await expect(list).toHaveCSS('border-top-left-radius', '4px');
+    await expect(list).toHaveCSS('background-color', colors.background);
+    await expect(list).toHaveCSS(
+      'box-shadow',
+      'rgba(0, 0, 0, 0.1) 0px 14px 24px 1px'
+    );
+
+    await expect(active).toHaveCSS('background-color', colors.active);
+    await expect(active).toHaveCSS('color', colors.text);
+    await expect(active).toHaveCSS('font-size', '15px');
+    await expect(active).toHaveCSS('line-height', '20px');
+    await expect(active).toHaveCSS('font-weight', '400');
+    await expect(active).toHaveCSS('padding', '8px 10px');
+    await expect(mark).toHaveCSS('background-color', 'rgb(242, 240, 173)');
+    await expect(mark).toHaveCSS('color', DARK_TEXT);
+    await expect(page.locator('span[aria-hidden="true"]')).toHaveCSS(
+      'color',
+      colors.completion
+    );
+
+    const listBox = await getBox(list);
+    const optionBox = await getBox(active);
+
+    expect(optionBox.height).toBeCloseTo(36, 1);
+    expect(optionBox.width).toBeCloseTo(298, 1);
+    expect(optionBox.y - listBox.y).toBeCloseTo(1, 1);
+  });
+
+  test('a title', async ({ mount, page, appearance }) => {
+    await mount(
+      <SuggestPlaygroundItem
+        appearance={appearance}
+        props={{ hasGroups: true }}
+      />
+    );
+    await getField(page).click();
+
+    const title = getList(page).locator('[title="Contact"]');
+
+    await expect(title).toHaveCSS('background-color', 'rgb(153, 204, 255)');
+    await expect(title).toHaveCSS('color', DARK_TEXT);
+    await expect(title).toHaveCSS('font-family', /PT Sans Caption/);
+    await expect(title).toHaveCSS('font-size', '12px');
+    await expect(title).toHaveCSS('line-height', '15px');
+    await expect(title).toHaveCSS('font-weight', '700');
+    await expect(title).toHaveCSS('letter-spacing', '1px');
+    await expect(title).toHaveCSS('text-transform', 'uppercase');
+    await expect(title).toHaveCSS('padding', '0px 10px');
+    expect((await getBox(title)).height).toBeCloseTo(36, 1);
+  });
+
+  for (const [name, props, text] of [
+    ['nothing found', {}, 'zzz'],
+    ['an error', { state: 'error' }, ''],
+  ] as const) {
+    test(`the row: ${name}`, async ({ mount, page, appearance }) => {
+      await mount(
+        <SuggestPlaygroundItem appearance={appearance} props={props} />
+      );
+      await getField(page).click();
+      await page.keyboard.type(text);
+
+      const row = getList(page).locator('[role="status"], [role="alert"]');
+      const rowBox = await getBox(row);
+      const textBox = await getBox(row.locator('> span'));
+
+      expect(rowBox.height).toBeCloseTo(36, 1);
+      expect(textBox.x - rowBox.x).toBeCloseTo(10, 1);
+      await expect(row).toHaveCSS('font-size', '15px');
+      await expect(row).toHaveCSS('line-height', '20px');
+    });
+  }
+});
+
 test.describe('Suggest Behaviour', () => {
   test.skip(
     ({ platform, appearance }) =>
@@ -246,6 +365,25 @@ test.describe('Suggest Behaviour', () => {
     await expect(getField(page)).toHaveValue('Acme Inc');
     await expect(getField(page)).toBeFocused();
     await expect(getList(page)).toHaveCount(0);
+  });
+
+  test('a click on a title shows its group and leaves the focus in the field', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SuggestPlaygroundItem
+        appearance={appearance}
+        props={{ hasGroups: true, stickyTitles: 'stack' }}
+      />
+    );
+    await getField(page).click();
+    await expect(getOption(page, 'Address')).not.toBeInViewport({ ratio: 1 });
+    await getList(page).locator('[title="Company"]').click();
+
+    await expect(getOption(page, 'Address')).toBeInViewport({ ratio: 1 });
+    await expect(getField(page)).toBeFocused();
   });
 
   test('a drag of the scrollbar leaves the list open', async ({

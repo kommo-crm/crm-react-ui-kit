@@ -357,6 +357,46 @@ describe('Suggest selection', () => {
     expect(getHighlighted()).toBe('Nova Logistics');
   });
 
+  it('should show the whole text of an option in the tooltip', async () => {
+    renderSuggest({
+      children: renderItems([
+        NOVA,
+        { value: 'a', option: <b>A1</b>, title: 'Anna Smith' },
+      ]),
+    });
+
+    await userEvent.tab();
+
+    expect(screen.getByTitle('Nova Logistics')).toHaveRole('option');
+    expect(screen.getByTitle('Anna Smith')).toHaveTextContent('A1');
+  });
+
+  it('should keep a highlighted option when the list gets shorter', async () => {
+    const { update, onChange } = renderSuggest();
+
+    await userEvent.tab();
+    await userEvent.keyboard('{ArrowUp}');
+    update({ children: renderItems([NORTHWIND, BLUE_HARBOR]) });
+    expect(getHighlighted()).toBe('Blue Harbor');
+
+    await userEvent.keyboard('{Enter}');
+    expect(onChange.mock.calls).toEqual([[BLUE_HARBOR]]);
+  });
+
+  it('should not report the same text', async () => {
+    const { onInputValueChange, onChange } = renderSuggest({
+      root: { value: NOVA },
+    });
+
+    await userEvent.tab();
+    await userEvent.keyboard('{Enter}');
+    expect(onChange.mock.calls).toEqual([[NOVA]]);
+
+    await userEvent.keyboard('{ArrowDown}{Escape}');
+    expect(getOptions()).toEqual([]);
+    expect(onInputValueChange).not.toHaveBeenCalled();
+  });
+
   it('should show the title of an element option in the field', async () => {
     const item: SuggestItem = {
       value: 'a',
@@ -548,6 +588,26 @@ describe('Suggest Escape and clicks outside', () => {
     expect(getOptions()).toEqual([]);
   });
 
+  it('should close on a press on a button that leaves the focus in the field', async () => {
+    const onChange = jest.fn();
+
+    render(
+      <>
+        <Tree root={{ defaultValue: NOVA, onChange }} />
+        <button type="button" onMouseDown={(event) => event.preventDefault()}>
+          Bold
+        </button>
+      </>
+    );
+
+    await userEvent.type(getField(), '{Backspace}');
+    await userEvent.click(screen.getByText('Bold'));
+
+    expect(getField()).toHaveFocus();
+    expect(getOptions()).toEqual([]);
+    expect(onChange.mock.calls).toEqual([[null]]);
+  });
+
   it('should run the handlers of the consumer and respect preventDefault', async () => {
     const onFocus = jest.fn((event: React.FocusEvent) =>
       event.preventDefault()
@@ -665,6 +725,17 @@ describe('Suggest highlight and autocomplete', () => {
     expect(getOptions()).toEqual(['Blue Harbor', 'Harbor & Sons']);
   });
 
+  it('should mark the signs of a regular expression as they are', async () => {
+    renderSuggest({
+      root: { isHighlightEnabled: true },
+      children: renderItems([{ value: 1, option: 'Harbor (UK) + Sons' }]),
+    });
+
+    await userEvent.type(getField(), '(uk) +');
+
+    expect(document.querySelector('mark')).toHaveTextContent('(UK) +');
+  });
+
   it('should complete the text that starts the highlighted option', async () => {
     renderSuggest({ root: { isAutocompleteEnabled: true } });
 
@@ -682,8 +753,8 @@ describe('Suggest highlight and autocomplete', () => {
     expect(getCompletion()).toBe('va Logistics');
 
     await userEvent.clear(getField());
-    await userEvent.keyboard('arbor');
-    expect(getOptions()).toHaveLength(2);
+    await userEvent.keyboard('harbo');
+    expect(getHighlighted()).toBe('Blue Harbor');
     expect(getCompletion()).toBeUndefined();
   });
 
@@ -693,6 +764,21 @@ describe('Suggest highlight and autocomplete', () => {
     await userEvent.type(getField(), 'no');
 
     expect(getField()).toHaveAttribute('aria-autocomplete', 'list');
+    expect(getCompletion()).toBeUndefined();
+  });
+
+  it('should not complete the text of the selected option that starts another one', async () => {
+    const short: SuggestItem = { value: 'short', option: 'Nova' };
+
+    renderSuggest({
+      root: { value: short, isAutocompleteEnabled: true },
+      children: renderItems([short, NOVA]),
+    });
+
+    await userEvent.tab();
+    await userEvent.keyboard('{ArrowDown}');
+
+    expect(getHighlighted()).toBe('Nova Logistics');
     expect(getCompletion()).toBeUndefined();
   });
 
@@ -870,6 +956,82 @@ describe('Suggest options from a server', () => {
     });
   });
 
+  it('should wait for the options in a closed list that has the previous ones', async () => {
+    const { update } = renderSuggest({ root: { isLoading: true } });
+
+    await focusField();
+    expect(getOptions()).toEqual([]);
+    expect(getField()).toHaveAttribute('aria-expanded', 'false');
+
+    await act(async () => update({}));
+    expect(getOptions()).toHaveLength(4);
+  });
+
+  it('should not select a previous option during the pause', async () => {
+    const { onChange } = renderSuggest({
+      root: { filter: null, onSearch: jest.fn(), searchDelay: 700 },
+    });
+
+    await focusField();
+    await typeText('harbor');
+    fireEvent.click(screen.getByText('Blue Harbor'));
+    expect(onChange).not.toHaveBeenCalled();
+
+    await wait(700);
+    fireEvent.click(screen.getByText('Blue Harbor'));
+    expect(onChange.mock.calls).toEqual([[BLUE_HARBOR]]);
+  });
+
+  it('should not complete the text with a previous option', async () => {
+    renderSuggest({
+      root: {
+        filter: null,
+        onSearch: jest.fn(),
+        searchDelay: 700,
+        isAutocompleteEnabled: true,
+      },
+    });
+
+    await focusField();
+    await typeText('north');
+    expect(getCompletion()).toBeUndefined();
+
+    await wait(700);
+    expect(getCompletion()).toBe('wind Traders');
+  });
+
+  it('should send a pending query and select at once with a filter on the page', async () => {
+    const onSearch = jest.fn();
+    const { onChange } = renderSuggest({
+      root: {
+        filter: () => (item) => item === HARBOR,
+        onSearch,
+        searchDelay: 700,
+      },
+    });
+
+    await focusField();
+    await typeText('h');
+    await act(async () => {
+      fireEvent.keyDown(getField(), { key: 'Enter' });
+    });
+
+    expect(onSearch.mock.calls[0]).toEqual(['h']);
+    expect(onChange.mock.calls).toEqual([[HARBOR]]);
+  });
+
+  it('should ask for the options of the initial text on focus', async () => {
+    const onSearch = jest.fn();
+
+    renderSuggest({
+      root: { ...SERVER, onSearch, defaultInputValue: 'nova' },
+    });
+    expect(onSearch).not.toHaveBeenCalled();
+
+    await focusField();
+    expect(onSearch.mock.calls).toEqual([['nova']]);
+  });
+
   it('should show a spinner in place of the icon while loading', () => {
     const field = { after: <i>icon</i> };
     const { update } = renderSuggest({ field });
@@ -954,6 +1116,17 @@ describe('Suggest failed request', () => {
     expect(screen.getByRole('alert')).toBeInTheDocument();
   });
 
+  it('should close when the focus goes from the link to another field', async () => {
+    render(<Failing />);
+
+    await userEvent.tab();
+    await userEvent.tab();
+    act(() => screen.getByText('Next').focus());
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('Next')).toHaveFocus();
+  });
+
   it('should close on Escape from the link and return the focus', async () => {
     render(<Failing />);
 
@@ -1025,6 +1198,9 @@ describe('Suggest controlled mode', () => {
     };
 
     render(<Detaching />);
+
+    await userEvent.type(getField(), '{Backspace}');
+    expect(getOptions()).toEqual(['Nova Logistics']);
 
     await userEvent.clear(getField());
     await userEvent.type(getField(), 'harbor');
@@ -1206,5 +1382,103 @@ describe('Suggest accessible names', () => {
 
     await userEvent.click(second);
     expect(screen.getByRole('listbox').id).not.toBe(firstId);
+  });
+});
+
+describe('Suggest.Group', () => {
+  const ROW_HEIGHT = 36;
+
+  const GROUPS = [
+    { title: 'Clients', items: [NORTHWIND, BLUE_HARBOR] },
+    { title: 'Partners', items: [NOVA, HARBOR] },
+  ];
+
+  const renderGroups = (
+    props: Partial<React.ComponentProps<typeof Suggest.Group>> = {}
+  ) =>
+    renderSuggest({
+      children: GROUPS.map(({ title, items }) => (
+        <Suggest.Group key={title} title={title} {...props}>
+          {renderItems(items)}
+        </Suggest.Group>
+      )),
+    });
+
+  const getViewport = () =>
+    screen.getByRole('listbox').closest('[class*="viewport"]');
+
+  const isRow = (element: Element) =>
+    element.matches('li[title], [role="presentation"][title]');
+
+  const createRect = (top: number, height: number): DOMRect => ({
+    x: 0,
+    y: top,
+    top,
+    left: 0,
+    right: 300,
+    bottom: top + height,
+    width: 300,
+    height,
+    toJSON: () => null,
+  });
+
+  /**
+   * Gives each title and option a height of 36 px: jsdom has no layout.
+   */
+  const mockLayout = () => {
+    const spy = jest.spyOn(Element.prototype, 'getBoundingClientRect');
+
+    spy.mockImplementation(() => {
+      const element = spy.mock.contexts.at(-1) as Element;
+      const viewport = element.closest('[class*="viewport"]');
+
+      if (!viewport || viewport === element) {
+        return createRect(0, 100);
+      }
+
+      const rows = [...viewport.querySelectorAll('*')].filter(isRow);
+      const row = [element, ...element.querySelectorAll('*')].find(isRow);
+      const top = rows.indexOf(row ?? element) * ROW_HEIGHT;
+
+      return createRect(top - viewport.scrollTop, ROW_HEIGHT);
+    });
+  };
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('should scroll to the group on a click on its title and keep the focus', async () => {
+    const onClick = jest.fn();
+    const { onChange } = renderGroups({ onClick });
+
+    await userEvent.tab();
+    mockLayout();
+    await userEvent.click(screen.getByText('Partners'));
+
+    expect(getViewport()?.scrollTop).toBe(3 * ROW_HEIGHT);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(getField()).toHaveFocus();
+  });
+
+  it('should not scroll when the consumer prevents the click', async () => {
+    renderGroups({ onClick: (event) => event.preventDefault() });
+
+    await userEvent.tab();
+    mockLayout();
+    await userEvent.click(screen.getByText('Partners'));
+
+    expect(getViewport()?.scrollTop).toBe(0);
+  });
+
+  it('should set the color of the title and show it whole in the tooltip', async () => {
+    renderGroups({ backgroundColor: 'rgb(255, 204, 102)' });
+
+    await userEvent.tab();
+
+    expect(screen.getByTitle('Clients')).toHaveStyle({
+      backgroundColor: 'rgb(255, 204, 102)',
+    });
   });
 });

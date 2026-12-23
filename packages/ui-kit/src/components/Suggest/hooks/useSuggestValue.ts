@@ -42,9 +42,10 @@ export const useSuggestValue = (
 
   /**
    * Flag, the text searches the options. The text of the selected option does
-   * not: the list opens with all options.
+   * not: the list opens with all options. An initial text becomes a query when
+   * the list opens, so `onSearch` gets it too.
    */
-  const [isQuery, setIsQuery] = useState(text !== selectedText);
+  const [isQuery, setIsQuery] = useState(false);
 
   /**
    * Flag, `onChange(null)` waits for the answer of the consumer: the next
