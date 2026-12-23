@@ -211,6 +211,24 @@ describe('Select panel interactions', () => {
     expect(screen.queryByRole('combobox')).toBeNull();
   });
 
+  it('moves the focus to a search field that mounts in the open panel', async () => {
+    const { rerender } = render(<Panel />);
+
+    await act(() => Promise.resolve());
+
+    expect(screen.getByRole('list')).toHaveFocus();
+
+    rerender(
+      <Panel>
+        <Field />
+      </Panel>
+    );
+
+    await act(() => Promise.resolve());
+
+    expect(screen.getByRole('combobox', { name: 'Query' })).toHaveFocus();
+  });
+
   it('keeps the focus in the field on a press on the scrollbar of the options', () => {
     render(
       <Panel>
