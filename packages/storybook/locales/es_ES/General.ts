@@ -219,8 +219,6 @@ export default {
   /**
    * Stepper
    */
-  'Read-only progress': 'Progreso de solo lectura',
-  'Long step labels': 'Nombres de paso largos',
   'General information': 'Información general',
   'Review team preferences': 'Revisar las preferencias del equipo',
   'Confirm the final details': 'Confirmar los detalles finales',

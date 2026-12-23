@@ -105,12 +105,12 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const ReadOnly: Story = {
-  name: i18n.t('Read-only progress'),
+  name: 'Read-only progress',
   args: { onChange: undefined },
 };
 
 export const LongLabels: Story = {
-  name: i18n.t('Long step labels'),
+  name: 'Long step labels',
   argTypes: { value: { options: longSteps.map(({ value }) => value) } },
   args: {
     visitedValues: undefined,
