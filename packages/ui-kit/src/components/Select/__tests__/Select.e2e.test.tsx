@@ -6,6 +6,8 @@ import { test } from '@crm-react-ui-kit-e2e/test';
 
 import { multiCartesian, prettyProps } from '@ui-kit/tests/e2e/utils';
 
+import { Platform } from '@ui-kit/lib/platform';
+
 import {
   SelectFieldPlayground,
   SelectGeometryPlayground,
@@ -323,6 +325,39 @@ test.describe('Select placement', () => {
     await expect(page.getByRole('list')).toBeFocused();
     expect(await getEdge(page.locator('.select-popup'), 'top')).toBeCloseTo(
       await getEdge(page.getByTestId('sibling'), 'top'),
+      0
+    );
+  });
+
+  test('opens the search panel down in a container without the button', async ({
+    page,
+    mount,
+    appearance,
+    platform,
+  }) => {
+    await page.setViewportSize({ width: 420, height: 270 });
+    await mount(
+      <SelectGeometryPlayground
+        appearance={appearance}
+        container="sibling"
+        isSearchable
+      />
+    );
+    await page.getByRole('button').click();
+    const field = page.getByRole('combobox', { name: 'Search' });
+
+    /**
+     * On a touch screen the options take the focus instead of the field: the
+     * on-screen keyboard would cover the list.
+     */
+    await (platform === Platform.WEB
+      ? expect(field).toBeFocused()
+      : expect(page.getByRole('listbox')).toBeFocused());
+    /**
+     * The search panel is 1 px higher than its anchor, as in the design.
+     */
+    expect(await getEdge(page.locator('.select-popup'), 'top')).toBeCloseTo(
+      (await getEdge(page.getByTestId('sibling'), 'top')) - 1,
       0
     );
   });

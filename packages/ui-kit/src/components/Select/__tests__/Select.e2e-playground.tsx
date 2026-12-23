@@ -9,7 +9,13 @@ import { SelectButtonLightTheme } from '@ui-kit/components/SelectButton';
 
 import { DropdownListTheme as ListTheme } from '@ui-kit/components/DropdownList';
 
-import { Select, SelectArrowTheme, SelectItemTheme, SelectRootTheme } from '..';
+import {
+  Select,
+  SelectArrowTheme,
+  SelectItemTheme,
+  SelectRootTheme,
+  SelectSearchTheme,
+} from '..';
 import { SelectItem } from '../Select.types';
 
 const textItems: SelectItem[] = [
@@ -279,6 +285,10 @@ export interface SelectGeometryProps {
    * of the Select or the body. By default the list stays inside the Select.
    */
   container?: 'sibling' | 'parent' | 'body';
+  /**
+   * Flag that puts a search field above the options of the list.
+   */
+  isSearchable?: boolean;
 }
 
 export const SelectGeometryPlayground = ({
@@ -291,6 +301,7 @@ export const SelectGeometryPlayground = ({
   contentAbove = 0,
   contentBelow = 0,
   container,
+  isSearchable,
 }: Pick<ComponentPlaygroundProps<SelectTestProps>, 'appearance'> &
   SelectGeometryProps) => {
   const [sibling, setSibling] = useState<HTMLDivElement | null>(null);
@@ -331,14 +342,31 @@ export const SelectGeometryPlayground = ({
                   { sibling, parent, body: document.body }[container]
                 }
               >
-                {textItems.map((item, index) => (
-                  <Select.Item
-                    theme={SelectItemTheme}
-                    key={item.value}
-                    item={item}
-                    index={index}
-                  />
-                ))}
+                {isSearchable ? (
+                  <>
+                    <Select.Search theme={SelectSearchTheme}>
+                      <Select.SearchInput aria-label="Search" />
+                    </Select.Search>
+                    <Select.Options>
+                      {textItems.map((item) => (
+                        <Select.Item
+                          theme={SelectItemTheme}
+                          key={item.value}
+                          item={item}
+                        />
+                      ))}
+                    </Select.Options>
+                  </>
+                ) : (
+                  textItems.map((item, index) => (
+                    <Select.Item
+                      theme={SelectItemTheme}
+                      key={item.value}
+                      item={item}
+                      index={index}
+                    />
+                  ))
+                )}
               </Select.List>
               <div style={{ height: contentBelow }} />
             </Select>
