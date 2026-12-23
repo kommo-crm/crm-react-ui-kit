@@ -8,6 +8,7 @@ Place `Select.Search` above `Select.Options` inside `Select.List`. In a plain li
 import {
   Select,
   SelectButtonLightTheme,
+  SelectEmptyValueItemTheme,
   SelectItemTheme,
   SelectListTheme,
   SelectRootTheme,
@@ -28,7 +29,7 @@ import {
     <Select.Options>
       <Select.EmptyValueItem
         item={{ value: 0, option: 'No bot selected' }}
-        theme={SelectItemTheme}
+        theme={SelectEmptyValueItemTheme}
       />
       {bots.map((item) => (
         <Select.Item key={item.value} item={item} theme={SelectItemTheme} />
@@ -39,9 +40,9 @@ import {
 </Select>;
 ```
 
-The field applies a trimmed query after 150 ms. Clearing, Enter and arrow keys apply a pending change immediately. Pass `value` and `onChange` to control the text. Use `filter={null}` with `onSearch` when the server supplies the results. Mount `Select.Loading` during a request or `Select.Error` on failure. The first child of `Select.Error` shrinks and the rest stay whole: put a long text into `Text` with `isEllipsis` before the retry link. For pagination, pass `onLoadMore` to `Select.Options` while another page is available and mount `Select.LoadingMore` after its items while that page loads.
+The options are filtered on each change of the trimmed query. `onSearch` gets the trimmed query on each change, or `searchDelay` milliseconds after the last change; Enter and arrow keys send a pending query at once, and clearing or closing the list calls `onSearch('')` at once. With `onSearch`, `filter` is required: a function, or `null` when the server supplies the results. For server search pass a pause, e.g. `searchDelay={300}`: without it typing "welcome" sends seven requests. Pass `value` and `onChange` to control the text. Mount `Select.Loading` as soon as `onSearch` starts a request: otherwise a quick Enter selects an option of the previous answer. Mount `Select.Error` on failure. The first child of `Select.Error` shrinks and the rest stay whole: put a long text into `Text` with `isEllipsis` before the retry link. For pagination, pass `onLoadMore` to `Select.Options` while another page is available and mount `Select.LoadingMore` after its items while that page loads.
 
-To plug in a local search engine, pass a factory to `Select.Search.filter`. It receives the trimmed query once and returns a predicate for each item. A new factory checks the applied query again, so keep it with `useCallback` and change it when the engine data changes. For example, an engine can search an index once and return the matching values:
+To plug in a local search engine, pass a factory to `Select.Search.filter`. It receives the trimmed query on each change and returns a predicate for each item. The type of the factory is `SelectFilter`. A new factory checks the query again, so keep it with `useCallback` and change it when the engine data changes. For example, an engine can search an index once and return the matching values:
 
 ```tsx
 const filter = useCallback(
@@ -59,4 +60,4 @@ const field = (
 );
 ```
 
-Place `Select.EmptyValueItem` directly inside `Select.Options` to offer a selectable empty value. It accepts the same item, theme and children as `Select.Item`. An applied non-empty query hides it even in server mode. `Select.Empty` displays a message when there are zero visible options.
+Place `Select.EmptyValueItem` directly inside `Select.Options` to offer a selectable empty value. It accepts the same item and children as `Select.Item` and takes `SelectEmptyValueItemTheme`, which makes its text grey. A non-empty query hides it at once, with `filter={null}` too. `Select.Empty` displays a message when there are zero visible options.

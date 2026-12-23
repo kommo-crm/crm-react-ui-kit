@@ -1,11 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-/**
- * Pause after the last change of a non-empty query before Select applies it,
- * in milliseconds.
- */
-export const SEARCH_DELAY = 150;
-
 interface UseAppliedQueryOptions {
   /**
    * Whether this field supplies the query for the visible options.
@@ -19,17 +13,24 @@ interface UseAppliedQueryOptions {
    * Callback with the trimmed query when it is applied.
    */
   onSearch?: (query: string) => void;
+  /**
+   * Pause after the last change of a non-empty query before it is applied,
+   * in milliseconds; undefined or 0 – the query is applied at once.
+   */
+  delay?: number;
 }
 
 /**
- * Applies the query of `Select.Search`: a non-empty one 150 ms after the last
- * change, an empty one at once. `applyPending` applies a pending query without
- * the pause, `reset` applies the empty query when the list closes.
+ * Applies the query of `Select.Search` for `onSearch`: a non-empty one
+ * `delay` after the last change, an empty one at once. `applyPending` applies
+ * a pending query without the pause, `reset` applies the empty query when
+ * the list closes.
  */
 export const useAppliedQuery = ({
   query,
   onSearch,
   isActive = true,
+  delay,
 }: UseAppliedQueryOptions) => {
   const [appliedQuery, setAppliedQuery] = useState(() => query.trim());
 
@@ -77,7 +78,7 @@ export const useAppliedQuery = ({
 
     const trimmedQuery = query.trim();
 
-    if (!trimmedQuery || trimmedQuery === appliedQueryRef.current) {
+    if (!delay || !trimmedQuery || trimmedQuery === appliedQueryRef.current) {
       apply(trimmedQuery);
 
       return;
@@ -87,8 +88,8 @@ export const useAppliedQuery = ({
     timerRef.current = setTimeout(() => {
       timerRef.current = null;
       apply(trimmedQuery);
-    }, SEARCH_DELAY);
-  }, [query, isActive, apply, cancelPending]);
+    }, delay);
+  }, [query, isActive, delay, apply, cancelPending]);
 
   useEffect(() => cancelPending, [cancelPending]);
 

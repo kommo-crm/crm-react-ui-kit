@@ -152,7 +152,7 @@ export type SelectType = React.ForwardRefExoticComponent<
    */
   SearchClear: typeof SearchClear;
   /**
-   * Selectable empty value, visible while the applied query is empty.
+   * Selectable empty value with grey text, visible while the query is empty.
    */
   EmptyValueItem: typeof EmptyValueItem;
   /**

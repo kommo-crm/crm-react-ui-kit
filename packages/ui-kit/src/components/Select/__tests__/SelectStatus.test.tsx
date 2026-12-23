@@ -354,9 +354,6 @@ describe('Select.Loading', () => {
 
     rerender(renderServerSelect(true, CURRENCIES));
     await user.type(screen.getByRole('combobox'), 'e');
-    act(() => {
-      jest.advanceTimersByTime(150);
-    });
     rerender(renderServerSelect(false, found));
     await user.keyboard('{Enter}');
 
@@ -440,9 +437,6 @@ describe('Select.Empty', () => {
     const region = screen.getByRole('status');
 
     await user.type(screen.getByRole('combobox'), 'zzz');
-    act(() => {
-      jest.advanceTimersByTime(150);
-    });
 
     expect(screen.getByRole('status')).toBe(region);
     expect(region).toHaveTextContent('No options found');
@@ -692,9 +686,6 @@ describe('Select.Options onLoadMore', () => {
         onLoadMore={onLoadMore}
       />
     );
-    act(() => {
-      jest.advanceTimersByTime(150);
-    });
 
     expect(onLoadMore).toHaveBeenCalledTimes(2);
   });

@@ -34,8 +34,8 @@ export interface ReactElementSelectItem extends SelectItemBase {
 export type SelectItem = StringSelectItem | ReactElementSelectItem;
 
 /**
- * Creates the check of the options for a query: gets the trimmed query once
- * per query and returns whether an option matches it.
+ * Creates the check of the options for a query: gets the trimmed query on
+ * each change and returns whether an option matches it.
  */
 export type SelectFilter = (query: string) => (item: SelectItem) => boolean;
 

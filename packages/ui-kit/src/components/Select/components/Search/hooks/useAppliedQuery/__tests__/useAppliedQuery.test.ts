@@ -1,11 +1,16 @@
 import { act, renderHook } from '@testing-library/react';
 
-import { useAppliedQuery, SEARCH_DELAY } from '../useAppliedQuery';
+import { useAppliedQuery } from '../useAppliedQuery';
 
-const setup = (initialQuery = '') => {
+const SEARCH_DELAY = 300;
+
+const setup = (
+  initialQuery = '',
+  { delay }: { delay?: number } = { delay: SEARCH_DELAY }
+) => {
   const handleSearch = jest.fn();
   const hook = renderHook(
-    ({ query }) => useAppliedQuery({ query, onSearch: handleSearch }),
+    ({ query }) => useAppliedQuery({ query, onSearch: handleSearch, delay }),
     { initialProps: { query: initialQuery } }
   );
 
@@ -21,7 +26,7 @@ describe('useAppliedQuery', () => {
     jest.useRealTimers();
   });
 
-  it('should wait 150 ms after the last change before applying a query', () => {
+  it('should wait the delay after the last change before applying a query', () => {
     const { result, rerender, handleSearch } = setup();
 
     rerender({ query: 'e' });
@@ -34,11 +39,23 @@ describe('useAppliedQuery', () => {
 
     act(() => jest.advanceTimersByTime(1));
 
-    expect(SEARCH_DELAY).toBe(150);
     expect(result.current.appliedQuery).toBe('eu');
     expect(handleSearch).toHaveBeenCalledTimes(1);
     expect(handleSearch).toHaveBeenCalledWith('eu');
   });
+
+  it.each([undefined, 0])(
+    'should apply each change of a query at once with the delay %p',
+    (delay) => {
+      const { result, rerender, handleSearch } = setup('', { delay });
+
+      rerender({ query: 'e' });
+      rerender({ query: 'eu' });
+
+      expect(result.current.appliedQuery).toBe('eu');
+      expect(handleSearch.mock.calls).toEqual([['e'], ['eu']]);
+    }
+  );
 
   it('should apply the query trimmed', () => {
     const { result, rerender, handleSearch } = setup();

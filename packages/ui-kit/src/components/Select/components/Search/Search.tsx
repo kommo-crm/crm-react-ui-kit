@@ -7,7 +7,6 @@ import React, {
   useMemo,
   useRef,
 } from 'react';
-import { flushSync } from 'react-dom';
 import cx from 'classnames';
 
 import { Search, type SearchInputAriaProps } from '@ui-kit/components/Search';
@@ -43,6 +42,7 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
     onChange,
     filter = createDefaultFilter,
     onSearch,
+    searchDelay,
     onKeyDown,
     className,
     ...rest
@@ -108,11 +108,14 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
     [ref]
   );
 
-  const { appliedQuery, applyPending, reset } = useAppliedQuery({
+  const { applyPending, reset } = useAppliedQuery({
     query,
     onSearch,
     isActive: isShown,
+    delay: searchDelay,
   });
+
+  const trimmedQuery = query.trim();
 
   /**
    * Sets the query again when the shown field changes: the field that stops
@@ -121,11 +124,11 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
   useLayoutEffect(() => {
     if (isShown) {
       setSearchState({
-        query: appliedQuery,
+        query: trimmedQuery,
         filter,
       });
     }
-  }, [isShown, searchOwner, appliedQuery, filter, setSearchState]);
+  }, [isShown, searchOwner, trimmedQuery, filter, setSearchState]);
 
   useLayoutEffect(() => {
     if (!isShown) {
@@ -187,11 +190,10 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
   }, [reset]);
 
   /**
-   * The arrows and Enter apply a pending query first. `flushSync` renders
-   * the options of the query before the key goes to them, so Enter selects
-   * a found option, not one of the previous list. With `filter={null}`
-   * the options of the query come later: the key that applied it does
-   * nothing more.
+   * The arrows and Enter send a pending query to `onSearch` first.
+   * With `filter={null}` the options of the query come later: the key
+   * that sent it does nothing more, so Enter does not select an option
+   * of the previous answer.
    */
   const handleKeyDown = (event: KeyboardEvent<D>) => {
     onKeyDown?.(event);
@@ -205,13 +207,7 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
       return;
     }
 
-    let isApplied = false;
-
-    flushSync(() => {
-      isApplied = applyPending();
-    });
-
-    if (isApplied && filter === null) {
+    if (applyPending() && filter === null) {
       event.preventDefault();
 
       return;

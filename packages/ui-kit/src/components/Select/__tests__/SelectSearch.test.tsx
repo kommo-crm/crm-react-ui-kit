@@ -5,6 +5,7 @@ import '@testing-library/jest-dom';
 
 import '@ui-kit/tests/unit/resizeObserver';
 
+import { type SearchFilterProps } from '@ui-kit/components/Search';
 import { SelectButtonLightTheme } from '@ui-kit/components/SelectButton';
 
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
@@ -13,13 +14,16 @@ import { noop } from '@ui-kit/utils';
 
 import {
   Select,
+  SelectEmptyValueItemTheme,
+  type SelectFilter,
   SelectItemTheme,
   SelectListTheme,
   SelectSearchTheme,
 } from '..';
 
-import { type SelectFilter, type SelectItem } from '../Select.types';
+import { type SelectItem } from '../Select.types';
 import { SelectRootTheme } from '../Select.theme';
+import { createDefaultFilter } from '../utils/createDefaultFilter/createDefaultFilter';
 import { type SelectSearchProps } from '../components/Search';
 
 beforeEach(() => {
@@ -66,7 +70,8 @@ const renderField = () => [
 ];
 
 interface SearchSelectProps {
-  searchProps?: Partial<SelectSearchProps>;
+  searchProps?: SearchFilterProps<SelectFilter> &
+    Omit<SelectSearchProps, 'theme' | 'children' | 'onSearch' | 'filter'>;
   options?: ReactNode;
   value?: SelectItem;
   isOpen?: boolean;
@@ -214,17 +219,12 @@ describe('Select.Search', () => {
     }
   });
 
-  it('should filter the options 150 ms after the last key', async () => {
+  it('should filter the options on each key, with no pause', async () => {
     const user = setupUser();
 
     render(<SearchSelect />);
 
-    await user.type(getInput(), 'eur');
-    wait(149);
-
-    expect(getOptionTexts()).toHaveLength(4);
-
-    wait(1);
+    await user.type(getInput(), 'eu');
 
     expect(getOptionTexts()).toEqual(['Euro']);
   });
@@ -235,23 +235,101 @@ describe('Select.Search', () => {
     render(<SearchSelect />);
 
     await user.type(getInput(), 'eur');
-    wait(150);
     await user.clear(getInput());
 
     expect(getOptionTexts()).toHaveLength(4);
   });
 
-  it('should call onSearch once with the trimmed query when it is applied', async () => {
+  it('should call onSearch with the trimmed query on each change without searchDelay', async () => {
     const user = setupUser();
     const onSearch = jest.fn();
 
-    render(<SearchSelect searchProps={{ onSearch }} />);
+    render(<SearchSelect searchProps={{ onSearch, filter: null }} />);
 
-    await user.type(getInput(), ' eur ');
-    wait(150);
+    await user.type(getInput(), ' eu ');
 
-    expect(onSearch).toHaveBeenCalledTimes(1);
-    expect(onSearch).toHaveBeenCalledWith('eur');
+    expect(onSearch.mock.calls).toEqual([['e'], ['eu']]);
+  });
+
+  describe('with searchDelay', () => {
+    const byTitle: SelectFilter = (query) => (item) =>
+      String(item.option).toLowerCase().includes(query);
+
+    it('should call onSearch once, searchDelay after the last change', async () => {
+      const user = setupUser();
+      const onSearch = jest.fn();
+
+      render(
+        <SearchSelect
+          searchProps={{ onSearch, filter: null, searchDelay: 300 }}
+        />
+      );
+
+      await user.type(getInput(), 'eur');
+      wait(299);
+
+      expect(onSearch).not.toHaveBeenCalled();
+
+      wait(1);
+
+      expect(onSearch.mock.calls).toEqual([['eur']]);
+    });
+
+    it('should filter the options at once while onSearch waits', async () => {
+      const user = setupUser();
+      const onSearch = jest.fn();
+
+      render(
+        <SearchSelect
+          searchProps={{ onSearch, filter: byTitle, searchDelay: 300 }}
+        />
+      );
+
+      await user.type(getInput(), 'eu');
+
+      expect(getOptionTexts()).toEqual(['Euro']);
+      expect(onSearch).not.toHaveBeenCalled();
+    });
+
+    it('should call onSearch with an empty string at once when the query is cleared', async () => {
+      const user = setupUser();
+      const onSearch = jest.fn();
+
+      render(
+        <SearchSelect
+          searchProps={{ onSearch, filter: null, searchDelay: 300 }}
+        />
+      );
+
+      await user.type(getInput(), 'eur');
+      wait(300);
+      await user.clear(getInput());
+
+      expect(onSearch.mock.calls).toEqual([['eur'], ['']]);
+    });
+
+    it('should hide Select.EmptyValueItem as soon as the query is not empty', async () => {
+      const user = setupUser();
+
+      render(
+        <SearchSelect
+          searchProps={{ onSearch: noop, filter: null, searchDelay: 300 }}
+          options={[
+            <Select.EmptyValueItem
+              key="none"
+              theme={SelectEmptyValueItemTheme}
+              item={{ value: 0, option: 'Not selected' }}
+            />,
+            ...renderItems(),
+          ]}
+        />
+      );
+
+      await user.type(getInput(), 'e');
+
+      expect(getOptionTexts()).not.toContain('Not selected');
+      expect(getOptionTexts()).toHaveLength(4);
+    });
   });
 
   it('should select the first found option on Enter right after typing', async () => {
@@ -274,7 +352,6 @@ describe('Select.Search', () => {
     render(<SearchSelect value={CURRENCIES[2]} onChange={onChange} />);
 
     await user.type(getInput(), 'a');
-    wait(150);
 
     expect(getOptionTexts()).toEqual([
       'US Dollar',
@@ -307,7 +384,6 @@ describe('Select.Search', () => {
       );
 
       await user.type(getInput(), '1');
-      wait(150);
 
       expect(screen.getByText('Option 1').closest('li')).toHaveClass('hovered');
 
@@ -330,7 +406,6 @@ describe('Select.Search', () => {
       );
 
       await user.type(getInput(), '1');
-      wait(150);
       await user.keyboard('{ArrowDown}');
 
       expect(screen.getByText('Option 10').closest('li')).toHaveClass(
@@ -351,7 +426,7 @@ describe('Select.Search', () => {
       <Select.EmptyValueItem
         key="empty"
         item={empty}
-        theme={SelectItemTheme}
+        theme={SelectEmptyValueItemTheme}
       />,
       <Select.Item key="bot" item={bot} theme={SelectItemTheme} />,
     ];
@@ -372,7 +447,6 @@ describe('Select.Search', () => {
 
         expect(getOptionTexts()).toEqual([empty.option, bot.option]);
         await user.type(getInput(), 'bot');
-        wait(150);
         expect(getOptionTexts()).toEqual([bot.option]);
         await user.keyboard('{Enter}');
         expect(onChange).toHaveBeenCalledWith(bot);
@@ -386,7 +460,6 @@ describe('Select.Search', () => {
       render(<SearchSelect options={options} onChange={onChange} />);
 
       await user.type(getInput(), 'No bot selected');
-      wait(150);
       expect(getOptionTexts()).toEqual([]);
       await user.clear(getInput());
       await user.click(screen.getByRole('option', { name: empty.option }));
@@ -394,7 +467,7 @@ describe('Select.Search', () => {
     });
   });
 
-  it('should create the check of the options once per query', async () => {
+  it('should create the check of the options once per change of the query', async () => {
     const user = setupUser();
     const filter = jest.fn<ReturnType<SelectFilter>, Parameters<SelectFilter>>(
       (query) => (item) => String(item.option).toLowerCase().includes(query)
@@ -403,11 +476,9 @@ describe('Select.Search', () => {
     const { rerender } = render(<SearchSelect searchProps={{ filter }} />);
 
     await user.type(getInput(), 'eu');
-    wait(150);
     rerender(<SearchSelect searchProps={{ filter }} options={renderItems()} />);
 
-    expect(filter).toHaveBeenCalledTimes(1);
-    expect(filter).toHaveBeenCalledWith('eu');
+    expect(filter.mock.calls).toEqual([['e'], ['eu']]);
     expect(getOptionTexts()).toEqual(['Euro']);
   });
 
@@ -422,7 +493,6 @@ describe('Select.Search', () => {
     );
 
     await user.type(getInput(), 'eu');
-    wait(150);
     expect(getOptionTexts()).toEqual(['Euro']);
 
     rerender(<SearchSelect searchProps={{ filter: onlyDollar }} />);
@@ -437,7 +507,6 @@ describe('Select.Search', () => {
       render(<SearchSelect searchProps={{ filter: null }} />);
 
       await user.type(getInput(), 'zzz');
-      wait(150);
 
       expect(getOptionTexts()).toHaveLength(4);
     });
@@ -449,7 +518,7 @@ describe('Select.Search', () => {
 
       render(
         <SearchSelect
-          searchProps={{ filter: null, onSearch }}
+          searchProps={{ filter: null, onSearch, searchDelay: 300 }}
           onChange={onChange}
         />
       );
@@ -479,7 +548,12 @@ describe('Select.Search', () => {
         setQuery(nextQuery);
       };
 
-      const searchProps = { value: query, onChange: handleChange, onSearch };
+      const searchProps = {
+        value: query,
+        onChange: handleChange,
+        onSearch,
+        filter: createDefaultFilter,
+      };
 
       return <SearchSelect searchProps={searchProps} />;
     };
@@ -540,12 +614,13 @@ describe('Select.Search', () => {
           isControlled ? (
             <ControlledSearch onChange={onChange} onSearch={onSearch} />
           ) : (
-            <SearchSelect searchProps={{ onChange, onSearch }} />
+            <SearchSelect
+              searchProps={{ onChange, onSearch, filter: createDefaultFilter }}
+            />
           )
         );
 
         await user.type(getInput(), 'eur');
-        wait(150);
         onChange.mockClear();
         onSearch.mockClear();
         await user.keyboard('{Escape}');
@@ -565,7 +640,11 @@ describe('Select.Search', () => {
       const onChange = jest.fn();
       const onSearch = jest.fn();
 
-      render(<SearchSelect searchProps={{ onChange, onSearch }} />);
+      render(
+        <SearchSelect
+          searchProps={{ onChange, onSearch, filter: createDefaultFilter }}
+        />
+      );
 
       await user.type(getInput(), 'e{Backspace}');
       onChange.mockClear();
@@ -584,7 +663,14 @@ describe('Select.Search', () => {
 
     render(
       <React.StrictMode>
-        <SearchSelect searchProps={{ value: 'Euro', onChange, onSearch }} />
+        <SearchSelect
+          searchProps={{
+            value: 'Euro',
+            onChange,
+            onSearch,
+            filter: createDefaultFilter,
+          }}
+        />
       </React.StrictMode>
     );
 
@@ -615,7 +701,11 @@ describe('Select.Search', () => {
       const user = setupUser();
       const onSearch = jest.fn();
 
-      render(<SearchSelect searchProps={{ onSearch }} />);
+      render(
+        <SearchSelect
+          searchProps={{ onSearch, filter: null, searchDelay: 300 }}
+        />
+      );
 
       await user.type(getInput(), 'eur');
       fireEvent.keyDown(getInput(), { key: 'Enter', ...ime });
@@ -689,12 +779,15 @@ describe('Select.Search twice in a list box', () => {
     onFirstSearch?: (query: string) => void;
   }) => {
     const { isSecondShown, firstQuery, onFirstSearch } = props;
+    const firstSearchProps: SearchFilterProps<SelectFilter> = onFirstSearch
+      ? { onSearch: onFirstSearch, filter: createDefaultFilter }
+      : {};
 
     return (
       <InContent>
         <Select.Search
           theme={SelectSearchTheme}
-          onSearch={onFirstSearch}
+          {...firstSearchProps}
           {...(firstQuery === undefined ? {} : { value: firstQuery })}
         >
           <Select.SearchInput aria-label="First" />
@@ -750,7 +843,6 @@ describe('Select.Search twice in a list box', () => {
         onFirstSearch={onFirstSearch}
       />
     );
-    wait(150);
     expect(onFirstSearch).not.toHaveBeenCalled();
 
     rerender(
@@ -760,7 +852,6 @@ describe('Select.Search twice in a list box', () => {
         onFirstSearch={onFirstSearch}
       />
     );
-    wait(150);
     expect(onFirstSearch).toHaveBeenCalledTimes(1);
     expect(onFirstSearch).toHaveBeenCalledWith('peso');
     expect(getOptionTexts()).toEqual(['Argentine Peso']);
@@ -825,7 +916,6 @@ describe('Select.Search ARIA', () => {
     );
 
     await user.type(getInput(), 'peso');
-    wait(150);
 
     expect(getInput()).toHaveAttribute(
       'aria-activedescendant',
@@ -940,7 +1030,6 @@ describe('Select.Options with a search', () => {
     );
 
     await user.type(getInput(), 'peso');
-    wait(150);
 
     expect(getOptionTexts()).toEqual(['Argentine Peso']);
   });
@@ -965,7 +1054,6 @@ describe('Select.Options with a search', () => {
     );
 
     await user.type(getInput(), 'peso');
-    wait(150);
     const option = within(screen.getByRole('listbox')).getByRole('option');
 
     expect(option).toHaveClass('hovered');

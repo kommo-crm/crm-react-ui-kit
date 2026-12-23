@@ -101,8 +101,9 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const filter = searchState?.filter ?? null;
 
   /**
-   * The check is created once per query and filter: the consumer prepares
-   * layouts and transliteration for a query, not for each option.
+   * The check is created once per change of the query and the filter:
+   * the consumer prepares layouts and transliteration for a query, not for
+   * each option.
    */
   const matches = useMemo(() => {
     return query && filter ? filter(query) : null;
@@ -323,8 +324,8 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
 
   /**
    * A new query highlights the first found option, an empty one the value,
-   * as on open. It runs before the browser paints, so Enter after
-   * `flushSync` in the search field selects from the new options.
+   * as on open. It runs before the browser paints, so Enter right after
+   * a key in the search field selects from the new options.
    * Under `Select.Loading` the highlight waits for the options of
    * the answer: the navigation has no list to highlight in.
    *

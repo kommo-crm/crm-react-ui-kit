@@ -505,6 +505,7 @@ const SEARCH_COLORS: Record<Appearance, Record<string, string>> = {
     divider: 'rgb(197, 197, 197)',
     placeholder: 'rgb(146, 152, 155)',
     text: 'rgb(54, 59, 68)',
+    selected: 'rgb(245, 245, 245)',
   },
   [Appearance.ALTERNATIVE]: {
     field: 'rgb(21, 48, 67)',
@@ -512,6 +513,7 @@ const SEARCH_COLORS: Record<Appearance, Record<string, string>> = {
     divider: 'rgb(89, 102, 131)',
     placeholder: 'rgb(127, 139, 164)',
     text: 'rgb(242, 242, 242)',
+    selected: 'rgb(15, 34, 49)',
   },
 };
 
@@ -589,6 +591,44 @@ test.describe('Select Search Design', () => {
     );
     expect(clearRect.y).toBe(fieldRect.y + 8);
     await expect(clear).toHaveCSS('color', CLEAR_COLOR);
+  });
+
+  test('Select.EmptyValueItem has grey text and the rest of a usual option', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectSearchPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'emptyValue' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const colors = SEARCH_COLORS[appearance];
+    const empty = page.getByRole('option', { name: 'No currency' });
+    const usual = page.getByRole('option', { name: 'US Dollar' });
+
+    await expect(empty).toHaveCSS('color', colors.placeholder);
+    await expect(empty.getByText('No currency')).toHaveCSS(
+      'color',
+      colors.placeholder
+    );
+    await expect(usual).toHaveCSS('color', colors.text);
+    await expect(empty).toHaveAttribute('aria-selected', 'true');
+    await expect(empty).toHaveCSS('background-image', /^url\("data:image\/svg/);
+    await expect(empty).toHaveCSS('background-color', colors.selected);
+
+    for (const property of ['padding', 'font-size', 'font-weight', 'height']) {
+      await expect(empty).toHaveCSS(
+        property,
+        await usual.evaluate(
+          (node, name) => getComputedStyle(node).getPropertyValue(name),
+          property
+        )
+      );
+    }
   });
 
   test('the placeholder of the empty field has the secondary color', async ({
