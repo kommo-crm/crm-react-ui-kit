@@ -201,3 +201,6 @@ The keys inside a field of an option stay with the field.
 - The panel is the panel of `Select` with search. Its parts come from `Select`, so the search, the filter, the loading rows and `onLoadMore` work the same way.
 - A click on an option of own content toggles it, except a click on a field, a button or a link inside. The dropdown does not know the content: it does not select the option on typing into its field.
 - `Item` grows to fit own content, and the checkbox stays in the middle of the row.
+- The `value` of an option is its key: two options with one `value` are one option for the selection.
+- The dropdown has one `ErrorMessage`: the button points to the last mounted one.
+- While `isLoading` the checkbox of the control keeps its look and ignores clicks (`aria-disabled`); `isDisabled` greys it out. A list opened before `isDisabled` still closes.

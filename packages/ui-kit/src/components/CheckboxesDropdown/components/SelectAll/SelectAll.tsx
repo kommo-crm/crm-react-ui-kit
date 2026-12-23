@@ -1,6 +1,8 @@
 import React, { forwardRef, useMemo } from 'react';
 import cx from 'classnames';
 
+import { mergeRefs } from '@ui-kit/lib/utils';
+
 import { useCheckboxesDropdownContext } from '../../CheckboxesDropdown.context';
 
 import { type CheckboxesDropdownSelection } from '../../CheckboxesDropdown.types';
@@ -39,7 +41,7 @@ export const SelectAll = forwardRef<El, SelectAllProps>((props, ref) => {
     [selection]
   );
 
-  const { id, isHovered, handleClick, handleMouseDown, handleKeyDown } =
+  const { rowRef, id, isHovered, handleClick, handleMouseDown, handleKeyDown } =
     useOptionRow({
       displayName: DISPLAY_NAME,
       onToggle: onToggleAll,
@@ -48,10 +50,12 @@ export const SelectAll = forwardRef<El, SelectAllProps>((props, ref) => {
       onKeyDown,
     });
 
+  const refs = useMemo(() => mergeRefs(rowRef, ref), [rowRef, ref]);
+
   return (
     <li
       {...rest}
-      ref={ref}
+      ref={refs}
       className={cx(
         itemStyles.item,
         s.select_all,

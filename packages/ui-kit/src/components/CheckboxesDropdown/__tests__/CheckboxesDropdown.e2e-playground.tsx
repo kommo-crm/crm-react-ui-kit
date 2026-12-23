@@ -83,6 +83,10 @@ interface TestDropdownProps {
    */
   after?: React.ReactNode;
   /**
+   * State rows before the options, such as `CheckboxesDropdown.Loading`.
+   */
+  states?: React.ReactNode;
+  /**
    * Width of the dropdown.
    */
   width?: number;
@@ -112,6 +116,7 @@ const TestDropdown = (props: TestDropdownProps) => {
     maxVisibleValues,
     icon,
     after,
+    states,
     width = 300,
     isInvalid,
     isDisabled,
@@ -180,6 +185,7 @@ const TestDropdown = (props: TestDropdownProps) => {
               <CheckboxesDropdown.SearchClear />
             </CheckboxesDropdown.Search>
           )}
+          {states}
           <CheckboxesDropdown.Options
             aria-label={hasSearch ? undefined : 'Cities'}
           >
@@ -330,6 +336,14 @@ const renderScenario = (scenario: CheckboxesDropdownScenario) => {
           width={150}
           items={LONG_ITEMS}
           defaultValue={LONG_ITEMS.slice(1)}
+        />
+      );
+    case 'openedLoading':
+      return (
+        <TestDropdown
+          isOpen
+          items={[]}
+          states={<CheckboxesDropdown.Loading />}
         />
       );
     default:

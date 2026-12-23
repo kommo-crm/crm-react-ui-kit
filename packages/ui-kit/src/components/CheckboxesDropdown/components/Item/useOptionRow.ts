@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useContext, useId } from 'react';
+import { useContext, useId, useLayoutEffect, useRef } from 'react';
 
 import { useSelectContext } from '@ui-kit/components/Select/Select.context';
 import { ItemSlotContext } from '@ui-kit/components/Select/components/Item/Item.context';
@@ -33,7 +33,24 @@ interface UseOptionRowOptions {
 }
 
 /**
- * Returns the id, the highlight and the handlers of a row of the options:
+ * Focuses the search field that controls the list of the row, or the list.
+ */
+const moveFocusToList = (row: El) => {
+  const list = row.closest<HTMLElement>('[role="listbox"]');
+
+  if (!list) {
+    return;
+  }
+
+  const field = document.querySelector<HTMLElement>(
+    `[aria-controls="${list.id}"]`
+  );
+
+  (field ?? list).focus();
+};
+
+/**
+ * Returns the ref, the id, the highlight and the handlers of a row of the options:
  * a click toggles the row, except a click on a field inside it.
  */
 export const useOptionRow = (options: UseOptionRowOptions) => {
@@ -43,6 +60,22 @@ export const useOptionRow = (options: UseOptionRowOptions) => {
 
   const slot = useContext(ItemSlotContext);
   const rowId = useId();
+  const rowRef = useRef<El>(null);
+
+  /**
+   * A row that leaves the list with the focus in its field passes the focus
+   * to the search field or to the list: on the body the keys of the list
+   * and Escape stop working.
+   */
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+
+    return () => {
+      if (row?.contains(document.activeElement)) {
+        moveFocusToList(row);
+      }
+    };
+  }, []);
 
   const handleClick = (event: React.MouseEvent<El>) => {
     onClick?.(event);
@@ -81,6 +114,7 @@ export const useOptionRow = (options: UseOptionRowOptions) => {
   };
 
   return {
+    rowRef,
     id: slot?.id ?? rowId,
     isHovered: slot !== null && slot.index === hoveredIndex,
     handleClick,

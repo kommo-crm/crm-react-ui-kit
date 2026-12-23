@@ -10,6 +10,7 @@ import cx from 'classnames';
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 
 import { noop } from '@ui-kit/utils';
+import { KeyboardKey } from '@ui-kit/lib/keyboard';
 
 import { SelectProvider } from '@ui-kit/components/Select/Select.context';
 import { ContentPresenceContext } from '@ui-kit/components/Select/components/Content';
@@ -58,6 +59,17 @@ const NO_VALUE: SelectItem[] = [];
 
 const NO_HOVERED_INDEX = -1;
 
+const isToggleKey = (key: string) =>
+  key === KeyboardKey.ENTER || key === KeyboardKey.SPACE;
+
+/**
+ * Checks that the key comes to the search field or to the list, not to a field
+ * inside an option.
+ */
+const isListKeyTarget = (target: EventTarget) =>
+  target instanceof Element &&
+  ['combobox', 'listbox'].includes(target.getAttribute('role') ?? '');
+
 const CheckboxesDropdownRoot = forwardRef<El, CheckboxesDropdownProps>(
   (props, ref) => {
     const {
@@ -73,6 +85,7 @@ const CheckboxesDropdownRoot = forwardRef<El, CheckboxesDropdownProps>(
       isLoading = false,
       className,
       children,
+      onKeyDownCapture,
       ...rest
     } = props;
 
@@ -173,9 +186,29 @@ const CheckboxesDropdownRoot = forwardRef<El, CheckboxesDropdownProps>(
 
     const handleHoveredIndexChange = setHoveredIndex;
 
+    /**
+     * A held Enter or Space repeats the key: the row toggles once per press,
+     * so the repeats stop before the search field and the list get them.
+     */
+    const handleKeyDownCapture = (event: React.KeyboardEvent<El>) => {
+      onKeyDownCapture?.(event);
+
+      if (
+        event.repeat &&
+        isListKeyTarget(event.target) &&
+        isToggleKey(event.key)
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+
     const handleOpen = useCallback(
       (open: boolean) => {
-        if (isDisabled) {
+        /**
+         * A list opened before the dropdown got disabled still closes.
+         */
+        if (isDisabled && open) {
           return false;
         }
 
@@ -228,6 +261,7 @@ const CheckboxesDropdownRoot = forwardRef<El, CheckboxesDropdownProps>(
               {...rest}
               ref={ref}
               className={cx(s.checkboxes_dropdown, themeClassName, className)}
+              onKeyDownCapture={handleKeyDownCapture}
             >
               {children}
             </div>

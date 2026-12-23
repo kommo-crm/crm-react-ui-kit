@@ -39,6 +39,7 @@ const SNAPSHOT_SCENARIOS: CheckboxesDropdownScenario[] = [
   'customOption',
   'loadingMore',
   'narrowOpened',
+  'openedLoading',
 ];
 
 /**
@@ -212,6 +213,30 @@ test.describe('CheckboxesDropdown Hover', () => {
 
     await option.hover();
     await expect.poll(() => option.evaluate(getBackground)).not.toBe(before);
+    await expectScreenshotClippedToContent();
+  });
+
+  test('a hovered select all row gets the hover background', async ({
+    mount,
+    page,
+    appearance,
+    expectScreenshotClippedToContent,
+  }) => {
+    await mount(
+      <CheckboxesDropdownPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'opened' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const row = page.getByRole('option', { name: 'Select all' });
+
+    await row.hover();
+    await expect(row).toHaveCSS(
+      'background-color',
+      COLORS[appearance].optionHover
+    );
     await expectScreenshotClippedToContent();
   });
 });
@@ -450,5 +475,30 @@ test.describe('CheckboxesDropdown Geometry', () => {
         (node) => getComputedStyle(node, '::after').borderTopColor
       )
     ).toBe(FOCUS_COLOR);
+  });
+
+  test('a mouse click on the box of the control selects every option', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <CheckboxesDropdownPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'none' }}
+      />
+    );
+
+    const box = await page
+      .getByRole('checkbox', { name: 'Select all' })
+      .locator('..')
+      .evaluate(bounds);
+
+    await page.mouse.click(box.left + box.width / 2, box.top + box.height / 2);
+
+    await expect(getButton(page)).toContainText('All');
+    await expect(
+      page.getByRole('checkbox', { name: 'Select all' })
+    ).toBeChecked();
   });
 });

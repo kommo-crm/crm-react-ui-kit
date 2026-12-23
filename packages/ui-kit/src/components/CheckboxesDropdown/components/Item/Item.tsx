@@ -1,6 +1,8 @@
 import React, { forwardRef, useMemo } from 'react';
 import cx from 'classnames';
 
+import { mergeRefs } from '@ui-kit/lib/utils';
+
 import { useCheckboxesDropdownContext } from '../../CheckboxesDropdown.context';
 
 import { RowCheckboxContext, type RowCheckboxState } from '../Checkbox';
@@ -35,7 +37,7 @@ export const Item = forwardRef<El, ItemProps>((props, ref) => {
     [isSelected]
   );
 
-  const { id, isHovered, handleClick, handleMouseDown, handleKeyDown } =
+  const { rowRef, id, isHovered, handleClick, handleMouseDown, handleKeyDown } =
     useOptionRow({
       displayName: DISPLAY_NAME,
       onToggle: () => onToggleItem(item),
@@ -44,10 +46,12 @@ export const Item = forwardRef<El, ItemProps>((props, ref) => {
       onKeyDown,
     });
 
+  const refs = useMemo(() => mergeRefs(rowRef, ref), [rowRef, ref]);
+
   return (
     <li
       {...rest}
-      ref={ref}
+      ref={refs}
       className={cx(s.item, { [s.hovered]: isHovered }, className)}
       id={id}
       role="option"

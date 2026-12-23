@@ -1,5 +1,5 @@
 import React, { type ReactNode, useState } from 'react';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
@@ -411,20 +411,45 @@ describe('CheckboxesDropdown', () => {
       expect(getControlCheckbox()).not.toBeChecked();
     });
 
-    it.each([
-      ['isLoading', { isLoading: true }],
-      ['isDisabled', { isDisabled: true }],
-    ])('should be disabled with %s', async (_, props) => {
+    it('should select all on a click of the visible box', async () => {
       const user = setupUser();
       const onChange = jest.fn();
 
-      render(<Dropdown {...props} onChange={onChange} />);
+      render(<Dropdown onChange={onChange} />);
+
+      const box = getControlCheckbox().nextElementSibling as HTMLElement;
+
+      await user.click(box);
+
+      expect(onChange).toHaveBeenLastCalledWith(CITIES);
+    });
+
+    it('should be disabled with isDisabled', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+
+      render(<Dropdown isDisabled onChange={onChange} />);
 
       expect(getControlCheckbox()).toBeDisabled();
 
       await user.click(getControlCheckbox());
 
       expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('should keep its look but ignore clicks while loading', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+
+      render(<Dropdown isLoading onChange={onChange} />);
+
+      expect(getControlCheckbox()).toBeEnabled();
+      expect(getControlCheckbox()).toHaveAttribute('aria-disabled', 'true');
+
+      await user.click(getControlCheckbox());
+
+      expect(onChange).not.toHaveBeenCalled();
+      expect(getControlCheckbox()).not.toBeChecked();
     });
 
     it('should do nothing without options', async () => {
@@ -607,6 +632,38 @@ describe('CheckboxesDropdown', () => {
       expect(getButton()).toHaveFocus();
     });
 
+    it('should toggle the option once while Enter is held', async () => {
+      const user = setupUser();
+      const onChange = jest.fn();
+
+      render(<Dropdown onChange={onChange} />);
+
+      getButton().focus();
+      await user.keyboard('{Enter}');
+      await user.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+
+      const input = screen.getByRole('combobox');
+
+      fireEvent.keyDown(input, { key: 'Enter', repeat: true });
+      fireEvent.keyDown(input, { key: 'Enter', repeat: true });
+
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenLastCalledWith([CITIES[0]]);
+    });
+
+    it('should close a list that was opened before the dropdown got disabled', async () => {
+      const user = setupUser();
+
+      const { rerender } = render(<Dropdown isDefaultOpen />);
+
+      expect(screen.getByRole('listbox')).toBeInTheDocument();
+
+      rerender(<Dropdown isDefaultOpen isDisabled />);
+      await user.keyboard('{Escape}');
+
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    });
+
     it('should select all on Enter on the first row, which the first arrow highlights', async () => {
       const user = setupUser();
       const onChange = jest.fn();
@@ -712,6 +769,23 @@ describe('CheckboxesDropdown', () => {
       expect(onChange).toHaveBeenLastCalledWith([
         { value: 'time', option: 'Time' },
       ]);
+    });
+
+    it('should move the focus to the search field when the option with the focused field goes away', async () => {
+      const user = setupUser();
+
+      const { rerender } = render(
+        <Dropdown isDefaultOpen options={renderCustom()} />
+      );
+
+      await user.click(screen.getByRole('textbox', { name: 'Hours' }));
+      rerender(<Dropdown isDefaultOpen options={renderItems()} />);
+
+      expect(screen.getByRole('combobox')).toHaveFocus();
+
+      await user.keyboard('{Escape}');
+
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
     });
 
     it('should keep the keys of its field', async () => {

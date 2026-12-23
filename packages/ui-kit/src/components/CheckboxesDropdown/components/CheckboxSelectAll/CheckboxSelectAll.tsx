@@ -1,9 +1,10 @@
 import React, { forwardRef, useContext, useLayoutEffect, useRef } from 'react';
-import cx from 'classnames';
 
 import { Checkbox as KitCheckbox } from '@ui-kit/components/Checkbox/Checkbox';
+import { Label, LabelTheme } from '@ui-kit/components/Label';
 
 import { mergeRefs } from '@ui-kit/lib/utils';
+import { noop } from '@ui-kit/utils';
 
 import { useCheckboxesDropdownContext } from '../../CheckboxesDropdown.context';
 
@@ -41,20 +42,37 @@ export const CheckboxSelectAll = forwardRef<El, CheckboxProps>((props, ref) => {
     }
   });
 
+  const handleChange = isLoading ? noop : onToggleAll;
+
   if (rowState) {
     return <RowCheckbox {...props} ref={ref} state={rowState} />;
   }
 
+  /**
+   * The kit checkbox hides its input: a click on the box reaches it only
+   * through a label.
+   */
   return (
-    <KitCheckbox
-      {...rest}
-      ref={mergeRefs(inputRef, ref)}
-      className={cx(s.checkbox_select_all, className)}
-      isChecked={selection !== 'none'}
-      checkedStyle={isIndeterminate ? 'indeterminate' : 'mark'}
-      isDisabled={isDisabled || isLoading}
-      onChange={onToggleAll}
-    />
+    <Label
+      theme={LabelTheme}
+      textPlacement="left"
+      className={s.checkbox_select_all}
+    >
+      <KitCheckbox
+        {...rest}
+        ref={mergeRefs(inputRef, ref)}
+        className={className}
+        isChecked={selection !== 'none'}
+        checkedStyle={isIndeterminate ? 'indeterminate' : 'mark'}
+        isDisabled={isDisabled}
+        /**
+         * While the options load the checkbox keeps its look, as in the
+         * design, and ignores changes: `disabled` would grey it out.
+         */
+        aria-disabled={isLoading || undefined}
+        onChange={handleChange}
+      />
+    </Label>
   );
 });
 
