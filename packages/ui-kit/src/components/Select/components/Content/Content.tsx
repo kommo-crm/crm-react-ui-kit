@@ -175,9 +175,10 @@ export const Content = (props: ContentProps) => {
   }, [isOpened, focusBox]);
 
   /**
-   * Returns the focus into the box when its focused part unmounts while the
-   * box stays open, e.g. the states replace the options, the search field
-   * is removed or the box moves to another container.
+   * Returns the focus into the box when the focus is on the page and the
+   * focused part of the box has unmounted. Runs when the box opens,
+   * `Select.Loading` or `Select.Error` mounts or unmounts, the search field
+   * is added or removed, or the box moves to another container.
    */
   useLayoutEffect(() => {
     const box = boxRef.current;
