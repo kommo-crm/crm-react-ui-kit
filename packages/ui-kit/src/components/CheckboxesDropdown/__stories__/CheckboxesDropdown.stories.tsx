@@ -9,6 +9,7 @@ import { i18n } from '@i18n';
 
 import { CheckboxLightTheme } from '@ui-kit/components/Checkbox';
 import { Label, LabelTheme } from '@ui-kit/components/Label';
+import { Text, TextPrimaryTheme } from '@ui-kit/components/Text';
 import { type SelectItem } from '@ui-kit/components/Select';
 import { Input, InputLightTheme } from '@ui-kit/components/Input';
 
@@ -230,7 +231,10 @@ const renderCheckboxesDropdown = (
             <CheckboxesDropdown.SearchClear />
           </CheckboxesDropdown.Search>
         )}
-        <CheckboxesDropdown.Options onLoadMore={onLoadMore}>
+        <CheckboxesDropdown.Options
+          onLoadMore={onLoadMore}
+          aria-label={hasSearch ? undefined : i18n.t('Cities')}
+        >
           <CheckboxesDropdown.SelectAll>
             {({ selection }) => (
               <>
@@ -325,7 +329,11 @@ export const WithLabel: Story = {
       )}
       <Label
         theme={LabelTheme}
-        text={i18n.t('Cities')}
+        text={
+          <Text theme={TextPrimaryTheme} size="l">
+            {i18n.t('Cities')}
+          </Text>
+        }
         textPlacement="left"
         htmlFor="checkboxes-dropdown-left"
       >
@@ -335,7 +343,11 @@ export const WithLabel: Story = {
       </Label>
       <Label
         theme={LabelTheme}
-        text={i18n.t('Cities')}
+        text={
+          <Text theme={TextPrimaryTheme} size="l">
+            {i18n.t('Cities')}
+          </Text>
+        }
         textPlacement="top"
         htmlFor="checkboxes-dropdown-top"
       >

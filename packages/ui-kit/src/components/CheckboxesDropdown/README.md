@@ -193,7 +193,7 @@ The keys inside a field of an option stay with the field.
 
 - The checkbox of the control is a native checkbox with `indeterminate` for a partial selection; name it with `aria-label`.
 - The button has `aria-haspopup="listbox"`, `aria-expanded` and `aria-describedby` that points to the mounted `ErrorMessage`.
-- The options are a `listbox` with `aria-multiselectable`; the options have `aria-selected`, the select all row has `aria-checked`. The checkboxes of the rows are hidden from a screen reader. With a search field the field holds the focus and points to the highlighted row; without it the listbox does.
+- The options are a `listbox` with `aria-multiselectable`; the options have `aria-selected`, the select all row has `aria-checked`. The checkboxes of the rows are hidden from a screen reader. With a search field the field holds the focus and points to the highlighted row; without it the listbox does. A listbox without a search field needs a name: pass `aria-label` to `Options`.
 - An outer label: wrap the dropdown in the kit `Label` with `htmlFor` set to the `id` of `Button`. Without `htmlFor` a click on the text of the label toggles the checkbox of the control, the first field inside the label.
 
 ## Notes

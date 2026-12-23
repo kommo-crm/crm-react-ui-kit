@@ -180,7 +180,9 @@ const TestDropdown = (props: TestDropdownProps) => {
               <CheckboxesDropdown.SearchClear />
             </CheckboxesDropdown.Search>
           )}
-          <CheckboxesDropdown.Options>
+          <CheckboxesDropdown.Options
+            aria-label={hasSearch ? undefined : 'Cities'}
+          >
             <CheckboxesDropdown.SelectAll>
               {({ selection }) => (
                 <>

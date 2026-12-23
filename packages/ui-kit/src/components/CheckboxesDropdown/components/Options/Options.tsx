@@ -23,7 +23,8 @@ type El = HTMLUListElement;
 
 /**
  * Props of the options. `ref`, `className` and the rest of the props go
- * to the `ul` with the rows inside the scrollable area.
+ * to the `ul` with the rows inside the scrollable area. Without a search
+ * field the `ul` is a focused listbox: name it with `aria-label`.
  */
 export type OptionsProps = Omit<OptionListProps, 'children'> & {
   /**
