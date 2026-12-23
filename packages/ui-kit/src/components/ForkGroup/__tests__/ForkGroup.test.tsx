@@ -36,6 +36,7 @@ describe('ForkGroup', () => {
           ))}
         </ForkGroup>
       );
+      expect(screen.getByRole('list')).toBeInTheDocument();
       expect(
         screen.queryAllByRole('button').map((button) => button.textContent)
       ).toEqual(names);
