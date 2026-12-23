@@ -1,9 +1,8 @@
 import type { ComponentPropsWithoutRef } from 'react';
 
-import type { LayerCloseReason } from '@ui-kit/lib/layers/pageLayers.types';
-
 export type PopupSide = 'top' | 'bottom';
 export type PopupAlign = 'start' | 'center';
+export type PopupCloseReason = 'escape' | 'outside';
 
 export interface PopupProps extends ComponentPropsWithoutRef<'div'> {
   /**
@@ -15,9 +14,10 @@ export interface PopupProps extends ComponentPropsWithoutRef<'div'> {
    */
   isOpen: boolean;
   /**
-   * Called when the topmost panel receives a dismissal request.
+   * Called on Escape inside the panel and on a click outside the panel and
+   * the trigger. The owner decides whether to close.
    */
-  onRequestClose: (reason: LayerCloseReason) => void;
+  onRequestClose: (reason: PopupCloseReason) => void;
   /**
    * Preferred side of the trigger.
    * @default 'bottom'

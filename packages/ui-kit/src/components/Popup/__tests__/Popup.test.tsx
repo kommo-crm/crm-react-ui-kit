@@ -1,5 +1,10 @@
-import React, { useState } from 'react';
+import React, { type ReactNode, useState } from 'react';
 import { fireEvent, render } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
+import '@testing-library/jest-dom';
+
+import { Portal } from '@ui-kit/components/Portal';
 
 import { Popup } from '../Popup';
 
@@ -66,53 +71,178 @@ describe('Popup', () => {
     expect(document.activeElement).toBe(trigger);
   });
 
-  it('keeps a nested panel above its parent when the parent trigger changes', () => {
-    const onParentClose = jest.fn();
-    const onChildClose = jest.fn();
-    const onChildAction = jest.fn();
-
-    const Harness = ({ hasReplacement }: { hasReplacement: boolean }) => {
-      const [first, setFirst] = useState<HTMLButtonElement | null>(null);
-      const [second, setSecond] = useState<HTMLButtonElement | null>(null);
-      const [child, setChild] = useState<HTMLButtonElement | null>(null);
+  describe('dismissal', () => {
+    const Panel = ({
+      onRequest,
+      children,
+    }: {
+      onRequest: (reason: string) => void;
+      children?: ReactNode;
+    }) => {
+      const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null);
+      const [isOpen, setIsOpen] = useState(false);
 
       return (
         <>
-          <button ref={setFirst}>First</button>
-          <button
-            ref={setSecond}
-            onClick={(event) => {
-              if (!event.defaultPrevented) {
-                onParentClose();
-              }
-            }}
-          >
-            Second
+          <button ref={setTrigger} onClick={() => setIsOpen(!isOpen)}>
+            Trigger
           </button>
           <Popup
-            isOpen
-            anchor={hasReplacement ? second : first}
-            onRequestClose={onParentClose}
+            anchor={trigger}
+            isOpen={isOpen}
+            onRequestClose={(reason) => {
+              onRequest(reason);
+              setIsOpen(false);
+            }}
           >
-            <button ref={setChild}>Child trigger</button>
-            <Popup isOpen anchor={child} onRequestClose={onChildClose}>
-              <button onClick={onChildAction}>Child action</button>
-            </Popup>
+            <button>Control</button>
+            {children}
           </Popup>
+          <button>Outside</button>
         </>
       );
     };
 
-    const view = render(<Harness hasReplacement={false} />);
+    const open = async (children?: ReactNode) => {
+      const user = userEvent.setup();
+      const onRequest = jest.fn();
+      const view = render(<Panel onRequest={onRequest}>{children}</Panel>);
 
-    view.rerender(<Harness hasReplacement />);
-    fireEvent.click(view.getByText('Child action'));
-    expect(onChildAction).toHaveBeenCalledTimes(1);
-    expect(onChildClose).not.toHaveBeenCalled();
+      await user.click(view.getByText('Trigger'));
+      expect(view.getByText('Control')).toBeVisible();
 
-    fireEvent.click(view.getByText('Second'));
-    fireEvent.keyDown(view.getByText('Child action'), { key: 'Escape' });
-    expect(onChildClose.mock.calls).toEqual([['outside'], ['escape']]);
-    expect(onParentClose).not.toHaveBeenCalled();
+      return { user, onRequest, view };
+    };
+
+    it('closes on a click outside and leaves focus with the clicked control', async () => {
+      const { user, onRequest, view } = await open();
+
+      await user.click(view.getByText('Control'));
+      expect(onRequest).not.toHaveBeenCalled();
+      await user.click(view.getByText('Outside'));
+      expect(onRequest.mock.calls).toEqual([['outside']]);
+      expect(view.queryByText('Control')).toBeNull();
+      expect(view.getByText('Outside')).toHaveFocus();
+    });
+
+    it('leaves a click on the trigger to the trigger', async () => {
+      const { user, onRequest, view } = await open();
+
+      await user.click(view.getByText('Trigger'));
+      expect(onRequest).not.toHaveBeenCalled();
+      expect(view.queryByText('Control')).toBeNull();
+    });
+
+    it('stays open on a click in a portal of the content', async () => {
+      const { user, onRequest, view } = await open(
+        <Portal>
+          <button>Portalled</button>
+        </Portal>
+      );
+
+      await user.click(view.getByText('Portalled'));
+      expect(onRequest).not.toHaveBeenCalled();
+    });
+
+    it('stays open when a press starts inside and ends outside', async () => {
+      const { user, onRequest, view } = await open();
+
+      await user.pointer([
+        { keys: '[MouseLeft>]', target: view.getByText('Control') },
+        { target: view.getByText('Outside') },
+        { keys: '[/MouseLeft]', target: view.getByText('Outside') },
+      ]);
+      expect(onRequest).not.toHaveBeenCalled();
+      expect(view.getByText('Control')).toBeVisible();
+    });
+
+    it('ignores Escape from an input method', async () => {
+      const { onRequest, view } = await open();
+
+      fireEvent.keyDown(view.getByText('Control'), {
+        key: 'Escape',
+        isComposing: true,
+      });
+      expect(onRequest).not.toHaveBeenCalled();
+    });
+
+    it('leaves Escape to a control of the panel that uses it', async () => {
+      const { user, onRequest, view } = await open(
+        <input
+          aria-label="Search"
+          onKeyDown={(event) => event.preventDefault()}
+        />
+      );
+
+      await user.click(view.getByLabelText('Search'));
+      await user.keyboard('{Escape}');
+      expect(onRequest).not.toHaveBeenCalled();
+    });
+
+    it('closes on Escape after a click on plain text of the panel', async () => {
+      const { user, onRequest, view } = await open(<p>Hint</p>);
+
+      await user.click(view.getByText('Hint'));
+      await user.keyboard('{Escape}');
+      expect(onRequest.mock.calls).toEqual([['escape']]);
+      expect(view.getByText('Trigger')).toHaveFocus();
+    });
+
+    it('closes a nested panel before its parent', async () => {
+      const onChildRequest = jest.fn();
+
+      const Child = () => {
+        const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null);
+        const [isOpen, setIsOpen] = useState(false);
+
+        return (
+          <>
+            <button ref={setTrigger} onClick={() => setIsOpen(true)}>
+              Child trigger
+            </button>
+            <Popup
+              anchor={trigger}
+              isOpen={isOpen}
+              onRequestClose={(reason) => {
+                onChildRequest(reason);
+                setIsOpen(false);
+              }}
+            >
+              <button>Child control</button>
+            </Popup>
+          </>
+        );
+      };
+
+      const { user, onRequest, view } = await open(<Child />);
+
+      await user.click(view.getByText('Child trigger'));
+      await user.click(view.getByText('Child control'));
+      expect(onChildRequest).not.toHaveBeenCalled();
+
+      /**
+       * A render of the parent must not lift it above the nested panel.
+       */
+      view.rerender(
+        <Panel onRequest={onRequest}>
+          <Child />
+        </Panel>
+      );
+      await user.click(view.getByText('Control'));
+      expect(onChildRequest.mock.calls).toEqual([['outside']]);
+
+      await user.click(view.getByText('Child trigger'));
+      await user.click(view.getByText('Child control'));
+      await user.keyboard('{Escape}');
+      expect(onChildRequest.mock.calls).toEqual([['outside'], ['escape']]);
+      expect(view.getByText('Child trigger')).toHaveFocus();
+
+      await user.click(view.getByText('Child trigger'));
+      await user.click(view.getByText('Outside'));
+      expect(onChildRequest).toHaveBeenCalledTimes(3);
+      expect(onRequest).not.toHaveBeenCalled();
+      await user.click(view.getByText('Outside'));
+      expect(onRequest.mock.calls).toEqual([['outside']]);
+    });
   });
 });
