@@ -29,7 +29,6 @@ export const Trigger = forwardRef<HTMLButtonElement, DatePickerTriggerProps>(
         aria-controls={popup.open ? (popup.id ?? undefined) : undefined}
         onClick={(event) => {
           onClick?.(event);
-          isEnterOwn.current = false;
 
           if (!event.defaultPrevented) {
             popup.request(!popup.open, true);
@@ -38,7 +37,9 @@ export const Trigger = forwardRef<HTMLButtonElement, DatePickerTriggerProps>(
         onKeyDown={(event) => {
           onKeyDown?.(event);
           isEnterOwn.current =
-            event.key === KeyboardKey.ENTER && !event.defaultPrevented;
+            event.key === KeyboardKey.ENTER &&
+            !event.repeat &&
+            !event.defaultPrevented;
 
           if (
             !event.defaultPrevented &&
@@ -73,6 +74,8 @@ export const Trigger = forwardRef<HTMLButtonElement, DatePickerTriggerProps>(
           if (event.key === KeyboardKey.ENTER && !isEnterOwn.current) {
             event.preventDefault();
           }
+
+          isEnterOwn.current = false;
         }}
       />
     );

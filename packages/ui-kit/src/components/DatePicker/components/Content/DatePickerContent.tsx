@@ -16,7 +16,6 @@ export const Content = forwardRef<HTMLDivElement, DatePickerContentProps>(
       children,
       className,
       id,
-      onFocus,
       onClickCapture,
       onKeyDown,
       'aria-label': ariaLabel = 'Calendar',
@@ -56,16 +55,13 @@ export const Content = forwardRef<HTMLDivElement, DatePickerContentProps>(
         anchor={anchor}
         isOpen={open}
         onRequestClose={(reason) => request(false, reason === 'escape')}
-        onFocus={(event) => {
-          onFocus?.(event);
-          markInside();
-        }}
         onClickCapture={(event) => {
           onClickCapture?.(event);
           markInside();
         }}
         onKeyDown={(event) => {
           onKeyDown?.(event);
+          markInside();
           leaveByTab(event);
         }}
         overflowBehavior="scroll"

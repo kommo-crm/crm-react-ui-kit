@@ -96,7 +96,7 @@ export const usePickerPopup = (
   const focusedPanel = useRef<HTMLDivElement | null>(null);
 
   /**
-   * After focus or a click inside, closing the popup returns focus to the
+   * After a click or a key inside, closing the popup returns focus to the
    * trigger, until a click outside. The active element does not tell it: the
    * button that closes the popup can be disabled by then and lose focus.
    */

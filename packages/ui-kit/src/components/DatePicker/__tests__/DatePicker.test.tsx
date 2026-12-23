@@ -939,43 +939,97 @@ describe('DatePicker', () => {
     }
   );
 
-  it('returns focus to the trigger when a key in a portal of the popup closes it after the page was scrolled', async () => {
-    const user = userEvent.setup();
-    const onKeyPress = jest.fn();
-
-    const Field = () => {
+  describe('with an input in a portal that closes the popup on Enter', () => {
+    const NotePicker = ({ onKeyPress }: { onKeyPress?: () => void }) => {
       const [isOpen, setIsOpen] = React.useState(false);
 
       return (
-        <DatePicker
-          theme={DatePickerPrimaryTheme}
-          labels={englishLabels}
-          isOpen={isOpen}
-          onOpenChange={(next) => setIsOpen(next)}
-        >
-          <DatePicker.Trigger onKeyPress={onKeyPress}>Date</DatePicker.Trigger>
-          <DatePicker.Content>
-            <DatePicker.Calendar />
-            {createPortal(
-              <input aria-label="Note" onKeyDown={() => setIsOpen(false)} />,
-              document.body
-            )}
-          </DatePicker.Content>
-        </DatePicker>
+        <>
+          <DatePicker
+            theme={DatePickerPrimaryTheme}
+            labels={englishLabels}
+            isOpen={isOpen}
+            onOpenChange={(next) => setIsOpen(next)}
+          >
+            <DatePicker.Trigger onKeyPress={onKeyPress}>
+              Date
+            </DatePicker.Trigger>
+            <DatePicker.Content>
+              <DatePicker.Calendar />
+              {createPortal(
+                <input aria-label="Note" onKeyDown={() => setIsOpen(false)} />,
+                document.body
+              )}
+            </DatePicker.Content>
+          </DatePicker>
+          <button type="button" onClick={() => setIsOpen(true)}>
+            Edit
+          </button>
+        </>
       );
     };
 
-    render(<Field />);
-    act(() => screen.getByRole('button', { name: 'Date' }).focus());
+    it('returns focus to the trigger and stays closed', async () => {
+      const user = userEvent.setup();
+      const onKeyPress = jest.fn();
+
+      render(<NotePicker onKeyPress={onKeyPress} />);
+      act(() => screen.getByRole('button', { name: 'Date' }).focus());
+      await user.keyboard('{Enter}');
+      expect(onKeyPress).toHaveBeenCalledTimes(1);
+      act(() => screen.getByRole('textbox', { name: 'Note' }).focus());
+      await user.keyboard('{Enter}');
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(screen.getByRole('button', { name: 'Date' })).toHaveFocus();
+    });
+
+    it('stays closed when the trigger got a repeated Enter before', async () => {
+      const user = userEvent.setup();
+
+      render(<NotePicker />);
+      fireEvent.keyDown(screen.getByRole('button', { name: 'Date' }), {
+        key: 'Enter',
+        repeat: true,
+      });
+      await user.click(screen.getByRole('button', { name: 'Edit' }));
+      act(() => screen.getByRole('textbox', { name: 'Note' }).focus());
+      await user.keyboard('{Enter}');
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+  });
+
+  it('returns focus to the trigger after a key in the popup despite a drag out of it and a scroll of the page', async () => {
+    const user = userEvent.setup();
+    const field = (isOpen: boolean, isSaving: boolean) => (
+      <DatePicker
+        theme={DatePickerPrimaryTheme}
+        labels={englishLabels}
+        isOpen={isOpen}
+      >
+        <DatePicker.Trigger>Date</DatePicker.Trigger>
+        <DatePicker.Content>
+          <DatePicker.Calendar />
+          {isSaving ? 'Saving' : <input aria-label="Note" />}
+        </DatePicker.Content>
+      </DatePicker>
+    );
+    const { rerender } = render(field(true, false));
+    const note = screen.getByRole('textbox', { name: 'Note' });
+
+    act(() => note.focus());
+    /**
+     * Selecting the text past the edge of the popup clicks the page.
+     */
+    fireEvent.pointerDown(note);
+    fireEvent.click(document.body, { detail: 1 });
     await user.keyboard('{Enter}');
-    expect(onKeyPress).toHaveBeenCalledTimes(1);
-    act(() => screen.getByRole('textbox', { name: 'Note' }).focus());
+    rerender(field(true, true));
+    expect(document.body).toHaveFocus();
     /**
      * A touch that scrolls the page presses it without a click.
      */
     fireEvent.pointerDown(document.body);
-    await user.keyboard('{Enter}');
-    expect(screen.queryByRole('dialog')).toBeNull();
+    rerender(field(false, true));
     expect(screen.getByRole('button', { name: 'Date' })).toHaveFocus();
   });
 
@@ -1001,21 +1055,18 @@ describe('DatePicker', () => {
     expect(screen.getByRole('button', { name: 'Date' })).toHaveFocus();
   });
 
-  it('runs the focus and click handlers of the consumer on DatePicker.Content', async () => {
+  it('runs onClickCapture of the consumer on DatePicker.Content', async () => {
     const user = userEvent.setup();
-    const onFocus = jest.fn();
     const onClickCapture = jest.fn();
 
     render(
-      <DatePicker.Content onFocus={onFocus} onClickCapture={onClickCapture}>
+      <DatePicker.Content onClickCapture={onClickCapture}>
         <button type="button">Clear</button>
       </DatePicker.Content>,
       { wrapper: openWrapper }
     );
-    expect(onFocus).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: 'Clear' }));
     expect(onClickCapture).toHaveBeenCalledTimes(1);
-    expect(onFocus).toHaveBeenCalledTimes(1);
   });
 
   it('leaves focus on the page when an element outside closes the popup through isOpen', async () => {
