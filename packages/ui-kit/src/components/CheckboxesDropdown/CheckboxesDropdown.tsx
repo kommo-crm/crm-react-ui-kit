@@ -206,8 +206,9 @@ const CheckboxesDropdownRoot = forwardRef<El, CheckboxesDropdownProps>(
     const handleHoveredIndexChange = setHoveredIndex;
 
     /**
-     * A held Enter or Space repeats the key: the row toggles once per press,
-     * so the repeats stop before the search field and the list get them.
+     * A held toggle key repeats: the row toggles once per press, so the
+     * repeats that `isToggleKey` accepts stop before the list gets them.
+     * A key the consumer prevented goes on as is.
      */
     const handleKeyDownCapture = (event: React.KeyboardEvent<El>) => {
       onKeyDownCapture?.(event);

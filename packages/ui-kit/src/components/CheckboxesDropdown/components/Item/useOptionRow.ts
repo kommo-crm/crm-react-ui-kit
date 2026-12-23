@@ -33,6 +33,13 @@ interface UseOptionRowOptions {
 }
 
 /**
+ * Checks that no element holds the focus: a removed element leaves it on the
+ * body.
+ */
+const isFocusLost = () =>
+  document.activeElement === null || document.activeElement === document.body;
+
+/**
  * Focuses the search field that controls the list, or the list.
  */
 const moveFocusToList = (list: HTMLElement) => {
@@ -72,10 +79,11 @@ export const useOptionRow = (options: UseOptionRowOptions) => {
 
       /**
        * Checks after the commit: StrictMode runs the cleanup on a row that
-       * stays, and a list that closes as a whole returns the focus itself.
+       * stays, a list that closes as a whole returns the focus itself, and a
+       * new row may take the focus on mount.
        */
       void Promise.resolve().then(() => {
-        if (!row.isConnected && list.isConnected) {
+        if (!row.isConnected && list.isConnected && isFocusLost()) {
           moveFocusToList(list);
         }
       });

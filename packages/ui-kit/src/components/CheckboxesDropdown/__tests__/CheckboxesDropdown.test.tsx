@@ -178,6 +178,14 @@ const getControlCheckbox = () => {
 
 const getButton = () => screen.getByRole('button', { name: /Cities:/ });
 
+const handlePreventRepeat = (event: React.KeyboardEvent) => {
+  if (event.repeat) {
+    event.preventDefault();
+  }
+};
+
+const focusOnMount = (node: HTMLInputElement | null) => node?.focus();
+
 const getOption = (name: string) => screen.getByRole('option', { name });
 
 describe('CheckboxesDropdown', () => {
@@ -751,6 +759,26 @@ describe('CheckboxesDropdown', () => {
       expect(onKeyDownCapture).toHaveBeenCalledTimes(2);
     });
 
+    it('should pass on a held key that the consumer prevented', async () => {
+      const user = setupUser();
+      const onKeyDown = jest.fn();
+
+      render(
+        <Dropdown hasSearch={false} onKeyDownCapture={handlePreventRepeat} />
+      );
+
+      getButton().focus();
+      await user.keyboard('{Enter}');
+      document.addEventListener('keydown', onKeyDown);
+      fireEvent.keyDown(screen.getByRole('listbox'), {
+        key: ' ',
+        repeat: true,
+      });
+      document.removeEventListener('keydown', onKeyDown);
+
+      expect(onKeyDown).toHaveBeenCalledTimes(1);
+    });
+
     it('should close a list that was opened before the dropdown got disabled', async () => {
       const user = setupUser();
 
@@ -957,12 +985,38 @@ describe('CheckboxesDropdown', () => {
                 key="time"
                 item={{ value: 'time', option: 'Time' }}
               >
-                <input aria-label="Minutes" ref={(node) => node?.focus()} />
+                <input aria-label="Minutes" ref={focusOnMount} />
               </CheckboxesDropdown.Item>,
             ]}
           />
         </StrictMode>
       );
+
+      expect(screen.getByRole('textbox', { name: 'Minutes' })).toHaveFocus();
+    });
+
+    it('should keep the focus in the field of a new option that takes it on mount', async () => {
+      const user = setupUser();
+
+      const { rerender } = render(
+        <Dropdown isDefaultOpen options={renderCustom()} />
+      );
+
+      await user.click(screen.getByRole('textbox', { name: 'Hours' }));
+      rerender(
+        <Dropdown
+          isDefaultOpen
+          options={[
+            <CheckboxesDropdown.Item
+              key="minutes"
+              item={{ value: 'minutes', option: 'Minutes' }}
+            >
+              <input aria-label="Minutes" ref={focusOnMount} />
+            </CheckboxesDropdown.Item>,
+          ]}
+        />
+      );
+      await act(() => Promise.resolve());
 
       expect(screen.getByRole('textbox', { name: 'Minutes' })).toHaveFocus();
     });
