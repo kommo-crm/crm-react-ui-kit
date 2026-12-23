@@ -943,6 +943,10 @@ test.describe('Suggest Behaviour', () => {
         await page.keyboard.press('Tab');
         await waitForFrames(page);
         isLastActive = await isActive(last);
+        test.info().annotations.push({
+          type: 'plain last field after Tab',
+          description: isLastActive ? 'active' : 'not active',
+        });
         await plain.unmount();
       }
 

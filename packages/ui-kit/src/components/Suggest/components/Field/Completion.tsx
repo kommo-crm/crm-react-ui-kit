@@ -121,8 +121,9 @@ export const Completion = (props: CompletionProps) => {
       className={cx(s.completion, themeClassName)}
     >
       {/**
-       * The browser sets the baseline of an empty input as in the field: each
-       * one rounds the center in its own way.
+       * The browser sets the baseline of an input as in the field: each one
+       * rounds the center in its own way. The letter is never visible: without
+       * a text WebKit takes the bottom edge of an input for its baseline.
        */}
       <input
         className={s.strut}
@@ -130,7 +131,7 @@ export const Completion = (props: CompletionProps) => {
         form=""
         tabIndex={-1}
         readOnly
-        value=""
+        value="x"
       />
       <span className={s.text}>
         <span className={s.typed}>{text}</span>
