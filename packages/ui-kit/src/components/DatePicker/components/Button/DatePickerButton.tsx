@@ -26,9 +26,13 @@ export const Button = forwardRef<HTMLButtonElement, DatePickerButtonProps>(
     const mergedRef = useMemo(() => mergeRefs(button, ref), [ref]);
     const [hasLabel, setHasLabel] = useState(false);
 
+    /**
+     * `props` is a new object on every render, so the field also finds a label
+     * that its parent renders later.
+     */
     useLayoutEffect(() => {
       setHasLabel(!!button.current?.labels?.length);
-    }, [props.id, value]);
+    }, [props]);
 
     /**
      * An aria-label, aria-labelledby or label element replaces the visible

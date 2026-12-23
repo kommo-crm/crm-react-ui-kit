@@ -6,7 +6,7 @@ import type {
 
 export const parseDay = (day: string) => new Date(day + 'T12:00:00.000Z');
 
-export const dayKey = (date: Date) => date.toISOString().split('T')[0];
+const dayKey = (date: Date) => date.toISOString().split('T')[0];
 
 export const todayKey = () => {
   const now = new Date();

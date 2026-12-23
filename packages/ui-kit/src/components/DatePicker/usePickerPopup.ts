@@ -95,9 +95,19 @@ export const usePickerPopup = (
   const focusOnClose = useRef(false);
 
   /**
+   * Focus has entered the popup, so closing it has to return focus to the
+   * trigger. The owner can close the popup without a request, for example from
+   * a button of the popup. That button can stand in a portal or be disabled by
+   * then, so the active element does not tell whether focus was inside.
+   */
+  const trackFocus = useCallback(() => {
+    focusOnClose.current = true;
+  }, []);
+
+  /**
    * React detaches the ref before it removes the panel, so the focus that the
-   * removal drops is still inside. The owner can close the popup without a
-   * request, for example from a button of the popup.
+   * removal drops is still inside. A press outside that keeps focus where it
+   * was requests the closing without the return of focus.
    */
   const setSurface = useCallback((panel: HTMLDivElement | null) => {
     const previous = surface.current;
@@ -190,6 +200,10 @@ export const usePickerPopup = (
     }
   };
 
+  /**
+   * Closes the popup when Tab moves focus out of it past `leaveByTab`: from the
+   * trigger, or from a control that the browser orders differently.
+   */
   useEffect(() => {
     if (!open || !anchor) {
       return;
@@ -243,6 +257,7 @@ export const usePickerPopup = (
     anchor,
     setAnchor,
     setSurface,
+    trackFocus,
     request,
     leaveByTab,
   };

@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import React, { useState } from 'react';
+import React, { type KeyboardEvent, useState } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -318,6 +318,26 @@ describe('DatePicker.Calendar', () => {
     expect(screen.getByRole('button', { name: '2026-09-08' })).toHaveFocus();
   });
 
+  it('lets onKeyDownCapture of the consumer cancel the key', async () => {
+    const user = userEvent.setup();
+    const handleKeyDown = jest.fn((event: KeyboardEvent) =>
+      event.preventDefault()
+    );
+
+    render(
+      <DatePicker {...base} defaultValue="2026-10-15">
+        <DatePicker.Calendar onKeyDownCapture={handleKeyDown} />
+      </DatePicker>
+    );
+    act(() => day(15).focus());
+    await user.keyboard('{ArrowRight}');
+    expect(handleKeyDown).toHaveBeenCalledTimes(1);
+    expect(day(15)).toHaveFocus();
+    handleKeyDown.mockImplementation(() => undefined);
+    await user.keyboard('{ArrowRight}');
+    expect(day(16)).toHaveFocus();
+  });
+
   it('leaves the arrows with a modifier to the browser', async () => {
     render(
       <DatePicker {...base} defaultValue="2026-10-15">
@@ -444,8 +464,13 @@ describe('DatePicker.Calendar', () => {
 
     await user.click(day(6));
     expect(selected()).toHaveLength(1);
-    await user.keyboard('{Escape}');
+    expect(screen.getByRole('grid')).toHaveAttribute(
+      'aria-multiselectable',
+      'true'
+    );
+    expect(fireEvent.keyDown(day(6), { key: 'Escape' })).toBe(false);
     expect(selected()).toHaveLength(0);
+    expect(fireEvent.keyDown(day(6), { key: 'Escape' })).toBe(true);
     await user.click(day(12));
     await user.click(day(14));
     expect(selected()).toHaveLength(3);

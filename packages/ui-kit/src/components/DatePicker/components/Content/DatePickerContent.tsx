@@ -16,6 +16,7 @@ export const Content = forwardRef<HTMLDivElement, DatePickerContentProps>(
       children,
       className,
       id,
+      onFocus,
       onKeyDown,
       'aria-label': ariaLabel = 'Calendar',
       ...props
@@ -23,8 +24,16 @@ export const Content = forwardRef<HTMLDivElement, DatePickerContentProps>(
     ref
   ) => {
     const { popup, themeClass } = useDatePicker('DatePicker.Content');
-    const { anchor, open, request, setId, defaultId, setSurface, leaveByTab } =
-      popup;
+    const {
+      anchor,
+      open,
+      request,
+      setId,
+      defaultId,
+      setSurface,
+      trackFocus,
+      leaveByTab,
+    } = popup;
     const mergedRef = useMemo(
       () => mergeRefs<HTMLDivElement>(setSurface, ref),
       [setSurface, ref]
@@ -46,6 +55,10 @@ export const Content = forwardRef<HTMLDivElement, DatePickerContentProps>(
         anchor={anchor}
         isOpen={open}
         onRequestClose={(reason) => request(false, reason === 'escape')}
+        onFocus={(event) => {
+          onFocus?.(event);
+          trackFocus();
+        }}
         onKeyDown={(event) => {
           onKeyDown?.(event);
           leaveByTab(event);

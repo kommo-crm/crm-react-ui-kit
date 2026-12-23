@@ -12,6 +12,7 @@ import {
   CrampedPicker,
   DatePickerPlayground,
   FormPicker,
+  SavingPicker,
   ScrollablePicker,
 } from './DatePicker.e2e-playground';
 
@@ -661,7 +662,22 @@ test.describe('DatePicker', () => {
     await expect(trigger).toBeFocused();
   });
 
-  test('keeps the caption and weekday typography under a global span rule', async ({
+  test('returns focus to the trigger when a button of the popup is disabled before it closes the popup', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(<SavingPicker appearance={appearance} />);
+    const trigger = page.getByRole('button', { name: 'Due date' });
+
+    await trigger.press('Enter');
+    await page.getByRole('button', { name: 'Save' }).press('Enter');
+    await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
+
+  test('keeps the field, caption and weekday typography under a global span rule', async ({
     mount,
     page,
     appearance,
@@ -672,7 +688,11 @@ test.describe('DatePicker', () => {
     await mount(
       <DatePickerPlayground isRange={false} appearance={appearance} />
     );
-    await page.getByRole('button', { name: 'Date', exact: true }).click();
+    const field = page.getByRole('button', { name: 'Date', exact: true });
+    const value = field.locator('span').last();
+
+    await expect(value).toHaveText('06.10.2026');
+    await field.click();
     const title = page.getByRole('dialog').locator('[aria-live]');
 
     const weekday = page
@@ -680,10 +700,12 @@ test.describe('DatePicker', () => {
       .locator('[aria-hidden] span')
       .first();
 
-    await expect(title).toHaveCSS('font-size', '15px');
-    await expect(title).toHaveCSS('line-height', '20px');
+    for (const text of [value, title]) {
+      await expect(text).toHaveCSS('font-size', '15px');
+      await expect(text).toHaveCSS('line-height', '20px');
+    }
 
-    for (const text of [title, weekday]) {
+    for (const text of [value, title, weekday]) {
       await expect(text).toHaveCSS('font-weight', '400');
       await expect(text).toHaveCSS('font-style', 'normal');
       await expect(text).not.toHaveCSS('font-family', 'serif');

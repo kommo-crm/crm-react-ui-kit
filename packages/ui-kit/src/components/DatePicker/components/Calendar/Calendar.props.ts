@@ -2,7 +2,8 @@ import type { ComponentPropsWithoutRef } from 'react';
 
 /**
  * className, ref and native attributes target the calendar box, which holds
- * the caption and the day grid.
+ * the caption and the day grid. The grid handles its keys before `onKeyDown`:
+ * to cancel a key of the calendar, prevent its default in `onKeyDownCapture`.
  */
 export type DatePickerCalendarProps = Omit<
   ComponentPropsWithoutRef<'div'>,

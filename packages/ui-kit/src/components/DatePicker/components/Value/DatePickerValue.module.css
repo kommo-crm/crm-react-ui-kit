@@ -1,6 +1,7 @@
 .value {
   flex: 1;
   min-width: 0;
+  font: inherit;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;

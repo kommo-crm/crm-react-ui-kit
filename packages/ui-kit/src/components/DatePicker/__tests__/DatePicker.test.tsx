@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -142,6 +143,52 @@ describe('DatePicker', () => {
     );
   });
 
+  it('runs onClick of the consumer first and lets it cancel the opening', async () => {
+    const user = userEvent.setup();
+    const handleClick = jest.fn((event: React.MouseEvent) =>
+      event.preventDefault()
+    );
+
+    render(
+      <DatePicker theme={DatePickerPrimaryTheme} labels={englishLabels}>
+        <DatePicker.Trigger onClick={handleClick}>Open</DatePicker.Trigger>
+        <DatePicker.Content>
+          <DatePicker.Calendar />
+        </DatePicker.Content>
+      </DatePicker>
+    );
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    expect(handleClick).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    handleClick.mockImplementation(() => undefined);
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    expect(screen.getByRole('dialog')).toBeVisible();
+  });
+
+  it('opens nothing without DatePicker.Content', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = jest.fn();
+    const field = (content: React.ReactNode) => (
+      <DatePicker
+        theme={DatePickerPrimaryTheme}
+        labels={englishLabels}
+        onOpenChange={onOpenChange}
+      >
+        <DatePicker.Trigger>Open</DatePicker.Trigger>
+        {content}
+      </DatePicker>
+    );
+    const { rerender } = render(field(null));
+    const trigger = screen.getByRole('button', { name: 'Open' });
+
+    await user.click(trigger);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    rerender(field(<DatePicker.Content>{null}</DatePicker.Content>));
+    await user.click(trigger);
+    expect(onOpenChange.mock.calls).toEqual([[true]]);
+  });
+
   it('opens only while the trigger is enabled', async () => {
     const user = userEvent.setup();
     const onOpenChange = jest.fn();
@@ -267,12 +314,7 @@ describe('DatePicker', () => {
   it('gives an open popup the updated theme of its own root', () => {
     const field = (theme: DatePickerThemeType) => (
       <>
-        <DatePicker
-          theme={theme}
-          labels={englishLabels}
-          isDefaultOpen
-          data-testid="root"
-        >
+        <DatePicker theme={theme} labels={englishLabels} isDefaultOpen>
           <DatePicker.Trigger>Open</DatePicker.Trigger>
           <DatePicker.Content>
             <DatePicker.Calendar />
@@ -531,6 +573,11 @@ describe('DatePicker', () => {
     await user.click(outside);
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(outside).toHaveFocus();
+    await user.click(toggle);
+    expect(screen.getByRole('dialog')).toBeVisible();
+    await user.click(document.body);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.body).toHaveFocus();
   });
 
   it('dismisses only the nested picker on Escape', async () => {
@@ -833,36 +880,47 @@ describe('DatePicker', () => {
     expect(screen.getByRole('textbox', { name: 'Note' })).toHaveFocus();
   });
 
-  it('returns focus to the trigger when a control of the popup closes it through isOpen', async () => {
-    const user = userEvent.setup();
+  it.each([
+    ['a control of the popup', (control: React.ReactElement) => control],
+    [
+      'a control in a portal of the popup',
+      (control: React.ReactElement) => createPortal(control, document.body),
+    ],
+  ])(
+    'returns focus to the trigger when %s closes it through isOpen',
+    async (_, place) => {
+      const user = userEvent.setup();
 
-    const Field = () => {
-      const [isOpen, setIsOpen] = React.useState(false);
+      const Field = () => {
+        const [isOpen, setIsOpen] = React.useState(false);
 
-      return (
-        <DatePicker
-          theme={DatePickerPrimaryTheme}
-          labels={englishLabels}
-          isOpen={isOpen}
-          onOpenChange={(next) => setIsOpen(next)}
-        >
-          <DatePicker.Trigger>Date</DatePicker.Trigger>
-          <DatePicker.Content>
-            <DatePicker.Calendar />
-            <button type="button" onClick={() => setIsOpen(false)}>
-              Clear
-            </button>
-          </DatePicker.Content>
-        </DatePicker>
-      );
-    };
+        return (
+          <DatePicker
+            theme={DatePickerPrimaryTheme}
+            labels={englishLabels}
+            isOpen={isOpen}
+            onOpenChange={(next) => setIsOpen(next)}
+          >
+            <DatePicker.Trigger>Date</DatePicker.Trigger>
+            <DatePicker.Content>
+              <DatePicker.Calendar />
+              {place(
+                <button type="button" onClick={() => setIsOpen(false)}>
+                  Clear
+                </button>
+              )}
+            </DatePicker.Content>
+          </DatePicker>
+        );
+      };
 
-    render(<Field />);
-    await user.click(screen.getByRole('button', { name: 'Date' }));
-    await user.click(screen.getByRole('button', { name: 'Clear' }));
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Date' })).toHaveFocus();
-  });
+      render(<Field />);
+      await user.click(screen.getByRole('button', { name: 'Date' }));
+      await user.click(screen.getByRole('button', { name: 'Clear' }));
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(screen.getByRole('button', { name: 'Date' })).toHaveFocus();
+    }
+  );
 
   it('closes on Tab from a radio group and stays open before other last controls', async () => {
     const user = userEvent.setup();
@@ -1031,9 +1089,9 @@ describe('DatePicker', () => {
   });
 
   it('describes a field named by a label element with the selected date', () => {
-    render(
+    const view = (label: React.ReactNode) => (
       <>
-        <label htmlFor="travel">Travel date</label>
+        {label}
         <DatePicker
           theme={DatePickerPrimaryTheme}
           labels={englishLabels}
@@ -1047,7 +1105,10 @@ describe('DatePicker', () => {
         </DatePicker>
       </>
     );
+    const { rerender } = render(view(null));
 
+    expect(screen.getByRole('button')).not.toHaveAccessibleDescription();
+    rerender(view(<label htmlFor="travel">Travel date</label>));
     expect(
       screen.getByRole('button', { name: 'Travel date' })
     ).toHaveAccessibleDescription('06.10.2026');

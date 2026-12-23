@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 import { ComponentPlayground } from '@ui-kit/tests/e2e/ComponentPlayground';
 
@@ -124,6 +124,45 @@ export const FormPicker = ({
           <button type="button">After</button>
           <button type="button">Page end</button>
         </div>
+      )}
+    </ComponentPlayground>
+  );
+};
+
+/**
+ * Closes the popup from its own button, which is disabled while it saves.
+ */
+export const SavingPicker = ({
+  appearance,
+}: Pick<PlaygroundProps, 'appearance'>) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const handleSave = () => {
+    setIsSaving(true);
+    setTimeout(() => {
+      setIsSaving(false);
+      setIsOpen(false);
+    }, 100);
+  };
+
+  return (
+    <ComponentPlayground appearance={appearance} props={{}}>
+      {() => (
+        <DatePicker
+          theme={DatePickerPrimaryTheme}
+          labels={englishLabels}
+          isOpen={isOpen}
+          onOpenChange={(next) => setIsOpen(next)}
+        >
+          <DatePicker.Trigger>Due date</DatePicker.Trigger>
+          <DatePicker.Content aria-label="Choose dates">
+            <DatePicker.Calendar />
+            <button type="button" disabled={isSaving} onClick={handleSave}>
+              Save
+            </button>
+          </DatePicker.Content>
+        </DatePicker>
       )}
     </ComponentPlayground>
   );
