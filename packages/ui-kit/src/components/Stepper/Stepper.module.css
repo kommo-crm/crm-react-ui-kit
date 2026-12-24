@@ -1,4 +1,5 @@
 .stepper {
+  display: inline-flex;
   align-items: center;
   margin: 0;
   padding: 0;
@@ -11,17 +12,19 @@
   vertical-align: top;
 }
 
-.stepper:where(:not([hidden])) {
-  display: inline-flex;
+/*
+ * `display` of the list and of the item replaces the browser style of the
+ * `hidden` attribute.
+ */
+.stepper[hidden],
+.item[hidden] {
+  display: none;
 }
 
 .item {
+  display: flex;
   align-items: center;
   flex: none;
-}
-
-.item:where(:not([hidden])) {
-  display: flex;
 }
 
 .indicator,
@@ -56,14 +59,15 @@
 .check {
   width: var(--crm-ui-kit-stepper-check-size);
   height: var(--crm-ui-kit-stepper-check-size);
-  color: var(--crm-ui-kit-stepper-completed-indicator-color);
+  color: var(--crm-ui-kit-stepper-check-color);
 }
 
 .separator {
   flex: none;
   width: var(--crm-ui-kit-stepper-separator-size);
   height: var(--crm-ui-kit-stepper-separator-size);
-  margin-inline: var(--crm-ui-kit-stepper-separator-spacing);
+  margin-inline-start: var(--crm-ui-kit-stepper-separator-spacing);
+  margin-inline-end: var(--crm-ui-kit-stepper-separator-spacing);
   color: var(--crm-ui-kit-stepper-separator-color);
 }
 
@@ -81,7 +85,7 @@
 }
 
 .unvisited {
-  color: var(--crm-ui-kit-stepper-unvisited-label-color);
+  color: var(--crm-ui-kit-stepper-item-unvisited-label-color);
 }
 
 .button {
@@ -92,11 +96,13 @@
   background: transparent;
 
   &:focus-visible {
-    outline: var(--crm-ui-kit-stepper-focus-visible-outline-width)
-      var(--crm-ui-kit-stepper-focus-visible-outline-style)
-      var(--crm-ui-kit-stepper-focus-visible-outline-color);
-    outline-offset: var(--crm-ui-kit-stepper-focus-visible-outline-offset);
-    border-radius: var(--crm-ui-kit-stepper-focus-visible-border-radius);
+    outline: var(--crm-ui-kit-stepper-label-focus-visible-outline-width)
+      var(--crm-ui-kit-stepper-label-focus-visible-outline-style)
+      var(--crm-ui-kit-stepper-label-focus-visible-outline-color);
+    outline-offset: var(
+      --crm-ui-kit-stepper-label-focus-visible-outline-offset
+    );
+    border-radius: var(--crm-ui-kit-stepper-label-focus-visible-border-radius);
   }
 }
 
