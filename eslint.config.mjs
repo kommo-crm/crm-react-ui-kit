@@ -742,8 +742,10 @@ export default tseslint.config(
   {
     /**
      * An `expect` without `await` checks nothing and the test still passes.
+     * A playground has no `expect`, and its effects cannot await a promise.
      */
     files: ['packages/ui-kit/src/**/*.{ts,tsx}'],
+    ignores: ['**/*.e2e-playground.tsx'],
     languageOptions: {
       parserOptions: {
         projectService: true,

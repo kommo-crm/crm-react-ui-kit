@@ -51,7 +51,7 @@ const TextAreaTestItem = (props: TextAreaTestProps) => {
       textarea.setAttribute(SCROLLED_ATTRIBUTE, '');
     };
 
-    void scroll();
+    scroll();
   }, [scrollPosition]);
 
   return <TextArea {...rest} ref={textareaRef} />;
