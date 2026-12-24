@@ -8,16 +8,16 @@ import { ForkGroup, ForkGroupPrimaryTheme } from '..';
 
 interface PlaygroundProps {
   appearance: Appearance;
-  hasBadge?: boolean;
   isDisabled?: boolean;
+  isFormatted?: boolean;
   isNarrow?: boolean;
   isPadded?: boolean;
 }
 
 export const ForkGroupPlayground = ({
   appearance,
-  hasBadge,
   isDisabled,
+  isFormatted,
   isNarrow,
   isPadded,
 }: PlaygroundProps) => (
@@ -48,10 +48,12 @@ export const ForkGroupPlayground = ({
           </ForkGroup.Icon>
           <ForkGroup.Title>
             {isNarrow ? 'Configurar notificaciones' : 'Dynamic'}
-            {(isNarrow || hasBadge) && (
-              <Badge theme={BadgeNeutralTheme} data-testid="badge">
-                New
-              </Badge>
+            {isNarrow && <Badge theme={BadgeNeutralTheme}>New</Badge>}
+            {isFormatted && (
+              <>
+                {' '}
+                <u>list</u>
+              </>
             )}
           </ForkGroup.Title>
           <ForkGroup.Description>

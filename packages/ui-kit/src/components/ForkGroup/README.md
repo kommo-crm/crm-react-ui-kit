@@ -7,20 +7,18 @@ Import `ForkGroup` and `ForkGroupPrimaryTheme` from `@kommo-crm/crm-react-ui-kit
 | ForkGroup   | ul                   | Applies the required theme to all items.                                                             |
 | Item        | li containing button | Receives native button props, className and ref on the button. Set isDisabled to prevent activation. |
 | Icon        | span                 | Optional decorative graphic in a fixed-size field.                                                   |
-| Title       | span                 | Labels the action and can also contain a non-interactive badge.                                      |
+| Title       | span                 | Labels the action. Accepts text and non-interactive elements.                                        |
 | Description | span                 | Optional supporting text that wraps below the title.                                                 |
 
 Put the parts of a card in the order Icon, Title, Description.
 
 The theme is inherited through CSS. Root spacing applies to the list. Item tokens control the card, border, typography and keyboard outline. Icon, Title and Description tokens control their respective parts.
 
-Each element in Title and each run of text between elements is a separate item, and a gap separates the items. The badge stands right after the text and wraps to the start of the next line when it does not fit. Wrap formatted text in one element, otherwise the gap splits it:
+Text and elements in Title flow inline, and the consumer sets the spacing between them. For example, a badge 8px after the text:
 
 ```tsx
 <ForkGroup.Title>
-  <span>
-    Plan <strong>Pro</strong>
-  </span>
+  <span style={{ marginRight: 8 }}>Schedule a reminder</span>
   <Badge theme={BadgeNeutralTheme}>Recommended</Badge>
 </ForkGroup.Title>
 ```

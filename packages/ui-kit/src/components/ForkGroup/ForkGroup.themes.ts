@@ -17,7 +17,6 @@ export const ForkGroupPrimaryTheme = {
   '--crm-ui-kit-fork-group-icon-size': '40px',
   '--crm-ui-kit-fork-group-item-icon-spacing': '16px',
   '--crm-ui-kit-fork-group-description-spacing': '4px',
-  '--crm-ui-kit-fork-group-title-badge-spacing': '8px',
   '--crm-ui-kit-fork-group-item-font': '"PT Sans", Arial, sans-serif',
   '--crm-ui-kit-fork-group-item-font-size': '15px',
   '--crm-ui-kit-fork-group-item-line-height': '20px',
