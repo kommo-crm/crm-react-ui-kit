@@ -1,0 +1,7 @@
+.description {
+  grid-column: 2;
+  font-weight: var(--crm-ui-kit-fork-group-description-font-weight);
+}
+:where([data-fork-group-title]) ~ .description {
+  margin-block-start: var(--crm-ui-kit-fork-group-description-spacing);
+}
