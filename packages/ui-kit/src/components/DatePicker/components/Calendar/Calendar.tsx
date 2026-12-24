@@ -297,6 +297,7 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
             data-day={day}
             className={cx(
               s.day,
+              !disabled && s.available,
               (isStart || isEnd) && s.selected,
               isToday && s.today
             )}

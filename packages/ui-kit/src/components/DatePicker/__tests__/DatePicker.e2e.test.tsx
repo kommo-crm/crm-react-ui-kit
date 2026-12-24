@@ -484,6 +484,7 @@ test.describe('DatePicker', () => {
     await expect(day(21)).toBeDisabled();
 
     for (const disabled of [day(4), day(21)]) {
+      await disabled.hover({ force: true });
       await expectDay(disabled, TRANSPARENT, colors.muted, '400');
     }
 

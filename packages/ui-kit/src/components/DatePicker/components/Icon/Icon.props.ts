@@ -6,8 +6,8 @@ import type { ComponentPropsWithoutRef, ReactNode } from 'react';
  */
 export interface DatePickerIconProps extends ComponentPropsWithoutRef<'span'> {
   /**
-   * Icon to show instead of the calendar icon. An svg child takes the size of
-   * the box.
+   * Icon to show instead of the calendar icon. The element takes the size
+   * of the box.
    */
   children?: ReactNode;
 }

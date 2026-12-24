@@ -4,7 +4,7 @@
   align-items: flex-start;
   width: var(--crm-ui-kit-date-picker-button-width);
   height: var(--crm-ui-kit-date-picker-button-height);
-  gap: var(--crm-ui-kit-date-picker-button-gap);
+  gap: var(--crm-ui-kit-date-picker-button-spacing);
   padding: var(--crm-ui-kit-date-picker-button-padding);
   border-style: solid;
   border-color: var(--crm-ui-kit-date-picker-button-border-color);

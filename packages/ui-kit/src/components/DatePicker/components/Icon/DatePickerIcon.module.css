@@ -12,17 +12,11 @@
   height: var(--crm-ui-kit-date-picker-button-icon-size);
   color: var(--crm-ui-kit-date-picker-button-icon-color);
 }
-.icon > :where(svg) {
+.icon > * {
   display: block;
   width: 100%;
   height: 100%;
 }
 .empty {
-  margin-top: calc(
-    (
-        var(--crm-ui-kit-date-picker-button-empty-content-height) -
-          var(--crm-ui-kit-date-picker-button-icon-size)
-      ) /
-      2
-  );
+  margin-top: var(--crm-ui-kit-date-picker-button-empty-icon-offset);
 }

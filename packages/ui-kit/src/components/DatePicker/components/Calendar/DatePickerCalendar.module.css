@@ -5,7 +5,7 @@
   width: var(--crm-ui-kit-date-picker-calendar-width);
   height: var(--crm-ui-kit-date-picker-calendar-height);
   padding: var(--crm-ui-kit-date-picker-calendar-padding);
-  gap: var(--crm-ui-kit-date-picker-calendar-gap);
+  gap: var(--crm-ui-kit-date-picker-calendar-spacing);
   border-style: solid;
   border-width: var(--crm-ui-kit-date-picker-calendar-border-width);
   border-color: var(--crm-ui-kit-date-picker-calendar-border-color);
@@ -16,14 +16,13 @@
   border-radius: var(--crm-ui-kit-date-picker-calendar-selected-border-radius);
 }
 .caption {
-  display: grid;
-  grid-template-columns: var(--crm-ui-kit-date-picker-arrow-size) 1fr var(
-      --crm-ui-kit-date-picker-arrow-size
-    );
+  display: flex;
   height: var(--crm-ui-kit-date-picker-caption-height);
-  gap: var(--crm-ui-kit-date-picker-caption-gap);
+  gap: var(--crm-ui-kit-date-picker-caption-spacing);
 }
 .title {
+  flex: 1;
+  min-width: 0;
   font: inherit;
   font-size: var(--crm-ui-kit-date-picker-caption-font-size);
   line-height: var(--crm-ui-kit-date-picker-caption-line-height);
@@ -31,8 +30,10 @@
   text-align: center;
 }
 .arrow {
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
   padding: 0;
   border: 0;
   background: transparent;
@@ -45,9 +46,10 @@
   cursor: default;
 }
 .chevron {
+  flex: none;
   width: var(--crm-ui-kit-date-picker-arrow-icon-width);
   height: var(--crm-ui-kit-date-picker-arrow-icon-height);
-  stroke-width: var(--crm-ui-kit-date-picker-arrow-stroke-width);
+  stroke-width: var(--crm-ui-kit-date-picker-arrow-icon-stroke-width);
   overflow: visible;
 }
 .weekdays,
@@ -71,15 +73,15 @@
 }
 .in_range {
   background: var(--crm-ui-kit-date-picker-range-background-color);
-  border-radius: var(--crm-ui-kit-date-picker-range-middle-radius);
+  border-radius: var(--crm-ui-kit-date-picker-range-middle-border-radius);
 }
 .start {
-  border-radius: var(--crm-ui-kit-date-picker-range-endpoint-radius) 0 0
-    var(--crm-ui-kit-date-picker-range-endpoint-radius);
+  border-radius: var(--crm-ui-kit-date-picker-range-endpoint-border-radius) 0 0
+    var(--crm-ui-kit-date-picker-range-endpoint-border-radius);
 }
 .end {
-  border-radius: 0 var(--crm-ui-kit-date-picker-range-endpoint-radius)
-    var(--crm-ui-kit-date-picker-range-endpoint-radius) 0;
+  border-radius: 0 var(--crm-ui-kit-date-picker-range-endpoint-border-radius)
+    var(--crm-ui-kit-date-picker-range-endpoint-border-radius) 0;
 }
 .day {
   box-sizing: border-box;
@@ -101,14 +103,14 @@
 }
 .selected {
   background: var(--crm-ui-kit-date-picker-day-selected-background-color);
-  font-weight: var(--crm-ui-kit-date-picker-day-emphasis-font-weight);
+  font-weight: var(--crm-ui-kit-date-picker-day-selected-font-weight);
 }
 .today {
   color: var(--crm-ui-kit-date-picker-day-today-color);
-  font-weight: var(--crm-ui-kit-date-picker-day-emphasis-font-weight);
+  font-weight: var(--crm-ui-kit-date-picker-day-today-font-weight);
 }
 @media (hover: hover) {
-  .day:where(:enabled):hover {
-    background: var(--crm-ui-kit-date-picker-day-hovered-background-color);
+  .available:hover {
+    background: var(--crm-ui-kit-date-picker-day-hover-background-color);
   }
 }

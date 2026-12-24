@@ -222,7 +222,7 @@ const DateFormatExample = (props: DatePickerProps) => {
   const [format, setFormat] = React.useState<DatePickerFormat>('MM/DD/YYYY');
 
   return (
-    <div style={{ display: 'grid', gap: 8 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div>
         <label
           htmlFor={id}
