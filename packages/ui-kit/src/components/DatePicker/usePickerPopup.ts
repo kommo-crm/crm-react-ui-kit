@@ -113,9 +113,16 @@ export const usePickerPopup = (
     surface.current = panel;
   }, []);
 
+  /**
+   * Without a calendar of its own the content can hold another picker.
+   */
   const focusDay = useCallback(() => {
-    if (grid.current) {
-      focusActiveDay(grid.current, { preventScroll: true });
+    const target =
+      grid.current ??
+      surface.current?.querySelector<HTMLElement>('[role="grid"]');
+
+    if (target) {
+      focusActiveDay(target, { preventScroll: true });
     }
   }, []);
 

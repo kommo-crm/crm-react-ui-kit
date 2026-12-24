@@ -26,5 +26,11 @@ export const useOwnEnter = () => {
 
       isOwn.current = false;
     },
+    /**
+     * The keydown can move focus away, and its keypress never comes here.
+     */
+    handleBlur: () => {
+      isOwn.current = false;
+    },
   };
 };

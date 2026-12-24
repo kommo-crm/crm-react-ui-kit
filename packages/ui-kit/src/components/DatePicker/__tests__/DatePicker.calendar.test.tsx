@@ -393,6 +393,28 @@ describe('DatePicker.Calendar', () => {
     expect(day(14)).toHaveFocus();
   });
 
+  it('selects nothing by the Enter of a field that returns focus to a day', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+
+    render(
+      <DatePicker {...base} defaultValue="2026-10-15" onChange={onChange}>
+        <DatePicker.Calendar
+          onKeyDown={() => screen.getByRole('textbox').focus()}
+        />
+        <input aria-label="Time" onKeyDown={() => day(15).focus()} />
+      </DatePicker>
+    );
+    act(() => day(15).focus());
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('textbox')).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(day(15)).toHaveFocus();
+    expect(onChange).not.toHaveBeenCalled();
+    await user.click(day(16));
+    expect(onChange.mock.calls).toEqual([['2026-10-16']]);
+  });
+
   it('moves from the active day after a click on an unavailable day', async () => {
     const user = userEvent.setup();
 

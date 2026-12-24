@@ -127,7 +127,11 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
     const firstCell = startOfWeek(first, weekStart);
     const caption = useId();
     const { grid } = popup;
-    const { handleKeyDown: handleEnterDown, handleKeyPress } = useOwnEnter();
+    const {
+      handleKeyDown: handleEnterDown,
+      handleKeyPress,
+      handleBlur: handleEnterBlur,
+    } = useOwnEnter();
     const restoreFocus = useRef(false);
     /**
      * A month arrow is disabled at a limit, and a disabled button drops focus
@@ -342,6 +346,8 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
             }
           }}
           onBlur={(event) => {
+            handleEnterBlur();
+
             if (!event.currentTarget.contains(event.relatedTarget)) {
               restoreFocus.current = false;
             }

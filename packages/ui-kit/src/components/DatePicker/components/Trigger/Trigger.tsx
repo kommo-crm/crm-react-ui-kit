@@ -10,7 +10,7 @@ import { useOwnEnter } from '../../useOwnEnter';
 import type { DatePickerTriggerProps } from './Trigger.props';
 
 export const Trigger = forwardRef<HTMLButtonElement, DatePickerTriggerProps>(
-  ({ asChild, onClick, onKeyDown, onKeyPress, ...props }, ref) => {
+  ({ asChild, onBlur, onClick, onKeyDown, onKeyPress, ...props }, ref) => {
     const { popup } = useDatePicker('DatePicker.Trigger');
     const { setAnchor } = popup;
     const mergedRef = useMemo(
@@ -47,6 +47,10 @@ export const Trigger = forwardRef<HTMLButtonElement, DatePickerTriggerProps>(
             event.preventDefault();
             popup.request(true, true);
           }
+        }}
+        onBlur={(event) => {
+          onBlur?.(event);
+          enter.handleBlur();
         }}
         onKeyPress={(event) => {
           onKeyPress?.(event);

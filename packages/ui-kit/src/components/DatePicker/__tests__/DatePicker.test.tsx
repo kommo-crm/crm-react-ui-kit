@@ -1410,6 +1410,82 @@ describe('DatePicker', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('stays closed after Enter in its own field when the trigger opened it on keydown', async () => {
+    const user = userEvent.setup();
+
+    const Field = () => {
+      const [isOpen, setIsOpen] = React.useState(false);
+
+      return (
+        <DatePicker
+          theme={DatePickerPrimaryTheme}
+          labels={englishLabels}
+          isOpen={isOpen}
+          onOpenChange={(next) => setIsOpen(next)}
+        >
+          <DatePicker.Trigger onKeyDown={() => setIsOpen(true)}>
+            Date
+          </DatePicker.Trigger>
+          <DatePicker.Content>
+            <DatePicker.Calendar />
+            <input aria-label="Note" onKeyDown={() => setIsOpen(false)} />
+          </DatePicker.Content>
+        </DatePicker>
+      );
+    };
+
+    render(<Field />);
+    act(() => screen.getByRole('button', { name: 'Date' }).focus());
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('dialog')).toBeVisible();
+    act(() => screen.getByRole('textbox', { name: 'Note' }).focus());
+    await user.keyboard('{Enter}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Date' })).toHaveFocus();
+  });
+
+  it('runs onBlur of the consumer on DatePicker.Trigger', async () => {
+    const user = userEvent.setup();
+    const handleBlur = jest.fn();
+
+    render(<DatePicker.Trigger onBlur={handleBlur}>Date</DatePicker.Trigger>, {
+      wrapper,
+    });
+    await user.tab();
+    expect(handleBlur).not.toHaveBeenCalled();
+    await user.tab();
+    expect(handleBlur).toHaveBeenCalledTimes(1);
+  });
+
+  it('focuses the calendar of a picker inside the content and keeps Tab there', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <>
+        <DatePicker.Trigger>Open</DatePicker.Trigger>
+        <DatePicker.Content>
+          {['2026-10-06', '2026-11-16'].map((date) => (
+            <DatePicker
+              key={date}
+              theme={DatePickerPrimaryTheme}
+              labels={englishLabels}
+              defaultValue={date}
+            >
+              <DatePicker.Calendar />
+            </DatePicker>
+          ))}
+        </DatePicker.Content>
+      </>,
+      { wrapper }
+    );
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    expect(screen.getByRole('button', { name: '2026-10-06' })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('dialog')).toContainElement(
+      document.activeElement as HTMLElement
+    );
+  });
+
   it('focuses its own calendar after another grid of the content', async () => {
     const user = userEvent.setup();
 
