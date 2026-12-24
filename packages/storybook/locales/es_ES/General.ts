@@ -217,6 +217,12 @@ export default {
   'Long text': 'Texto largo',
 
   /**
+   * Pill
+   */
+  'Focus on click': 'Foco al hacer clic',
+  'Tag color': 'Color de la etiqueta',
+
+  /**
    * ForkGroup
    */
   'Create a reminder': 'Crear un recordatorio',
