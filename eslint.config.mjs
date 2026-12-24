@@ -36,6 +36,100 @@ const commentDirectives = [
 ];
 
 /**
+ * Class and object methods, constructors, getters and setters.
+ */
+const isMethod = (node) =>
+  node.parent.value === node &&
+  (node.parent.type === 'MethodDefinition' ||
+    node.parent.method ||
+    node.parent.kind === 'get' ||
+    node.parent.kind === 'set');
+
+/**
+ * Implementation of a function that has overload signatures next to it.
+ */
+const isOverloaded = (node) => {
+  const statement = node.parent.type.startsWith('Export') ? node.parent : node;
+  const siblings = statement.parent.body;
+
+  return (
+    node.type === 'FunctionDeclaration' &&
+    Array.isArray(siblings) &&
+    siblings.some((sibling) => {
+      const declaration = sibling.declaration ?? sibling;
+
+      return (
+        declaration.type === 'TSDeclareFunction' &&
+        declaration.id?.name === node.id?.name
+      );
+    })
+  );
+};
+
+const mentionsV2Marker = (comment) => comment.value.includes('@uikit-v2');
+
+/**
+ * Text of a comment without its delimiters, line by line.
+ */
+const getCommentLines = ([comment, ...rest]) => {
+  const lines =
+    comment.type === 'Line'
+      ? [comment, ...rest].map(({ value }) => value.replace(/^\s/, ''))
+      : comment.value.split('\n').map((line) => line.replace(/^\s*\*?\s?/, ''));
+
+  return lines
+    .join('\n')
+    .replace(/^\s*\n|\s+$/g, '')
+    .split('\n');
+};
+
+/**
+ * Rewrites a comment that stands on its own lines. A comment next to code needs
+ * a new place, and one next to the `@uikit-v2` marker can be a part of it, so
+ * the author moves both.
+ */
+const fixToJsdocBlock = (sourceCode, group) => {
+  const first = group[0];
+  const last = group.at(-1);
+  const firstLine = sourceCode.lines[first.loc.start.line - 1];
+  const before = firstLine.slice(0, first.loc.start.column).trim();
+  const after = sourceCode.lines[last.loc.end.line - 1]
+    .slice(last.loc.end.column)
+    .trim();
+  const isAlone = !before && !after;
+  const isJsxComment = before === '{' && after === '}';
+  const isNextToMarker = sourceCode
+    .getAllComments()
+    .some(
+      (comment) =>
+        mentionsV2Marker(comment) &&
+        comment.loc.end.line >= first.loc.start.line - 1 &&
+        comment.loc.start.line <= last.loc.end.line + 1
+    );
+  const lines = getCommentLines(group);
+  const text = lines.join('\n');
+
+  if (
+    (!isAlone && !isJsxComment) ||
+    isNextToMarker ||
+    !text ||
+    text.includes('*/')
+  ) {
+    return null;
+  }
+
+  const indent = firstLine.match(/^\s*/)[0];
+  const block = [
+    '/**',
+    ...lines.map((line) => `${indent} * ${line}`.trimEnd()),
+    `${indent} */`,
+  ].join('\n');
+
+  return (fixer) =>
+    fixer.replaceTextRange([first.range[0], last.range[1]], block);
+};
+
+/**
  * @type {import{"eslint"}.Linter.FlatConfig[]}
  */
 export default tseslint.config(
@@ -576,14 +670,17 @@ export default tseslint.config(
       'jsx-a11y/label-has-associated-control': WARN_UNTIL_FIXED,
       'jsx-a11y/no-noninteractive-element-interactions': WARN_UNTIL_FIXED,
       'jsx-a11y/no-noninteractive-tabindex': WARN_UNTIL_FIXED,
-      'jsx-a11y/no-redundant-roles': WARN_UNTIL_FIXED,
+      /**
+       * `DropdownList` sets the role of its `ul` explicitly.
+       */
+      'jsx-a11y/no-redundant-roles': ['error', { ul: ['list'] }],
       'jsx-a11y/no-static-element-interactions': WARN_UNTIL_FIXED,
     },
   },
   {
     files: ['**/*.{ts,tsx}'],
     rules: {
-      'react-hooks/rules-of-hooks': WARN_UNTIL_FIXED,
+      'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': WARN_UNTIL_FIXED,
       'import/no-cycle': WARN_UNTIL_FIXED,
       '@typescript-eslint/no-explicit-any': WARN_UNTIL_FIXED,
@@ -645,15 +742,17 @@ export default tseslint.config(
   {
     /**
      * An `expect` without `await` checks nothing and the test still passes.
+     * A playground has no `expect`, and its effects cannot await a promise.
      */
     files: ['packages/ui-kit/src/**/*.{ts,tsx}'],
+    ignores: ['**/*.e2e-playground.tsx'],
     languageOptions: {
       parserOptions: {
         projectService: true,
         tsconfigRootDir: import.meta.dirname,
       },
     },
-    rules: { '@typescript-eslint/no-floating-promises': WARN_UNTIL_FIXED },
+    rules: { '@typescript-eslint/no-floating-promises': 'error' },
   },
   {
     files: ['packages/ui-kit/src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
@@ -668,15 +767,7 @@ export default tseslint.config(
             },
             create: (context) => ({
               'FunctionDeclaration, FunctionExpression': (node) => {
-                const { parent } = node;
-
-                if (
-                  parent.value === node &&
-                  ((parent.type === 'MethodDefinition' &&
-                    parent.kind === 'constructor') ||
-                    parent.kind === 'get' ||
-                    parent.kind === 'set')
-                ) {
+                if (node.generator || isMethod(node) || isOverloaded(node)) {
                   return;
                 }
 
@@ -709,15 +800,18 @@ export default tseslint.config(
           'jsdoc-block': {
             meta: {
               type: 'layout',
+              fixable: 'code',
               schema: [],
               messages: {
                 useBlock: 'Use a multi-line JSDoc comment.',
-                markerInJsdoc:
+                markerFormat:
                   'Write the marker as `// @uikit-v2 Issue: #N`: JSDoc is published in the prop docs.',
               },
             },
             create: (context) => ({
               Program: () => {
+                const groups = [];
+
                 for (const comment of context.sourceCode.getAllComments()) {
                   if (comment.type !== 'Line' && comment.type !== 'Block') {
                     continue;
@@ -729,7 +823,7 @@ export default tseslint.config(
                   ) {
                     context.report({
                       loc: comment.loc,
-                      messageId: 'markerInJsdoc',
+                      messageId: 'markerFormat',
                     });
                     continue;
                   }
@@ -752,7 +846,38 @@ export default tseslint.config(
                     continue;
                   }
 
-                  context.report({ loc: comment.loc, messageId: 'useBlock' });
+                  if (/^@uikit-v2\b/.test(value)) {
+                    context.report({
+                      loc: comment.loc,
+                      messageId: 'markerFormat',
+                    });
+                    continue;
+                  }
+
+                  const group = groups.at(-1);
+                  const previous = group?.at(-1);
+
+                  if (
+                    previous?.type === 'Line' &&
+                    comment.type === 'Line' &&
+                    previous.loc.start.line === comment.loc.start.line - 1 &&
+                    previous.loc.start.column === comment.loc.start.column
+                  ) {
+                    group.push(comment);
+                  } else {
+                    groups.push([comment]);
+                  }
+                }
+
+                for (const group of groups) {
+                  context.report({
+                    loc: {
+                      start: group[0].loc.start,
+                      end: group.at(-1).loc.end,
+                    },
+                    messageId: 'useBlock',
+                    fix: fixToJsdocBlock(context.sourceCode, group),
+                  });
                 }
               },
             }),
