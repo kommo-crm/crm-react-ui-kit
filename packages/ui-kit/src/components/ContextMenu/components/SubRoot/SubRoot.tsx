@@ -20,7 +20,7 @@ import { ContextMenuSubRootProps } from './SubRoot.props';
 
 const DISPLAY_NAME = 'ContextMenu.__experimental_SubRoot';
 
-export const __experimental_SubRoot = (props: ContextMenuSubRootProps) => {
+const SubRoot = (props: ContextMenuSubRootProps) => {
   const {
     children,
     isDefaultOpen,
@@ -109,7 +109,9 @@ export const __experimental_SubRoot = (props: ContextMenuSubRootProps) => {
   );
 };
 
-__experimental_SubRoot.displayName = DISPLAY_NAME;
+SubRoot.displayName = DISPLAY_NAME;
 
-__experimental_SubRoot.Trigger = Trigger;
-__experimental_SubRoot.Content = Content;
+SubRoot.Trigger = Trigger;
+SubRoot.Content = Content;
+
+export { SubRoot as __experimental_SubRoot };
