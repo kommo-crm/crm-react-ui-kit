@@ -97,7 +97,9 @@
   --crm-ui-kit-color-big-stone: #182a39;
 
   --crm-ui-kit-palette-text-primary: var(--crm-ui-kit-color-onyx);
-  --crm-ui-kit-palette-select-error-text: var(--crm-ui-kit-color-flush-mahogany);
+  --crm-ui-kit-palette-select-error-color: var(
+    --crm-ui-kit-color-flush-mahogany
+  );
   --crm-ui-kit-palette-text-secondary-light: var(
     --crm-ui-kit-color-spanish-gray
   );
@@ -257,7 +259,7 @@
   );
 
   --crm-ui-kit-palette-text-primary: var(--crm-ui-kit-color-anti-flash-white);
-  --crm-ui-kit-palette-select-error-text: var(--crm-ui-kit-color-error);
+  --crm-ui-kit-palette-select-error-color: var(--crm-ui-kit-color-error);
   --crm-ui-kit-palette-text-secondary-light: var(
     --crm-ui-kit-color-shadow-blue
   );
