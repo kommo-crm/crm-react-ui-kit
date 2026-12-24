@@ -23,6 +23,7 @@ import {
   startOfWeek,
   todayKey,
 } from '../../dates';
+import { useOwnEnter } from '../../useOwnEnter';
 
 import type { DatePickerCalendarProps } from './Calendar.props';
 import { focusActiveDay } from './focusActiveDay';
@@ -125,7 +126,8 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
     const first = active.slice(0, 7) + '-01';
     const firstCell = startOfWeek(first, weekStart);
     const caption = useId();
-    const grid = useRef<HTMLDivElement>(null);
+    const { grid } = popup;
+    const { handleKeyDown: handleEnterDown, handleKeyPress } = useOwnEnter();
     const restoreFocus = useRef(false);
     /**
      * A month arrow is disabled at a limit, and a disabled button drops focus
@@ -163,7 +165,14 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
       if (container && (restoreFocus.current || isArrowLost)) {
         focusActiveDay(container);
       }
-    }, [active, weekStart, hasAvailableDates, hasPreviousMonth, hasNextMonth]);
+    }, [
+      grid,
+      active,
+      weekStart,
+      hasAvailableDates,
+      hasPreviousMonth,
+      hasNextMonth,
+    ]);
 
     const select = (day: string) => {
       setCursor(day);
@@ -186,17 +195,9 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
     };
 
     const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+      handleEnterDown(event);
+
       if (event.defaultPrevented) {
-        return;
-      }
-
-      if (event.repeat && event.key === KeyboardKey.ENTER) {
-        /**
-         * Ignores auto-repeat: the first press already opened the popup or
-         * selected a day, and the repeats would select the focused day again.
-         */
-        event.preventDefault();
-
         return;
       }
 
@@ -346,6 +347,7 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
             }
           }}
           onKeyDown={handleKeyDown}
+          onKeyPress={handleKeyPress}
           tabIndex={-1}
           role="grid"
           ref={grid}

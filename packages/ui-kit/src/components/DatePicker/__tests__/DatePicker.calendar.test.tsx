@@ -139,7 +139,9 @@ describe('DatePicker.Calendar', () => {
   it.each([
     ['minDate is later than maxDate', { minDate: '2026-11-15' }],
     ['minDate is impossible', { minDate: '2026-02-30' }],
+    ['maxDate is impossible', { maxDate: '2026-02-30' }],
     ['maxRangeDays is below one', { maxRangeDays: 0 }],
+    ['maxRangeDays is fractional', { maxRangeDays: 1.5 }],
   ])('has no selectable day when %s', (_, limits) => {
     const view = (props: object) => (
       <DatePicker {...base} {...bounds} mode="range" {...props}>
@@ -182,6 +184,36 @@ describe('DatePicker.Calendar', () => {
       start: '2026-10-15',
       end: '2026-10-15',
     });
+  });
+
+  it.each([
+    ['moves maxDate before it', { maxDate: '2026-10-08' }],
+    ['leaves no day to select', { minDate: '2026-11-15' }],
+  ])('drops the first day of a range when the owner %s', async (_, limits) => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+    const view = (props: object) => (
+      <DatePicker
+        {...base}
+        {...bounds}
+        mode="range"
+        onChange={onChange}
+        {...props}
+      >
+        <DatePicker.Calendar defaultVisibleDate="2026-10-10" />
+      </DatePicker>
+    );
+    const { rerender } = render(view({}));
+
+    await user.click(day(10));
+    rerender(view(limits));
+    rerender(view({}));
+    await user.click(day(15));
+    expect(onChange).not.toHaveBeenCalled();
+    await user.click(day(16));
+    expect(onChange.mock.calls).toEqual([
+      [{ start: '2026-10-15', end: '2026-10-16' }],
+    ]);
   });
 
   it('counts the range limit in calendar days across months and years', async () => {
@@ -249,14 +281,18 @@ describe('DatePicker.Calendar', () => {
 
     expect(screen.getByRole('button', { name: 'Period' })).toBeVisible();
     expect(screen.queryAllByRole('gridcell', { selected: true })).toEqual([]);
-    rerender(view({ value: range, weekStart: 7 }, { format: 'D MMM' }));
+
+    for (const weekStart of [7, -1, 1.5]) {
+      rerender(view({ value: range, weekStart }, { format: 'D MMM' }));
+      expect(
+        screen.getByText('Mo').parentElement?.firstChild
+      ).toHaveTextContent('Mo');
+    }
+
     expect(
       screen.getByRole('button', { name: 'Period 06.10.2026 - 10.10.2026' })
     ).toBeVisible();
     expect(screen.getAllByRole('gridcell', { selected: true })).toHaveLength(5);
-    expect(screen.getByText('Mo').parentElement?.firstChild).toHaveTextContent(
-      'Mo'
-    );
   });
 
   it('uses the configured week for Home and End', async () => {

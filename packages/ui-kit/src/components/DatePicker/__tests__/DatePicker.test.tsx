@@ -132,6 +132,8 @@ describe('DatePicker', () => {
     await user.keyboard('{Alt>}{ArrowDown}{/Alt}');
     expect(screen.queryByRole('dialog')).toBeNull();
     handleKeyDown.mockReset();
+    await user.keyboard('{ArrowDown}');
+    expect(screen.queryByRole('dialog')).toBeNull();
     await user.keyboard('{Alt>}{ArrowDown}{/Alt}');
     expect(handleKeyDown).toHaveBeenCalled();
     expect(screen.getByRole('dialog')).toContainElement(
@@ -275,6 +277,14 @@ describe('DatePicker', () => {
     expect(
       screen.getByRole('button', { name: '2027-01-01' }).parentElement
     ).toHaveAttribute('aria-selected', 'true');
+    expect(
+      screen.getByRole('button', { name: '2026-12-31' }).parentElement
+    ).toHaveAttribute('aria-selected', 'false');
+  });
+
+  it('hides the icon from screen readers', () => {
+    render(<DatePicker.Icon data-testid="icon" />, { wrapper });
+    expect(screen.getByTestId('icon')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('keeps two pickers with the same date apart', async () => {
@@ -301,7 +311,11 @@ describe('DatePicker', () => {
     const first = screen.getByRole('button', { name: 'First' });
     const second = screen.getByRole('button', { name: 'Second' });
 
+    expect(first).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(first).toHaveAttribute('aria-expanded', 'false');
+    expect(first).not.toHaveAttribute('aria-controls');
     await user.click(first);
+    expect(first).toHaveAttribute('aria-expanded', 'true');
     expect(first).toHaveAttribute(
       'aria-controls',
       screen.getByRole('dialog', { name: 'First calendar' }).id
@@ -399,6 +413,11 @@ describe('DatePicker', () => {
     expect(screen.getByRole('textbox', { name: 'Note' })).toHaveFocus();
     expect(handleKeyDown).toHaveBeenCalledTimes(1);
     rerender(field(false));
+    handleKeyDown.mockImplementationOnce((event: React.KeyboardEvent) =>
+      event.preventDefault()
+    );
+    await user.tab();
+    expect(screen.getByRole('textbox', { name: 'Note' })).toHaveFocus();
     await user.tab();
     expect(screen.queryByRole('dialog')).toBeNull();
   });
@@ -632,7 +651,14 @@ describe('DatePicker', () => {
     );
     const grid = within(screen.getByRole('grid'));
 
+    const selected = () =>
+      grid
+        .getAllByRole('gridcell', { selected: true })
+        .map((cell) => cell.textContent);
+
+    expect(selected()).toEqual(['1', '2']);
     await user.click(grid.getByRole('button', { name: '2024-02-20' }));
+    expect(selected()).toEqual(['20']);
     expect(onChange).not.toHaveBeenCalled();
     await user.click(grid.getByRole('button', { name: '2024-02-15' }));
     expect(onChange.mock.calls).toEqual([
@@ -641,9 +667,12 @@ describe('DatePicker', () => {
     expect(
       screen.getByRole('button', { name: 'Period' })
     ).toHaveAccessibleDescription('01.02.2024 - 02.02.2024');
+    expect(selected()).toEqual(['1', '2']);
+    await user.click(grid.getByRole('button', { name: '2024-02-12' }));
+    expect(onChange).toHaveBeenCalledTimes(1);
   });
 
-  it('formats valid dates, keeps the field empty for invalid values and ignores typing', async () => {
+  it('formats valid dates, keeps the field empty for invalid values and ignores typing and pasting', async () => {
     const user = userEvent.setup();
     const onChange = jest.fn();
     const field = (
@@ -682,6 +711,7 @@ describe('DatePicker', () => {
 
     button.focus();
     await user.keyboard('abc123');
+    await user.paste('12.10.2026');
     expect(onChange).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: '2024-02-12' }));
     expect(onChange.mock.calls).toEqual([['2024-02-12']]);
@@ -747,6 +777,9 @@ describe('DatePicker', () => {
     screen.getByRole('button', { name: '2024-01-31' }).focus();
     await user.keyboard('{PageDown}');
     expect(screen.getByRole('button', { name: '2024-02-29' })).toHaveFocus();
+    expect(
+      screen.getByRole('grid').querySelectorAll('[tabindex="0"]')
+    ).toHaveLength(1);
     await user.keyboard('{ArrowRight}{Enter}');
     expect(
       screen.getByRole('button', { name: 'Day' })
@@ -1020,9 +1053,9 @@ describe('DatePicker', () => {
     /**
      * Selecting the text past the edge of the popup clicks the page.
      */
+    await user.keyboard('{Enter}');
     fireEvent.pointerDown(note);
     fireEvent.click(document.body, { detail: 1 });
-    await user.keyboard('{Enter}');
     rerender(field(true, true));
     expect(document.body).toHaveFocus();
     /**
@@ -1166,7 +1199,7 @@ describe('DatePicker', () => {
     expect(screen.getByRole('button', { name: '16.10.2026' })).toHaveFocus();
   });
 
-  it('closes on Tab from a radio group and stays open before other last controls', async () => {
+  it('closes on Tab from a radio group and stays open before other controls', async () => {
     const user = userEvent.setup();
     const field = (content: React.ReactNode) => (
       <DatePicker
@@ -1201,6 +1234,12 @@ describe('DatePicker', () => {
     expect(trigger).toHaveFocus();
 
     for (const content of [
+      <a key="link" href="#more">
+        More
+      </a>,
+      <select key="select" />,
+      <textarea key="textarea" />,
+      <div key="focusable" role="button" tabIndex={0} />,
       <details key="details">
         <summary>More</summary>
       </details>,
@@ -1216,6 +1255,238 @@ describe('DatePicker', () => {
       expect(screen.getByRole('dialog')).toBeVisible();
       await user.keyboard('{Escape}');
     }
+
+    for (const content of [
+      <div key="hidden" hidden>
+        <button type="button">Hidden</button>
+      </div>,
+      <div key="inert" ref={(node) => node?.setAttribute('inert', '')}>
+        <button type="button">Inert</button>
+      </div>,
+      <div key="unreachable" tabIndex={-1} />,
+    ]) {
+      rerender(field(content));
+      await user.click(trigger);
+      fireEvent.keyDown(screen.getByRole('button', { name: '2026-10-15' }), {
+        key: 'Tab',
+      });
+      expect(screen.queryByRole('dialog')).toBeNull();
+    }
+  });
+
+  it.each([
+    ['another name', <input key="b" type="radio" name="period" />],
+    [
+      'another form',
+      <form key="b">
+        <input type="radio" name="preset" />
+      </form>,
+    ],
+  ])('stays open on Tab before a radio button with %s', (_, next) => {
+    render(
+      <DatePicker.Content>
+        <DatePicker.Calendar />
+        <input type="radio" name="preset" aria-label="Week" />
+        {next}
+      </DatePicker.Content>,
+      { wrapper: openWrapper }
+    );
+    const week = screen.getByRole('radio', { name: 'Week' });
+
+    act(() => week.focus());
+    fireEvent.keyDown(week, { key: 'Tab' });
+    expect(screen.getByRole('dialog')).toBeVisible();
+  });
+
+  it('stays open on Tab between radio buttons without a name', () => {
+    render(
+      <DatePicker.Content>
+        <DatePicker.Calendar />
+        <input type="radio" aria-label="Week" />
+        <input type="radio" aria-label="Month" />
+      </DatePicker.Content>,
+      { wrapper: openWrapper }
+    );
+    const week = screen.getByRole('radio', { name: 'Week' });
+
+    act(() => week.focus());
+    fireEvent.keyDown(week, { key: 'Tab' });
+    expect(screen.getByRole('dialog')).toBeVisible();
+  });
+
+  it('closes when Tab in the popup moves focus out in the order of the browser', () => {
+    render(
+      <>
+        <DatePicker.Content>
+          <DatePicker.Calendar />
+          <input aria-label="Note" />
+        </DatePicker.Content>
+        <button type="button">After</button>
+      </>,
+      { wrapper: openWrapper }
+    );
+    const note = screen.getByRole('textbox', { name: 'Note' });
+    const day = document.querySelector<HTMLElement>(
+      '[tabindex="0"][data-day]'
+    )!;
+    const after = screen.getByRole('button', { name: 'After' });
+
+    /**
+     * Focus moves by code after the key is released.
+     */
+    act(() => day.focus());
+    fireEvent.keyDown(day, { key: 'Tab' });
+    fireEvent.keyUp(day, { key: 'Tab' });
+    act(() => after.focus());
+    expect(screen.getByRole('dialog')).toBeVisible();
+
+    act(() => day.focus());
+    fireEvent.keyDown(day, { key: 'Tab' });
+    act(() => note.focus());
+    expect(screen.getByRole('dialog')).toBeVisible();
+
+    act(() => day.focus());
+    fireEvent.keyDown(day, { key: 'Tab' });
+    act(() => after.focus());
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(after).toHaveFocus();
+  });
+
+  it('does not submit the form around the trigger', async () => {
+    const user = userEvent.setup();
+    const handleSubmit = jest.fn((event: React.FormEvent) =>
+      event.preventDefault()
+    );
+
+    render(
+      <form onSubmit={handleSubmit}>
+        <DatePicker.Trigger>Date</DatePicker.Trigger>
+        <DatePicker.Button>Field</DatePicker.Button>
+        <button>Submit</button>
+      </form>,
+      { wrapper }
+    );
+    await user.click(screen.getByRole('button', { name: 'Date' }));
+    await user.click(screen.getByRole('button', { name: 'Field' }));
+    expect(handleSubmit).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Submit' }));
+    expect(handleSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it('selects nothing by the Enter that opens the popup on its keydown', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+
+    const Field = () => {
+      const [isOpen, setIsOpen] = React.useState(false);
+
+      return (
+        <>
+          <DatePicker
+            theme={DatePickerPrimaryTheme}
+            labels={englishLabels}
+            defaultValue="2026-10-15"
+            onChange={onChange}
+            isOpen={isOpen}
+            onOpenChange={(next) => setIsOpen(next)}
+          >
+            <DatePicker.Trigger>Date</DatePicker.Trigger>
+            <DatePicker.Content>
+              <DatePicker.Calendar />
+            </DatePicker.Content>
+          </DatePicker>
+          <input aria-label="Note" onKeyDown={() => setIsOpen(true)} />
+        </>
+      );
+    };
+
+    render(<Field />);
+    act(() => screen.getByRole('textbox', { name: 'Note' }).focus());
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: '2026-10-15' })).toHaveFocus();
+    expect(onChange).not.toHaveBeenCalled();
+    await user.keyboard('{Enter}');
+    expect(onChange.mock.calls).toEqual([['2026-10-15']]);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('focuses its own calendar after another grid of the content', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <>
+        <DatePicker.Trigger>Open</DatePicker.Trigger>
+        <DatePicker.Content>
+          <div role="grid" aria-label="Presets" />
+          <DatePicker.Calendar />
+        </DatePicker.Content>
+      </>,
+      { wrapper }
+    );
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    expect(screen.getByRole('button', { name: '2024-02-29' })).toHaveFocus();
+  });
+
+  it('drops the started range of an inline picker inside the popup of another one on Escape', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <DatePicker.Content>
+        <DatePicker
+          mode="range"
+          theme={DatePickerPrimaryTheme}
+          labels={englishLabels}
+        >
+          <DatePicker.Calendar defaultVisibleDate="2026-10-06" />
+        </DatePicker>
+      </DatePicker.Content>,
+      { wrapper: openWrapper }
+    );
+    await user.click(screen.getByRole('button', { name: '2026-10-06' }));
+    expect(screen.getAllByRole('gridcell', { selected: true })).toHaveLength(1);
+    await user.keyboard('{Escape}');
+    expect(screen.queryAllByRole('gridcell', { selected: true })).toEqual([]);
+    expect(screen.getByRole('dialog')).toBeVisible();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('stays uncontrolled when value and isOpen appear after mounting', async () => {
+    const user = userEvent.setup();
+    const field = (props: { value?: string; isOpen?: boolean }) => (
+      <DatePicker
+        theme={DatePickerPrimaryTheme}
+        labels={englishLabels}
+        defaultValue="2026-10-15"
+        {...props}
+      >
+        <DatePicker.Trigger>
+          <DatePicker.Value />
+        </DatePicker.Trigger>
+        <DatePicker.Content>
+          <DatePicker.Calendar />
+        </DatePicker.Content>
+      </DatePicker>
+    );
+    const { rerender } = render(field({}));
+
+    rerender(field({ value: '2026-10-20', isOpen: true }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await user.click(screen.getByRole('button', { name: '15.10.2026' }));
+    await user.click(screen.getByRole('button', { name: '2026-10-16' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('button', { name: '16.10.2026' })).toBeVisible();
+  });
+
+  it('raises the popup by the style of the application', () => {
+    render(
+      <DatePicker.Content style={{ zIndex: 1100 }}>{null}</DatePicker.Content>,
+      { wrapper: openWrapper }
+    );
+    expect(screen.getByRole('dialog')).toHaveStyle({
+      position: 'fixed',
+      zIndex: 1100,
+    });
   });
 
   it('describes the field with the date only when another text names it', () => {
@@ -1254,7 +1525,9 @@ describe('DatePicker', () => {
     }
   });
 
-  it('leaves the grid cells after the last supported date empty', () => {
+  it('leaves the grid cells after the last supported date empty and stops at it', async () => {
+    const user = userEvent.setup();
+
     render(
       <DatePicker
         theme={DatePickerPrimaryTheme}
@@ -1276,6 +1549,9 @@ describe('DatePicker', () => {
     expect(
       screen.getByRole('button', { name: 'Previous month' })
     ).toBeEnabled();
+    screen.getByRole('button', { name: '9999-12-30' }).focus();
+    await user.keyboard('{ArrowRight}{ArrowRight}');
+    expect(screen.getByRole('button', { name: '9999-12-31' })).toHaveFocus();
   });
 
   it('stops at the first supported month', async () => {

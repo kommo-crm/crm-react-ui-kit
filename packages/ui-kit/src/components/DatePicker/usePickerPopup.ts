@@ -2,7 +2,6 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   useCallback,
   useEffect,
-  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -72,14 +71,6 @@ const leavesPopup = (
   );
 };
 
-const focusDay = (surface: HTMLDivElement | null) => {
-  const grid = surface?.querySelector<HTMLElement>('[role="grid"]');
-
-  if (grid) {
-    focusActiveDay(grid, { preventScroll: true });
-  }
-};
-
 export const usePickerPopup = (
   isOpen: boolean | undefined,
   isDefaultOpen: boolean,
@@ -88,10 +79,13 @@ export const usePickerPopup = (
   const [localOpen, setLocalOpen] = useState(isDefaultOpen);
   const controlled = useRef(isOpen !== undefined).current;
   const open = controlled ? Boolean(isOpen) : localOpen;
-  const defaultId = useId();
   const [id, setId] = useState<string | null>(null);
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   const surface = useRef<HTMLDivElement | null>(null);
+  /**
+   * Grid of the calendar in this root.
+   */
+  const grid = useRef<HTMLDivElement>(null);
   const focusOnClose = useRef(false);
   const focusedPanel = useRef<HTMLDivElement | null>(null);
 
@@ -119,6 +113,12 @@ export const usePickerPopup = (
     surface.current = panel;
   }, []);
 
+  const focusDay = useCallback(() => {
+    if (grid.current) {
+      focusActiveDay(grid.current, { preventScroll: true });
+    }
+  }, []);
+
   const request = useCallback(
     (next: boolean, focus = false) => {
       if (id === null) {
@@ -127,7 +127,7 @@ export const usePickerPopup = (
 
       if (open === next) {
         if (next && focus) {
-          focusDay(surface.current);
+          focusDay();
         }
 
         return;
@@ -141,7 +141,7 @@ export const usePickerPopup = (
 
       onOpenChange?.(next);
     },
-    [id, open, controlled, onOpenChange]
+    [id, open, controlled, onOpenChange, focusDay]
   );
 
   useLayoutEffect(() => {
@@ -152,7 +152,7 @@ export const usePickerPopup = (
        */
       if (focusedPanel.current !== surface.current) {
         focusedPanel.current = surface.current;
-        focusDay(surface.current);
+        focusDay();
       }
 
       return;
@@ -181,12 +181,13 @@ export const usePickerPopup = (
 
       focusOnClose.current = false;
     }
-  }, [open, anchor]);
+  }, [open, anchor, focusDay]);
 
   /**
    * A click outside cancels the return of focus. The window gets the click
    * before React does, so `DatePicker.Content` marks a click inside after it,
-   * also when it comes from a portal of the content.
+   * also when it comes from a portal of the content. A click on a parent of the
+   * panel does not count: a press that starts inside and ends outside gives it.
    */
   useEffect(() => {
     const view = open ? anchor?.ownerDocument.defaultView : null;
@@ -195,8 +196,10 @@ export const usePickerPopup = (
       return;
     }
 
-    const markOutside = () => {
-      focusOnClose.current = false;
+    const markOutside = (event: MouseEvent) => {
+      if (!(event.target as Node).contains(surface.current)) {
+        focusOnClose.current = false;
+      }
     };
 
     view.addEventListener('click', markOutside, true);
@@ -294,10 +297,10 @@ export const usePickerPopup = (
   return {
     id,
     open,
-    defaultId,
     setId,
     anchor,
     setAnchor,
+    grid,
     setSurface,
     markInside,
     request,

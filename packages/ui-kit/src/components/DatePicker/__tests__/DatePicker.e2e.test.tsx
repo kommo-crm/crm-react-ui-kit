@@ -710,6 +710,21 @@ test.describe('DatePicker', () => {
     await expect(dialog).toBeVisible();
   });
 
+  test('selects nothing by the Enter of another field that opens the popup', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(<SavingPicker appearance={appearance} />);
+    const day = page.getByRole('dialog').locator('[data-day][tabindex="0"]');
+
+    await page.getByRole('textbox', { name: 'Search' }).press('Enter');
+    await expect(day).toBeFocused();
+    await day.press('Enter');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Due date' })).toBeFocused();
+  });
+
   test('keeps the field, caption and weekday typography under a global span rule', async ({
     mount,
     page,
@@ -742,6 +757,10 @@ test.describe('DatePicker', () => {
       await expect(text).toHaveCSS('font-weight', '400');
       await expect(text).toHaveCSS('font-style', 'normal');
       await expect(text).not.toHaveCSS('font-family', 'serif');
+    }
+
+    for (const part of [field, page.getByRole('dialog')]) {
+      await expect(part).toHaveCSS('font-family', /PT Sans.*Arial/);
     }
   });
 
@@ -935,7 +954,8 @@ test.describe('DatePicker', () => {
 
   test.describe('daylight saving time', () => {
     /**
-     * Midnight of September 6, 2026 does not exist in this time zone.
+     * Midnight of September 6, 2026 does not exist in this time zone. The
+     * fixed time is the evening of that day, already September 7 in UTC.
      */
     test.use({ timezoneId: 'America/Santiago' });
 
@@ -944,7 +964,7 @@ test.describe('DatePicker', () => {
       page,
       appearance,
     }) => {
-      await page.clock.setFixedTime(new Date('2026-09-06T15:00:00Z'));
+      await page.clock.setFixedTime(new Date('2026-09-07T01:00:00Z'));
       await mount(
         <DatePickerPlayground isRange={false} isEmpty appearance={appearance} />
       );

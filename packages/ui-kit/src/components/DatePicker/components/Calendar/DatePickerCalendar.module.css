@@ -41,6 +41,9 @@
   height: var(--crm-ui-kit-date-picker-arrow-size);
   cursor: pointer;
 }
+.arrow:disabled {
+  cursor: default;
+}
 .chevron {
   width: var(--crm-ui-kit-date-picker-arrow-icon-width);
   height: var(--crm-ui-kit-date-picker-arrow-icon-height);

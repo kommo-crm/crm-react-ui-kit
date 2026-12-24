@@ -1,4 +1,4 @@
-import React, { forwardRef, useLayoutEffect, useMemo } from 'react';
+import React, { forwardRef, useId, useLayoutEffect, useMemo } from 'react';
 import cx from 'classnames';
 
 import { Popup } from '@ui-kit/components/Popup';
@@ -24,16 +24,9 @@ export const Content = forwardRef<HTMLDivElement, DatePickerContentProps>(
     ref
   ) => {
     const { popup, themeClass } = useDatePicker('DatePicker.Content');
-    const {
-      anchor,
-      open,
-      request,
-      setId,
-      defaultId,
-      setSurface,
-      markInside,
-      leaveByTab,
-    } = popup;
+    const { anchor, open, request, setId, setSurface, markInside, leaveByTab } =
+      popup;
+    const defaultId = useId();
     const mergedRef = useMemo(
       () => mergeRefs<HTMLDivElement>(setSurface, ref),
       [setSurface, ref]

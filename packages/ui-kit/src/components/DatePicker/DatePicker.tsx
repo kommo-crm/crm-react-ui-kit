@@ -3,7 +3,7 @@ import cx from 'classnames';
 
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 
-import { DatePickerProvider } from './DatePicker.context';
+import { DatePickerProvider, InDatePickerContent } from './DatePicker.context';
 import type {
   DatePickerProps,
   DatePickerRange,
@@ -115,7 +115,12 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
         ref={ref}
         className={cx(s.date_picker, themeClass, className)}
       >
-        {children}
+        {/**
+         * A picker inside the content of another one is not in its own popup.
+         */}
+        <InDatePickerContent.Provider value={false}>
+          {children}
+        </InDatePickerContent.Provider>
       </div>
     </DatePickerProvider>
   );

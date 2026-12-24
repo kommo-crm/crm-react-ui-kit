@@ -154,7 +154,7 @@ export const SavingPicker = ({
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
     if (event.key === 'Enter') {
-      setIsOpen(false);
+      setIsOpen(!isOpen);
     }
   };
 
@@ -177,6 +177,7 @@ export const SavingPicker = ({
               <input aria-label="Note" onKeyDown={handleKeyDown} />
             </DatePicker.Content>
           </DatePicker>
+          <input aria-label="Search" onKeyDown={handleKeyDown} />
           {isOpen && (
             <button
               type="button"
