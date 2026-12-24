@@ -130,7 +130,7 @@ The theme object must be a stable reference (a module-level constant or a `useMe
 | `--crm-ui-kit-search-border-color`      | `var(--crm-ui-kit-palette-border-default)`       | Line under the field                   |
 | `--crm-ui-kit-search-height`            | `36px`                                           | Root, without the line under the field |
 | `--crm-ui-kit-search-padding`           | `8px`                                            | Root                                   |
-| `--crm-ui-kit-search-gap`               | `8px`                                            | Between `Icon`, `Input` and `Clear`    |
+| `--crm-ui-kit-search-spacing`           | `8px`                                            | Between `Icon`, `Input` and `Clear`    |
 | `--crm-ui-kit-search-icon-size`         | `20px`                                           | `Icon` and `Clear`                     |
 | `--crm-ui-kit-search-font`              | `PT Sans`                                        | `Input`                                |
 | `--crm-ui-kit-search-font-size`         | `var(--crm-ui-kit-base-font-size)`               | `Input`                                |

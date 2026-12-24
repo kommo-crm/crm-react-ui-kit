@@ -11,7 +11,7 @@ type SearchThemeKey =
   | '--crm-ui-kit-search-border-color'
   | '--crm-ui-kit-search-height'
   | '--crm-ui-kit-search-padding'
-  | '--crm-ui-kit-search-gap'
+  | '--crm-ui-kit-search-spacing'
   | '--crm-ui-kit-search-icon-size'
   | '--crm-ui-kit-search-font'
   | '--crm-ui-kit-search-font-size'
@@ -34,7 +34,7 @@ export const SearchPrimaryTheme: SearchThemeType = {
     'var(--crm-ui-kit-palette-border-default)',
   '--crm-ui-kit-search-height': '36px',
   '--crm-ui-kit-search-padding': '8px',
-  '--crm-ui-kit-search-gap': '8px',
+  '--crm-ui-kit-search-spacing': '8px',
   '--crm-ui-kit-search-icon-size': '20px',
   '--crm-ui-kit-search-font': 'PT Sans',
   '--crm-ui-kit-search-font-size': 'var(--crm-ui-kit-base-font-size)',
