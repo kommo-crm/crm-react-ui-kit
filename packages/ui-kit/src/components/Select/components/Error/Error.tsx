@@ -13,7 +13,9 @@ import { type SelectStatusThemeType } from '../Status';
 
 import { SelectErrorProps } from './Error.props';
 
-import s from '../Status/SelectStatusRow.module.css';
+import rowStyles from '../Status/SelectStatusRow.module.css';
+
+import s from './SelectError.module.css';
 
 /**
  * While mounted, hides the options and shows its row where it is placed.
@@ -38,7 +40,7 @@ export const SelectError = forwardRef<HTMLDivElement, SelectErrorProps>(
     return (
       <div
         ref={ref}
-        className={cx(s.row, themeClassName, className)}
+        className={cx(rowStyles.row, s.error, themeClassName, className)}
         {...rest}
         role="alert"
       >

@@ -23,7 +23,7 @@ import {
 
 import { type SelectItem } from '../Select.types';
 import { SelectRootTheme } from '../Select.theme';
-import { positionList } from '../components/List/positionList';
+import { useListPosition } from '../hooks/useListPosition/useListPosition';
 import { createDefaultFilter } from '../utils/createDefaultFilter/createDefaultFilter';
 import { type SelectSearchProps } from '../components/Search';
 
@@ -41,10 +41,10 @@ afterEach(() => {
 /**
  * Calls the real placement and records its arguments.
  */
-jest.mock('../components/List/positionList', () => {
-  const actual = jest.requireActual('../components/List/positionList');
+jest.mock('../hooks/useListPosition/useListPosition', () => {
+  const actual = jest.requireActual('../hooks/useListPosition/useListPosition');
 
-  return { ...actual, positionList: jest.fn(actual.positionList) };
+  return { ...actual, useListPosition: jest.fn(actual.useListPosition) };
 });
 
 const CURRENCIES: SelectItem[] = [
@@ -437,10 +437,16 @@ describe('Select.Search', () => {
   it('should place the panel by the button of its Select', () => {
     render(<SearchSelect />);
 
-    expect(positionList).toHaveBeenCalledWith(
-      expect.any(HTMLElement),
-      expect.any(Function),
-      screen.getByRole('button', { name: 'Currency' })
+    expect(useListPosition).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        isOpened: true,
+        popupRef: { current: expect.any(HTMLElement) },
+        buttonRef: {
+          current: screen.getByRole('button', { name: 'Currency' }),
+        },
+        isSearchable: true,
+        onFocusRequest: expect.any(Function),
+      })
     );
   });
 

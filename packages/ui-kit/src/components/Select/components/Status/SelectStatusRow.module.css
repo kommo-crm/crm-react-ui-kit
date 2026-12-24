@@ -7,7 +7,7 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: var(--crm-ui-kit-select-status-gap);
+  gap: var(--crm-ui-kit-select-status-spacing);
   height: var(--crm-ui-kit-select-status-height);
   padding: var(--crm-ui-kit-select-status-padding);
   box-sizing: border-box;
@@ -22,14 +22,10 @@
  * whole, e.g. a retry link.
  */
 .row > * {
-  flex: none;
-}
-
-.row > :where(:first-child) {
   flex: 0 1 auto;
   min-width: 0;
 }
 
-.row:where([role='alert']) {
-  color: var(--crm-ui-kit-palette-select-error-text);
+.row > * + * {
+  flex: none;
 }
