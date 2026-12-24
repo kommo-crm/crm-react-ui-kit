@@ -213,6 +213,14 @@ export default {
     'Disparadores y bots que mueven leads y crean tareas automáticamente.',
 
   /**
+   * StagePill
+   */
+  'Sales': 'Ventas',
+  'Customer onboarding and support': 'Incorporación y atención de clientes',
+  'Waiting for the contract to be signed': 'Esperando la firma del contrato',
+  'New': 'Nuevo',
+
+  /**
    * ColorPill
    */
   'ColorPill': 'ColorPill',

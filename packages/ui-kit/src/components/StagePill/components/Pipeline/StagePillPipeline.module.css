@@ -1,0 +1,14 @@
+.stage_pill_pipeline {
+  min-width: 0;
+
+  font-family: var(--crm-ui-kit-stage-pill-pipeline-font), Arial, sans-serif;
+  font-size: var(--crm-ui-kit-stage-pill-pipeline-font-size);
+  font-style: normal;
+  font-weight: var(--crm-ui-kit-stage-pill-pipeline-font-weight);
+  line-height: var(--crm-ui-kit-stage-pill-pipeline-line-height);
+  color: var(--crm-ui-kit-stage-pill-pipeline-color);
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -213,6 +213,15 @@ export default {
     'Triggers and bots that automatically move leads and create tasks.',
 
   /**
+   * StagePill
+   */
+  'Sales': 'Sales',
+  'Customer onboarding and support': 'Customer onboarding and support',
+  'Waiting for the contract to be signed':
+    'Waiting for the contract to be signed',
+  'New': 'New',
+
+  /**
    * ColorPill
    */
   'ColorPill': 'ColorPill',

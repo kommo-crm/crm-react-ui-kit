@@ -213,6 +213,15 @@ export default {
     'Gatilhos e bots que movem leads e criam tarefas automaticamente.',
 
   /**
+   * StagePill
+   */
+  'Sales': 'Vendas',
+  'Customer onboarding and support': 'Integração e apoio ao cliente',
+  'Waiting for the contract to be signed':
+    'A aguardar a assinatura do contrato',
+  'New': 'Novo',
+
+  /**
    * ColorPill
    */
   'ColorPill': 'ColorPill',
