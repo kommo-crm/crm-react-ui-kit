@@ -1,0 +1,57 @@
+.color_pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  height: var(--crm-ui-kit-color-pill-height);
+  padding: var(--crm-ui-kit-color-pill-padding);
+
+  font-family: var(--crm-ui-kit-color-pill-font), Arial, sans-serif;
+  font-size: var(--crm-ui-kit-color-pill-font-size);
+  font-style: normal;
+  font-weight: var(--crm-ui-kit-color-pill-font-weight);
+  line-height: var(--crm-ui-kit-color-pill-line-height);
+  color: var(--crm-ui-kit-color-pill-dark-color);
+
+  border-radius: var(--crm-ui-kit-color-pill-border-radius);
+}
+
+.light {
+  color: var(--crm-ui-kit-color-pill-light-color);
+}
+
+/**
+ * Removes the look of a button of the browser.
+ */
+.color_pill:where(button) {
+  margin: 0;
+  border: 0;
+  background-color: transparent;
+  cursor: pointer;
+}
+
+/**
+ * The `display` above is stronger than the `hidden` rule of the browser.
+ * `:where` keeps the specificity of one class for the consumer.
+ */
+.color_pill:where([hidden]) {
+  display: none;
+}
+
+.label {
+  /**
+   * A rule of the page for `span` or `*` is stronger than inheritance.
+   */
+  font: inherit;
+  color: inherit;
+
+  /**
+   * Cuts tall marks, such as the Thai ones. A padding or `clip` keeps them,
+   * but then a parent with `overflow-x: auto` scrolls vertically too.
+   */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

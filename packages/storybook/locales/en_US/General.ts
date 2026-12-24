@@ -29,6 +29,7 @@ export default {
   'Directions': 'Directions',
   'Modes': 'Modes',
   'Vertical Menu': 'Vertical Menu',
+  'Stage Colors': 'Stage Colors',
   'Type': 'Type',
 
   /**
@@ -210,6 +211,18 @@ export default {
     'Manage users, groups, and access permissions. Invite teammates and control what they can see and edit.',
   'Tabs automation content':
     'Triggers and bots that automatically move leads and create tasks.',
+
+  /**
+   * ColorPill
+   */
+  'ColorPill': 'ColorPill',
+  'Contract discussion': 'Contract discussion',
+  'Initial contact': 'Initial contact',
+  'Closed - won': 'Closed - won',
+  'Paid': 'Paid',
+  'Draft': 'Draft',
+  'Rejected': 'Rejected',
+  'Possible duplicate': 'Possible duplicate',
 
   /**
    * ScrollArea
