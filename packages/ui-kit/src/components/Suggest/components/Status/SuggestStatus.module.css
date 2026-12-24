@@ -6,7 +6,7 @@
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  min-height: var(--crm-ui-kit-suggest-status-height);
+  min-height: var(--crm-ui-kit-suggest-status-min-height);
   padding: var(--crm-ui-kit-suggest-status-padding);
 
   font-family: var(--crm-ui-kit-suggest-item-font);
@@ -25,5 +25,5 @@
 
   font: inherit;
   color: inherit;
-  overflow-wrap: anywhere;
+  word-break: break-word;
 }

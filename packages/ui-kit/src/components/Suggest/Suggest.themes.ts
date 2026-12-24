@@ -1,6 +1,6 @@
 type SuggestThemeKey =
   | '--crm-ui-kit-suggest-autocomplete-color'
-  | '--crm-ui-kit-suggest-list-gap'
+  | '--crm-ui-kit-suggest-list-spacing'
   | '--crm-ui-kit-suggest-list-max-height'
   | '--crm-ui-kit-suggest-list-border-width'
   | '--crm-ui-kit-suggest-list-border-color'
@@ -14,7 +14,7 @@ type SuggestThemeKey =
   | '--crm-ui-kit-suggest-item-line-height'
   | '--crm-ui-kit-suggest-item-font-weight'
   | '--crm-ui-kit-suggest-item-color'
-  | '--crm-ui-kit-suggest-item-hovered-background-color'
+  | '--crm-ui-kit-suggest-item-hover-background-color'
   | '--crm-ui-kit-suggest-highlight-color'
   | '--crm-ui-kit-suggest-highlight-background-color'
   | '--crm-ui-kit-suggest-group-title-height'
@@ -26,8 +26,8 @@ type SuggestThemeKey =
   | '--crm-ui-kit-suggest-group-title-letter-spacing'
   | '--crm-ui-kit-suggest-group-title-color'
   | '--crm-ui-kit-suggest-group-title-background-color'
-  | '--crm-ui-kit-suggest-group-title-hovered-overlay-color'
-  | '--crm-ui-kit-suggest-status-height'
+  | '--crm-ui-kit-suggest-group-title-hover-overlay-color'
+  | '--crm-ui-kit-suggest-status-min-height'
   | '--crm-ui-kit-suggest-status-padding'
   | '--crm-ui-kit-suggest-status-error-color';
 
@@ -38,7 +38,7 @@ export type SuggestThemeType = {
 export const SuggestPrimaryTheme: SuggestThemeType = {
   '--crm-ui-kit-suggest-autocomplete-color':
     'var(--crm-ui-kit-palette-placeholder-primary)',
-  '--crm-ui-kit-suggest-list-gap': '2px',
+  '--crm-ui-kit-suggest-list-spacing': '2px',
   '--crm-ui-kit-suggest-list-max-height': '298px',
   '--crm-ui-kit-suggest-list-border-width': '1px',
   '--crm-ui-kit-suggest-list-border-color':
@@ -46,7 +46,7 @@ export const SuggestPrimaryTheme: SuggestThemeType = {
   '--crm-ui-kit-suggest-list-border-radius': '4px',
   '--crm-ui-kit-suggest-list-background-color':
     'var(--crm-ui-kit-palette-background-primary)',
-  '--crm-ui-kit-suggest-list-box-shadow': '0 14px 24px 1px rgb(0 0 0 / 10%)',
+  '--crm-ui-kit-suggest-list-box-shadow': '0 14px 24px 1px rgba(0, 0, 0, 0.1)',
   '--crm-ui-kit-suggest-list-z-index': '1000',
   '--crm-ui-kit-suggest-item-padding': '8px 10px',
   '--crm-ui-kit-suggest-item-font': 'PT Sans',
@@ -54,7 +54,7 @@ export const SuggestPrimaryTheme: SuggestThemeType = {
   '--crm-ui-kit-suggest-item-line-height': '20px',
   '--crm-ui-kit-suggest-item-font-weight': '400',
   '--crm-ui-kit-suggest-item-color': 'var(--crm-ui-kit-palette-text-primary)',
-  '--crm-ui-kit-suggest-item-hovered-background-color':
+  '--crm-ui-kit-suggest-item-hover-background-color':
     'var(--crm-ui-kit-palette-background-default)',
   '--crm-ui-kit-suggest-highlight-color': 'var(--crm-ui-kit-color-onyx)',
   '--crm-ui-kit-suggest-highlight-background-color':
@@ -69,9 +69,9 @@ export const SuggestPrimaryTheme: SuggestThemeType = {
   '--crm-ui-kit-suggest-group-title-color': 'var(--crm-ui-kit-color-onyx)',
   '--crm-ui-kit-suggest-group-title-background-color':
     'var(--crm-ui-kit-color-pale-cornflower-blue)',
-  '--crm-ui-kit-suggest-group-title-hovered-overlay-color':
+  '--crm-ui-kit-suggest-group-title-hover-overlay-color':
     'var(--crm-ui-kit-color-platinum-translucent)',
-  '--crm-ui-kit-suggest-status-height': '36px',
+  '--crm-ui-kit-suggest-status-min-height': '36px',
   '--crm-ui-kit-suggest-status-padding': '0 10px',
   '--crm-ui-kit-suggest-status-error-color':
     'var(--crm-ui-kit-palette-select-error-text)',

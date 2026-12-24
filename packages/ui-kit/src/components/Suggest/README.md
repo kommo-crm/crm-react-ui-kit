@@ -247,39 +247,39 @@ const LowSuggestTheme: SuggestThemeType = {
 
 ### Tokens
 
-| Token                                                    | Default                                         | Applies to                                  |
-| -------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------- |
-| `--crm-ui-kit-suggest-autocomplete-color`                | `var(--crm-ui-kit-palette-placeholder-primary)` | Completion in the field                     |
-| `--crm-ui-kit-suggest-list-gap`                          | `2px`                                           | Gap between the field and `List`            |
-| `--crm-ui-kit-suggest-list-max-height`                   | `298px`                                         | Scrolled part of `List`, without the border |
-| `--crm-ui-kit-suggest-list-border-width`                 | `1px`                                           | `List`                                      |
-| `--crm-ui-kit-suggest-list-border-color`                 | `var(--crm-ui-kit-palette-border-default)`      | `List`                                      |
-| `--crm-ui-kit-suggest-list-border-radius`                | `4px`                                           | `List`                                      |
-| `--crm-ui-kit-suggest-list-background-color`             | `var(--crm-ui-kit-palette-background-primary)`  | `List`                                      |
-| `--crm-ui-kit-suggest-list-box-shadow`                   | `0 14px 24px 1px rgb(0 0 0 / 10%)`              | `List`                                      |
-| `--crm-ui-kit-suggest-list-z-index`                      | `1000`                                          | `List`                                      |
-| `--crm-ui-kit-suggest-item-padding`                      | `8px 10px`                                      | `Item`                                      |
-| `--crm-ui-kit-suggest-item-font`                         | `PT Sans`                                       | `Item`, `Empty` and `Error`                 |
-| `--crm-ui-kit-suggest-item-font-size`                    | `var(--crm-ui-kit-base-font-size)`              | `Item`, `Empty` and `Error`                 |
-| `--crm-ui-kit-suggest-item-line-height`                  | `20px`                                          | `Item`, `Empty` and `Error`                 |
-| `--crm-ui-kit-suggest-item-font-weight`                  | `400`                                           | `Item`, `Empty` and `Error`                 |
-| `--crm-ui-kit-suggest-item-color`                        | `var(--crm-ui-kit-palette-text-primary)`        | `Item`, `Empty`                             |
-| `--crm-ui-kit-suggest-item-hovered-background-color`     | `var(--crm-ui-kit-palette-background-default)`  | Highlighted `Item`                          |
-| `--crm-ui-kit-suggest-highlight-color`                   | `var(--crm-ui-kit-color-onyx)`                  | Text of a match in `Item`                   |
-| `--crm-ui-kit-suggest-highlight-background-color`        | `var(--crm-ui-kit-color-primrose)`              | Background of a match in `Item`             |
-| `--crm-ui-kit-suggest-group-title-height`                | `36px`                                          | Title of `Group`                            |
-| `--crm-ui-kit-suggest-group-title-padding`               | `0 10px`                                        | Title of `Group`                            |
-| `--crm-ui-kit-suggest-group-title-font`                  | `PT Sans Caption`                               | Title of `Group`                            |
-| `--crm-ui-kit-suggest-group-title-font-size`             | `12px`                                          | Title of `Group`                            |
-| `--crm-ui-kit-suggest-group-title-line-height`           | `15px`                                          | Title of `Group`                            |
-| `--crm-ui-kit-suggest-group-title-font-weight`           | `700`                                           | Title of `Group`                            |
-| `--crm-ui-kit-suggest-group-title-letter-spacing`        | `1px`                                           | Title of `Group`                            |
-| `--crm-ui-kit-suggest-group-title-color`                 | `var(--crm-ui-kit-color-onyx)`                  | Title of `Group`                            |
-| `--crm-ui-kit-suggest-group-title-background-color`      | `var(--crm-ui-kit-color-pale-cornflower-blue)`  | Title of `Group`                            |
-| `--crm-ui-kit-suggest-group-title-hovered-overlay-color` | `var(--crm-ui-kit-color-platinum-translucent)`  | Layer over the title of `Group` on hover    |
-| `--crm-ui-kit-suggest-status-height`                     | `36px`                                          | Minimum height of `Empty` and `Error`       |
-| `--crm-ui-kit-suggest-status-padding`                    | `0 10px`                                        | `Empty` and `Error`                         |
-| `--crm-ui-kit-suggest-status-error-color`                | `var(--crm-ui-kit-palette-select-error-text)`   | Text of `Error`                             |
+| Token                                                  | Default                                         | Applies to                                  |
+| ------------------------------------------------------ | ----------------------------------------------- | ------------------------------------------- |
+| `--crm-ui-kit-suggest-autocomplete-color`              | `var(--crm-ui-kit-palette-placeholder-primary)` | Completion in the field                     |
+| `--crm-ui-kit-suggest-list-spacing`                    | `2px`                                           | Spacing between the field and `List`        |
+| `--crm-ui-kit-suggest-list-max-height`                 | `298px`                                         | Scrolled part of `List`, without the border |
+| `--crm-ui-kit-suggest-list-border-width`               | `1px`                                           | `List`                                      |
+| `--crm-ui-kit-suggest-list-border-color`               | `var(--crm-ui-kit-palette-border-default)`      | `List`                                      |
+| `--crm-ui-kit-suggest-list-border-radius`              | `4px`                                           | `List`                                      |
+| `--crm-ui-kit-suggest-list-background-color`           | `var(--crm-ui-kit-palette-background-primary)`  | `List`                                      |
+| `--crm-ui-kit-suggest-list-box-shadow`                 | `0 14px 24px 1px rgba(0, 0, 0, 0.1)`            | `List`                                      |
+| `--crm-ui-kit-suggest-list-z-index`                    | `1000`                                          | `List`                                      |
+| `--crm-ui-kit-suggest-item-padding`                    | `8px 10px`                                      | `Item`                                      |
+| `--crm-ui-kit-suggest-item-font`                       | `PT Sans`                                       | `Item`, `Empty` and `Error`                 |
+| `--crm-ui-kit-suggest-item-font-size`                  | `var(--crm-ui-kit-base-font-size)`              | `Item`, `Empty` and `Error`                 |
+| `--crm-ui-kit-suggest-item-line-height`                | `20px`                                          | `Item`, `Empty` and `Error`                 |
+| `--crm-ui-kit-suggest-item-font-weight`                | `400`                                           | `Item`, `Empty` and `Error`                 |
+| `--crm-ui-kit-suggest-item-color`                      | `var(--crm-ui-kit-palette-text-primary)`        | `Item`, `Empty`                             |
+| `--crm-ui-kit-suggest-item-hover-background-color`     | `var(--crm-ui-kit-palette-background-default)`  | Highlighted `Item`                          |
+| `--crm-ui-kit-suggest-highlight-color`                 | `var(--crm-ui-kit-color-onyx)`                  | Text of a match in `Item`                   |
+| `--crm-ui-kit-suggest-highlight-background-color`      | `var(--crm-ui-kit-color-primrose)`              | Background of a match in `Item`             |
+| `--crm-ui-kit-suggest-group-title-height`              | `36px`                                          | Title of `Group`                            |
+| `--crm-ui-kit-suggest-group-title-padding`             | `0 10px`                                        | Title of `Group`                            |
+| `--crm-ui-kit-suggest-group-title-font`                | `PT Sans Caption`                               | Title of `Group`                            |
+| `--crm-ui-kit-suggest-group-title-font-size`           | `12px`                                          | Title of `Group`                            |
+| `--crm-ui-kit-suggest-group-title-line-height`         | `15px`                                          | Title of `Group`                            |
+| `--crm-ui-kit-suggest-group-title-font-weight`         | `700`                                           | Title of `Group`                            |
+| `--crm-ui-kit-suggest-group-title-letter-spacing`      | `1px`                                           | Title of `Group`                            |
+| `--crm-ui-kit-suggest-group-title-color`               | `var(--crm-ui-kit-color-onyx)`                  | Title of `Group`                            |
+| `--crm-ui-kit-suggest-group-title-background-color`    | `var(--crm-ui-kit-color-pale-cornflower-blue)`  | Title of `Group`                            |
+| `--crm-ui-kit-suggest-group-title-hover-overlay-color` | `var(--crm-ui-kit-color-platinum-translucent)`  | Layer over the title of `Group` on hover    |
+| `--crm-ui-kit-suggest-status-min-height`               | `36px`                                          | Minimum height of `Empty` and `Error`       |
+| `--crm-ui-kit-suggest-status-padding`                  | `0 10px`                                        | `Empty` and `Error`                         |
+| `--crm-ui-kit-suggest-status-error-color`              | `var(--crm-ui-kit-palette-select-error-text)`   | Text of `Error`                             |
 
 ## Keyboard Navigation
 

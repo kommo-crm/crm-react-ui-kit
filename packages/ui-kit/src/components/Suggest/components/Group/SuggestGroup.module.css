@@ -39,8 +39,8 @@
 @media (hover: hover) {
   .title:hover {
     background-image: linear-gradient(
-      var(--crm-ui-kit-suggest-group-title-hovered-overlay-color),
-      var(--crm-ui-kit-suggest-group-title-hovered-overlay-color)
+      var(--crm-ui-kit-suggest-group-title-hover-overlay-color),
+      var(--crm-ui-kit-suggest-group-title-hover-overlay-color)
     );
   }
 }
@@ -54,20 +54,30 @@
 }
 
 /**
- * The passed titles collect at the top, the next ones wait at the bottom.
+ * A browser without `display: contents` keeps the title within its group:
+ * there the stack works as single titles.
  */
 .title_stack {
-  top: calc(
-    var(--crm-ui-kit-option-group-index) *
-      var(--crm-ui-kit-suggest-group-title-height)
-  );
-  bottom: calc(
-    (
-        var(--crm-ui-kit-option-groups-count) - 1 -
-          var(--crm-ui-kit-option-group-index)
-      ) *
-      var(--crm-ui-kit-suggest-group-title-height)
-  );
+  top: 0;
+}
+
+/**
+ * The passed titles collect at the top, the next ones wait at the bottom.
+ */
+@supports (display: contents) {
+  .title_stack {
+    top: calc(
+      var(--crm-ui-kit-option-group-index) *
+        var(--crm-ui-kit-suggest-group-title-height)
+    );
+    bottom: calc(
+      (
+          var(--crm-ui-kit-option-groups-count) - 1 -
+            var(--crm-ui-kit-option-group-index)
+        ) *
+        var(--crm-ui-kit-suggest-group-title-height)
+    );
+  }
 }
 
 .title_text {

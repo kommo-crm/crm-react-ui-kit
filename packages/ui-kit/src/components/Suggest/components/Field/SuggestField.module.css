@@ -5,7 +5,7 @@
   position: relative;
 }
 
-:where(.field) input {
+.field input {
   text-overflow: ellipsis;
 }
 

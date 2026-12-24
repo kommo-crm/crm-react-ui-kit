@@ -17,7 +17,7 @@
 }
 
 .active {
-  background-color: var(--crm-ui-kit-suggest-item-hovered-background-color);
+  background-color: var(--crm-ui-kit-suggest-item-hover-background-color);
 }
 
 .highlight {

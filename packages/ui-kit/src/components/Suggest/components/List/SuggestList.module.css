@@ -1,12 +1,13 @@
 /**
- * The gap to the field on either side: Popup reads it from here.
+ * The spacing between the field and the list on either side: `Popup` reads
+ * the margin from here. Browsers without `scroll-margin` show no spacing.
  */
 .panel {
   overflow: hidden;
   z-index: var(--crm-ui-kit-suggest-list-z-index);
   box-sizing: border-box;
   margin: 0;
-  scroll-margin-top: var(--crm-ui-kit-suggest-list-gap);
+  scroll-margin-top: var(--crm-ui-kit-suggest-list-spacing);
 
   border: var(--crm-ui-kit-suggest-list-border-width) solid;
   border-color: var(--crm-ui-kit-suggest-list-border-color);
