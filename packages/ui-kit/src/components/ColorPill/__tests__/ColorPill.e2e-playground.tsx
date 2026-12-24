@@ -78,8 +78,8 @@ const STRETCHED_STYLE: React.CSSProperties = { width: '100%' };
  * Props of the `span` pill: Playwright passes a plain object of one shape.
  */
 export type ColorPillTestProps = Partial<
-  Omit<Extract<ColorPillProps, { as?: 'span' }>, 'as'>
-> & { as?: 'span' | 'button' };
+  Omit<Extract<ColorPillProps, { as?: 'span' }>, 'as' | 'disabled'>
+> & { as?: 'span' | 'button'; disabled?: boolean };
 
 interface ColorPillPlaygroundProps
   extends ComponentPlaygroundProps<ColorPillTestProps> {
@@ -220,6 +220,36 @@ export const ColorPillStretchedPlaygroundItem = ({
         >
           ColorPill
         </ColorPill>
+      </div>
+    )}
+  </ComponentPlayground>
+);
+
+/**
+ * An empty and a filled pill in one line of text.
+ */
+export const ColorPillTextLinePlaygroundItem = ({
+  appearance,
+  props,
+  theme,
+}: ColorPillPlaygroundProps) => (
+  <ComponentPlayground<ColorPillTestProps>
+    appearance={appearance}
+    props={props}
+  >
+    {(p) => (
+      <div style={FIELD_STYLE}>
+        {['', 'ColorPill'].map((name) => (
+          <ColorPill
+            key={name}
+            {...(p as ColorPillProps)}
+            theme={theme}
+            backgroundColor={DEFAULT_COLOR}
+            data-testid="color-pill"
+          >
+            {name}
+          </ColorPill>
+        ))}
       </div>
     )}
   </ComponentPlayground>

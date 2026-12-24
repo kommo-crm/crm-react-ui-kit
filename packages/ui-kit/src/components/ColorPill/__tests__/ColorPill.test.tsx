@@ -404,6 +404,35 @@ describe('ColorPill', () => {
       expect(pill).toHaveAttribute('type', 'submit');
     });
 
+    it('should not submit the form for an undefined type', async () => {
+      const onSubmit = jest.fn((event: React.FormEvent) =>
+        event.preventDefault()
+      );
+
+      const renderForm = (type?: 'submit') => (
+        <form onSubmit={onSubmit}>
+          <ColorPill
+            as="button"
+            type={type}
+            theme={ColorPillPrimaryTheme}
+            backgroundColor="#FFCE5A"
+          >
+            {STATUS}
+          </ColorPill>
+        </form>
+      );
+
+      const { rerender } = render(renderForm(undefined));
+
+      await userEvent.click(screen.getByRole('button'));
+      expect(onSubmit).not.toHaveBeenCalled();
+
+      rerender(renderForm('submit'));
+
+      await userEvent.click(screen.getByRole('button'));
+      expect(onSubmit).toHaveBeenCalledTimes(1);
+    });
+
     it('should call the click handler of the consumer', async () => {
       const onClick = jest.fn();
       const pill = renderColorPill({ as: 'button', onClick });
