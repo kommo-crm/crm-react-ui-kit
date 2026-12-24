@@ -15,7 +15,7 @@ export const Range = () => {
     <div
       {...drag}
       className={s.range}
-      style={{ backgroundColor: `hsl(${hsv.hue} 100% 50%)` }}
+      style={{ backgroundColor: `hsl(${hsv.hue}, 100%, 50%)` }}
     >
       <span
         aria-hidden="true"

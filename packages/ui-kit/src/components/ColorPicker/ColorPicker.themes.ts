@@ -16,19 +16,20 @@ export const ColorPickerPrimaryTheme = {
     'var(--crm-ui-kit-palette-text-secondary-dark)',
   '--crm-ui-kit-color-picker-range-marker-border-color':
     'var(--crm-ui-kit-color-white)',
-  '--crm-ui-kit-color-picker-range-marker-inner-border-color':
-    'var(--crm-ui-kit-color-black)',
+  '--crm-ui-kit-color-picker-range-marker-box-shadow':
+    'inset 0 0 0 1px var(--crm-ui-kit-color-black)',
   '--crm-ui-kit-color-picker-content-padding': '20px',
   '--crm-ui-kit-color-picker-content-border-radius':
     'var(--crm-ui-kit-border-radius-default)',
   '--crm-ui-kit-color-picker-content-box-shadow':
-    '0 5px 20px 1px rgb(0 0 0 / 40%)',
+    '0 5px 20px 1px rgba(0, 0, 0, 0.4)',
   '--crm-ui-kit-color-picker-content-arrow-width': '20px',
   '--crm-ui-kit-color-picker-content-arrow-height': '10px',
   '--crm-ui-kit-color-picker-content-arrow-stroke-width': '1px',
   '--crm-ui-kit-color-picker-content-arrow-strip-height': '12px',
-  '--crm-ui-kit-color-picker-content-trigger-gap': '2px',
-  '--crm-ui-kit-color-picker-column-gap': '10px',
+  '--crm-ui-kit-color-picker-content-offset': '2px',
+  '--crm-ui-kit-color-picker-content-spacing': '10px',
+  '--crm-ui-kit-color-picker-controls-spacing': '10px',
   '--crm-ui-kit-color-picker-range-size': '156px',
   '--crm-ui-kit-color-picker-range-border-radius':
     'var(--crm-ui-kit-border-radius-default)',
@@ -39,7 +40,8 @@ export const ColorPickerPrimaryTheme = {
   '--crm-ui-kit-color-picker-hex-input-border-radius':
     'var(--crm-ui-kit-border-radius-default)',
   '--crm-ui-kit-color-picker-hex-input-prefix-width': '40px',
-  '--crm-ui-kit-color-picker-hex-input-horizontal-padding': '8px',
+  '--crm-ui-kit-color-picker-hex-input-padding-right': '8px',
+  '--crm-ui-kit-color-picker-hex-input-padding-left': '8px',
   '--crm-ui-kit-color-picker-hex-input-prefix-font':
     '700 22px/35px Arial, sans-serif',
   '--crm-ui-kit-color-picker-hex-input-font':
@@ -56,8 +58,8 @@ export const ColorPickerPrimaryTheme = {
   '--crm-ui-kit-color-picker-hue-slider-track-border-radius': '24px',
   '--crm-ui-kit-color-picker-hue-slider-marker-width': '7px',
   '--crm-ui-kit-color-picker-hue-slider-marker-height': '12px',
-  '--crm-ui-kit-color-picker-hue-slider-marker-gap': '1px',
-  '--crm-ui-kit-color-picker-hue-slider-track-background':
+  '--crm-ui-kit-color-picker-hue-slider-marker-offset': '1px',
+  '--crm-ui-kit-color-picker-hue-slider-track-background-image':
     'linear-gradient(to bottom, #ff0008 0%, #ff00eb 17%, #0e00ff 33%, #00edff 49%, #00ff00 68%, #fffe00 83%, #ff0800 100%)',
 };
 

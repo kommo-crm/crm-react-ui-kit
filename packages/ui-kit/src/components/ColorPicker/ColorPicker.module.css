@@ -7,11 +7,15 @@
 }
 .controls {
   display: inline-grid;
+  /**
+   * The middle track spaces the columns: the oldest supported browsers
+   * ignore `gap` in a grid.
+   */
   grid-template-columns:
     minmax(0, var(--crm-ui-kit-color-picker-range-size))
+    var(--crm-ui-kit-color-picker-controls-spacing)
     var(--crm-ui-kit-color-picker-hue-slider-width);
   grid-template-rows: auto var(--crm-ui-kit-color-picker-hex-input-height);
-  column-gap: var(--crm-ui-kit-color-picker-column-gap);
   max-width: 100%;
   vertical-align: top;
 }
@@ -22,14 +26,14 @@
   max-width: 100%;
   z-index: var(--crm-ui-kit-color-picker-content-z-index);
 }
-.content:where([data-side='top']) {
+.content[data-side='top'] {
   flex-direction: column-reverse;
 }
 .body {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--crm-ui-kit-color-picker-column-gap);
+  gap: var(--crm-ui-kit-color-picker-content-spacing);
   padding: var(--crm-ui-kit-color-picker-content-padding);
   border-radius: var(--crm-ui-kit-color-picker-content-border-radius);
   box-shadow: var(--crm-ui-kit-color-picker-content-box-shadow);
@@ -37,15 +41,15 @@
 }
 .arrowStrip {
   display: flex;
-  align-items: end;
+  align-items: flex-end;
   justify-content: center;
   position: relative;
   box-sizing: border-box;
-  block-size: var(--crm-ui-kit-color-picker-content-arrow-strip-height);
-  padding-top: var(--crm-ui-kit-color-picker-content-trigger-gap);
+  height: var(--crm-ui-kit-color-picker-content-arrow-strip-height);
+  padding-top: var(--crm-ui-kit-color-picker-content-offset);
   overflow: hidden;
 }
-:where([data-side='top']) > .arrowStrip {
+[data-side='top'] > .arrowStrip {
   transform: rotate(180deg);
 }
 .arrow {
@@ -53,13 +57,11 @@
     var(--crm-ui-kit-color-picker-content-arrow-width) + 2 *
       var(--crm-ui-kit-color-picker-content-arrow-stroke-width)
   );
-  height: min(
-    100%,
-    calc(
-      var(--crm-ui-kit-color-picker-content-arrow-height) +
-        var(--crm-ui-kit-color-picker-content-arrow-stroke-width)
-    )
+  height: calc(
+    var(--crm-ui-kit-color-picker-content-arrow-height) +
+      var(--crm-ui-kit-color-picker-content-arrow-stroke-width)
   );
+  max-height: 100%;
   fill: var(--crm-ui-kit-color-picker-content-background-color);
   stroke: var(--crm-ui-kit-color-picker-content-background-color);
   stroke-width: calc(
@@ -76,7 +78,6 @@
   grid-area: 1 / 1;
   width: var(--crm-ui-kit-color-picker-range-size);
   max-width: 100%;
-  aspect-ratio: 1;
   overflow: hidden;
   border-radius: var(--crm-ui-kit-color-picker-range-border-radius)
     var(--crm-ui-kit-color-picker-range-border-radius) 0 0;
@@ -95,6 +96,14 @@
       var(--crm-ui-kit-color-white-transparent)
     );
 }
+/**
+ * Keeps the range square: its top padding resolves against its own width.
+ */
+.range::before {
+  content: '';
+  display: block;
+  padding-top: 100%;
+}
 .dot {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -104,13 +113,11 @@
   border: var(--crm-ui-kit-color-picker-range-marker-border-width) solid
     var(--crm-ui-kit-color-picker-range-marker-border-color);
   border-radius: 50%;
-  box-shadow: inset 0 0 0
-    var(--crm-ui-kit-color-picker-range-marker-border-width)
-    var(--crm-ui-kit-color-picker-range-marker-inner-border-color);
+  box-shadow: var(--crm-ui-kit-color-picker-range-marker-box-shadow);
   pointer-events: none;
 }
 .hue {
-  grid-area: 1 / 2;
+  grid-area: 1 / 3;
   position: relative;
   display: flex;
   justify-content: center;
@@ -118,7 +125,9 @@
 .track {
   width: var(--crm-ui-kit-color-picker-hue-slider-track-width);
   border-radius: var(--crm-ui-kit-color-picker-hue-slider-track-border-radius);
-  background: var(--crm-ui-kit-color-picker-hue-slider-track-background);
+  background-image: var(
+    --crm-ui-kit-color-picker-hue-slider-track-background-image
+  );
 }
 .marker {
   position: absolute;
@@ -128,7 +137,7 @@
     var(--crm-ui-kit-color-picker-hue-slider-track-width) + 2 *
       (
         var(--crm-ui-kit-color-picker-hue-slider-marker-width) +
-          var(--crm-ui-kit-color-picker-hue-slider-marker-gap)
+          var(--crm-ui-kit-color-picker-hue-slider-marker-offset)
       )
   );
   height: var(--crm-ui-kit-color-picker-hue-slider-marker-height);
@@ -163,7 +172,10 @@
 .hex::after {
   content: '';
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   border: var(--crm-ui-kit-color-picker-hex-input-border-width) solid
     var(--crm-ui-kit-color-picker-hex-input-border-color);
   border-top: 0;
@@ -173,8 +185,9 @@
 .prefix {
   width: var(--crm-ui-kit-color-picker-hex-input-prefix-width);
   height: var(--crm-ui-kit-color-picker-hex-input-height);
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background-color: var(
     --crm-ui-kit-color-picker-hex-input-prefix-background-color
   );
@@ -190,11 +203,12 @@
 .hex input {
   min-width: 0;
   height: var(--crm-ui-kit-color-picker-hex-input-height);
-  padding-inline: var(--crm-ui-kit-color-picker-hex-input-horizontal-padding);
+  padding-right: var(--crm-ui-kit-color-picker-hex-input-padding-right);
+  padding-left: var(--crm-ui-kit-color-picker-hex-input-padding-left);
   text-align: center;
   font: var(--crm-ui-kit-color-picker-hex-input-font);
 }
-.hex :where(input):focus-visible {
+.hex input:focus-visible {
   outline: var(--crm-ui-kit-color-picker-hex-input-focus-visible-outline-width)
     var(--crm-ui-kit-color-picker-hex-input-focus-visible-outline-style)
     var(--crm-ui-kit-color-picker-hex-input-focus-visible-outline-color);
@@ -202,6 +216,6 @@
     --crm-ui-kit-color-picker-hex-input-focus-visible-outline-offset
   );
 }
-.pointerFocus :where(input):focus {
+.pointerFocus input:focus {
   outline: none;
 }
