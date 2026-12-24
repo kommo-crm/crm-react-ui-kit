@@ -2,7 +2,6 @@ import React, {
   forwardRef,
   useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
 } from 'react';
@@ -17,12 +16,12 @@ import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { noop } from '@ui-kit/utils';
 
+import { useListPosition } from '../../hooks';
 import { useSelectContext } from '../../Select.context';
 
 import { SelectItem } from '../../Select.types';
 
 import { ListPortalProps, ListProps } from './List.props';
-import { positionList } from './positionList';
 
 type L = HTMLUListElement;
 
@@ -101,13 +100,17 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
     [onChange, items]
   );
 
-  useLayoutEffect(() => {
-    if (isOpened && popupRef.current && listRef.current) {
-      return positionList(popupRef.current, listRef.current, buttonRef.current);
-    }
+  const focusList = useCallback(() => {
+    listRef.current?.focus({ preventScroll: true });
+  }, []);
 
-    return undefined;
-  }, [isOpened, container, buttonRef]);
+  useListPosition({
+    isOpened,
+    popupRef,
+    buttonRef,
+    container,
+    onFocusRequest: focusList,
+  });
 
   useEffect(() => {
     /**
@@ -116,9 +119,9 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
      * button later.
      */
     if (isOpened) {
-      listRef.current?.focus({ preventScroll: true });
+      focusList();
     }
-  }, [isOpened]);
+  }, [isOpened, focusList]);
 
   return (
     <ListPortal container={container}>

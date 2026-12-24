@@ -1,4 +1,7 @@
+import { useLayoutEffect } from 'react';
 import { computePosition, flip, offset } from '@floating-ui/react-dom';
+
+import { type UseListPositionOptions } from './useListPosition.types';
 
 /**
  * Returns the CSS `bottom` of a popup that opens up. It keeps the same distance
@@ -35,9 +38,9 @@ const getUpwardInset = (
  * Choose the side once per opening. CSS keeps the popup attached to its
  * anchor as they scroll together.
  */
-export const positionList = (
+const positionList = (
   popup: HTMLDivElement,
-  list: HTMLUListElement,
+  focus: () => void,
   button: HTMLButtonElement | null
 ) => {
   const { top, bottom } = popup.style;
@@ -115,7 +118,7 @@ export const positionList = (
      * it is shown, unless another element, for example a field, has it.
      */
     if (observer && document.activeElement === document.body) {
-      list.focus({ preventScroll: true });
+      focus();
     }
   };
 
@@ -138,4 +141,20 @@ export const positionList = (
     popup.style.top = top;
     popup.style.bottom = bottom;
   };
+};
+
+/**
+ * Places the list of the Select when it opens. The side stays the same until
+ * the list closes: a side that follows the scroll makes the open list jump.
+ */
+export const useListPosition = (options: UseListPositionOptions) => {
+  const { isOpened, popupRef, buttonRef, container, onFocusRequest } = options;
+
+  useLayoutEffect(() => {
+    if (isOpened && popupRef.current) {
+      return positionList(popupRef.current, onFocusRequest, buttonRef.current);
+    }
+
+    return undefined;
+  }, [isOpened, container, popupRef, buttonRef, onFocusRequest]);
 };
