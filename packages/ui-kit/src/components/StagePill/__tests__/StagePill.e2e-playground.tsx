@@ -163,6 +163,22 @@ export const StagePillEllipsisPlaygroundItem = ({
   </ComponentPlayground>
 );
 
+export const StagePillInlinePlaygroundItem = ({
+  appearance,
+  props,
+}: ComponentPlaygroundProps<StagePillPlaygroundProps>) => (
+  <ComponentPlayground<StagePillPlaygroundProps>
+    appearance={appearance}
+    props={props}
+  >
+    {(p) => (
+      <p>
+        Text {renderStagePill(p)} {renderStagePill({ ...p, pipeline: '' })}
+      </p>
+    )}
+  </ComponentPlayground>
+);
+
 export const StagePillButtonPlaygroundItem = ({
   appearance,
   props,

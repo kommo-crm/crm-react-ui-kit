@@ -10,6 +10,7 @@ import {
   StagePillButtonPlaygroundItem,
   StagePillColorsPlaygroundItem,
   StagePillEllipsisPlaygroundItem,
+  StagePillInlinePlaygroundItem,
   StagePillLinkPlaygroundItem,
   StagePillPlaygroundItem,
   type StagePillPlaygroundProps,
@@ -448,6 +449,24 @@ test.describe('StagePill Measurements', () => {
 
     await expect(pipeline).toHaveCSS('font-family', /^Arial/);
     await expect(pipeline).toHaveCSS('font-weight', '700');
+  });
+
+  test('empty pipeline in a line of text', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <StagePillInlinePlaygroundItem appearance={appearance} props={{}} />
+    );
+
+    const getTop = (node: Element) => node.getBoundingClientRect().top;
+    const pills = page.getByTestId(TEST_ID);
+    const filledTop = await pills.first().evaluate(getTop);
+    const emptyTop = await pills.last().evaluate(getTop);
+
+    await expect(pills).toHaveCount(2);
+    expect(emptyTop).toBeCloseTo(filledTop, 1);
   });
 
   test('hidden attribute', async ({ mount, page, appearance }) => {

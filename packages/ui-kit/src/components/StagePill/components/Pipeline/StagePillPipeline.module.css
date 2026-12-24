@@ -12,3 +12,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/**
+ * The pill takes its text baseline from the pipeline, and an empty pipeline has
+ * none: in a line of text the pill would sit lower than a filled one.
+ * A zero-width space gives it a baseline.
+ */
+.stage_pill_pipeline:empty::before {
+  content: '\200b';
+}
