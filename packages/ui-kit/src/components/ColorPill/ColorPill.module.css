@@ -13,30 +13,33 @@
   font-style: normal;
   font-weight: var(--crm-ui-kit-color-pill-font-weight);
   line-height: var(--crm-ui-kit-color-pill-line-height);
-  color: var(--crm-ui-kit-color-pill-dark-color);
+  color: var(--crm-ui-kit-color-pill-on-light-color);
 
   border-radius: var(--crm-ui-kit-color-pill-border-radius);
 }
 
 .light {
-  color: var(--crm-ui-kit-color-pill-light-color);
+  color: var(--crm-ui-kit-color-pill-on-dark-color);
 }
 
 /**
  * Removes the look of a button of the browser.
  */
-.color_pill:where(button) {
+.button {
   margin: 0;
   border: 0;
   background-color: transparent;
   cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
 }
 
 /**
  * The `display` above is stronger than the `hidden` rule of the browser.
- * `:where` keeps the specificity of one class for the consumer.
  */
-.color_pill:where([hidden]) {
+.color_pill[hidden] {
   display: none;
 }
 
@@ -54,4 +57,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/**
+ * An empty label has no text baseline, so a pill in a line of text would sit
+ * lower than a filled one. A zero-width space gives it a baseline.
+ */
+.label:empty::before {
+  content: '\200b';
 }

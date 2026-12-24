@@ -18,6 +18,7 @@ import {
   ColorPillStageColorsPlaygroundItem,
   ColorPillStretchedPlaygroundItem,
   ColorPillTextColorsPlaygroundItem,
+  ColorPillTextLinePlaygroundItem,
   type ColorPillTestProps,
 } from './ColorPill.e2e-playground';
 
@@ -126,6 +127,12 @@ const measureOverflow = (pills: Element[]) =>
       isInside: right <= pill.parentElement!.getBoundingClientRect().right,
     };
   });
+
+/**
+ * Runs in the browser.
+ */
+const measureTops = (pills: Element[]) =>
+  pills.map((pill) => pill.getBoundingClientRect().top);
 
 test.skip(
   ({ platform }) => platform !== Platform.WEB,
@@ -313,6 +320,7 @@ test.describe('ColorPill Measurements', () => {
     await expect(pill).toHaveAttribute('type', 'button');
     await expect(pill).toHaveCSS('border-top-width', '0px');
     await expect(pill).toHaveCSS('margin-left', '0px');
+    await expect(pill).toHaveCSS('cursor', 'pointer');
     await expect(pill).toHaveCSS('background-color', 'rgb(152, 203, 255)');
     await expect(pill.locator('span')).toHaveCSS('color', DARK_TEXT);
     await expect(pill.locator('span')).toHaveCSS('font-size', '13px');
@@ -320,7 +328,44 @@ test.describe('ColorPill Measurements', () => {
     expect(offsets.left).toBeCloseTo(TEXT_OFFSET, 1);
   });
 
+  test('disabled button', async ({ mount, page, appearance }) => {
+    await mount(
+      <ColorPillPlaygroundItem
+        appearance={appearance}
+        props={{ as: 'button', disabled: true }}
+        theme={ColorPillPrimaryTheme}
+      />
+    );
+
+    const pill = page.getByTestId(TEST_ID);
+
+    await expect(pill).toBeDisabled();
+    await expect(pill).toHaveCSS('cursor', 'default');
+  });
+
   for (const [themeName, theme] of THEMES) {
+    test(`empty in a line of text ${themeName}`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await mount(
+        <ColorPillTextLinePlaygroundItem
+          appearance={appearance}
+          props={{}}
+          theme={theme}
+        />
+      );
+
+      const pills = page.getByTestId(TEST_ID);
+
+      await expect(pills).toHaveCount(2);
+
+      const [emptyTop, filledTop] = await pills.evaluateAll(measureTops);
+
+      expect(emptyTop).toBeCloseTo(filledTop, 1);
+    });
+
     test(`geometry ${themeName}`, async ({ mount, page, appearance }) => {
       await mount(
         <ColorPillPlaygroundItem
@@ -401,6 +446,26 @@ test.describe('ColorPill Measurements', () => {
     );
 
     await expect(page.getByTestId(TEST_ID)).toBeHidden();
+  });
+
+  test('hidden attribute set on the element', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <ColorPillPlaygroundItem
+        appearance={appearance}
+        props={{}}
+        theme={ColorPillPrimaryTheme}
+      />
+    );
+
+    const pill = page.getByTestId(TEST_ID);
+
+    await expect(pill).toBeVisible();
+    await pill.evaluate((element) => element.setAttribute('hidden', ''));
+    await expect(pill).toBeHidden();
   });
 
   test('stretched', async ({ mount, page, appearance }) => {

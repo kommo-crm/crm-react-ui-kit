@@ -12,8 +12,9 @@ interface ColorPillOwnProps {
   /**
    * Status color, any CSS color, such as the stage color from the data or a
    * CSS variable. The text is light on a dark color and dark on the rest,
-   * including a semi-transparent or invalid color. An empty string leaves the
-   * pill without a background: a fallback color is passed by the consumer.
+   * including a semi-transparent or invalid color and a color outside sRGB,
+   * such as `oklch()`. An empty string leaves the pill without a background:
+   * a fallback color is passed by the consumer.
    * `background-color` in `style` wins over it for the text color too.
    */
   backgroundColor: string;
@@ -22,6 +23,12 @@ interface ColorPillOwnProps {
    * it does not fit. Text content also provides the default browser tooltip.
    */
   children?: React.ReactNode;
+  /**
+   * Browser tooltip. An empty string removes it.
+   *
+   * @default the text of `children`; none when `children` is empty or has elements
+   */
+  title?: string;
 }
 
 /**
@@ -61,13 +68,18 @@ interface ColorPillButtonProps
       keyof ColorPillOwnProps | 'color'
     > {
   /**
-   * Tag to render. A button gets `type="button"` unless `type` is passed.
+   * Tag to render.
    */
   as: 'button';
+  /**
+   * Type of the button. A wrapper that passes `undefined` keeps the default.
+   *
+   * @default button
+   */
+  type?: 'button' | 'submit' | 'reset';
 }
 
 /**
  * `ref`, `className`, `style` and the rest attributes go to the root element.
- * `title` replaces the tooltip taken from the text, an empty `title` removes it.
  */
 export type ColorPillProps = ColorPillSpanProps | ColorPillButtonProps;
