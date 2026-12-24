@@ -13,34 +13,35 @@
   font-style: normal;
   font-weight: var(--crm-ui-kit-color-pill-font-weight);
   line-height: var(--crm-ui-kit-color-pill-line-height);
-  color: var(--crm-ui-kit-color-pill-dark-color);
+  color: var(--crm-ui-kit-color-pill-on-light-color);
 
   border-radius: var(--crm-ui-kit-color-pill-border-radius);
 }
 
 .light {
-  color: var(--crm-ui-kit-color-pill-light-color);
+  color: var(--crm-ui-kit-color-pill-on-dark-color);
 }
 
 /**
  * Removes the look of a button of the browser.
  */
-.color_pill:where(button) {
+.button {
   margin: 0;
   border: 0;
   background-color: transparent;
-  cursor: default;
-}
-
-.color_pill:where(button:enabled) {
   cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
 }
 
 /**
  * The `display` above is stronger than the `hidden` rule of the browser.
- * `:where` keeps the specificity of one class for the consumer.
+ * A class instead of `[hidden]` keeps the specificity of one class for the
+ * consumer.
  */
-.color_pill:where([hidden]) {
+.hidden {
   display: none;
 }
 
