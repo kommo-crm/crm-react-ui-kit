@@ -16,3 +16,5 @@ paths:
 - A component inside a parent with `overflow: auto` does not make the parent scroll.
 - A slot such as an icon or a close button keeps its size and does not stretch a single-line component.
 - Hover styles do not stick after a tap on a touch device.
+- `.browserslistrc` lists the oldest supported browsers. New styles use only the features that all of them have or that the build adds for them: nesting, prefixes and `:is()`. `:where()` is not one of these: such a browser drops the whole rule. Stylelint warns about the known others and about `:is()`, which it does not tell from `:where()`. It does not know every feature, so check a new one on caniuse.com. Older components keep their warnings until they are fixed. `:focus-visible` is the only exception.
+- Layout is `display: flex`, and the spacing between the items is a margin: the oldest supported browsers have no `gap` in a flex container. The `gap` of the `Flex` component is the same CSS property, and Stylelint does not see it.

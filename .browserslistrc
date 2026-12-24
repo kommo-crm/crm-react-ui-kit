@@ -1,0 +1,8 @@
+# The oldest browser versions the kit supports, the same as in the amoCRM and Kommo core.
+# The CSS build adds prefixes and fallbacks for these versions.
+# Stylelint and ESLint warn about CSS features and browser APIs they do not have.
+# The JavaScript build does not read this list yet.
+Chrome >= 57
+Firefox >= 78
+Safari >= 11
+Edge >= 84
