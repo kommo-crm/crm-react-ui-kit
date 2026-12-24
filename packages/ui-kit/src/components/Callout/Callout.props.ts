@@ -5,6 +5,9 @@ type DivProps = React.DetailedHTMLProps<
   HTMLDivElement
 >;
 
+/**
+ * `ref`, `className` and the rest of the attributes go to the root `<div>`.
+ */
 export interface CalloutProps extends DivProps {
   /**
    * Message text. A link goes inside the text flow.
