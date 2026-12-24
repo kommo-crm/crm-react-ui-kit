@@ -7,15 +7,11 @@
 }
 .controls {
   display: inline-grid;
-  /**
-   * The middle track spaces the columns: the oldest supported browsers
-   * ignore `gap` in a grid.
-   */
   grid-template-columns:
     minmax(0, var(--crm-ui-kit-color-picker-range-size))
-    var(--crm-ui-kit-color-picker-controls-spacing)
     var(--crm-ui-kit-color-picker-hue-slider-width);
   grid-template-rows: auto var(--crm-ui-kit-color-picker-hex-input-height);
+  column-gap: var(--crm-ui-kit-color-picker-controls-spacing);
   max-width: 100%;
   vertical-align: top;
 }
@@ -117,7 +113,7 @@
   pointer-events: none;
 }
 .hue {
-  grid-area: 1 / 3;
+  grid-area: 1 / 2;
   position: relative;
   display: flex;
   justify-content: center;
