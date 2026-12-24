@@ -71,7 +71,11 @@ export const FilterTabsPlaygroundItem = ({
     props={props}
   >
     {({ variant, ...restProps }) => (
-      <FilterTabs {...restProps} theme={FilterTabsTheme}>
+      <FilterTabs
+        {...restProps}
+        theme={FilterTabsTheme}
+        onChange={() => undefined}
+      >
         {variantChildrenMap[variant]}
       </FilterTabs>
     )}

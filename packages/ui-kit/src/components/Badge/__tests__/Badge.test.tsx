@@ -1,6 +1,8 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 
+import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
+
 import { type BadgeProps, Badge, BadgeSafetyTheme } from '..';
 
 import '@testing-library/jest-dom';
@@ -16,6 +18,12 @@ const renderBadge = (props: Partial<BadgeProps>) => {
 };
 
 describe('Badge', () => {
+  itFollowsComponentContract({
+    component: Badge,
+    displayName: 'Badge',
+    props: { theme: BadgeSafetyTheme, children: 'Badge' },
+  });
+
   it('should be defined', () => {
     expect(Badge).toBeDefined();
   });

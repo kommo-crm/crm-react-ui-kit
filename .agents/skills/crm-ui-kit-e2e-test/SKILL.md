@@ -227,8 +227,8 @@ You don't pass a name yourself — it's derived from `test.describe` title + `pr
 
 The templates above cover the standard playground + cartesian shape. Open one of these files only if the user's component has a non-standard prop matrix not covered above. Read exactly ONE file.
 
-| Edge case                                           | File to read (one only)                                                  |
-| --------------------------------------------------- | ------------------------------------------------------------------------ |
+| Edge case                                           | File to read (one only)                                                       |
+| --------------------------------------------------- | ----------------------------------------------------------------------------- |
 | Width-bounded ellipsis snapshot                     | `packages/ui-kit/src/components/Text/__tests__/Text.e2e-playground.tsx`       |
 | State matrix split into multiple orthogonal groups  | `packages/ui-kit/src/components/Button/__tests__/Button.e2e.test.tsx`         |
 | Sparse axis (e.g. `isInvalid` only on a sub-matrix) | `packages/ui-kit/src/components/Checkbox/__tests__/Checkbox.e2e.test.tsx`     |
