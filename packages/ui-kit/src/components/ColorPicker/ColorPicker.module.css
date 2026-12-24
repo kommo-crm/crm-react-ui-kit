@@ -26,6 +26,9 @@
   max-width: 100%;
   z-index: var(--crm-ui-kit-color-picker-content-z-index);
 }
+.content[data-side='top'] {
+  flex-direction: column-reverse;
+}
 .body {
   display: flex;
   flex-direction: column;
@@ -46,11 +49,7 @@
   padding-top: var(--crm-ui-kit-color-picker-content-offset);
   overflow: hidden;
 }
-/**
- * Above the trigger the arrow goes under the body and points down.
- */
 [data-side='top'] > .arrowStrip {
-  order: 1;
   transform: rotate(180deg);
 }
 .arrow {
