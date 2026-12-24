@@ -26,8 +26,24 @@ export default {
   rules: {
     'color-named': ['never', { message: COLOUR_MESSAGE }],
     'color-no-hex': [true, { message: COLOUR_MESSAGE }],
+    /**
+     * Older browsers do not support `color-mix()`. An app that does not need
+     * them can use it in the value of a theme variable.
+     */
     'function-disallowed-list': [
-      ['rgb', 'rgba', 'hsl', 'hsla', 'hwb', 'lab', 'lch', 'oklab', 'oklch'],
+      [
+        'rgb',
+        'rgba',
+        'hsl',
+        'hsla',
+        'hwb',
+        'lab',
+        'lch',
+        'oklab',
+        'oklch',
+        'color',
+        'color-mix',
+      ],
       { message: COLOUR_MESSAGE },
     ],
     'declaration-no-important': [
