@@ -3,7 +3,7 @@ type PillThemeKey =
   | '--crm-ui-kit-pill-background-color'
   | '--crm-ui-kit-pill-background-opacity'
   | '--crm-ui-kit-pill-border-color'
-  | '--crm-ui-kit-pill-focused-border-color'
+  | '--crm-ui-kit-pill-focus-border-color'
   | '--crm-ui-kit-pill-invalid-border-color'
   | '--crm-ui-kit-pill-height'
   | '--crm-ui-kit-pill-padding'
@@ -31,7 +31,7 @@ const PillBaseValues: Omit<
     'var(--crm-ui-kit-palette-background-primary)',
   '--crm-ui-kit-pill-background-opacity': '0.3',
   '--crm-ui-kit-pill-border-color': 'var(--crm-ui-kit-palette-border-default)',
-  '--crm-ui-kit-pill-focused-border-color':
+  '--crm-ui-kit-pill-focus-border-color':
     'var(--crm-ui-kit-color-deep-cerulean)',
   '--crm-ui-kit-pill-invalid-border-color':
     'var(--crm-ui-kit-palette-border-error)',

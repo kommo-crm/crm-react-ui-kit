@@ -25,7 +25,7 @@
   /* `:focus` rather than `:focus-visible`: a field also focuses the pill on a click. */
   &:focus {
     outline: none;
-    border-color: var(--crm-ui-kit-pill-focused-border-color);
+    border-color: var(--crm-ui-kit-pill-focus-border-color);
   }
 }
 
@@ -64,7 +64,7 @@
     border-radius: inherit;
   }
 
-  /* `opacity` works in the browsers of the core and `color-mix()` does not. */
+  /* `opacity` works in the oldest supported browsers and `color-mix()` does not. */
   &::before {
     background-color: var(--crm-ui-kit-pill-layer-color);
     opacity: var(--crm-ui-kit-pill-background-opacity);
