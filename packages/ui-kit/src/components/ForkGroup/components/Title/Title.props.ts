@@ -2,10 +2,9 @@ import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 
 export interface TitleProps extends ComponentPropsWithoutRef<'span'> {
   /**
-   * Labels the action and may include a non-interactive badge. Each element
-   * and each run of text between elements is a separate item, and a gap
-   * separates the items, so wrap formatted text in one element:
-   * `<span>Plan <strong>Pro</strong></span><Badge theme={BadgeNeutralTheme}>New</Badge>`.
+   * Labels the action. Accepts text and non-interactive elements. A gap
+   * separates each element from the text next to it, so wrap formatted text
+   * in one element: `<span>Plan <strong>Pro</strong></span>`.
    */
   children?: ReactNode;
 }
