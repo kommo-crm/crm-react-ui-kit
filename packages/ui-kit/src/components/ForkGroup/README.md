@@ -28,4 +28,4 @@ Tab and Shift+Tab move between enabled buttons. Enter and Space activate the foc
 - `isDisabled` sets the native `disabled` attribute: an unavailable action leaves the Tab order and ignores clicks, and a disabled `fieldset` disables the cards the same way.
 - Touch feedback is tracked per card in JS: the highlight stays while any finger rests on the card and clears on the last `touchend` or `touchcancel`.
 - Title marks itself with `data-fork-group-title`: Description adds its top spacing only after a Title, so a card without a Title keeps no empty gap.
-- The selected border uses its own palette key, `--crm-ui-kit-palette-fork-group-selected-border-color`, so the dark theme follows the mockup without changing shared colours.
+- The border on hover and press uses its own palette key, `--crm-ui-kit-palette-fork-group-hover-border-color`, so the dark theme follows the mockup without changing shared colours.

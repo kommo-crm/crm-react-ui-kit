@@ -26,12 +26,12 @@
 }
 @media (hover: hover) {
   .item:where(:enabled):hover {
-    border-color: var(--crm-ui-kit-fork-group-item-selected-border-color);
+    border-color: var(--crm-ui-kit-fork-group-item-hover-border-color);
   }
 }
 .touched:where(:enabled),
 .item:where(:enabled):active {
-  border-color: var(--crm-ui-kit-fork-group-item-selected-border-color);
+  border-color: var(--crm-ui-kit-fork-group-item-hover-border-color);
 }
 .item:focus-visible {
   outline-color: var(--crm-ui-kit-fork-group-item-focus-visible-outline-color);
