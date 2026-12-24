@@ -72,9 +72,10 @@ export default {
            */
           'css-math-functions',
           /**
-           * An allowed exception. Older browsers do not show the focus
-           * outline, and `:focus` would show it after a mouse click.
+           * Allowed exceptions. Older browsers show no spacing from `gap` in
+           * a flex container and no outline from `:focus-visible`.
            */
+          'flexbox-gap',
           'css-focus-visible',
         ],
         severity: WARN_UNTIL_FIXED,

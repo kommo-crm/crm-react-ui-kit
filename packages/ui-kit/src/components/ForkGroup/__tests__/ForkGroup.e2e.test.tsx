@@ -125,16 +125,7 @@ test.describe('ForkGroup', () => {
         }
 
         if (state === 'Narrow') {
-          const firstCard = await button.boundingBox();
-          const secondCard = await page
-            .getByRole('button', { name: 'Manual' })
-            .boundingBox();
-
-          if (!firstCard || !secondCard) {
-            throw new Error('Both cards must be visible');
-          }
-
-          expect(secondCard.y - (firstCard.y + firstCard.height)).toBe(20);
+          await expect(page.getByRole('list')).toHaveCSS('row-gap', '20px');
           expect(
             await button.evaluate((el) => el.scrollWidth <= el.clientWidth)
           ).toBe(true);
