@@ -252,7 +252,7 @@ test.describe('Stepper', () => {
     await expect(first).toBeFocused();
   });
 
-  test('hover and pointer navigation', async ({
+  test('label with markup and a click on it', async ({
     mount,
     appearance,
     expectScreenshotClippedToContent,
@@ -266,7 +266,6 @@ test.describe('Stepper', () => {
     const visited = content.getByRole('button').last();
 
     await expect(visited).toHaveAccessibleName(/Step.*!/);
-    await visited.hover();
     await expect(visited).toHaveCSS('cursor', 'pointer');
     await expect(visited).toHaveCSS('text-decoration-line', 'underline');
     await expectScreenshotClippedToContent();

@@ -219,6 +219,7 @@ export default {
   /**
    * Stepper
    */
+  'Setup steps': 'Etapas de configuração',
   'General information': 'Informações gerais',
   'Review team preferences': 'Rever as preferências da equipe',
   'Confirm the final details': 'Confirmar os detalhes finais',

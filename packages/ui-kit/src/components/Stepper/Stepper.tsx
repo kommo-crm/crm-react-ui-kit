@@ -20,7 +20,7 @@ import s from './Stepper.module.css';
 
 const ITEM_DISPLAY_NAME = 'Stepper.Item';
 
-const Item = forwardRef<HTMLLIElement, StepperItemProps>(
+export const Item = forwardRef<HTMLLIElement, StepperItemProps>(
   ({ value, children, className, ...rest }, ref) => {
     const context = useStepperContext(ITEM_DISPLAY_NAME);
     const index = context.values.indexOf(value);

@@ -34,7 +34,8 @@ const visitedValues = ['general', 'team', 'settings'];
 function App() {
   const [step, setStep] = useState('team');
   return (
-    <Stepper theme={StepperPrimaryTheme} value={step}
+    <Stepper aria-label="${i18n.t('Setup steps')}"
+      theme={StepperPrimaryTheme} value={step}
       visitedValues={visitedValues} onChange={setStep}>
       <Stepper.Item value="general">${i18n.t('General')}</Stepper.Item>
       <Stepper.Item value="team">${i18n.t('Team')}</Stepper.Item>
@@ -55,25 +56,27 @@ const meta = {
     docs: { source: { code: USAGE, language: 'tsx' } },
   },
   args: {
-    theme: StepperPrimaryTheme,
+    'aria-label': i18n.t('Setup steps'),
+    'theme': StepperPrimaryTheme,
     steps,
-    value: 'team',
+    'value': 'team',
     visitedValues,
-    onChange: action('onChange'),
-    children: null,
+    'onChange': action('onChange'),
+    'children': null,
   },
   argTypes: {
-    theme: {
+    'aria-label': { table: { disable: true } },
+    'theme': {
       control: 'select',
       options: Object.keys(themeMap),
       mapping: themeMap,
     },
-    value: { control: 'select', options: steps.map(({ value }) => value) },
-    visitedValues: { control: false },
-    children: { control: false },
-    steps: { table: { disable: true } },
-    defaultValue: { control: false },
-    defaultVisitedValues: { control: false },
+    'value': { control: 'select', options: steps.map(({ value }) => value) },
+    'visitedValues': { control: false },
+    'children': { control: false },
+    'steps': { table: { disable: true } },
+    'defaultValue': { control: false },
+    'defaultVisitedValues': { control: false },
   },
   render: ({ steps: items, onChange, ...props }: StoryArgs) => {
     const [, updateArgs] = useArgs();

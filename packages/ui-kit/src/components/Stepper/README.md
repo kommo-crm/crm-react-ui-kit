@@ -47,6 +47,7 @@ function Checkout() {
 
   return (
     <Stepper
+      aria-label="Checkout steps"
       theme={StepperPrimaryTheme}
       value={step}
       visitedValues={visitedValues}
@@ -94,6 +95,8 @@ In **controlled** mode the parent stores the current step and the history: pass 
 
 In **uncontrolled** mode `Stepper` stores both itself: pass `defaultValue` and, if needed, `defaultVisitedValues`. After a return to an earlier step, the step that was current and all steps before it stay available. `onChange` is optional and only reports the change. To start over, change `key`.
 
+To cancel a selection in either mode, call `event.preventDefault()` in `onClickCapture` of `Stepper` or `Stepper.Item`: the step does not change, and `onChange` is not called. A handler in `onClick` is too late: it runs after the selection.
+
 The types do not allow props of both modes together. The mode is chosen on mount and does not change.
 
 ## Theming
@@ -104,6 +107,7 @@ The theme object must be a stable reference (a module-level constant or a `useMe
 
 ## Accessibility
 
+- Pass `aria-label` or `aria-labelledby` to `Stepper`: it names the list, so a screen reader user knows which process the steps belong to
 - An available step is a native `button`, reached with `Tab` and selected with `Enter` or `Space`
 - The label of the current step has `aria-current="step"`. When the stepper is interactive, the current step stays a button: the focus remains on it after a keyboard selection, and clicking it does nothing
 - The number, the check and the arrow are hidden from assistive technology: the list order already gives the position

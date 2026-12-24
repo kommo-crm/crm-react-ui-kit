@@ -20,8 +20,7 @@ interface StepperBaseProps<Value extends string>
     | 'type'
   > {
   /**
-   * Object with CSS theme properties. Applied to the ordered list, which also
-   * receives `ref`, `className` and the native attributes.
+   * Object with CSS theme properties.
    */
   theme: StepperThemeType;
   /**
@@ -32,7 +31,9 @@ interface StepperBaseProps<Value extends string>
   /**
    * Called with the value of the step that the user selects. Selecting the
    * current step does not call it. A controlled `Stepper` without it is
-   * read-only: its steps are plain text.
+   * read-only: its steps are plain text. To cancel a selection, call
+   * `event.preventDefault()` in `onClickCapture` of `Stepper` or
+   * `Stepper.Item`: `onClick` runs after the selection.
    */
   onChange?: (value: Value) => void;
 }
@@ -89,20 +90,23 @@ export interface UncontrolledStepperProps<Value extends string = string>
 }
 
 /**
- * The mode is chosen on mount and does not change while `Stepper` is mounted.
+ * `ref`, `className` and the native attributes go to the ordered list. The mode
+ * is chosen on mount and does not change while `Stepper` is mounted.
  */
 export type StepperProps<Value extends string = string> =
   | ControlledStepperProps<Value>
   | UncontrolledStepperProps<Value>;
 
+/**
+ * `ref`, `className` and the native attributes go to the list item.
+ */
 export interface StepperItemProps
   extends Omit<
     ComponentPropsWithoutRef<'li'>,
     'children' | 'dangerouslySetInnerHTML' | 'value'
   > {
   /**
-   * The value of the step, unique within `Stepper`. `ref`, `className` and the
-   * native attributes go to the list item.
+   * The value of the step, unique within `Stepper`.
    */
   value: string;
   /**
