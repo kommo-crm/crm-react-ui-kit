@@ -37,6 +37,12 @@ interface PillOwnProps {
    */
   borderColor?: string;
   /**
+   * Browser tooltip. An empty string removes it.
+   *
+   * @default the text of `children`; none when `children` is empty or has elements
+   */
+  title?: string;
+  /**
    * Shows that the value did not pass validation.
    *
    * @default false
@@ -53,7 +59,6 @@ interface PillOwnProps {
 
 /**
  * `ref`, `className`, `style` and the rest attributes go to the root `<span>`.
- * `title` replaces the tooltip taken from the text. An empty `title` removes it.
  * `style` is stronger than `color` and `borderColor`.
  */
 interface PillSpanProps
@@ -69,8 +74,7 @@ interface PillSpanProps
 
 /**
  * `ref`, `className`, `style` and the rest attributes go to the root `<button>`.
- * It has `type="button"` by default. `isDisabled` sets its `disabled`.
- * `title` and `style` work as on a `<span>`.
+ * `isDisabled` sets its `disabled`. `style` works as on a `<span>`.
  */
 interface PillButtonProps
   extends PillOwnProps,
@@ -82,6 +86,12 @@ interface PillButtonProps
    * Tag of the root: `button` for a pill that reacts to a click.
    */
   as: 'button';
+  /**
+   * Type of the button. A wrapper that passes `undefined` keeps the default.
+   *
+   * @default button
+   */
+  type?: 'button' | 'submit' | 'reset';
 }
 
 export type PillProps = PillSpanProps | PillButtonProps;

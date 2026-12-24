@@ -89,3 +89,17 @@ export const PillEllipsisPlaygroundItem = ({
     )}
   </ComponentPlayground>
 );
+
+export const PillInlinePlaygroundItem = ({
+  appearance,
+  theme,
+}: Omit<PillPlaygroundProps, 'props'>) => (
+  <ComponentPlayground<Partial<PillProps>> appearance={appearance} props={{}}>
+    {() => (
+      <p>
+        Text <Pill theme={theme}>Value</Pill>{' '}
+        <Pill theme={theme} data-testid={TEST_ID} />
+      </p>
+    )}
+  </ComponentPlayground>
+);

@@ -17,6 +17,7 @@ import {
 
 import {
   PillEllipsisPlaygroundItem,
+  PillInlinePlaygroundItem,
   PillPlaygroundItem,
 } from './Pill.e2e-playground';
 import { TEST_ID } from './Pill.e2e-constants';
@@ -777,6 +778,21 @@ test.describe('Pill Measurements', () => {
     });
 
     await expect(pill.locator('span')).toHaveCSS('font-style', 'normal');
+  });
+
+  test('empty pill in a line of text', async ({ mount, page, appearance }) => {
+    await mount(
+      <PillInlinePlaygroundItem
+        appearance={appearance}
+        theme={PillPrimaryTheme}
+      />
+    );
+
+    const getTop = (node: Element) => node.getBoundingClientRect().top;
+    const empty = page.getByTestId(TEST_ID);
+    const filled = page.locator('p > span').first();
+
+    expect(await empty.evaluate(getTop)).toBe(await filled.evaluate(getTop));
   });
 
   test('ellipsis', async ({ mount, page, appearance }) => {

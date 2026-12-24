@@ -107,3 +107,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/*
+ * An empty label has no text baseline, so a pill in a line of text would sit
+ * lower than a filled one. A zero-width space gives it a baseline.
+ */
+.label:empty::before {
+  content: '\200b';
+}
