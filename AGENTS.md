@@ -1,4 +1,4 @@
-# Working on the Kommo React UI Kit
+# Working on the React UI kit
 
 Components, their tests and their stories live together under `packages/ui-kit/src/components/<Name>/`. The Storybook app lives in `packages/storybook/`. See the [root README](./README.md) for setup and workspace commands.
 
