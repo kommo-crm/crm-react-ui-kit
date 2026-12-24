@@ -1,7 +1,7 @@
 {
   "name": "@kommo-crm/crm-react-ui-kit",
   "description": "Ready-to-use React components which implements Kommo design",
-  "version": "1.29.0",
+  "version": "1.30.0",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "engines": {
@@ -39,6 +39,7 @@
     "./Accordion": "./dist/components/Accordion/index.js",
     "./ContextMenu": "./dist/components/ContextMenu/index.js",
     "./CounterBadge": "./dist/components/CounterBadge/index.js",
+    "./DataList": "./dist/components/DataList/index.js",
     "./Badge": "./dist/components/Badge/index.js",
     "./Separator": "./dist/components/Separator/index.js",
     "./Ribbon": "./dist/components/Ribbon/index.js",
@@ -64,6 +65,7 @@
     "./assets/Tabs.css": "./dist/assets/Tabs.css",
     "./assets/Button.css": "./dist/assets/Button.css",
     "./assets/CounterBadge.css": "./dist/assets/CounterBadge.css",
+    "./assets/DataList.css": "./dist/assets/DataList.css",
     "./assets/List.css": "./dist/assets/List.css",
     "./assets/Badge.css": "./dist/assets/Badge.css",
     "./assets/Separator.css": "./dist/assets/Separator.css",
@@ -154,6 +156,9 @@
       ],
       "CounterBadge": [
         "./dist/components/CounterBadge/index.d.ts"
+      ],
+      "DataList": [
+        "./dist/components/DataList/index.d.ts"
       ],
       "Badge": [
         "./dist/components/Badge/index.d.ts"

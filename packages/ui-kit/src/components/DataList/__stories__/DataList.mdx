@@ -1,0 +1,76 @@
+import { Title, Meta, Canvas, Controls } from '@storybook/blocks';
+import { CodeBlock } from '@storybook-utils/components';
+import * as DataListStories from './DataList.stories';
+import { i18n } from '@i18n';
+import ReactMarkdown from 'react-markdown';
+
+<Meta of={DataListStories} />
+
+<Title>DataList</Title>
+
+<Canvas of={DataListStories.Default} />
+
+<ReactMarkdown>{'## ' + i18n.t('Usage')}</ReactMarkdown>
+
+<CodeBlock of={DataListStories.Default} />
+
+## Form
+
+`div` is the default tag, use it for forms. Use `as="dl"` (`dl` / `dt` / `dd`) for plain data output. `useDataListItem` gives the id to link the control with the term (`htmlFor`) and the `isInvalid` flag of the item. `isInvalid` of `DataList.Item` only highlights the term, the control is marked by the consumer. `InlineInput` gets `isInvalid` and `invalidDescription` and shows its own tooltip.
+
+<Canvas of={DataListStories.Form} />
+
+<CodeBlock of={DataListStories.Form} />
+
+## Disabled
+
+`isDisabled` of `DataList.Item` dims the term. The controls read the flag from `useDataListItem` and are disabled by the consumer.
+
+<Canvas of={DataListStories.Disabled} />
+
+## Align
+
+`align="center"` aligns the term with the center of a tall value, by default it is aligned with the first line.
+
+<Canvas of={DataListStories.Align} />
+
+## Long term
+
+A term that does not fit is cut with an ellipsis, the full text is in the native `title`.
+
+<Canvas of={DataListStories.LongTerm} />
+
+<ReactMarkdown>{'## ' + i18n.t('Props')}</ReactMarkdown>
+
+<Controls />
+
+## Compound components
+
+All of them accept the native attributes of their tag and `className`.
+
+### DataList.Item
+
+Row of the list. Provides the id and the flags to `useDataListItem`.
+
+- `align` (`'start' | 'center'`, default `'start'`) — vertical alignment of the term relative to the value.
+- `isDisabled` (`boolean`, default `false`) — dims the term, the control should be disabled by the consumer.
+- `isInvalid` (`boolean`, default `false`) — is the value of the item invalid. Highlights the term with the error color, the control should be marked by the consumer.
+
+### DataList.Term
+
+Term (label) of the row.
+
+- `htmlFor` (`string`) — renders the text as `<label htmlFor={htmlFor}>`. Use `useDataListItem().id` to link the term with a control.
+- `title` (`string`) — native tooltip with the full text, shown when the term is cut. Defaults to `children` when it is a string.
+
+### DataList.Value
+
+Value of the row. Put the control here. No own props.
+
+### useDataListItem
+
+Returns the data of the closest `DataList.Item`, throws outside of it.
+
+- `id` (`string`) — id for the control. Pass it to `DataList.Term` as `htmlFor`.
+- `isDisabled` (`boolean`) — is the item disabled.
+- `isInvalid` (`boolean`) — is the item invalid.

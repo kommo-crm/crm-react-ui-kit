@@ -1,0 +1,11 @@
+.value {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: var(--crm-ui-kit-data-list-min-height);
+  margin: 0;
+  box-sizing: border-box;
+  color: var(--crm-ui-kit-data-list-value-color);
+}
