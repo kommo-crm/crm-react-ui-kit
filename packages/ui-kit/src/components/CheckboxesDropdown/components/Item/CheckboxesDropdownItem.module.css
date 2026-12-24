@@ -5,13 +5,12 @@
 .item {
   display: flex;
   align-items: center;
-  gap: var(--crm-ui-kit-checkboxes-dropdown-item-gap);
+  gap: var(--crm-ui-kit-checkboxes-dropdown-item-spacing);
   box-sizing: border-box;
   min-height: var(--crm-ui-kit-checkboxes-dropdown-item-min-height);
   padding: var(--crm-ui-kit-checkboxes-dropdown-item-padding);
-  padding-inline-end: calc(
-    var(--crm-ui-kit-checkboxes-dropdown-item-padding) +
-      var(--crm-ui-kit-checkboxes-dropdown-item-label-padding-end)
+  padding-inline-end: var(
+    --crm-ui-kit-checkboxes-dropdown-item-padding-inline-end
   );
 
   /**
@@ -24,9 +23,7 @@
   font-size: var(--crm-ui-kit-checkboxes-dropdown-value-font-size);
   line-height: var(--crm-ui-kit-checkboxes-dropdown-value-line-height);
 
-  background-color: var(
-    --crm-ui-kit-checkboxes-dropdown-item-selected-background-color
-  );
+  background-color: var(--crm-ui-kit-checkboxes-dropdown-item-background-color);
   list-style-type: none;
   cursor: pointer;
 

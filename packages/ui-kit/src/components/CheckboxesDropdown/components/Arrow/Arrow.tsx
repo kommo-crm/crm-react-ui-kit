@@ -22,7 +22,7 @@ const DISPLAY_NAME = 'CheckboxesDropdown.Arrow';
 const spinnerTheme: SpinnerTheme = {
   ...SpinnerPrimaryTheme,
   '--crm-ui-kit-spinner-border-color':
-    'var(--crm-ui-kit-checkboxes-dropdown-spinner-color)',
+    'var(--crm-ui-kit-checkboxes-dropdown-loading-arrow-color)',
 };
 
 export const Arrow = forwardRef<El, ArrowProps>((props, ref) => {

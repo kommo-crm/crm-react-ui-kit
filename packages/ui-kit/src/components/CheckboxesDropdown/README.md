@@ -155,14 +155,15 @@ The dropdown is controlled when `value` is passed and the open state when `isOpe
 
 One theme on the root, `CheckboxesDropdownPrimaryTheme`. The panel rendered into a `container` gets the class of the theme too. The checkboxes take a theme of the kit `Checkbox`; the search field and the state rows use the themes of `Select`.
 
-| Variable `--crm-ui-kit-checkboxes-dropdown-…` | Applies to                          |
-| --------------------------------------------- | ----------------------------------- |
-| `button-*`                                    | `Button`, the focus line of `Value` |
-| `value-*`                                     | `Value`, the text of the rows       |
-| `arrow-*`, `spinner-color`                    | `Arrow`                             |
-| `list-*`                                      | `List`                              |
-| `item-*`                                      | `Item`, `Icon`, `Option`            |
-| `select-all-color`                            | `SelectAllItem`                     |
+| Variable `--crm-ui-kit-checkboxes-dropdown-…`       | Applies to                           |
+| --------------------------------------------------- | ------------------------------------ |
+| `button-*`, `invalid-button-*`, `disabled-button-*` | `Button`                             |
+| `value-*`                                           | `Value`, its rows and its focus line |
+| `arrow-*`, `loading-arrow-color`                    | `Arrow`                              |
+| `list-*`                                            | `List`                               |
+| `item-*`                                            | `Item`, the text of `Option`         |
+| `icon-*`                                            | `Icon`                               |
+| `select-all-item-color`                             | `SelectAllItem`                      |
 
 ## Keyboard Navigation
 

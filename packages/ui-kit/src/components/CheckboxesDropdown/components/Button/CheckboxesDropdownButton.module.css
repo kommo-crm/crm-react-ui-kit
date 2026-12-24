@@ -3,12 +3,11 @@
 
   display: flex;
   align-items: flex-start;
-  gap: var(--crm-ui-kit-checkboxes-dropdown-button-gap);
+  gap: var(--crm-ui-kit-checkboxes-dropdown-button-spacing);
   box-sizing: border-box;
   min-width: 0;
   min-height: var(--crm-ui-kit-checkboxes-dropdown-button-min-height);
-  padding: var(--crm-ui-kit-checkboxes-dropdown-button-padding-block)
-    var(--crm-ui-kit-checkboxes-dropdown-button-padding-inline);
+  padding: var(--crm-ui-kit-checkboxes-dropdown-button-padding);
 
   background-color: var(
     --crm-ui-kit-checkboxes-dropdown-button-background-color
@@ -29,10 +28,10 @@
 
 .invalid {
   border-color: var(
-    --crm-ui-kit-checkboxes-dropdown-button-invalid-border-color
+    --crm-ui-kit-checkboxes-dropdown-invalid-button-border-color
   );
 }
 
 .disabled {
-  opacity: var(--crm-ui-kit-checkboxes-dropdown-button-disabled-opacity);
+  opacity: var(--crm-ui-kit-checkboxes-dropdown-disabled-button-opacity);
 }
