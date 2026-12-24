@@ -5,7 +5,7 @@ type StagePillThemeKey =
   | '--crm-ui-kit-stage-pill-border-radius'
   | '--crm-ui-kit-stage-pill-height'
   | '--crm-ui-kit-stage-pill-padding'
-  | '--crm-ui-kit-stage-pill-gap'
+  | '--crm-ui-kit-stage-pill-spacing'
   | '--crm-ui-kit-stage-pill-pipeline-color'
   | '--crm-ui-kit-stage-pill-pipeline-font'
   | '--crm-ui-kit-stage-pill-pipeline-font-size'
@@ -26,7 +26,7 @@ export const StagePillPrimaryTheme: StagePillThemeType = {
     'var(--crm-ui-kit-border-radius-default)',
   '--crm-ui-kit-stage-pill-height': '24px',
   '--crm-ui-kit-stage-pill-padding': '0 2px 0 9px',
-  '--crm-ui-kit-stage-pill-gap': '8px',
+  '--crm-ui-kit-stage-pill-spacing': '8px',
   '--crm-ui-kit-stage-pill-pipeline-color':
     'var(--crm-ui-kit-palette-text-secondary-light)',
   '--crm-ui-kit-stage-pill-pipeline-font': 'PT Sans',

@@ -40,7 +40,7 @@ A grid inside the root splits the width, and StagePill sets no `max-width` on th
 
 ## Theming
 
-`StagePillPrimaryTheme` works in both appearances. The `--crm-ui-kit-stage-pill-pipeline-*` variables style the pipeline name, the other variables style the frame. Change the space between the parts with `--crm-ui-kit-stage-pill-gap`: the parts lie in an inner element, so `gap` and `justify-content: space-between` on the root have no effect. The stage always has `ColorPillPrimarySmallTheme`.
+`StagePillPrimaryTheme` works in both appearances. The `--crm-ui-kit-stage-pill-pipeline-*` variables style the pipeline name, the other variables style the frame. Change the space between the parts with `--crm-ui-kit-stage-pill-spacing`: the parts lie in an inner element, so `gap` and `justify-content: space-between` on the root have no effect. The stage always has `ColorPillPrimarySmallTheme`.
 
 ## Accessibility
 

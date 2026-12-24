@@ -16,9 +16,8 @@
 
 /**
  * The `display` above is stronger than the `hidden` rule of the browser.
- * `:where` keeps the specificity of one class for the consumer.
  */
-.stage_pill:where([hidden]) {
+.stage_pill[hidden] {
   display: none;
 }
 
@@ -39,7 +38,7 @@
    */
   grid-auto-columns: minmax(auto, max-content);
   align-items: center;
-  gap: var(--crm-ui-kit-stage-pill-gap);
+  gap: var(--crm-ui-kit-stage-pill-spacing);
 
   /**
    * Keeps the names whole next to a long text in a table or a flex row: the
