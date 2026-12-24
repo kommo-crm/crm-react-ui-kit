@@ -38,10 +38,8 @@
 
 /**
  * The `display` above is stronger than the `hidden` rule of the browser.
- * A class instead of `[hidden]` keeps the specificity of one class for the
- * consumer.
  */
-.hidden {
+.color_pill[hidden] {
   display: none;
 }
 

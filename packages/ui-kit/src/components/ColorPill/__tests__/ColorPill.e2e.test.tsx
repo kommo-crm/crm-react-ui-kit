@@ -448,6 +448,26 @@ test.describe('ColorPill Measurements', () => {
     await expect(page.getByTestId(TEST_ID)).toBeHidden();
   });
 
+  test('hidden attribute set on the element', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <ColorPillPlaygroundItem
+        appearance={appearance}
+        props={{}}
+        theme={ColorPillPrimaryTheme}
+      />
+    );
+
+    const pill = page.getByTestId(TEST_ID);
+
+    await expect(pill).toBeVisible();
+    await pill.evaluate((element) => element.setAttribute('hidden', ''));
+    await expect(pill).toBeHidden();
+  });
+
   test('stretched', async ({ mount, page, appearance }) => {
     await mount(
       <ColorPillStretchedPlaygroundItem

@@ -26,7 +26,6 @@ export const ColorPill = forwardRef<HTMLElement, ColorPillProps>(
       title = getPlainText(children),
       className,
       style,
-      hidden,
       ...rest
     } = props;
 
@@ -49,11 +48,9 @@ export const ColorPill = forwardRef<HTMLElement, ColorPillProps>(
         ref={mergeRefs(rootRef, ref) as React.Ref<never>}
         type={Tag === 'button' ? (type ?? 'button') : undefined}
         title={title}
-        hidden={hidden}
         className={cx(s.color_pill, themeClassName, className, {
           [s.light]: isDark,
           [s.button]: Tag === 'button',
-          [s.hidden]: hidden,
         })}
         style={
           /**
