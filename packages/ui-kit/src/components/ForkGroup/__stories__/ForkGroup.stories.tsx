@@ -30,7 +30,7 @@ function App() {
         <ForkGroup.Item onClick={openCalendar}>
           <ForkGroup.Icon><CalendarIcon viewBox="0 0 20 20" width={28} height={28} /></ForkGroup.Icon>
           <ForkGroup.Title>
-            ${i18n.t('Schedule a reminder')}
+            <span style={{ marginRight: 8 }}>${i18n.t('Schedule a reminder')}</span>
             <Badge theme={BadgeNeutralTheme}>${i18n.t('Recommended')}</Badge>
           </ForkGroup.Title>
           <ForkGroup.Description>${i18n.t('Choose a date on your calendar.')}</ForkGroup.Description>
@@ -57,7 +57,9 @@ const renderForkGroup = ({ isDisabled, ...props }: StoryArgs) => (
           <CalendarIcon viewBox="0 0 20 20" width={28} height={28} />
         </ForkGroup.Icon>
         <ForkGroup.Title>
-          {i18n.t('Schedule a reminder')}
+          <span style={{ marginRight: 8 }}>
+            {i18n.t('Schedule a reminder')}
+          </span>
           <Badge theme={BadgeNeutralTheme}>{i18n.t('Recommended')}</Badge>
         </ForkGroup.Title>
         <ForkGroup.Description>
