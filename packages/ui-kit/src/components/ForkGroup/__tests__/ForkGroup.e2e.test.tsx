@@ -28,6 +28,7 @@ test.describe('ForkGroup', () => {
     'Disabled',
     'Focus',
     'Narrow',
+    'Badge',
   ] as const) {
     test(
       state,
@@ -35,6 +36,7 @@ test.describe('ForkGroup', () => {
         await mount(
           <ForkGroupPlayground
             appearance={appearance}
+            hasBadge={state === 'Badge'}
             isDisabled={state === 'Disabled'}
             isNarrow={state === 'Narrow'}
             isPadded={state === 'Focus'}
@@ -127,6 +129,25 @@ test.describe('ForkGroup', () => {
           expect(
             await button.evaluate((el) => el.scrollWidth <= el.clientWidth)
           ).toBe(true);
+        }
+
+        if (state === 'Badge') {
+          const textRight = await button
+            .getByText('Dynamic')
+            .evaluate((title) => {
+              const range = document.createRange();
+
+              range.selectNodeContents(title.firstChild ?? title);
+
+              return range.getBoundingClientRect().right;
+            });
+          const badgeBounds = await button.getByTestId('badge').boundingBox();
+
+          if (!badgeBounds) {
+            throw new Error('The badge must be visible');
+          }
+
+          expect(badgeBounds.x - textRight).toBeCloseTo(8, 0);
         }
 
         await expect(button).toHaveCSS(

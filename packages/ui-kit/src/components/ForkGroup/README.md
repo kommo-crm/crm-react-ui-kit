@@ -12,7 +12,7 @@ Import `ForkGroup` and `ForkGroupPrimaryTheme` from `@kommo-crm/crm-react-ui-kit
 
 The theme is inherited through CSS. Root spacing applies to the list. Item tokens control the card, border, typography and keyboard outline. Icon, Title and Description tokens control their respective parts.
 
-Each element in Title and each run of text between elements is a separate item. The badge aligns to the end of the line and wraps to the start of the next line when it does not fit. Wrap formatted text in one element:
+Each element in Title and each run of text between elements is a separate item, and a gap separates the items. The badge stands right after the text and wraps to the start of the next line when it does not fit. Wrap formatted text in one element, otherwise the gap splits it:
 
 ```tsx
 <ForkGroup.Title>
