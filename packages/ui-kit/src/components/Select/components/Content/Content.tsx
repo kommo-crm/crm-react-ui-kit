@@ -16,12 +16,12 @@ import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
 import { isTouchableDevice } from '@ui-kit/lib/utils';
 
+import { useListPosition } from '../../hooks';
 import { useSelectContext } from '../../Select.context';
 import { LIST_DISPLAY_NAME } from '../../Select.parts';
 import { isComposingKey } from '../../utils/isComposingKey';
 import { isNavigationKey } from '../../utils/isNavigationKey';
 import { ListPortal } from '../List/ListPortal';
-import { positionList } from '../List/positionList';
 
 import {
   ContentPresenceContext,
@@ -153,15 +153,14 @@ export const Content = (props: ContentProps) => {
     focusDefaultPart(box, listRef.current);
   }, []);
 
-  useLayoutEffect(() => {
-    const box = boxRef.current;
-
-    if (!isOpened || !box) {
-      return undefined;
-    }
-
-    return positionList(box, focusBox, buttonRef.current);
-  }, [isOpened, container, isSearchable, buttonRef, focusBox]);
+  useListPosition({
+    isOpened,
+    popupRef: boxRef,
+    buttonRef,
+    container,
+    isSearchable,
+    onFocusRequest: focusBox,
+  });
 
   /**
    * Moves the focus into the box on opening. A layout effect is too early:

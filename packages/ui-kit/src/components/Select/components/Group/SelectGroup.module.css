@@ -1,34 +1,38 @@
 /**
- * Without a box of its own the group does not limit its title, which sticks
- * within the whole list.
- */
-.group_stack {
-  display: contents;
-}
-
-/**
- * The passed titles collect at the top, the next ones wait at the bottom.
- */
-.title_stack {
-  top: calc(
-    var(--crm-ui-kit-option-group-index) *
-      var(--crm-ui-kit-select-group-title-height)
-  );
-  bottom: calc(
-    (
-        var(--crm-ui-kit-option-groups-count) - 1 -
-          var(--crm-ui-kit-option-group-index)
-      ) *
-      var(--crm-ui-kit-select-group-title-height)
-  );
-}
-
-/**
  * The end of the group pushes its title out, and the title of the next group
  * takes the place.
  */
-.title_single {
+.title_single,
+.title_stack {
   top: 0;
+}
+
+/**
+ * A title of a stack sticks within the whole list, so its group must not have
+ * a box of its own. A browser without `display: contents` pins only the title
+ * of the current group.
+ */
+@supports (display: contents) {
+  .group_stack {
+    display: contents;
+  }
+
+  /**
+   * The passed titles collect at the top, the next ones wait at the bottom.
+   */
+  .title_stack {
+    top: calc(
+      var(--crm-ui-kit-option-group-index) *
+        var(--crm-ui-kit-select-group-title-height)
+    );
+    bottom: calc(
+      (
+          var(--crm-ui-kit-option-groups-count) - 1 -
+            var(--crm-ui-kit-option-group-index)
+        ) *
+        var(--crm-ui-kit-select-group-title-height)
+    );
+  }
 }
 
 .title {

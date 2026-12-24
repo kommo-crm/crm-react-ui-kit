@@ -279,7 +279,7 @@ const LowSuggestTheme: SuggestThemeType = {
 | `--crm-ui-kit-suggest-group-title-hover-overlay-color` | `var(--crm-ui-kit-color-platinum-translucent)`  | Layer over the title of `Group` on hover    |
 | `--crm-ui-kit-suggest-status-min-height`               | `36px`                                          | Minimum height of `Empty` and `Error`       |
 | `--crm-ui-kit-suggest-status-padding`                  | `0 10px`                                        | `Empty` and `Error`                         |
-| `--crm-ui-kit-suggest-status-error-color`              | `var(--crm-ui-kit-palette-select-error-text)`   | Text of `Error`                             |
+| `--crm-ui-kit-suggest-status-error-color`              | `var(--crm-ui-kit-palette-select-error-color)`  | Text of `Error`                             |
 
 ## Keyboard Navigation
 

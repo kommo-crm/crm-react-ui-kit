@@ -74,5 +74,5 @@ export const SuggestPrimaryTheme: SuggestThemeType = {
   '--crm-ui-kit-suggest-status-min-height': '36px',
   '--crm-ui-kit-suggest-status-padding': '0 10px',
   '--crm-ui-kit-suggest-status-error-color':
-    'var(--crm-ui-kit-palette-select-error-text)',
+    'var(--crm-ui-kit-palette-select-error-color)',
 };

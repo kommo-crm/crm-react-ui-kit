@@ -16,7 +16,7 @@
  * Without a search field above, the background of the first group title
  * reaches the corners of the list box.
  */
-.grouped:where(:first-child) {
+.grouped:first-child {
   border-top-right-radius: var(--crm-ui-kit-list-inner-border-radius);
   border-top-left-radius: var(--crm-ui-kit-list-inner-border-radius);
 }
@@ -24,9 +24,11 @@
 /**
  * Chromium moves a tap to the nearest element that reacts to a pointer. Without
  * a hover rule the track is not one, so a tap on it selects an option.
- * Relies on Radix ScrollArea rendering the scrollbar as a direct child of the
- * root with `data-orientation`. `:where` keeps the specificity of `:hover`.
+ *
+ * The track has no class of its own here, so the rule matches the viewport too.
+ * The declaration must not change either of them: `touch-action: none`, for
+ * example, would stop the options from scrolling by touch.
  */
-:where(.scroll_area > [data-orientation='vertical']):hover {
-  touch-action: none;
+.scroll_area > :hover {
+  pointer-events: auto;
 }

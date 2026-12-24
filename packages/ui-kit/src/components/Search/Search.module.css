@@ -1,7 +1,7 @@
 .search {
   display: flex;
   align-items: center;
-  gap: var(--crm-ui-kit-search-gap);
+  gap: var(--crm-ui-kit-search-spacing);
 
   /**
    * The bottom line lies outside the 36 px of the field, as in the design,

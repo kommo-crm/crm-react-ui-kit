@@ -87,4 +87,5 @@ Wrap options in `Select.Group` to show them under a title. A click on a title sc
 - The search looks through the options, not through the titles. A group without a found option is hidden.
 - Options outside the groups go before the first group, for example `Select.EmptyValueItem`.
 - All groups of a list use the same `--crm-ui-kit-select-group-title-height`: the places of the titles in a stack are counted from it.
+- In Chrome before 65 and Safari before 11.1 a stack keeps only the title of the current group in view, as `single` does: these browsers have no `display: contents`.
 - To keep the list in place on a click on a title, call `event.preventDefault()` in `onClick` of the group.
