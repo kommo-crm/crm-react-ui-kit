@@ -17,6 +17,7 @@
 }
 .caption {
   display: flex;
+  align-items: flex-start;
   height: var(--crm-ui-kit-date-picker-caption-height);
   gap: var(--crm-ui-kit-date-picker-caption-spacing);
 }
