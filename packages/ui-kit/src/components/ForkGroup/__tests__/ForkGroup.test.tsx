@@ -24,6 +24,12 @@ describe('ForkGroup', () => {
     });
   }
 
+  it('keeps the icon hidden from assistive technology when aria-hidden is passed', () => {
+    render(<ForkGroup.Icon aria-hidden={false} data-testid="icon" />);
+
+    expect(screen.getByTestId('icon')).toHaveAttribute('aria-hidden', 'true');
+  });
+
   it.each([0, 1, 6, 7])(
     'renders all %i actions in their supplied order',
     (count) => {

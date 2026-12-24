@@ -17,23 +17,34 @@ const USAGE = `
 import { Badge, BadgeNeutralTheme } from '@kommo-crm/crm-react-ui-kit/Badge';
 import { ForkGroup, ForkGroupPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/ForkGroup';
 
-<div style={{ width: 344, maxWidth: '100%' }}>
-  <ForkGroup theme={ForkGroupPrimaryTheme} aria-label="${i18n.t('Create a reminder')}">
-    <ForkGroup.Item onClick={openCalendar}>
-      <ForkGroup.Icon><CalendarIcon viewBox="0 0 20 20" width={28} height={28} /></ForkGroup.Icon>
-      <ForkGroup.Title>
-        ${i18n.t('Schedule a reminder')}
-        <Badge theme={BadgeNeutralTheme}>${i18n.t('Recommended')}</Badge>
-      </ForkGroup.Title>
-      <ForkGroup.Description>${i18n.t('Choose a date on your calendar.')}</ForkGroup.Description>
-    </ForkGroup.Item>
-    <ForkGroup.Item onClick={duplicateReminder}>
-      <ForkGroup.Icon><CopyIcon width={28} height={28} /></ForkGroup.Icon>
-      <ForkGroup.Title>${i18n.t('Duplicate a reminder')}</ForkGroup.Title>
-      <ForkGroup.Description>${i18n.t('Start with an existing reminder.')}</ForkGroup.Description>
-    </ForkGroup.Item>
-  </ForkGroup>
-</div>`;
+import CalendarIcon from 'public/icons/calendar.svg';
+import CopyIcon from 'public/icons/copy.svg';
+
+function App() {
+  const openCalendar = () => console.log('openCalendar');
+  const duplicateReminder = () => console.log('duplicateReminder');
+
+  return (
+    <div style={{ width: 344, maxWidth: '100%' }}>
+      <ForkGroup theme={ForkGroupPrimaryTheme} aria-label="${i18n.t('Create a reminder')}">
+        <ForkGroup.Item onClick={openCalendar}>
+          <ForkGroup.Icon><CalendarIcon viewBox="0 0 20 20" width={28} height={28} /></ForkGroup.Icon>
+          <ForkGroup.Title>
+            ${i18n.t('Schedule a reminder')}
+            <Badge theme={BadgeNeutralTheme}>${i18n.t('Recommended')}</Badge>
+          </ForkGroup.Title>
+          <ForkGroup.Description>${i18n.t('Choose a date on your calendar.')}</ForkGroup.Description>
+        </ForkGroup.Item>
+        <ForkGroup.Item onClick={duplicateReminder}>
+          <ForkGroup.Icon><CopyIcon width={28} height={28} /></ForkGroup.Icon>
+          <ForkGroup.Title>${i18n.t('Duplicate a reminder')}</ForkGroup.Title>
+          <ForkGroup.Description>${i18n.t('Start with an existing reminder.')}</ForkGroup.Description>
+        </ForkGroup.Item>
+      </ForkGroup>
+    </div>
+  );
+}
+`;
 
 const onOpenCalendar = action('openCalendar');
 const onDuplicateReminder = action('duplicateReminder');
