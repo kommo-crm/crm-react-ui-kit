@@ -39,6 +39,25 @@ const getViewport = (page: Page) =>
 const getOption = (page: Page, name: string) =>
   page.getByRole('option', { name, exact: true });
 
+/**
+ * `Input` focuses its field once more in the frame after a press. A key pressed
+ * before that frame would move the focus only for a moment.
+ */
+const clickField = async (page: Page) => {
+  await getField(page).click();
+  await waitForFrames(page);
+};
+
+/**
+ * Radix scrolls by the thumb only after it has measured the list, later than
+ * the kit draws the thumb. Until then a drag leaves the list where it is.
+ */
+const expectThumbReady = (page: Page) =>
+  expect(getList(page).locator('[class*="thumb"]')).toHaveAttribute(
+    'data-state',
+    'visible'
+  );
+
 const getBox = async (locator: ReturnType<typeof getField>) => {
   const box = await locator.boundingBox();
 
@@ -533,6 +552,10 @@ test.describe('Suggest Behaviour', () => {
     appearance,
   }) => {
     await mount(<SuggestPlaygroundItem appearance={appearance} props={{}} />);
+    /**
+     * WebKit can ignore Tab before the first frame, with a plain input too.
+     */
+    await waitForFrames(page);
     await page.keyboard.press('Tab');
     await expect(getField(page)).toBeFocused();
     await expect(getList(page)).toBeVisible();
@@ -759,6 +782,7 @@ test.describe('Suggest Behaviour', () => {
   }) => {
     await mount(<SuggestPlaygroundItem appearance={appearance} props={{}} />);
     await getField(page).click();
+    await expectThumbReady(page);
 
     const list = await getBox(getList(page));
 
@@ -962,7 +986,7 @@ test.describe('Suggest Behaviour', () => {
       }
 
       await mount(<SuggestRetry hasNext={hasNext} />);
-      await getField(page).click();
+      await clickField(page);
 
       const button = page.getByRole('button', { name: 'Try again' });
 
@@ -990,7 +1014,7 @@ test.describe('Suggest Behaviour', () => {
   for (const name of ['the mouse', 'the keyboard']) {
     test(`a retry with ${name} shows the options`, async ({ mount, page }) => {
       await mount(<SuggestRetry />);
-      await getField(page).click();
+      await clickField(page);
 
       const button = page.getByRole('button', { name: 'Try again' });
 
