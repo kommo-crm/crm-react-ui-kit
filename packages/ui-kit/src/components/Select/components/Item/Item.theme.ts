@@ -10,7 +10,7 @@ type SelectItemThemeKey =
 
 export const SelectItemTheme: SelectItemThemeType = {
   '--crm-ui-kit-select-item-padding': '7px 6px 7px 22px',
-  '--crm-ui-kit-select-item-margin': '0px -11px 0px 0px',
+  '--crm-ui-kit-select-item-margin': '0px',
   '--crm-ui-kit-select-item-font-size': 'var(--crm-ui-kit-base-font-size)',
   '--crm-ui-kit-select-item-font-weight': '400',
   '--crm-ui-kit-select-item-selected-background-color':

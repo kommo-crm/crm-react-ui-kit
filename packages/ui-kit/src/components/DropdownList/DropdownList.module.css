@@ -1,33 +1,51 @@
 .list {
-  display: none;
-  z-index: 'auto';
-  -webkit-overflow-scrolling: touch;
-
-  padding: 0;
-  margin: 0;
-  color: var(--crm-ui-kit-list-color);
-}
-
-.opened {
   position: absolute;
   top: var(--crm-ui-kit-list-top);
   left: var(--crm-ui-kit-list-left);
-  overflow: auto;
+  z-index: var(--crm-ui-kit-list-z-index);
 
-  display: block;
+  display: flex;
+  flex-direction: column;
   width: var(--crm-ui-kit-list-width);
   max-height: var(--crm-ui-kit-list-max-height);
   padding-right: var(--crm-ui-kit-list-padding-right);
   margin-right: var(--crm-ui-kit-list-margin-right);
   box-sizing: content-box;
 
+  color: var(--crm-ui-kit-list-color);
   background-color: var(--crm-ui-kit-list-background-color);
   border-width: var(--crm-ui-kit-list-border-width);
   border-style: var(--crm-ui-kit-list-border-style);
   border-color: var(--crm-ui-kit-list-border-color);
-
   border-radius: var(--crm-ui-kit-list-border-radius);
   outline: var(--crm-ui-kit-list-outline);
+}
 
-  z-index: var(--crm-ui-kit-list-z-index);
+/**
+ * Shrinks to the list max-height, the viewport inside scrolls the rest.
+ * Spans the right padding of the list, so the scrollbar stays at the border.
+ * Rounded itself instead of clipping the list: the footer popups
+ * have to go beyond the list.
+ */
+.scroll_area {
+  min-height: 0;
+  margin-right: calc(-1 * var(--crm-ui-kit-list-padding-right));
+  border-radius: calc(
+    var(--crm-ui-kit-list-border-radius) - var(--crm-ui-kit-list-border-width)
+  );
+}
+
+.scroll_area:not(:last-child) {
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.footer {
+  flex: none;
+  margin-right: calc(-1 * var(--crm-ui-kit-list-padding-right));
+}
+
+.listToTop {
+  top: auto;
+  bottom: var(--crm-ui-kit-list-to-top-bottom, var(--crm-ui-kit-list-top));
 }

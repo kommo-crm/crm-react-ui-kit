@@ -1,12 +1,16 @@
 import React, {
   forwardRef,
+  MutableRefObject,
+  ReactNode,
   useCallback,
-  useEffect,
   useMemo,
   useRef,
 } from 'react';
 
-import { useOnOutsideClick } from '@kommo-crm/react-hooks';
+import {
+  useKeyboardListNavigation,
+  useOnOutsideClick,
+} from '@kommo-crm/react-hooks';
 
 import { Portal } from '@ui-kit/components/Portal';
 
@@ -20,7 +24,13 @@ import { useSelectContext } from '../../Select.context';
 
 import { SelectItem } from '../../Select.types';
 
+import { ListFooter } from '../ListFooter';
+
+import { useListPlacement } from './hooks';
+
 import { ListPortalProps, ListProps } from './List.props';
+
+import s from './List.module.css';
 
 type L = HTMLUListElement;
 
@@ -37,7 +47,14 @@ const ListPortal = (props: ListPortalProps) => {
 };
 
 export const List = forwardRef<L, ListProps>((props, ref) => {
-  const { container, children, theme, className } = props;
+  const {
+    container,
+    children,
+    theme,
+    className,
+    collisionBoundary,
+    avoidCollisions = true,
+  } = props;
 
   const {
     isOpened,
@@ -48,34 +65,65 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
     value,
   } = useSelectContext(DISPLAY_NAME);
 
-  const { items, itemsMap } = useMemo(() => {
+  const { items, itemsMap, itemElements, footerElements } = useMemo(() => {
     const map: Record<string, number> = {};
+    const elements: ReactNode[] = [];
+    const footers: ReactNode[] = [];
 
-    const itemsChildren = React.Children.toArray(children).map(
-      (child, index) => {
-        if (React.isValidElement(child)) {
-          map[child.props.item.value] = index;
-
-          return { ...child.props.item };
-        }
-
-        return {};
+    React.Children.toArray(children).forEach((child) => {
+      if (React.isValidElement(child) && child.type === ListFooter) {
+        footers.push(child);
+      } else {
+        elements.push(child);
       }
-    ) as SelectItem[];
+    });
 
-    return { items: itemsChildren, itemsMap: map };
+    const itemsChildren = elements.map((child, index) => {
+      if (React.isValidElement(child)) {
+        map[child.props.item.value] = index;
+
+        return { ...child.props.item };
+      }
+
+      return {};
+    }) as SelectItem[];
+
+    return {
+      items: itemsChildren,
+      itemsMap: map,
+      itemElements: elements,
+      footerElements: footers,
+    };
   }, [children]);
 
+  const containerRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+
+  const { placement, setListRef } = useListPlacement({
+    isOpened,
+    focusRef: listRef,
+    collisionBoundary,
+    avoidCollisions,
+  });
+
+  /**
+   * A new callback ref on every render would reset the floating element
+   * and rerender the list again.
+   */
+  const containerRefs = useMemo(
+    () => mergeRefs<HTMLDivElement>(containerRef, setListRef),
+    [setListRef]
+  );
 
   const handleOutsideClick = useCallback(() => {
     if (isOpened) {
       onOpen(false);
     }
-  }, [isOpened]);
+  }, [isOpened, onOpen]);
 
   useOnOutsideClick({
-    ref: listRef,
+    ref: containerRef,
     handler: handleOutsideClick,
   });
 
@@ -97,28 +145,41 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
     [onChange, items]
   );
 
-  useEffect(() => {
+  const { onKeyDown } = useKeyboardListNavigation({
+    itemsLength: items.length,
+    onSelect: handleItemSelect,
+    onToggle: handleListToggle,
+    isOpened,
     /**
-     * When opening the list, we transfer focus to it.
+     * The hook scrolls the element it gets and uses only its HTMLElement API,
+     * so the viewport fits despite the HTMLUListElement type.
      */
-    if (isOpened) {
-      listRef.current?.focus();
-    }
-  }, [isOpened]);
+    listRef:
+      viewportRef as MutableRefObject<HTMLElement> as MutableRefObject<HTMLUListElement>,
+    hoveredIndex: value ? itemsMap[value.value] : hoveredIndex,
+    onHoveredIndexChange: handleHoveredIndexChange,
+  });
 
   return (
     <ListPortal container={container}>
       <BaseList
         className={className}
-        ref={mergeRefs(listRef, ref)}
+        ref={containerRefs}
+        viewportRef={viewportRef}
         isOpened={isOpened}
+        placement={placement}
         theme={theme}
-        onHoveredIndexChange={handleHoveredIndexChange}
-        onToggle={handleListToggle}
-        onSelect={handleItemSelect}
-        hoveredIndex={value ? itemsMap[value.value] : hoveredIndex}
+        footer={footerElements.length > 0 ? footerElements : null}
       >
-        {children}
+        <ul
+          ref={mergeRefs(listRef, ref)}
+          className={s.list}
+          role="list"
+          tabIndex={0}
+          onKeyDown={onKeyDown}
+        >
+          {itemElements}
+        </ul>
       </BaseList>
     </ListPortal>
   );
