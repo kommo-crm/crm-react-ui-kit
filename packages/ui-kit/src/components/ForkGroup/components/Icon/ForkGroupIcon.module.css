@@ -1,0 +1,9 @@
+.icon {
+  display: grid;
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  place-items: center;
+  width: var(--crm-ui-kit-fork-group-icon-size);
+  height: var(--crm-ui-kit-fork-group-icon-size);
+  margin-inline-end: var(--crm-ui-kit-fork-group-item-icon-spacing);
+}
