@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -28,6 +28,82 @@ describe('ForkGroup', () => {
     render(<ForkGroup.Icon aria-hidden={false} data-testid="icon" />);
 
     expect(screen.getByTestId('icon')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it.each([
+    [
+      'text and a badge',
+      <>
+        Plan <b>New</b>
+      </>,
+      '<span>Plan </span><b>New</b>',
+    ],
+    [
+      'a run of text with a value',
+      [0, ' of ', 'five', <b key="badge">New</b>],
+      '<span>0 of five</span><b>New</b>',
+    ],
+    [
+      'elements separated by spaces',
+      [<i key="text">Plan</i>, ' ', <b key="badge">New</b>],
+      '<i>Plan</i> <b>New</b>',
+    ],
+    [
+      'text that continues through nested fragments',
+      <>
+        Plan
+        <>
+          <> Pro</>
+        </>
+        <b>New</b>
+      </>,
+      '<span>Plan Pro</span><b>New</b>',
+    ],
+    [
+      'lines of text',
+      <>
+        Line one
+        <br />
+        Line two
+      </>,
+      '<span>Line one<br>Line two</span>',
+    ],
+    ['a non-breaking space', '\u00a0', '<span>&nbsp;</span>'],
+    ['nothing', [null, false, ' '], ' '],
+  ])('wraps only the text of a title: %s', (_name, children, expected) => {
+    render(<ForkGroup.Title data-testid="title">{children}</ForkGroup.Title>);
+
+    expect(screen.getByTestId('title').firstElementChild?.innerHTML).toBe(
+      expected
+    );
+  });
+
+  it('keeps a title element mounted when the text before it changes', () => {
+    const handleMount = jest.fn();
+
+    const Details = () => {
+      useEffect(() => {
+        handleMount();
+      }, []);
+
+      return <b>Details</b>;
+    };
+
+    const renderTitle = (isNew: boolean) => (
+      <ForkGroup.Title>
+        {isNew && 'New'}
+        <>
+          <Details />
+        </>
+      </ForkGroup.Title>
+    );
+
+    const { rerender } = render(renderTitle(false));
+
+    rerender(renderTitle(true));
+
+    expect(screen.getByText('New')).toBeInTheDocument();
+    expect(handleMount).toHaveBeenCalledTimes(1);
   });
 
   it.each([0, 1, 6, 7])(

@@ -10,7 +10,9 @@ Import `ForkGroup` and `ForkGroupPrimaryTheme` from `@kommo-crm/crm-react-ui-kit
 | Title       | span                 | Labels the action and can also contain a non-interactive badge.                                      |
 | Description | span                 | Optional supporting text that wraps below the title.                                                 |
 
-The theme is inherited through CSS. Root spacing applies to the list. Item tokens control the card, border, typography and keyboard outline. Icon, Title and Description tokens control their respective parts.
+Put the parts of a card in the order Icon, Title, Description.
+
+The theme is inherited through CSS. Root spacing applies to the list. The spacing between cards and between the items of Title is a margin, so change it with the theme variables: `gap` in a `className` adds to it. Item tokens control the card, border, typography and keyboard outline. Icon, Title and Description tokens control their respective parts.
 
 Each element in Title and each run of text between elements is a separate item, and a gap separates the items. The badge stands right after the text and wraps to the start of the next line when it does not fit. Wrap formatted text in one element, otherwise the gap splits it:
 
@@ -29,5 +31,6 @@ Tab and Shift+Tab move between enabled buttons. Enter and Space activate the foc
 
 - `isDisabled` sets the native `disabled` attribute: an unavailable action leaves the Tab order and ignores clicks, and a disabled `fieldset` disables the cards the same way.
 - Touch feedback is tracked per card in JS: the highlight stays while any finger rests on the card and clears on the last `touchend` or `touchcancel`.
-- Title marks itself with `data-fork-group-title`: Description adds its top spacing only after a Title, so a card without a Title keeps no empty gap.
+- Title adds the spacing above the parts that follow it, so a card without a Title or a Description keeps no empty space.
+- Title wraps its text in a `span`: the spacing between them is a margin, because the older supported browsers have no `gap` in a flex container and plain text cannot have a margin.
 - The selected border uses its own palette key, `--crm-ui-kit-palette-fork-group-selected-border-color`, so the dark theme follows the mockup without changing shared colours.

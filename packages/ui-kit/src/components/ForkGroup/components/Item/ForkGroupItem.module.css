@@ -21,16 +21,16 @@
   font-size: var(--crm-ui-kit-fork-group-item-font-size);
   line-height: var(--crm-ui-kit-fork-group-item-line-height);
   text-align: start;
-  overflow-wrap: anywhere;
+  word-break: break-word;
   cursor: pointer;
 }
 @media (hover: hover) {
-  .item:where(:enabled):hover {
+  .item:hover {
     border-color: var(--crm-ui-kit-fork-group-item-selected-border-color);
   }
 }
-.touched:where(:enabled),
-.item:where(:enabled):active {
+.touched,
+.item:active {
   border-color: var(--crm-ui-kit-fork-group-item-selected-border-color);
 }
 .item:focus-visible {
@@ -41,7 +41,14 @@
     --crm-ui-kit-fork-group-item-focus-visible-outline-offset
   );
 }
+/**
+ * The hover and touch styles of a disabled card take its ordinary border.
+ */
 .item:disabled {
+  --crm-ui-kit-fork-group-item-selected-border-color: var(
+    --crm-ui-kit-fork-group-item-border-color
+  );
+
   opacity: var(--crm-ui-kit-fork-group-item-disabled-opacity);
   cursor: default;
 }

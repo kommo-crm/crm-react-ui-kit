@@ -1,8 +1,26 @@
 .title {
-  display: flex;
   grid-column: 2;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: var(--crm-ui-kit-fork-group-title-badge-spacing);
   font-weight: var(--crm-ui-kit-fork-group-title-font-weight);
+}
+
+.title ~ * {
+  margin-top: var(--crm-ui-kit-fork-group-description-spacing);
+}
+
+/**
+ * The negative margins cancel the spacing of the first item in every line.
+ */
+.items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  margin-top: calc(-1 * var(--crm-ui-kit-fork-group-title-badge-spacing));
+  margin-inline-start: calc(
+    -1 * var(--crm-ui-kit-fork-group-title-badge-spacing)
+  );
+}
+
+.items > * {
+  margin-top: var(--crm-ui-kit-fork-group-title-badge-spacing);
+  margin-inline-start: var(--crm-ui-kit-fork-group-title-badge-spacing);
 }
