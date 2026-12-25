@@ -124,20 +124,21 @@ The kit has no texts of its own: the consumer passes every text, the names of th
 
 ### Parts
 
-| Part                              | Element        | Props                                                                                                         |
-| --------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------- |
-| `Button`                          | `div`          | `children`                                                                                                    |
-| `CheckboxSelectAll`, `Checkbox`   | kit `Checkbox` | `theme` and the props of `Checkbox` without its state; `className` goes to the wrapper, the rest to the input |
-| `Value`                           | `button`       | `labels: { none, all, more: (count) => ReactNode }`, `maxVisibleValues` (`5`), attributes of `button`         |
-| `Arrow`                           | `span`         | `children` — own icon                                                                                         |
-| `List`                            | panel `div`    | `children`, `container`, `className`; no `ref`                                                                |
-| `Search`                          | `div`          | `value`, `onChange`, `onSearch`, `filter` (required with `onSearch`), `searchDelay` — as in `Select.Search`   |
-| `Options`                         | `ul`           | `children`, `onLoadMore`                                                                                      |
-| `SelectAllItem`                   | `li`           | `children`                                                                                                    |
-| `SelectAllOption`                 | `span`         | `labels: { selectAll, selectNone }`, the props of `Option`                                                    |
-| `Item`                            | `li`           | `item`, `children`                                                                                            |
-| `Icon`, `Option`                  | `span`         | `children`; `Option` takes `title`                                                                            |
-| `Loading`, `Empty`, `LoadingMore` | `div`          | as in `Select`, without `theme`                                                                               |
+| Part                            | Element        | Props                                                                                                         |
+| ------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------- |
+| `Button`                        | `div`          | `children`                                                                                                    |
+| `CheckboxSelectAll`, `Checkbox` | kit `Checkbox` | `theme` and the props of `Checkbox` without its state; `className` goes to the wrapper, the rest to the input |
+| `Value`                         | `button`       | `labels: { none, all, more: (count) => ReactNode }`, `maxVisibleValues` (`5`), attributes of `button`         |
+| `Arrow`                         | `span`         | `children` — own icon                                                                                         |
+| `List`                          | panel `div`    | `children`, `container`, `className`; no `ref`                                                                |
+| `Search`                        | `div`          | `value`, `onChange`, `onSearch`, `filter` (required with `onSearch`), `searchDelay` — as in `Select.Search`   |
+| `Options`                       | `ul`           | `children`, `onLoadMore`                                                                                      |
+| `SelectAllItem`                 | `li`           | `children`                                                                                                    |
+| `SelectAllOption`               | `span`         | `labels: { selectAll, selectNone }`, the props of `Option`                                                    |
+| `Item`                          | `li`           | `item`, `children`                                                                                            |
+| `Icon`, `Option`                | `span`         | `children`; `Option` takes `title`                                                                            |
+| `Loading`                       | `div`          | `isLoading` (required), `children` — as in `Select.Loading`                                                   |
+| `Empty`, `LoadingMore`          | `div`          | as in `Select`, without `theme`                                                                               |
 
 ## Selection
 
@@ -193,3 +194,4 @@ The keys inside a field of an option stay with the field.
 - `Item` grows to fit own content, and the checkbox stays in the middle of the row.
 - The `value` of an option is its key: two options with one `value` are one option for the selection.
 - While `isLoading` the checkbox of the border keeps its look and ignores clicks (`aria-disabled`); `isDisabled` greys it out. A list opened before `isDisabled` still closes.
+- `isLoading` of the root and `isLoading` of `CheckboxesDropdown.Loading` are two different flags. The root one is the spinner in place of the arrow and blocks the checkbox of the border: pass it while the dropdown has no options to show. The one of `Loading` is the row in place of the options: keep the part in the panel and pass `true` while a request of the search runs. With `filter={null}` the part also shows itself from the first letter, while the query waits for `searchDelay`; the arrow and the checkbox of the border do not change then.

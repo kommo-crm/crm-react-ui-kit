@@ -310,7 +310,7 @@ const renderScenario = (scenario: CheckboxesDropdownScenario) => {
         <TestDropdown
           isOpen
           items={[]}
-          states={<CheckboxesDropdown.Loading />}
+          states={<CheckboxesDropdown.Loading isLoading />}
         />
       );
     default:
