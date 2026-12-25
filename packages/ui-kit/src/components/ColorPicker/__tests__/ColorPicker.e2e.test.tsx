@@ -225,6 +225,11 @@ test.describe('ColorPicker Measurements', () => {
     expect(stripBox.y).toBeCloseTo(triggerBox.y + triggerBox.height, 0);
     expect(arrowBox.y - stripBox.y).toBeCloseTo(2, 0);
     expect(arrowBox.width).toBe(22);
+    /**
+     * The arrow keeps the 22×12 proportions of its viewBox:
+     * a lower box squashes the triangle and blunts its tip.
+     */
+    expect(arrowBox.height).toBe(12);
     expect(arrowBox.x + arrowBox.width / 2).toBeCloseTo(
       dialogBox.x + dialogBox.width / 2,
       0

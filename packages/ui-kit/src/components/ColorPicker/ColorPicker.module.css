@@ -34,9 +34,13 @@
   box-shadow: var(--crm-ui-kit-color-picker-content-box-shadow);
   background-color: var(--crm-ui-kit-color-picker-content-background-color);
 }
+/**
+ * Clips the base of the arrow, which reaches into the body:
+ * the rounded stroke at the base corners would show as two steps.
+ */
 .arrowStrip {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: center;
   position: relative;
   box-sizing: border-box;
@@ -53,10 +57,9 @@
       var(--crm-ui-kit-color-picker-content-arrow-stroke-width)
   );
   height: calc(
-    var(--crm-ui-kit-color-picker-content-arrow-height) +
+    var(--crm-ui-kit-color-picker-content-arrow-height) + 2 *
       var(--crm-ui-kit-color-picker-content-arrow-stroke-width)
   );
-  max-height: 100%;
   fill: var(--crm-ui-kit-color-picker-content-background-color);
   stroke: var(--crm-ui-kit-color-picker-content-background-color);
   stroke-width: calc(
