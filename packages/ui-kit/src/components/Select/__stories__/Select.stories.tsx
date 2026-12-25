@@ -1,11 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Meta, StoryObj } from '@storybook/react';
 import { action } from '@storybook/addon-actions';
 
 import { CanvasCentered } from '@storybook-utils/constants';
 import { i18n } from '@i18n';
 
-import { Text, TextPrimaryTheme } from '@ui-kit/components/Text';
+import { Link, LinkPrimaryTheme } from '@ui-kit/components/Link';
+import CloseIcon from '@ui-kit/icons/close.svg';
+import {
+  Text,
+  TextPrimaryTheme,
+  TextInheritColorTheme,
+} from '@ui-kit/components/Text';
 import {
   SelectButtonDarkTheme,
   SelectButtonLightTheme,
@@ -17,6 +23,7 @@ import CopyIcon from '@ui-kit/icons/copy.svg';
 import DeleteIcon from '@ui-kit/icons/delete.svg';
 
 import { Badge, BadgeSafetyTheme } from '@ui-kit/components/Badge';
+import { type SearchFilterProps } from '@ui-kit/components/Search';
 
 import { Select } from '../Select';
 import { SelectItem } from '../Select.types';
@@ -24,9 +31,16 @@ import { SelectProps } from '../Select.props';
 
 import {
   SelectArrowTheme,
+  SelectGroupTheme,
+  SelectSearchTheme,
+  SelectStatusTheme,
+  type StringSelectItem,
+  SelectEmptyValueItemTheme,
+  type SelectFilter,
   SelectItemTheme,
   SelectListTheme,
   SelectIconTheme,
+  type SelectStickyTitles,
 } from '..';
 import { SelectRootTheme } from '../Select.theme';
 
@@ -103,7 +117,7 @@ const SelectWrapper = (props: SelectStoryProps) => {
     <div style={{ marginBottom: '20px' }}>
       {renderTextDescription(description)}
 
-      <Select.Root {...restProps} value={value} onChange={handleChange}>
+      <Select {...restProps} value={value} onChange={handleChange}>
         <Select.Button
           theme={props.selectButtonTheme || SelectButtonLightTheme}
         >
@@ -121,7 +135,7 @@ const SelectWrapper = (props: SelectStoryProps) => {
             />
           ))}
         </Select.List>
-      </Select.Root>
+      </Select>
     </div>
   );
 };
@@ -148,7 +162,7 @@ const IconsSelect = (props: SelectStoryProps) => {
     <div>
       {renderTextDescription(description)}
 
-      <Select.Root {...restProps} value={value} onChange={handleChange}>
+      <Select {...restProps} value={value} onChange={handleChange}>
         <Select.Button
           theme={props.selectButtonTheme || SelectButtonLightTheme}
         >
@@ -175,50 +189,46 @@ const IconsSelect = (props: SelectStoryProps) => {
             </Select.Item>
           ))}
         </Select.List>
-      </Select.Root>
+      </Select>
     </div>
   );
 };
 
 const USAGE = `
-import { useState } from "react";
+import React, { useState } from "react";
 import {
   Select,
   SelectArrowTheme,
   SelectButtonLightTheme,
-  SelectItem,
+  type SelectItem,
   SelectItemTheme,
   SelectListTheme,
   SelectRootTheme,
 } from "@kommo-crm/crm-react-ui-kit/Select";
+import { Badge, BadgeSafetyTheme } from "@kommo-crm/crm-react-ui-kit/Badge";
 
 const DefaultSelectItems = [
   { value: "Option 1", option: "${i18n.t('Option')} 1" },
   { value: "Option 2", option: "${i18n.t('Option')} 2" },
   { value: "Option 3", option: "${i18n.t('Option')} 3" },
   {
-    value: 'Option 4',
+    value: "Option 4",
     option: (
-      <div style={{ display: 'flex', alignItems: 'center' }}>
-        ${i18n.t('Option')} 4{' '}
-        <Badge
-          theme={BadgeSafetyTheme}
-          style={{ marginLeft: 8 }}
-        >
+      <div style={{ display: "flex", alignItems: "center" }}>
+        ${i18n.t('Option')} 4{" "}
+        <Badge theme={BadgeSafetyTheme} style={{ marginLeft: 8 }}>
           Badge
         </Badge>
       </div>
     ),
-    title: ${i18n.t('Option')} 4,
+    title: "${i18n.t('Option')} 4",
   },
   { value: "Option 5", option: "${i18n.t('Option')} 5" },
   { value: "Option 6", option: "${i18n.t('Option')} 6" },
   {
     value: "Option 7",
-    option:
-      ${i18n.t('Really very long option')},
-    title:
-      ${i18n.t('Really very long option')},
+    option: "${i18n.t('Really very long option')}",
+    title: "${i18n.t('Really very long option')}",
   },
   { value: "Option 8", option: "${i18n.t('Option')} 8" },
   { value: "Option 9", option: "${i18n.t('Option')} 9" },
@@ -227,14 +237,10 @@ const DefaultSelectItems = [
 function App() {
   const [value, setValue] = useState<SelectItem>(DefaultSelectItems[0]);
 
-  const handleChange = (item: SelectItem) => {
-    setValue(item);
-  };
-
   return (
-    <Select.Root theme={SelectRootTheme} value={value} onChange={handleChange}>
+    <Select theme={SelectRootTheme} value={value} onChange={setValue}>
       <Select.Button theme={SelectButtonLightTheme}>
-        <Select.Value placeholder="Placeholder" />
+        <Select.Value placeholder="${i18n.t('Select an option')}" />
         <Select.Arrow theme={SelectArrowTheme} />
       </Select.Button>
 
@@ -248,28 +254,578 @@ function App() {
           />
         ))}
       </Select.List>
-    </Select.Root>
+    </Select>
   );
 }
 `;
 
+const SEARCH_USAGE = `
+import React, { useState } from "react";
+import {
+  Select,
+  SelectArrowTheme,
+  SelectButtonLightTheme,
+  SelectEmptyValueItemTheme,
+  type SelectItem,
+  SelectItemTheme,
+  SelectListTheme,
+  SelectRootTheme,
+  SelectSearchTheme,
+  SelectStatusTheme,
+} from "@kommo-crm/crm-react-ui-kit/Select";
+
+const bots = [
+  { value: 1, option: "Sales bot" },
+  { value: 2, option: "Support bot" },
+];
+
+function App() {
+  const [value, setValue] = useState<SelectItem>(bots[0]);
+
+  return (
+    <Select theme={SelectRootTheme} value={value} onChange={setValue}>
+      <Select.Button theme={SelectButtonLightTheme}>
+        <Select.Value placeholder="${i18n.t('Bot')}" />
+        <Select.Arrow theme={SelectArrowTheme} />
+      </Select.Button>
+
+      <Select.List theme={SelectListTheme}>
+        <Select.Search theme={SelectSearchTheme}>
+          <Select.SearchIcon />
+          <Select.SearchInput
+            aria-label="${i18n.t('Search')}"
+            placeholder="${i18n.t('Search')}"
+          />
+          <Select.SearchClear />
+        </Select.Search>
+        <Select.Options>
+          <Select.EmptyValueItem
+            item={{ value: 0, option: "${i18n.t('No bot selected')}" }}
+            theme={SelectEmptyValueItemTheme}
+          />
+          {bots.map((item) => (
+            <Select.Item key={item.value} item={item} theme={SelectItemTheme} />
+          ))}
+        </Select.Options>
+        <Select.Empty theme={SelectStatusTheme}>${i18n.t('No options found')}</Select.Empty>
+      </Select.List>
+    </Select>
+  );
+}
+`;
+
+const GROUPS_USAGE = `
+import React, { useState } from "react";
+import {
+  Select,
+  SelectArrowTheme,
+  SelectButtonLightTheme,
+  SelectGroupTheme,
+  type SelectItem,
+  SelectItemTheme,
+  SelectListTheme,
+  SelectRootTheme,
+  SelectSearchTheme,
+  SelectStatusTheme,
+} from "@kommo-crm/crm-react-ui-kit/Select";
+
+const groups = [
+  {
+    title: "${i18n.t('Leads')}",
+    items: [
+      { value: "lead_date", option: "${i18n.t('Date')}" },
+      { value: "lead_stage", option: "${i18n.t('Stage')}" },
+      { value: "lead_source", option: "${i18n.t('Source')}" },
+    ],
+  },
+  {
+    title: "${i18n.t('Contact')}",
+    items: [
+      { value: "contact_name", option: "${i18n.t('Contact name')}" },
+      { value: "contact_phone", option: "${i18n.t('Phone')}" },
+      { value: "contact_email", option: "${i18n.t('Email')}" },
+    ],
+  },
+];
+
+function App() {
+  const [value, setValue] = useState<SelectItem>();
+
+  return (
+    <Select theme={SelectRootTheme} value={value} onChange={setValue}>
+      <Select.Button theme={SelectButtonLightTheme}>
+        <Select.Value placeholder="${i18n.t('Field')}" />
+        <Select.Arrow theme={SelectArrowTheme} />
+      </Select.Button>
+
+      <Select.List theme={SelectListTheme}>
+        <Select.Search theme={SelectSearchTheme}>
+          <Select.SearchIcon />
+          <Select.SearchInput
+            aria-label="${i18n.t('Search')}"
+            placeholder="${i18n.t('Search')}"
+          />
+          <Select.SearchClear />
+        </Select.Search>
+        <Select.Options>
+          {groups.map(({ title, items }) => (
+            <Select.Group key={title} theme={SelectGroupTheme} title={title}>
+              {items.map((item) => (
+                <Select.Item
+                  key={item.value}
+                  item={item}
+                  theme={SelectItemTheme}
+                />
+              ))}
+            </Select.Group>
+          ))}
+        </Select.Options>
+        <Select.Empty theme={SelectStatusTheme}>${i18n.t('No options found')}</Select.Empty>
+      </Select.List>
+    </Select>
+  );
+}
+`;
+
+type Prop = [
+  name: string,
+  type: string,
+  description: string,
+  defaultValue?: string,
+];
+
+const formatCode = (text: string) => `\`${text}\``;
+
+const propsTable = (part: string, props: Prop[]) => {
+  const rows = props.map(([name, type, description, defaultValue]) => {
+    const isRequired = defaultValue === 'required';
+    const propName = isRequired
+      ? `${formatCode(name)} **Required**`
+      : formatCode(name);
+    const initialValue =
+      defaultValue && !isRequired ? formatCode(defaultValue) : '—';
+    const propType = type.split(' | ').map(formatCode).join(' \\| ');
+
+    return `| ${propName} | ${propType} | ${initialValue} | ${description} |`;
+  });
+
+  return [
+    `### ${part}`,
+    '',
+    '| Prop | Type | Default | Description |',
+    '| --- | --- | --- | --- |',
+    ...rows,
+  ].join('\n');
+};
+
+const className: Prop = [
+  'className',
+  'string',
+  'CSS class applied to the rendered element.',
+];
+const optionProps: Prop[] = [
+  [
+    'theme',
+    'SelectItemThemeType',
+    'Theme for the item. Use `SelectItemTheme`.',
+    'required',
+  ],
+  [
+    'index',
+    'number',
+    'Item position for a plain list. `Select.Options` calculates its own visible indices.',
+  ],
+  [
+    'children',
+    'ReactNode',
+    'Custom content for the option row.',
+    'item.option',
+  ],
+  [
+    'title',
+    'string',
+    "Native tooltip. With the default content, it uses the item's title or text.",
+  ],
+  className,
+];
+
+const statusTheme: Prop = [
+  'theme',
+  'SelectStatusThemeType',
+  'Theme for the status row. Use `SelectStatusTheme`.',
+  'required',
+];
+
+export const getSelectPropsDocs = () =>
+  [
+    '## Select part props',
+    propsTable('`Select` / `Select.Root`', [
+      [
+        'theme',
+        'SelectRootThemeType',
+        'Theme for the Select wrapper. Use `SelectRootTheme`.',
+        'required',
+      ],
+      ['children', 'ReactNode', 'The button and dropdown parts.'],
+      ['value', 'SelectItem', 'Selected item in controlled mode.'],
+      [
+        'defaultValue',
+        'SelectItem',
+        'Initially selected item in uncontrolled mode.',
+      ],
+      [
+        'onChange',
+        '(item: SelectItem) => void',
+        'Called with the selected item.',
+      ],
+      ['isOpen', 'boolean', 'Controls whether the dropdown is open.'],
+      [
+        'isDefaultOpen',
+        'boolean',
+        'Opens the dropdown on mount in uncontrolled mode.',
+        'false',
+      ],
+      [
+        'onOpenChange',
+        '(open: boolean) => void',
+        'Called when an uncontrolled dropdown opens or is dismissed.',
+      ],
+      ['isDisabled', 'boolean', 'Disables the Select.', 'false'],
+      [
+        'isInvalid',
+        'boolean',
+        'Applies the invalid appearance to the trigger.',
+        'false',
+      ],
+      className,
+      ['ref', 'Ref<HTMLDivElement>', 'Ref to the rendered DOM element.'],
+    ]),
+    propsTable('`Select.Button`', [
+      [
+        'theme',
+        'SelectButtonThemeType',
+        'Trigger theme. Use `SelectButtonLightTheme` or `SelectButtonDarkTheme`.',
+        'required',
+      ],
+      [
+        'children',
+        'ReactNode',
+        'Button content, such as `Select.Value` and `Select.Arrow`.',
+      ],
+      [
+        'title',
+        'string',
+        "Native tooltip. Defaults to the selected item's title or text.",
+      ],
+      [
+        'isDisabled',
+        'boolean',
+        'Overrides the disabled state inherited from Select.',
+        'Select.isDisabled',
+      ],
+      [
+        'isInvalid',
+        'boolean',
+        'Overrides the invalid state inherited from Select.',
+        'Select.isInvalid',
+      ],
+      [
+        'onToggle',
+        '() => void',
+        'Custom action for button activation. Replaces the built-in dropdown toggle.',
+      ],
+      className,
+    ]),
+    propsTable('`Select.Value`', [
+      ['placeholder', 'string', 'Text shown before an item is selected.', "''"],
+      [
+        'children',
+        'ReactNode',
+        'Custom content in place of the selected label or placeholder.',
+      ],
+      [
+        'name',
+        'string',
+        'Name of the hidden form input that holds the selected value.',
+      ],
+      className,
+    ]),
+    propsTable('`Select.Arrow`', [
+      [
+        'theme',
+        'SelectArrowThemeType',
+        'Theme for the arrow wrapper. Use `SelectArrowTheme`.',
+        'required',
+      ],
+      [
+        'children',
+        'ReactNode',
+        'Custom arrow icon. The kit arrow is rendered by default.',
+      ],
+      className,
+    ]),
+    propsTable('`Select.Icon`', [
+      [
+        'theme',
+        'SelectIconThemeType',
+        'Theme for the icon wrapper. Use `SelectIconTheme`.',
+        'required',
+      ],
+      [
+        'children',
+        'ReactNode',
+        'Icon or other content inside the wrapper.',
+        'required',
+      ],
+    ]),
+    propsTable('`Select.List`', [
+      [
+        'theme',
+        'SelectListThemeType',
+        'Theme for the dropdown. Use `SelectListTheme`.',
+        'required',
+      ],
+      [
+        'children',
+        'ReactNode',
+        'Direct `Select.Item` children, or `Select.Search` followed by `Select.Options` for a searchable list.',
+        'required',
+      ],
+      [
+        'container',
+        'Element | DocumentFragment | null',
+        'Portal destination. By default the dropdown renders inside Select.',
+      ],
+      [
+        'className',
+        'string',
+        'CSS class on the dropdown. With `Select.Options`, it styles the outer panel.',
+      ],
+      [
+        'ref',
+        'Ref<HTMLUListElement>',
+        "Ref to the list's `<ul>`. In a composed list this is the element rendered by `Select.Options`.",
+      ],
+    ]),
+    propsTable('`Select.Options`', [
+      [
+        'children',
+        'ReactNode',
+        'Items or `Select.Group` parts in the scrollable list. Place any `Select.LoadingMore` row after them.',
+        'required',
+      ],
+      [
+        'id',
+        'string',
+        'ID of the options list. The search input uses it in `aria-controls`.',
+      ],
+      [
+        'onLoadMore',
+        '() => void',
+        'Called at the end of the scrollable list to request the next page.',
+      ],
+      [
+        'stickyTitles',
+        "'single' | 'stack'",
+        'Titles of the groups that stay in view while the list scrolls. `single` pins only the title of the current group, at the top. `stack` pins all titles: the passed ones collect at the top, the next ones wait at the bottom. Use `single` for a list with many groups.',
+        "'single'",
+      ],
+      className,
+      ['ref', 'Ref<HTMLUListElement>', 'Ref to the rendered DOM element.'],
+    ]),
+    propsTable('`Select.Group`', [
+      [
+        'theme',
+        'SelectGroupThemeType',
+        'Theme for the group title. Use `SelectGroupTheme`.',
+        'required',
+      ],
+      [
+        'title',
+        'string',
+        'Name of the group. A click on it scrolls the list to the group. A long name ends with an ellipsis and shows in full in the native tooltip.',
+        'required',
+      ],
+      [
+        'children',
+        'ReactNode',
+        'Options of the group. A group without a shown option is not rendered.',
+        'required',
+      ],
+      className,
+      ['ref', 'Ref<HTMLLIElement>', 'Ref to the rendered DOM element.'],
+    ]),
+    propsTable('`Select.Item`', [
+      [
+        'item',
+        'SelectItem',
+        "The option's `value`, display content in `option`, and optional `title`. A React element in `option` requires `title`.",
+        'required',
+      ],
+      ...optionProps,
+    ]),
+    propsTable('`Select.EmptyValueItem`', [
+      [
+        'item',
+        'SelectItem',
+        'Selectable empty value with grey text. Place it inside `Select.Options`. It is shown while the search query is empty.',
+        'required',
+      ],
+      [
+        'theme',
+        'SelectEmptyValueItemThemeType',
+        'Theme for the item. Use `SelectEmptyValueItemTheme`.',
+        'required',
+      ],
+      ...optionProps.filter(([name]) => name !== 'theme'),
+      ['ref', 'Ref<HTMLLIElement>', 'Ref to the rendered DOM element.'],
+    ]),
+    propsTable('`Select.Option`', [
+      [
+        'children',
+        'ReactNode',
+        'Option label. Long text is truncated with an ellipsis.',
+        'required',
+      ],
+      ['title', 'string', 'Text for the native tooltip.'],
+      className,
+    ]),
+    propsTable('`Select.Search`', [
+      [
+        'theme',
+        'SelectSearchThemeType',
+        'Theme for the search field. Use `SelectSearchTheme`.',
+        'required',
+      ],
+      [
+        'children',
+        'ReactNode',
+        'Search input, icon and clear button.',
+        'required',
+      ],
+      [
+        'value',
+        'string',
+        'Search query in controlled mode. The uncontrolled field opens empty.',
+      ],
+      [
+        'onChange',
+        '(query: string) => void',
+        'Called when the query changes, including when it is cleared.',
+      ],
+      [
+        'filter',
+        'SelectFilter | null',
+        'Receives the trimmed query on each change and returns an item predicate. A new function checks the query again: keep it with `useCallback`. The default matches words in the option label. Use `null` for server filtering. Required with `onSearch`.',
+      ],
+      [
+        'onSearch',
+        '(query: string) => void',
+        'Called with the trimmed query on each change, or `searchDelay` after the last change. Use it to fetch server results.',
+      ],
+      [
+        'searchDelay',
+        'number',
+        'Pause before `onSearch` in milliseconds. It does not delay `filter`. Pass it for server search, e.g. `300`.',
+      ],
+      className,
+      ['ref', 'Ref<HTMLDivElement>', 'Ref to the rendered DOM element.'],
+    ]),
+    propsTable('`Select.SearchInput`', [
+      [
+        'aria-label',
+        'string',
+        'Accessible name for the search input when it has no visible label.',
+      ],
+      ['placeholder', 'string', 'Hint shown while the search input is empty.'],
+      ['autoComplete', 'string', 'Native autocomplete setting.', "'off'"],
+      className,
+      ['ref', 'Ref<HTMLInputElement>', 'Ref to the rendered DOM element.'],
+    ]),
+    propsTable('`Select.SearchIcon`', [
+      [
+        'children',
+        'ReactNode',
+        'Custom icon in place of the default magnifier.',
+      ],
+      className,
+      ['ref', 'Ref<HTMLSpanElement>', 'Ref to the rendered DOM element.'],
+    ]),
+    propsTable('`Select.SearchClear`', [
+      ['children', 'ReactNode', 'Custom icon in place of the default cross.'],
+      [
+        'onClick',
+        'MouseEventHandler<HTMLButtonElement>',
+        'Called before the query is cleared. Call `preventDefault()` to keep the query.',
+      ],
+      className,
+      ['ref', 'Ref<HTMLButtonElement>', 'Ref to the rendered DOM element.'],
+    ]),
+    propsTable('`Select.Loading`', [
+      [
+        'children',
+        'ReactNode',
+        'Content shown while the initial results load. Defaults to the kit spinner.',
+      ],
+      className,
+      ['ref', 'Ref<HTMLDivElement>', 'Ref to the rendered DOM element.'],
+    ]),
+    propsTable('`Select.Error`', [
+      statusTheme,
+      [
+        'children',
+        'ReactNode',
+        'Content shown when loading fails. It can include a retry action. The first child shrinks: put a long text into `Text` with `isEllipsis`. The row puts no space between the children: set it on them.',
+        'required',
+      ],
+      className,
+      ['ref', 'Ref<HTMLDivElement>', 'Ref to the rendered DOM element.'],
+    ]),
+    propsTable('`Select.Empty`', [
+      statusTheme,
+      [
+        'children',
+        'ReactNode',
+        'Message shown when there are no visible options.',
+        'required',
+      ],
+      className,
+      ['ref', 'Ref<HTMLDivElement>', 'Ref to the rendered DOM element.'],
+    ]),
+    propsTable('`Select.LoadingMore`', [
+      statusTheme,
+      [
+        'children',
+        'ReactNode',
+        'Content shown after the options while loading the next page. Defaults to the kit spinner.',
+      ],
+      className,
+      ['ref', 'Ref<HTMLDivElement>', 'Ref to the rendered DOM element.'],
+    ]),
+    'Native HTML attributes are available on the button, options list, items, option labels, search field and its parts, and status rows.',
+  ].join('\n\n');
+
 const meta = {
   title: 'Components/Select',
+  excludeStories: ['getSelectPropsDocs'],
   parameters: {
     ...CanvasCentered,
     docs: {
       source: {
         code: USAGE,
-        language: 'jsx',
+        language: 'tsx',
       },
     },
   },
   decorators: [
-    (Story) => (
-      <div style={{ width: '100%', marginBottom: '200px' }}>
+    (Story, context) =>
+      context.parameters.layout === 'fullscreen' ? (
         <Story />
-      </div>
-    ),
+      ) : (
+        <div style={{ width: '100%', marginBottom: '200px' }}>
+          <Story />
+        </div>
+      ),
   ],
   args: {
     onChange: action('onChange'),
@@ -300,11 +856,7 @@ const meta = {
 
     return (
       <div style={{ width: '100%' }}>
-        <Select.Root
-          {...restProps}
-          {...controlledProps}
-          onChange={handleChange}
-        >
+        <Select {...restProps} {...controlledProps} onChange={handleChange}>
           <Select.Button
             theme={props.selectButtonTheme || SelectButtonLightTheme}
           >
@@ -322,7 +874,7 @@ const meta = {
               />
             ))}
           </Select.List>
-        </Select.Root>
+        </Select>
       </div>
     );
   },
@@ -336,6 +888,28 @@ export const Default: SelectStory = {
   args: {
     value: DefaultSelectItems[0],
   },
+};
+
+export const Directions: SelectStory = {
+  ...Default,
+  parameters: { layout: 'fullscreen' },
+  decorators: [
+    (Story) => (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          width: 'min(240px, 90%)',
+          height: '100dvh',
+          margin: 'auto',
+        }}
+      >
+        <Story />
+        <Story />
+      </div>
+    ),
+  ],
 };
 
 export const Uncontrolled: SelectStory = {
@@ -410,4 +984,422 @@ export const SelectButtonDark: StoryObj = {
   args: {
     selectButtonTheme: SelectButtonDarkTheme,
   },
+};
+
+const currencies =
+  'USD EUR AED AFN ALL AMD ANG ARS AUD CAD BGN BOB BRL CHF CNY COP CZK DKK GBP JPY'.split(
+    ' '
+  );
+
+const getCurrencies = (codes: string[]) => {
+  const names = new Intl.DisplayNames(i18n.language.replace('_', '-'), {
+    type: 'currency',
+  });
+
+  return codes.map((value) => ({ value, option: names.of(value) ?? value }));
+};
+
+type SearchState =
+  | 'Default'
+  | 'Typing'
+  | 'Loading'
+  | 'Empty'
+  | 'Error'
+  | 'Loading more'
+  | 'Custom icons';
+
+interface ExampleProps
+  extends Pick<SelectProps, 'onChange' | 'isDisabled' | 'isInvalid'> {
+  items?: StringSelectItem[];
+  state?: SearchState;
+  initialQuery?: string;
+  hasEmptyValue?: boolean;
+  width?: number;
+  language?: string;
+  onSearch?: (query: string) => void;
+  onLoadMore?: () => void;
+  onRetry?: () => void;
+}
+
+const SearchExample = ({
+  items = getCurrencies(currencies),
+  state = 'Default',
+  initialQuery = '',
+  hasEmptyValue,
+  width = 300,
+  language,
+  onSearch,
+  onLoadMore,
+  onRetry,
+  ...rootProps
+}: ExampleProps) => {
+  const [query, setQuery] = useState(initialQuery);
+  const t = (key: string) => i18n.t(key, { lng: language });
+  const label = t(hasEmptyValue ? 'Bot' : 'Currency');
+  const searchProps: SearchFilterProps<SelectFilter> = onSearch
+    ? { onSearch, filter: null, searchDelay: 300 }
+    : {};
+
+  return (
+    <div style={{ width }}>
+      <Select {...rootProps} theme={SelectRootTheme} isDefaultOpen>
+        <Select.Button theme={SelectButtonLightTheme}>
+          <Select.Value placeholder={label} />
+          <Select.Arrow theme={SelectArrowTheme} />
+        </Select.Button>
+        <Select.List theme={SelectListTheme}>
+          <Select.Search
+            theme={SelectSearchTheme}
+            value={query}
+            onChange={(next) => setQuery(next)}
+            {...searchProps}
+          >
+            <Select.SearchIcon>
+              {state === 'Custom icons' ? <SettingsIcon /> : undefined}
+            </Select.SearchIcon>
+            <Select.SearchInput
+              aria-label={t('Search')}
+              placeholder={t('Search')}
+            />
+            <Select.SearchClear>
+              {state === 'Custom icons' ? <CloseIcon /> : undefined}
+            </Select.SearchClear>
+          </Select.Search>
+          {state === 'Loading' && <Select.Loading />}
+          {state === 'Error' && (
+            <Select.Error theme={SelectStatusTheme}>
+              <Text theme={TextInheritColorTheme} size="l" isEllipsis>
+                {t("Couldn't load data.")}
+              </Text>
+              {onRetry && (
+                <Link
+                  href="#retry"
+                  theme={LinkPrimaryTheme}
+                  style={{ marginLeft: '0.25em' }}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    onRetry();
+                  }}
+                >
+                  {t('Try again')}
+                </Link>
+              )}
+            </Select.Error>
+          )}
+          <Select.Options onLoadMore={onLoadMore}>
+            {hasEmptyValue && (
+              <Select.EmptyValueItem
+                theme={SelectEmptyValueItemTheme}
+                item={{ value: 0, option: t('No bot selected') }}
+              />
+            )}
+            {items.map((item) => (
+              <Select.Item
+                key={item.value}
+                item={item}
+                theme={SelectItemTheme}
+              />
+            ))}
+            {state === 'Loading more' && (
+              <Select.LoadingMore theme={SelectStatusTheme} />
+            )}
+          </Select.Options>
+          <Select.Empty theme={SelectStatusTheme}>
+            <Text theme={TextPrimaryTheme} size="l" isEllipsis>
+              {t('No options found')}
+            </Text>
+          </Select.Empty>
+        </Select.List>
+      </Select>
+    </div>
+  );
+};
+
+const pageSize = 50;
+
+const ServerSearchExample = (
+  props: Pick<SelectProps, 'onChange' | 'isDisabled' | 'isInvalid'>
+) => {
+  const all = getCurrencies(Intl.supportedValuesOf('currency'));
+  const [query, setQuery] = useState('');
+  const [limit, setLimit] = useState(pageSize);
+  const [state, setState] = useState<SearchState>('Default');
+  const requestCount = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const handleSearch = (next: string) => {
+    clearTimeout(timer.current);
+    setQuery(next);
+    setLimit(pageSize);
+    requestCount.current += 1;
+    setState('Loading');
+    timer.current = setTimeout(() => {
+      setState(requestCount.current % 3 === 0 ? 'Error' : 'Default');
+    }, 400);
+  };
+
+  const found = all.filter(({ option, value }) =>
+    (option + ' ' + value).toLowerCase().includes(query.toLowerCase())
+  );
+
+  const handleLoadMore = () => {
+    setState('Loading more');
+    timer.current = setTimeout(() => {
+      setLimit((current) => current + pageSize);
+      setState('Default');
+    }, 400);
+  };
+
+  const onLoadMore =
+    limit < found.length && state === 'Default' ? handleLoadMore : undefined;
+
+  return (
+    <SearchExample
+      {...props}
+      state={state}
+      items={found.slice(0, limit)}
+      onSearch={handleSearch}
+      onLoadMore={onLoadMore}
+      onRetry={() => handleSearch(query)}
+    />
+  );
+};
+
+export const Search: SelectStory = {
+  parameters: {
+    docs: {
+      source: { code: SEARCH_USAGE, language: 'tsx' },
+    },
+  },
+  render: (props) => <SearchExample {...props} />,
+};
+
+const stateQueries: Partial<Record<SearchState, string>> = {
+  'Empty': 'XYZ',
+  'Typing': 'a',
+  'Custom icons': 'a',
+};
+
+export const SearchStates: StoryObj<{ state: SearchState }> = {
+  args: { state: 'Default' },
+  argTypes: {
+    state: {
+      control: 'select',
+      options: [
+        'Default',
+        'Typing',
+        'Loading',
+        'Empty',
+        'Error',
+        'Loading more',
+        'Custom icons',
+      ],
+    },
+  },
+  render: ({ state, ...props }) => (
+    <SearchExample
+      key={state}
+      {...props}
+      state={state}
+      initialQuery={stateQueries[state]}
+      items={
+        state === 'Loading more' ? [{ value: 'EUR', option: 'EUR' }] : undefined
+      }
+    />
+  ),
+};
+
+export const ServerSearch: SelectStory = {
+  render: (props) => <ServerSearchExample {...props} />,
+};
+
+export const EmptyValueOption: SelectStory = {
+  render: (props) => (
+    <SearchExample
+      {...props}
+      hasEmptyValue
+      items={[
+        { value: 1, option: 'Salesbot 1' },
+        { value: 2, option: 'Salesbot 2' },
+      ]}
+    />
+  ),
+};
+
+export const LongTexts: StoryObj<{
+  state: 'Empty' | 'Error';
+  language: 'es_ES' | 'pt_PT';
+}> = {
+  args: { state: 'Empty', language: 'es_ES' },
+  argTypes: {
+    state: { control: 'select', options: ['Empty', 'Error'] },
+    language: { control: 'select', options: ['es_ES', 'pt_PT'] },
+  },
+  render: ({ state, language, ...props }) => (
+    <SearchExample
+      {...props}
+      key={language}
+      state={state}
+      language={language}
+      width={150}
+      initialQuery={i18n.t('Long currency query', { lng: language })}
+    />
+  ),
+};
+
+const getFieldGroups = (t: (key: string) => string) =>
+  [
+    { title: 'Leads', options: ['Date', 'Stage', 'Source'] },
+    { title: 'Contact', options: ['Contact name', 'Phone', 'Email'] },
+    { title: 'Company', options: ['Company name', 'Website', 'Address'] },
+    { title: 'Products', options: ['Product name', 'Price', 'Quantity'] },
+    { title: 'Customers', options: ['Next purchase', 'Purchase amount'] },
+  ].map(({ title, options }) => ({
+    title: t(title),
+    items: options.map((value) => ({ value, option: t(value) })),
+  }));
+
+interface GroupsExampleProps
+  extends Pick<SelectProps, 'onChange' | 'isDisabled' | 'isInvalid'> {
+  /**
+   * Titles that stay in view.
+   */
+  stickyTitles?: SelectStickyTitles;
+  /**
+   * Number of the groups; undefined – all of them.
+   */
+  groupsCount?: number;
+  /**
+   * Flag, the list has a search field.
+   */
+  hasSearch?: boolean;
+  /**
+   * Flag, Select.EmptyValueItem stands before the groups.
+   */
+  hasOptionBefore?: boolean;
+  /**
+   * Replaces the title of the first group.
+   */
+  firstTitle?: string;
+  /**
+   * Width of the button in px.
+   */
+  width?: number;
+  /**
+   * Language of the labels; undefined – the one of the Storybook.
+   */
+  language?: string;
+}
+
+const GroupsExample = ({
+  stickyTitles,
+  groupsCount,
+  hasSearch = true,
+  hasOptionBefore = false,
+  firstTitle,
+  width = 300,
+  language,
+  ...rootProps
+}: GroupsExampleProps) => {
+  const t = (key: string) => i18n.t(key, { lng: language });
+  const groups = getFieldGroups(t).slice(0, groupsCount);
+
+  return (
+    <div style={{ width }}>
+      <Select {...rootProps} theme={SelectRootTheme} isDefaultOpen>
+        <Select.Button theme={SelectButtonLightTheme}>
+          <Select.Value placeholder={t('Field')} />
+          <Select.Arrow theme={SelectArrowTheme} />
+        </Select.Button>
+        <Select.List theme={SelectListTheme}>
+          {hasSearch && (
+            <Select.Search theme={SelectSearchTheme}>
+              <Select.SearchIcon />
+              <Select.SearchInput
+                aria-label={t('Search')}
+                placeholder={t('Search')}
+              />
+              <Select.SearchClear />
+            </Select.Search>
+          )}
+          <Select.Options stickyTitles={stickyTitles}>
+            {hasOptionBefore && (
+              <Select.EmptyValueItem
+                theme={SelectEmptyValueItemTheme}
+                item={{ value: '', option: t('No field selected') }}
+              />
+            )}
+            {groups.map(({ title, items }, index) => (
+              <Select.Group
+                key={title}
+                theme={SelectGroupTheme}
+                title={index === 0 && firstTitle ? firstTitle : title}
+              >
+                {items.map((item) => (
+                  <Select.Item
+                    key={item.value}
+                    item={item}
+                    theme={SelectItemTheme}
+                  />
+                ))}
+              </Select.Group>
+            ))}
+          </Select.Options>
+          <Select.Empty theme={SelectStatusTheme}>
+            <Text theme={TextPrimaryTheme} size="l" isEllipsis>
+              {t('No options found')}
+            </Text>
+          </Select.Empty>
+        </Select.List>
+      </Select>
+    </div>
+  );
+};
+
+export const Groups: SelectStory = {
+  parameters: {
+    docs: {
+      source: { code: GROUPS_USAGE, language: 'tsx' },
+      /**
+       * In its own frame the list opens below the button: the docs page mounts
+       * the story below the window, where the list has more room above.
+       */
+      story: { inline: false, height: '340px' },
+    },
+  },
+  render: (props) => <GroupsExample {...props} groupsCount={2} />,
+};
+
+export const StickyGroupTitles: SelectStory = {
+  render: (props) => <GroupsExample {...props} />,
+};
+
+export const StackedGroupTitles: SelectStory = {
+  render: (props) => <GroupsExample {...props} stickyTitles="stack" />,
+};
+
+export const GroupsWithoutSearch: SelectStory = {
+  render: (props) => <GroupsExample {...props} hasSearch={false} />,
+};
+
+export const OptionBeforeGroups: SelectStory = {
+  render: (props) => <GroupsExample {...props} hasOptionBefore />,
+};
+
+export const LongGroupTitles: StoryObj<{ language: 'es_ES' | 'pt_PT' }> = {
+  args: { language: 'es_ES' },
+  argTypes: {
+    language: { control: 'select', options: ['es_ES', 'pt_PT'] },
+  },
+  render: ({ language, ...props }) => (
+    <GroupsExample
+      {...props}
+      key={language}
+      language={language}
+      width={150}
+      firstTitle={i18n.t('Long group title', { lng: language })}
+    />
+  ),
 };

@@ -1,4 +1,4 @@
-import React, { forwardRef, useCallback, useEffect, useRef } from 'react';
+import React, { forwardRef, useCallback, useEffect } from 'react';
 
 import {
   SelectButton,
@@ -18,14 +18,19 @@ type I = HTMLButtonElement;
 
 export const Button = forwardRef<I, ButtonProps>((props, ref) => {
   const { theme, ...rest } = props;
-  const { isDisabled, onOpen, isOpened, isInvalid, value } =
-    useSelectContext(DISPLAY_NAME);
-
-  const selectButtonRef = useRef<HTMLButtonElement>(null);
+  const {
+    isDisabled,
+    onOpen,
+    isOpened,
+    isInvalid,
+    value,
+    buttonRef,
+    keepOutsideFocus,
+  } = useSelectContext(DISPLAY_NAME);
 
   const handleToggle = useCallback(() => {
     onOpen(!isOpened);
-  }, [onOpen]);
+  }, [isOpened, onOpen]);
 
   useEffect(() => {
     return () => {
@@ -33,11 +38,11 @@ export const Button = forwardRef<I, ButtonProps>((props, ref) => {
        * This is necessary so that after closing the list,
        * the focus remains on the button.
        */
-      if (isOpened) {
-        selectButtonRef.current?.focus();
+      if (isOpened && !keepOutsideFocus.current) {
+        buttonRef.current?.focus();
       }
     };
-  }, [isOpened]);
+  }, [buttonRef, isOpened, keepOutsideFocus]);
 
   /**
    *  Native tooltip for the trigger reflects the currently selected item so the
@@ -48,7 +53,7 @@ export const Button = forwardRef<I, ButtonProps>((props, ref) => {
 
   return (
     <SelectButton
-      ref={mergeRefs(selectButtonRef, ref)}
+      ref={mergeRefs(buttonRef, ref)}
       onToggle={handleToggle}
       title={title}
       theme={theme}

@@ -12,6 +12,7 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./Suggest": "./dist/components/Suggest/index.js",
     "./Stepper": "./dist/components/Stepper/index.js",
     "./StagePill": "./dist/components/StagePill/index.js",
     "./ColorPill": "./dist/components/ColorPill/index.js",
@@ -84,6 +85,9 @@
   },
   "typesVersions": {
     "*": {
+      "Suggest": [
+        "./dist/components/Suggest/index.d.ts"
+      ],
       "Stepper": [
         "./dist/components/Stepper/index.d.ts"
       ],
@@ -256,6 +260,7 @@
     "vite-plugin-svgr": "4.2.0"
   },
   "dependencies": {
+    "@floating-ui/react-dom": "2.1.5",
     "@kommo-crm/react-hooks": "1.2.1",
     "@radix-ui/react-aspect-ratio": "1.1.7",
     "@radix-ui/react-dropdown-menu": "2.1.15",

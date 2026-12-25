@@ -1,0 +1,18 @@
+/**
+ * The completion is placed by the offsets of the input, which count from here.
+ */
+.field {
+  position: relative;
+}
+
+.field input {
+  text-overflow: ellipsis;
+}
+
+/**
+ * The completion stands in place of the placeholder. The attribute stays: it
+ * can be the only name of the field.
+ */
+.completed input::placeholder {
+  color: transparent;
+}

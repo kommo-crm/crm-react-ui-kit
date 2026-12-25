@@ -1,0 +1,12 @@
+.select_search {
+  border-top-left-radius: var(--crm-ui-kit-list-inner-border-radius);
+  border-top-right-radius: var(--crm-ui-kit-list-inner-border-radius);
+}
+
+/**
+ * Only a field at the top of the list box follows its round corners.
+ */
+* + .select_search {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}

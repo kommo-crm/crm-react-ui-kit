@@ -32,3 +32,10 @@
     local('PT Sans Bold Italic'),
     url('/fonts/PTS76F_W.woff') format('woff');
 }
+
+@font-face {
+  font-family: 'PT Sans Caption';
+  font-style: normal;
+  font-weight: bold;
+  src: url('/fonts/PT_Sans-Caption-Web-Bold.ttf') format('truetype');
+}

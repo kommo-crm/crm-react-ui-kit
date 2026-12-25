@@ -1,23 +1,34 @@
-import React, { forwardRef, MutableRefObject } from 'react';
+import React, { forwardRef, useRef } from 'react';
 import cx from 'classnames';
 import { useKeyboardListNavigation } from '@kommo-crm/react-hooks';
 
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 
-import { CustomScrollClassName } from '@ui-kit/stylesheets/utils/BaseClasses';
+import { ScrollArea } from '@ui-kit/components/ScrollArea';
+
+import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { noop } from '@ui-kit/utils';
 
 import { DropdownListProps } from './DropdownList.props';
-import { DropdownListThemeType } from './DropdownList.theme';
+import {
+  DropdownListScrollAreaTheme,
+  DropdownListThemeType,
+} from './DropdownList.theme';
 
 import s from './DropdownList.module.css';
 
 type L = HTMLUListElement;
 
-export const DropdownList = forwardRef<L, DropdownListProps>((props, ref) => {
+type Props = DropdownListProps & {
+  popupRef?: React.Ref<HTMLDivElement>;
+};
+
+export const DropdownList = forwardRef<L, Props>((props, ref) => {
   const {
     className = '',
+    popupRef,
+    onScroll,
     theme,
     children,
     isOpened,
@@ -30,36 +41,71 @@ export const DropdownList = forwardRef<L, DropdownListProps>((props, ref) => {
 
   const themeClassName = useThemeClassName<DropdownListThemeType>(theme);
 
+  const listRef = useRef<L>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+
+  const highlightOption = (index: number) => {
+    const viewport = viewportRef.current;
+    const option = listRef.current?.children[index];
+
+    if (viewport && option instanceof HTMLElement) {
+      const offset =
+        option.getBoundingClientRect().top -
+        viewport.getBoundingClientRect().top;
+
+      viewport.scrollTop +=
+        offset - (viewport.clientHeight - option.offsetHeight) / 2;
+    }
+
+    onHoveredIndexChange(index);
+  };
+
+  /**
+   * Keep keyboard navigation active while dragging the scrollbar.
+   */
+  const handlePopupMouseDown = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (!listRef.current?.contains(event.target as Node)) {
+      event.preventDefault();
+    }
+  };
+
   const { onKeyDown } = useKeyboardListNavigation({
     itemsLength: React.Children.toArray(children).length,
     onSelect,
     onToggle,
     isOpened,
-    listRef: ref as MutableRefObject<HTMLUListElement>,
+    listRef,
     hoveredIndex,
-    onHoveredIndexChange,
+    onHoveredIndexChange: highlightOption,
   });
 
   return (
     isOpened && (
-      <ul
-        onKeyDown={onKeyDown}
-        ref={ref}
-        tabIndex={0}
-        className={cx(
-          CustomScrollClassName,
-          s.list,
-          themeClassName,
-          {
-            [s.opened]: isOpened,
-          },
-          className
-        )}
-        role="list"
-        {...rest}
+      <div
+        role="presentation"
+        ref={popupRef}
+        className={cx(s.popup, themeClassName, className)}
+        onMouseDown={handlePopupMouseDown}
       >
-        {children}
-      </ul>
+        <ScrollArea
+          ref={viewportRef}
+          theme={DropdownListScrollAreaTheme}
+          className={s.scroll_area}
+          onScroll={onScroll}
+          tabIndex={-1}
+        >
+          <ul
+            ref={mergeRefs(listRef, ref)}
+            onKeyDown={onKeyDown}
+            tabIndex={0}
+            className={s.list}
+            role="list"
+            {...rest}
+          >
+            {children}
+          </ul>
+        </ScrollArea>
+      </div>
     )
   );
 });

@@ -111,6 +111,7 @@ export default {
   'With preselected item': 'With preselected item',
   'With Placeholder': 'With Placeholder',
   'Option': 'Option',
+  'Select an option': 'Select an option',
 
   /**
    * Switcher
@@ -212,6 +213,43 @@ export default {
   'Tabs automation content':
     'Triggers and bots that automatically move leads and create tasks.',
 
+  'Search': 'Search',
+  'Bot': 'Bot',
+  'Currency': 'Currency',
+  "Couldn't load data.": "Couldn't load data.",
+  'No bot selected': 'No bot selected',
+  'No options found': 'No options found',
+  'Try again': 'Try again',
+  'Long currency query': 'Currency used for international transfers',
+  'Leads': 'Leads',
+  'Date': 'Date',
+  'Stage': 'Stage',
+  'Source': 'Source',
+  'Contact': 'Contact',
+  'Contact name': 'Contact name',
+  'Phone': 'Phone',
+  'Email': 'Email',
+  'Company': 'Company',
+  'Company name': 'Company name',
+  'Website': 'Website',
+  'Address': 'Address',
+  'Products': 'Products',
+  'Product name': 'Product name',
+  'Price': 'Price',
+  'Quantity': 'Quantity',
+  'Customers': 'Customers',
+  'Next purchase': 'Next purchase',
+  'Purchase amount': 'Purchase amount',
+  'Field': 'Field',
+  'No field selected': 'No field selected',
+  'Long group title': 'Fields of the contact linked to the lead',
+  'Groups': 'Groups',
+  'Sticky Group Titles': 'Sticky Group Titles',
+  'Stacked Group Titles': 'Stacked Group Titles',
+  'Groups Without Search': 'Groups Without Search',
+  'Option Before Groups': 'Option Before Groups',
+  'Long Group Titles': 'Long Group Titles',
+
   /**
    * StagePill
    */
@@ -261,4 +299,14 @@ export default {
   'General information': 'General information',
   'Review team preferences': 'Review team preferences',
   'Confirm the final details': 'Confirm the final details',
+
+  /**
+   * Suggest
+   */
+  'Create company': 'Create company',
+  'Failed to load options': "Couldn't load the options.",
+  'With Inline Input': 'With Inline Input',
+  'Autocomplete And Highlight': 'Autocomplete And Highlight',
+  'Server Search': 'Server Search',
+  'Create Option': 'Create Option',
 };
