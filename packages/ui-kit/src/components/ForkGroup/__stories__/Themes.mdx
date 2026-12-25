@@ -1,0 +1,17 @@
+import { Title, Meta } from '@storybook/blocks';
+import * as ForkGroupStories from './ForkGroup.stories';
+import { ThemeVisualization } from '@storybook-utils/components';
+import { ForkGroupPrimaryTheme } from '..';
+import { i18n } from '@i18n';
+
+<Meta title="Components/ForkGroup/Themes" of={ForkGroupStories} />
+
+<Title>{i18n.t('Themes')}</Title>
+
+## ForkGroupPrimaryTheme
+
+```jsx
+import { ForkGroupPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/ForkGroup';
+```
+
+<ThemeVisualization theme={ForkGroupPrimaryTheme} of={ForkGroupStories.Theme} />
