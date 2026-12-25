@@ -16,6 +16,7 @@ import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { noop } from '@ui-kit/utils';
 
+import { useListPosition } from '../../hooks';
 import { useSelectContext } from '../../Select.context';
 
 import { SelectItem } from '../../Select.types';
@@ -46,6 +47,7 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
     onChange = noop,
     hoveredIndex,
     value,
+    buttonRef,
   } = useSelectContext(DISPLAY_NAME);
 
   const { items, itemsMap } = useMemo(() => {
@@ -66,6 +68,7 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
     return { items: itemsChildren, itemsMap: map };
   }, [children]);
 
+  const popupRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
   const handleOutsideClick = useCallback(() => {
@@ -75,7 +78,7 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
   }, [isOpened]);
 
   useOnOutsideClick({
-    ref: listRef,
+    ref: popupRef,
     handler: handleOutsideClick,
   });
 
@@ -97,18 +100,33 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
     [onChange, items]
   );
 
+  const focusList = useCallback(() => {
+    listRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  useListPosition({
+    isOpened,
+    popupRef,
+    buttonRef,
+    container,
+    onFocusRequest: focusList,
+  });
+
   useEffect(() => {
     /**
-     * When opening the list, we transfer focus to it.
+     * When opening the list, we transfer focus to it. A layout effect is too
+     * early: a Select that closes in the same update returns the focus to its
+     * button later.
      */
     if (isOpened) {
-      listRef.current?.focus();
+      focusList();
     }
-  }, [isOpened]);
+  }, [isOpened, focusList]);
 
   return (
     <ListPortal container={container}>
       <BaseList
+        popupRef={popupRef}
         className={className}
         ref={mergeRefs(listRef, ref)}
         isOpened={isOpened}

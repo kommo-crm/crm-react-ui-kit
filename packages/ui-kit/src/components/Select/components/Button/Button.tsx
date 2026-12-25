@@ -1,4 +1,4 @@
-import React, { forwardRef, useCallback, useEffect, useRef } from 'react';
+import React, { forwardRef, useCallback, useEffect } from 'react';
 
 import {
   SelectButton,
@@ -18,10 +18,8 @@ type I = HTMLButtonElement;
 
 export const Button = forwardRef<I, ButtonProps>((props, ref) => {
   const { theme, ...rest } = props;
-  const { isDisabled, onOpen, isOpened, isInvalid, value } =
+  const { isDisabled, onOpen, isOpened, isInvalid, value, buttonRef } =
     useSelectContext(DISPLAY_NAME);
-
-  const selectButtonRef = useRef<HTMLButtonElement>(null);
 
   const handleToggle = useCallback(() => {
     onOpen(!isOpened);
@@ -34,10 +32,10 @@ export const Button = forwardRef<I, ButtonProps>((props, ref) => {
        * the focus remains on the button.
        */
       if (isOpened) {
-        selectButtonRef.current?.focus();
+        buttonRef.current?.focus();
       }
     };
-  }, [isOpened]);
+  }, [buttonRef, isOpened]);
 
   /**
    *  Native tooltip for the trigger reflects the currently selected item so the
@@ -48,7 +46,7 @@ export const Button = forwardRef<I, ButtonProps>((props, ref) => {
 
   return (
     <SelectButton
-      ref={mergeRefs(selectButtonRef, ref)}
+      ref={mergeRefs(buttonRef, ref)}
       onToggle={handleToggle}
       title={title}
       theme={theme}

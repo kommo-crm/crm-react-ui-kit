@@ -1,4 +1,4 @@
-import React, { forwardRef, useCallback, useState } from 'react';
+import React, { forwardRef, useCallback, useRef, useState } from 'react';
 import cx from 'classnames';
 
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
@@ -52,6 +52,8 @@ export const Select = forwardRef<D, SelectProps>((props, ref) => {
   const [hoveredIndex, setHoveredIndex] = useState(BASE_HOVER_INDEX);
   const [defaultValue, setDefaultValue] = useState(defaultValueProp);
 
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
   const selected = isControlled ? valueProp : defaultValue;
   const isOpen = isOpenControlled ? isOpenProp : isOpened;
 
@@ -83,6 +85,7 @@ export const Select = forwardRef<D, SelectProps>((props, ref) => {
 
   return (
     <SelectProvider
+      buttonRef={buttonRef}
       hoveredIndex={hoveredIndex}
       onHoveredIndexChange={handleHoveredIndexChange}
       onChange={handleChange}

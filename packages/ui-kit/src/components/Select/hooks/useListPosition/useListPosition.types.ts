@@ -1,0 +1,26 @@
+import { type RefObject } from 'react';
+
+export interface UseListPositionOptions {
+  /**
+   * Whether the list is open.
+   */
+  isOpened: boolean;
+  /**
+   * Panel of the list that the hook places.
+   */
+  popupRef: RefObject<HTMLDivElement>;
+  /**
+   * Button of the Select. A list that opens up is attached to it.
+   */
+  buttonRef: RefObject<HTMLButtonElement>;
+  /**
+   * Node of the portal. A new one places the open list again.
+   */
+  container?: Element | DocumentFragment | null;
+  /**
+   * Moves the focus to the list. Called when a list that opened hidden is
+   * shown and nothing on the page has the focus. Keep it stable: a new
+   * function places the open list again.
+   */
+  onFocusRequest: () => void;
+}

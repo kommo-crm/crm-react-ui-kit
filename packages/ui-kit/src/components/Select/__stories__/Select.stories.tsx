@@ -265,11 +265,14 @@ const meta = {
     },
   },
   decorators: [
-    (Story) => (
-      <div style={{ width: '100%', marginBottom: '200px' }}>
+    (Story, context) =>
+      context.parameters.layout === 'fullscreen' ? (
         <Story />
-      </div>
-    ),
+      ) : (
+        <div style={{ width: '100%', marginBottom: '200px' }}>
+          <Story />
+        </div>
+      ),
   ],
   args: {
     onChange: action('onChange'),
@@ -336,6 +339,28 @@ export const Default: SelectStory = {
   args: {
     value: DefaultSelectItems[0],
   },
+};
+
+export const Directions: SelectStory = {
+  ...Default,
+  parameters: { layout: 'fullscreen' },
+  decorators: [
+    (Story) => (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          width: 'min(240px, 90%)',
+          height: '100dvh',
+          margin: 'auto',
+        }}
+      >
+        <Story />
+        <Story />
+      </div>
+    ),
+  ],
 };
 
 export const Uncontrolled: SelectStory = {
