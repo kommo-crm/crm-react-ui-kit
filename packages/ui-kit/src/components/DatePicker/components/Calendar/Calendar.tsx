@@ -1,6 +1,7 @@
 import React, {
   forwardRef,
   useContext,
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -61,7 +62,13 @@ const keyboardTarget = (
 
 export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
   (
-    { className, captionFormat = 'month-year', defaultVisibleDate, ...props },
+    {
+      className,
+      captionFormat = 'month-year',
+      defaultVisibleDate,
+      onVisibleMonthChange,
+      ...props
+    },
     ref
   ) => {
     const inPopup = useContext(InDatePickerContent);
@@ -123,7 +130,8 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
       }
     }
 
-    const first = active.slice(0, 7) + '-01';
+    const visibleMonth = active.slice(0, 7);
+    const first = visibleMonth + '-01';
     const firstCell = startOfWeek(first, weekStart);
     const caption = useId();
     const { grid } = popup;
@@ -177,6 +185,19 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
       hasPreviousMonth,
       hasNextMonth,
     ]);
+
+    /**
+     * Keeps a new callback, or the second effect run of StrictMode, from
+     * reporting the same month again.
+     */
+    const reportedMonth = useRef<string | null>(null);
+
+    useEffect(() => {
+      if (reportedMonth.current !== visibleMonth) {
+        reportedMonth.current = visibleMonth;
+        onVisibleMonthChange?.(visibleMonth);
+      }
+    }, [visibleMonth, onVisibleMonthChange]);
 
     const select = (day: string) => {
       setCursor(day);
@@ -272,7 +293,7 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
       }
 
       const date = parseDay(day);
-      const inMonth = day.slice(0, 7) === first.slice(0, 7);
+      const inMonth = day.slice(0, 7) === visibleMonth;
       const disabled =
         !inMonth || !bounds || day < bounds.minimum || day > bounds.maximum;
       const selected = !!from && !!to && inMonth && day >= from && day <= to;

@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import React, { type KeyboardEvent, useState } from 'react';
+import React, { StrictMode, type KeyboardEvent, useState } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -683,6 +683,88 @@ describe('DatePicker.Calendar', () => {
       expect(activeDay()).toBe('2026-03-15');
       rerender(view(null));
       expect(activeDay()).toBe('2026-10-06');
+    });
+  });
+
+  describe('onVisibleMonthChange', () => {
+    it('reports the month on every opening of the popup and on every change', async () => {
+      const user = userEvent.setup();
+      const onVisibleMonthChange = jest.fn();
+
+      render(
+        <DatePicker {...base}>
+          <DatePicker.Trigger>Open</DatePicker.Trigger>
+          <DatePicker.Content>
+            <DatePicker.Calendar
+              defaultVisibleDate="2026-12-10"
+              onVisibleMonthChange={onVisibleMonthChange}
+            />
+          </DatePicker.Content>
+        </DatePicker>
+      );
+
+      const trigger = screen.getByRole('button', { name: 'Open' });
+
+      expect(onVisibleMonthChange).not.toHaveBeenCalled();
+      await user.click(trigger);
+      expect(onVisibleMonthChange.mock.calls).toEqual([['2026-12']]);
+      await user.keyboard('{ArrowRight}');
+      expect(onVisibleMonthChange).toHaveBeenCalledTimes(1);
+      await user.keyboard('{PageDown}');
+      await user.click(
+        screen.getByRole('button', { name: englishLabels.nextMonth })
+      );
+      await user.keyboard('{Escape}');
+      expect(onVisibleMonthChange.mock.calls).toEqual([
+        ['2026-12'],
+        ['2027-01'],
+        ['2027-02'],
+      ]);
+      await user.click(trigger);
+      expect(onVisibleMonthChange).toHaveBeenCalledTimes(4);
+      expect(onVisibleMonthChange).toHaveBeenLastCalledWith('2026-12');
+    });
+
+    it('reports the month of a new value and of new limits', () => {
+      const onVisibleMonthChange = jest.fn();
+      const view = (props: { value: string | null; minDate?: string }) => (
+        <DatePicker {...base} {...props}>
+          <DatePicker.Calendar
+            defaultVisibleDate="2026-10-06"
+            onVisibleMonthChange={onVisibleMonthChange}
+          />
+        </DatePicker>
+      );
+      const { rerender } = render(view({ value: '2026-03-15' }));
+
+      rerender(view({ value: '2026-03-20' }));
+      rerender(view({ value: '2026-05-01' }));
+      rerender(view({ value: null }));
+      rerender(view({ value: null, minDate: '2027-01-05' }));
+      expect(onVisibleMonthChange.mock.calls).toEqual([
+        ['2026-03'],
+        ['2026-05'],
+        ['2026-10'],
+        ['2027-01'],
+      ]);
+    });
+
+    it('reports a month once in StrictMode and with a new callback', () => {
+      const onVisibleMonthChange = jest.fn();
+      const view = () => (
+        <StrictMode>
+          <DatePicker {...base}>
+            <DatePicker.Calendar
+              defaultVisibleDate="2026-10-06"
+              onVisibleMonthChange={(month) => onVisibleMonthChange(month)}
+            />
+          </DatePicker>
+        </StrictMode>
+      );
+      const { rerender } = render(view());
+
+      rerender(view());
+      expect(onVisibleMonthChange.mock.calls).toEqual([['2026-10']]);
     });
   });
 });

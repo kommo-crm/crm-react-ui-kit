@@ -16,6 +16,8 @@ export default {
     'Apresenta o mês e o ano ou apenas o mês. O nome acessível da grelha inclui o ano em ambos os formatos.',
   'datepicker-calendar-default-visible-date':
     'Dia em que o calendário abre enquanto nada está selecionado, no formato YYYY-MM-DD. Define o mês visível e o dia que recebe o foco, sem o selecionar. A janela pop-up lê-o em cada abertura.',
+  'datepicker-calendar-on-visible-month-change':
+    'Indica o mês visível no formato YYYY-MM. É chamada quando o calendário é montado, numa janela pop-up em cada abertura, e sempre que é apresentado outro mês.',
   'Today': 'Hoje',
   'Date range': 'Intervalo de datas',
   'Travel calendar': 'Calendário da viagem',

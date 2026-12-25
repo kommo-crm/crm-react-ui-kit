@@ -23,4 +23,11 @@ export type DatePickerCalendarProps = Omit<
    * @default today
    */
   defaultVisibleDate?: string;
+  /**
+   * Reports the month on screen in YYYY-MM format, for example to load data
+   * for its days. Runs when the calendar mounts, for a popup on every opening,
+   * and whenever another month is shown: by an arrow, a key, a new value or
+   * new limits.
+   */
+  onVisibleMonthChange?: (month: string) => void;
 };

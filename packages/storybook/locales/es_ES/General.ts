@@ -17,6 +17,8 @@ export default {
     'Muestra el mes y el año o solo el mes. El nombre accesible de la cuadrícula incluye el año en ambos formatos.',
   'datepicker-calendar-default-visible-date':
     'Día en el que se abre el calendario mientras no hay nada seleccionado, en formato YYYY-MM-DD. Define el mes visible y el día que recibe el foco, sin seleccionarlo. La ventana emergente lo lee en cada apertura.',
+  'datepicker-calendar-on-visible-month-change':
+    'Informa del mes visible en formato YYYY-MM. Se llama al montar el calendario, en una ventana emergente en cada apertura, y cada vez que se muestra otro mes.',
   'Today': 'Hoy',
   'Date range': 'Intervalo de fechas',
   'Travel calendar': 'Calendario del viaje',

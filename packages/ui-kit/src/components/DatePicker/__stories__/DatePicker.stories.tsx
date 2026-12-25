@@ -98,6 +98,7 @@ export const PUBLIC_API = `
 | --- | --- | --- |
 | \`captionFormat\` | \`'month-year'\` | ${i18n.t('datepicker-calendar-caption')} \`'month-year'\`, \`'month'\`. |
 | \`defaultVisibleDate\` | ${i18n.t('Today')} | ${i18n.t('datepicker-calendar-default-visible-date')} |
+| \`onVisibleMonthChange\` | — | ${i18n.t('datepicker-calendar-on-visible-month-change')} |
 `;
 
 const renderPicker = (
