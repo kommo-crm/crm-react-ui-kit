@@ -8,35 +8,28 @@ import React, {
 
 import { useOnOutsideClick } from '@kommo-crm/react-hooks';
 
-import { Portal } from '@ui-kit/components/Portal';
-
 import { DropdownList as BaseList } from '@ui-kit/components/DropdownList';
 
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { noop } from '@ui-kit/utils';
 
+import { useListPosition } from '../../hooks';
 import { useSelectContext } from '../../Select.context';
+import { LIST_DISPLAY_NAME } from '../../Select.parts';
 
 import { SelectItem } from '../../Select.types';
 
-import { ListPortalProps, ListProps } from './List.props';
+import { isOption } from '../../utils/isOption';
+
+import { Content } from '../Content';
+
+import { ListProps } from './List.props';
+import { ListPortal } from './ListPortal';
 
 type L = HTMLUListElement;
 
-const DISPLAY_NAME = 'Select.List';
-
-const ListPortal = (props: ListPortalProps) => {
-  const { container, children } = props;
-
-  return container ? (
-    <Portal container={container}>{children}</Portal>
-  ) : (
-    children
-  );
-};
-
-export const List = forwardRef<L, ListProps>((props, ref) => {
+const ItemList = forwardRef<L, ListProps>((props, ref) => {
   const { container, children, theme, className } = props;
 
   const {
@@ -46,7 +39,8 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
     onChange = noop,
     hoveredIndex,
     value,
-  } = useSelectContext(DISPLAY_NAME);
+    buttonRef,
+  } = useSelectContext(LIST_DISPLAY_NAME);
 
   const { items, itemsMap } = useMemo(() => {
     const map: Record<string, number> = {};
@@ -66,6 +60,7 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
     return { items: itemsChildren, itemsMap: map };
   }, [children]);
 
+  const popupRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
   const handleOutsideClick = useCallback(() => {
@@ -75,7 +70,7 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
   }, [isOpened]);
 
   useOnOutsideClick({
-    ref: listRef,
+    ref: popupRef,
     handler: handleOutsideClick,
   });
 
@@ -97,18 +92,33 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
     [onChange, items]
   );
 
+  const focusList = useCallback(() => {
+    listRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  useListPosition({
+    isOpened,
+    popupRef,
+    buttonRef,
+    container,
+    onFocusRequest: focusList,
+  });
+
   useEffect(() => {
     /**
-     * When opening the list, we transfer focus to it.
+     * When opening the list, we transfer focus to it. A layout effect is too
+     * early: a Select that closes in the same update returns the focus to its
+     * button later.
      */
     if (isOpened) {
-      listRef.current?.focus();
+      focusList();
     }
-  }, [isOpened]);
+  }, [isOpened, focusList]);
 
   return (
     <ListPortal container={container}>
       <BaseList
+        popupRef={popupRef}
         className={className}
         ref={mergeRefs(listRef, ref)}
         isOpened={isOpened}
@@ -124,4 +134,27 @@ export const List = forwardRef<L, ListProps>((props, ref) => {
   );
 });
 
-List.displayName = DISPLAY_NAME;
+ItemList.displayName = 'ItemList';
+
+export const List = forwardRef<L, ListProps>((props, ref) => {
+  const { children, className, container, theme } = props;
+
+  const hasParts = React.Children.toArray(children).some(
+    (child) => React.isValidElement(child) && !isOption(child)
+  );
+
+  return hasParts ? (
+    <Content
+      className={className}
+      container={container}
+      theme={theme}
+      optionsRef={ref}
+    >
+      {children}
+    </Content>
+  ) : (
+    <ItemList {...props} ref={ref} />
+  );
+});
+
+List.displayName = LIST_DISPLAY_NAME;
