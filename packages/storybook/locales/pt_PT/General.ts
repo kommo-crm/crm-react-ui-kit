@@ -263,4 +263,14 @@ export default {
   'Autocomplete And Highlight': 'Preenchimento automático e destaque',
   'Server Search': 'Pesquisa no servidor',
   'Create Option': 'Criar opção',
+
+  /**
+   * ForkGroup
+   */
+  'Create a reminder': 'Criar um lembrete',
+  'Schedule a reminder': 'Agendar um lembrete',
+  'Recommended': 'Recomendado',
+  'Choose a date on your calendar.': 'Escolha uma data no seu calendário.',
+  'Duplicate a reminder': 'Duplicar um lembrete',
+  'Start with an existing reminder.': 'Use um lembrete existente.',
 };
