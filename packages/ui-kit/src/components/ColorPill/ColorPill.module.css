@@ -13,13 +13,13 @@
   font-style: normal;
   font-weight: var(--crm-ui-kit-color-pill-font-weight);
   line-height: var(--crm-ui-kit-color-pill-line-height);
-  color: var(--crm-ui-kit-color-pill-on-light-color);
+  color: var(--crm-ui-kit-color-pill-dark-color);
 
   border-radius: var(--crm-ui-kit-color-pill-border-radius);
 }
 
 .light {
-  color: var(--crm-ui-kit-color-pill-on-dark-color);
+  color: var(--crm-ui-kit-color-pill-light-color);
 }
 
 /**
