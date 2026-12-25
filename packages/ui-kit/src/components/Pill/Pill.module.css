@@ -1,0 +1,117 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  height: var(--crm-ui-kit-pill-height);
+  padding: var(--crm-ui-kit-pill-padding);
+
+  font-family: var(--crm-ui-kit-pill-font), Arial, sans-serif;
+  font-size: var(--crm-ui-kit-pill-font-size);
+  font-style: normal;
+  font-weight: var(--crm-ui-kit-pill-font-weight);
+  line-height: var(--crm-ui-kit-pill-line-height);
+  color: var(--crm-ui-kit-pill-color);
+
+  /* An invalid tag color in the `border` shorthand would drop the whole border. */
+  border-width: var(--crm-ui-kit-pill-border-width);
+  border-style: solid;
+  border-color: var(--crm-ui-kit-pill-border-color);
+  border-radius: var(--crm-ui-kit-pill-border-radius);
+
+  background-color: var(--crm-ui-kit-pill-background-color);
+
+  /* `:focus` rather than `:focus-visible`: a field also focuses the pill on a click. */
+  &:focus {
+    outline: none;
+    border-color: var(--crm-ui-kit-pill-focus-border-color);
+  }
+}
+
+/*
+ * Resets a margin of the page for `button` and sets the cursor.
+ * The rest is set by `.pill`.
+ */
+.button {
+  margin: 0;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+/*
+ * `backgroundColor` is a layer over the background of the theme, as in the design.
+ * The label is painted over it: both are positioned and the label comes later.
+ */
+.tinted {
+  position: relative;
+
+  /* Otherwise the background of the theme shows at the corners of a solid layer. */
+  background-clip: padding-box;
+
+  /* Both cover the border too, so the layer fills a transparent border. */
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: calc(-1 * var(--crm-ui-kit-pill-border-width));
+    right: calc(-1 * var(--crm-ui-kit-pill-border-width));
+    bottom: calc(-1 * var(--crm-ui-kit-pill-border-width));
+    left: calc(-1 * var(--crm-ui-kit-pill-border-width));
+    border-radius: inherit;
+  }
+
+  /* `opacity` works in the oldest supported browsers and `color-mix()` does not. */
+  &::before {
+    background-color: var(--crm-ui-kit-pill-layer-color);
+    opacity: var(--crm-ui-kit-pill-background-opacity);
+  }
+
+  /*
+   * The layer is painted over the border of the root:
+   * the border is drawn again, in the color of the state.
+   */
+  &::after {
+    border-width: var(--crm-ui-kit-pill-border-width);
+    border-style: solid;
+    border-color: inherit;
+    pointer-events: none;
+  }
+}
+
+/* One class: `.pill:focus` is stronger, so Focus wins over Invalid. */
+.invalid {
+  border-color: var(--crm-ui-kit-pill-invalid-border-color);
+}
+
+.disabled {
+  opacity: var(--crm-ui-kit-pill-disabled-opacity);
+}
+
+.label {
+  position: relative;
+  min-width: 0;
+
+  /* A rule of the page for `span` or `*` is stronger than inheritance. */
+  font: inherit;
+  color: inherit;
+
+  /*
+   * Cuts tall marks, such as the Thai ones. A padding or `clip` keeps them,
+   * but then a parent with `overflow-x: auto` scrolls vertically too.
+   */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * An empty label has no text baseline, so a pill in a line of text would sit
+ * lower than a filled one. A zero-width space gives it a baseline.
+ */
+.label:empty::before {
+  content: '\200b';
+}
