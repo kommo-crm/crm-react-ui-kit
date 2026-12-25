@@ -1,4 +1,4 @@
-import React, { forwardRef, useCallback, useState } from 'react';
+import React, { forwardRef, useCallback, useRef, useState } from 'react';
 import cx from 'classnames';
 
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
@@ -10,8 +10,20 @@ import { DISPLAY_NAME, SelectProvider } from './Select.context';
 import { SelectItem } from './Select.types';
 
 import { Button } from './components/Button';
-import { Item } from './components/Item';
+import { EmptyValueItem, Item } from './components/Item';
 import { List } from './components/List';
+import { ContentPresenceContext } from './components/Content';
+import { OptionList } from './components/OptionList';
+import {
+  SearchClear,
+  SearchIcon,
+  SearchInput,
+  SelectSearch,
+} from './components/Search';
+import { SelectLoading } from './components/Loading';
+import { SelectError } from './components/Error';
+import { SelectEmpty } from './components/Empty';
+import { SelectLoadingMore } from './components/LoadingMore';
 
 import { Value } from './components/Value/Value';
 import { Arrow } from './components/Arrow/Arrow';
@@ -52,6 +64,9 @@ export const Select = forwardRef<D, SelectProps>((props, ref) => {
   const [hoveredIndex, setHoveredIndex] = useState(BASE_HOVER_INDEX);
   const [defaultValue, setDefaultValue] = useState(defaultValueProp);
 
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const keepOutsideFocus = useRef(false);
+
   const selected = isControlled ? valueProp : defaultValue;
   const isOpen = isOpenControlled ? isOpenProp : isOpened;
 
@@ -59,10 +74,19 @@ export const Select = forwardRef<D, SelectProps>((props, ref) => {
     (open: boolean) => {
       if (!isDisabled && !isOpenControlled) {
         setIsOpened(open);
+
+        if (open) {
+          keepOutsideFocus.current = false;
+        }
+
         onOpenChange(open);
+
+        return true;
       }
+
+      return false;
     },
-    [isDisabled, onOpenChange]
+    [isDisabled, isOpenControlled, onOpenChange]
   );
 
   const handleChange = useCallback(
@@ -83,6 +107,8 @@ export const Select = forwardRef<D, SelectProps>((props, ref) => {
 
   return (
     <SelectProvider
+      buttonRef={buttonRef}
+      keepOutsideFocus={keepOutsideFocus}
       hoveredIndex={hoveredIndex}
       onHoveredIndexChange={handleHoveredIndexChange}
       onChange={handleChange}
@@ -93,14 +119,16 @@ export const Select = forwardRef<D, SelectProps>((props, ref) => {
       value={selected}
       defaultValue={defaultValue}
     >
-      <div
-        className={cx(s.select, themeClassName, className, {
-          [s.opened]: isOpen,
-        })}
-        ref={ref}
-      >
-        {children}
-      </div>
+      <ContentPresenceContext.Provider value={false}>
+        <div
+          className={cx(s.select, themeClassName, className, {
+            [s.opened]: isOpen,
+          })}
+          ref={ref}
+        >
+          {children}
+        </div>
+      </ContentPresenceContext.Provider>
     </SelectProvider>
   );
 }) as SelectType;
@@ -109,6 +137,16 @@ Select.displayName = DISPLAY_NAME;
 
 Select.Root = Select;
 Select.List = List;
+Select.Options = OptionList;
+Select.Search = SelectSearch;
+Select.SearchIcon = SearchIcon;
+Select.SearchInput = SearchInput;
+Select.SearchClear = SearchClear;
+Select.EmptyValueItem = EmptyValueItem;
+Select.Loading = SelectLoading;
+Select.Error = SelectError;
+Select.Empty = SelectEmpty;
+Select.LoadingMore = SelectLoadingMore;
 Select.Item = Item;
 Select.Button = Button;
 Select.Value = Value;

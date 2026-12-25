@@ -110,6 +110,7 @@ export default {
   'With preselected item': 'Con ítem preseleccionado',
   'With Placeholder': 'Con placeholder',
   'Option': 'Opción',
+  'Select an option': 'Selecciona una opción',
 
   /**
    * Switcher
@@ -210,6 +211,45 @@ export default {
     'Gestiona usuarios, grupos y permisos de acceso. Invita a tu equipo y controla qué pueden ver y editar.',
   'Tabs automation content':
     'Disparadores y bots que mueven leads y crean tareas automáticamente.',
+
+  'Search': 'Buscar',
+  'Bot': 'Bot',
+  'Currency': 'Moneda',
+  "Couldn't load data.": 'No se pudieron cargar los datos.',
+  'No bot selected': 'Ningún bot seleccionado',
+  'No options found': 'No se encontraron opciones',
+  'Try again': 'Volver a intentar',
+  'Long currency query': 'Moneda utilizada para transferencias internacionales',
+
+  /**
+   * CheckboxesDropdown
+   */
+  'Without Search': 'Sin búsqueda',
+  'With Label': 'Con etiqueta',
+  'Load More': 'Cargar más',
+  'Custom Option': 'Opción personalizada',
+  'None selected': 'Nada seleccionado',
+  'All': 'Todos',
+  'options': 'opciones',
+  'Select all': 'Seleccionar todo',
+  'Select none': 'No seleccionar nada',
+  'Cities': 'Ciudades',
+  'Select at least one city': 'Selecciona al menos una ciudad',
+  'Custom time': 'Hora personalizada',
+  'Hours': 'Horas',
+  'Minutes': 'Minutos',
+  '0 h': '0 h',
+  '0 m': '0 min',
+  'New York': 'Nueva York',
+  'Los Angeles': 'Los Ángeles',
+  'Chicago': 'Chicago',
+  'Houston': 'Houston',
+  'Phoenix': 'Phoenix',
+  'Philadelphia': 'Filadelfia',
+  'San Antonio': 'San Antonio',
+  'San Diego': 'San Diego',
+  'Dallas': 'Dallas',
+  'Austin': 'Austin',
 
   /**
    * ScrollArea

@@ -1,0 +1,9 @@
+/**
+ * Over the border of the dropdown, at its width: the doubled class outweighs the class
+ * that gives the Select search panel its own geometry.
+ */
+.list.list {
+  top: var(--crm-ui-kit-list-top);
+  left: var(--crm-ui-kit-list-left);
+  width: var(--crm-ui-kit-list-width);
+}

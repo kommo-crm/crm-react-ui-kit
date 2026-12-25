@@ -1,0 +1,21 @@
+.arrow {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--crm-ui-kit-checkboxes-dropdown-arrow-size);
+  height: var(--crm-ui-kit-checkboxes-dropdown-arrow-size);
+  margin-inline-start: auto;
+
+  color: var(--crm-ui-kit-checkboxes-dropdown-arrow-color);
+
+  /**
+   * A click on the arrow reaches the click area of the value under it.
+   */
+  pointer-events: none;
+}
+
+.icon {
+  width: 100%;
+  height: 100%;
+}

@@ -1,0 +1,39 @@
+import React, { forwardRef, useMemo } from 'react';
+import cx from 'classnames';
+
+import { mergeRefs } from '@ui-kit/lib/utils';
+
+import { useCheckboxesDropdownContext } from '../../CheckboxesDropdown.context';
+
+import { type ButtonProps } from './Button.props';
+
+import s from './CheckboxesDropdownButton.module.css';
+
+type El = HTMLDivElement;
+
+const DISPLAY_NAME = 'CheckboxesDropdown.Button';
+
+export const Button = forwardRef<El, ButtonProps>((props, ref) => {
+  const { className, children, ...rest } = props;
+
+  const { isInvalid, isDisabled, borderRef } =
+    useCheckboxesDropdownContext(DISPLAY_NAME);
+
+  const refs = useMemo(() => mergeRefs(borderRef, ref), [borderRef, ref]);
+
+  return (
+    <div
+      {...rest}
+      ref={refs}
+      className={cx(
+        s.button,
+        { [s.invalid]: isInvalid, [s.disabled]: isDisabled },
+        className
+      )}
+    >
+      {children}
+    </div>
+  );
+});
+
+Button.displayName = DISPLAY_NAME;

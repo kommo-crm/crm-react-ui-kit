@@ -1,0 +1,17 @@
+/**
+ * The icon stands only in a row of `Item`: the margin subtracts the gap of
+ * the row, so the text starts `icon-spacing` after the icon.
+ */
+.icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--crm-ui-kit-checkboxes-dropdown-icon-size);
+  height: var(--crm-ui-kit-checkboxes-dropdown-icon-size);
+  margin-inline-end: calc(
+    var(--crm-ui-kit-checkboxes-dropdown-icon-spacing) -
+      var(--crm-ui-kit-checkboxes-dropdown-item-spacing)
+  );
+  overflow: hidden;
+}

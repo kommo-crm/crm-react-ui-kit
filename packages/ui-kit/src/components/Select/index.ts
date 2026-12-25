@@ -4,15 +4,30 @@ export {
   type SelectItem,
   type StringSelectItem,
   type ReactElementSelectItem,
+  type SelectFilter,
 } from './Select.types';
 export { SelectRootTheme, type SelectRootThemeType } from './Select.theme';
 
-export { SelectItemTheme, type SelectItemThemeType } from './components/Item';
+export {
+  SelectStatusTheme,
+  type SelectStatusThemeType,
+} from './components/Status';
+export {
+  SelectItemTheme,
+  type SelectItemThemeType,
+  SelectEmptyValueItemTheme,
+  type SelectEmptyValueItemThemeType,
+} from './components/Item';
 export {
   SelectArrowTheme,
   type SelectArrowThemeType,
 } from './components/Arrow';
 export { SelectIconTheme, type SelectIconThemeType } from './components/Icon';
+
+export {
+  SearchPrimaryTheme as SelectSearchTheme,
+  type SearchThemeType as SelectSearchThemeType,
+} from '../Search';
 
 export {
   DropdownListTheme as SelectListTheme,
