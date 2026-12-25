@@ -107,6 +107,7 @@
   --crm-ui-kit-palette-active-element-900: var(--crm-ui-kit-color-blueberry);
 
   --crm-ui-kit-palette-border-default: var(--crm-ui-kit-color-silver-sand);
+  --crm-ui-kit-palette-fork-group-selected-border-color: var(--crm-ui-kit-color-blueberry);
   --crm-ui-kit-palette-border-primary: var(--crm-ui-kit-color-platinum);
   --crm-ui-kit-palette-switcher-border-default: var(
     --crm-ui-kit-color-dusk-teal
@@ -263,6 +264,7 @@
   --crm-ui-kit-palette-box-shadow-default: var(--crm-ui-kit-color-nato-blue);
 
   --crm-ui-kit-palette-border-default: var(--crm-ui-kit-color-slate-blue);
+  --crm-ui-kit-palette-fork-group-selected-border-color: var(--crm-ui-kit-color-metallic-blue);
   --crm-ui-kit-palette-border-primary: var(--crm-ui-kit-color-dark-slate-gray);
 
   --crm-ui-kit-palette-placeholder-primary: var(--crm-ui-kit-color-dusk-gray);
