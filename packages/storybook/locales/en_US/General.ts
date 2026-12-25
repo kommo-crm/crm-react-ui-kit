@@ -339,4 +339,9 @@ export default {
   'Autocomplete And Highlight': 'Autocomplete And Highlight',
   'Server Search': 'Server Search',
   'Create Option': 'Create Option',
+
+  /**
+   * ColorPicker
+   */
+  'Accent color': 'Accent color',
 };
