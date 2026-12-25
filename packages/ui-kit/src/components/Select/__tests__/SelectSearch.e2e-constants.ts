@@ -18,6 +18,7 @@ export type SelectSearchScenario =
   | 'narrow'
   | 'nothingFound'
   | 'loading'
+  | 'pause'
   | 'error'
   | 'loadingMore'
   | 'longEmpty'

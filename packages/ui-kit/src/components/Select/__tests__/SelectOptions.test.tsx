@@ -76,7 +76,7 @@ const Example = ({
       >
         <Select.SearchInput aria-label="Search" />
       </Select.Search>
-      {state === 'loading' && <Select.Loading />}
+      <Select.Loading isLoading={state === 'loading'} />
       {state === 'error' && (
         <Select.Error theme={SelectStatusTheme}>Error</Select.Error>
       )}

@@ -763,6 +763,12 @@ export const getSelectPropsDocs = () =>
     ]),
     propsTable('`Select.Loading`', [
       [
+        'isLoading',
+        'boolean',
+        'Whether the results are loading. Keep the part in `Select.List` and change the flag: with `filter={null}` it also shows itself while the query waits for `searchDelay`.',
+        'required',
+      ],
+      [
         'children',
         'ReactNode',
         'Content shown while the initial results load. Defaults to the kit spinner.',
@@ -1065,7 +1071,7 @@ const SearchExample = ({
               {state === 'Custom icons' ? <CloseIcon /> : undefined}
             </Select.SearchClear>
           </Select.Search>
-          {state === 'Loading' && <Select.Loading />}
+          <Select.Loading isLoading={state === 'Loading'} />
           {state === 'Error' && (
             <Select.Error theme={SelectStatusTheme}>
               <Text theme={TextInheritColorTheme} size="l" isEllipsis>
