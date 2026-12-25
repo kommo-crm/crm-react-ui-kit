@@ -775,7 +775,7 @@ export const getSelectPropsDocs = () =>
       [
         'children',
         'ReactNode',
-        'Content shown when loading fails. It can include a retry action. The first child shrinks: put a long text into `Text` with `isEllipsis`.',
+        'Content shown when loading fails. It can include a retry action. The first child shrinks: put a long text into `Text` with `isEllipsis`. The row puts no space between the children: set it on them.',
         'required',
       ],
       className,
@@ -1075,6 +1075,7 @@ const SearchExample = ({
                 <Link
                   href="#retry"
                   theme={LinkPrimaryTheme}
+                  style={{ marginLeft: '0.25em' }}
                   onClick={(event) => {
                     event.preventDefault();
                     onRetry();

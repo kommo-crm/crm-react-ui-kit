@@ -206,7 +206,11 @@ const errorRow = (text: string, link: string) => (
     <Text theme={TextInheritColorTheme} size="l" isEllipsis>
       {text}
     </Text>
-    <Link theme={LinkPrimaryTheme} href="#retry">
+    <Link
+      theme={LinkPrimaryTheme}
+      href="#retry"
+      style={{ marginLeft: '0.25em' }}
+    >
       {link}
     </Link>
   </Select.Error>
