@@ -103,6 +103,10 @@
   --crm-ui-kit-color-mulled-wine: #53455d;
   --crm-ui-kit-color-apple-green: #e3f3ed;
   --crm-ui-kit-color-big-stone: #182a39;
+  --crm-ui-kit-color-quick-silver-gray: #909090;
+  --crm-ui-kit-color-pale-gray: #e8e8e8;
+  --crm-ui-kit-color-graphite-gray: #525152;
+  --crm-ui-kit-color-cornflower-blue: #508ef4;
 
   --crm-ui-kit-palette-text-primary: var(--crm-ui-kit-color-onyx);
   --crm-ui-kit-palette-select-error-color: var(
@@ -116,7 +120,9 @@
   --crm-ui-kit-palette-active-element-900: var(--crm-ui-kit-color-blueberry);
 
   --crm-ui-kit-palette-border-default: var(--crm-ui-kit-color-silver-sand);
-  --crm-ui-kit-palette-fork-group-hover-border-color: var(--crm-ui-kit-color-blueberry);
+  --crm-ui-kit-palette-fork-group-hover-border-color: var(
+    --crm-ui-kit-color-blueberry
+  );
   --crm-ui-kit-palette-border-primary: var(--crm-ui-kit-color-platinum);
   --crm-ui-kit-palette-switcher-border-default: var(
     --crm-ui-kit-color-dusk-teal
@@ -227,7 +233,9 @@
 
   --crm-ui-kit-palette-spinner-border-color: var(--crm-ui-kit-color-blueberry);
 
-  --crm-ui-kit-palette-stepper-completed-color: var(--crm-ui-kit-color-deep-sea);
+  --crm-ui-kit-palette-stepper-completed-color: var(
+    --crm-ui-kit-color-deep-sea
+  );
   --crm-ui-kit-palette-badge-color-green: var(--crm-ui-kit-color-deep-sea);
   --crm-ui-kit-palette-badge-background-color-green: var(
     --crm-ui-kit-color-ottoman
@@ -275,6 +283,16 @@
   --crm-ui-kit-palette-progress-bar-fill-color: var(
     --crm-ui-kit-color-blueberry
   );
+  --crm-ui-kit-palette-calendar-hover-background: var(
+    --crm-ui-kit-color-anti-flash-white
+  );
+  --crm-ui-kit-palette-calendar-range-background: var(
+    --crm-ui-kit-color-anti-flash-white
+  );
+  --crm-ui-kit-palette-calendar-selected-background: var(
+    --crm-ui-kit-color-pale-gray
+  );
+  --crm-ui-kit-palette-calendar-today-color: var(--crm-ui-kit-color-blueberry);
 }
 
 :root[data-crm-ui-kit-theme='alternative'] {
@@ -310,7 +328,9 @@
   --crm-ui-kit-palette-box-shadow-default: var(--crm-ui-kit-color-nato-blue);
 
   --crm-ui-kit-palette-border-default: var(--crm-ui-kit-color-slate-blue);
-  --crm-ui-kit-palette-fork-group-hover-border-color: var(--crm-ui-kit-color-metallic-blue);
+  --crm-ui-kit-palette-fork-group-hover-border-color: var(
+    --crm-ui-kit-color-metallic-blue
+  );
   --crm-ui-kit-palette-border-primary: var(--crm-ui-kit-color-dark-slate-gray);
 
   --crm-ui-kit-palette-placeholder-primary: var(--crm-ui-kit-color-dusk-gray);
@@ -420,5 +440,13 @@
   );
   --crm-ui-kit-palette-progress-bar-fill-color: var(
     --crm-ui-kit-color-metallic-blue
+  );
+  --crm-ui-kit-palette-calendar-hover-background: var(--crm-ui-kit-color-onyx);
+  --crm-ui-kit-palette-calendar-range-background: var(--crm-ui-kit-color-onyx);
+  --crm-ui-kit-palette-calendar-selected-background: var(
+    --crm-ui-kit-color-graphite-gray
+  );
+  --crm-ui-kit-palette-calendar-today-color: var(
+    --crm-ui-kit-color-cornflower-blue
   );
 }

@@ -12,6 +12,7 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./DatePicker": "./dist/components/DatePicker/index.js",
     "./ColorPicker": "./dist/components/ColorPicker/index.js",
     "./CheckboxesDropdown": "./dist/components/CheckboxesDropdown/index.js",
     "./Suggest": "./dist/components/Suggest/index.js",
@@ -52,6 +53,7 @@
     "./Ribbon": "./dist/components/Ribbon/index.js",
     "./Flex": "./dist/components/Flex/index.js",
     "./Skeleton": "./dist/components/Skeleton/index.js",
+    "./assets/DatePicker.css": "./dist/assets/DatePicker.css",
     "./assets/ColorPicker.css": "./dist/assets/ColorPicker.css",
     "./assets/CheckboxesDropdown.css": "./dist/assets/CheckboxesDropdown.css",
     "./assets/Stepper.css": "./dist/assets/Stepper.css",
@@ -89,6 +91,9 @@
   },
   "typesVersions": {
     "*": {
+      "DatePicker": [
+        "./dist/components/DatePicker/index.d.ts"
+      ],
       "ColorPicker": [
         "./dist/components/ColorPicker/index.d.ts"
       ],
