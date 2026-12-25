@@ -12,6 +12,7 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./Stepper": "./dist/components/Stepper/index.js",
     "./StagePill": "./dist/components/StagePill/index.js",
     "./ColorPill": "./dist/components/ColorPill/index.js",
     "./Pill": "./dist/components/Pill/index.js",
@@ -48,6 +49,7 @@
     "./Ribbon": "./dist/components/Ribbon/index.js",
     "./Flex": "./dist/components/Flex/index.js",
     "./Skeleton": "./dist/components/Skeleton/index.js",
+    "./assets/Stepper.css": "./dist/assets/Stepper.css",
     "./assets/StagePill.css": "./dist/assets/StagePill.css",
     "./assets/ColorPill.css": "./dist/assets/ColorPill.css",
     "./assets/Pill.css": "./dist/assets/Pill.css",
@@ -82,6 +84,9 @@
   },
   "typesVersions": {
     "*": {
+      "Stepper": [
+        "./dist/components/Stepper/index.d.ts"
+      ],
       "StagePill": [
         "./dist/components/StagePill/index.d.ts"
       ],

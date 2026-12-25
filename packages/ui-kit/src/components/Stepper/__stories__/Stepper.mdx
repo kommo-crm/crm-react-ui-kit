@@ -1,0 +1,24 @@
+import { Title, Meta, Canvas, Controls, ArgTypes } from '@storybook/blocks';
+import { CodeBlock } from '@storybook-utils/components';
+import * as StepperStories from './Stepper.stories';
+import { Stepper } from '../Stepper';
+import { i18n } from '@i18n';
+import ReactMarkdown from 'react-markdown';
+
+<Meta of={StepperStories} />
+
+<Title>Stepper</Title>
+
+<Canvas of={StepperStories.Default} />
+
+<ReactMarkdown>{'## ' + i18n.t('Usage')}</ReactMarkdown>
+
+<CodeBlock of={StepperStories.Default} />
+
+<ReactMarkdown>{'## ' + i18n.t('Props')}</ReactMarkdown>
+
+<Controls />
+
+## Stepper.Item
+
+<ArgTypes of={Stepper.Item} />
