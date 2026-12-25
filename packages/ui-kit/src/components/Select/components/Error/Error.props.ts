@@ -17,7 +17,8 @@ export type SelectErrorProps = Omit<
   /**
    * Content of the row, e.g. the error text and a retry link. The first
    * child shrinks and the others stay whole: put a long text into an element
-   * with an ellipsis, e.g. `Text` with `isEllipsis`.
+   * with an ellipsis, e.g. `Text` with `isEllipsis`. The row puts no space
+   * between the children: set it on them.
    */
   children: ReactNode;
   /**
