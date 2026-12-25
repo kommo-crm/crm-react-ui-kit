@@ -187,7 +187,11 @@
     --crm-ui-kit-color-picker-hex-input-prefix-background-color
   );
   color: var(--crm-ui-kit-color-picker-hex-input-prefix-color);
-  font: var(--crm-ui-kit-color-picker-hex-input-prefix-font);
+  font-family: var(--crm-ui-kit-color-picker-hex-input-prefix-font);
+  font-size: var(--crm-ui-kit-color-picker-hex-input-prefix-font-size);
+  font-weight: var(--crm-ui-kit-color-picker-hex-input-prefix-font-weight);
+  font-style: normal;
+  line-height: var(--crm-ui-kit-color-picker-hex-input-prefix-line-height);
 }
 /**
  * Relies on the private markup of Input: its theme has no variables for the
@@ -201,7 +205,11 @@
   padding-right: var(--crm-ui-kit-color-picker-hex-input-padding-right);
   padding-left: var(--crm-ui-kit-color-picker-hex-input-padding-left);
   text-align: center;
-  font: var(--crm-ui-kit-color-picker-hex-input-font);
+  font-family: var(--crm-ui-kit-color-picker-hex-input-font);
+  font-size: var(--crm-ui-kit-color-picker-hex-input-font-size);
+  font-weight: var(--crm-ui-kit-color-picker-hex-input-font-weight);
+  font-style: normal;
+  line-height: var(--crm-ui-kit-color-picker-hex-input-line-height);
 }
 .hex input:focus-visible {
   outline: var(--crm-ui-kit-color-picker-hex-input-focus-visible-outline-width)

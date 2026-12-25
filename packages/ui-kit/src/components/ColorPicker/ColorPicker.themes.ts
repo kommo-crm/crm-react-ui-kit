@@ -41,10 +41,14 @@ export const ColorPickerPrimaryTheme = {
   '--crm-ui-kit-color-picker-hex-input-prefix-width': '40px',
   '--crm-ui-kit-color-picker-hex-input-padding-right': '8px',
   '--crm-ui-kit-color-picker-hex-input-padding-left': '8px',
-  '--crm-ui-kit-color-picker-hex-input-prefix-font':
-    '700 22px/35px Arial, sans-serif',
-  '--crm-ui-kit-color-picker-hex-input-font':
-    '400 15px/20px "PT Sans", sans-serif',
+  '--crm-ui-kit-color-picker-hex-input-prefix-font': 'Arial, sans-serif',
+  '--crm-ui-kit-color-picker-hex-input-prefix-font-size': '22px',
+  '--crm-ui-kit-color-picker-hex-input-prefix-font-weight': '700',
+  '--crm-ui-kit-color-picker-hex-input-prefix-line-height': '35px',
+  '--crm-ui-kit-color-picker-hex-input-font': '"PT Sans", sans-serif',
+  '--crm-ui-kit-color-picker-hex-input-font-size': '15px',
+  '--crm-ui-kit-color-picker-hex-input-font-weight': '400',
+  '--crm-ui-kit-color-picker-hex-input-line-height': '20px',
   '--crm-ui-kit-color-picker-hex-input-focus-visible-outline-color':
     'currentColor',
   '--crm-ui-kit-color-picker-hex-input-focus-visible-outline-style':
