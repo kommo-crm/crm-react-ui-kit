@@ -4,6 +4,17 @@
   background: var(--crm-ui-kit-palette-background-default);
 }
 
+/**
+ * Browsers give form controls a font of their own. The page of an application
+ * resets it, so the stories show the controls with the font of the page too.
+ */
+input,
+textarea,
+select,
+button {
+  font: inherit;
+}
+
 /* It is necessary that the headings does not move off when switching themes */
 .sbdocs :is(h1, h2, h3, h4, h5, h6) a {
   margin-left: -24px;

@@ -4,10 +4,10 @@ import {
 } from '@ui-kit/components/ScrollArea';
 
 /**
- * The scrollbar lies over the last pixels of the rows: the background
- * of a group title reaches the border of the list.
+ * The list clips the corners of the track: a radius of its own would leave
+ * gaps between the track and the border of the list.
  */
 export const SuggestScrollAreaTheme: ScrollAreaThemeType = {
   ...ScrollAreaSurfaceTheme,
-  '--crm-ui-kit-scroll-area-scrollbar-offset': '0px',
+  '--crm-ui-kit-scroll-area-track-border-radius': '0px',
 };
