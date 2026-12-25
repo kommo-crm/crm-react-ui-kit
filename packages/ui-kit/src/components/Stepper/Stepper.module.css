@@ -43,7 +43,7 @@
   flex: none;
   width: var(--crm-ui-kit-stepper-indicator-size);
   height: var(--crm-ui-kit-stepper-indicator-size);
-  margin-inline-end: var(--crm-ui-kit-stepper-label-spacing);
+  margin-inline-end: var(--crm-ui-kit-stepper-indicator-spacing);
   border-radius: var(--crm-ui-kit-stepper-indicator-border-radius);
   background-color: var(--crm-ui-kit-stepper-indicator-background-color);
   color: var(--crm-ui-kit-stepper-indicator-color);

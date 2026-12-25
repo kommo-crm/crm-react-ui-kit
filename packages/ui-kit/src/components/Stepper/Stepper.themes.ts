@@ -15,7 +15,7 @@ type StepperThemeKey =
   | '--crm-ui-kit-stepper-indicator-size'
   | '--crm-ui-kit-stepper-indicator-border-radius'
   | '--crm-ui-kit-stepper-check-size'
-  | '--crm-ui-kit-stepper-label-spacing'
+  | '--crm-ui-kit-stepper-indicator-spacing'
   | '--crm-ui-kit-stepper-separator-size'
   | '--crm-ui-kit-stepper-separator-spacing'
   | '--crm-ui-kit-stepper-label-focus-visible-outline-color'
@@ -48,7 +48,7 @@ export const StepperPrimaryTheme: StepperThemeType = {
   '--crm-ui-kit-stepper-indicator-size': '20px',
   '--crm-ui-kit-stepper-indicator-border-radius': '100px',
   '--crm-ui-kit-stepper-check-size': '16px',
-  '--crm-ui-kit-stepper-label-spacing': '8px',
+  '--crm-ui-kit-stepper-indicator-spacing': '8px',
   '--crm-ui-kit-stepper-separator-size': '20px',
   '--crm-ui-kit-stepper-separator-spacing': '12px',
   '--crm-ui-kit-stepper-label-focus-visible-outline-color':
