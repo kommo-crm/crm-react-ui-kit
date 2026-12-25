@@ -14,6 +14,11 @@ export interface UseListPositionOptions {
    */
   buttonRef: RefObject<HTMLButtonElement>;
   /**
+   * Element that a list that opens up is aligned with, in place of the
+   * button. Without the element the list is aligned with the button.
+   */
+  anchorRef?: RefObject<HTMLElement>;
+  /**
    * Node of the portal. A new one places the open list again.
    */
   container?: Element | DocumentFragment | null;

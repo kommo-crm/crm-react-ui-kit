@@ -40,6 +40,7 @@ const ItemList = forwardRef<L, ListProps>((props, ref) => {
     hoveredIndex,
     value,
     buttonRef,
+    anchorRef,
   } = useSelectContext(LIST_DISPLAY_NAME);
 
   const { items, itemsMap } = useMemo(() => {
@@ -100,6 +101,7 @@ const ItemList = forwardRef<L, ListProps>((props, ref) => {
     isOpened,
     popupRef,
     buttonRef,
+    anchorRef,
     container,
     onFocusRequest: focusList,
   });

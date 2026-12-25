@@ -56,6 +56,11 @@ export interface CheckboxesDropdownContextProps {
    */
   buttonRef: RefObject<HTMLButtonElement>;
   /**
+   * The border of the closed dropdown: a panel that opens up covers it
+   * to the bottom, as a panel that opens down covers it from the top.
+   */
+  borderRef: RefObject<HTMLDivElement>;
+  /**
    * Flag, the focus has left the list for an element outside the dropdown,
    * so closing the list does not move it back to the button.
    */

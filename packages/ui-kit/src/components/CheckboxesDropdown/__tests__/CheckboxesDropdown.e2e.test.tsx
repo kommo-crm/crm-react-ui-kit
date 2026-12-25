@@ -274,6 +274,39 @@ test.describe('CheckboxesDropdown Geometry', () => {
       .toEqual({ left: closed.left, top: closed.top, width: closed.width });
   });
 
+  test('a panel that opens up covers the control to its bottom: same left, bottom and width', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await page.setViewportSize({ width: 420, height: 400 });
+    await mount(
+      <div style={{ paddingTop: 320 }}>
+        <CheckboxesDropdownPlaygroundItem
+          appearance={appearance}
+          props={{ scenario: 'none' }}
+        />
+      </div>
+    );
+
+    const closed = await getControl(page).evaluate(bounds);
+
+    await getButton(page).click();
+    await expect(getPanel(page)).toBeVisible();
+    await expect
+      .poll(async () => {
+        const { left, top, width, height } =
+          await getPanel(page).evaluate(bounds);
+
+        return { left, bottom: top + height, width };
+      })
+      .toEqual({
+        left: closed.left,
+        bottom: closed.top + closed.height,
+        width: closed.width,
+      });
+  });
+
   test('the closed control is 36 px high', async ({
     mount,
     page,

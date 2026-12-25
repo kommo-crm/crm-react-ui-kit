@@ -108,6 +108,7 @@ const CheckboxesDropdownRoot = forwardRef<El, CheckboxesDropdownProps>(
     const [hoveredIndex, setHoveredIndex] = useState(NO_HOVERED_INDEX);
 
     const buttonRef = useRef<HTMLButtonElement>(null);
+    const borderRef = useRef<HTMLDivElement>(null);
     const keepOutsideFocus = useRef(false);
 
     const value = (isControlled ? valueProp : ownValue) ?? NO_VALUE;
@@ -250,6 +251,7 @@ const CheckboxesDropdownRoot = forwardRef<El, CheckboxesDropdownProps>(
     return (
       <SelectProvider
         buttonRef={buttonRef}
+        anchorRef={borderRef}
         keepOutsideFocus={keepOutsideFocus}
         hoveredIndex={hoveredIndex}
         onHoveredIndexChange={handleHoveredIndexChange}
@@ -271,6 +273,7 @@ const CheckboxesDropdownRoot = forwardRef<El, CheckboxesDropdownProps>(
           isLoading={isLoading}
           isInvalid={isInvalid}
           buttonRef={buttonRef}
+          borderRef={borderRef}
           keepOutsideFocus={keepOutsideFocus}
           themeClassName={themeClassName}
         >

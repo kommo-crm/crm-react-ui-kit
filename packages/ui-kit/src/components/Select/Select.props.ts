@@ -99,6 +99,11 @@ export type SelectContextProps = BaseSelectProps & {
    */
   buttonRef: React.RefObject<HTMLButtonElement>;
   /**
+   * Element that a list that opens up is aligned with, in place of the
+   * button: the border of a dropdown whose button takes only part of it.
+   */
+  anchorRef?: React.RefObject<HTMLElement>;
+  /**
    * Set when focus has already moved outside the search panel.
    */
   keepOutsideFocus: React.MutableRefObject<boolean>;

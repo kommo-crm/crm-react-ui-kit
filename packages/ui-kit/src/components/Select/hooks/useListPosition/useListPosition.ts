@@ -9,7 +9,7 @@ import { type UseListPositionOptions } from './useListPosition.types';
  */
 const getUpwardInset = (
   popup: HTMLElement,
-  button: HTMLButtonElement,
+  button: HTMLElement,
   inset: number,
   blockHeight: number
 ) => {
@@ -41,7 +41,7 @@ const getUpwardInset = (
 const positionList = (
   popup: HTMLDivElement,
   focus: () => void,
-  button: HTMLButtonElement | null
+  button: HTMLElement | null
 ) => {
   const { top, bottom } = popup.style;
   let cancelled = false;
@@ -152,6 +152,7 @@ export const useListPosition = (options: UseListPositionOptions) => {
     isOpened,
     popupRef,
     buttonRef,
+    anchorRef,
     container,
     isSearchable,
     onFocusRequest,
@@ -159,9 +160,21 @@ export const useListPosition = (options: UseListPositionOptions) => {
 
   useLayoutEffect(() => {
     if (isOpened && popupRef.current) {
-      return positionList(popupRef.current, onFocusRequest, buttonRef.current);
+      return positionList(
+        popupRef.current,
+        onFocusRequest,
+        anchorRef?.current ?? buttonRef.current
+      );
     }
 
     return undefined;
-  }, [isOpened, container, isSearchable, popupRef, buttonRef, onFocusRequest]);
+  }, [
+    isOpened,
+    container,
+    isSearchable,
+    popupRef,
+    buttonRef,
+    anchorRef,
+    onFocusRequest,
+  ]);
 };
