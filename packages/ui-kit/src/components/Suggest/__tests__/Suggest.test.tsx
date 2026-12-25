@@ -105,6 +105,8 @@ const getCompletionNode = () =>
 const getCompletion = () =>
   getCompletionNode()?.lastChild?.lastChild?.textContent;
 
+const querySpinner = () => document.querySelector('.spinner');
+
 const getFieldRoot = () => getField().closest('.field');
 
 const waitForFrame = () =>
@@ -1808,11 +1810,145 @@ describe('Suggest options from a server', () => {
 
     update({ field, root: { isLoading: true } });
     expect(screen.queryByText('icon')).not.toBeInTheDocument();
-    expect(document.querySelector('.spinner')).toBeInTheDocument();
+    expect(querySpinner()).toBeInTheDocument();
 
     update({ field });
     expect(screen.getByText('icon')).toBeInTheDocument();
   });
+
+  /**
+   * Collects whether the spinner was in the field at any moment of an action,
+   * a render that no frame shows included.
+   */
+  const recordSpinner = async (action: () => Promise<void>) => {
+    let wasShown = querySpinner() !== null;
+    const observer = new MutationObserver((records) => {
+      wasShown =
+        wasShown ||
+        records.some(({ addedNodes }) =>
+          Array.from(addedNodes).some(
+            (node) =>
+              node instanceof Element &&
+              (node.matches('.spinner') || node.querySelector('.spinner'))
+          )
+        );
+    });
+
+    observer.observe(document.body, { childList: true, subtree: true });
+    await action();
+    await Promise.resolve();
+    observer.disconnect();
+
+    return wasShown;
+  };
+
+  const PAUSED = { filter: null, searchDelay: 700 } as const;
+
+  it('should show a spinner from the first letter until the answer', async () => {
+    render(<Server />);
+    await focusField();
+    await typeText('no');
+    expect(querySpinner()).not.toBeInTheDocument();
+
+    await typeText('nor');
+    expect(querySpinner()).toBeInTheDocument();
+
+    await wait(699);
+    expect(getField()).toHaveAttribute('data-query', '');
+    expect(querySpinner()).toBeInTheDocument();
+
+    await wait(1);
+    expect(getField()).toHaveAttribute('data-query', 'nor');
+    expect(querySpinner()).toBeInTheDocument();
+
+    await wait(500);
+    expect(getOptions()).toEqual(['nor found']);
+    expect(querySpinner()).not.toBeInTheDocument();
+  });
+
+  it('should show a spinner in place of the icon during the pause', async () => {
+    renderSuggest({
+      root: { ...PAUSED, onSearch: jest.fn() },
+      field: { after: <i>icon</i> },
+    });
+
+    await typeText('n');
+    expect(screen.queryByText('icon')).not.toBeInTheDocument();
+    expect(querySpinner()).toBeInTheDocument();
+
+    await wait(700);
+    expect(screen.getByText('icon')).toBeInTheDocument();
+    expect(querySpinner()).not.toBeInTheDocument();
+  });
+
+  it('should hide the spinner when the query comes back to the sent one', async () => {
+    renderSuggest({ root: { ...PAUSED, onSearch: jest.fn() } });
+    await typeText('no');
+    await wait(700);
+
+    await typeText('nor');
+    expect(querySpinner()).toBeInTheDocument();
+
+    await typeText('no');
+    expect(querySpinner()).not.toBeInTheDocument();
+  });
+
+  it('should not show a spinner without searchDelay until isLoading', async () => {
+    const onSearch = jest.fn();
+
+    renderSuggest({ root: { filter: null, onSearch } });
+
+    expect(await recordSpinner(() => typeText('nor'))).toBe(false);
+    expect(onSearch.mock.calls).toEqual([['nor']]);
+  });
+
+  it('should not show a spinner without onSearch', async () => {
+    renderSuggest({ root: PAUSED });
+
+    expect(await recordSpinner(() => typeText('nor'))).toBe(false);
+  });
+
+  it('should not show a spinner for a query shorter than minQueryLength', async () => {
+    const onSearch = jest.fn();
+
+    renderSuggest({ root: { ...PAUSED, onSearch, minQueryLength: 3 } });
+    expect(await recordSpinner(() => typeText('no'))).toBe(false);
+
+    await typeText('nor');
+    expect(querySpinner()).toBeInTheDocument();
+
+    await typeText('no');
+    expect(querySpinner()).not.toBeInTheDocument();
+    expect(onSearch).not.toHaveBeenCalled();
+  });
+
+  it('should not show a spinner for an empty query', async () => {
+    const onSearch = jest.fn();
+
+    renderSuggest({ root: { ...PAUSED, onSearch } });
+    await typeText('nor');
+    await wait(700);
+
+    expect(await recordSpinner(() => typeText(''))).toBe(false);
+    expect(onSearch.mock.calls).toEqual([['nor'], ['']]);
+  });
+
+  it.each<[string, SuggestFilter | undefined]>([
+    ['its own', () => (item) => item === HARBOR],
+    ['the built-in', undefined],
+  ])(
+    'should not show a spinner during the pause with %s filter',
+    async (_name, filter) => {
+      const onSearch = jest.fn();
+      const root = { filter, onSearch, searchDelay: 700 };
+
+      renderSuggest({ root: root as Partial<SuggestProps> });
+
+      expect(await recordSpinner(() => typeText('harbor'))).toBe(false);
+      await wait(700);
+      expect(onSearch.mock.calls).toEqual([['harbor']]);
+    }
+  );
 });
 
 describe('Suggest failed request', () => {

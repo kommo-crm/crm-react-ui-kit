@@ -449,6 +449,10 @@ const meta = {
     defaultValue: { control: false },
     filter: { control: false },
     onSearch: { control: false },
+    searchDelay: {
+      description:
+        'Pause after the last change of the query before `onSearch`, in milliseconds. Without it `onSearch` is called on each change. It does not delay `filter`. With `filter={null}` the field shows a spinner during the pause.',
+    },
     children: { control: false },
   },
   args: {

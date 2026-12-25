@@ -75,28 +75,28 @@ function CompanyField() {
 
 ### [Suggest](./Suggest.tsx)
 
-| Prop                    | Type                                  | Default           | Description                                                                                                       |
-| ----------------------- | ------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `theme`                 | `SuggestThemeType`                    | —                 | **Required.** Theme of the list and of the completion. The field has a theme of its own                           |
-| `value`                 | `SuggestItem \| null`                 | —                 | Selected option in controlled mode                                                                                |
-| `defaultValue`          | `SuggestItem \| null`                 | `null`            | Initially selected option in uncontrolled mode                                                                    |
-| `onChange`              | `(item: SuggestItem \| null) => void` | —                 | Called with the selected option, and with `null` when the user edits the text of a selected option and leaves     |
-| `inputValue`            | `string`                              | —                 | Text of the field in controlled mode                                                                              |
-| `defaultInputValue`     | `string`                              | text of the value | Initial text in uncontrolled mode                                                                                 |
-| `onInputValueChange`    | `(text: string) => void`              | —                 | Called when `Suggest` changes the text: typing, selecting, Escape, a refused `null`. Not called for a new `value` |
-| `filter`                | `SuggestFilter \| null`               | search by words   | Check of the options for a query; `null` shows them as they are. Required together with `onSearch`                |
-| `onSearch`              | `(query: string) => void`             | —                 | Called with the trimmed query                                                                                     |
-| `searchDelay`           | `number`                              | —                 | Pause before `onSearch`, in milliseconds                                                                          |
-| `minQueryLength`        | `number`                              | `0`               | Number of characters from which the list opens                                                                    |
-| `isLoading`             | `boolean`                             | `false`           | Shows a spinner in the field; the list opens when the options are loaded                                          |
-| `isAutocompleteEnabled` | `boolean`                             | `false`           | Completes the query with the rest of the highlighted option                                                       |
-| `isHighlightEnabled`    | `boolean`                             | `false`           | Marks the part of an option that matches the query                                                                |
+| Prop                    | Type                                  | Default           | Description                                                                                                                                |
+| ----------------------- | ------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `theme`                 | `SuggestThemeType`                    | —                 | **Required.** Theme of the list and of the completion. The field has a theme of its own                                                    |
+| `value`                 | `SuggestItem \| null`                 | —                 | Selected option in controlled mode                                                                                                         |
+| `defaultValue`          | `SuggestItem \| null`                 | `null`            | Initially selected option in uncontrolled mode                                                                                             |
+| `onChange`              | `(item: SuggestItem \| null) => void` | —                 | Called with the selected option, and with `null` when the user edits the text of a selected option and leaves                              |
+| `inputValue`            | `string`                              | —                 | Text of the field in controlled mode                                                                                                       |
+| `defaultInputValue`     | `string`                              | text of the value | Initial text in uncontrolled mode                                                                                                          |
+| `onInputValueChange`    | `(text: string) => void`              | —                 | Called when `Suggest` changes the text: typing, selecting, Escape, a refused `null`. Not called for a new `value`                          |
+| `filter`                | `SuggestFilter \| null`               | search by words   | Check of the options for a query; `null` shows them as they are. Required together with `onSearch`                                         |
+| `onSearch`              | `(query: string) => void`             | —                 | Called with the trimmed query                                                                                                              |
+| `searchDelay`           | `number`                              | —                 | Pause before `onSearch`, in milliseconds. With `filter={null}` the field shows a spinner during it                                         |
+| `minQueryLength`        | `number`                              | `0`               | Number of characters from which the list opens                                                                                             |
+| `isLoading`             | `boolean`                             | `false`           | Shows a spinner in the field; the list opens when the options are loaded. With `filter={null}` the spinner also shows during `searchDelay` |
+| `isAutocompleteEnabled` | `boolean`                             | `false`           | Completes the query with the rest of the highlighted option                                                                                |
+| `isHighlightEnabled`    | `boolean`                             | `false`           | Marks the part of an option that matches the query                                                                                         |
 
 `SuggestItem` has a unique `value`, an `option` and an optional `title`. `title` is the text in the field and in the native tooltip; it is required when `option` is an element.
 
 ### [Suggest.Input](./components/Field/SuggestInput.tsx) and [Suggest.InlineInput](./components/Field/SuggestInlineInput.tsx)
 
-Take the props of `Input` and `InlineInput`, `theme` included, without the ones that `Suggest` sets itself: `value`, `defaultValue`, `onChange`, `isPlaceholderVisibleOnFocus`, `role`, `aria-expanded`, `aria-controls`, `aria-activedescendant` and `aria-autocomplete`. The handlers of the consumer run before the built-in ones, and `event.preventDefault()` cancels the built-in one. While `isLoading`, the spinner takes the place of `after`.
+Take the props of `Input` and `InlineInput`, `theme` included, without the ones that `Suggest` sets itself: `value`, `defaultValue`, `onChange`, `isPlaceholderVisibleOnFocus`, `role`, `aria-expanded`, `aria-controls`, `aria-activedescendant` and `aria-autocomplete`. The handlers of the consumer run before the built-in ones, and `event.preventDefault()` cancels the built-in one. While the spinner is shown, it takes the place of `after`.
 
 ### [Suggest.List](./components/List/SuggestList.tsx)
 
@@ -168,6 +168,7 @@ Options from a server:
 </Suggest>
 ```
 
+- The spinner shows from the first letter that starts a search: while the query waits for `searchDelay`, and then with `isLoading`. Set `isLoading` in `onSearch` itself, otherwise the spinner disappears between the two.
 - An open list keeps the previous options until the answer comes. They cannot be selected in the meantime.
 - The arrows and Enter send a pending query at once. So does a query that becomes empty, unless `minQueryLength` is greater than 0.
 - `Link` needs an `href` to be reached with Tab. Call `event.preventDefault()` in its handler.
