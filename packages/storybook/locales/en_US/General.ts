@@ -217,6 +217,11 @@ export default {
   'Long text': 'Long Text',
 
   /**
+   * ColorPicker
+   */
+  'Accent color': 'Accent color',
+
+  /**
    * ForkGroup
    */
   'Create a reminder': 'Create a reminder',
