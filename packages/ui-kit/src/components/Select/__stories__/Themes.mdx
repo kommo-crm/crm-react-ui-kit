@@ -4,6 +4,9 @@ import { ThemeVisualization } from '@storybook-utils/components';
 import {
   SelectRootTheme,
   SelectItemTheme,
+  SelectGroupTheme,
+  SelectSearchTheme,
+  SelectStatusTheme,
   SelectListTheme,
   SelectButtonLightTheme,
   SelectButtonDarkTheme,
@@ -31,6 +34,14 @@ import { SelectItemTheme } from '@kommo-crm/crm-react-ui-kit/Select';
 ```
 
 <ThemeVisualization theme={SelectItemTheme} />
+
+## SelectGroupTheme
+
+```jsx
+import { SelectGroupTheme } from '@kommo-crm/crm-react-ui-kit/Select';
+```
+
+<ThemeVisualization theme={SelectGroupTheme} of={SelectStories.Groups} />
 
 ## SelectListTheme
 
@@ -61,3 +72,19 @@ import { SelectButtonDarkTheme } from '@kommo-crm/crm-react-ui-kit/Select';
   theme={SelectButtonDarkTheme}
   of={SelectStories.SelectButtonDark}
 />
+
+## SelectSearchTheme
+
+```jsx
+import { SelectSearchTheme } from '@kommo-crm/crm-react-ui-kit/Select';
+```
+
+<ThemeVisualization theme={SelectSearchTheme} of={SelectStories.Search} />
+
+## SelectStatusTheme
+
+```jsx
+import { SelectStatusTheme } from '@kommo-crm/crm-react-ui-kit/Select';
+```
+
+<ThemeVisualization theme={SelectStatusTheme} of={SelectStories.SearchStates} />

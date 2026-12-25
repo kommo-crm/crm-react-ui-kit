@@ -1,7 +1,17 @@
 import React from 'react';
 
+import type { SearchClear, SearchIcon, SearchInput } from './components/Search';
+import type { EmptyValueItem } from './components/Item';
+
 import { ItemProps } from './components/Item/Item.props';
 import { ListProps } from './components/List/List.props';
+import { OptionListProps } from './components/OptionList/OptionList.props';
+import { type SelectGroupProps } from './components/Group/Group.props';
+import { SelectSearchProps } from './components/Search/Search.props';
+import { SelectLoadingProps } from './components/Loading/Loading.props';
+import { SelectErrorProps } from './components/Error/Error.props';
+import { SelectEmptyProps } from './components/Empty/Empty.props';
+import { SelectLoadingMoreProps } from './components/LoadingMore/LoadingMore.props';
 import { SelectItem } from './Select.types';
 import { ValueProps } from './components/Value/Value.props';
 import { ArrowProps } from './components/Arrow/Arrow.props';
@@ -84,9 +94,24 @@ export type SelectProps = {
 
 export type SelectContextProps = BaseSelectProps & {
   /**
+   * Button of this Select. It gets the focus back when the list closes,
+   * a list that opens up is aligned with it, and a press on it is not
+   * an outside press.
+   */
+  buttonRef: React.RefObject<HTMLButtonElement>;
+  /**
+   * Element that a list that opens up is aligned with, in place of the
+   * button: the border of a dropdown whose button takes only part of it.
+   */
+  anchorRef?: React.RefObject<HTMLElement>;
+  /**
+   * Set when focus has already moved outside the search panel.
+   */
+  keepOutsideFocus: React.MutableRefObject<boolean>;
+  /**
    * Callback for the opening.
    */
-  onOpen: (isOpen: boolean) => void;
+  onOpen: (isOpen: boolean) => boolean;
   /**
    * A callback for changing the selected element.
    */
@@ -105,9 +130,71 @@ export type SelectType = React.ForwardRefExoticComponent<
   SelectProps & React.RefAttributes<HTMLDivElement>
 > & {
   /**
-   * List component.
+   * Dropdown with direct items or composed with a search field and options.
    */
-  List: React.ForwardRefExoticComponent<ListProps>;
+  List: React.ForwardRefExoticComponent<
+    ListProps & React.RefAttributes<HTMLUListElement>
+  >;
+  /**
+   * Options component inside the list box: the options under the scroll bar.
+   */
+  Options: React.ForwardRefExoticComponent<
+    OptionListProps & React.RefAttributes<HTMLUListElement>
+  >;
+  /**
+   * Named group of options, a direct child of `Select.Options`.
+   */
+  Group: React.ForwardRefExoticComponent<
+    SelectGroupProps & React.RefAttributes<HTMLLIElement>
+  >;
+  /**
+   * Search field inside the list box: applies the query to the options.
+   */
+  Search: React.ForwardRefExoticComponent<
+    SelectSearchProps & React.RefAttributes<HTMLDivElement>
+  >;
+  /**
+   * Decorative icon before the search input.
+   */
+  SearchIcon: typeof SearchIcon;
+  /**
+   * Native input that owns the query and combobox focus.
+   */
+  SearchInput: typeof SearchInput;
+  /**
+   * Button that clears the query and returns focus to the input.
+   */
+  SearchClear: typeof SearchClear;
+  /**
+   * Selectable empty value with grey text, visible while the query is empty.
+   */
+  EmptyValueItem: typeof EmptyValueItem;
+  /**
+   * Part inside the list box in place of the options while they load.
+   */
+  Loading: React.ForwardRefExoticComponent<
+    SelectLoadingProps & React.RefAttributes<HTMLDivElement>
+  >;
+  /**
+   * Row of a load error inside the list box; the options are hidden.
+   */
+  Error: React.ForwardRefExoticComponent<
+    SelectErrorProps & React.RefAttributes<HTMLDivElement>
+  >;
+  /**
+   * Row inside the list box shown when no option is shown. It counts
+   * the options of `Select.Options`: without `Select.Options` in the list
+   * box it shows nothing.
+   */
+  Empty: React.ForwardRefExoticComponent<
+    SelectEmptyProps & React.RefAttributes<HTMLDivElement>
+  >;
+  /**
+   * Row after the options while the next portion loads.
+   */
+  LoadingMore: React.ForwardRefExoticComponent<
+    SelectLoadingMoreProps & React.RefAttributes<HTMLDivElement>
+  >;
   /**
    * Button component.
    */

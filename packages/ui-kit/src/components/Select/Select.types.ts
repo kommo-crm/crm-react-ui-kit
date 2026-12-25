@@ -34,6 +34,12 @@ export interface ReactElementSelectItem extends SelectItemBase {
 export type SelectItem = StringSelectItem | ReactElementSelectItem;
 
 /**
+ * Creates the check of the options for a query: gets the trimmed query on
+ * each change and returns whether an option matches it.
+ */
+export type SelectFilter = (query: string) => (item: SelectItem) => boolean;
+
+/**
  * Resolves the tooltip text for a `SelectItem`. Uses the explicit `title` when
  * provided, otherwise falls back to `option` if it is a string.
  */

@@ -1,0 +1,34 @@
+.list {
+  padding: 0 var(--crm-ui-kit-list-padding-right) 0 0;
+  margin: 0;
+
+  list-style-type: none;
+  outline: var(--crm-ui-kit-list-outline);
+}
+
+.scroll_area {
+  min-height: 0;
+  border-bottom-right-radius: var(--crm-ui-kit-list-inner-border-radius);
+  border-bottom-left-radius: var(--crm-ui-kit-list-inner-border-radius);
+}
+
+/**
+ * Without a search field above, the background of the first group title
+ * reaches the corners of the list box.
+ */
+.grouped:first-child {
+  border-top-right-radius: var(--crm-ui-kit-list-inner-border-radius);
+  border-top-left-radius: var(--crm-ui-kit-list-inner-border-radius);
+}
+
+/**
+ * Chromium moves a tap to the nearest element that reacts to a pointer. Without
+ * a hover rule the track is not one, so a tap on it selects an option.
+ *
+ * The track has no class of its own here, so the rule matches the viewport too.
+ * The declaration must not change either of them: `touch-action: none`, for
+ * example, would stop the options from scrolling by touch.
+ */
+.scroll_area > :hover {
+  pointer-events: auto;
+}

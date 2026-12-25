@@ -1,0 +1,22 @@
+.icon {
+  display: inline-block;
+  margin-top: calc(
+    (
+        var(--crm-ui-kit-date-picker-button-line-height) -
+          var(--crm-ui-kit-date-picker-button-icon-size)
+      ) /
+      2
+  );
+  flex: none;
+  width: var(--crm-ui-kit-date-picker-button-icon-size);
+  height: var(--crm-ui-kit-date-picker-button-icon-size);
+  color: var(--crm-ui-kit-date-picker-button-icon-color);
+}
+.icon > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.empty {
+  margin-top: var(--crm-ui-kit-date-picker-button-empty-icon-offset);
+}

@@ -13,6 +13,8 @@ const onlyValues = (pattern) => [new RegExp(`^${pattern}$`)];
  */
 const WARN_UNTIL_FIXED = 'warning';
 
+const ANY_VALUE = [/./];
+
 /**
  * Rules for the CSS modules. Themed values come from variables, structural
  * ones (`0`, `auto`, percentages) stay in the module.
@@ -20,6 +22,7 @@ const WARN_UNTIL_FIXED = 'warning';
  * @type {import("stylelint").Config}
  */
 export default {
+  plugins: ['stylelint-no-unsupported-browser-features'],
   reportDescriptionlessDisables: true,
   reportInvalidScopeDisables: true,
   reportNeedlessDisables: true,
@@ -45,6 +48,57 @@ export default {
         'color-mix',
       ],
       { message: COLOUR_MESSAGE },
+    ],
+    /**
+     * The browser versions are in `.browserslistrc`.
+     */
+    'plugin/no-unsupported-browser-features': [
+      true,
+      {
+        ignore: [
+          /**
+           * The CSS build compiles nesting and adds the prefixed properties.
+           */
+          'css-nesting',
+          'css-logical-props',
+          'css-appearance',
+          'intrinsic-width',
+          /**
+           * Only `overflow: clip` and the two-value syntax lack support.
+           */
+          'css-overflow',
+          /**
+           * Matches `minmax()`, which works wherever grid does.
+           */
+          'css-math-functions',
+          /**
+           * Allowed exceptions. Older browsers show no spacing from `gap` in
+           * a flex container and no outline from `:focus-visible`.
+           */
+          'flexbox-gap',
+          'css-focus-visible',
+        ],
+        severity: WARN_UNTIL_FIXED,
+      },
+    ],
+    /**
+     * Features that the plugin above does not know or that its `ignore` hides.
+     * The build does not add fallbacks for them.
+     */
+    'declaration-property-value-disallowed-list': [
+      {
+        '/^(?:margin|padding)-(?:inline|block)$/': ANY_VALUE,
+        '/^inset(?:-|$)/': ANY_VALUE,
+        'aspect-ratio': ANY_VALUE,
+        'overflow-wrap': ['anywhere'],
+        '/^overflow/': [/\bclip\b/],
+        '/.*/': [/\b(?:min|max|clamp)\(/],
+      },
+      {
+        message: (property, value) =>
+          `The oldest browsers in .browserslistrc do not support "${property}: ${value}"`,
+        severity: WARN_UNTIL_FIXED,
+      },
     ],
     'declaration-no-important': [
       true,

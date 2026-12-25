@@ -1,0 +1,148 @@
+import React, { type ReactElement, type ReactNode } from 'react';
+
+interface CollectOptionGroupsParams<
+  Option extends ReactElement,
+  Group extends ReactElement<{ children?: ReactNode }>,
+> {
+  /**
+   * Children of the list.
+   */
+  children: ReactNode;
+  /**
+   * Checks whether a child is an option.
+   */
+  isOption: (child: ReactNode) => child is Option;
+  /**
+   * Checks whether a child is a group of options.
+   */
+  isGroup: (child: ReactNode) => child is Group;
+  /**
+   * Checks whether an option is shown, e.g. matches the query.
+   */
+  isShown: (option: Option) => boolean;
+}
+
+export interface IndexedOption<Option extends ReactElement> {
+  /**
+   * Element of the option.
+   */
+  option: Option;
+  /**
+   * Position among the shown options of the whole list.
+   */
+  index: number;
+}
+
+export interface OptionEntry<Option extends ReactElement>
+  extends IndexedOption<Option> {
+  /**
+   * Kind of the entry: an option without a group.
+   */
+  type: 'option';
+}
+
+export interface GroupEntry<
+  Option extends ReactElement,
+  Group extends ReactElement,
+> {
+  /**
+   * Kind of the entry: a group with its options.
+   */
+  type: 'group';
+  /**
+   * Element of the group.
+   */
+  group: Group;
+  /**
+   * Position among the shown groups.
+   */
+  index: number;
+  /**
+   * Shown options of the group, at least one.
+   */
+  options: IndexedOption<Option>[];
+  /**
+   * Children of the group that are not options.
+   */
+  rest: ReactNode[];
+}
+
+export type OptionGroupsEntry<
+  Option extends ReactElement,
+  Group extends ReactElement,
+> = OptionEntry<Option> | GroupEntry<Option, Group>;
+
+/**
+ * Splits the children of a list into options, groups of options and the rest,
+ * and drops the groups without a shown option. Only a direct child is a group
+ * or an option.
+ */
+export const collectOptionGroups = <
+  Option extends ReactElement,
+  Group extends ReactElement<{ children?: ReactNode }>,
+>({
+  children,
+  isOption,
+  isGroup,
+  isShown,
+}: CollectOptionGroupsParams<Option, Group>) => {
+  const options: Option[] = [];
+  const entries: OptionGroupsEntry<Option, Group>[] = [];
+  const rest: ReactNode[] = [];
+  let groupsCount = 0;
+  let hasGroups = false;
+
+  const addOption = (option: Option) => {
+    options.push(option);
+
+    return { option, index: options.length - 1 };
+  };
+
+  const collectGroup = (group: Group) => {
+    const groupOptions: IndexedOption<Option>[] = [];
+    const groupRest: ReactNode[] = [];
+
+    React.Children.toArray(group.props.children).forEach((child) => {
+      if (!isOption(child)) {
+        groupRest.push(child);
+      } else if (isShown(child)) {
+        groupOptions.push(addOption(child));
+      }
+    });
+
+    if (groupOptions.length > 0) {
+      entries.push({
+        type: 'group',
+        group,
+        index: groupsCount,
+        options: groupOptions,
+        rest: groupRest,
+      });
+      groupsCount += 1;
+    }
+  };
+
+  React.Children.toArray(children).forEach((child) => {
+    if (isGroup(child)) {
+      hasGroups = true;
+      collectGroup(child);
+    } else if (!isOption(child)) {
+      rest.push(child);
+    } else if (isShown(child)) {
+      entries.push({ type: 'option', ...addOption(child) });
+    }
+  });
+
+  return {
+    /**
+     * Shown options in the order of the page, without the groups.
+     */
+    options,
+    entries,
+    rest,
+    /**
+     * Flag, whether the children have a group, even one that is not shown.
+     */
+    hasGroups,
+  };
+};

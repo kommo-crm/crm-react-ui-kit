@@ -12,6 +12,14 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./DatePicker": "./dist/components/DatePicker/index.js",
+    "./ColorPicker": "./dist/components/ColorPicker/index.js",
+    "./CheckboxesDropdown": "./dist/components/CheckboxesDropdown/index.js",
+    "./Suggest": "./dist/components/Suggest/index.js",
+    "./Stepper": "./dist/components/Stepper/index.js",
+    "./StagePill": "./dist/components/StagePill/index.js",
+    "./ColorPill": "./dist/components/ColorPill/index.js",
+    "./Pill": "./dist/components/Pill/index.js",
     "./ForkGroup": "./dist/components/ForkGroup/index.js",
     "./ScrollArea": "./dist/components/ScrollArea/index.js",
     "./Grid": "./dist/components/Grid/index.js",
@@ -45,6 +53,13 @@
     "./Ribbon": "./dist/components/Ribbon/index.js",
     "./Flex": "./dist/components/Flex/index.js",
     "./Skeleton": "./dist/components/Skeleton/index.js",
+    "./assets/DatePicker.css": "./dist/assets/DatePicker.css",
+    "./assets/ColorPicker.css": "./dist/assets/ColorPicker.css",
+    "./assets/CheckboxesDropdown.css": "./dist/assets/CheckboxesDropdown.css",
+    "./assets/Stepper.css": "./dist/assets/Stepper.css",
+    "./assets/StagePill.css": "./dist/assets/StagePill.css",
+    "./assets/ColorPill.css": "./dist/assets/ColorPill.css",
+    "./assets/Pill.css": "./dist/assets/Pill.css",
     "./assets/ForkGroup.css": "./dist/assets/ForkGroup.css",
     "./assets/ScrollArea.css": "./dist/assets/ScrollArea.css",
     "./assets/ProgressBar.css": "./dist/assets/ProgressBar.css",
@@ -76,6 +91,30 @@
   },
   "typesVersions": {
     "*": {
+      "DatePicker": [
+        "./dist/components/DatePicker/index.d.ts"
+      ],
+      "ColorPicker": [
+        "./dist/components/ColorPicker/index.d.ts"
+      ],
+      "CheckboxesDropdown": [
+        "./dist/components/CheckboxesDropdown/index.d.ts"
+      ],
+      "Suggest": [
+        "./dist/components/Suggest/index.d.ts"
+      ],
+      "Stepper": [
+        "./dist/components/Stepper/index.d.ts"
+      ],
+      "StagePill": [
+        "./dist/components/StagePill/index.d.ts"
+      ],
+      "ColorPill": [
+        "./dist/components/ColorPill/index.d.ts"
+      ],
+      "Pill": [
+        "./dist/components/Pill/index.d.ts"
+      ],
       "ForkGroup": [
         "./dist/components/ForkGroup/index.d.ts"
       ],
@@ -236,6 +275,7 @@
     "vite-plugin-svgr": "4.2.0"
   },
   "dependencies": {
+    "@floating-ui/react-dom": "2.1.5",
     "@kommo-crm/react-hooks": "1.2.1",
     "@radix-ui/react-aspect-ratio": "1.1.7",
     "@radix-ui/react-dropdown-menu": "2.1.15",

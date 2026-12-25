@@ -1,6 +1,10 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalDependencies": ["*.config.mjs", "tsconfig.base.json"],
+  "globalDependencies": [
+    "*.config.mjs",
+    ".browserslistrc",
+    "tsconfig.base.json"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
