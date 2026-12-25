@@ -20,6 +20,10 @@ import {
 import SettingsIcon from '@ui-kit/icons/settings.svg';
 import CloseIcon from '@ui-kit/icons/close.svg';
 
+import { type SearchFilterProps } from '@ui-kit/components/Search';
+
+import { noop } from '@ui-kit/utils';
+
 import {
   Select,
   SelectArrowTheme,
@@ -30,7 +34,7 @@ import {
   SelectStatusTheme,
   SelectSearchTheme,
 } from '..';
-import { type SelectItem } from '../Select.types';
+import { type SelectFilter, type SelectItem } from '../Select.types';
 
 import {
   LOADS_ATTRIBUTE,
@@ -68,6 +72,14 @@ const LONG_QUERY =
 interface TestSelectProps {
   query?: string;
   isServer?: boolean;
+  /**
+   * Pause before the query is sent; without it nothing is sent.
+   */
+  searchDelay?: number;
+  /**
+   * Selected item; the first one by default.
+   */
+  selected?: SelectItem;
   field?: ReactNode;
   states?: ReactNode;
   items?: SelectItem[];
@@ -105,6 +117,8 @@ const TestSelect = (props: TestSelectProps) => {
   const {
     query,
     isServer,
+    searchDelay,
+    selected,
     field = FIELD,
     states,
     items = CURRENCIES,
@@ -118,12 +132,17 @@ const TestSelect = (props: TestSelectProps) => {
     emptyValue,
   } = props;
 
+  const searchProps: SearchFilterProps<SelectFilter> =
+    searchDelay === undefined
+      ? { filter: isServer ? null : undefined }
+      : { filter: null, onSearch: noop, searchDelay };
+
   return (
     <div style={{ width, height: 280, margin: '0 24px' }}>
       <Select
         theme={SelectRootTheme}
         className={SEARCH_SELECT_CLASS_NAME}
-        defaultValue={emptyValue ?? items[0]}
+        defaultValue={selected ?? emptyValue ?? items[0]}
         isDefaultOpen={isOpenedByDefault}
       >
         <Select.Button theme={SelectButtonLightTheme}>
@@ -134,7 +153,7 @@ const TestSelect = (props: TestSelectProps) => {
           <Select.Search
             theme={SelectSearchTheme}
             {...(query === undefined ? {} : { value: query })}
-            {...(isServer ? { filter: null } : {})}
+            {...searchProps}
           >
             {field}
           </Select.Search>
@@ -326,7 +345,16 @@ const renderScenario = (scenario: SelectSearchScenario) => {
         <TestSelect
           query="Eur"
           isServer
-          states={<Select.Loading data-testid="loading" />}
+          states={<Select.Loading isLoading data-testid="loading" />}
+        />
+      );
+    case 'pause':
+      return (
+        <TestSelect
+          items={createItems(20)}
+          selected={{ value: 'option15', option: 'Option 15' }}
+          searchDelay={60_000}
+          states={<Select.Loading isLoading={false} data-testid="loading" />}
         />
       );
     case 'error':

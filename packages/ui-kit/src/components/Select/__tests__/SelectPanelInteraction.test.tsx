@@ -56,7 +56,7 @@ describe('Select panel interactions', () => {
           <Panel>
             <Field />
             {state === 'Loading' ? (
-              <Select.Loading />
+              <Select.Loading isLoading />
             ) : (
               <Select.Error theme={SelectStatusTheme}>Error</Select.Error>
             )}
