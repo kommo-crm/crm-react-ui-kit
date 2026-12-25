@@ -12,6 +12,7 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./SideModal": "./dist/components/SideModal/index.js",
     "./Modal": "./dist/components/Modal/index.js",
     "./BaseModal": "./dist/components/BaseModal/index.js",
     "./CoreModal": "./dist/components/CoreModal/index.js",
@@ -56,6 +57,7 @@
     "./Ribbon": "./dist/components/Ribbon/index.js",
     "./Flex": "./dist/components/Flex/index.js",
     "./Skeleton": "./dist/components/Skeleton/index.js",
+    "./assets/SideModal.css": "./dist/assets/SideModal.css",
     "./assets/Modal.css": "./dist/assets/Modal.css",
     "./assets/BaseModal.css": "./dist/assets/BaseModal.css",
     "./assets/DatePicker.css": "./dist/assets/DatePicker.css",
@@ -96,6 +98,9 @@
   },
   "typesVersions": {
     "*": {
+      "SideModal": [
+        "./dist/components/SideModal/index.d.ts"
+      ],
       "Modal": [
         "./dist/components/Modal/index.d.ts"
       ],

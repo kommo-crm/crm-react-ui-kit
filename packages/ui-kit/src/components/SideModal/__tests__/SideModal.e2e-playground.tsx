@@ -1,0 +1,139 @@
+import React from 'react';
+
+import {
+  Button,
+  ButtonPrimaryTheme,
+  ButtonSecondaryTheme,
+} from '@ui-kit/components/Button';
+import { Tabs, TabsPrimaryTheme } from '@ui-kit/components/Tabs';
+import { Text, TextPrimaryTheme } from '@ui-kit/components/Text';
+
+import {
+  ComponentPlayground,
+  ComponentPlaygroundProps,
+} from '@ui-kit/tests/e2e/ComponentPlayground';
+import { LONG_TEXT, LONG_WORD } from '@ui-kit/tests/e2e/constants';
+import { ModalStage } from '@ui-kit/tests/e2e/ModalStage';
+
+import { SideModal, SideModalTheme } from '..';
+
+export interface SideModalTestProps {
+  content: 'short' | 'long word' | 'higher than screen';
+  hasCloseCrossButton?: boolean;
+  title?: 'none' | 'short' | 'several lines';
+  hasHeaderActions?: boolean;
+  hasTabs?: boolean;
+  hasFooter?: boolean;
+  isScrolledToEnd?: boolean;
+  stageWidth?: number;
+}
+
+const LINES_COUNT = 30;
+
+const TITLES = {
+  'short': 'Scheduling',
+  'several lines': LONG_TEXT,
+};
+
+const TEXT_STYLE: React.CSSProperties = {
+  display: 'block',
+};
+
+const getLines = (content: SideModalTestProps['content']) => {
+  if (content === 'higher than screen') {
+    return Array.from({ length: LINES_COUNT }, (_, index) => {
+      return `Line ${index + 1}`;
+    });
+  }
+
+  return [content === 'short' ? 'Booking page' : LONG_WORD];
+};
+
+const Header = (props: SideModalTestProps) => {
+  const { title = 'short', hasHeaderActions = false, hasTabs = false } = props;
+
+  if (title === 'none') {
+    return null;
+  }
+
+  return (
+    <SideModal.Header>
+      <SideModal.HeaderTitle>{TITLES[title]}</SideModal.HeaderTitle>
+
+      {hasHeaderActions && (
+        <SideModal.HeaderActions>
+          <Button theme={ButtonSecondaryTheme}>Edit</Button>
+          <Button theme={ButtonSecondaryTheme}>Delete</Button>
+        </SideModal.HeaderActions>
+      )}
+
+      {hasTabs && (
+        <Tabs.List>
+          <Tabs.Trigger value="availability">Availability</Tabs.Trigger>
+          <Tabs.Trigger value="profile">Booking profile</Tabs.Trigger>
+        </Tabs.List>
+      )}
+    </SideModal.Header>
+  );
+};
+
+export const SideModalPlaygroundItem = ({
+  appearance,
+  props,
+}: ComponentPlaygroundProps<SideModalTestProps>) => (
+  <ComponentPlayground<SideModalTestProps>
+    appearance={appearance}
+    props={props}
+  >
+    {({
+      content,
+      hasCloseCrossButton = true,
+      hasFooter = false,
+      ...headerProps
+    }) => (
+      <ModalStage>
+        <SideModal.Root
+          theme={SideModalTheme}
+          isOpen
+          onOpenChange={() => undefined}
+        >
+          <SideModal.Dialog aria-label="Example">
+            {hasCloseCrossButton && (
+              <SideModal.CloseCrossButton aria-label="Close" />
+            )}
+
+            <Tabs
+              theme={TabsPrimaryTheme}
+              defaultValue="availability"
+              style={{ display: 'contents' }}
+            >
+              <Header content={content} {...headerProps} />
+
+              <SideModal.Content>
+                {getLines(content).map((line) => (
+                  <Text
+                    key={line}
+                    theme={TextPrimaryTheme}
+                    size="l"
+                    style={TEXT_STYLE}
+                  >
+                    {line}
+                  </Text>
+                ))}
+              </SideModal.Content>
+            </Tabs>
+
+            {hasFooter && (
+              <SideModal.Footer>
+                <SideModal.FooterActions>
+                  <Button theme={ButtonPrimaryTheme}>Save</Button>
+                  <Button theme={ButtonSecondaryTheme}>Cancel</Button>
+                </SideModal.FooterActions>
+              </SideModal.Footer>
+            )}
+          </SideModal.Dialog>
+        </SideModal.Root>
+      </ModalStage>
+    )}
+  </ComponentPlayground>
+);

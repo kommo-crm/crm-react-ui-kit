@@ -1,0 +1,190 @@
+@keyframes side-modal-overlay-show {
+  from {
+    background-color: transparent;
+  }
+}
+
+@keyframes side-modal-overlay-hide {
+  to {
+    background-color: transparent;
+  }
+}
+
+/* The panel leaves together with the cross, which stands to the left of it. */
+@keyframes side-modal-panel-show {
+  from {
+    transform: translateX(
+      calc(100% + var(--crm-ui-kit-side-modal-close-button-size))
+    );
+  }
+}
+
+@keyframes side-modal-panel-hide {
+  to {
+    transform: translateX(
+      calc(100% + var(--crm-ui-kit-side-modal-close-button-size))
+    );
+  }
+}
+
+.overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--crm-ui-kit-side-modal-overlay-left);
+  z-index: var(--crm-ui-kit-side-modal-z-index);
+  display: flex;
+
+  /*
+   * `clip` can't be scrolled at all. With `hidden` a field with `autoFocus`
+   * scrolls the overlay to the panel that is still outside of the screen.
+   */
+  overflow: hidden;
+  overflow: clip;
+  background-color: var(--crm-ui-kit-side-modal-overlay-background-color);
+  animation: side-modal-overlay-show 200ms ease;
+}
+
+.overlay[data-state='closed'] {
+  animation: side-modal-overlay-hide 200ms ease forwards;
+}
+
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: var(--crm-ui-kit-side-modal-width);
+  min-width: 0;
+  max-width: 100%;
+
+  /* Stays on the right on a page with `dir="rtl"` as well. */
+  margin-left: auto;
+  color: var(--crm-ui-kit-side-modal-color);
+  background-color: var(--crm-ui-kit-side-modal-background-color);
+  outline: none;
+  overflow-wrap: break-word;
+  animation: side-modal-panel-show 300ms ease;
+}
+
+.panel[data-state='closed'] {
+  animation: side-modal-panel-hide 300ms ease forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+
+  .panel[data-state='closed'] {
+    visibility: hidden;
+    animation: none;
+  }
+}
+
+.panel_with_close_cross_button {
+  max-width: calc(100% - var(--crm-ui-kit-side-modal-close-button-size));
+}
+
+/*
+ * The title and the actions share the first row. Everything else, like a list
+ * of tabs, takes a row of its own and touches the bottom of the header.
+ */
+.header {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: var(--crm-ui-kit-side-modal-header-padding);
+}
+
+.header > * {
+  grid-column: 1 / -1;
+}
+
+.title {
+  grid-column: 1;
+  margin: 0 0 var(--crm-ui-kit-side-modal-header-spacing);
+  font-weight: var(--crm-ui-kit-side-modal-title-font-weight);
+  font-size: var(--crm-ui-kit-side-modal-title-font-size);
+  font-family: var(--crm-ui-kit-side-modal-title-font), Arial, sans-serif;
+  line-height: var(--crm-ui-kit-side-modal-title-line-height);
+}
+
+.header_actions,
+.footer_actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--crm-ui-kit-side-modal-actions-spacing);
+  align-items: center;
+}
+
+/*
+ * `Button` has a margin of its own after another one: `.button + .button`. The
+ * selector is deliberately stronger than that one: the distance between the
+ * buttons is set only by `gap`.
+ */
+.header_actions.header_actions > *:not(:first-child),
+.footer_actions.footer_actions > *:not(:first-child) {
+  margin-left: 0;
+}
+
+.header_actions {
+  grid-column: 2;
+  margin: 0 0 var(--crm-ui-kit-side-modal-header-spacing) 16px;
+}
+
+.scroll_area {
+  flex: 1;
+  min-height: 0;
+  background-color: var(--crm-ui-kit-side-modal-content-background-color);
+}
+
+.content {
+  box-sizing: border-box;
+  padding: var(--crm-ui-kit-side-modal-content-padding);
+}
+
+.footer {
+  flex-shrink: 0;
+  padding: var(--crm-ui-kit-side-modal-footer-padding);
+  background-color: var(--crm-ui-kit-side-modal-footer-background-color);
+  border-top: 1px solid var(--crm-ui-kit-side-modal-footer-border-color);
+}
+
+.close_cross_button {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--crm-ui-kit-side-modal-close-button-size);
+  height: var(--crm-ui-kit-side-modal-close-button-size);
+  padding: 0;
+  color: var(--crm-ui-kit-side-modal-close-button-color);
+  background-color: var(--crm-ui-kit-side-modal-close-button-background-color);
+  border: none;
+  cursor: pointer;
+}
+
+.close_cross_button:focus-visible {
+  outline: var(--crm-ui-kit-side-modal-close-button-focus-visible-outline-width)
+    var(--crm-ui-kit-side-modal-close-button-focus-visible-outline-style)
+    var(--crm-ui-kit-side-modal-close-button-focus-visible-outline-color);
+  outline-offset: var(
+    --crm-ui-kit-side-modal-close-button-focus-visible-outline-offset
+  );
+}
+
+.close_cross_button:disabled {
+  cursor: default;
+}
+
+.icon {
+  flex-shrink: 0;
+  width: var(--crm-ui-kit-side-modal-close-button-icon-size);
+  height: var(--crm-ui-kit-side-modal-close-button-icon-size);
+}

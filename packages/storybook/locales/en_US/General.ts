@@ -60,6 +60,7 @@ export default {
   'Long Content': 'Long Content',
   'Aside Content': 'Aside Content',
   'Header Actions': 'Header Actions',
+  'Nested Modal': 'Nested Modal',
 
   /**
    * Used in docs
@@ -384,6 +385,9 @@ export default {
   'Import contacts': 'Import contacts',
   'Import contacts text':
     'Upload a file, match the columns and check the result.',
+  'Scheduling': 'Scheduling',
+  'Scheduling text':
+    'Clients choose a free time on the booking page, and the meeting appears in the calendar.',
 
   /**
    * ColorPicker

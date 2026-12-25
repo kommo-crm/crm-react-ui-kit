@@ -60,6 +60,7 @@ export default {
   'Long Content': 'Conteúdo longo',
   'Aside Content': 'Conteúdo lateral',
   'Header Actions': 'Ações do cabeçalho',
+  'Nested Modal': 'Modal aninhado',
 
   /**
    * Used in docs
@@ -384,6 +385,9 @@ export default {
   'Import contacts': 'Importar contatos',
   'Import contacts text':
     'Envie um arquivo, associe as colunas e confira o resultado.',
+  'Scheduling': 'Agendamento',
+  'Scheduling text':
+    'Os clientes escolhem um horário livre na página de reservas e a reunião aparece no calendário.',
 
   /**
    * ColorPicker
