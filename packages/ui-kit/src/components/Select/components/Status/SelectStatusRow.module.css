@@ -7,7 +7,6 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: var(--crm-ui-kit-select-status-spacing);
   height: var(--crm-ui-kit-select-status-height);
   padding: var(--crm-ui-kit-select-status-padding);
   box-sizing: border-box;
