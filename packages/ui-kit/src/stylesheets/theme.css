@@ -26,6 +26,7 @@
   --crm-ui-kit-color-shadow-blue: #7f8ba4;
   --crm-ui-kit-color-dark-silver: #6b6d72;
   --crm-ui-kit-color-bright-blue: #158fd2;
+  --crm-ui-kit-color-curious-blue: #2f96d1;
   --crm-ui-kit-color-blueberry: #4c8bf7;
   --crm-ui-kit-color-dodger-blue: #1691ff;
   --crm-ui-kit-color-cobalt-blue: #0057a9;
@@ -95,6 +96,9 @@
   --crm-ui-kit-color-big-stone: #182a39;
 
   --crm-ui-kit-palette-text-primary: var(--crm-ui-kit-color-onyx);
+  --crm-ui-kit-palette-select-error-color: var(
+    --crm-ui-kit-color-flush-mahogany
+  );
   --crm-ui-kit-palette-text-secondary-light: var(
     --crm-ui-kit-color-spanish-gray
   );
@@ -249,6 +253,7 @@
   );
 
   --crm-ui-kit-palette-text-primary: var(--crm-ui-kit-color-anti-flash-white);
+  --crm-ui-kit-palette-select-error-color: var(--crm-ui-kit-color-error);
   --crm-ui-kit-palette-text-secondary-light: var(
     --crm-ui-kit-color-shadow-blue
   );

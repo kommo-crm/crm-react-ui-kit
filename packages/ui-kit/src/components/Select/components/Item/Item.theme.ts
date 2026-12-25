@@ -26,3 +26,17 @@ export const SelectItemTheme: SelectItemThemeType = {
 export type SelectItemThemeType = {
   [K in SelectItemThemeKey]: string;
 };
+
+/**
+ * Theme of Select.EmptyValueItem: the keys of SelectItemTheme and the color
+ * of its text.
+ */
+export const SelectEmptyValueItemTheme: SelectEmptyValueItemThemeType = {
+  ...SelectItemTheme,
+  '--crm-ui-kit-select-empty-value-item-color':
+    'var(--crm-ui-kit-palette-text-secondary-light)',
+};
+
+export type SelectEmptyValueItemThemeType = SelectItemThemeType & {
+  [K in '--crm-ui-kit-select-empty-value-item-color']: string;
+};

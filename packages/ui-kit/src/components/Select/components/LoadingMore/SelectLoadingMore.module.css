@@ -1,0 +1,6 @@
+.loading_more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--crm-ui-kit-select-status-height);
+}

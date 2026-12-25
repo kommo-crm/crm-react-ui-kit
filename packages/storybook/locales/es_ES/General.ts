@@ -110,6 +110,7 @@ export default {
   'With preselected item': 'Con ítem preseleccionado',
   'With Placeholder': 'Con placeholder',
   'Option': 'Opción',
+  'Select an option': 'Selecciona una opción',
 
   /**
    * Switcher
@@ -210,6 +211,15 @@ export default {
     'Gestiona usuarios, grupos y permisos de acceso. Invita a tu equipo y controla qué pueden ver y editar.',
   'Tabs automation content':
     'Disparadores y bots que mueven leads y crean tareas automáticamente.',
+
+  'Search': 'Buscar',
+  'Bot': 'Bot',
+  'Currency': 'Moneda',
+  "Couldn't load data.": 'No se pudieron cargar los datos.',
+  'No bot selected': 'Ningún bot seleccionado',
+  'No options found': 'No se encontraron opciones',
+  'Try again': 'Volver a intentar',
+  'Long currency query': 'Moneda utilizada para transferencias internacionales',
 
   /**
    * ScrollArea
