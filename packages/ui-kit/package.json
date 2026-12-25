@@ -12,6 +12,7 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./CheckboxesDropdown": "./dist/components/CheckboxesDropdown/index.js",
     "./Suggest": "./dist/components/Suggest/index.js",
     "./Stepper": "./dist/components/Stepper/index.js",
     "./StagePill": "./dist/components/StagePill/index.js",
@@ -50,6 +51,7 @@
     "./Ribbon": "./dist/components/Ribbon/index.js",
     "./Flex": "./dist/components/Flex/index.js",
     "./Skeleton": "./dist/components/Skeleton/index.js",
+    "./assets/CheckboxesDropdown.css": "./dist/assets/CheckboxesDropdown.css",
     "./assets/Stepper.css": "./dist/assets/Stepper.css",
     "./assets/StagePill.css": "./dist/assets/StagePill.css",
     "./assets/ColorPill.css": "./dist/assets/ColorPill.css",
@@ -85,6 +87,9 @@
   },
   "typesVersions": {
     "*": {
+      "CheckboxesDropdown": [
+        "./dist/components/CheckboxesDropdown/index.d.ts"
+      ],
       "Suggest": [
         "./dist/components/Suggest/index.d.ts"
       ],

@@ -272,6 +272,36 @@ export default {
   'Possible duplicate': 'Possível duplicado',
 
   /**
+   * CheckboxesDropdown
+   */
+  'Without Search': 'Sem pesquisa',
+  'With Label': 'Com rótulo',
+  'Load More': 'Carregar mais',
+  'Custom Option': 'Opção personalizada',
+  'None selected': 'Nada selecionado',
+  'All': 'Todos',
+  'options': 'opções',
+  'Select all': 'Selecionar tudo',
+  'Select none': 'Desmarcar tudo',
+  'Cities': 'Cidades',
+  'Select at least one city': 'Selecione pelo menos uma cidade',
+  'Custom time': 'Hora personalizada',
+  'Hours': 'Horas',
+  'Minutes': 'Minutos',
+  '0 h': '0 h',
+  '0 m': '0 min',
+  'New York': 'Nova Iorque',
+  'Los Angeles': 'Los Angeles',
+  'Chicago': 'Chicago',
+  'Houston': 'Houston',
+  'Phoenix': 'Phoenix',
+  'Philadelphia': 'Filadélfia',
+  'San Antonio': 'Santo Antônio',
+  'San Diego': 'San Diego',
+  'Dallas': 'Dallas',
+  'Austin': 'Austin',
+
+  /**
    * ScrollArea
    */
   'Long text': 'Texto longo',

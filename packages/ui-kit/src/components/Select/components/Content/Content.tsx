@@ -59,7 +59,7 @@ const focusDefaultPart = (box: D, list: HTMLUListElement | null) => {
 export const Content = (props: ContentProps) => {
   const { theme, children, container, className, optionsRef } = props;
 
-  const { isOpened, onOpen, keepOutsideFocus, buttonRef } =
+  const { isOpened, onOpen, keepOutsideFocus, buttonRef, anchorRef } =
     useSelectContext(LIST_DISPLAY_NAME);
 
   const boxRef = useRef<D>(null);
@@ -157,6 +157,7 @@ export const Content = (props: ContentProps) => {
     isOpened,
     popupRef: boxRef,
     buttonRef,
+    anchorRef,
     container,
     isSearchable,
     onFocusRequest: focusBox,
