@@ -17,6 +17,7 @@ paths:
   - The main value: `value`, `defaultValue`, `onChange`. In a checkbox: `isChecked`, `isDefaultChecked` and `onChange` with the native event.
   - Any other state: `<name>`, `default<Name>`, `on<Name>Change`, for example `inputValue`, `defaultInputValue`, `onInputValueChange`.
   - A boolean state keeps `is` in the props and drops it in the callback: `isOpen`, `isDefaultOpen`, `onOpenChange`.
+  - A state that only the component knows, because no prop sets its current value, is also reported once on mount: the consumer has no other way to learn the first value. The JSDoc of the callback says so.
 - A callback named after one event runs for that event only: `onClose`, `onSearch`, `onLoadMore`. A callback that reports both opening and closing is `onOpenChange`, not `onOpen`.
 - A size is a separate theme, not a `size` prop: `<Component><Variant>Theme` and `<Component><Variant>SmallTheme`.
 - The JSDoc of a public prop tells the consumer what the type does not show, plus `@default` when a default exists.
