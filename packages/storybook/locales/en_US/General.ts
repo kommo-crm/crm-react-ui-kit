@@ -58,6 +58,8 @@ export default {
   'Stage Colors': 'Stage Colors',
   'Type': 'Type',
   'Long Content': 'Long Content',
+  'Aside Content': 'Aside Content',
+  'Header Actions': 'Header Actions',
 
   /**
    * Used in docs
@@ -373,6 +375,12 @@ export default {
    */
   'Open window': 'Open window',
   'Close': 'Close',
+  'Cancel': 'Cancel',
+  'Save': 'Save',
+  'New task': 'New task',
+  'Modal subheading': 'Lead #24817',
+  'Modal description': 'The assignee will get a notification.',
+  'Task text': 'Task text',
   'Import contacts': 'Import contacts',
   'Import contacts text':
     'Upload a file, match the columns and check the result.',

@@ -58,6 +58,8 @@ export default {
   'Stage Colors': 'Cores das etapas',
   'Type': 'Tipo',
   'Long Content': 'Conteúdo longo',
+  'Aside Content': 'Conteúdo lateral',
+  'Header Actions': 'Ações do cabeçalho',
 
   /**
    * Used in docs
@@ -373,6 +375,12 @@ export default {
    */
   'Open window': 'Abrir janela',
   'Close': 'Fechar',
+  'Cancel': 'Cancelar',
+  'Save': 'Salvar',
+  'New task': 'Nova tarefa',
+  'Modal subheading': 'Lead #24817',
+  'Modal description': 'O responsável receberá uma notificação.',
+  'Task text': 'Texto da tarefa',
   'Import contacts': 'Importar contatos',
   'Import contacts text':
     'Envie um arquivo, associe as colunas e confira o resultado.',
