@@ -56,7 +56,12 @@ const SelectAllSlot = ({
  * Relies on the private search state of Select: if its fields change, the
  * panel without a field loses the listbox or filters the options.
  */
-const NO_SEARCH: SelectSearchState = { query: '', listQuery: '', filter: null };
+const NO_SEARCH: SelectSearchState = {
+  query: '',
+  listQuery: '',
+  isPending: false,
+  filter: null,
+};
 
 const isSelectAllRow = (
   row: React.ReactNode

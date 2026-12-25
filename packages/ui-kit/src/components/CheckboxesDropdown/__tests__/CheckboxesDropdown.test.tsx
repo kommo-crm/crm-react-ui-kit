@@ -115,6 +115,10 @@ interface DropdownProps
   search?: SearchPartProps;
   maxVisibleValues?: number;
   hasLoadMore?: boolean;
+  /**
+   * Rows before the options, such as `CheckboxesDropdown.Loading`.
+   */
+  states?: ReactNode;
 }
 
 const Dropdown = (props: DropdownProps) => {
@@ -125,6 +129,7 @@ const Dropdown = (props: DropdownProps) => {
     search,
     maxVisibleValues,
     hasLoadMore = false,
+    states,
     ...rest
   } = props;
 
@@ -146,6 +151,7 @@ const Dropdown = (props: DropdownProps) => {
       </CheckboxesDropdown.Button>
       <CheckboxesDropdown.List>
         {hasSearch && renderSearch(filter, search)}
+        {states}
         <CheckboxesDropdown.Options onLoadMore={onLoadMore}>
           <CheckboxesDropdown.SelectAllItem>
             <CheckboxesDropdown.CheckboxSelectAll theme={CheckboxLightTheme} />
@@ -987,6 +993,122 @@ describe('CheckboxesDropdown', () => {
     });
   });
 
+  describe('Loading while the query waits for searchDelay', () => {
+    const LOADING = (
+      <CheckboxesDropdown.Loading isLoading={false} data-testid="loading" />
+    );
+
+    const queryLoading = () => screen.queryByTestId('loading');
+
+    const getArrowSpinner = () =>
+      getButton().parentElement?.querySelector('.spinner') ?? null;
+
+    it('should show from the first letter and call onSearch once after the pause', async () => {
+      const user = setupUser();
+      const onSearch = jest.fn();
+
+      render(
+        <Dropdown
+          isDefaultOpen
+          states={LOADING}
+          search={{ onSearch, filter: null, searchDelay: 300 }}
+        />
+      );
+
+      expect(queryLoading()).not.toBeInTheDocument();
+
+      await user.type(screen.getByRole('combobox'), 'c');
+
+      expect(queryLoading()).toBeInTheDocument();
+      expect(onSearch).not.toHaveBeenCalled();
+
+      await user.type(screen.getByRole('combobox'), 'hi');
+      wait(300);
+
+      expect(onSearch).toHaveBeenCalledTimes(1);
+      expect(onSearch).toHaveBeenCalledWith('chi');
+      expect(queryLoading()).not.toBeInTheDocument();
+    });
+
+    it('should hide when the waiting query is cleared', async () => {
+      const user = setupUser();
+
+      render(
+        <Dropdown
+          isDefaultOpen
+          states={LOADING}
+          search={{ onSearch: jest.fn(), filter: null, searchDelay: 300 }}
+        />
+      );
+
+      await user.type(screen.getByRole('combobox'), 'ch');
+
+      expect(queryLoading()).toBeInTheDocument();
+
+      await user.clear(screen.getByRole('combobox'));
+
+      expect(queryLoading()).not.toBeInTheDocument();
+      expect(getOption('Chicago')).toBeInTheDocument();
+    });
+
+    it('should not show while the filter function of the kit finds the options', async () => {
+      const user = setupUser();
+
+      render(
+        <Dropdown
+          isDefaultOpen
+          states={LOADING}
+          search={{
+            onSearch: jest.fn(),
+            filter: containsFilter,
+            searchDelay: 300,
+          }}
+        />
+      );
+
+      await user.type(screen.getByRole('combobox'), 'chi');
+
+      expect(queryLoading()).not.toBeInTheDocument();
+      expect(getOption('Chicago')).toBeInTheDocument();
+    });
+
+    it('should leave the arrow, the checkbox of the border and the selection during the pause', async () => {
+      const user = setupUser();
+      const selected = CITIES.slice(0, 1);
+
+      render(
+        <ControlledDropdown
+          isDefaultOpen
+          initialValue={selected}
+          states={LOADING}
+          search={{ onSearch: jest.fn(), filter: null, searchDelay: 300 }}
+        />
+      );
+
+      await user.type(screen.getByRole('combobox'), 'ch');
+
+      expect(queryLoading()).toBeInTheDocument();
+      expect(getArrowSpinner()).not.toBeInTheDocument();
+      expect(getControlCheckbox()).not.toHaveAttribute('aria-disabled');
+      expect(getControlCheckbox()).toBePartiallyChecked();
+      expect(getButton()).toHaveTextContent('New York');
+    });
+
+    it('should show with isLoading of the part without a query', () => {
+      render(
+        <Dropdown
+          isDefaultOpen
+          states={
+            <CheckboxesDropdown.Loading isLoading data-testid="loading" />
+          }
+        />
+      );
+
+      expect(queryLoading()).toBeInTheDocument();
+      expect(getArrowSpinner()).not.toBeInTheDocument();
+    });
+  });
+
   describe('own content of an option', () => {
     const renderCustom = (onFieldChange = jest.fn()) => [
       ...renderItems(CITIES.slice(0, 1)),
@@ -1451,7 +1573,7 @@ describe('CheckboxesDropdown', () => {
     itFollowsComponentContract({
       component: CheckboxesDropdown.Loading,
       displayName: 'CheckboxesDropdown.Loading',
-      props: {},
+      props: { isLoading: true },
       wrapper: InList,
     });
 
