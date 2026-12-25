@@ -843,6 +843,55 @@ test.describe('Select Search Design', () => {
     await expect(box).toHaveAttribute('aria-busy', 'true');
   });
 
+  test('the loading part shows from the first letter, and the erased letter brings back the options with the highlighted one in view', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectSearchPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'pause' }}
+      />
+    );
+    await waitForPlacement(page);
+
+    const box = getBox(page);
+    const loading = box.getByTestId('loading');
+
+    const expectHighlightInView = async (name: string) => {
+      const option = box.getByRole('option', { name, exact: true });
+
+      await expect(loading).toHaveCount(0);
+      await expect(getInput(page)).toHaveAttribute(
+        'aria-activedescendant',
+        (await option.getAttribute('id')) ?? ''
+      );
+      await expect(option).toBeInViewport({ ratio: 1 });
+      await expect(getInput(page)).toBeFocused();
+    };
+
+    await expect(loading).toHaveCount(0);
+    await page.keyboard.press('o');
+    await expect(loading).toBeVisible();
+    await expect(box.getByRole('option')).toHaveCount(0);
+    await page.keyboard.press('Backspace');
+    await expectHighlightInView('Option 15');
+
+    await page.keyboard.press('o');
+    await page.keyboard.press('Enter');
+    await expectHighlightInView('Option 1');
+
+    for (let index = 0; index < 11; index += 1) {
+      await page.keyboard.press('ArrowDown');
+    }
+
+    await page.keyboard.press('p');
+    await expect(loading).toBeVisible();
+    await page.keyboard.press('Backspace');
+    await expectHighlightInView('Option 12');
+  });
+
   test('the loading more row is 36 px high after the options', async ({
     mount,
     page,

@@ -37,7 +37,8 @@ interface SelectSearchFieldProps
  * any order. `onSearch` gets the trimmed query on each change, or
  * `searchDelay` after the last change; at once on the arrows and Enter, and
  * with an empty string when the query is cleared or the list closes with
- * a query. Select.EmptyValueItem is hidden while the query is not empty.
+ * a query. With `filter={null}` Select.Loading is shown during that pause.
+ * Select.EmptyValueItem is hidden while the query is not empty.
  */
 export type SelectSearchProps = SelectSearchFieldProps &
   SearchFilterProps<SelectFilter>;

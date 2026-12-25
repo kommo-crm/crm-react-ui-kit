@@ -108,14 +108,29 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
     [ref]
   );
 
+  /**
+   * The pause is for `onSearch`: without it the query waits for nothing.
+   */
+  const delay = onSearch ? searchDelay : undefined;
+
   const { appliedQuery, applyPending, reset } = useAppliedQuery({
     query,
     onSearch,
     isActive: isShown,
-    delay: searchDelay,
+    delay,
   });
 
   const trimmedQuery = query.trim();
+
+  /**
+   * Without a pause `appliedQuery` follows the query in the next render:
+   * counting it as a wait would show `Select.Loading` for that render.
+   */
+  const isPending =
+    filter === null &&
+    Boolean(delay) &&
+    trimmedQuery !== '' &&
+    trimmedQuery !== appliedQuery;
 
   /**
    * Sets the query again when the shown field changes: the field that stops
@@ -126,6 +141,7 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
       setSearchState({
         query: trimmedQuery,
         listQuery: filter === null ? appliedQuery : trimmedQuery,
+        isPending,
         filter,
       });
     }
@@ -134,6 +150,7 @@ export const SelectSearch = forwardRef<D, SelectSearchProps>((props, ref) => {
     searchOwner,
     trimmedQuery,
     appliedQuery,
+    isPending,
     filter,
     setSearchState,
   ]);

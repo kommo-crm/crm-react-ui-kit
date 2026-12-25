@@ -23,6 +23,11 @@ export interface SelectSearchState {
    */
   listQuery: string;
   /**
+   * Flag, whether the query waits for `searchDelay` with `filter={null}`:
+   * the options of a server for it are still to be requested.
+   */
+  isPending: boolean;
+  /**
    * Check of the options for a query; null – the options are shown as they
    * are, e.g. when they come from a server.
    */
@@ -30,13 +35,14 @@ export interface SelectSearchState {
 }
 
 /**
- * Part of the list box that hides the options while it is mounted.
+ * Part of the list box that hides the options: `Select.Loading` while it is
+ * shown, `Select.Error` while it is mounted.
  */
 export type SelectStatusKind = 'loading' | 'error';
 
 export interface SelectStatus {
   /**
-   * Flag, whether `Select.Loading` is mounted.
+   * Flag, whether `Select.Loading` is shown.
    */
   isLoading: boolean;
   /**
@@ -93,13 +99,13 @@ export interface SelectListContextProps {
    */
   searchOwner: object | null;
   /**
-   * Marks a part that hides the options as mounted; returns the function
-   * that marks it as unmounted.
+   * Marks a part as hiding the options; returns the function that removes
+   * the mark.
    */
   registerStatus: (kind: SelectStatusKind) => () => void;
   /**
-   * Checks whether a mounted state part hides the options. Unlike
-   * `SelectStatusContext`, counts the parts mounted in the current commit,
+   * Checks whether a state part hides the options. Unlike
+   * `SelectStatusContext`, counts the parts marked in the current commit,
    * so an effect reads the result before the next render.
    */
   areOptionsHidden: () => boolean;
@@ -132,7 +138,7 @@ const ContentPresenceContext = createContext(false);
 const SelectSearchStateContext = createContext<SelectSearchState | null>(null);
 
 /**
- * Mounted state parts and the number of the shown options.
+ * State parts that hide the options and the number of the shown options.
  */
 const SelectStatusContext = createContext<SelectStatus>({
   isLoading: false,
