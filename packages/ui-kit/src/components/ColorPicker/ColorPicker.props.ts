@@ -58,6 +58,8 @@ export type ColorPickerAlign = 'start' | 'center';
  * className, ref and native attributes target the popup surface,
  * which holds the arrow and the children. The surface has
  * `role="dialog"` and `aria-label="Color picker"` unless they are passed.
+ * The children stack in a column with no space between them:
+ * the application sets the space between its content and Controls.
  */
 export interface ColorPickerContentProps
   extends ComponentPropsWithoutRef<'div'> {

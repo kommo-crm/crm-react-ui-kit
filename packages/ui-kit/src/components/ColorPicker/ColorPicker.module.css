@@ -29,7 +29,6 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--crm-ui-kit-color-picker-content-spacing);
   padding: var(--crm-ui-kit-color-picker-content-padding);
   border-radius: var(--crm-ui-kit-color-picker-content-border-radius);
   box-shadow: var(--crm-ui-kit-color-picker-content-box-shadow);

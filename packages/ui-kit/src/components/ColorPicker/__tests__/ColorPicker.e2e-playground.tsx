@@ -60,6 +60,11 @@ const roomStyle = (
     : { paddingTop: POPUP_ROOM };
 };
 
+/**
+ * Space between the form content and Controls: Content leaves it to the application.
+ */
+const CONTENT_SPACING = 10;
+
 export interface ColorPickerPlaygroundProps {
   /**
    * Preferred side of the popup.
@@ -125,13 +130,21 @@ export const ColorPickerPlaygroundItem = ({
           </ColorPicker.Trigger>
           <ColorPicker.Content side={side} align={align}>
             {slot === 'before' && (
-              <Text theme={TextPrimaryTheme} size="l">
+              <Text
+                theme={TextPrimaryTheme}
+                size="l"
+                style={{ marginBottom: CONTENT_SPACING }}
+              >
                 {slotText ?? 'Transparent'}
               </Text>
             )}
             <ColorPicker.Controls />
             {slot === 'after' && (
-              <Text theme={TextPrimaryTheme} size="l">
+              <Text
+                theme={TextPrimaryTheme}
+                size="l"
+                style={{ marginTop: CONTENT_SPACING }}
+              >
                 {slotText ?? 'Closed button'}
               </Text>
             )}

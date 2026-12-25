@@ -28,7 +28,6 @@ export const ColorPickerPrimaryTheme = {
   '--crm-ui-kit-color-picker-content-arrow-stroke-width': '1px',
   '--crm-ui-kit-color-picker-content-arrow-strip-height': '12px',
   '--crm-ui-kit-color-picker-content-offset': '2px',
-  '--crm-ui-kit-color-picker-content-spacing': '10px',
   '--crm-ui-kit-color-picker-controls-spacing': '10px',
   '--crm-ui-kit-color-picker-range-size': '156px',
   '--crm-ui-kit-color-picker-range-border-radius':
