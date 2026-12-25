@@ -12,6 +12,7 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./DataList": "./dist/components/DataList/index.js",
     "./ForkGroup": "./dist/components/ForkGroup/index.js",
     "./ScrollArea": "./dist/components/ScrollArea/index.js",
     "./Grid": "./dist/components/Grid/index.js",
@@ -45,6 +46,7 @@
     "./Ribbon": "./dist/components/Ribbon/index.js",
     "./Flex": "./dist/components/Flex/index.js",
     "./Skeleton": "./dist/components/Skeleton/index.js",
+    "./assets/DataList.css": "./dist/assets/DataList.css",
     "./assets/ForkGroup.css": "./dist/assets/ForkGroup.css",
     "./assets/ScrollArea.css": "./dist/assets/ScrollArea.css",
     "./assets/ProgressBar.css": "./dist/assets/ProgressBar.css",
@@ -76,6 +78,9 @@
   },
   "typesVersions": {
     "*": {
+      "DataList": [
+        "./dist/components/DataList/index.d.ts"
+      ],
       "ForkGroup": [
         "./dist/components/ForkGroup/index.d.ts"
       ],
