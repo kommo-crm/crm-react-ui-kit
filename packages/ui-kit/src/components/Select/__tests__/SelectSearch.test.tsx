@@ -527,7 +527,7 @@ describe('Select.Search', () => {
       <SearchSelect
         searchProps={{ onSearch: noop, filter: null }}
         options={renderItems(items)}
-        states={isLoading && <Select.Loading />}
+        states={<Select.Loading isLoading={isLoading} />}
       />
     );
 

@@ -30,7 +30,8 @@ export type OptionListProps = Omit<
   /**
    * Callback on scrolling to the end of the options, to load the next
    * portion. It is called again after the number of options changes,
-   * and not while `Select.LoadingMore` or `Select.Loading` is mounted.
+   * and not while `Select.LoadingMore` is mounted or `Select.Loading`
+   * is shown.
    */
   onLoadMore?: () => void;
   /**

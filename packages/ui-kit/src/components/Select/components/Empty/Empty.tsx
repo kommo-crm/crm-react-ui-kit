@@ -16,7 +16,7 @@ import { SelectEmptyProps } from './Empty.props';
 import s from '../Status/SelectStatusRow.module.css';
 
 /**
- * Shows its row when no option is shown, unless `Select.Loading`
+ * Shows its row when no option is shown, unless `Select.Loading` is shown
  * or `Select.Error` is mounted. The `div` with `role="status"` stays empty
  * and takes no place otherwise: a screen reader reads the text that
  * appears in a region it already knows.

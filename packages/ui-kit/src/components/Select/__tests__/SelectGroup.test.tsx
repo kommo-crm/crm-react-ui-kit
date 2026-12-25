@@ -505,7 +505,7 @@ describe('Select.Group', () => {
       const getSelect = (options: string[], isLoading = false) => (
         <GroupedSelect
           options={renderGroups([{ id: 'contact', title: 'Contact', options }])}
-          states={isLoading && <Select.Loading />}
+          states={<Select.Loading isLoading={isLoading} />}
           onSearch={onSearch}
         />
       );
@@ -584,7 +584,7 @@ describe('Select.Group', () => {
     [
       'after loading',
       ['Phone', 'Stage', 'Date'],
-      <Select.Loading key="loading" />,
+      <Select.Loading key="loading" isLoading />,
     ],
   ])(
     'should move the highlight to a value that the consumer changes together with the options: %s',
@@ -937,7 +937,7 @@ describe('Select.Group', () => {
   });
 
   it.each([
-    ['loading', <Select.Loading key="loading" />],
+    ['loading', <Select.Loading key="loading" isLoading />],
     [
       'error',
       <Select.Error key="error" theme={SelectStatusTheme}>
@@ -968,7 +968,7 @@ describe('Select.Group', () => {
     const value = createItem('Reply time');
 
     const { rerender } = render(
-      <GroupedSelect value={value} states={<Select.Loading />} />
+      <GroupedSelect value={value} states={<Select.Loading isLoading />} />
     );
 
     mockLayout();
@@ -1242,6 +1242,96 @@ describe('Select.Group', () => {
       expect(getHighlighted()).toBe('Stage');
       expect(onLoadMore).toHaveBeenCalledTimes(1);
     });
+
+    it.each<[string, SelectStickyTitles, ReactNode]>([
+      ['groups with a single title', 'single', renderGroups()],
+      ['groups with a stack of titles', 'stack', renderGroups()],
+      [
+        'plain options',
+        'single',
+        GROUPS.flatMap(({ options }) => options).map((option) => (
+          <Select.Item
+            key={option}
+            theme={SelectItemTheme}
+            item={createItem(option)}
+          />
+        )),
+      ],
+    ])(
+      'should show the highlighted option again when the query is erased during the pause: %s',
+      (_name, stickyTitles, options) => {
+        const onSearch = jest.fn();
+
+        mockLayout();
+        render(
+          <GroupedSelect
+            options={options}
+            stickyTitles={stickyTitles}
+            states={<Select.Loading isLoading={false} />}
+            onSearch={onSearch}
+            searchDelay={DELAY}
+          />
+        );
+
+        /**
+         * Goes from the first option to the last one.
+         */
+        fireEvent.keyDown(screen.getByRole('combobox'), {
+          key: 'ArrowUp',
+          code: 'ArrowUp',
+        });
+
+        const viewport = getViewport();
+        const { scrollTop } = viewport;
+
+        expect(getHighlighted()).toBe('Phone');
+        expect(scrollTop).toBeGreaterThan(0);
+
+        type('p');
+        wait(DELAY - 1);
+        expect(screen.queryAllByRole('option')).toHaveLength(0);
+
+        /**
+         * A browser scrolls an area without content to the start.
+         */
+        viewport.scrollTop = 0;
+        type('');
+        expect(getHighlighted()).toBe('Phone');
+        expect(getViewport().scrollTop).toBe(scrollTop);
+
+        wait(DELAY);
+        expect(onSearch.mock.calls).toEqual([['']]);
+        expect(getViewport().scrollTop).toBe(scrollTop);
+      }
+    );
+
+    it('should show the option of the user again, not the value, when the query is erased during the pause', () => {
+      mockLayout();
+      render(
+        <GroupedSelect
+          value={createItem('Date')}
+          states={<Select.Loading isLoading={false} />}
+          onSearch={handleSearch}
+          searchDelay={DELAY}
+        />
+      );
+      fireEvent.keyDown(screen.getByRole('combobox'), {
+        key: 'ArrowUp',
+        code: 'ArrowUp',
+      });
+
+      const viewport = getViewport();
+      const { scrollTop } = viewport;
+
+      expect(getHighlighted()).toBe('Phone');
+      expect(scrollTop).toBeGreaterThan(0);
+
+      type('p');
+      viewport.scrollTop = 0;
+      type('');
+      expect(getHighlighted()).toBe('Phone');
+      expect(getViewport().scrollTop).toBe(scrollTop);
+    });
   });
 
   describe('the highlight of the list and of the user', () => {
@@ -1359,7 +1449,7 @@ describe('Select.Group', () => {
       const getSelect = (isLoading: boolean) => (
         <GroupedSelect
           value={createItem('Channel')}
-          states={isLoading && <Select.Loading />}
+          states={<Select.Loading isLoading={isLoading} />}
         />
       );
 

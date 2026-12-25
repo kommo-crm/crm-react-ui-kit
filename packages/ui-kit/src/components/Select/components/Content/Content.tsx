@@ -177,7 +177,7 @@ export const Content = (props: ContentProps) => {
   /**
    * Returns the focus into the box when the focus is on the page and the
    * focused part of the box has unmounted. Runs when the box opens,
-   * `Select.Loading` or `Select.Error` mounts or unmounts, the search field
+   * `Select.Loading` or `Select.Error` appears or goes, the search field
    * is added or removed, or the box moves to another container.
    */
   useLayoutEffect(() => {

@@ -154,7 +154,7 @@ describe('Select state parts', () => {
   itFollowsComponentContract({
     component: Select.Loading,
     displayName: 'Select.Loading',
-    props: {},
+    props: { isLoading: true },
     wrapper: InList,
   });
 
@@ -180,7 +180,7 @@ describe('Select state parts', () => {
   });
 
   it.each([
-    ['Select.Loading', <Select.Loading key="part" />, 'Select.List'],
+    ['Select.Loading', <Select.Loading key="part" isLoading />, 'Select.List'],
     ['Select.Error', ERROR, 'Select.List'],
     ['Select.Empty', EMPTY, 'Select.List'],
     [
@@ -211,7 +211,7 @@ describe('Select state parts', () => {
     }
   );
   it.each([
-    ['Select.Loading', <Select.Loading key="part" />],
+    ['Select.Loading', <Select.Loading key="part" isLoading />],
     ['Select.Error', ERROR],
     ['Select.Empty', EMPTY],
     [
@@ -253,11 +253,28 @@ describe('Select state parts', () => {
 describe('Select.Loading', () => {
   it('should take the place of the options with the kit spinner', () => {
     const { rerender } = render(
-      <StatusSelect loading={<Select.Loading data-testid="loading" />} />
+      <StatusSelect
+        loading={<Select.Loading isLoading data-testid="loading" />}
+      />
     );
 
     expect(queryOptions()).not.toBeInTheDocument();
     expect(getSpinner(screen.getByTestId('loading'))).toBeInTheDocument();
+
+    rerender(
+      <StatusSelect
+        loading={<Select.Loading isLoading={false} data-testid="loading" />}
+      />
+    );
+
+    expect(queryOptions()).toBeInTheDocument();
+    expect(screen.queryByTestId('loading')).not.toBeInTheDocument();
+  });
+
+  it('should leave the options when it unmounts while shown', () => {
+    const { rerender } = render(
+      <StatusSelect loading={<Select.Loading isLoading />} />
+    );
 
     rerender(<StatusSelect />);
 
@@ -267,7 +284,11 @@ describe('Select.Loading', () => {
   it('should render its children in place of the spinner', () => {
     render(
       <StatusSelect
-        loading={<Select.Loading data-testid="loading">Loading</Select.Loading>}
+        loading={
+          <Select.Loading isLoading data-testid="loading">
+            Loading
+          </Select.Loading>
+        }
       />
     );
 
@@ -277,8 +298,10 @@ describe('Select.Loading', () => {
     expect(getSpinner(loading)).not.toBeInTheDocument();
   });
 
-  it('should mark the list box busy while it is mounted', () => {
-    const { rerender } = render(<StatusSelect loading={<Select.Loading />} />);
+  it('should mark the list box busy while it is shown', () => {
+    const { rerender } = render(
+      <StatusSelect loading={<Select.Loading isLoading />} />
+    );
 
     const box = screen.getByRole('presentation', {
       hidden: true,
@@ -286,13 +309,15 @@ describe('Select.Loading', () => {
 
     expect(box).toHaveAttribute('aria-busy', 'true');
 
-    rerender(<StatusSelect />);
+    rerender(<StatusSelect loading={<Select.Loading isLoading={false} />} />);
 
     expect(box).not.toHaveAttribute('aria-busy');
   });
 
   it('should hide the error row: a new request is in progress', () => {
-    render(<StatusSelect loading={<Select.Loading />} error={ERROR} />);
+    render(
+      <StatusSelect loading={<Select.Loading isLoading />} error={ERROR} />
+    );
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
@@ -313,7 +338,7 @@ describe('Select.Loading', () => {
             <Select.SearchInput aria-label="Search currency" />
           </Select.Search>
         }
-        loading={<Select.Loading />}
+        loading={<Select.Loading isLoading />}
         value={CURRENCIES[1]}
         onChange={onChange}
       />
@@ -344,7 +369,7 @@ describe('Select.Loading', () => {
             <Select.SearchInput aria-label="Search currency" />
           </Select.Search>
         }
-        loading={isLoading && <Select.Loading />}
+        loading={<Select.Loading isLoading={isLoading} />}
         options={renderItems(items)}
         value={CURRENCIES[2]}
         onChange={onChange}
@@ -362,9 +387,11 @@ describe('Select.Loading', () => {
   });
 
   it('should give the focus to the options that show after loading', () => {
-    const { rerender } = render(<StatusSelect loading={<Select.Loading />} />);
+    const { rerender } = render(
+      <StatusSelect loading={<Select.Loading isLoading />} />
+    );
 
-    rerender(<StatusSelect />);
+    rerender(<StatusSelect loading={<Select.Loading isLoading={false} />} />);
 
     expect(screen.getByRole('list')).toHaveFocus();
   });
@@ -476,7 +503,7 @@ describe('Select.Empty', () => {
   });
 
   it.each([
-    ['Select.Loading', { loading: <Select.Loading key="loading" /> }],
+    ['Select.Loading', { loading: <Select.Loading key="loading" isLoading /> }],
     ['Select.Error', { error: ERROR }],
   ])('should stay empty while %s is mounted', (_, parts) => {
     render(<StatusSelect options={[]} empty={EMPTY} {...parts} />);
@@ -617,12 +644,12 @@ describe('Select.Options onLoadMore', () => {
     expect(onLoadMore).toHaveBeenCalledTimes(2);
   });
 
-  it('should not be called while Select.Loading is mounted', () => {
+  it('should not be called while Select.Loading is shown', () => {
     const onLoadMore = jest.fn();
 
     const { rerender } = render(
       <StatusSelect
-        loading={<Select.Loading />}
+        loading={<Select.Loading isLoading />}
         options={renderItems(ITEMS)}
         onLoadMore={onLoadMore}
       />
@@ -675,7 +702,7 @@ describe('Select.Options onLoadMore', () => {
 
     rerender(
       <StatusSelect
-        loading={<Select.Loading />}
+        loading={<Select.Loading isLoading />}
         options={renderItems(ITEMS)}
         onLoadMore={onLoadMore}
       />
@@ -753,7 +780,7 @@ describe('Select.Options onLoadMore', () => {
                 <Select.SearchInput aria-label="Search" />
               </Select.Search>
             }
-            loading={isLoading ? <Select.Loading /> : null}
+            loading={<Select.Loading isLoading={isLoading} />}
             options={[...emptyValue, ...renderItems(ITEMS)]}
             onLoadMore={onLoadMore}
           />
