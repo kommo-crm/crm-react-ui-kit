@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, type ReactNode, useState } from 'react';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
@@ -272,7 +272,33 @@ describe('Stepper', () => {
       expect(view()).toEqual(['A', '2B current', '3C']);
     });
 
-    it('throws for an item inside another component', () => {
+    it('reads items inside wrappers of any depth', async () => {
+      const Wrapper = ({ children }: { children: ReactNode }) => (
+        <>{children}</>
+      );
+      const onChange = jest.fn();
+
+      render(
+        <Stepper theme={theme} defaultValue="c" onChange={onChange}>
+          <Wrapper>
+            <Stepper.Item value="a">A</Stepper.Item>
+          </Wrapper>
+          <Wrapper>
+            <Wrapper>{items(['b'])}</Wrapper>
+          </Wrapper>
+          <Stepper.Item value="c">C</Stepper.Item>
+        </Stepper>
+      );
+
+      expect(view()).toEqual(['A btn', 'B btn', '3C btn current']);
+
+      await userEvent.click(screen.getByRole('button', { name: 'B' }));
+
+      expect(onChange).toHaveBeenCalledWith('b');
+      expect(view()).toEqual(['A btn', '2B btn current', '3C btn']);
+    });
+
+    it('throws for an item that another component renders', () => {
       const Wrapped = () => <Stepper.Item value="a">A</Stepper.Item>;
 
       jest.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -282,7 +308,7 @@ describe('Stepper', () => {
             <Wrapped />
           </Stepper>
         )
-      ).toThrow('direct child of `Stepper`');
+      ).toThrow('must be in the JSX inside `Stepper`');
       jest.restoreAllMocks();
     });
 

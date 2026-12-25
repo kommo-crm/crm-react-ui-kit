@@ -24,8 +24,9 @@ interface StepperBaseProps<Value extends string>
    */
   theme: StepperThemeType;
   /**
-   * `Stepper.Item` elements in display order, directly or inside arrays and
-   * fragments. The order sets the numbers and the completed steps.
+   * `Stepper.Item` elements in display order, directly or inside arrays,
+   * fragments and wrappers such as a tooltip. The order sets the numbers and
+   * the completed steps.
    */
   children: ReactNode;
   /**

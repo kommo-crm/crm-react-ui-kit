@@ -115,7 +115,8 @@ The theme object must be a stable reference (a module-level constant or a `useMe
 
 ## Notes
 
-- The root reads the step order from its children, so `Stepper.Item` elements may come from arrays, conditions and fragments. A `Stepper.Item` inside another component throws an error: the root cannot see it and cannot give it a number
+- The root reads the step order from its children, so `Stepper.Item` elements may come from arrays, conditions, fragments and wrappers of any depth, such as `<Tooltip><Stepper.Item value="plan">Plan</Stepper.Item></Tooltip>`. A `Stepper.Item` that another component renders itself, such as `<PlanStep />`, throws an error: the root cannot see it and cannot give it a number
+- A wrapper must render its `children` and add no element around them: only `li` elements are allowed in the list
 - With a current value that no step has, there is no current step and no completed steps, and the user can select only the visited steps
 - Values in `visitedValues` that no step has are ignored
 - A step with the `hidden` attribute still counts: the other steps keep their numbers. To remove a step from the process, do not render its `Stepper.Item`

@@ -27,7 +27,7 @@ export const Item = forwardRef<HTMLLIElement, StepperItemProps>(
 
     if (index < 0) {
       throw new Error(
-        '`Stepper.Item` must be a direct child of `Stepper`, an array or a fragment: inside another component it has no number'
+        '`Stepper.Item` must be in the JSX inside `Stepper`, directly or in wrappers: an item that another component renders itself has no number'
       );
     }
 
@@ -77,8 +77,9 @@ Item.displayName = ITEM_DISPLAY_NAME;
 
 /**
  * Returns the values of `Stepper.Item` elements in display order.
- * `Children.toArray` flattens arrays but keeps fragments, so they are opened
- * here. An item inside another component is not found, and the item throws.
+ * `Children.toArray` flattens arrays but keeps fragments and wrappers such as
+ * a tooltip, so their `children` are searched here. An item that another
+ * component renders itself is not in `children`, and the item throws.
  */
 const getStepValues = (children: React.ReactNode): string[] =>
   React.Children.toArray(children).flatMap((child) => {
@@ -86,11 +87,9 @@ const getStepValues = (children: React.ReactNode): string[] =>
       return [];
     }
 
-    if (child.type === React.Fragment) {
-      return getStepValues(child.props.children);
-    }
-
-    return child.type === Item ? [child.props.value] : [];
+    return child.type === Item
+      ? [child.props.value]
+      : getStepValues(child.props.children);
   });
 
 const StepperRender = (
