@@ -110,6 +110,7 @@ export default {
   'With preselected item': 'Com item pré-selecionado',
   'With Placeholder': 'Com placeholder',
   'Option': 'Opção',
+  'Select an option': 'Selecione uma opção',
 
   /**
    * Switcher
@@ -211,10 +212,57 @@ export default {
   'Tabs automation content':
     'Gatilhos e bots que movem leads e criam tarefas automaticamente.',
 
+  'Search': 'Pesquisar',
+  'Bot': 'Bot',
+  'Currency': 'Moeda',
+  "Couldn't load data.": 'Não foi possível carregar os dados.',
+  'No bot selected': 'Nenhum bot selecionado',
+  'No options found': 'Nenhuma opção encontrada',
+  'Try again': 'Tentar novamente',
+  'Long currency query': 'Moeda utilizada para transferências internacionais',
+  'Leads': 'Leads',
+  'Date': 'Data',
+  'Stage': 'Etapa',
+  'Source': 'Fonte',
+  'Contact': 'Contato',
+  'Contact name': 'Nome do contato',
+  'Phone': 'Telefone',
+  'Email': 'E-mail',
+  'Company': 'Empresa',
+  'Company name': 'Nome da empresa',
+  'Website': 'Site',
+  'Address': 'Endereço',
+  'Products': 'Produtos',
+  'Product name': 'Nome do produto',
+  'Price': 'Preço',
+  'Quantity': 'Quantidade',
+  'Customers': 'Clientes',
+  'Next purchase': 'Próxima compra',
+  'Purchase amount': 'Valor da compra',
+  'Field': 'Campo',
+  'No field selected': 'Nenhum campo selecionado',
+  'Long group title': 'Campos do contato vinculado ao lead',
+  'Groups': 'Grupos',
+  'Sticky Group Titles': 'Títulos de grupo fixos',
+  'Stacked Group Titles': 'Títulos de grupo empilhados',
+  'Groups Without Search': 'Grupos sem pesquisa',
+  'Option Before Groups': 'Opção antes dos grupos',
+  'Long Group Titles': 'Títulos de grupo longos',
+
   /**
    * ScrollArea
    */
   'Long text': 'Texto longo',
+
+  /**
+   * Suggest
+   */
+  'Create company': 'Criar empresa',
+  'Failed to load options': 'Não foi possível carregar as opções.',
+  'With Inline Input': 'Com campo em linha',
+  'Autocomplete And Highlight': 'Preenchimento automático e destaque',
+  'Server Search': 'Pesquisa no servidor',
+  'Create Option': 'Criar opção',
 
   /**
    * ForkGroup

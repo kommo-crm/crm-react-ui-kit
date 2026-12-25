@@ -1,0 +1,52 @@
+/**
+ * Lies over the input: its background is not transparent.
+ */
+.completion {
+  position: absolute;
+
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+
+  overflow: hidden;
+  box-sizing: border-box;
+
+  color: var(--crm-ui-kit-suggest-autocomplete-color);
+  white-space: pre;
+
+  pointer-events: none;
+}
+
+/**
+ * Takes no width and only gives the baseline to the text.
+ */
+.strut {
+  flex: none;
+  box-sizing: border-box;
+
+  visibility: hidden;
+
+  font: inherit;
+}
+
+/**
+ * The margins keep a high line from moving the strut.
+ */
+.text {
+  flex: none;
+  padding: 0;
+  margin: -1em 0;
+
+  font: inherit;
+  color: inherit;
+}
+
+.typed {
+  display: inline;
+  padding: 0;
+  margin: 0;
+
+  visibility: hidden;
+
+  font: inherit;
+}

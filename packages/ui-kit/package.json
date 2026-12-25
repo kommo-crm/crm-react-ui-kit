@@ -13,6 +13,7 @@
       "import": "./dist/index.js"
     },
     "./ForkGroup": "./dist/components/ForkGroup/index.js",
+    "./Suggest": "./dist/components/Suggest/index.js",
     "./ScrollArea": "./dist/components/ScrollArea/index.js",
     "./Grid": "./dist/components/Grid/index.js",
     "./AspectRatio": "./dist/components/AspectRatio/index.js",
@@ -78,6 +79,9 @@
     "*": {
       "ForkGroup": [
         "./dist/components/ForkGroup/index.d.ts"
+      ],
+      "Suggest": [
+        "./dist/components/Suggest/index.d.ts"
       ],
       "ScrollArea": [
         "./dist/components/ScrollArea/index.d.ts"
@@ -236,6 +240,7 @@
     "vite-plugin-svgr": "4.2.0"
   },
   "dependencies": {
+    "@floating-ui/react-dom": "2.1.5",
     "@kommo-crm/react-hooks": "1.2.1",
     "@radix-ui/react-aspect-ratio": "1.1.7",
     "@radix-ui/react-dropdown-menu": "2.1.15",

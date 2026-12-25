@@ -110,6 +110,7 @@ export default {
   'With preselected item': 'Con ítem preseleccionado',
   'With Placeholder': 'Con placeholder',
   'Option': 'Opción',
+  'Select an option': 'Selecciona una opción',
 
   /**
    * Switcher
@@ -211,10 +212,57 @@ export default {
   'Tabs automation content':
     'Disparadores y bots que mueven leads y crean tareas automáticamente.',
 
+  'Search': 'Buscar',
+  'Bot': 'Bot',
+  'Currency': 'Moneda',
+  "Couldn't load data.": 'No se pudieron cargar los datos.',
+  'No bot selected': 'Ningún bot seleccionado',
+  'No options found': 'No se encontraron opciones',
+  'Try again': 'Volver a intentar',
+  'Long currency query': 'Moneda utilizada para transferencias internacionales',
+  'Leads': 'Leads',
+  'Date': 'Fecha',
+  'Stage': 'Etapa',
+  'Source': 'Fuente',
+  'Contact': 'Contacto',
+  'Contact name': 'Nombre del contacto',
+  'Phone': 'Teléfono',
+  'Email': 'Correo electrónico',
+  'Company': 'Empresa',
+  'Company name': 'Nombre de la empresa',
+  'Website': 'Sitio web',
+  'Address': 'Dirección',
+  'Products': 'Productos',
+  'Product name': 'Nombre del producto',
+  'Price': 'Precio',
+  'Quantity': 'Cantidad',
+  'Customers': 'Clientes',
+  'Next purchase': 'Próxima compra',
+  'Purchase amount': 'Importe de la compra',
+  'Field': 'Campo',
+  'No field selected': 'Ningún campo seleccionado',
+  'Long group title': 'Campos del contacto vinculado al lead',
+  'Groups': 'Grupos',
+  'Sticky Group Titles': 'Títulos de grupo fijos',
+  'Stacked Group Titles': 'Títulos de grupo apilados',
+  'Groups Without Search': 'Grupos sin búsqueda',
+  'Option Before Groups': 'Opción antes de los grupos',
+  'Long Group Titles': 'Títulos de grupo largos',
+
   /**
    * ScrollArea
    */
   'Long text': 'Texto largo',
+
+  /**
+   * Suggest
+   */
+  'Create company': 'Crear empresa',
+  'Failed to load options': 'No se pudieron cargar las opciones.',
+  'With Inline Input': 'Con campo en línea',
+  'Autocomplete And Highlight': 'Autocompletado y resaltado',
+  'Server Search': 'Búsqueda en el servidor',
+  'Create Option': 'Crear opción',
 
   /**
    * ForkGroup
