@@ -5,5 +5,5 @@
   place-items: center;
   width: var(--crm-ui-kit-fork-group-icon-size);
   height: var(--crm-ui-kit-fork-group-icon-size);
-  margin-inline-end: var(--crm-ui-kit-fork-group-item-icon-spacing);
+  margin-inline-end: var(--crm-ui-kit-fork-group-icon-spacing);
 }

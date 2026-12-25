@@ -1,9 +1,8 @@
 .title {
-  display: flex;
   grid-column: 2;
-  align-items: flex-start;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--crm-ui-kit-fork-group-title-badge-spacing);
   font-weight: var(--crm-ui-kit-fork-group-title-font-weight);
+}
+
+.title ~ * {
+  margin-top: var(--crm-ui-kit-fork-group-description-spacing);
 }
