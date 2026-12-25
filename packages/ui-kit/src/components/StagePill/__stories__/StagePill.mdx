@@ -1,0 +1,28 @@
+import { Title, Meta, Canvas, Controls, ArgTypes } from '@storybook/blocks';
+import { CodeBlock } from '@storybook-utils/components';
+import * as StagePillStories from './StagePill.stories';
+import { StagePill } from '..';
+import { i18n } from '@i18n';
+import ReactMarkdown from 'react-markdown';
+
+<Meta of={StagePillStories} />
+
+<Title>StagePill</Title>
+
+<Canvas of={StagePillStories.Default} />
+
+<ReactMarkdown>{'## ' + i18n.t('Usage')}</ReactMarkdown>
+
+<CodeBlock of={StagePillStories.Default} />
+
+<ReactMarkdown>{'## ' + i18n.t('Props')}</ReactMarkdown>
+
+<Controls exclude={['pipeline', 'stage', 'stageColor']} />
+
+## StagePill.Pipeline
+
+<ArgTypes of={StagePill.Pipeline} />
+
+## StagePill.Stage
+
+<ArgTypes of={StagePill.Stage} />

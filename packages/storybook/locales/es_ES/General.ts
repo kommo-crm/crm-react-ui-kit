@@ -29,6 +29,7 @@ export default {
   'Directions': 'Direcciones',
   'Modes': 'Modos',
   'Vertical Menu': 'Menú vertical',
+  'Stage Colors': 'Colores de etapas',
   'Type': 'Tipo',
 
   /**
@@ -210,6 +211,26 @@ export default {
     'Gestiona usuarios, grupos y permisos de acceso. Invita a tu equipo y controla qué pueden ver y editar.',
   'Tabs automation content':
     'Disparadores y bots que mueven leads y crean tareas automáticamente.',
+
+  /**
+   * StagePill
+   */
+  'Sales': 'Ventas',
+  'Customer onboarding and support': 'Incorporación y atención de clientes',
+  'Waiting for the contract to be signed': 'Esperando la firma del contrato',
+  'New': 'Nuevo',
+
+  /**
+   * ColorPill
+   */
+  'ColorPill': 'ColorPill',
+  'Contract discussion': 'Discusión del contrato',
+  'Initial contact': 'Contacto inicial',
+  'Closed - won': 'Cerrado - ganado',
+  'Paid': 'Pagado',
+  'Draft': 'Borrador',
+  'Rejected': 'Rechazado',
+  'Possible duplicate': 'Posible duplicado',
 
   /**
    * ScrollArea
