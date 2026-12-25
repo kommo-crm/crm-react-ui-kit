@@ -1,0 +1,47 @@
+.item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  align-items: start;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: calc(
+    var(--crm-ui-kit-fork-group-item-padding) -
+      var(--crm-ui-kit-fork-group-item-border-width)
+  );
+  appearance: none;
+  border-width: var(--crm-ui-kit-fork-group-item-border-width);
+  border-style: solid;
+  border-color: var(--crm-ui-kit-fork-group-item-border-color);
+  border-radius: var(--crm-ui-kit-fork-group-item-border-radius);
+  background-color: var(--crm-ui-kit-fork-group-item-background-color);
+  color: var(--crm-ui-kit-fork-group-item-color);
+  font-family: var(--crm-ui-kit-fork-group-item-font);
+  font-size: var(--crm-ui-kit-fork-group-item-font-size);
+  line-height: var(--crm-ui-kit-fork-group-item-line-height);
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .item:where(:enabled):hover {
+    border-color: var(--crm-ui-kit-fork-group-item-selected-border-color);
+  }
+}
+.touched:where(:enabled),
+.item:where(:enabled):active {
+  border-color: var(--crm-ui-kit-fork-group-item-selected-border-color);
+}
+.item:focus-visible {
+  outline-color: var(--crm-ui-kit-fork-group-item-focus-visible-outline-color);
+  outline-width: var(--crm-ui-kit-fork-group-item-focus-visible-outline-width);
+  outline-style: var(--crm-ui-kit-fork-group-item-focus-visible-outline-style);
+  outline-offset: var(
+    --crm-ui-kit-fork-group-item-focus-visible-outline-offset
+  );
+}
+.item:disabled {
+  opacity: var(--crm-ui-kit-fork-group-item-disabled-opacity);
+  cursor: default;
+}
