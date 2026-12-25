@@ -1,4 +1,30 @@
 export default {
+  'Choose a travel date': 'Choose a travel date',
+  'datepicker-trigger-as-child':
+    'Uses one focusable child that forwards its props and ref. By default, the trigger renders a button.',
+  'datepicker-button-children':
+    'Content of the field, typically `DatePicker.Icon` and `DatePicker.Value`.',
+  'datepicker-icon-children': 'Icon to show instead of the calendar icon.',
+  'datepicker-value-children':
+    'Text to show instead of the formatted selection.',
+  'datepicker-value-format':
+    'Display format for the selected date and both endpoints of a range. Selection values stay in YYYY-MM-DD format.',
+  'datepicker-content-label': 'Accessible name of the dialog.',
+  'datepicker-content-children':
+    'Dialog content, typically `DatePicker.Calendar`.',
+  'datepicker-calendar-caption':
+    'Shows the month and year or just the month. The accessible name of the grid includes the year in both formats.',
+  'datepicker-calendar-default-visible-date':
+    'Day to open on while nothing is selected, in YYYY-MM-DD format. Sets the visible month and the day that takes focus, without selecting it. A popup reads it on every opening.',
+  'datepicker-calendar-on-visible-month-change':
+    'Reports the month on screen in YYYY-MM format. Runs when the calendar mounts, for a popup on every opening, and whenever another month is shown.',
+  'Today': 'Today',
+  'Date range': 'Date range',
+  'Travel calendar': 'Travel calendar',
+  'Reschedule meeting': 'Reschedule meeting',
+  'Choose a meeting date': 'Choose a meeting date',
+  'Date format': 'Date format',
+  'Travel date': 'Travel date',
   /**
    * Used in sidebar
    */
@@ -37,6 +63,7 @@ export default {
   'Design tokens': 'Design tokens',
   'Numeric values': 'Numeric values',
   'Name': 'Name',
+  'Description': 'Description',
   'Value': 'Value',
   'Props': 'Props',
   'Parameters': 'Parameters',

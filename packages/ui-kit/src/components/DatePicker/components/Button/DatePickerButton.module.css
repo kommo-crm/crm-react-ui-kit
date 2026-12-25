@@ -1,0 +1,20 @@
+.button {
+  display: flex;
+  box-sizing: border-box;
+  align-items: flex-start;
+  width: var(--crm-ui-kit-date-picker-button-width);
+  height: var(--crm-ui-kit-date-picker-button-height);
+  gap: var(--crm-ui-kit-date-picker-button-spacing);
+  padding: var(--crm-ui-kit-date-picker-button-padding);
+  border-style: solid;
+  border-color: var(--crm-ui-kit-date-picker-button-border-color);
+  border-width: var(--crm-ui-kit-date-picker-button-border-width);
+  border-radius: var(--crm-ui-kit-date-picker-button-border-radius);
+  text-align: start;
+  font: inherit;
+  font-size: var(--crm-ui-kit-date-picker-button-font-size);
+  line-height: var(--crm-ui-kit-date-picker-button-line-height);
+  color: var(--crm-ui-kit-date-picker-button-color);
+  cursor: pointer;
+  background-color: var(--crm-ui-kit-date-picker-button-background-color);
+}

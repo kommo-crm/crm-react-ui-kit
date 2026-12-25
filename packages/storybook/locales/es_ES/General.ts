@@ -1,4 +1,31 @@
 export default {
+  'Choose a travel date': 'Seleccionar una fecha de viaje',
+  'datepicker-trigger-as-child':
+    'Usa un único hijo que admite el foco y reenvía sus props y su ref. Por defecto, el disparador se muestra como un botón.',
+  'datepicker-button-children':
+    'Contenido del campo, habitualmente `DatePicker.Icon` y `DatePicker.Value`.',
+  'datepicker-icon-children':
+    'Icono que se muestra en lugar del icono de calendario.',
+  'datepicker-value-children':
+    'Texto que se muestra en lugar de la selección con formato.',
+  'datepicker-value-format':
+    'Formato de visualización de la fecha seleccionada y de ambos extremos de un intervalo. Los valores de selección mantienen el formato YYYY-MM-DD.',
+  'datepicker-content-label': 'Nombre accesible del diálogo.',
+  'datepicker-content-children':
+    'Contenido del diálogo, habitualmente `DatePicker.Calendar`.',
+  'datepicker-calendar-caption':
+    'Muestra el mes y el año o solo el mes. El nombre accesible de la cuadrícula incluye el año en ambos formatos.',
+  'datepicker-calendar-default-visible-date':
+    'Día en el que se abre el calendario mientras no hay nada seleccionado, en formato YYYY-MM-DD. Define el mes visible y el día que recibe el foco, sin seleccionarlo. La ventana emergente lo lee en cada apertura.',
+  'datepicker-calendar-on-visible-month-change':
+    'Informa del mes visible en formato YYYY-MM. Se llama al montar el calendario, en una ventana emergente en cada apertura, y cada vez que se muestra otro mes.',
+  'Today': 'Hoy',
+  'Date range': 'Intervalo de fechas',
+  'Travel calendar': 'Calendario del viaje',
+  'Reschedule meeting': 'Reprogramar la reunión',
+  'Choose a meeting date': 'Elige la fecha de la reunión',
+  'Date format': 'Formato de fecha',
+  'Travel date': 'Fecha del viaje',
   /**
    * Used in sidebar
    */
@@ -37,6 +64,7 @@ export default {
   'Design tokens': 'Tokens de diseño',
   'Numeric values': 'Valores numéricos',
   'Name': 'Nombre',
+  'Description': 'Descripción',
   'Value': 'Valor',
   'Props': 'Propiedades',
   'Parameters': 'Parámetros',

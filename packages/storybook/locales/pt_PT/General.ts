@@ -1,4 +1,30 @@
 export default {
+  'Choose a travel date': 'Selecionar uma data de viagem',
+  'datepicker-trigger-as-child':
+    'Usa um único filho que recebe o foco e encaminha as props e a ref. Por predefinição, o acionador é apresentado como um botão.',
+  'datepicker-button-children':
+    'Conteúdo do campo, normalmente `DatePicker.Icon` e `DatePicker.Value`.',
+  'datepicker-icon-children':
+    'Ícone apresentado em vez do ícone de calendário.',
+  'datepicker-value-children': 'Texto apresentado em vez da seleção formatada.',
+  'datepicker-value-format':
+    'Formato de apresentação da data selecionada e de ambas as datas de um intervalo. Os valores da seleção mantêm o formato YYYY-MM-DD.',
+  'datepicker-content-label': 'Nome acessível da caixa de diálogo.',
+  'datepicker-content-children':
+    'Conteúdo da caixa de diálogo, normalmente `DatePicker.Calendar`.',
+  'datepicker-calendar-caption':
+    'Apresenta o mês e o ano ou apenas o mês. O nome acessível da grelha inclui o ano em ambos os formatos.',
+  'datepicker-calendar-default-visible-date':
+    'Dia em que o calendário abre enquanto nada está selecionado, no formato YYYY-MM-DD. Define o mês visível e o dia que recebe o foco, sem o selecionar. A janela pop-up lê-o em cada abertura.',
+  'datepicker-calendar-on-visible-month-change':
+    'Indica o mês visível no formato YYYY-MM. É chamada quando o calendário é montado, numa janela pop-up em cada abertura, e sempre que é apresentado outro mês.',
+  'Today': 'Hoje',
+  'Date range': 'Intervalo de datas',
+  'Travel calendar': 'Calendário da viagem',
+  'Reschedule meeting': 'Reagendar a reunião',
+  'Choose a meeting date': 'Escolha a data da reunião',
+  'Date format': 'Formato da data',
+  'Travel date': 'Data da viagem',
   /**
    * Used in sidebar
    */
@@ -37,6 +63,7 @@ export default {
   'Design tokens': 'Tokens de design',
   'Numeric values': 'Valores numéricos',
   'Name': 'Nome',
+  'Description': 'Descrição',
   'Value': 'Valor',
   'Props': 'Propriedades',
   'Parameters': 'Parâmetros',
