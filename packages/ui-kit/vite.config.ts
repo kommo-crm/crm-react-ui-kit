@@ -26,7 +26,12 @@ export default defineConfig({
       formats: ['es'],
     },
     rollupOptions: {
-      external: ['react', 'react/jsx-runtime', 'react-dom'],
+      external: [
+        'react',
+        'react/jsx-runtime',
+        'react-dom',
+        /^@kommo-crm\/page-layers\//,
+      ],
       input: {
         ...Object.fromEntries(
           glob

@@ -122,6 +122,10 @@ export default defineConfig({
         alias: {
           '@ui-kit': path.resolve(__dirname, './src'),
           '@storybook-utils': path.resolve(__dirname, '../storybook/storybook'),
+          '@kommo-crm/page-layers': path.resolve(
+            __dirname,
+            '../page-layers/src'
+          ),
         },
       },
     },

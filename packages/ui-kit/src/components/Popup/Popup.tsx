@@ -2,6 +2,7 @@ import React, { type KeyboardEvent, forwardRef, useMemo, useRef } from 'react';
 import { flushSync } from 'react-dom';
 
 import { Portal } from '@ui-kit/components/Portal';
+import { usePageLayer } from '@ui-kit/hooks/usePageLayer';
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
 import { mergeRefs } from '@ui-kit/lib/utils';
 
@@ -42,6 +43,8 @@ const Panel = forwardRef<
   const markInsideClick = useOutsideClose(surface, anchor, () =>
     onRequestClose('outside')
   );
+
+  usePageLayer({ ref: surface, isOpen: true });
 
   /**
    * Escape is marked handled, so a parent panel skips it. A control of the

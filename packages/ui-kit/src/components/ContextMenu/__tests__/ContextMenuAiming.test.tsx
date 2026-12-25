@@ -3,6 +3,11 @@ import { render, screen, act, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
+import {
+  addSibling,
+  type SiblingHandle,
+} from '@kommo-crm/page-layers/Siblings';
+
 import { Text, TextInheritColorTheme } from '@ui-kit/components/Text';
 
 import { ContextMenuMode } from '../ContextMenu.enums';
@@ -112,6 +117,30 @@ const renderMenu = () =>
     </ContextMenu.Root>
   );
 
+const HoverMenu = ({
+  name,
+  onOpen,
+}: {
+  name: string;
+  onOpen?: (isOpen: boolean) => void;
+}) => (
+  <ContextMenu.Root mode={ContextMenuMode.HOVER} onOpen={onOpen}>
+    <ContextMenu.Trigger>{`${name} trigger`}</ContextMenu.Trigger>
+
+    <ContextMenu.Portal>
+      <ContextMenu.Content disableAutoPositioning data-testid={name}>
+        <ContextMenu.Item>
+          <Text theme={TextInheritColorTheme} size="l">
+            {`${name} item`}
+          </Text>
+        </ContextMenu.Item>
+      </ContextMenu.Content>
+    </ContextMenu.Portal>
+  </ContextMenu.Root>
+);
+
+const getTrigger = (name: string) => screen.getByText(`${name} trigger`);
+
 /**
  * Makes `:hover` observable in jsdom: the document reports a hovered element,
  * while no menu element matches `:hover` - the cursor is outside of the menu.
@@ -214,5 +243,154 @@ describe('ContextMenu aiming', () => {
     });
 
     expect(screen.getByTestId(SUB_CONTENT)).toBeInTheDocument();
+  });
+
+  describe('Several menus', () => {
+    let sibling: SiblingHandle | undefined;
+
+    afterEach(() => {
+      sibling?.remove();
+      sibling = undefined;
+    });
+
+    /**
+     * Opens the first menu and moves the cursor toward it over the trigger of
+     * the second one.
+     */
+    const hoverSecondOnTheWayToFirst = async () => {
+      const user = userEvent.setup();
+
+      await user.hover(getTrigger('First'));
+
+      expect(await screen.findByTestId('First')).toBeInTheDocument();
+      expect(mockAimingControllers).toHaveLength(1);
+
+      const [{ setAiming }] = mockAimingControllers;
+
+      act(() => setAiming(true));
+
+      await user.hover(getTrigger('Second'));
+
+      return { user, setAiming };
+    };
+
+    it('Opens when the cursor stops on its way to another menu', async () => {
+      render(
+        <>
+          <HoverMenu name="First" />
+          <HoverMenu name="Second" />
+        </>
+      );
+
+      const { setAiming } = await hoverSecondOnTheWayToFirst();
+
+      expect(screen.getByTestId('First')).toBeInTheDocument();
+      expect(screen.queryByTestId('Second')).not.toBeInTheDocument();
+
+      /**
+       * The opened menu is positioned asynchronously.
+       */
+      await act(async () => setAiming(false));
+
+      expect(screen.getByTestId('Second')).toBeInTheDocument();
+      expect(screen.queryByTestId('First')).not.toBeInTheDocument();
+    });
+
+    it('Does not open when the cursor only passes its trigger', async () => {
+      const onOpen = jest.fn();
+
+      render(
+        <>
+          <HoverMenu name="First" />
+          <HoverMenu name="Second" onOpen={onOpen} />
+        </>
+      );
+
+      const { user, setAiming } = await hoverSecondOnTheWayToFirst();
+
+      await user.hover(screen.getByTestId('First'));
+
+      act(() => setAiming(false));
+
+      expect(screen.getByTestId('First')).toBeInTheDocument();
+      expect(onOpen).not.toHaveBeenCalled();
+    });
+
+    it('Does not open after the unmount', async () => {
+      const onOpen = jest.fn();
+
+      const renderPage = (hasSecond: boolean) => (
+        <>
+          <HoverMenu name="First" />
+          {hasSecond && <HoverMenu name="Second" onOpen={onOpen} />}
+        </>
+      );
+
+      const { rerender } = render(renderPage(true));
+
+      const { setAiming } = await hoverSecondOnTheWayToFirst();
+
+      rerender(renderPage(false));
+
+      act(() => setAiming(false));
+
+      expect(onOpen).not.toHaveBeenCalled();
+    });
+
+    it('Is closed by an opened sibling even while the cursor is on its way to it', async () => {
+      const user = userEvent.setup();
+
+      render(<HoverMenu name="First" />);
+
+      await user.hover(getTrigger('First'));
+
+      expect(await screen.findByTestId('First')).toBeInTheDocument();
+
+      const [{ setAiming }] = mockAimingControllers;
+
+      act(() => setAiming(true));
+
+      act(() => {
+        sibling = addSibling({ opener: null, onSiblingOpen: jest.fn() });
+      });
+
+      expect(screen.queryByTestId('First')).not.toBeInTheDocument();
+
+      act(() => setAiming(false));
+
+      expect(screen.queryByTestId('First')).not.toBeInTheDocument();
+    });
+
+    it('Does not reopen after an item click when the cursor stops', async () => {
+      const onOpen = jest.fn();
+
+      render(
+        <>
+          <HoverMenu name="First" onOpen={onOpen} />
+          <HoverMenu name="Second" />
+        </>
+      );
+
+      const user = userEvent.setup();
+
+      await user.hover(getTrigger('First'));
+      await user.click(await screen.findByText('First item'));
+
+      await waitFor(() => {
+        expect(screen.queryByTestId('First')).not.toBeInTheDocument();
+      });
+
+      await user.hover(getTrigger('Second'));
+
+      expect(await screen.findByTestId('Second')).toBeInTheDocument();
+
+      const [{ setAiming }] = mockAimingControllers;
+
+      act(() => setAiming(true));
+      act(() => setAiming(false));
+
+      expect(screen.getByTestId('Second')).toBeInTheDocument();
+      expect(onOpen.mock.calls).toEqual([[true], [false]]);
+    });
   });
 });

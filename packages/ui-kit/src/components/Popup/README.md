@@ -59,11 +59,11 @@ Popup closes the same way as the list of `Select`. The owner receives `onRequest
 
 - **Click outside.** `useOnOutsideClick` from `@kommo-crm/react-hooks` passes the click to the panel that opened last, so a click outside two nested panels closes the inner one. A click on the trigger belongs to the trigger. A press that starts inside the panel and ends outside leaves it open. Focus stays with the clicked control.
 - **Escape.** The panel handles the key while focus is inside it, including after a click on its plain text. Escape on the trigger does nothing, so move focus into the panel on opening. The panel skips an event with `defaultPrevented` and marks the one it handles, so a control of the panel or a nested panel closes first.
+- **Modal around the trigger.** An open panel is a layer of `@kommo-crm/page-layers`, so Escape and a click on the backdrop close the panel first and the modal of the kit stays open.
 - **Focus.** When the owner closes Popup synchronously on Escape, focus returns to the connected trigger unless the owner moved it elsewhere. The owner handles focus after a deferred close, selection or removal of the trigger. Popup allows Tab to leave and leaves page scrolling to the host.
 
 Known limitations, the same as in `Select`:
 
-- A modal around the trigger is not aware of the panel. If it listens for Escape on the document and for clicks on its backdrop, the same action closes the panel and the modal.
 - A click on the `<label>` of the trigger counts as a click outside. The panel closes, and the click that the label passes to the trigger opens it again.
 - A held Escape closes nested panels one after another.
 - Clicks are tracked in the main document. A panel whose trigger is inside an iframe does not close on a click outside it in that iframe.

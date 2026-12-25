@@ -9,6 +9,12 @@ import {
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
+import { addLayer } from '@kommo-crm/page-layers/LayerStack';
+import {
+  addSibling,
+  type SiblingHandle,
+} from '@kommo-crm/page-layers/Siblings';
+
 import ContextMenuCheckIcon from '@storybook-utils/icons/check.svg';
 import ContextMenuTriggerIcon from '@storybook-utils/icons/trigger.svg';
 
@@ -23,7 +29,6 @@ import {
 } from '..';
 import { ContextMenuSubRootProps } from '../components/SubRoot/SubRoot.props';
 import { SubProps } from '../components/Sub';
-import { contextMenuBus } from '../hooks/useContextMenu/utils';
 
 const DATA_ROOT_TEST_ID = 'ContextMenuRoot';
 const DATA_ITEM_TEST_ID = 'ContextMenuItem';
@@ -47,6 +52,19 @@ const SUBMENU_THEME: ContextMenuThemeType = {
   ...ContextMenuPrimaryTheme,
   '--crm-ui-kit-context-menu-item-padding': '2px 4px',
 };
+
+const anotherMenus: SiblingHandle[] = [];
+
+/**
+ * A menu of another build of the kit: only the siblings are shared with it.
+ */
+const openAnotherMenu = () => {
+  anotherMenus.push(addSibling({ opener: null, onSiblingOpen: jest.fn() }));
+};
+
+afterEach(() => {
+  anotherMenus.splice(0).forEach((menu) => menu.remove());
+});
 
 const getThemeClassName = (element: HTMLElement) =>
   Array.from(element.classList).find((className) =>
@@ -438,6 +456,74 @@ describe('ContextMenu', () => {
 
       expect(trigger).not.toHaveAttribute('data-highlighted');
     });
+  });
+
+  describe('Menu inside a menu', () => {
+    it('should keep both menus open', async () => {
+      render(
+        <ContextMenu.Root mode={ContextMenuMode.CLICK}>
+          <ContextMenu.Trigger>outer trigger</ContextMenu.Trigger>
+          <ContextMenu.Portal>
+            <ContextMenu.Content>
+              <ContextMenu.Root mode={ContextMenuMode.CLICK}>
+                <ContextMenu.Trigger>inner trigger</ContextMenu.Trigger>
+                <ContextMenu.Portal>
+                  <ContextMenu.Content>
+                    <ContextMenu.Item>inner item</ContextMenu.Item>
+                  </ContextMenu.Content>
+                </ContextMenu.Portal>
+              </ContextMenu.Root>
+            </ContextMenu.Content>
+          </ContextMenu.Portal>
+        </ContextMenu.Root>
+      );
+
+      /**
+       * The menu takes the pointer only after it is positioned, and there is no
+       * layout here.
+       */
+      const user = userEvent.setup({ pointerEventsCheck: 0 });
+
+      await user.click(screen.getByText('outer trigger'));
+      await user.click(await screen.findByText('inner trigger'));
+
+      expect(await screen.findByText('inner item')).toBeInTheDocument();
+      expect(screen.getByText('inner trigger')).toBeInTheDocument();
+    });
+  });
+
+  describe('Window below', () => {
+    it('should not be the top layer while the menu is open', async () => {
+      const layer = addLayer(document.body);
+
+      await renderContextMenu();
+      expect(layer.isTopLayer()).toBe(true);
+
+      await userEvent.click(screen.getByTestId(DATA_TRIGGER_TEST_ID));
+      expect(layer.isTopLayer()).toBe(false);
+
+      await userEvent.keyboard('{Escape}');
+      expect(layer.isTopLayer()).toBe(true);
+
+      layer.remove();
+    });
+
+    it.each([ContextMenuMode.CLICK, ContextMenuMode.HOVER])(
+      'should get Escape from the trigger of a closed menu in %s mode',
+      async (mode) => {
+        const handleKeyDown = jest.fn();
+
+        await renderContextMenu({ rootProps: { mode } });
+        await userEvent.tab();
+        expect(screen.getByTestId(DATA_TRIGGER_TEST_ID)).toHaveFocus();
+
+        document.addEventListener('keydown', handleKeyDown);
+        await userEvent.keyboard('{Escape}');
+
+        expect(handleKeyDown).toHaveBeenCalledTimes(1);
+        document.removeEventListener('keydown', handleKeyDown);
+      }
+    );
   });
 
   describe('Item data attributes', () => {
@@ -2023,6 +2109,47 @@ describe('ContextMenu', () => {
       expect(screen.getByTestId(DATA_CONTENT_TEST_ID)).toBeInTheDocument();
     });
 
+    it('Opened by the isOpen prop asks another controlled menu to close', () => {
+      const onFirstOpen = jest.fn();
+      const onSecondOpen = jest.fn();
+
+      const renderMenus = (isSecondOpen: boolean) => (
+        <>
+          <ContextMenu.Root
+            mode={ContextMenuMode.CLICK}
+            isOpen
+            onOpen={onFirstOpen}
+          >
+            <ContextMenu.Trigger>First</ContextMenu.Trigger>
+            <ContextMenu.Content disableAutoPositioning>
+              <ContextMenu.Item>First item</ContextMenu.Item>
+            </ContextMenu.Content>
+          </ContextMenu.Root>
+
+          <ContextMenu.Root
+            mode={ContextMenuMode.CLICK}
+            isOpen={isSecondOpen}
+            onOpen={onSecondOpen}
+          >
+            <ContextMenu.Trigger>Second</ContextMenu.Trigger>
+            <ContextMenu.Content disableAutoPositioning>
+              <ContextMenu.Item>Second item</ContextMenu.Item>
+            </ContextMenu.Content>
+          </ContextMenu.Root>
+        </>
+      );
+
+      const { rerender } = render(renderMenus(false));
+
+      expect(onFirstOpen).not.toHaveBeenCalled();
+
+      rerender(renderMenus(true));
+
+      expect(onFirstOpen).toHaveBeenCalledTimes(1);
+      expect(onFirstOpen).toHaveBeenCalledWith(false);
+      expect(onSecondOpen).not.toHaveBeenCalled();
+    });
+
     it('Menu mounted closed reports the close when another menu is opened', async () => {
       const onOpen = jest.fn();
 
@@ -2067,7 +2194,7 @@ describe('ContextMenu', () => {
       onOpen.mockClear();
 
       act(() => {
-        contextMenuBus.emit({ id: 'another-menu', isAiming: () => false });
+        openAnotherMenu();
       });
 
       expect(onOpen).toHaveBeenCalledWith(false);
@@ -2119,7 +2246,7 @@ describe('ContextMenu', () => {
       await renderContextMenu({ rootProps: { onOpen } });
 
       act(() => {
-        contextMenuBus.emit({ id: 'another-menu', isAiming: () => false });
+        openAnotherMenu();
       });
 
       expect(onOpen).not.toHaveBeenCalled();
@@ -2485,62 +2612,6 @@ describe('ContextMenu', () => {
         ).not.toBeInTheDocument();
       });
 
-      expect(screen.getByTestId('SecondMenuContent')).toBeInTheDocument();
-    });
-
-    it('Should not reopen first hover menu after item click when aiming stops', async () => {
-      const user = userEvent.setup();
-
-      await renderTwoContextMenus({
-        firstMenuMode: ContextMenuMode.HOVER,
-        secondMenuMode: ContextMenuMode.HOVER,
-      });
-
-      /**
-       * 1) Hover on first trigger - first menu opens (sets isHoveredRef = true)
-       */
-      await user.hover(screen.getByTestId('FirstMenuTrigger'));
-
-      await waitFor(() => {
-        expect(screen.getByTestId('FirstMenuContent')).toBeInTheDocument();
-      });
-
-      /**
-       * 2) Click item in first menu that closes root menu
-       * isHoveredRef must be reset to false in handleClose,
-       * otherwise stale isHoveredRef will cause the menu to reopen on aiming change
-       */
-      await user.click(screen.getByText('Item in First Menu'));
-
-      await waitFor(() => {
-        expect(
-          screen.queryByTestId('FirstMenuContent')
-        ).not.toBeInTheDocument();
-      });
-
-      /**
-       * 3) Hover on second trigger - second menu opens
-       */
-      await user.hover(screen.getByTestId('SecondMenuTrigger'));
-
-      await waitFor(() => {
-        expect(screen.getByTestId('SecondMenuContent')).toBeInTheDocument();
-      });
-
-      /**
-       * 4) Simulate aiming stop (in real browser, useIsAiming fires this
-       * when cursor reaches the content area). The first menu's
-       * subscribeAimingChange callback checks isHoveredRef — if it wasn't
-       * reset on close, it would call handleContentEnter and reopen the menu.
-       */
-      act(() => {
-        contextMenuBus.emitAimingChange(false);
-      });
-
-      /**
-       * 5) First menu must NOT reopen, second menu stays open
-       */
-      expect(screen.queryByTestId('FirstMenuContent')).not.toBeInTheDocument();
       expect(screen.getByTestId('SecondMenuContent')).toBeInTheDocument();
     });
   });
