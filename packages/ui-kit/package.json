@@ -12,6 +12,8 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./StagePill": "./dist/components/StagePill/index.js",
+    "./ColorPill": "./dist/components/ColorPill/index.js",
     "./Pill": "./dist/components/Pill/index.js",
     "./ForkGroup": "./dist/components/ForkGroup/index.js",
     "./ScrollArea": "./dist/components/ScrollArea/index.js",
@@ -46,6 +48,8 @@
     "./Ribbon": "./dist/components/Ribbon/index.js",
     "./Flex": "./dist/components/Flex/index.js",
     "./Skeleton": "./dist/components/Skeleton/index.js",
+    "./assets/StagePill.css": "./dist/assets/StagePill.css",
+    "./assets/ColorPill.css": "./dist/assets/ColorPill.css",
     "./assets/Pill.css": "./dist/assets/Pill.css",
     "./assets/ForkGroup.css": "./dist/assets/ForkGroup.css",
     "./assets/ScrollArea.css": "./dist/assets/ScrollArea.css",
@@ -78,6 +82,12 @@
   },
   "typesVersions": {
     "*": {
+      "StagePill": [
+        "./dist/components/StagePill/index.d.ts"
+      ],
+      "ColorPill": [
+        "./dist/components/ColorPill/index.d.ts"
+      ],
       "Pill": [
         "./dist/components/Pill/index.d.ts"
       ],

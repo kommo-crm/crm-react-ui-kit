@@ -1,0 +1,49 @@
+.stage_pill {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  height: var(--crm-ui-kit-stage-pill-height);
+  padding: var(--crm-ui-kit-stage-pill-padding);
+
+  border-width: var(--crm-ui-kit-stage-pill-border-width);
+  border-style: solid;
+  border-color: var(--crm-ui-kit-stage-pill-border-color);
+  border-radius: var(--crm-ui-kit-stage-pill-border-radius);
+  background-color: var(--crm-ui-kit-stage-pill-background-color);
+}
+
+/**
+ * The `display` above is stronger than the `hidden` rule of the browser.
+ */
+.stage_pill[hidden] {
+  display: none;
+}
+
+.stage_pill_content {
+  /**
+   * Set against a rule of the page for `span` or `*`: without the shrinking
+   * the stage sticks out of a narrow pill.
+   */
+  flex: 0 1 auto;
+  display: grid;
+  grid-auto-flow: column;
+
+  /**
+   * Long names share the width equally, a short one keeps its own. Relies on
+   * `min-width: 0` of ColorPill: without it the stage does not shrink. The
+   * stage gets no `max-width` here: ColorPill sets its own, and its stylesheet
+   * can load later.
+   */
+  grid-auto-columns: minmax(auto, max-content);
+  align-items: center;
+  gap: var(--crm-ui-kit-stage-pill-spacing);
+
+  /**
+   * Keeps the names whole next to a long text in a table or a flex row: the
+   * columns alone allow the pill to shrink to zero.
+   */
+  width: max-content;
+  min-width: 0;
+}

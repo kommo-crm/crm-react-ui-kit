@@ -1,0 +1,23 @@
+.stage_pill_pipeline {
+  min-width: 0;
+
+  font-family: var(--crm-ui-kit-stage-pill-pipeline-font), Arial, sans-serif;
+  font-size: var(--crm-ui-kit-stage-pill-pipeline-font-size);
+  font-style: normal;
+  font-weight: var(--crm-ui-kit-stage-pill-pipeline-font-weight);
+  line-height: var(--crm-ui-kit-stage-pill-pipeline-line-height);
+  color: var(--crm-ui-kit-stage-pill-pipeline-color);
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/**
+ * The pill takes its text baseline from the pipeline, and an empty pipeline has
+ * none: in a line of text the pill would sit lower than a filled one.
+ * A zero-width space gives it a baseline.
+ */
+.stage_pill_pipeline:empty::before {
+  content: '\200b';
+}
