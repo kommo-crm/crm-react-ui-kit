@@ -764,6 +764,53 @@ test.describe('Select Group Behaviour', () => {
     });
   }
 
+  for (const stickyTitles of ['single', 'stack'] as const) {
+    test(`shows the highlighted option again when the query is erased during the pause: ${stickyTitles}`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await mount(
+        <SelectGroupPlaygroundItem
+          appearance={appearance}
+          props={{
+            stickyTitles,
+            groupsCount: 4,
+            isServer: true,
+            value: 'Reply time',
+          }}
+        />
+      );
+      await waitForFrames(page);
+
+      /**
+       * The first pass keeps the value highlighted, the second one an option
+       * of the next group.
+       */
+      for (const { arrows, index } of [
+        { arrows: 0, index: 6 },
+        { arrows: 3, index: 9 },
+      ]) {
+        for (let count = 0; count < arrows; count += 1) {
+          await page.keyboard.press('ArrowDown');
+        }
+
+        const highlight = { index, state: 'visible' };
+
+        await expect.poll(() => readHighlight(page)).toEqual(highlight);
+
+        await page.keyboard.press('p');
+        await expect(getBox(page)).toHaveAttribute('aria-busy', 'true');
+        await expect(getTitles(page)).toHaveCount(0);
+        await expect(getBox(page).getByRole('option')).toHaveCount(0);
+
+        await page.keyboard.press('Backspace');
+        await expect(getBox(page)).not.toHaveAttribute('aria-busy', 'true');
+        await expect.poll(() => readHighlight(page)).toEqual(highlight);
+      }
+    });
+  }
+
   test('a screen reader gets the groups with their names', async ({
     mount,
     page,

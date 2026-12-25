@@ -46,6 +46,11 @@ export interface SelectGroupTestProps {
    */
   query?: string;
   /**
+   * Flag, the options come from a server: a query waits for the pause, which
+   * outlasts the test.
+   */
+  isServer?: boolean;
+  /**
    * State part in place of the options.
    */
   state?: 'loading' | 'error';

@@ -5,12 +5,16 @@ import {
   type ComponentPlaygroundProps,
 } from '@ui-kit/tests/e2e/ComponentPlayground';
 
+import { type SearchFilterProps } from '@ui-kit/components/Search';
 import { SelectButtonLightTheme } from '@ui-kit/components/SelectButton';
+
+import { noop } from '@ui-kit/utils';
 
 import {
   Select,
   SelectArrowTheme,
   SelectEmptyValueItemTheme,
+  type SelectFilter,
   SelectGroupTheme,
   SelectItemTheme,
   SelectListTheme,
@@ -82,6 +86,7 @@ const GroupedSelect = (props: SelectGroupTestProps) => {
     hasOptionBefore = false,
     value,
     query,
+    isServer = false,
     state,
     titles,
     width = 300,
@@ -91,6 +96,10 @@ const GroupedSelect = (props: SelectGroupTestProps) => {
   const groups = Array.from({ length: groupsCount }, (_, index) =>
     getGroup(index)
   );
+
+  const searchProps: SearchFilterProps<SelectFilter> = isServer
+    ? { onSearch: noop, filter: null, searchDelay: 60_000 }
+    : {};
 
   return (
     <div style={{ width, height: 304, margin: '0 24px' }}>
@@ -109,6 +118,7 @@ const GroupedSelect = (props: SelectGroupTestProps) => {
             <Select.Search
               theme={SelectSearchTheme}
               {...(query === undefined ? {} : { value: query })}
+              {...searchProps}
             >
               <Select.SearchIcon />
               <Select.SearchInput placeholder="Search" aria-label="Search" />
