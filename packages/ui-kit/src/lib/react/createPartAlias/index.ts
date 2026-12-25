@@ -1,0 +1,1 @@
+export { createPartAlias } from './createPartAlias';

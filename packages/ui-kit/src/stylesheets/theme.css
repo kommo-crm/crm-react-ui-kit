@@ -275,6 +275,10 @@
     --crm-ui-kit-color-pale-gray
   );
   --crm-ui-kit-palette-calendar-today-color: var(--crm-ui-kit-color-blueberry);
+
+  --crm-ui-kit-palette-modal-overlay-background-color: rgba(0, 0, 0, 0.4);
+  --crm-ui-kit-palette-modal-box-shadow: 0 2px 4px -2px rgba(16, 24, 40, 0.06),
+    0 4px 8px -2px rgba(16, 24, 40, 0.1);
 }
 
 :root[data-crm-ui-kit-theme='alternative'] {

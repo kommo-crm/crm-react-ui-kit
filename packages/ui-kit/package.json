@@ -12,6 +12,7 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./BaseModal": "./dist/components/BaseModal/index.js",
     "./CoreModal": "./dist/components/CoreModal/index.js",
     "./DatePicker": "./dist/components/DatePicker/index.js",
     "./ColorPicker": "./dist/components/ColorPicker/index.js",
@@ -54,6 +55,7 @@
     "./Ribbon": "./dist/components/Ribbon/index.js",
     "./Flex": "./dist/components/Flex/index.js",
     "./Skeleton": "./dist/components/Skeleton/index.js",
+    "./assets/BaseModal.css": "./dist/assets/BaseModal.css",
     "./assets/DatePicker.css": "./dist/assets/DatePicker.css",
     "./assets/ColorPicker.css": "./dist/assets/ColorPicker.css",
     "./assets/CheckboxesDropdown.css": "./dist/assets/CheckboxesDropdown.css",
@@ -92,6 +94,9 @@
   },
   "typesVersions": {
     "*": {
+      "BaseModal": [
+        "./dist/components/BaseModal/index.d.ts"
+      ],
       "CoreModal": [
         "./dist/components/CoreModal/index.d.ts"
       ],

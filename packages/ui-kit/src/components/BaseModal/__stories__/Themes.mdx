@@ -1,0 +1,20 @@
+import { Title, Meta } from '@storybook/blocks';
+import * as BaseModalStories from './BaseModal.stories';
+import { ThemeVisualization } from '@storybook-utils/components';
+import { BaseModalTheme } from '..';
+import { i18n } from '@i18n';
+
+<Meta title="Components/BaseModal/Themes" of={BaseModalStories} />
+
+<Title>{i18n.t('Themes')}</Title>
+
+## BaseModalTheme
+
+```jsx
+import { BaseModalTheme } from '@kommo-crm/crm-react-ui-kit/BaseModal';
+```
+
+<ThemeVisualization
+  theme={BaseModalTheme}
+  of={BaseModalStories.BaseModalThemed}
+/>

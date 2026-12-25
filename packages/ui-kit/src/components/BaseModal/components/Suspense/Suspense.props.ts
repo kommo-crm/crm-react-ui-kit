@@ -1,0 +1,28 @@
+import { type CoreModalRootProps } from '@ui-kit/components/CoreModal';
+
+import { type BaseModalThemeType } from '../../BaseModal.themes';
+
+export interface BaseModalSuspenseProps {
+  /**
+   * The same theme as of the window inside. Only the keys of the overlay and
+   * `z-index` are used.
+   */
+  'theme': BaseModalThemeType;
+  /**
+   * The same state as of the window inside. The children are not rendered
+   * until the first opening, so the code of the window is not requested.
+   */
+  'isOpen': boolean;
+  /**
+   * Called when the loading is interrupted by Escape or a click on the overlay.
+   */
+  'onOpenChange': CoreModalRootProps['onOpenChange'];
+  /**
+   * Name of the window for a screen reader while its code is loading.
+   */
+  'aria-label': string;
+  /**
+   * Window whose code is loaded with `React.lazy`.
+   */
+  'children': React.ReactNode;
+}

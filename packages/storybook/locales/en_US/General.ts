@@ -57,6 +57,7 @@ export default {
   'Vertical Menu': 'Vertical Menu',
   'Stage Colors': 'Stage Colors',
   'Type': 'Type',
+  'Long Content': 'Long Content',
 
   /**
    * Used in docs
