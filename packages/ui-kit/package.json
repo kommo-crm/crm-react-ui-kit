@@ -12,6 +12,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./PaywallModal": "./dist/components/PaywallModal/index.js",
+    "./SuccessModal": "./dist/components/SuccessModal/index.js",
+    "./ErrorModal": "./dist/components/ErrorModal/index.js",
+    "./AlertModal": "./dist/components/AlertModal/index.js",
+    "./ConfirmModal": "./dist/components/ConfirmModal/index.js",
     "./SideModal": "./dist/components/SideModal/index.js",
     "./Modal": "./dist/components/Modal/index.js",
     "./BaseModal": "./dist/components/BaseModal/index.js",
@@ -57,6 +62,9 @@
     "./Ribbon": "./dist/components/Ribbon/index.js",
     "./Flex": "./dist/components/Flex/index.js",
     "./Skeleton": "./dist/components/Skeleton/index.js",
+    "./assets/PaywallModal.css": "./dist/assets/PaywallModal.css",
+    "./assets/SuccessModal.css": "./dist/assets/SuccessModal.css",
+    "./assets/ErrorModal.css": "./dist/assets/ErrorModal.css",
     "./assets/SideModal.css": "./dist/assets/SideModal.css",
     "./assets/Modal.css": "./dist/assets/Modal.css",
     "./assets/BaseModal.css": "./dist/assets/BaseModal.css",
@@ -98,6 +106,21 @@
   },
   "typesVersions": {
     "*": {
+      "PaywallModal": [
+        "./dist/components/PaywallModal/index.d.ts"
+      ],
+      "SuccessModal": [
+        "./dist/components/SuccessModal/index.d.ts"
+      ],
+      "ErrorModal": [
+        "./dist/components/ErrorModal/index.d.ts"
+      ],
+      "AlertModal": [
+        "./dist/components/AlertModal/index.d.ts"
+      ],
+      "ConfirmModal": [
+        "./dist/components/ConfirmModal/index.d.ts"
+      ],
       "SideModal": [
         "./dist/components/SideModal/index.d.ts"
       ],

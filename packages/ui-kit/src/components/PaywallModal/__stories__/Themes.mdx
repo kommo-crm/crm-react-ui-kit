@@ -1,0 +1,31 @@
+import { Title, Meta } from '@storybook/blocks';
+import * as PaywallModalStories from './PaywallModal.stories';
+import { ThemeVisualization } from '@storybook-utils/components';
+import { PaywallModalSmallTheme, PaywallModalLargeTheme } from '..';
+import { i18n } from '@i18n';
+
+<Meta title="Components/PaywallModal/Themes" of={PaywallModalStories} />
+
+<Title>{i18n.t('Themes')}</Title>
+
+## PaywallModalSmallTheme
+
+```jsx
+import { PaywallModalSmallTheme } from '@kommo-crm/crm-react-ui-kit/PaywallModal';
+```
+
+<ThemeVisualization
+  theme={PaywallModalSmallTheme}
+  of={PaywallModalStories.PaywallModalSmall}
+/>
+
+## PaywallModalLargeTheme
+
+```jsx
+import { PaywallModalLargeTheme } from '@kommo-crm/crm-react-ui-kit/PaywallModal';
+```
+
+<ThemeVisualization
+  theme={PaywallModalLargeTheme}
+  of={PaywallModalStories.PaywallModalLarge}
+/>

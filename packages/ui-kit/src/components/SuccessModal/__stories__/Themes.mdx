@@ -1,0 +1,20 @@
+import { Title, Meta } from '@storybook/blocks';
+import * as SuccessModalStories from './SuccessModal.stories';
+import { ThemeVisualization } from '@storybook-utils/components';
+import { SuccessModalTheme } from '..';
+import { i18n } from '@i18n';
+
+<Meta title="Components/SuccessModal/Themes" of={SuccessModalStories} />
+
+<Title>{i18n.t('Themes')}</Title>
+
+## SuccessModalTheme
+
+```jsx
+import { SuccessModalTheme } from '@kommo-crm/crm-react-ui-kit/SuccessModal';
+```
+
+<ThemeVisualization
+  theme={SuccessModalTheme}
+  of={SuccessModalStories.SuccessModalThemed}
+/>

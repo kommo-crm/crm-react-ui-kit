@@ -1,0 +1,21 @@
+import { Title, Meta, Canvas, Controls } from '@storybook/blocks';
+import { CodeBlock } from '@storybook-utils/components';
+import * as ConfirmModalStories from './ConfirmModal.stories';
+import { i18n } from '@i18n';
+import ReactMarkdown from 'react-markdown';
+
+<Meta of={ConfirmModalStories} />
+
+<Title>ConfirmModal</Title>
+
+<Canvas of={ConfirmModalStories.Default} />
+
+<ReactMarkdown>{'## ' + i18n.t('Usage')}</ReactMarkdown>
+
+<CodeBlock of={ConfirmModalStories.Default} />
+
+<CodeBlock of={ConfirmModalStories.Method} />
+
+<ReactMarkdown>{'## ' + i18n.t('Props')}</ReactMarkdown>
+
+<Controls of={ConfirmModalStories.Default} />

@@ -35,6 +35,7 @@ export default {
   'Components': 'Componentes',
   'Layout': 'Layout',
   'Default': 'Padrão',
+  'Method': 'Método',
   'Sizes': 'Tamanhos',
   'Ellipsis': 'Reticências',
   'Loading': 'Carregando',
@@ -388,6 +389,19 @@ export default {
   'Scheduling': 'Agendamento',
   'Scheduling text':
     'Os clientes escolhem um horário livre na página de reservas e a reunião aparece no calendário.',
+  'Delete the pipeline?': 'Excluir o funil?',
+  'Delete the pipeline text': 'Os 24 leads irão para o arquivo.',
+  'The new menu is on': 'O novo menu está ativado',
+  'The new menu text': 'Você pode voltar ao menu clássico a qualquer momento.',
+  'Got it': 'Entendi',
+  'Something went wrong': 'Ops! Algo deu errado',
+  'Successfully submitted': 'Enviado com sucesso',
+  'Successfully submitted text': 'O bot começará em um minuto.',
+  'Go to Salesbot': 'Ir para o Salesbot',
+  'Limit reached': 'Limite atingido',
+  'Limit reached text': 'Você está usando 2 de 2 conexões disponíveis.',
+  'Go to billing': 'Ir para o faturamento',
+  'Pro plan': 'Plano Pro',
 
   /**
    * ColorPicker

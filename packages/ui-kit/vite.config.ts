@@ -30,6 +30,7 @@ export default defineConfig({
         'react',
         'react/jsx-runtime',
         'react-dom',
+        'react-dom/client',
         /^@kommo-crm\/page-layers\//,
       ],
       input: {

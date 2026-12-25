@@ -1,0 +1,14 @@
+/*
+ * The text stands in the centre of the window, so both sides leave the same
+ * room. It is enough for the icon button, which stands above the text.
+ */
+.header {
+  --crm-ui-kit-modal-header-padding-right: 8px;
+
+  padding-left: 8px;
+  text-align: center;
+}
+
+.footer_actions {
+  justify-content: center;
+}

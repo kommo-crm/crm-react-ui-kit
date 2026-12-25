@@ -1,0 +1,112 @@
+.dialog {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--crm-ui-kit-paywall-modal-min-height);
+  font-family: var(--crm-ui-kit-paywall-modal-font), Arial, sans-serif;
+  font-size: var(--crm-ui-kit-paywall-modal-font-size);
+  line-height: var(--crm-ui-kit-paywall-modal-line-height);
+}
+
+/*
+ * The media takes exactly half of the window. Percentages of the padding are
+ * counted from the overlay, the same as in `max-width` of the window, so half
+ * of the real width is `min(width, 100%) / 2`.
+ *
+ * The class changes the variable of the padding instead of the property, which
+ * BaseModal sets on the same element: the order of stylesheets doesn't matter.
+ */
+.dialog_with_aside {
+  --crm-ui-kit-paywall-modal-aside-width: calc(
+    var(--crm-ui-kit-paywall-modal-width) / 2
+  );
+  --crm-ui-kit-base-modal-padding: var(--crm-ui-kit-paywall-modal-padding)
+    calc(
+      var(--crm-ui-kit-paywall-modal-aside-width) -
+        var(--crm-ui-kit-paywall-modal-border-width) +
+        var(--crm-ui-kit-paywall-modal-padding)
+    )
+    var(--crm-ui-kit-paywall-modal-padding)
+    var(--crm-ui-kit-paywall-modal-padding);
+}
+
+/* Older browsers don't narrow the half together with the window. */
+@supports (width: min(1px, 1%)) {
+  .dialog_with_aside {
+    --crm-ui-kit-paywall-modal-aside-width: calc(
+      min(var(--crm-ui-kit-paywall-modal-width), 100%) / 2
+    );
+  }
+}
+
+/* Above the media, which comes later in the markup. */
+.ribbon {
+  z-index: 1;
+}
+
+.header {
+  min-width: 0;
+}
+
+/*
+ * The ribbon cuts the corner of the window at 86px. The title starts one
+ * padding below the top, so it has to end two paddings before the right edge.
+ */
+.header_under_ribbon {
+  padding-right: var(--crm-ui-kit-paywall-modal-padding);
+}
+
+.title {
+  margin: 0;
+  font-weight: var(--crm-ui-kit-paywall-modal-title-font-weight);
+  font-size: var(--crm-ui-kit-paywall-modal-title-font-size);
+  line-height: var(--crm-ui-kit-paywall-modal-title-line-height);
+}
+
+.description {
+  margin-top: var(--crm-ui-kit-paywall-modal-description-spacing);
+}
+
+.content {
+  margin-top: var(--crm-ui-kit-paywall-modal-content-spacing);
+}
+
+.aside {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 50%;
+  overflow: hidden;
+  border-radius: 0
+    calc(
+      var(--crm-ui-kit-paywall-modal-border-radius) -
+        var(--crm-ui-kit-paywall-modal-border-width)
+    )
+    calc(
+      var(--crm-ui-kit-paywall-modal-border-radius) -
+        var(--crm-ui-kit-paywall-modal-border-width)
+    )
+    0;
+}
+
+/* In a window with a minimum height the buttons stay at the bottom. */
+.footer {
+  margin-top: auto;
+  padding-top: var(--crm-ui-kit-paywall-modal-footer-spacing);
+}
+
+.footer_actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--crm-ui-kit-paywall-modal-actions-spacing);
+  align-items: center;
+}
+
+/*
+ * `Button` has a margin of its own after another one: `.button + .button`. The
+ * selector is deliberately stronger than that one: the distance between the
+ * buttons is set only by `gap`.
+ */
+.footer_actions.footer_actions > *:not(:first-child) {
+  margin-left: 0;
+}
