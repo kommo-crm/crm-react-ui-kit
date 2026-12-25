@@ -12,6 +12,7 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./CoreModal": "./dist/components/CoreModal/index.js",
     "./DatePicker": "./dist/components/DatePicker/index.js",
     "./ColorPicker": "./dist/components/ColorPicker/index.js",
     "./CheckboxesDropdown": "./dist/components/CheckboxesDropdown/index.js",
@@ -91,6 +92,9 @@
   },
   "typesVersions": {
     "*": {
+      "CoreModal": [
+        "./dist/components/CoreModal/index.d.ts"
+      ],
       "DatePicker": [
         "./dist/components/DatePicker/index.d.ts"
       ],

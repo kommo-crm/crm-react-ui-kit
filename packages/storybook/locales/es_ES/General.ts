@@ -368,6 +368,15 @@ export default {
   'Create Option': 'Crear opción',
 
   /**
+   * Modals
+   */
+  'Open window': 'Abrir ventana',
+  'Close': 'Cerrar',
+  'Import contacts': 'Importar contactos',
+  'Import contacts text':
+    'Sube un archivo, relaciona las columnas y comprueba el resultado.',
+
+  /**
    * ColorPicker
    */
   'Accent color': 'Color de acento',
