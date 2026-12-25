@@ -55,9 +55,10 @@ export interface SuggestContextProps {
    */
   isQuery: boolean;
   /**
-   * Flag, the spinner is shown in the field.
+   * Flag, the spinner is shown in the field: the options are loading, or
+   * the query waits for `searchDelay`.
    */
-  isLoading: boolean;
+  isSpinnerShown: boolean;
   /**
    * Flag, the options of the query have not come yet.
    */

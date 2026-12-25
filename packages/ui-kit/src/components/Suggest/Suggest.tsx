@@ -84,6 +84,14 @@ const SuggestRoot = (props: SuggestProps) => {
   const isWaiting = isLoading || isPending;
 
   /**
+   * Without a pause `appliedQuery` follows the query in the next render:
+   * the spinner would show for that render.
+   */
+  const isSpinnerShown =
+    isLoading ||
+    (isPending && isLongEnough && query !== '' && Boolean(searchDelay));
+
+  /**
    * The previous options stay in an open list until the answer comes:
    * otherwise the list would blink on each letter. A closed one opens with
    * the answer.
@@ -152,7 +160,7 @@ const SuggestRoot = (props: SuggestProps) => {
       query={query}
       filter={filter}
       isQuery={isQuery}
-      isLoading={isLoading}
+      isSpinnerShown={isSpinnerShown}
       isWaiting={isWaiting}
       isOpen={isOpen && isLongEnough}
       isShown={isShown}

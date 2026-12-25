@@ -71,7 +71,7 @@ export const useField = (
   const {
     text,
     isQuery,
-    isLoading,
+    isSpinnerShown,
     isWaiting,
     isShown,
     isAutocompleteEnabled,
@@ -313,7 +313,7 @@ export const useField = (
     }
   };
 
-  const endContent = isLoading ? (
+  const endContent = isSpinnerShown ? (
     <Spinner theme={SpinnerPrimaryTheme} />
   ) : (
     after

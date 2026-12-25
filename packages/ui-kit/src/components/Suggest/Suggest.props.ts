@@ -49,7 +49,8 @@ interface SuggestBaseProps {
   minQueryLength?: number;
   /**
    * Shows a spinner at the end of the field. The list opens when the options
-   * are loaded.
+   * are loaded. With `filter={null}` the spinner also shows while the query
+   * waits for `searchDelay`, before the request starts.
    * @default false
    */
   isLoading?: boolean;
@@ -78,6 +79,6 @@ interface SuggestBaseProps {
  * the last change; at once on the arrows and Enter, and when the query becomes
  * empty. A query shorter than `minQueryLength` is not sent. `searchDelay` has
  * no effect without `onSearch`: for a search on a server pass a pause,
- * e.g. `300`.
+ * e.g. `300`. With `filter={null}` the field shows a spinner during that pause.
  */
 export type SuggestProps = SuggestBaseProps & SearchFilterProps<SuggestFilter>;
