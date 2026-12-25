@@ -1,4 +1,4 @@
-import React, { forwardRef, useMemo } from 'react';
+import React, { forwardRef } from 'react';
 import cx from 'classnames';
 
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
@@ -7,14 +7,45 @@ import CloseIcon from '@ui-kit/icons/close.svg';
 
 import { omit } from '@ui-kit/utils';
 
-import { Button, ButtonIconSmallGhostTheme } from '../Button';
+import { Button } from '../Button';
 
 import { type CalloutProps } from './Callout.props';
-import { CalloutThemeType } from './Callout.themes';
+import {
+  type CalloutThemeType,
+  CalloutCloseButtonTheme,
+} from './Callout.themes';
 
 import s from './Callout.module.css';
 
 type D = HTMLDivElement;
+
+type CalloutThemeStyles = Omit<CalloutThemeType, 'Icon'>;
+
+/**
+ * CSS properties of each theme object, without its icon.
+ * `useThemeClassName` adds a `<style>` for every new object, so the same
+ * theme has to give the same object in every callout.
+ */
+const themeStylesCache = new WeakMap<CalloutThemeType, CalloutThemeStyles>();
+
+const getThemeStyles = (theme: CalloutThemeType) => {
+  let styles = themeStylesCache.get(theme);
+
+  if (!styles) {
+    /**
+     * Leave out keys set to `undefined`: `useThemeClassName` would write the
+     * word `undefined` as the value, and the fallback of `var()` would not apply.
+     */
+    styles = Object.fromEntries(
+      Object.entries(omit(theme, ['Icon'])).filter(
+        ([, value]) => value !== undefined
+      )
+    ) as CalloutThemeStyles;
+    themeStylesCache.set(theme, styles);
+  }
+
+  return styles;
+};
 
 export const Callout = forwardRef<D, CalloutProps>((props, ref) => {
   const {
@@ -28,10 +59,9 @@ export const Callout = forwardRef<D, CalloutProps>((props, ref) => {
 
   const { Icon } = theme;
 
-  const themeStyles = useMemo(() => omit(theme, ['Icon']), [theme]);
-
-  const themeClassName =
-    useThemeClassName<Omit<CalloutThemeType, 'Icon'>>(themeStyles);
+  const themeClassName = useThemeClassName<CalloutThemeStyles>(
+    getThemeStyles(theme)
+  );
 
   return (
     <div
@@ -47,7 +77,7 @@ export const Callout = forwardRef<D, CalloutProps>((props, ref) => {
 
       {onClose && (
         <Button
-          theme={ButtonIconSmallGhostTheme}
+          theme={CalloutCloseButtonTheme}
           className={s.closeButton}
           onClick={onClose}
         >
