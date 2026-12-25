@@ -2,6 +2,8 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
+
 import { Checkbox, CheckboxLightTheme, type CheckboxProps } from '..';
 
 import '@testing-library/jest-dom';
@@ -23,6 +25,16 @@ const renderCheckbox = (props: Partial<Omit<CheckboxProps, 'isChecked'>>) => {
 };
 
 describe('Checkbox', () => {
+  itFollowsComponentContract({
+    component: Checkbox,
+    displayName: 'Checkbox',
+    props: {
+      'theme': CheckboxLightTheme,
+      'aria-label': 'Checkbox',
+      'isDefaultChecked': false,
+    },
+  });
+
   it('should not call onChange function if disabled', async () => {
     const mockFn = renderCheckbox({ isDisabled: true });
 

@@ -1,7 +1,7 @@
 {
   "name": "@kommo-crm/crm-react-ui-kit",
   "description": "Ready-to-use React components which implements Kommo design",
-  "version": "1.29.0",
+  "version": "1.30.0",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "engines": {
@@ -13,6 +13,7 @@
       "import": "./dist/index.js"
     },
     "./DataList": "./dist/components/DataList/index.js",
+    "./ForkGroup": "./dist/components/ForkGroup/index.js",
     "./ScrollArea": "./dist/components/ScrollArea/index.js",
     "./Grid": "./dist/components/Grid/index.js",
     "./AspectRatio": "./dist/components/AspectRatio/index.js",
@@ -46,6 +47,7 @@
     "./Flex": "./dist/components/Flex/index.js",
     "./Skeleton": "./dist/components/Skeleton/index.js",
     "./assets/DataList.css": "./dist/assets/DataList.css",
+    "./assets/ForkGroup.css": "./dist/assets/ForkGroup.css",
     "./assets/ScrollArea.css": "./dist/assets/ScrollArea.css",
     "./assets/ProgressBar.css": "./dist/assets/ProgressBar.css",
     "./assets/Switcher.css": "./dist/assets/Switcher.css",
@@ -78,6 +80,9 @@
     "*": {
       "DataList": [
         "./dist/components/DataList/index.d.ts"
+      ],
+      "ForkGroup": [
+        "./dist/components/ForkGroup/index.d.ts"
       ],
       "ScrollArea": [
         "./dist/components/ScrollArea/index.d.ts"
@@ -193,12 +198,12 @@
     "prepublishOnly": "cp ../../LICENCE ./LICENCE",
     "build": "rm -rf dist && tsc -p tsconfig.build.json && vite build",
     "test": "jest --maxWorkers 2",
-    "test:e2e": "./scripts/generate_env.docker.sh && docker compose --env-file=./.env.docker up --abort-on-container-exit",
+    "test:e2e": "sh -c './scripts/generate_env.docker.sh \"$@\" && docker compose --env-file=./.env.docker up --abort-on-container-exit' --",
     "test:e2e:update-snapshots": "sh -c './scripts/generate_env.docker.sh -u \"$@\" && docker compose --env-file=./.env.docker up --abort-on-container-exit' --",
     "test:e2e:ci": "playwright test --config playwright-ct.config.ts",
     "eslint": "eslint --quiet",
-    "tslint": "tsc --noEmit -p tsconfig.build.json",
-    "lint": "concurrently --kill-others-on-fail \"yarn eslint src/\" \"yarn tslint\""
+    "tslint": "tsc --noEmit",
+    "lint": "concurrently --kill-others-on-fail \"yarn eslint src/\" \"yarn stylelint 'src/**/*.module.css'\" \"yarn tslint\""
   },
   "devDependencies": {
     "@playwright/experimental-ct-react": "1.47.0",

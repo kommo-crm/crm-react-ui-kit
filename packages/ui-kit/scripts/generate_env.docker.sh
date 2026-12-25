@@ -14,7 +14,12 @@ while [[ $# -gt 0 ]]; do
         ;;
       -g)
         shift
-        echo "GREP_FLAG=-g $1" >> .env.docker
+        # The name goes into .env.docker and a shell command as is: these characters would change it.
+        if [[ "$1" == *[\'\"\$\#\\\`[:cntrl:]]* ]]; then
+          echo "The name after -g cannot contain quotes, \$, #, a backslash, a backtick or a control character such as a line break: $1" >&2
+          exit 1
+        fi
+        echo "GREP_FLAG=-g '$1'" >> .env.docker
         ;;
   esac
   shift

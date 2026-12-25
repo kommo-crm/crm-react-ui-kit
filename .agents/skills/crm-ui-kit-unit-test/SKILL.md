@@ -253,8 +253,8 @@ Always use the self-closing form so `renderHelper({ children: 'text' })` works c
 
 The three templates above cover ~95 % of cases. Open one of these files only if the user's component has a specific behavior not covered above (e.g. ref-driven success state, `MutationObserver`-based assertions). Read exactly ONE file, not the whole directory.
 
-| Edge case                                          | File to read (one only)                                          |
-| -------------------------------------------------- | ---------------------------------------------------------------- |
+| Edge case                                          | File to read (one only)                                               |
+| -------------------------------------------------- | --------------------------------------------------------------------- |
 | Ref-driven imperative state (success animation)    | `packages/ui-kit/src/components/Button/__tests__/Button.test.tsx`     |
 | Form control with `isInvalid` + controlled toggle  | `packages/ui-kit/src/components/Checkbox/__tests__/Checkbox.test.tsx` |
 | Internal `<Name>.Label` sub-component testing      | `packages/ui-kit/src/components/Switcher/__tests__/Switcher.test.tsx` |
