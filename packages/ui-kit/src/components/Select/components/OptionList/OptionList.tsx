@@ -457,9 +457,11 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
 
   /**
    * Flag, the highlight of a new query waits for the options: they are
-   * hidden while `Select.Loading` or `Select.Error` is mounted.
+   * hidden while `Select.Loading` is shown or `Select.Error` is mounted.
    */
   const isHighlightPendingRef = useRef(false);
+
+  const wasHiddenRef = useRef(isHidden);
 
   /**
    * Flag, the query has changed and the plain options have not: the next ones
@@ -504,6 +506,10 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
    * Under `Select.Loading` the highlight waits for the options of
    * the answer: the navigation has no list to highlight in.
    *
+   * Options that show again for the same query start from the top of the
+   * scroll area. We scroll to the highlighted one: Enter would select
+   * an option out of view.
+   *
    * The options of a new query are a new list for `onLoadMore` too. The query
    * of a field that has just mounted is not: the field registers it after
    * the options rendered, and the options stay the same.
@@ -519,8 +525,10 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     lastHoveredIndexRef.current = hoveredIndex;
 
     const hadSearch = hasSearchRef.current;
+    const wasHidden = wasHiddenRef.current;
 
     hasSearchRef.current = searchState !== null;
+    wasHiddenRef.current = isHidden;
 
     if (listQueryRef.current !== listQuery) {
       listQueryRef.current = listQuery;
@@ -572,6 +580,10 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
         navigationIndex === hoveredIndex
       ) {
         onHoveredIndexChange(index);
+      }
+
+      if (wasHidden) {
+        updateListPosition(navigationIndex);
       }
 
       isAnswerPendingRef.current = false;

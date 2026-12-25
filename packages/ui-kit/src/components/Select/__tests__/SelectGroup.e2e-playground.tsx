@@ -115,7 +115,7 @@ const GroupedSelect = (props: SelectGroupTestProps) => {
               <Select.SearchClear />
             </Select.Search>
           )}
-          {state === 'loading' && <Select.Loading />}
+          <Select.Loading isLoading={state === 'loading'} />
           {state === 'error' && (
             <Select.Error theme={SelectStatusTheme}>
               Couldn&apos;t load data.
