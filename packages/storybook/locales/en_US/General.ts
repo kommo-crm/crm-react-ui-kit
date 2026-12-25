@@ -225,4 +225,12 @@ export default {
   'Choose a date on your calendar.': 'Choose a date on your calendar.',
   'Duplicate a reminder': 'Duplicate a reminder',
   'Start with an existing reminder.': 'Start with an existing reminder.',
+
+  /**
+   * Stepper
+   */
+  'Setup steps': 'Setup steps',
+  'General information': 'General information',
+  'Review team preferences': 'Review team preferences',
+  'Confirm the final details': 'Confirm the final details',
 };

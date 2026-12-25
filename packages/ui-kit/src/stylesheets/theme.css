@@ -205,6 +205,7 @@
 
   --crm-ui-kit-palette-spinner-border-color: var(--crm-ui-kit-color-blueberry);
 
+  --crm-ui-kit-palette-stepper-completed-color: var(--crm-ui-kit-color-deep-sea);
   --crm-ui-kit-palette-badge-color-green: var(--crm-ui-kit-color-deep-sea);
   --crm-ui-kit-palette-badge-background-color-green: var(--crm-ui-kit-color-ottoman);
 
@@ -320,6 +321,7 @@
   --crm-ui-kit-palette-accordion-item-box-shadow: 0px 1px 6px 2px
     rgba(0, 19, 45, 0.06);
 
+  --crm-ui-kit-palette-stepper-completed-color: var(--crm-ui-kit-color-padua);
   --crm-ui-kit-palette-badge-color-green: var(--crm-ui-kit-color-padua);
   --crm-ui-kit-palette-badge-background-color-green: var(--crm-ui-kit-color-plantation);
 
