@@ -110,7 +110,7 @@ const renderErrorModal = (props: ErrorModalRootProps) => {
     isOpen,
     details
   ) => {
-    props.onOpenChange(isOpen, details);
+    props.onOpenChange?.(isOpen, details);
     setArgs({ isOpen });
   };
 

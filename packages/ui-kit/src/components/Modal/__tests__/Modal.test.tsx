@@ -212,4 +212,18 @@ describe('Modal', () => {
 
     consoleError.mockRestore();
   });
+
+  it('should close itself with isDefaultOpen', async () => {
+    render(
+      <Modal.Root theme={ModalSmallTheme} isDefaultOpen>
+        <Modal.Dialog aria-label="Window" />
+      </Modal.Root>
+    );
+
+    const dialog = screen.getByLabelText('Window');
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(dialog).not.toBeInTheDocument();
+  });
 });

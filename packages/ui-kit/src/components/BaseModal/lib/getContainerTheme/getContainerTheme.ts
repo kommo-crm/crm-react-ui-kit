@@ -5,14 +5,15 @@ import {
 
 const BASE_MODAL_PREFIX = '--crm-ui-kit-base-modal-';
 
+/**
+ * The result is kept for every theme: a new object would create a new class.
+ */
 const containerThemes = new WeakMap<object, BaseModalThemeType>();
 
 /**
  * Theme for `BaseModal.Root` inside of a window with its own prefix of keys:
  * the keys of the window and the ones of BaseModal that refer to them. A key
  * that the window doesn't have keeps the value of `BaseModalTheme`.
- *
- * The result is kept for every theme: a new object would create a new class.
  */
 export const getContainerTheme = (
   theme: object,

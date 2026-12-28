@@ -17,7 +17,17 @@ import { Portal } from './components/Portal';
 import { Title } from './components/Title';
 
 const Root = (props: CoreModalRootProps) => {
-  const { isOpen, onOpenChange, children } = props;
+  const {
+    isOpen: isOpenProp,
+    isDefaultOpen = false,
+    onOpenChange,
+    children,
+  } = props;
+
+  const { current: isControlled } = useRef(isOpenProp !== undefined);
+  const [ownIsOpen, setOwnIsOpen] = useState(isDefaultOpen);
+
+  const isOpen = isControlled ? Boolean(isOpenProp) : ownIsOpen;
 
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const loaderShownAtRef = useContext(ModalLoaderContext);
@@ -29,7 +39,11 @@ const Root = (props: CoreModalRootProps) => {
   const isPresent = usePresence(isOpen, () => [overlayNode, dialogRef.current]);
 
   const handleCloseRequest = (reason: ModalChangeReason) => {
-    onOpenChange(false, { reason });
+    if (!isControlled) {
+      setOwnIsOpen(false);
+    }
+
+    onOpenChange?.(false, { reason });
   };
 
   return (

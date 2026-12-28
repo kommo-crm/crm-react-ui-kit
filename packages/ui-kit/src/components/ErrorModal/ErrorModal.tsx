@@ -49,12 +49,13 @@ FooterActions.displayName = `${DISPLAY_NAME}.FooterActions`;
 
 /**
  * Shows an error that interrupted an action.
- *
- * `alertdialog` makes a screen reader read the text out right away.
  */
 export const ErrorModal = {
   Root,
   Dialog: createPartAlias(Modal.Dialog, `${DISPLAY_NAME}.Dialog`, {
+    /**
+     * Makes a screen reader read the text out right away.
+     */
     role: 'alertdialog',
   }),
   Header,

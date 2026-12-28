@@ -1,4 +1,4 @@
-import { type CoreModalRootProps } from '@ui-kit/components/CoreModal';
+import { type ControlledCoreModalRootProps } from '@ui-kit/components/CoreModal';
 
 import { type BaseModalThemeType } from '../../BaseModal.themes';
 
@@ -16,7 +16,7 @@ export interface BaseModalSuspenseProps {
   /**
    * Called when the loading is interrupted by Escape or a click on the overlay.
    */
-  'onOpenChange': CoreModalRootProps['onOpenChange'];
+  'onOpenChange': ControlledCoreModalRootProps['onOpenChange'];
   /**
    * Name of the window for a screen reader while its code is loading.
    */

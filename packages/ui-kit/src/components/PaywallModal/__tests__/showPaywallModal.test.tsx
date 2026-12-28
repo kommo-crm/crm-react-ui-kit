@@ -67,6 +67,15 @@ describe('showPaywallModal', () => {
     expect(queryModal()).not.toBeInTheDocument();
     expect(onAccept).not.toHaveBeenCalled();
     expect(onCancel).not.toHaveBeenCalled();
+
+    show({ onAccept, onCancel });
+
+    await user.click(getButton('Close'));
+    show({ onAccept, onCancel });
+    await user.click(getButton('Go to billing'));
+
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onAccept).toHaveBeenCalledTimes(1);
   });
 
   it('should close from the code', async () => {

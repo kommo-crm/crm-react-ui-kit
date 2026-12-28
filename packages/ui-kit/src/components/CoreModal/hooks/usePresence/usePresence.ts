@@ -1,8 +1,9 @@
 import { useLayoutEffect, useState } from 'react';
 
 /**
- * Resolves when the animations of the nodes themselves are over. Animations of
- * their descendants don't count.
+ * Returns a promise that resolves when the animations of the nodes are over, or
+ * `null` when there is nothing to wait for. Animations of the descendants don't
+ * count.
  */
 const waitForAnimations = (nodes: (HTMLElement | null)[]) => {
   const animations = nodes

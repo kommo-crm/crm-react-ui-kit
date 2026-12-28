@@ -156,4 +156,18 @@ describe('SideModal', () => {
 
     expect(getPanel().className).toBe(panelClassName);
   });
+
+  it('should close itself with isDefaultOpen', async () => {
+    render(
+      <SideModal.Root theme={SideModalTheme} isDefaultOpen>
+        <SideModal.Dialog aria-label="Window" />
+      </SideModal.Root>
+    );
+
+    const dialog = screen.getByLabelText('Window');
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(dialog).not.toBeInTheDocument();
+  });
 });

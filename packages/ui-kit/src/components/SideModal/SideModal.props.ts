@@ -5,11 +5,11 @@ import {
 
 import { type SideModalThemeType } from './SideModal.themes';
 
-export interface SideModalRootProps extends CoreModalRootProps {
+export type SideModalRootProps = CoreModalRootProps & {
   /**
    * Object with CSS theme properties.
    */
   theme: SideModalThemeType;
-}
+};
 
 export type SideModalCloseProps = CoreModalCloseProps;

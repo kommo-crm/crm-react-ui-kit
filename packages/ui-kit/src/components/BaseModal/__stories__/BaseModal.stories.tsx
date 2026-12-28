@@ -82,7 +82,7 @@ const renderBaseModal = (props: BaseModalRootProps) => {
     isOpen,
     details
   ) => {
-    props.onOpenChange(isOpen, details);
+    props.onOpenChange?.(isOpen, details);
     setArgs({ isOpen });
   };
 

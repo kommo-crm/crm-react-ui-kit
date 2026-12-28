@@ -189,4 +189,18 @@ describe('BaseModal', () => {
       expect(screen.getByRole('dialog')).not.toHaveAttribute('aria-busy');
     });
   });
+
+  it('should close itself with isDefaultOpen', async () => {
+    render(
+      <BaseModal.Root theme={BaseModalTheme} isDefaultOpen>
+        <BaseModal.Dialog aria-label="Window" />
+      </BaseModal.Root>
+    );
+
+    const dialog = screen.getByLabelText('Window');
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(dialog).not.toBeInTheDocument();
+  });
 });

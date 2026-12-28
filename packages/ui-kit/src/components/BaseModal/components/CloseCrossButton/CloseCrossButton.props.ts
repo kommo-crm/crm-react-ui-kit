@@ -1,7 +1,8 @@
 export interface BaseModalCloseCrossButtonProps
   extends Omit<React.ComponentPropsWithoutRef<'button'>, 'children'> {
   /**
-   * The kit has no translations, so the label comes from the consumer.
+   * Name of the button for a screen reader. The kit has no translations, so it
+   * comes from the consumer.
    */
   'aria-label': string;
 }

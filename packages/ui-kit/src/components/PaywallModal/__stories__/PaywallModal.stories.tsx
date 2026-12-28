@@ -135,7 +135,7 @@ const renderPaywallModal = (props: PaywallModalRootProps) => {
     isOpen,
     details
   ) => {
-    props.onOpenChange(isOpen, details);
+    props.onOpenChange?.(isOpen, details);
     setArgs({ isOpen });
   };
 

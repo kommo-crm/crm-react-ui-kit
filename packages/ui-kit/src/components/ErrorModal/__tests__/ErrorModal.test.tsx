@@ -1,5 +1,6 @@
 import React, { type ReactNode } from 'react';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
@@ -86,5 +87,19 @@ describe('ErrorModal', () => {
     );
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('should close itself with isDefaultOpen', async () => {
+    render(
+      <ErrorModal.Root theme={ErrorModalTheme} isDefaultOpen>
+        <ErrorModal.Dialog aria-label="Window" />
+      </ErrorModal.Root>
+    );
+
+    const dialog = screen.getByLabelText('Window');
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(dialog).not.toBeInTheDocument();
   });
 });

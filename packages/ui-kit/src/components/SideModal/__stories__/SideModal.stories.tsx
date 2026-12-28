@@ -105,7 +105,7 @@ const renderSideModal = (props: SideModalRootProps) => {
     isOpen,
     details
   ) => {
-    props.onOpenChange(isOpen, details);
+    props.onOpenChange?.(isOpen, details);
     setArgs({ isOpen });
   };
 

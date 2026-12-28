@@ -40,7 +40,11 @@ The window needs a name: `BaseModal.Title`, or `aria-label` on `BaseModal.Dialog
 
 ## State
 
-The window doesn't store its state: pass `isOpen` and change it in `onOpenChange`. Until then the window stays as it is, so the parent may refuse to close it.
+In **controlled** mode the parent stores the state: pass `isOpen` and change it in `onOpenChange`. Until then the window stays as it is, so the parent may refuse to close it.
+
+In **uncontrolled** mode the window stores the state itself: `isDefaultOpen` opens it on the first render, and it closes on its own. `onOpenChange` is optional and only reports the closing. To open it again, change `key`. To open a window with a button, use the controlled mode.
+
+The types do not allow `isOpen` and `isDefaultOpen` together. The mode is chosen on mount and does not change.
 
 `onOpenChange` gets the reason in the second argument: `close`, `escape` or `overlay-click`.
 

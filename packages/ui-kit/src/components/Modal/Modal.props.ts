@@ -3,11 +3,11 @@ import { type CoreModalRootProps } from '@ui-kit/components/CoreModal';
 
 import { type ModalThemeType } from './Modal.themes';
 
-export interface ModalRootProps extends CoreModalRootProps {
+export type ModalRootProps = CoreModalRootProps & {
   /**
    * `ModalSmallTheme`, `ModalMediumTheme` or `ModalLargeTheme`.
    */
   theme: ModalThemeType;
-}
+};
 
 export type ModalCloseProps = BaseModalCloseProps;

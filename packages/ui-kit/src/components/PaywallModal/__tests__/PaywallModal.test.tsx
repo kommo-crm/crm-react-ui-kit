@@ -1,5 +1,6 @@
 import React, { type ReactNode } from 'react';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
@@ -121,5 +122,19 @@ describe('PaywallModal', () => {
     );
 
     expect(screen.getByTestId('header').className).toBe(plainClassName);
+  });
+
+  it('should close itself with isDefaultOpen', async () => {
+    render(
+      <PaywallModal.Root theme={PaywallModalLargeTheme} isDefaultOpen>
+        <PaywallModal.Dialog aria-label="Window" />
+      </PaywallModal.Root>
+    );
+
+    const dialog = screen.getByLabelText('Window');
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(dialog).not.toBeInTheDocument();
   });
 });

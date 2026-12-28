@@ -115,7 +115,7 @@ const renderAlertModal = (props: AlertModalRootProps) => {
     isOpen,
     details
   ) => {
-    props.onOpenChange(isOpen, details);
+    props.onOpenChange?.(isOpen, details);
     setArgs({ isOpen });
   };
 

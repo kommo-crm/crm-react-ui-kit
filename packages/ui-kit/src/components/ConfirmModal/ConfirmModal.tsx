@@ -16,12 +16,13 @@ Root.displayName = `${DISPLAY_NAME}.Root`;
 
 /**
  * Asks whether to run an action.
- *
- * `alertdialog` makes a screen reader read the text out right away.
  */
 export const ConfirmModal = {
   Root,
   Dialog: createPartAlias(Modal.Dialog, `${DISPLAY_NAME}.Dialog`, {
+    /**
+     * Makes a screen reader read the text out right away.
+     */
     role: 'alertdialog',
   }),
   Header: createPartAlias(Modal.Header, `${DISPLAY_NAME}.Header`),

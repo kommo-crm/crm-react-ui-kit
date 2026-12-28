@@ -131,4 +131,18 @@ describe('ConfirmModal', () => {
 
     expect(onOpenChange).toHaveBeenCalledWith(false, { reason: 'close' });
   });
+
+  it('should close itself with isDefaultOpen', async () => {
+    render(
+      <ConfirmModal.Root theme={ConfirmModalTheme} isDefaultOpen>
+        <ConfirmModal.Dialog aria-label="Window" />
+      </ConfirmModal.Root>
+    );
+
+    const dialog = screen.getByLabelText('Window');
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(dialog).not.toBeInTheDocument();
+  });
 });

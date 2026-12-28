@@ -97,6 +97,6 @@ The overlay has to appear right after the click, so open the window at once and 
 
 ## Why it works this way
 
-- The window doesn't store its state. The parent decides whether to close it, for example asks about unsaved changes first.
+- Only a controlled window can stay open after a request to close it, for example to ask about unsaved changes first. An uncontrolled one closes at once.
 - The overlay has the attribute `data-crm-ui-kit-modal-overlay`. The code of the page recognises the windows of the kit by it, so it is the same in all of them.
 - A closing window has `inert` on the overlay: clicks and keys go to what lies below.

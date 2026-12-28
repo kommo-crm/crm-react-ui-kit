@@ -16,12 +16,13 @@ Root.displayName = `${DISPLAY_NAME}.Root`;
 
 /**
  * Tells about an event that needs no decision.
- *
- * `alertdialog` makes a screen reader read the text out right away.
  */
 export const AlertModal = {
   Root,
   Dialog: createPartAlias(Modal.Dialog, `${DISPLAY_NAME}.Dialog`, {
+    /**
+     * Makes a screen reader read the text out right away.
+     */
     role: 'alertdialog',
   }),
   Header: createPartAlias(Modal.Header, `${DISPLAY_NAME}.Header`),

@@ -5,7 +5,7 @@ import React, {
   useState,
 } from 'react';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import userEvent, { type UserEvent } from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
@@ -14,31 +14,40 @@ import { noop } from '@ui-kit/utils';
 
 import {
   CoreModal,
+  type ControlledCoreModalRootProps,
   type CoreModalDialogProps,
-  type CoreModalRootProps,
+  type ModalChangeReason,
+  type UncontrolledCoreModalRootProps,
 } from '..';
 
 const OVERLAY_TEST_ID = 'overlay';
 
-interface ExampleProps extends Partial<CoreModalRootProps> {
+interface ExampleProps extends Partial<ControlledCoreModalRootProps> {
   dialogProps?: CoreModalDialogProps;
 }
+
+const renderPortal = (
+  dialogProps?: CoreModalDialogProps,
+  children?: ReactNode
+) => (
+  <CoreModal.Portal>
+    <CoreModal.Overlay data-testid={OVERLAY_TEST_ID}>
+      <CoreModal.Dialog {...dialogProps}>
+        <CoreModal.Title>Title</CoreModal.Title>
+        <CoreModal.Description>Description</CoreModal.Description>
+        <CoreModal.Close>Close</CoreModal.Close>
+        {children}
+      </CoreModal.Dialog>
+    </CoreModal.Overlay>
+  </CoreModal.Portal>
+);
 
 const Example = (props: ExampleProps) => {
   const { isOpen = true, onOpenChange = noop, dialogProps, children } = props;
 
   return (
     <CoreModal.Root isOpen={isOpen} onOpenChange={onOpenChange}>
-      <CoreModal.Portal>
-        <CoreModal.Overlay data-testid={OVERLAY_TEST_ID}>
-          <CoreModal.Dialog {...dialogProps}>
-            <CoreModal.Title>Title</CoreModal.Title>
-            <CoreModal.Description>Description</CoreModal.Description>
-            <CoreModal.Close>Close</CoreModal.Close>
-            {children}
-          </CoreModal.Dialog>
-        </CoreModal.Overlay>
-      </CoreModal.Portal>
+      {renderPortal(dialogProps, children)}
     </CoreModal.Root>
   );
 };
@@ -233,6 +242,94 @@ describe('CoreModal', () => {
 
       expect(onOpenChange).toHaveBeenCalledTimes(1);
     });
+  });
+
+  describe('uncontrolled', () => {
+    const renderUncontrolled = async (
+      props: Omit<UncontrolledCoreModalRootProps, 'children'>
+    ) => {
+      return renderAndWait(
+        <CoreModal.Root {...props}>{renderPortal()}</CoreModal.Root>
+      );
+    };
+
+    it.each<[ModalChangeReason, (user: UserEvent) => Promise<void>]>([
+      ['escape', (user) => user.keyboard('{Escape}')],
+      ['overlay-click', (user) => user.click(getOverlay())],
+      ['close', (user) => user.click(getButton('Close'))],
+    ])('should close itself and report "%s"', async (reason, close) => {
+      const onOpenChange = jest.fn();
+      const { user } = await renderUncontrolled({
+        isDefaultOpen: true,
+        onOpenChange,
+      });
+
+      expect(getDialog()).toHaveFocus();
+      expect(onOpenChange).not.toHaveBeenCalled();
+
+      await close(user);
+
+      expect(queryDialog()).not.toBeInTheDocument();
+      expect(onOpenChange.mock.calls).toEqual([[false, { reason }]]);
+    });
+
+    it('should close without onOpenChange', async () => {
+      const { user } = await renderUncontrolled({ isDefaultOpen: true });
+
+      await user.keyboard('{Escape}');
+
+      expect(queryDialog()).not.toBeInTheDocument();
+    });
+
+    it('should ignore a later isDefaultOpen and open again with a new key', async () => {
+      const renderRoot = (key: string, isDefaultOpen: boolean) => (
+        <CoreModal.Root key={key} isDefaultOpen={isDefaultOpen}>
+          {renderPortal()}
+        </CoreModal.Root>
+      );
+
+      const { rerender } = await renderAndWait(renderRoot('first', false));
+
+      rerender(renderRoot('first', true));
+      expect(queryDialog()).not.toBeInTheDocument();
+
+      rerender(renderRoot('second', true));
+      expect(getDialog()).toBeInTheDocument();
+    });
+  });
+
+  it('should stay in the mode it was mounted in', async () => {
+    const { user, rerender } = await renderAndWait(
+      <CoreModal.Root key="uncontrolled" isDefaultOpen>
+        {renderPortal()}
+      </CoreModal.Root>
+    );
+
+    rerender(
+      <CoreModal.Root
+        key="uncontrolled"
+        isOpen={false}
+        onOpenChange={() => undefined}
+      >
+        {renderPortal()}
+      </CoreModal.Root>
+    );
+    expect(getDialog()).toBeInTheDocument();
+
+    rerender(
+      <CoreModal.Root key="controlled" isOpen onOpenChange={() => undefined}>
+        {renderPortal()}
+      </CoreModal.Root>
+    );
+    await user.keyboard('{Escape}');
+    expect(getDialog()).toBeInTheDocument();
+
+    rerender(
+      <CoreModal.Root key="controlled" isDefaultOpen>
+        {renderPortal()}
+      </CoreModal.Root>
+    );
+    expect(queryDialog()).not.toBeInTheDocument();
   });
 
   describe('handlers of the consumer', () => {
