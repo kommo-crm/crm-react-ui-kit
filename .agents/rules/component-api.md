@@ -6,23 +6,58 @@ paths:
 
 # Component API and behaviour
 
-- Use relative paths for imports and re-exports between files in the same component directory, including its tests and stories. For example, inside `Select/__stories__/`, import the component from `../Select`. Imports from other components and packages keep their usual paths.
-- A `.tsx` file that imports a CSS module has a name no other such file has, for example `CardTitle.tsx`, not `Title.tsx`. The build names the stylesheet after the `.tsx` and puts all of them into one `assets` folder, so a second `Title.tsx` gets `Title2.css` or takes the name of a public stylesheet.
-- When a part renders several nodes, the JSDoc of its props says which one receives `className`, `ref` and the rest props. A form control puts `className` on its wrapper and the rest on the input.
-- A consumer handler is composed with the internal one: both run, and the internal one respects `event.defaultPrevented`. A spread after an internal handler silently replaces it.
-- The props type extends the attributes of the element that is really rendered, through `React.ComponentPropsWithoutRef`.
-- A prop type is as narrow as what the component supports at runtime: a closed set of values is a string-literal union or an internal `const enum`, and every value the type allows works, such as `0`, a negative number, an empty string, an empty array or `null`. A switch over a closed set ends with a `never` check.
-- A stateful component supports both the controlled and the uncontrolled mode and stays in the mode it was mounted in.
-- The props of one state have matching names: the state, its default and the callback on change. The callback gets the new value and runs on every change that the component makes, not when the consumer passes another value.
-  - The main value: `value`, `defaultValue`, `onChange`. In a checkbox: `isChecked`, `isDefaultChecked` and `onChange` with the native event.
-  - Any other state: `<name>`, `default<Name>`, `on<Name>Change`, for example `inputValue`, `defaultInputValue`, `onInputValueChange`.
-  - A boolean state keeps `is` in the props and drops it in the callback: `isOpen`, `isDefaultOpen`, `onOpenChange`.
-  - A state that only the component knows, because no prop sets its current value, is also reported once on mount: the consumer has no other way to learn the first value. The JSDoc of the callback says so.
-- A callback named after one event runs for that event only: `onClose`, `onSearch`, `onLoadMore`. A callback that reports both opening and closing is `onOpenChange`, not `onOpen`.
-- A size is a separate theme, not a `size` prop: `<Component><Variant>Theme` and `<Component><Variant>SmallTheme`.
-- The JSDoc of a public prop tells the consumer what the type does not show, plus `@default` when a default exists.
-- What is released stays compatible: the type and the default of a prop, the DOM output, the look, and the names of theme variables, even those that break a rule. A planned breaking change is marked at its place in the code with `// @uikit-v2 Issue: #<number>`, or `/* … */` in CSS.
-- Code that relies on private behaviour of Radix or of another component carries a comment next to it: what it relies on and what breaks on upgrade.
-- Parts of a compound component share state through `createComponentContext` and set `displayName` to `Root.Part`.
-- An overlay (menu, popup, modal, tooltip) works inside another overlay: an outside click and Escape close the topmost one only, and focus returns to its trigger.
-- Interactive elements are native elements or carry the role, name and keyboard behaviour of the matching WAI-ARIA pattern.
+## Files and imports
+
+- Use relative paths for imports and re-exports between files of the same component directory, including its tests and stories: `../Select` inside `Select/__stories__/`. Imports from other components and packages keep their usual paths.
+- Give a `.tsx` file that imports a CSS module a name no other such file has: `CardTitle.tsx`, not `Title.tsx`. The build names the stylesheet after the `.tsx` and puts all of them into one `assets` folder, so a second `Title.tsx` gets `Title2.css` or takes the name of a public stylesheet.
+
+## Props
+
+- Extend the attributes of the element that is really rendered, through `React.ComponentPropsWithoutRef`.
+- Make a prop type as narrow as what the component supports at runtime. A closed set of values is a string-literal union or an internal `const enum`, and a `switch` over it ends with a `never` check: `value satisfies never`.
+- Support every value the type allows, such as `0`, a negative number, an empty string, an empty array or `null`.
+- Make a size a separate theme, not a `size` prop: `<Component><Variant>Theme` and `<Component><Variant>SmallTheme`.
+- In the JSDoc of a public prop, tell the consumer what the type does not show, and add `@default` when a default exists.
+
+## State
+
+- Support both the controlled and the uncontrolled mode in a stateful component. It stays in the mode it was mounted in.
+- Give the props of one state matching names:
+
+  | State                             | Current value | Default             | Callback on change               |
+  | --------------------------------- | ------------- | ------------------- | -------------------------------- |
+  | The main value                    | `value`       | `defaultValue`      | `onChange`                       |
+  | The value of a checkbox           | `isChecked`   | `isDefaultChecked`  | `onChange` with the native event |
+  | Any other                         | `<name>`      | `default<Name>`     | `on<Name>Change`                 |
+  | For example, the text of an input | `inputValue`  | `defaultInputValue` | `onInputValueChange`             |
+  | Any other boolean                 | `isOpen`      | `isDefaultOpen`     | `onOpenChange`, without `is`     |
+
+- Call the callback with the new value (in a checkbox, with the native event) on every change that the component makes, and not when the consumer passes another value.
+- Report a state that only the component knows, because no prop sets its current value, once on mount too: the consumer has no other way to learn the first value. The JSDoc of the callback says so.
+
+## Event handlers
+
+- Compose a consumer handler with the internal one: both run, and the internal one respects `event.defaultPrevented`. A spread after an internal handler silently replaces it.
+
+  ```tsx
+  <button
+    {...rest}
+    onClick={(event) => {
+      onClick?.(event);
+
+      if (!event.defaultPrevented) {
+        toggle();
+      }
+    }}
+  />
+  ```
+
+- Run a callback named after one event for that event only: `onClose`, `onSearch`, `onLoadMore`. A callback that reports both opening and closing is `onOpenChange`, not `onOpen`.
+
+## Structure and accessibility
+
+- Share state between the parts of a compound component through `createComponentContext`, and set `displayName` to `Root.Part`.
+- When a part renders several nodes, say in the JSDoc of its props which one receives `className`, `ref` and the rest props. A form control puts `className` on its wrapper and the rest on the input.
+- Keep an overlay (menu, popup, modal, tooltip) working inside another overlay: an outside click and Escape close the topmost one only, and focus returns to its trigger.
+- Use native interactive elements, or give an element the role, name and keyboard behaviour of the matching WAI-ARIA pattern.
+- Next to code that relies on private behaviour of Radix or of another component, leave a comment: what it relies on and what breaks on upgrade.
