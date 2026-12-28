@@ -27,7 +27,7 @@ A comment is for the person who changes this code next and sees only its current
   event.preventDefault();
   ```
 
-- Give every public prop a JSDoc: Storybook shows it to the consumer. A field of an internal type gets one only when its name and type leave something out, such as the unit, the order or what `null` means.
+- Give every prop that the component declares a JSDoc: Storybook shows it to the consumer. A field of an internal type gets one only when its name and type leave something out, such as the unit, the order or what `null` means.
 - Explain a thing once, where it is declared, and not again where it is used.
 
 ## What to write
