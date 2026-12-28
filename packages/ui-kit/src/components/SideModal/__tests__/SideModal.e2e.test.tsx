@@ -3,6 +3,9 @@ import { expect } from '@playwright/experimental-ct-react';
 
 import { test } from '@crm-react-ui-kit-e2e/test';
 
+import { Appearance } from '@ui-kit/lib/appearance';
+import { Platform } from '@ui-kit/lib/platform';
+
 import { setStageWidth } from '@ui-kit/tests/e2e/setStageWidth';
 import { multiCartesian, prettyProps } from '@ui-kit/tests/e2e/utils';
 
@@ -10,6 +13,11 @@ import {
   SideModalPlaygroundItem,
   type SideModalTestProps,
 } from './SideModal.e2e-playground';
+
+test.skip(
+  ({ platform }) => platform !== Platform.WEB,
+  'The window has no platform-specific styles'
+);
 
 const combinations = multiCartesian<SideModalTestProps>([
   { content: ['short'], hasCloseCrossButton: [true, false] },
@@ -88,3 +96,21 @@ for (const props of multiCartesian<SideModalTestProps>([
     );
   });
 }
+
+test('SideModal: should keep the distance of the theme between the title and the buttons', async ({
+  mount,
+  page,
+}) => {
+  await setStageWidth(page, 900);
+  await mount(
+    <SideModalPlaygroundItem
+      appearance={Appearance.DEFAULT}
+      props={{ content: 'short', hasHeaderActions: true }}
+    />
+  );
+
+  const title = await page.getByRole('heading').boundingBox();
+  const edit = await page.getByRole('button', { name: 'Edit' }).boundingBox();
+
+  expect(edit!.x - (title!.x + title!.width)).toBeCloseTo(16);
+});

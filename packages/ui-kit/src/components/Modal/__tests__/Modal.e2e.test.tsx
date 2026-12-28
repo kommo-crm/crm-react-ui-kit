@@ -4,6 +4,7 @@ import { expect } from '@playwright/experimental-ct-react';
 import { test } from '@crm-react-ui-kit-e2e/test';
 
 import { Appearance } from '@ui-kit/lib/appearance';
+import { Platform } from '@ui-kit/lib/platform';
 
 import { setStageWidth } from '@ui-kit/tests/e2e/setStageWidth';
 import { multiCartesian, prettyProps } from '@ui-kit/tests/e2e/utils';
@@ -14,6 +15,11 @@ import {
   ModalSmallPlaygroundItem,
   type ModalTestProps,
 } from './Modal.e2e-playground';
+
+test.skip(
+  ({ platform }) => platform !== Platform.WEB,
+  'The window has no platform-specific styles'
+);
 
 const smallCombinations = multiCartesian<ModalTestProps>([
   {

@@ -48,16 +48,16 @@ const finishAnimation = (page: Page, selector: string) => {
 };
 
 /**
- * Clicks and stops the animations before the first of them ends.
+ * Runs the action with the animations paused from their first frame. A handler
+ * of `animationstart` is too late when the page is slow: the shorter animation
+ * may be over by then.
  */
 const pressAndStopAnimations = async (
   page: Page,
   action: () => Promise<void>
 ) => {
-  await page.evaluate(() => {
-    document.addEventListener('animationstart', () => {
-      document.getAnimations().forEach((animation) => animation.pause());
-    });
+  await page.addStyleTag({
+    content: '* { animation-play-state: paused !important; }',
   });
   await action();
   await expect

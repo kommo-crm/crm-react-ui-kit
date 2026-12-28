@@ -74,12 +74,6 @@ const ModalTestItem = (props: {
     <ModalStage>
       <Modal.Root theme={theme} isOpen onOpenChange={() => undefined}>
         <Modal.Dialog aria-label="Example">
-          {hasAsideContent && (
-            <Modal.AsideContent>
-              <div style={FILL_STYLE} />
-            </Modal.AsideContent>
-          )}
-
           {hasHeader && (
             <Modal.Header>
               {title !== 'none' && (
@@ -108,6 +102,12 @@ const ModalTestItem = (props: {
             <Modal.Content>
               {content === 'block' ? <div style={FILL_STYLE} /> : LONG_WORD}
             </Modal.Content>
+          )}
+
+          {hasAsideContent && (
+            <Modal.AsideContent>
+              <div style={FILL_STYLE} />
+            </Modal.AsideContent>
           )}
 
           {hasFooter && (
