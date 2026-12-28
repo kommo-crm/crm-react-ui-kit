@@ -1,0 +1,113 @@
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /*
+   * The row takes its baseline from the first indicator, and the number and
+   * the check have different ones: by the baseline the row would shift when
+   * the first step is completed.
+   */
+  vertical-align: top;
+}
+
+/*
+ * `display` of the list and of the item replaces the browser style of the
+ * `hidden` attribute.
+ */
+.stepper[hidden],
+.item[hidden] {
+  display: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+.indicator,
+.label {
+  font-family: var(--crm-ui-kit-stepper-font), Arial, sans-serif;
+  font-style: normal;
+  letter-spacing: 0;
+  word-spacing: 0;
+  text-transform: none;
+}
+
+.indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--crm-ui-kit-stepper-indicator-size);
+  height: var(--crm-ui-kit-stepper-indicator-size);
+  margin-inline-end: var(--crm-ui-kit-stepper-indicator-spacing);
+  border-radius: var(--crm-ui-kit-stepper-indicator-border-radius);
+  background-color: var(--crm-ui-kit-stepper-indicator-background-color);
+  color: var(--crm-ui-kit-stepper-indicator-color);
+  font-size: var(--crm-ui-kit-stepper-indicator-font-size);
+  line-height: var(--crm-ui-kit-stepper-indicator-line-height);
+  font-weight: var(--crm-ui-kit-stepper-indicator-font-weight);
+}
+
+.completed {
+  background-color: transparent;
+}
+
+.check {
+  width: var(--crm-ui-kit-stepper-check-size);
+  height: var(--crm-ui-kit-stepper-check-size);
+  color: var(--crm-ui-kit-stepper-check-color);
+}
+
+.separator {
+  flex: none;
+  width: var(--crm-ui-kit-stepper-separator-size);
+  height: var(--crm-ui-kit-stepper-separator-size);
+  margin-inline-start: var(--crm-ui-kit-stepper-separator-spacing);
+  margin-inline-end: var(--crm-ui-kit-stepper-separator-spacing);
+  color: var(--crm-ui-kit-stepper-separator-color);
+}
+
+.label {
+  min-width: 0;
+  white-space: nowrap;
+  font-size: var(--crm-ui-kit-stepper-label-font-size);
+  line-height: var(--crm-ui-kit-stepper-label-line-height);
+  font-weight: var(--crm-ui-kit-stepper-label-font-weight);
+  color: var(--crm-ui-kit-stepper-label-color);
+}
+
+.label * {
+  letter-spacing: inherit;
+}
+
+.unvisited {
+  color: var(--crm-ui-kit-stepper-item-unvisited-label-color);
+}
+
+.button {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+
+  &:focus-visible {
+    outline: var(--crm-ui-kit-stepper-label-focus-visible-outline-width)
+      var(--crm-ui-kit-stepper-label-focus-visible-outline-style)
+      var(--crm-ui-kit-stepper-label-focus-visible-outline-color);
+    outline-offset: var(
+      --crm-ui-kit-stepper-label-focus-visible-outline-offset
+    );
+    border-radius: var(--crm-ui-kit-stepper-label-focus-visible-border-radius);
+  }
+}
+
+.available {
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-skip-ink: none;
+}

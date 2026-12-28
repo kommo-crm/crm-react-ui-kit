@@ -1,0 +1,25 @@
+import { Title, Meta, Canvas, Controls } from '@storybook/blocks';
+import { CodeBlock } from '@storybook-utils/components';
+import * as PillStories from './Pill.stories';
+import { i18n } from '@i18n';
+import ReactMarkdown from 'react-markdown';
+
+<Meta of={PillStories} />
+
+<Title>Pill</Title>
+
+<Canvas of={PillStories.Primary} />
+
+<ReactMarkdown>{'## ' + i18n.t('Usage')}</ReactMarkdown>
+
+<CodeBlock of={PillStories.Primary} />
+
+<ReactMarkdown>{'### ' + i18n.t('Tag color')}</ReactMarkdown>
+
+<Canvas of={PillStories.TagColor} />
+
+<CodeBlock of={PillStories.TagColor} />
+
+<ReactMarkdown>{'## ' + i18n.t('Props')}</ReactMarkdown>
+
+<Controls />

@@ -37,7 +37,7 @@ export const ForkGroup = Object.assign(ForkGroupRoot, {
    */
   Icon,
   /**
-   * Action label with an optional badge.
+   * Action label.
    */
   Title,
   /**

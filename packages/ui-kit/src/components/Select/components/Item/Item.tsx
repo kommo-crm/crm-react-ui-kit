@@ -1,4 +1,4 @@
-import React, { forwardRef, MouseEvent, useCallback } from 'react';
+import React, { forwardRef, MouseEvent, useCallback, useContext } from 'react';
 import cx from 'classnames';
 
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
@@ -8,9 +8,12 @@ import { noop } from '@ui-kit/utils';
 import { useSelectContext } from '../../Select.context';
 import { getSelectItemTitle } from '../../Select.types';
 
+import { ContentPresenceContext } from '../Content/Content.context';
 import Option from '../Option/Option';
 
 import { ItemProps } from './Item.props';
+
+import { ItemSlotContext } from './Item.context';
 
 import { SelectItemThemeType } from './Item.theme';
 
@@ -24,10 +27,10 @@ export const Item = forwardRef<L, ItemProps>((props, ref) => {
   const {
     item,
     children,
-    index,
     className,
     theme,
     title: titleProp,
+    index: indexProp,
     ...rest
   } = props;
 
@@ -42,15 +45,22 @@ export const Item = forwardRef<L, ItemProps>((props, ref) => {
 
   const { option, value } = item;
 
+  const inContent = useContext(ContentPresenceContext);
+  const slot = useContext(ItemSlotContext);
+  const index = inContent ? (slot?.index ?? indexProp) : indexProp;
+  const optionId = inContent ? (slot?.id ?? null) : null;
+
   const handleClick = useCallback(
     (e: MouseEvent) => {
       e.preventDefault();
 
-      onHoveredIndexChange(index);
+      if (index !== undefined) {
+        onHoveredIndexChange(index);
+      }
 
       onChange(item);
     },
-    [onChange, item]
+    [onChange, item, index, onHoveredIndexChange]
   );
 
   const isSelected = selected?.value === value;
@@ -77,6 +87,9 @@ export const Item = forwardRef<L, ItemProps>((props, ref) => {
         className,
         themeClassName
       )}
+      {...(optionId === null
+        ? {}
+        : { 'id': optionId, 'role': 'option', 'aria-selected': isSelected })}
       onClick={handleClick}
     >
       {children ? children : <Option>{option}</Option>}

@@ -1,0 +1,43 @@
+/**
+ * The end padding keeps the text and own fields of the row off the scroll
+ * bar, which lies over the rows.
+ */
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--crm-ui-kit-checkboxes-dropdown-item-spacing);
+  box-sizing: border-box;
+  min-height: var(--crm-ui-kit-checkboxes-dropdown-item-min-height);
+  padding: var(--crm-ui-kit-checkboxes-dropdown-item-padding);
+  padding-inline-end: var(
+    --crm-ui-kit-checkboxes-dropdown-item-padding-inline-end
+  );
+
+  /**
+   * The select all row sets its own colour of the text.
+   */
+  color: var(
+    --crm-ui-kit-checkboxes-dropdown-row-color,
+    var(--crm-ui-kit-checkboxes-dropdown-item-color)
+  );
+  font-size: var(--crm-ui-kit-checkboxes-dropdown-value-font-size);
+  line-height: var(--crm-ui-kit-checkboxes-dropdown-value-line-height);
+
+  background-color: var(--crm-ui-kit-checkboxes-dropdown-item-background-color);
+  list-style-type: none;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(
+        --crm-ui-kit-checkboxes-dropdown-item-hover-background-color
+      );
+    }
+  }
+}
+
+.hovered {
+  background-color: var(
+    --crm-ui-kit-checkboxes-dropdown-item-hover-background-color
+  );
+}

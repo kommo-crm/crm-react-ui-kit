@@ -1,0 +1,28 @@
+import { Title, Meta } from '@storybook/blocks';
+import * as PillStories from './Pill.stories';
+import { ThemeVisualization } from '@storybook-utils/components';
+import { PillPrimaryTheme, PillPrimarySmallTheme } from '..';
+import { i18n } from '@i18n';
+
+<Meta title="Components/Pill/Themes" of={PillStories} />
+
+<Title>{i18n.t('Themes')}</Title>
+
+## PillPrimaryTheme
+
+```jsx
+import { PillPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Pill';
+```
+
+<ThemeVisualization theme={PillPrimaryTheme} of={PillStories.PrimaryStates} />
+
+## PillPrimarySmallTheme
+
+```jsx
+import { PillPrimarySmallTheme } from '@kommo-crm/crm-react-ui-kit/Pill';
+```
+
+<ThemeVisualization
+  theme={PillPrimarySmallTheme}
+  of={PillStories.PrimarySmallStates}
+/>

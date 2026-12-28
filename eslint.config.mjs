@@ -9,6 +9,7 @@ import stylistic from '@stylistic/eslint-plugin';
 import jsdoc from 'eslint-plugin-jsdoc';
 import importPlugin from 'eslint-plugin-import';
 import * as mdx from 'eslint-plugin-mdx';
+import compat from 'eslint-plugin-compat';
 import hooksPlugin from 'eslint-plugin-react-hooks';
 import postCssModules from 'eslint-plugin-postcss-modules';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
@@ -753,6 +754,15 @@ export default tseslint.config(
       },
     },
     rules: { '@typescript-eslint/no-floating-promises': 'error' },
+  },
+  {
+    /**
+     * Browser APIs that the versions in `.browserslistrc` do not have.
+     */
+    files: ['packages/ui-kit/src/**/*.{ts,tsx}'],
+    ignores: ['**/__tests__/**', '**/__stories__/**', '**/src/tests/**'],
+    plugins: { compat },
+    rules: { 'compat/compat': WARN_UNTIL_FIXED },
   },
   {
     files: ['packages/ui-kit/src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],

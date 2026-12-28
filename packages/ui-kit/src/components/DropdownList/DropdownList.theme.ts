@@ -1,3 +1,8 @@
+import {
+  ScrollAreaSurfaceTheme,
+  type ScrollAreaThemeType,
+} from '@ui-kit/components/ScrollArea';
+
 type DropdownListThemeKey =
   | '--crm-ui-kit-list-top'
   | '--crm-ui-kit-list-max-height'
@@ -20,7 +25,7 @@ export type DropdownListThemeType = {
 
 export const DropdownListTheme: DropdownListThemeType = {
   '--crm-ui-kit-list-top': '0px',
-  '--crm-ui-kit-list-max-height': '211px',
+  '--crm-ui-kit-list-max-height': '298px',
   '--crm-ui-kit-list-z-index': '30',
   '--crm-ui-kit-list-border-style': 'solid',
   '--crm-ui-kit-list-left': '-13px',
@@ -34,4 +39,13 @@ export const DropdownListTheme: DropdownListThemeType = {
   '--crm-ui-kit-list-border-radius': 'var(--crm-ui-kit-border-radius-default)',
   '--crm-ui-kit-list-outline': 'none',
   '--crm-ui-kit-list-color': 'var(--crm-ui-kit-palette-text-primary)',
+};
+
+/**
+ * The track is a rectangle: `.scroll_area` clips it to the rounded corners of
+ * the popup.
+ */
+export const DropdownListScrollAreaTheme: ScrollAreaThemeType = {
+  ...ScrollAreaSurfaceTheme,
+  '--crm-ui-kit-scroll-area-track-border-radius': '0px',
 };

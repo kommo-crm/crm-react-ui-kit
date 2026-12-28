@@ -28,6 +28,7 @@ test.describe('ForkGroup', () => {
     'Disabled',
     'Focus',
     'Narrow',
+    'Formatted title',
   ] as const) {
     test(
       state,
@@ -36,6 +37,7 @@ test.describe('ForkGroup', () => {
           <ForkGroupPlayground
             appearance={appearance}
             isDisabled={state === 'Disabled'}
+            isFormatted={state === 'Formatted title'}
             isNarrow={state === 'Narrow'}
             isPadded={state === 'Focus'}
           />
@@ -45,7 +47,9 @@ test.describe('ForkGroup', () => {
         const button = page.getByRole('button').first();
         const alternative = appearance === Appearance.ALTERNATIVE;
         const normal = alternative ? 'rgb(40, 72, 96)' : 'rgb(227, 227, 227)';
-        const selected = alternative ? 'rgb(38, 75, 121)' : 'rgb(76, 139, 247)';
+        const highlighted = alternative
+          ? 'rgb(38, 75, 121)'
+          : 'rgb(76, 139, 247)';
 
         await expect(button).toHaveCSS('border-top-color', normal);
 
@@ -131,7 +135,7 @@ test.describe('ForkGroup', () => {
 
         await expect(button).toHaveCSS(
           'border-top-color',
-          state === 'Active' || state === 'Hover' ? selected : normal
+          state === 'Active' || state === 'Hover' ? highlighted : normal
         );
 
         /**
@@ -250,7 +254,7 @@ test.describe('ForkGroup touch', () => {
 
     const alternative = appearance === Appearance.ALTERNATIVE;
     const normal = alternative ? 'rgb(40, 72, 96)' : 'rgb(227, 227, 227)';
-    const selected = alternative ? 'rgb(38, 75, 121)' : 'rgb(76, 139, 247)';
+    const highlighted = alternative ? 'rgb(38, 75, 121)' : 'rgb(76, 139, 247)';
 
     expect(
       await page.evaluate(() => matchMedia('(hover: hover)').matches)
@@ -258,7 +262,7 @@ test.describe('ForkGroup touch', () => {
     await page.mouse.move(bounds.x + 10, bounds.y + 10);
     await expect(button).toHaveCSS('border-top-color', normal);
     await page.mouse.down();
-    await expect(button).toHaveCSS('border-top-color', selected);
+    await expect(button).toHaveCSS('border-top-color', highlighted);
     await page.mouse.up();
     await expect(button).toHaveCSS('border-top-color', normal);
 
@@ -278,7 +282,7 @@ test.describe('ForkGroup touch', () => {
       type: 'touchStart',
       touchPoints: [first],
     });
-    await expect(button).toHaveCSS('border-top-color', selected);
+    await expect(button).toHaveCSS('border-top-color', highlighted);
     await touch.send('Input.dispatchTouchEvent', {
       type: 'touchStart',
       touchPoints: [first, second],
@@ -287,7 +291,7 @@ test.describe('ForkGroup touch', () => {
       type: 'touchEnd',
       touchPoints: [second],
     });
-    await expect(button).toHaveCSS('border-top-color', selected);
+    await expect(button).toHaveCSS('border-top-color', highlighted);
     await touch.send('Input.dispatchTouchEvent', {
       type: 'touchEnd',
       touchPoints: [],

@@ -1,0 +1,23 @@
+import { Title, Meta } from '@storybook/blocks';
+import * as CheckboxesDropdownStories from './CheckboxesDropdown.stories';
+import { ThemeVisualization } from '@storybook-utils/components';
+import { CheckboxesDropdownPrimaryTheme } from '..';
+import { i18n } from '@i18n';
+
+<Meta
+  title="Components/CheckboxesDropdown/Themes"
+  of={CheckboxesDropdownStories}
+/>
+
+<Title>{i18n.t('Themes')}</Title>
+
+## CheckboxesDropdownPrimaryTheme
+
+```jsx
+import { CheckboxesDropdownPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/CheckboxesDropdown';
+```
+
+<ThemeVisualization
+  theme={CheckboxesDropdownPrimaryTheme}
+  of={CheckboxesDropdownStories.CheckboxesDropdownPrimary}
+/>

@@ -1,0 +1,20 @@
+import { Title, Meta } from '@storybook/blocks';
+import * as SuggestStories from './Suggest.stories';
+import { ThemeVisualization } from '@storybook-utils/components';
+import { SuggestPrimaryTheme } from '..';
+import { i18n } from '@i18n';
+
+<Meta title="Components/Suggest/Themes" of={SuggestStories} />
+
+<Title>{i18n.t('Themes')}</Title>
+
+## SuggestPrimaryTheme
+
+```jsx
+import { SuggestPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Suggest';
+```
+
+<ThemeVisualization
+  theme={SuggestPrimaryTheme}
+  of={SuggestStories.SuggestPrimary}
+/>

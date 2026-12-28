@@ -1,0 +1,29 @@
+/**
+ * The row grows with a text of several lines: the link to try again stays
+ * in view in a narrow list.
+ */
+.row {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--crm-ui-kit-suggest-status-min-height);
+  padding: var(--crm-ui-kit-suggest-status-padding);
+
+  font-family: var(--crm-ui-kit-suggest-item-font);
+  font-size: var(--crm-ui-kit-suggest-item-font-size);
+  font-weight: var(--crm-ui-kit-suggest-item-font-weight);
+  line-height: var(--crm-ui-kit-suggest-item-line-height);
+  color: var(--crm-ui-kit-suggest-item-color);
+}
+
+.error {
+  color: var(--crm-ui-kit-suggest-status-error-color);
+}
+
+.text {
+  min-width: 0;
+
+  font: inherit;
+  color: inherit;
+  word-break: break-word;
+}

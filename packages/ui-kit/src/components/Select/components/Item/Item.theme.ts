@@ -9,7 +9,7 @@ type SelectItemThemeKey =
   | '--crm-ui-kit-select-item-hover-background-color';
 
 export const SelectItemTheme: SelectItemThemeType = {
-  '--crm-ui-kit-select-item-padding': '7px 6px 7px 22px',
+  '--crm-ui-kit-select-item-padding': '8px 6px 8px 22px',
   '--crm-ui-kit-select-item-margin': '0px -11px 0px 0px',
   '--crm-ui-kit-select-item-font-size': 'var(--crm-ui-kit-base-font-size)',
   '--crm-ui-kit-select-item-font-weight': '400',
@@ -25,4 +25,18 @@ export const SelectItemTheme: SelectItemThemeType = {
 
 export type SelectItemThemeType = {
   [K in SelectItemThemeKey]: string;
+};
+
+/**
+ * Theme of Select.EmptyValueItem: the keys of SelectItemTheme and the color
+ * of its text.
+ */
+export const SelectEmptyValueItemTheme: SelectEmptyValueItemThemeType = {
+  ...SelectItemTheme,
+  '--crm-ui-kit-select-empty-value-item-color':
+    'var(--crm-ui-kit-palette-text-secondary-light)',
+};
+
+export type SelectEmptyValueItemThemeType = SelectItemThemeType & {
+  [K in '--crm-ui-kit-select-empty-value-item-color']: string;
 };

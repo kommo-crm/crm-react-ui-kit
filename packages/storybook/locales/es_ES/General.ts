@@ -1,4 +1,31 @@
 export default {
+  'Choose a travel date': 'Seleccionar una fecha de viaje',
+  'datepicker-trigger-as-child':
+    'Usa un único hijo que admite el foco y reenvía sus props y su ref. Por defecto, el disparador se muestra como un botón.',
+  'datepicker-button-children':
+    'Contenido del campo, habitualmente `DatePicker.Icon` y `DatePicker.Value`.',
+  'datepicker-icon-children':
+    'Icono que se muestra en lugar del icono de calendario.',
+  'datepicker-value-children':
+    'Texto que se muestra en lugar de la selección con formato.',
+  'datepicker-value-format':
+    'Formato de visualización de la fecha seleccionada y de ambos extremos de un intervalo. Los valores de selección mantienen el formato YYYY-MM-DD.',
+  'datepicker-content-label': 'Nombre accesible del diálogo.',
+  'datepicker-content-children':
+    'Contenido del diálogo, habitualmente `DatePicker.Calendar`.',
+  'datepicker-calendar-caption':
+    'Muestra el mes y el año o solo el mes. El nombre accesible de la cuadrícula incluye el año en ambos formatos.',
+  'datepicker-calendar-default-visible-date':
+    'Día en el que se abre el calendario mientras no hay nada seleccionado, en formato YYYY-MM-DD. Define el mes visible y el día que recibe el foco, sin seleccionarlo. La ventana emergente lo lee en cada apertura.',
+  'datepicker-calendar-on-visible-month-change':
+    'Informa del mes visible en formato YYYY-MM. Se llama al montar el calendario, en una ventana emergente en cada apertura, y cada vez que se muestra otro mes.',
+  'Today': 'Hoy',
+  'Date range': 'Intervalo de fechas',
+  'Travel calendar': 'Calendario del viaje',
+  'Reschedule meeting': 'Reprogramar la reunión',
+  'Choose a meeting date': 'Elige la fecha de la reunión',
+  'Date format': 'Formato de fecha',
+  'Travel date': 'Fecha del viaje',
   /**
    * Used in sidebar
    */
@@ -29,6 +56,7 @@ export default {
   'Directions': 'Direcciones',
   'Modes': 'Modos',
   'Vertical Menu': 'Menú vertical',
+  'Stage Colors': 'Colores de etapas',
   'Type': 'Tipo',
 
   /**
@@ -37,6 +65,7 @@ export default {
   'Design tokens': 'Tokens de diseño',
   'Numeric values': 'Valores numéricos',
   'Name': 'Nombre',
+  'Description': 'Descripción',
   'Value': 'Valor',
   'Props': 'Propiedades',
   'Parameters': 'Parámetros',
@@ -110,6 +139,7 @@ export default {
   'With preselected item': 'Con ítem preseleccionado',
   'With Placeholder': 'Con placeholder',
   'Option': 'Opción',
+  'Select an option': 'Selecciona una opción',
 
   /**
    * Switcher
@@ -211,10 +241,103 @@ export default {
   'Tabs automation content':
     'Disparadores y bots que mueven leads y crean tareas automáticamente.',
 
+  'Search': 'Buscar',
+  'Bot': 'Bot',
+  'Currency': 'Moneda',
+  "Couldn't load data.": 'No se pudieron cargar los datos.',
+  'No bot selected': 'Ningún bot seleccionado',
+  'No options found': 'No se encontraron opciones',
+  'Try again': 'Volver a intentar',
+  'Long currency query': 'Moneda utilizada para transferencias internacionales',
+  'Leads': 'Leads',
+  'Date': 'Fecha',
+  'Stage': 'Etapa',
+  'Source': 'Fuente',
+  'Contact': 'Contacto',
+  'Contact name': 'Nombre del contacto',
+  'Phone': 'Teléfono',
+  'Email': 'Correo electrónico',
+  'Company': 'Empresa',
+  'Company name': 'Nombre de la empresa',
+  'Website': 'Sitio web',
+  'Address': 'Dirección',
+  'Products': 'Productos',
+  'Product name': 'Nombre del producto',
+  'Price': 'Precio',
+  'Quantity': 'Cantidad',
+  'Customers': 'Clientes',
+  'Next purchase': 'Próxima compra',
+  'Purchase amount': 'Importe de la compra',
+  'Field': 'Campo',
+  'No field selected': 'Ningún campo seleccionado',
+  'Long group title': 'Campos del contacto vinculado al lead',
+  'Groups': 'Grupos',
+  'Sticky Group Titles': 'Títulos de grupo fijos',
+  'Stacked Group Titles': 'Títulos de grupo apilados',
+  'Groups Without Search': 'Grupos sin búsqueda',
+  'Option Before Groups': 'Opción antes de los grupos',
+  'Long Group Titles': 'Títulos de grupo largos',
+
+  /**
+   * StagePill
+   */
+  'Sales': 'Ventas',
+  'Customer onboarding and support': 'Incorporación y atención de clientes',
+  'Waiting for the contract to be signed': 'Esperando la firma del contrato',
+  'New': 'Nuevo',
+
+  /**
+   * ColorPill
+   */
+  'ColorPill': 'ColorPill',
+  'Contract discussion': 'Discusión del contrato',
+  'Initial contact': 'Contacto inicial',
+  'Closed - won': 'Cerrado - ganado',
+  'Paid': 'Pagado',
+  'Draft': 'Borrador',
+  'Rejected': 'Rechazado',
+  'Possible duplicate': 'Posible duplicado',
+
+  /**
+   * CheckboxesDropdown
+   */
+  'Without Search': 'Sin búsqueda',
+  'With Label': 'Con etiqueta',
+  'Load More': 'Cargar más',
+  'Custom Option': 'Opción personalizada',
+  'None selected': 'Nada seleccionado',
+  'All': 'Todos',
+  'options': 'opciones',
+  'Select all': 'Seleccionar todo',
+  'Select none': 'No seleccionar nada',
+  'Cities': 'Ciudades',
+  'Select at least one city': 'Selecciona al menos una ciudad',
+  'Custom time': 'Hora personalizada',
+  'Hours': 'Horas',
+  'Minutes': 'Minutos',
+  '0 h': '0 h',
+  '0 m': '0 min',
+  'New York': 'Nueva York',
+  'Los Angeles': 'Los Ángeles',
+  'Chicago': 'Chicago',
+  'Houston': 'Houston',
+  'Phoenix': 'Phoenix',
+  'Philadelphia': 'Filadelfia',
+  'San Antonio': 'San Antonio',
+  'San Diego': 'San Diego',
+  'Dallas': 'Dallas',
+  'Austin': 'Austin',
+
   /**
    * ScrollArea
    */
   'Long text': 'Texto largo',
+
+  /**
+   * Pill
+   */
+  'Focus on click': 'Foco al hacer clic',
+  'Tag color': 'Color de la etiqueta',
 
   /**
    * ForkGroup
@@ -225,4 +348,27 @@ export default {
   'Choose a date on your calendar.': 'Elige una fecha en tu calendario.',
   'Duplicate a reminder': 'Duplicar un recordatorio',
   'Start with an existing reminder.': 'Usa un recordatorio existente.',
+
+  /**
+   * Stepper
+   */
+  'Setup steps': 'Pasos de configuración',
+  'General information': 'Información general',
+  'Review team preferences': 'Revisar las preferencias del equipo',
+  'Confirm the final details': 'Confirmar los detalles finales',
+
+  /**
+   * Suggest
+   */
+  'Create company': 'Crear empresa',
+  'Failed to load options': 'No se pudieron cargar las opciones.',
+  'With Inline Input': 'Con campo en línea',
+  'Autocomplete And Highlight': 'Autocompletado y resaltado',
+  'Server Search': 'Búsqueda en el servidor',
+  'Create Option': 'Crear opción',
+
+  /**
+   * ColorPicker
+   */
+  'Accent color': 'Color de acento',
 };

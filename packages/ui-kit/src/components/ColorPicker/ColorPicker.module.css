@@ -1,0 +1,227 @@
+.root {
+  display: inline-block;
+  max-width: 100%;
+}
+.trigger {
+  vertical-align: middle;
+}
+.controls {
+  display: inline-grid;
+  grid-template-columns:
+    minmax(0, var(--crm-ui-kit-color-picker-range-size))
+    var(--crm-ui-kit-color-picker-hue-slider-width);
+  grid-template-rows: auto var(--crm-ui-kit-color-picker-hex-input-height);
+  column-gap: var(--crm-ui-kit-color-picker-controls-spacing);
+  max-width: 100%;
+  vertical-align: top;
+}
+.content {
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  max-width: 100%;
+  z-index: var(--crm-ui-kit-color-picker-content-z-index);
+}
+.content[data-side='top'] {
+  flex-direction: column-reverse;
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: var(--crm-ui-kit-color-picker-content-padding);
+  border-radius: var(--crm-ui-kit-color-picker-content-border-radius);
+  box-shadow: var(--crm-ui-kit-color-picker-content-box-shadow);
+  background-color: var(--crm-ui-kit-color-picker-content-background-color);
+}
+/**
+ * Clips the base of the arrow, which reaches into the body:
+ * the rounded stroke at the base corners would show as two steps.
+ */
+.arrowStrip {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  position: relative;
+  box-sizing: border-box;
+  height: var(--crm-ui-kit-color-picker-content-arrow-strip-height);
+  padding-top: var(--crm-ui-kit-color-picker-content-offset);
+  overflow: hidden;
+}
+[data-side='top'] > .arrowStrip {
+  transform: rotate(180deg);
+}
+.arrow {
+  width: calc(
+    var(--crm-ui-kit-color-picker-content-arrow-width) + 2 *
+      var(--crm-ui-kit-color-picker-content-arrow-stroke-width)
+  );
+  height: calc(
+    var(--crm-ui-kit-color-picker-content-arrow-height) + 2 *
+      var(--crm-ui-kit-color-picker-content-arrow-stroke-width)
+  );
+  fill: var(--crm-ui-kit-color-picker-content-background-color);
+  stroke: var(--crm-ui-kit-color-picker-content-background-color);
+  stroke-width: calc(
+    2 * var(--crm-ui-kit-color-picker-content-arrow-stroke-width)
+  );
+}
+.range,
+.hue {
+  touch-action: none;
+  user-select: none;
+}
+.range {
+  position: relative;
+  grid-area: 1 / 1;
+  width: var(--crm-ui-kit-color-picker-range-size);
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: var(--crm-ui-kit-color-picker-range-border-radius)
+    var(--crm-ui-kit-color-picker-range-border-radius) 0 0;
+  /**
+   * Each gradient fades to its own color at zero alpha: WebKit mixes
+   * `transparent` in as black and darkens the white layer.
+   */
+  background-image: linear-gradient(
+      to top,
+      var(--crm-ui-kit-color-black),
+      var(--crm-ui-kit-color-black-transparent)
+    ),
+    linear-gradient(
+      to right,
+      var(--crm-ui-kit-color-white),
+      var(--crm-ui-kit-color-white-transparent)
+    );
+}
+/**
+ * Keeps the range square: its top padding resolves against its own width.
+ */
+.range::before {
+  content: '';
+  display: block;
+  padding-top: 100%;
+}
+.dot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  width: var(--crm-ui-kit-color-picker-range-marker-size);
+  height: var(--crm-ui-kit-color-picker-range-marker-size);
+  border: var(--crm-ui-kit-color-picker-range-marker-border-width) solid
+    var(--crm-ui-kit-color-picker-range-marker-border-color);
+  border-radius: 50%;
+  box-shadow: var(--crm-ui-kit-color-picker-range-marker-box-shadow);
+  pointer-events: none;
+}
+.hue {
+  grid-area: 1 / 2;
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+.track {
+  width: var(--crm-ui-kit-color-picker-hue-slider-track-width);
+  border-radius: var(--crm-ui-kit-color-picker-hue-slider-track-border-radius);
+  background-image: var(
+    --crm-ui-kit-color-picker-hue-slider-track-background-image
+  );
+}
+.marker {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(
+    var(--crm-ui-kit-color-picker-hue-slider-track-width) + 2 *
+      (
+        var(--crm-ui-kit-color-picker-hue-slider-marker-width) +
+          var(--crm-ui-kit-color-picker-hue-slider-marker-offset)
+      )
+  );
+  height: var(--crm-ui-kit-color-picker-hue-slider-marker-height);
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.marker::before,
+.marker::after {
+  content: '';
+  width: var(--crm-ui-kit-color-picker-hue-slider-marker-width);
+  height: 100%;
+  background-color: var(--crm-ui-kit-color-picker-hue-slider-marker-color);
+}
+.marker::before {
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.marker::after {
+  clip-path: polygon(100% 0, 0 50%, 100% 100%);
+}
+.hex {
+  position: relative;
+  grid-area: 2 / 1;
+  box-sizing: border-box;
+  min-width: 0;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 0 0 var(--crm-ui-kit-color-picker-hex-input-border-radius)
+    var(--crm-ui-kit-color-picker-hex-input-border-radius);
+  background: var(--crm-ui-kit-color-picker-hex-input-background-color);
+}
+.hex::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border: var(--crm-ui-kit-color-picker-hex-input-border-width) solid
+    var(--crm-ui-kit-color-picker-hex-input-border-color);
+  border-top: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.prefix {
+  width: var(--crm-ui-kit-color-picker-hex-input-prefix-width);
+  height: var(--crm-ui-kit-color-picker-hex-input-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(
+    --crm-ui-kit-color-picker-hex-input-prefix-background-color
+  );
+  color: var(--crm-ui-kit-color-picker-hex-input-prefix-color);
+  font-family: var(--crm-ui-kit-color-picker-hex-input-prefix-font);
+  font-size: var(--crm-ui-kit-color-picker-hex-input-prefix-font-size);
+  font-weight: var(--crm-ui-kit-color-picker-hex-input-prefix-font-weight);
+  font-style: normal;
+  line-height: var(--crm-ui-kit-color-picker-hex-input-prefix-line-height);
+}
+/**
+ * Relies on the private markup of Input: its theme has no variables for the
+ * font family, the weight and the left padding, and its `.input` rule may
+ * load after this file. The element selector outranks it; a renamed or
+ * rewrapped input in Input breaks it. A consumer overrides it with `.x input`.
+ */
+.hex input {
+  min-width: 0;
+  height: var(--crm-ui-kit-color-picker-hex-input-height);
+  padding-right: var(--crm-ui-kit-color-picker-hex-input-padding-right);
+  padding-left: var(--crm-ui-kit-color-picker-hex-input-padding-left);
+  text-align: center;
+  font-family: var(--crm-ui-kit-color-picker-hex-input-font);
+  font-size: var(--crm-ui-kit-color-picker-hex-input-font-size);
+  font-weight: var(--crm-ui-kit-color-picker-hex-input-font-weight);
+  font-style: normal;
+  line-height: var(--crm-ui-kit-color-picker-hex-input-line-height);
+}
+.hex input:focus-visible {
+  outline: var(--crm-ui-kit-color-picker-hex-input-focus-visible-outline-width)
+    var(--crm-ui-kit-color-picker-hex-input-focus-visible-outline-style)
+    var(--crm-ui-kit-color-picker-hex-input-focus-visible-outline-color);
+  outline-offset: var(
+    --crm-ui-kit-color-picker-hex-input-focus-visible-outline-offset
+  );
+}
+.pointerFocus input:focus {
+  outline: none;
+}

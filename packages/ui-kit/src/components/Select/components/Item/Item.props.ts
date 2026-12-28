@@ -2,7 +2,10 @@ import { HTMLAttributes } from 'react';
 
 import { SelectItem } from '../../Select.types';
 
-import { SelectItemThemeType } from './Item.theme';
+import {
+  type SelectEmptyValueItemThemeType,
+  SelectItemThemeType,
+} from './Item.theme';
 
 export interface ItemProps extends HTMLAttributes<HTMLLIElement> {
   /**
@@ -10,9 +13,9 @@ export interface ItemProps extends HTMLAttributes<HTMLLIElement> {
    */
   item: SelectItem;
   /**
-   * Element's index
+   * Index in Select.List. Select.Options calculates the visible index.
    */
-  index: number;
+  index?: number;
   /**
    * Child elements.
    */
@@ -25,4 +28,11 @@ export interface ItemProps extends HTMLAttributes<HTMLLIElement> {
    * Theme of the component.
    */
   theme: SelectItemThemeType;
+}
+
+export interface EmptyValueItemProps extends Omit<ItemProps, 'theme'> {
+  /**
+   * Theme of the component: SelectEmptyValueItemTheme.
+   */
+  theme: SelectEmptyValueItemThemeType;
 }

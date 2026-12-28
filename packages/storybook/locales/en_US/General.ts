@@ -1,4 +1,30 @@
 export default {
+  'Choose a travel date': 'Choose a travel date',
+  'datepicker-trigger-as-child':
+    'Uses one focusable child that forwards its props and ref. By default, the trigger renders a button.',
+  'datepicker-button-children':
+    'Content of the field, typically `DatePicker.Icon` and `DatePicker.Value`.',
+  'datepicker-icon-children': 'Icon to show instead of the calendar icon.',
+  'datepicker-value-children':
+    'Text to show instead of the formatted selection.',
+  'datepicker-value-format':
+    'Display format for the selected date and both endpoints of a range. Selection values stay in YYYY-MM-DD format.',
+  'datepicker-content-label': 'Accessible name of the dialog.',
+  'datepicker-content-children':
+    'Dialog content, typically `DatePicker.Calendar`.',
+  'datepicker-calendar-caption':
+    'Shows the month and year or just the month. The accessible name of the grid includes the year in both formats.',
+  'datepicker-calendar-default-visible-date':
+    'Day to open on while nothing is selected, in YYYY-MM-DD format. Sets the visible month and the day that takes focus, without selecting it. A popup reads it on every opening.',
+  'datepicker-calendar-on-visible-month-change':
+    'Reports the month on screen in YYYY-MM format. Runs when the calendar mounts, for a popup on every opening, and whenever another month is shown.',
+  'Today': 'Today',
+  'Date range': 'Date range',
+  'Travel calendar': 'Travel calendar',
+  'Reschedule meeting': 'Reschedule meeting',
+  'Choose a meeting date': 'Choose a meeting date',
+  'Date format': 'Date format',
+  'Travel date': 'Travel date',
   /**
    * Used in sidebar
    */
@@ -29,6 +55,7 @@ export default {
   'Directions': 'Directions',
   'Modes': 'Modes',
   'Vertical Menu': 'Vertical Menu',
+  'Stage Colors': 'Stage Colors',
   'Type': 'Type',
 
   /**
@@ -37,6 +64,7 @@ export default {
   'Design tokens': 'Design tokens',
   'Numeric values': 'Numeric values',
   'Name': 'Name',
+  'Description': 'Description',
   'Value': 'Value',
   'Props': 'Props',
   'Parameters': 'Parameters',
@@ -110,6 +138,7 @@ export default {
   'With preselected item': 'With preselected item',
   'With Placeholder': 'With Placeholder',
   'Option': 'Option',
+  'Select an option': 'Select an option',
 
   /**
    * Switcher
@@ -211,10 +240,104 @@ export default {
   'Tabs automation content':
     'Triggers and bots that automatically move leads and create tasks.',
 
+  'Search': 'Search',
+  'Bot': 'Bot',
+  'Currency': 'Currency',
+  "Couldn't load data.": "Couldn't load data.",
+  'No bot selected': 'No bot selected',
+  'No options found': 'No options found',
+  'Try again': 'Try again',
+  'Long currency query': 'Currency used for international transfers',
+  'Leads': 'Leads',
+  'Date': 'Date',
+  'Stage': 'Stage',
+  'Source': 'Source',
+  'Contact': 'Contact',
+  'Contact name': 'Contact name',
+  'Phone': 'Phone',
+  'Email': 'Email',
+  'Company': 'Company',
+  'Company name': 'Company name',
+  'Website': 'Website',
+  'Address': 'Address',
+  'Products': 'Products',
+  'Product name': 'Product name',
+  'Price': 'Price',
+  'Quantity': 'Quantity',
+  'Customers': 'Customers',
+  'Next purchase': 'Next purchase',
+  'Purchase amount': 'Purchase amount',
+  'Field': 'Field',
+  'No field selected': 'No field selected',
+  'Long group title': 'Fields of the contact linked to the lead',
+  'Groups': 'Groups',
+  'Sticky Group Titles': 'Sticky Group Titles',
+  'Stacked Group Titles': 'Stacked Group Titles',
+  'Groups Without Search': 'Groups Without Search',
+  'Option Before Groups': 'Option Before Groups',
+  'Long Group Titles': 'Long Group Titles',
+
+  /**
+   * StagePill
+   */
+  'Sales': 'Sales',
+  'Customer onboarding and support': 'Customer onboarding and support',
+  'Waiting for the contract to be signed':
+    'Waiting for the contract to be signed',
+  'New': 'New',
+
+  /**
+   * ColorPill
+   */
+  'ColorPill': 'ColorPill',
+  'Contract discussion': 'Contract discussion',
+  'Initial contact': 'Initial contact',
+  'Closed - won': 'Closed - won',
+  'Paid': 'Paid',
+  'Draft': 'Draft',
+  'Rejected': 'Rejected',
+  'Possible duplicate': 'Possible duplicate',
+
+  /**
+   * CheckboxesDropdown
+   */
+  'Without Search': 'Without Search',
+  'With Label': 'With Label',
+  'Load More': 'Load More',
+  'Custom Option': 'Custom Option',
+  'None selected': 'None selected',
+  'All': 'All',
+  'options': 'options',
+  'Select all': 'Select all',
+  'Select none': 'Select none',
+  'Cities': 'Cities',
+  'Select at least one city': 'Select at least one city',
+  'Custom time': 'Custom time',
+  'Hours': 'Hours',
+  'Minutes': 'Minutes',
+  '0 h': '0 h',
+  '0 m': '0 m',
+  'New York': 'New York',
+  'Los Angeles': 'Los Angeles',
+  'Chicago': 'Chicago',
+  'Houston': 'Houston',
+  'Phoenix': 'Phoenix',
+  'Philadelphia': 'Philadelphia',
+  'San Antonio': 'San Antonio',
+  'San Diego': 'San Diego',
+  'Dallas': 'Dallas',
+  'Austin': 'Austin',
+
   /**
    * ScrollArea
    */
   'Long text': 'Long Text',
+
+  /**
+   * Pill
+   */
+  'Focus on click': 'Focus on click',
+  'Tag color': 'Tag color',
 
   /**
    * ForkGroup
@@ -225,4 +348,27 @@ export default {
   'Choose a date on your calendar.': 'Choose a date on your calendar.',
   'Duplicate a reminder': 'Duplicate a reminder',
   'Start with an existing reminder.': 'Start with an existing reminder.',
+
+  /**
+   * Stepper
+   */
+  'Setup steps': 'Setup steps',
+  'General information': 'General information',
+  'Review team preferences': 'Review team preferences',
+  'Confirm the final details': 'Confirm the final details',
+
+  /**
+   * Suggest
+   */
+  'Create company': 'Create company',
+  'Failed to load options': "Couldn't load the options.",
+  'With Inline Input': 'With Inline Input',
+  'Autocomplete And Highlight': 'Autocomplete And Highlight',
+  'Server Search': 'Server Search',
+  'Create Option': 'Create Option',
+
+  /**
+   * ColorPicker
+   */
+  'Accent color': 'Accent color',
 };

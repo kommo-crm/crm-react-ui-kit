@@ -1,0 +1,7 @@
+.checkboxes_dropdown {
+  position: relative;
+
+  color: var(--crm-ui-kit-checkboxes-dropdown-value-color);
+  font-size: var(--crm-ui-kit-checkboxes-dropdown-value-font-size);
+  line-height: var(--crm-ui-kit-checkboxes-dropdown-value-line-height);
+}

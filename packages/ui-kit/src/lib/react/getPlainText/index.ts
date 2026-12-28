@@ -1,0 +1,1 @@
+export { getPlainText } from './getPlainText';

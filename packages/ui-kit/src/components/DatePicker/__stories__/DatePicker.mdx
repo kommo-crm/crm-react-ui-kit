@@ -1,0 +1,23 @@
+import { Title, Meta, Canvas, Controls, Markdown } from '@storybook/blocks';
+import { CodeBlock } from '@storybook-utils/components';
+import { i18n } from '@i18n';
+import ReactMarkdown from 'react-markdown';
+import * as Stories from './DatePicker.stories';
+
+<Meta of={Stories} />
+
+<Title>DatePicker</Title>
+
+<Canvas of={Stories.Default} />
+
+<ReactMarkdown>{'## ' + i18n.t('Usage')}</ReactMarkdown>
+
+<CodeBlock of={Stories.Default} />
+
+<ReactMarkdown>{'## ' + i18n.t('Props')}</ReactMarkdown>
+
+### `DatePicker`
+
+<Controls exclude={['format', 'captionFormat']} />
+
+<Markdown>{Stories.PUBLIC_API}</Markdown>
