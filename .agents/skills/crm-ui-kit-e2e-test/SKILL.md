@@ -10,7 +10,7 @@ description: Write Playwright Component Testing visual e2e tests for crm-react-u
 The library uses `@playwright/experimental-ct-react` to mount components and compare cropped screenshots across:
 
 - 2 appearances (`Appearance.DEFAULT`, `Appearance.ALTERNATIVE`)
-- 5 device profiles (android-chromium, ios-webkit, web-chromium, web-firefox, web-webkit)
+- 5 browser projects (android-chromium, ios-webkit, web-chromium, web-firefox, web-webkit). A component without platform-specific rendering runs in the 3 web ones only, see the template
 
 A test is a Cartesian combination of props rendered through a thin "playground" wrapper, then screenshotted with the `expectScreenshotClippedToContent` fixture.
 
@@ -54,7 +54,7 @@ The Playwright config (`packages/ui-kit/playwright-ct.config.ts`) targets `**/*.
    - `await mount(<Playground appearance={appearance} props={props} />)`
    - `await expectScreenshotClippedToContent()`
 6. Playground wrappers go through `ComponentPlayground` so `appearance`, `ConfigProvider`, and a debug header showing props are wired automatically.
-7. The `theme` prop is set INSIDE the playground (the component's variant), not in the test cartesian. Keep `<Name>Props` cartesian to behavioral/state props (`isDisabled`, `isLoading`, `isInvalid`, `isChecked`, `size`, etc.).
+7. The `theme` prop is set INSIDE the playground (the component's variant), not in the test cartesian. Keep `<Name>Props` cartesian to behavioral/state props (`isDisabled`, `isLoading`, `isInvalid`, `isChecked`, etc.).
 
 ## Templates
 
@@ -116,6 +116,7 @@ import React from 'react';
 
 import { test } from '@crm-react-ui-kit-e2e/test';
 
+import { Platform } from '@ui-kit/lib/platform';
 import { multiCartesian, prettyProps } from '@ui-kit/tests/e2e/utils';
 
 import { type <Name>Props } from '..';
@@ -131,6 +132,11 @@ export const combinations = multiCartesian<<Name>Props>([
     isInvalid: [true, false],
   },
 ]);
+
+/**
+ * Remove it when the component renders differently on a mobile platform.
+ */
+test.skip(({ platform }) => platform !== Platform.WEB, 'Same picture');
 
 for (const props of combinations) {
   const label = prettyProps(props);
@@ -165,13 +171,13 @@ for (const props of combinations) {
 
 ### Display components with no behavioral props
 
-If the component has NO behavioral props that change visuals (pure display, no `isDisabled`, no `size`, etc.), pass a single empty object:
+If the component has NO behavioral props that change visuals (pure display, no `isDisabled`, etc.), pass a single empty object:
 
 ```ts
 export const combinations = multiCartesian<BadgeProps>([{}]);
 ```
 
-This produces exactly one test per describe block (one snapshot per theme × appearance × device). `prettyProps({})` returns an empty string — that's fine for a smoke test.
+This produces exactly one test per describe block (one snapshot per theme × appearance × browser project). `prettyProps({})` returns an empty string — that's fine for a smoke test.
 
 ---
 
@@ -194,7 +200,7 @@ Guidelines:
 - Use `undefined` explicitly to cover the "prop not passed" branch when it differs from `false` (see `Text.e2e.test.tsx` — `maxRows: [undefined, 2]`).
 - DO NOT include the `theme` prop in the cartesian — themes are encoded by separate playground wrappers / describe blocks.
 - DO NOT include `children` in the cartesian — set them inside the playground.
-- Keep total snapshots reasonable. Each combination produces `variants × appearances(2) × devices(5)` images.
+- Keep total snapshots reasonable. Each combination produces `variants × appearances (2) × browser projects (3 on the web platform, 5 on all)` images.
 
 ### Adding non-prop variants (icons, ref-driven state)
 
@@ -215,7 +221,7 @@ You don't pass a name yourself — it's derived from `test.describe` title + `pr
 ```
 - [ ] List the theme presets exported by <Name>.themes.ts
 - [ ] Create one `<Name><Variant>PlaygroundItem` per preset
-- [ ] Identify behavioral / state props that change visuals (isDisabled, isLoading, size, ...)
+- [ ] Identify behavioral / state props that change visuals (isDisabled, isLoading, ...)
 - [ ] Build the multiCartesian. Split into separate prop-sets to avoid impossible combos.
 - [ ] Write a `test.describe` block per playground variant
 - [ ] Generate snapshots (from packages/ui-kit/): yarn test:e2e:update-snapshots -g "<Name>"

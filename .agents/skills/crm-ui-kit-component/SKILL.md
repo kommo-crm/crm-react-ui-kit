@@ -89,7 +89,7 @@ export const <Name> = forwardRef<El, <Name>Props>((props, ref) => {
 <Name>.displayName = '<Name>';
 ```
 
-If the component renders a `<button>` / `<input>` / etc., type the element accordingly and also type the props based on `React.DetailedHTMLProps<React.<Tag>HTMLAttributes<...>, ...>`.
+If the component renders a `<button>` / `<input>` / etc., type the element accordingly and extend the props from `React.ComponentPropsWithoutRef<'<tag>'>`.
 
 ### `<Name>.props.ts`
 
@@ -98,12 +98,7 @@ import React from 'react';
 
 import { type <Name>Theme } from './<Name>.themes';
 
-type Native<Tag>Attributes = React.DetailedHTMLProps<
-  React.<Tag>HTMLAttributes<HTML<Tag>Element>,
-  HTML<Tag>Element
->;
-
-export interface <Name>Props extends Native<Tag>Attributes {
+export interface <Name>Props extends React.ComponentPropsWithoutRef<'<tag>'> {
   /**
    * Object with CSS theme properties.
    */
@@ -220,13 +215,7 @@ After scaffolding, add the entry to `packages/ui-kit/package.json` so consumers 
    "<Name>": ["./dist/components/<Name>/index.d.ts"]
    ```
 
-3. Bump the `version` field (minor bump — adding a component is a new feature):
-
-   ```json
-   "version": "X.Y+1.0"
-   ```
-
-Keep alphabetical/visual grouping consistent with neighbouring entries.
+Put the new entries first in `exports`, in the `./assets` exports and in `typesVersions`. Leave `version` as it is: it changes in a release.
 
 ## Workflow
 

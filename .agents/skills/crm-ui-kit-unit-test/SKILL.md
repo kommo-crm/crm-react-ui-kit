@@ -171,11 +171,13 @@ describe('<Name>', () => {
 
 ### Display-only component (Spinner / Text pattern)
 
-For visual-only components there is little behavior to test. Cover smoke + className composition:
+For visual-only components there is little behavior to test. `itFollowsComponentContract` covers `ref`, `className`, the rest props and `displayName`:
 
 ```tsx
 import React from 'react';
 import { render, screen } from '@testing-library/react';
+
+import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
 import { type <Name>Props, <Name>, <Name>PrimaryTheme } from '..';
 
@@ -189,27 +191,15 @@ const render<Name> = (props: Partial<<Name>Props>) =>
   );
 
 describe('<Name>', () => {
-  it('should be defined', () => {
-    expect(<Name>).toBeDefined();
+  itFollowsComponentContract({
+    component: <Name>,
+    displayName: '<Name>',
+    props: { theme: <Name>PrimaryTheme },
   });
 
-  it('should apply custom span properties', () => {
-    const className = 'my-class';
-
-    render<Name>({ className });
-
-    const element = screen.getByTestId(dataTestId);
-
-    expect(element).toHaveClass(className);
-    /**
-     * 1. Module className
-     * 2. Theme className
-     * 3. Additional class `my-class`
-     */
-    expect(element.classList).toHaveLength(3);
-  });
-
-  // Add this test only if the component accepts children:
+  /**
+   * Keep this test and `render<Name>` only if the component accepts children.
+   */
   it('should render children', () => {
     render<Name>({ children: 'Test label' });
 
@@ -232,7 +222,7 @@ Always use the self-closing form so `renderHelper({ children: 'text' })` works c
 ## What to cover (checklist)
 
 ```
-- [ ] Component is defined / can be rendered
+- [ ] `itFollowsComponentContract` is called for the component and for every part with `forwardRef`
 - [ ] Each user interaction (click, type, focus) triggers the right handler (happy path)
 - [ ] Disabled / loading / read-only states block handlers
 - [ ] Initial controlled / uncontrolled state is respected (isChecked vs isDefaultChecked)
@@ -244,7 +234,7 @@ Always use the self-closing form so `renderHelper({ children: 'text' })` works c
 
 - Do NOT snapshot the rendered HTML — visual regressions belong to e2e (`*.e2e.test.tsx`).
 - Do NOT test CSS values or computed styles — JSDOM does not compute them and the theme classNames are dynamic (`crm-ui-kit-theme-<nanoid>`).
-- Do NOT assert on the dynamic theme className string. If you assert `classList.length`, comment why each class is expected (see Spinner template).
+- Do NOT assert on the dynamic theme className string.
 - Do NOT use `fireEvent` when `userEvent` covers the interaction.
 - Do NOT add custom Jest setup files or per-file mocks — `clearMocks: true` and css-modules transform are already configured.
 - Do NOT return a `jest.fn()` from the helper without wiring it as a prop on the component — the negative tests (`not.toHaveBeenCalled`) will pass trivially and miss real bugs.
