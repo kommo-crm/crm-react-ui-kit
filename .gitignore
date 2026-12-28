@@ -82,3 +82,6 @@ packages/ui-kit/LICENCE
 
 # turborepo build output
 .turbo
+
+# working notes of the component skills
+.contracts/
