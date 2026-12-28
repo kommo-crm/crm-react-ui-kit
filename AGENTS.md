@@ -17,5 +17,6 @@ Before you change a file, read every rule that matches it:
 - `.theme.ts`, `.themes.ts`, `theme.css`: [component themes](./.agents/rules/component-themes.md)
 - `package.json`, `vite.config.ts`, a component `index.ts` or `README.md`: [package surface](./.agents/rules/component-package.md)
 - `__tests__`, `__stories__`: [component tests and stories](./.agents/rules/component-tests.md)
+- any `.ts`, `.tsx` or `.css`: [comments](./.agents/rules/comments.md)
 
 The [skills](./.agents/skills/) give the steps and the templates of a task. Where a skill and a rule differ, follow the rule.
