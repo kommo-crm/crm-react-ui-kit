@@ -40,7 +40,7 @@ yarn storybook
 6. Per-theme stories that exist only to feed `Themes.mdx` MUST be tagged `tags: ['!dev']` so they are hidden from the sidebar.
 7. For form controls (Switcher, Checkbox), wrap renders in `LabelWrapper` from `@storybook-utils/components` and use `useArgs` to sync `isChecked` back to controls (controlled story pattern).
 8. Use `argTypes`:
-   - For enum-like props (`theme`, icon slots) declare `control: 'select'`, `options`, and `mapping` from a local map object.
+   - For enum-like props (`size`, `theme`, icon slots) declare `control: 'select'`, `options`, and `mapping` from a local map object.
    - To hide ref props from the table: `{ table: { disable: true } }`.
 9. Themes referenced from JSX MUST be passed through a local `themeMap` / `ThemesMap` so they can be selected via the `select` control.
 
