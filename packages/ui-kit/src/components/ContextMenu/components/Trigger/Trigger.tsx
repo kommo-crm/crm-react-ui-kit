@@ -65,10 +65,12 @@ export const Trigger = forwardRef<El, TriggerProps>((props, ref) => {
   /**
    * In hover mode, prevent keydown from bubbling to parent elements.
    * We handle keyboard navigation manually for hover menus.
-   * Escape goes further: the window with the trigger closes on it.
    */
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
     if (mode === ContextMenuMode.HOVER) {
+      /**
+       * Escape goes further: the window with the trigger closes on it.
+       */
       if (e.key !== KeyboardKey.ESCAPE) {
         e.stopPropagation();
       }

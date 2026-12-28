@@ -92,12 +92,15 @@ export const createFocusTrap = (element: HTMLElement): FocusTrap => {
   const isFocusInside = () => element.contains(document.activeElement);
 
   /**
-   * After closing, the application may have moved the focus itself. The content
-   * in a portal is not inside of the element, but its focus is returned too.
+   * Whether the application itself has moved the focus after closing.
    */
   const isFocusMoved = () => {
     const { activeElement } = document;
 
+    /**
+     * The content in a portal is not inside of the element, but its focus is
+     * returned too.
+     */
     return (
       !isFocusLost() &&
       activeElement !== lastFocused &&
@@ -106,10 +109,13 @@ export const createFocusTrap = (element: HTMLElement): FocusTrap => {
   };
 
   /**
-   * `lastFocused` may lie in a window opened from this one. While that window
-   * closes, it can't take the focus back.
+   * The last focused element that can take the focus back.
    */
   const getLastFocused = () => {
+    /**
+     * `lastFocused` may lie in a window opened from this one. While that window
+     * closes, nothing in it takes the focus.
+     */
     return lastFocused?.isConnected && !isInClosedScope(lastFocused)
       ? lastFocused
       : lastFocusedInside;
@@ -178,20 +184,17 @@ export const createFocusTrap = (element: HTMLElement): FocusTrap => {
     });
   };
 
-  /**
-   * The user pressed an empty place. The field they left does not get the focus
-   * back: a field with suggestions would open its list again.
-   */
   const handleFocusOut = (event: FocusEvent) => {
+    /**
+     * The user pressed an empty place. The field they left does not get the
+     * focus back: a field with suggestions would open its list again.
+     */
     if (!event.relatedTarget && isFocusLost()) {
       lastFocused = element;
       lastFocusedInside = element;
     }
   };
 
-  /**
-   * Works under another layer too: a date picker leaves the focus in the field.
-   */
   const handleKeyDown = (event: KeyboardEvent) => {
     const isPlainTab =
       event.key === 'Tab' && !event.altKey && !event.ctrlKey && !event.metaKey;
@@ -200,6 +203,10 @@ export const createFocusTrap = (element: HTMLElement): FocusTrap => {
       return;
     }
 
+    /**
+     * A layer above doesn't matter here: a date picker leaves the focus in the
+     * field.
+     */
     const tabStop = getWrappedTabStop(
       element,
       document.activeElement ?? element,
@@ -221,13 +228,13 @@ export const createFocusTrap = (element: HTMLElement): FocusTrap => {
     }
   };
 
-  /**
-   * The layer above may be gone without returning the focus. The delay lets it
-   * do that first.
-   */
   const handleStackUpdate = () => {
     updateElementsBelow();
 
+    /**
+     * The layer above may be gone without returning the focus. The delay lets it
+     * do that first.
+     */
     setTimeout(() => {
       if (stopListening && isFocusLost() && !hasLayerAbove()) {
         restoreFocus(getLastFocused());

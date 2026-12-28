@@ -328,6 +328,10 @@ describe('useFocusScope', () => {
 
       expect(screen.getByLabelText('field')).toHaveFocus();
       expect(onBlur).not.toHaveBeenCalled();
+
+      await focus(getButton('first'));
+
+      expect(onBlur).toHaveBeenCalledTimes(1);
     });
 
     it('should take the focus from a removed portal to the last element inside', async () => {

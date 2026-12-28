@@ -78,6 +78,11 @@ describe('useSiblingClose', () => {
     rerender(renderPage(false, true));
 
     expect(onSiblingOpen).not.toHaveBeenCalled();
+
+    rerender(renderPage(true, false));
+    rerender(renderPage(true, true));
+
+    expect(onSiblingOpen).toHaveBeenCalledTimes(1);
   });
 
   it('should call the callback of the last render', () => {
@@ -112,6 +117,10 @@ describe('useSiblingClose', () => {
     rerender(renderPage(true));
 
     expect(onSiblingOpen).not.toHaveBeenCalled();
+
+    render(<Popup />);
+
+    expect(onSiblingOpen).toHaveBeenCalledTimes(1);
   });
 
   it('should hold the place until the component closes', () => {
@@ -149,9 +158,13 @@ describe('useSiblingClose', () => {
       wrapper: StrictMode,
     });
 
+    render(<Popup />);
+
+    expect(onSiblingOpen).toHaveBeenCalledTimes(1);
+
     unmount();
     render(<Popup />);
 
-    expect(onSiblingOpen).not.toHaveBeenCalled();
+    expect(onSiblingOpen).toHaveBeenCalledTimes(1);
   });
 });

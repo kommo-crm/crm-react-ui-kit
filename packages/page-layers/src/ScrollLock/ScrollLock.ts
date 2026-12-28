@@ -15,15 +15,15 @@ const { locks } = getGlobalState<ScrollLockState>(
   () => ({ locks: new Set() })
 );
 
-/**
- * The style lives in a tag instead of `body.style`: other code on the page
- * resets the inline `overflow` when its own overlay closes.
- */
 const ensureStyle = () => {
   if (document.getElementById(STYLE_ID)) {
     return;
   }
 
+  /**
+   * The style lives in a tag instead of `body.style`: other code on the page
+   * resets the inline `overflow` when its own overlay closes.
+   */
   const style = document.createElement('style');
 
   style.id = STYLE_ID;
@@ -32,13 +32,14 @@ const ensureStyle = () => {
 };
 
 /**
- * The page takes `overflow` from `body` only while `html` has none of its own.
+ * Element whose `overflow` works for the whole page.
  */
 const getScrollRoot = () => {
   const { body, documentElement } = document;
   const { overflowY } = getComputedStyle(documentElement);
 
   /**
+   * The page takes `overflow` from `body` only while `html` has none of its own.
    * The value is empty in jsdom.
    */
   return overflowY === '' || overflowY === 'visible' ? body : documentElement;

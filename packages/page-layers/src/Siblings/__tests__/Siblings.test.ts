@@ -95,6 +95,10 @@ describe('Siblings', () => {
 
       expect(outer.onSiblingOpen).not.toHaveBeenCalled();
       expect(inner.onSiblingOpen).not.toHaveBeenCalled();
+
+      open(kit);
+
+      expect(outer.onSiblingOpen).toHaveBeenCalledTimes(1);
     });
 
     it('should close only the components of the same window', () => {
@@ -125,9 +129,13 @@ describe('Siblings', () => {
 
       first.remove();
       first.remove();
+
+      const second = open(kit);
+
       open(kit);
 
       expect(first.onSiblingOpen).not.toHaveBeenCalled();
+      expect(second.onSiblingOpen).toHaveBeenCalledTimes(1);
     });
 
     it('should close a component that holds its place', () => {
@@ -210,11 +218,13 @@ describe('Siblings', () => {
       menu.setHeld(true);
 
       const { cancel, onReady } = wait(kit);
+      const active = wait(kit);
 
       cancel();
       menu.setHeld(false);
 
       expect(onReady).not.toHaveBeenCalled();
+      expect(active.onReady).toHaveBeenCalledTimes(1);
     });
 
     it('should ignore a closed component that holds its place', () => {

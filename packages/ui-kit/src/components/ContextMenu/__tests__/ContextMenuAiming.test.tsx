@@ -314,6 +314,11 @@ describe('ContextMenu aiming', () => {
 
       expect(screen.getByTestId('First')).toBeInTheDocument();
       expect(onOpen).not.toHaveBeenCalled();
+
+      await user.hover(getTrigger('Second'));
+
+      expect(await screen.findByTestId('Second')).toBeInTheDocument();
+      expect(onOpen.mock.calls).toEqual([[true]]);
     });
 
     it('Does not open after the unmount', async () => {
@@ -328,13 +333,20 @@ describe('ContextMenu aiming', () => {
 
       const { rerender } = render(renderPage(true));
 
-      const { setAiming } = await hoverSecondOnTheWayToFirst();
+      const { user, setAiming } = await hoverSecondOnTheWayToFirst();
 
       rerender(renderPage(false));
 
       act(() => setAiming(false));
 
       expect(onOpen).not.toHaveBeenCalled();
+
+      rerender(renderPage(true));
+
+      await user.hover(getTrigger('Second'));
+
+      expect(await screen.findByTestId('Second')).toBeInTheDocument();
+      expect(onOpen.mock.calls).toEqual([[true]]);
     });
 
     it('Is closed by an opened sibling even while the cursor is on its way to it', async () => {

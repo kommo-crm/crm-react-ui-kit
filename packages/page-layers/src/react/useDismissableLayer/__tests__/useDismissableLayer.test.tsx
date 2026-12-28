@@ -350,21 +350,36 @@ describe('useDismissableLayer', () => {
       const onLowerDismiss = jest.fn();
       const onUpperDismiss = jest.fn();
 
-      const { user } = await renderLayers(
+      const renderPage = (isDismissEnabled: boolean) => (
         <>
+          <button>outside</button>
           <Layer name="lower" onDismiss={onLowerDismiss} />
           <Layer
             name="upper"
-            isDismissEnabled={false}
+            isDismissEnabled={isDismissEnabled}
             onDismiss={onUpperDismiss}
           />
         </>
       );
 
+      const user = userEvent.setup();
+      const { rerender } = render(renderPage(false));
+
+      await waitForTimers();
       await user.keyboard('{Escape}');
       await user.click(getButton('outside'));
 
       expect(onUpperDismiss).not.toHaveBeenCalled();
+      expect(onLowerDismiss).not.toHaveBeenCalled();
+
+      rerender(renderPage(true));
+      await user.keyboard('{Escape}');
+      await user.click(getButton('outside'));
+
+      expect(onUpperDismiss.mock.calls).toEqual([
+        ['escape'],
+        ['outside-click'],
+      ]);
       expect(onLowerDismiss).not.toHaveBeenCalled();
     });
   });

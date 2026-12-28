@@ -2,8 +2,7 @@ import { isElementHidden } from './isElementHidden.js';
 
 /**
  * Calls `onChange` when the element is hidden, removed from the document or
- * shown again by the code that doesn't own it. In all these cases its size
- * changes to zero or back.
+ * shown again by the code that doesn't own it.
  *
  * Returns the function that stops watching.
  */
@@ -12,7 +11,7 @@ export const observeVisibility = (
   onChange: () => void
 ): (() => void) => {
   /**
-   * The class is missing in jsdom.
+   * Missing in jsdom and in the oldest supported browsers.
    */
   if (typeof ResizeObserver === 'undefined') {
     return () => undefined;
@@ -20,6 +19,9 @@ export const observeVisibility = (
 
   let isHidden = isElementHidden(element);
 
+  /**
+   * In all these cases the size of the element changes to zero or back.
+   */
   const observer = new ResizeObserver(() => {
     const isNowHidden = isElementHidden(element);
 

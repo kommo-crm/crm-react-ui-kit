@@ -195,8 +195,13 @@ describe('LayerStack', () => {
     const unsubscribe = kit.subscribeToLayerStackUpdate(listener);
 
     layer.remove();
-    unsubscribe();
 
     expect(listener).not.toHaveBeenCalled();
+
+    open(kit, createElement());
+
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    unsubscribe();
   });
 });

@@ -16,23 +16,23 @@ export const watchOutsideClick = (
 ): (() => void) => {
   let hasBegunOutside = false;
 
-  /**
-   * The layer may be mounted by a press that still bubbles to `document`.
-   * `isTopLayer` knows that the layer was not there when the press started.
-   */
   const handlePointerDown = (event: PointerEvent) => {
     hasBegunOutside =
       event.button === PRIMARY_BUTTON &&
       !event.ctrlKey &&
+      /**
+       * The layer may be mounted by a press that still bubbles to `document`.
+       * It was not there when the press started.
+       */
       layer.isTopLayer(event) &&
       isOutside(event);
   };
 
-  /**
-   * A press released over the layer ends with a `click` on the common ancestor
-   * of both points, and that one may be outside.
-   */
   const handlePointerUp = (event: PointerEvent) => {
+    /**
+     * A press released over the layer ends with a `click` on the common ancestor
+     * of both points, and that one may be outside.
+     */
     hasBegunOutside = hasBegunOutside && isOutside(event);
   };
 

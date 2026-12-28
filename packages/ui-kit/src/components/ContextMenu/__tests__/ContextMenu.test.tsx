@@ -2250,6 +2250,14 @@ describe('ContextMenu', () => {
       });
 
       expect(onOpen).not.toHaveBeenCalled();
+
+      await userEvent.click(screen.getByTestId(DATA_TRIGGER_TEST_ID));
+
+      act(() => {
+        openAnotherMenu();
+      });
+
+      expect(onOpen.mock.calls).toEqual([[true], [false]]);
     });
 
     it('Menu opened with isDefaultOpen closes on Escape in click mode', async () => {
