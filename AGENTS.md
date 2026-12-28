@@ -2,6 +2,8 @@
 
 Components, their tests and their stories live together under `packages/ui-kit/src/components/<Name>/`. The Storybook app lives in `packages/storybook/`. See the [root README](./README.md) for setup and workspace commands.
 
+This repository is public: code, commits and pull requests describe the behaviour and do not name private projects, their paths, tickets or designs.
+
 ## Compatibility
 
 What is released stays compatible: the type and the default of a prop, the DOM output, the look, and the names of theme variables, even those that break a rule. Mark a planned breaking change at its place in the code with `// @uikit-v2 Issue: #<number>`, or `/* @uikit-v2 Issue: #<number> */` in CSS.
