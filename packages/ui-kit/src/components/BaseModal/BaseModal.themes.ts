@@ -5,6 +5,7 @@ type KeyType<T extends string> = {
 type BaseModalThemeKey =
   | '--crm-ui-kit-base-modal-z-index'
   | '--crm-ui-kit-base-modal-overlay-left'
+  | '--crm-ui-kit-base-modal-overlay-padding'
   | '--crm-ui-kit-base-modal-overlay-background-color'
   | '--crm-ui-kit-base-modal-width'
   | '--crm-ui-kit-base-modal-padding'
@@ -28,6 +29,7 @@ export type BaseModalThemeType = KeyType<BaseModalThemeKey>;
 export const BaseModalTheme: BaseModalThemeType = {
   '--crm-ui-kit-base-modal-z-index': '1000',
   '--crm-ui-kit-base-modal-overlay-left': '0px',
+  '--crm-ui-kit-base-modal-overlay-padding': '65px 16px',
   '--crm-ui-kit-base-modal-overlay-background-color':
     'var(--crm-ui-kit-palette-modal-overlay-background-color)',
   '--crm-ui-kit-base-modal-width': '500px',

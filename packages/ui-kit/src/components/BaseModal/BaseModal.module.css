@@ -42,14 +42,16 @@
 }
 
 /*
- * `ScrollArea` has a block of its own around the content. It is as high as the
- * content, so it is stretched for the window to stand in the centre.
+ * Radix puts a block of its own around the content, with an inline
+ * `display: table`. It is as high as the content, so it is stretched for the
+ * window to stand in the centre. If an upgrade of Radix changes this block, a
+ * low window sticks to the top of the screen.
  */
 .scroll_area > [data-radix-scroll-area-viewport] > div {
   display: flex !important;
   box-sizing: border-box;
   min-height: 100%;
-  padding: 65px 16px;
+  padding: var(--crm-ui-kit-base-modal-overlay-padding);
 }
 
 .dialog {

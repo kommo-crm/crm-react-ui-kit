@@ -7,6 +7,7 @@ type KeyType<T extends string> = {
 type PaywallModalThemeKey =
   | '--crm-ui-kit-paywall-modal-z-index'
   | '--crm-ui-kit-paywall-modal-overlay-left'
+  | '--crm-ui-kit-paywall-modal-overlay-padding'
   | '--crm-ui-kit-paywall-modal-overlay-background-color'
   | '--crm-ui-kit-paywall-modal-width'
   | '--crm-ui-kit-paywall-modal-padding'
@@ -35,6 +36,8 @@ export const PaywallModalSmallTheme: PaywallModalThemeType = {
     BaseModalTheme['--crm-ui-kit-base-modal-z-index'],
   '--crm-ui-kit-paywall-modal-overlay-left':
     BaseModalTheme['--crm-ui-kit-base-modal-overlay-left'],
+  '--crm-ui-kit-paywall-modal-overlay-padding':
+    BaseModalTheme['--crm-ui-kit-base-modal-overlay-padding'],
   '--crm-ui-kit-paywall-modal-overlay-background-color':
     BaseModalTheme['--crm-ui-kit-base-modal-overlay-background-color'],
   '--crm-ui-kit-paywall-modal-width':

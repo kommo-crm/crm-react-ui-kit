@@ -5,6 +5,7 @@ type SideModalThemeKey =
   | '--crm-ui-kit-side-modal-width'
   | '--crm-ui-kit-side-modal-header-padding'
   | '--crm-ui-kit-side-modal-header-spacing'
+  | '--crm-ui-kit-side-modal-header-actions-margin-left'
   | '--crm-ui-kit-side-modal-title-font'
   | '--crm-ui-kit-side-modal-title-font-size'
   | '--crm-ui-kit-side-modal-title-line-height'
@@ -13,6 +14,7 @@ type SideModalThemeKey =
   | '--crm-ui-kit-side-modal-content-background-color'
   | '--crm-ui-kit-side-modal-footer-padding'
   | '--crm-ui-kit-side-modal-footer-background-color'
+  | '--crm-ui-kit-side-modal-footer-border-width'
   | '--crm-ui-kit-side-modal-footer-border-color'
   | '--crm-ui-kit-side-modal-actions-spacing'
   | '--crm-ui-kit-side-modal-background-color'
@@ -38,6 +40,7 @@ export const SideModalTheme: SideModalThemeType = {
   '--crm-ui-kit-side-modal-width': '700px',
   '--crm-ui-kit-side-modal-header-padding': '17px 32px 0',
   '--crm-ui-kit-side-modal-header-spacing': '22px',
+  '--crm-ui-kit-side-modal-header-actions-margin-left': '16px',
   '--crm-ui-kit-side-modal-title-font': 'PT Sans',
   '--crm-ui-kit-side-modal-title-font-size': '24px',
   '--crm-ui-kit-side-modal-title-line-height': '31px',
@@ -48,6 +51,7 @@ export const SideModalTheme: SideModalThemeType = {
   '--crm-ui-kit-side-modal-footer-padding': '14px 32px',
   '--crm-ui-kit-side-modal-footer-background-color':
     'var(--crm-ui-kit-palette-background-primary)',
+  '--crm-ui-kit-side-modal-footer-border-width': '1px',
   '--crm-ui-kit-side-modal-footer-border-color':
     'var(--crm-ui-kit-palette-border-primary)',
   '--crm-ui-kit-side-modal-actions-spacing': '8px',

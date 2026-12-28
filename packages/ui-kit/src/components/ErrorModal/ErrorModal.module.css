@@ -1,11 +1,14 @@
 /*
  * The text stands in the centre of the window, so both sides leave the same
- * room. It is enough for the icon button, which stands above the text.
+ * room: half of the distance to the icon button in `Modal`. It is enough for the
+ * button, which stands above the text.
  */
 .header {
-  --crm-ui-kit-modal-header-padding-right: 8px;
+  --crm-ui-kit-modal-header-padding-right: calc(
+    var(--crm-ui-kit-modal-header-spacing) / 2
+  );
 
-  padding-left: 8px;
+  padding-left: var(--crm-ui-kit-modal-header-padding-right);
   text-align: center;
 }
 

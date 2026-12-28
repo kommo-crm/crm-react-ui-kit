@@ -63,7 +63,7 @@ The window, whose data or code is loading, is opened at once: see [Loading](../B
 
 `Modal.AsideContent` takes the left half of the window up to its edges, the rest of the parts share the right one. Use it with `ModalLargeTheme`.
 
-Its place in `Modal.Dialog` changes nothing on the screen, but it is the order of `Tab` and of a screen reader.
+Put it after `Header` and the text: a screen reader reads the parts in this order. In a window without `Header`, the part right after the media keeps its gap from the top.
 
 ## Buttons
 

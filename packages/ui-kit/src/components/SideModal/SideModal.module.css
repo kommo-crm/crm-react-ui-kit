@@ -132,7 +132,8 @@
 
 .header_actions {
   grid-column: 2;
-  margin: 0 0 var(--crm-ui-kit-side-modal-header-spacing) 16px;
+  margin: 0 0 var(--crm-ui-kit-side-modal-header-spacing)
+    var(--crm-ui-kit-side-modal-header-actions-margin-left);
 }
 
 .scroll_area {
@@ -150,7 +151,8 @@
   flex-shrink: 0;
   padding: var(--crm-ui-kit-side-modal-footer-padding);
   background-color: var(--crm-ui-kit-side-modal-footer-background-color);
-  border-top: 1px solid var(--crm-ui-kit-side-modal-footer-border-color);
+  border-top: var(--crm-ui-kit-side-modal-footer-border-width) solid
+    var(--crm-ui-kit-side-modal-footer-border-color);
 }
 
 .close_cross_button {

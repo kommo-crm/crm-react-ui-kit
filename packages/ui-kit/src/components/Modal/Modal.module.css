@@ -101,18 +101,11 @@
   margin-top: var(--crm-ui-kit-modal-footer-spacing);
 }
 
-/*
- * A missing optional part leaves no gap. The media stands out of the flow, so
- * the part after it is the first one.
- */
+/* A missing optional part leaves no gap. */
 .subheading:first-child,
 .description:first-child,
 .content:first-child,
-.footer:first-child,
-.aside:first-child + .subheading,
-.aside:first-child + .description,
-.aside:first-child + .content,
-.aside:first-child + .footer {
+.footer:first-child {
   margin-top: 0;
 }
 

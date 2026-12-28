@@ -7,6 +7,7 @@ type KeyType<T extends string> = {
 type ModalThemeKey =
   | '--crm-ui-kit-modal-z-index'
   | '--crm-ui-kit-modal-overlay-left'
+  | '--crm-ui-kit-modal-overlay-padding'
   | '--crm-ui-kit-modal-overlay-background-color'
   | '--crm-ui-kit-modal-width'
   | '--crm-ui-kit-modal-padding'
@@ -47,6 +48,8 @@ export const ModalSmallTheme: ModalThemeType = {
     BaseModalTheme['--crm-ui-kit-base-modal-z-index'],
   '--crm-ui-kit-modal-overlay-left':
     BaseModalTheme['--crm-ui-kit-base-modal-overlay-left'],
+  '--crm-ui-kit-modal-overlay-padding':
+    BaseModalTheme['--crm-ui-kit-base-modal-overlay-padding'],
   '--crm-ui-kit-modal-overlay-background-color':
     BaseModalTheme['--crm-ui-kit-base-modal-overlay-background-color'],
   '--crm-ui-kit-modal-padding':
