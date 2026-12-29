@@ -6,6 +6,7 @@ import {
 } from 'react';
 
 import { useLatestCallback } from '../../hooks/useLatestCallback';
+import { type SuggestFieldElement } from '../../Suggest.types';
 import { findControl } from '../../utils/controls';
 
 interface FieldPressOptions {
@@ -14,13 +15,13 @@ interface FieldPressOptions {
    */
   isEnabled: boolean;
   /**
-   * Native input of the field.
+   * Native element of the field.
    */
-  inputRef: RefObject<HTMLInputElement>;
+  inputRef: RefObject<SuggestFieldElement>;
   /**
-   * Class of the element that holds the input, its icons and its error.
+   * Element that holds the field, its icons and its error.
    */
-  rootClassName: string;
+  rootRef: RefObject<HTMLElement>;
   /**
    * Flag, the last press belongs to the list.
    */
@@ -38,7 +39,7 @@ interface FieldPressOptions {
  * where it has started.
  */
 export const useFieldPress = (options: FieldPressOptions) => {
-  const { isEnabled, inputRef, rootClassName, isListPressRef, onClickOutside } =
+  const { isEnabled, inputRef, rootRef, isListPressRef, onClickOutside } =
     options;
 
   const isPressInsideRef = useRef(false);
@@ -46,7 +47,7 @@ export const useFieldPress = (options: FieldPressOptions) => {
 
   useEffect(() => {
     const input = inputRef.current;
-    const root = input?.closest(`.${rootClassName}`);
+    const root = rootRef.current;
 
     if (!isEnabled || !input || !root) {
       return undefined;
@@ -68,7 +69,7 @@ export const useFieldPress = (options: FieldPressOptions) => {
     };
 
     /**
-     * A press on the icon or the spinner keeps the focus in the input: leaving
+     * A press on the icon or the spinner keeps the focus in the field: leaving
      * it would end the edit.
      */
     const handleMouseDown = (event: Event) => {
@@ -103,5 +104,5 @@ export const useFieldPress = (options: FieldPressOptions) => {
       root.removeEventListener('mousedown', handleMouseDown);
       doc.removeEventListener('click', handleClick, true);
     };
-  }, [isEnabled, inputRef, rootClassName, isListPressRef, handleClickOutside]);
+  }, [isEnabled, inputRef, rootRef, isListPressRef, handleClickOutside]);
 };

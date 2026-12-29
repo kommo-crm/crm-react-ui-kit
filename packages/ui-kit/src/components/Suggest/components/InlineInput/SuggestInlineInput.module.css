@@ -1,3 +1,7 @@
+.inline_input input {
+  text-overflow: ellipsis;
+}
+
 /**
  * Fills the place of the icon: the list ends where the field does.
  */

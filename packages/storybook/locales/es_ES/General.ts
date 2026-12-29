@@ -367,6 +367,8 @@ export default {
   'Create company': 'Crear empresa',
   'Failed to load options': 'No se pudieron cargar las opciones.',
   'With Inline Input': 'Con campo en línea',
+  'With Text Area': 'Con área de texto',
+  'Own Field': 'Campo propio',
   'Autocomplete And Highlight': 'Autocompletado y resaltado',
   'Server Search': 'Búsqueda en el servidor',
   'Create Option': 'Crear opción',

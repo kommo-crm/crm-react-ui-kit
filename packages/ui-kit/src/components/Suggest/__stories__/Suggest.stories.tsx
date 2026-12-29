@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { action } from '@storybook/addon-actions';
 
@@ -9,6 +9,7 @@ import { i18n } from '@i18n';
 import { InlineInputPrimaryTheme } from '@ui-kit/components/InlineInput';
 import { InputLightTheme } from '@ui-kit/components/Input';
 import { Link, LinkPrimaryTheme } from '@ui-kit/components/Link';
+import { TextareaLightTheme } from '@ui-kit/components/TextArea';
 
 import {
   Suggest,
@@ -81,11 +82,13 @@ function App() {
 
   return (
     <Suggest theme={SuggestPrimaryTheme} value={value} onChange={setValue}>
-      <Suggest.Input
-        theme={InputLightTheme}
-        aria-label="${i18n.t('Company')}"
-        placeholder="${i18n.t('Company')}"
-      />
+      <Suggest.Field>
+        <Suggest.Input
+          theme={InputLightTheme}
+          aria-label="${i18n.t('Company')}"
+          placeholder="${i18n.t('Company')}"
+        />
+      </Suggest.Field>
       <Suggest.List>
         {companies.map((item) => (
           <Suggest.Item key={item.value} item={item} />
@@ -99,11 +102,13 @@ function App() {
 
 const INLINE_INPUT_USAGE = `
 <Suggest theme={SuggestPrimaryTheme} value={value} onChange={setValue}>
-  <Suggest.InlineInput
-    theme={InlineInputPrimaryTheme}
-    aria-label="${i18n.t('Company')}"
-    placeholder="${i18n.t('Company')}"
-  />
+  <Suggest.Field>
+    <Suggest.InlineInput
+      theme={InlineInputPrimaryTheme}
+      aria-label="${i18n.t('Company')}"
+      placeholder="${i18n.t('Company')}"
+    />
+  </Suggest.Field>
   <Suggest.List>
     {companies.map((item) => (
       <Suggest.Item key={item.value} item={item} />
@@ -113,16 +118,62 @@ const INLINE_INPUT_USAGE = `
 </Suggest>
 `;
 
-const AUTOCOMPLETE_USAGE = `
-<Suggest
-  theme={SuggestPrimaryTheme}
-  value={value}
-  onChange={setValue}
-  isAutocompleteEnabled
-  isHighlightEnabled
->
-  <Suggest.Input theme={InputLightTheme} aria-label="${i18n.t('Company')}" />
+const TEXT_AREA_USAGE = `
+<Suggest theme={SuggestPrimaryTheme} value={value} onChange={setValue}>
+  <Suggest.Field>
+    <Suggest.TextArea
+      theme={TextareaLightTheme}
+      aria-label="${i18n.t('Company')}"
+      placeholder="${i18n.t('Company')}"
+      isAutosized
+    />
+  </Suggest.Field>
   <Suggest.List>
+    {companies.map((item) => (
+      <Suggest.Item key={item.value} item={item} />
+    ))}
+    <Suggest.Empty>${i18n.t('No options found')}</Suggest.Empty>
+  </Suggest.List>
+</Suggest>
+`;
+
+const OWN_FIELD_USAGE = `
+<Suggest theme={SuggestPrimaryTheme} value={value} onChange={setValue}>
+  <Suggest.Field isAutocompleteEnabled>
+    <input
+      aria-label="${i18n.t('Company')}"
+      placeholder="${i18n.t('Company')}"
+    />
+  </Suggest.Field>
+  <Suggest.List>
+    {companies.map((item) => (
+      <Suggest.Item key={item.value} item={item} />
+    ))}
+    <Suggest.Empty>${i18n.t('No options found')}</Suggest.Empty>
+  </Suggest.List>
+</Suggest>
+`;
+
+const LOAD_MORE_USAGE = `
+<Suggest theme={SuggestPrimaryTheme} value={value} onChange={setValue}>
+  <Suggest.Field>
+    <Suggest.Input theme={InputLightTheme} aria-label="${i18n.t('Company')}" />
+  </Suggest.Field>
+  <Suggest.List onLoadMore={hasNext ? loadNext : undefined}>
+    {companies.map((item) => (
+      <Suggest.Item key={item.value} item={item} />
+    ))}
+    {isNextLoading && <Suggest.LoadingMore />}
+  </Suggest.List>
+</Suggest>
+`;
+
+const AUTOCOMPLETE_USAGE = `
+<Suggest theme={SuggestPrimaryTheme} value={value} onChange={setValue}>
+  <Suggest.Field isAutocompleteEnabled>
+    <Suggest.Input theme={InputLightTheme} aria-label="${i18n.t('Company')}" />
+  </Suggest.Field>
+  <Suggest.List isHighlightEnabled>
     {companies.map((item) => (
       <Suggest.Item key={item.value} item={item} />
     ))}
@@ -133,11 +184,13 @@ const AUTOCOMPLETE_USAGE = `
 
 const DISABLED_USAGE = `
 <Suggest theme={SuggestPrimaryTheme} value={value} onChange={setValue}>
-  <Suggest.Input
-    theme={InputLightTheme}
-    aria-label="${i18n.t('Company')}"
-    isDisabled
-  />
+  <Suggest.Field>
+    <Suggest.Input
+      theme={InputLightTheme}
+      aria-label="${i18n.t('Company')}"
+      isDisabled
+    />
+  </Suggest.Field>
   <Suggest.List>
     {companies.map((item) => (
       <Suggest.Item key={item.value} item={item} />
@@ -148,10 +201,13 @@ const DISABLED_USAGE = `
 
 const GROUPS_USAGE = `
 <Suggest theme={SuggestPrimaryTheme} value={value} onChange={setValue}>
-  <Suggest.Input theme={InputLightTheme} aria-label="${i18n.t('Field')}" />
+  <Suggest.Field>
+    <Suggest.Input theme={InputLightTheme} aria-label="${i18n.t('Field')}" />
+  </Suggest.Field>
   <Suggest.List stickyTitles="single">
     {groups.map(({ title, items }) => (
-      <Suggest.Group key={title} title={title}>
+      <Suggest.Group key={title}>
+        <Suggest.GroupTitle>{title}</Suggest.GroupTitle>
         {items.map((item) => (
           <Suggest.Item key={item.value} item={item} />
         ))}
@@ -166,13 +222,16 @@ const SERVER_USAGE = `
   theme={SuggestPrimaryTheme}
   value={value}
   onChange={setValue}
-  filter={null}
-  minQueryLength={3}
-  onSearch={loadCompanies}
-  searchDelay={700}
   isLoading={isLoading}
 >
-  <Suggest.Input theme={InputLightTheme} aria-label="${i18n.t('Company')}" />
+  <Suggest.Field
+    filter={null}
+    minQueryLength={3}
+    onSearch={loadCompanies}
+    searchDelay={700}
+  >
+    <Suggest.Input theme={InputLightTheme} aria-label="${i18n.t('Company')}" />
+  </Suggest.Field>
   <Suggest.List>
     {companies.map((item) => (
       <Suggest.Item key={item.value} item={item} />
@@ -219,15 +278,15 @@ const handleChange = async (item: SuggestItem | null) => {
   theme={SuggestPrimaryTheme}
   value={value}
   onChange={handleChange}
-  inputValue={text}
-  onInputValueChange={setText}
   isLoading={isCreating}
 >
-  <Suggest.Input
-    theme={InputLightTheme}
-    aria-label="${i18n.t('Company')}"
-    isDisabled={isCreating}
-  />
+  <Suggest.Field value={text} onChange={setText}>
+    <Suggest.Input
+      theme={InputLightTheme}
+      aria-label="${i18n.t('Company')}"
+      isDisabled={isCreating}
+    />
+  </Suggest.Field>
   <Suggest.List>
     {companies.map((item) => (
       <Suggest.Item key={item.value} item={item} />
@@ -251,7 +310,7 @@ const COMPANY_LIST = (
   </Suggest.List>
 );
 
-const COMPANY_FIELD = (
+const COMPANY_INPUT = (
   <Suggest.Input
     theme={InputLightTheme}
     aria-label={i18n.t('Company')}
@@ -273,11 +332,7 @@ const ControlledSuggest = (props: SuggestProps) => {
 
   return (
     <div style={{ width: FIELD_WIDTH }}>
-      <Suggest
-        {...(rest as SuggestProps)}
-        value={value}
-        onChange={handleChange}
-      />
+      <Suggest {...rest} value={value} onChange={handleChange} />
     </div>
   );
 };
@@ -315,15 +370,15 @@ const ServerSuggest = (props: SuggestProps) => {
   };
 
   return (
-    <ControlledSuggest
-      {...(props as SuggestProps)}
-      filter={null}
-      minQueryLength={3}
-      onSearch={handleSearch}
-      searchDelay={700}
-      isLoading={status === 'loading'}
-    >
-      {COMPANY_FIELD}
+    <ControlledSuggest {...props} isLoading={status === 'loading'}>
+      <Suggest.Field
+        filter={null}
+        minQueryLength={3}
+        onSearch={handleSearch}
+        searchDelay={700}
+      >
+        {COMPANY_INPUT}
+      </Suggest.Field>
       <Suggest.List>
         {renderItems(items)}
         {status === 'failed' && (
@@ -388,16 +443,16 @@ const CreatingSuggest = (props: SuggestProps) => {
         theme={props.theme}
         value={value}
         onChange={handleChange}
-        inputValue={text}
-        onInputValueChange={handleTextChange}
         isLoading={isCreating}
       >
-        <Suggest.Input
-          theme={InputLightTheme}
-          aria-label={i18n.t('Company')}
-          placeholder={i18n.t('Company')}
-          isDisabled={isCreating}
-        />
+        <Suggest.Field value={text} onChange={handleTextChange}>
+          <Suggest.Input
+            theme={InputLightTheme}
+            aria-label={i18n.t('Company')}
+            placeholder={i18n.t('Company')}
+            isDisabled={isCreating}
+          />
+        </Suggest.Field>
         <Suggest.List>
           {renderItems(items)}
           {canCreate && (
@@ -415,19 +470,64 @@ const CreatingSuggest = (props: SuggestProps) => {
   );
 };
 
+const PORTION = 15;
+
+const PORTIONS_COUNT = 4;
+
+const LoadMoreSuggest = (props: SuggestProps) => {
+  const [count, setCount] = useState(PORTION);
+  const [isNextLoading, setIsNextLoading] = useState(false);
+
+  const hasNext = count < PORTION * PORTIONS_COUNT;
+
+  const handleLoadMore = () => {
+    if (!hasNext) {
+      return;
+    }
+
+    setIsNextLoading(true);
+    setTimeout(() => {
+      setCount((current) => current + PORTION);
+      setIsNextLoading(false);
+    }, SERVER_DELAY);
+  };
+
+  const items = useMemo(
+    () =>
+      Array.from({ length: count }, (_, index) => ({
+        value: index + 1,
+        option: `${i18n.t('Company')} ${index + 1}`,
+      })),
+    [count]
+  );
+
+  return (
+    <ControlledSuggest {...props}>
+      <Suggest.Field>{COMPANY_INPUT}</Suggest.Field>
+      <Suggest.List onLoadMore={handleLoadMore}>
+        {renderItems(items)}
+        {isNextLoading && <Suggest.LoadingMore />}
+      </Suggest.List>
+    </ControlledSuggest>
+  );
+};
+
 const renderGroups = () =>
   GROUPS.map(({ title, items }) => (
-    <Suggest.Group key={title} title={title}>
+    <Suggest.Group key={title}>
+      <Suggest.GroupTitle>{title}</Suggest.GroupTitle>
       {renderItems(items)}
     </Suggest.Group>
   ));
 
 const GROUP_FIELD = (
-  <Suggest.Input
-    theme={InputLightTheme}
-    aria-label={i18n.t('Field')}
-    placeholder={i18n.t('Field')}
-  />
+  <Suggest.Field>
+    <Suggest.Input
+      theme={InputLightTheme}
+      aria-label={i18n.t('Field')}
+      placeholder={i18n.t('Field')}
+    />
+  </Suggest.Field>
 );
 
 const meta = {
@@ -447,26 +547,20 @@ const meta = {
     },
     value: { control: false },
     defaultValue: { control: false },
-    filter: { control: false },
-    onSearch: { control: false },
-    searchDelay: {
-      description:
-        'Pause after the last change of the query before `onSearch`, in milliseconds. Without it `onSearch` is called on each change. It does not delay `filter`. With `filter={null}` the field shows a spinner during the pause.',
-    },
     children: { control: false },
   },
   args: {
     theme: SuggestPrimaryTheme,
     onChange: action('onChange'),
-    onInputValueChange: action('onInputValueChange'),
+    onOpenChange: action('onOpenChange'),
     children: (
       <>
-        {COMPANY_FIELD}
+        <Suggest.Field>{COMPANY_INPUT}</Suggest.Field>
         {COMPANY_LIST}
       </>
     ),
   },
-  render: (props) => <ControlledSuggest {...(props as SuggestProps)} />,
+  render: (props) => <ControlledSuggest {...props} />,
 } satisfies Meta<typeof Suggest>;
 
 export default meta;
@@ -480,11 +574,13 @@ export const WithInlineInput: Story = {
     value: COMPANIES[0],
     children: (
       <>
-        <Suggest.InlineInput
-          theme={InlineInputPrimaryTheme}
-          aria-label={i18n.t('Company')}
-          placeholder={i18n.t('Company')}
-        />
+        <Suggest.Field>
+          <Suggest.InlineInput
+            theme={InlineInputPrimaryTheme}
+            aria-label={i18n.t('Company')}
+            placeholder={i18n.t('Company')}
+          />
+        </Suggest.Field>
         {COMPANY_LIST}
       </>
     ),
@@ -494,10 +590,57 @@ export const WithInlineInput: Story = {
   },
 };
 
+export const WithTextArea: Story = {
+  args: {
+    children: (
+      <>
+        <Suggest.Field>
+          <Suggest.TextArea
+            theme={TextareaLightTheme}
+            aria-label={i18n.t('Company')}
+            placeholder={i18n.t('Company')}
+            isAutosized
+          />
+        </Suggest.Field>
+        {COMPANY_LIST}
+      </>
+    ),
+  },
+  parameters: {
+    docs: { source: { code: TEXT_AREA_USAGE, language: 'jsx' } },
+  },
+};
+
+export const OwnField: Story = {
+  args: {
+    children: (
+      <>
+        <Suggest.Field isAutocompleteEnabled>
+          <input
+            aria-label={i18n.t('Company')}
+            placeholder={i18n.t('Company')}
+          />
+        </Suggest.Field>
+        {COMPANY_LIST}
+      </>
+    ),
+  },
+  parameters: {
+    docs: { source: { code: OWN_FIELD_USAGE, language: 'jsx' } },
+  },
+};
+
 export const AutocompleteAndHighlight: Story = {
   args: {
-    isAutocompleteEnabled: true,
-    isHighlightEnabled: true,
+    children: (
+      <>
+        <Suggest.Field isAutocompleteEnabled>{COMPANY_INPUT}</Suggest.Field>
+        <Suggest.List isHighlightEnabled>
+          {renderItems(COMPANIES)}
+          <Suggest.Empty>{i18n.t('No options found')}</Suggest.Empty>
+        </Suggest.List>
+      </>
+    ),
   },
   parameters: {
     docs: { source: { code: AUTOCOMPLETE_USAGE, language: 'jsx' } },
@@ -538,14 +681,21 @@ export const StackedGroupTitles: Story = {
 };
 
 export const ServerSearch: Story = {
-  render: (props) => <ServerSuggest {...(props as SuggestProps)} />,
+  render: (props) => <ServerSuggest {...props} />,
   parameters: {
     docs: { source: { code: SERVER_USAGE, language: 'jsx' } },
   },
 };
 
+export const LoadMore: Story = {
+  render: (props) => <LoadMoreSuggest {...props} />,
+  parameters: {
+    docs: { source: { code: LOAD_MORE_USAGE, language: 'jsx' } },
+  },
+};
+
 export const CreateOption: Story = {
-  render: (props) => <CreatingSuggest {...(props as SuggestProps)} />,
+  render: (props) => <CreatingSuggest {...props} />,
   parameters: {
     docs: { source: { code: CREATE_USAGE, language: 'jsx' } },
   },
@@ -556,11 +706,13 @@ export const Disabled: Story = {
     value: COMPANIES[0],
     children: (
       <>
-        <Suggest.Input
-          theme={InputLightTheme}
-          aria-label={i18n.t('Company')}
-          isDisabled
-        />
+        <Suggest.Field>
+          <Suggest.Input
+            theme={InputLightTheme}
+            aria-label={i18n.t('Company')}
+            isDisabled
+          />
+        </Suggest.Field>
         {COMPANY_LIST}
       </>
     ),
