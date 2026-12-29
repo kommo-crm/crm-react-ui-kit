@@ -10,6 +10,11 @@ export interface RowCheckboxState {
    * shows a dash.
    */
   isIndeterminate: boolean;
+  /**
+   * Class of the checkbox with the spacing after it: the value is
+   * in the theme of the row.
+   */
+  className: string;
 }
 
 /**

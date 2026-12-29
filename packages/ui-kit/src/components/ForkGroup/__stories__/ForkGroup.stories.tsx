@@ -9,13 +9,28 @@ import { Badge, BadgeNeutralTheme } from '@ui-kit/components/Badge';
 import CalendarIcon from '@ui-kit/icons/calendar.svg';
 import CopyIcon from '@ui-kit/icons/copy.svg';
 
-import { ForkGroup, ForkGroupPrimaryTheme, type ForkGroupProps } from '..';
+import {
+  ForkGroup,
+  ForkGroupDescriptionTheme,
+  ForkGroupIconTheme,
+  ForkGroupItemTheme,
+  ForkGroupPrimaryTheme,
+  ForkGroupTitleTheme,
+  type ForkGroupProps,
+} from '..';
 
 type StoryArgs = ForkGroupProps & { isDisabled?: boolean };
 
 const USAGE = `
 import { Badge, BadgeNeutralTheme } from '@kommo-crm/crm-react-ui-kit/Badge';
-import { ForkGroup, ForkGroupPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/ForkGroup';
+import {
+  ForkGroup,
+  ForkGroupDescriptionTheme,
+  ForkGroupIconTheme,
+  ForkGroupItemTheme,
+  ForkGroupPrimaryTheme,
+  ForkGroupTitleTheme,
+} from '@kommo-crm/crm-react-ui-kit/ForkGroup';
 
 import CalendarIcon from 'public/icons/calendar.svg';
 import CopyIcon from 'public/icons/copy.svg';
@@ -27,18 +42,18 @@ function App() {
   return (
     <div style={{ width: 344, maxWidth: '100%' }}>
       <ForkGroup theme={ForkGroupPrimaryTheme} aria-label="${i18n.t('Create a reminder')}">
-        <ForkGroup.Item onClick={openCalendar}>
-          <ForkGroup.Icon><CalendarIcon viewBox="0 0 20 20" width={28} height={28} /></ForkGroup.Icon>
-          <ForkGroup.Title>
+        <ForkGroup.Item theme={ForkGroupItemTheme} onClick={openCalendar}>
+          <ForkGroup.Icon theme={ForkGroupIconTheme}><CalendarIcon viewBox="0 0 20 20" width={28} height={28} /></ForkGroup.Icon>
+          <ForkGroup.Title theme={ForkGroupTitleTheme}>
             <span style={{ marginRight: 8 }}>${i18n.t('Schedule a reminder')}</span>
             <Badge theme={BadgeNeutralTheme}>${i18n.t('Recommended')}</Badge>
           </ForkGroup.Title>
-          <ForkGroup.Description>${i18n.t('Choose a date on your calendar.')}</ForkGroup.Description>
+          <ForkGroup.Description theme={ForkGroupDescriptionTheme}>${i18n.t('Choose a date on your calendar.')}</ForkGroup.Description>
         </ForkGroup.Item>
-        <ForkGroup.Item onClick={duplicateReminder}>
-          <ForkGroup.Icon><CopyIcon width={28} height={28} /></ForkGroup.Icon>
-          <ForkGroup.Title>${i18n.t('Duplicate a reminder')}</ForkGroup.Title>
-          <ForkGroup.Description>${i18n.t('Start with an existing reminder.')}</ForkGroup.Description>
+        <ForkGroup.Item theme={ForkGroupItemTheme} onClick={duplicateReminder}>
+          <ForkGroup.Icon theme={ForkGroupIconTheme}><CopyIcon width={28} height={28} /></ForkGroup.Icon>
+          <ForkGroup.Title theme={ForkGroupTitleTheme}>${i18n.t('Duplicate a reminder')}</ForkGroup.Title>
+          <ForkGroup.Description theme={ForkGroupDescriptionTheme}>${i18n.t('Start with an existing reminder.')}</ForkGroup.Description>
         </ForkGroup.Item>
       </ForkGroup>
     </div>
@@ -52,26 +67,32 @@ const onDuplicateReminder = action('duplicateReminder');
 const renderForkGroup = ({ isDisabled, ...props }: StoryArgs) => (
   <div style={{ width: 344, maxWidth: '100%' }}>
     <ForkGroup aria-label={i18n.t('Create a reminder')} {...props}>
-      <ForkGroup.Item onClick={onOpenCalendar}>
-        <ForkGroup.Icon>
+      <ForkGroup.Item theme={ForkGroupItemTheme} onClick={onOpenCalendar}>
+        <ForkGroup.Icon theme={ForkGroupIconTheme}>
           <CalendarIcon viewBox="0 0 20 20" width={28} height={28} />
         </ForkGroup.Icon>
-        <ForkGroup.Title>
+        <ForkGroup.Title theme={ForkGroupTitleTheme}>
           <span style={{ marginRight: 8 }}>
             {i18n.t('Schedule a reminder')}
           </span>
           <Badge theme={BadgeNeutralTheme}>{i18n.t('Recommended')}</Badge>
         </ForkGroup.Title>
-        <ForkGroup.Description>
+        <ForkGroup.Description theme={ForkGroupDescriptionTheme}>
           {i18n.t('Choose a date on your calendar.')}
         </ForkGroup.Description>
       </ForkGroup.Item>
-      <ForkGroup.Item isDisabled={isDisabled} onClick={onDuplicateReminder}>
-        <ForkGroup.Icon>
+      <ForkGroup.Item
+        theme={ForkGroupItemTheme}
+        isDisabled={isDisabled}
+        onClick={onDuplicateReminder}
+      >
+        <ForkGroup.Icon theme={ForkGroupIconTheme}>
           <CopyIcon width={28} height={28} />
         </ForkGroup.Icon>
-        <ForkGroup.Title>{i18n.t('Duplicate a reminder')}</ForkGroup.Title>
-        <ForkGroup.Description>
+        <ForkGroup.Title theme={ForkGroupTitleTheme}>
+          {i18n.t('Duplicate a reminder')}
+        </ForkGroup.Title>
+        <ForkGroup.Description theme={ForkGroupDescriptionTheme}>
           {i18n.t('Start with an existing reminder.')}
         </ForkGroup.Description>
       </ForkGroup.Item>

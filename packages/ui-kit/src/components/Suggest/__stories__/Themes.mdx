@@ -1,20 +1,84 @@
-import { Title, Meta } from '@storybook/blocks';
+import { Title, Meta, Canvas } from '@storybook/blocks';
 import * as SuggestStories from './Suggest.stories';
 import { ThemeVisualization } from '@storybook-utils/components';
-import { SuggestPrimaryTheme } from '..';
+import {
+  SuggestEmptyTheme,
+  SuggestErrorTheme,
+  SuggestFieldTheme,
+  SuggestGroupTitleTheme,
+  SuggestItemTheme,
+  SuggestListTheme,
+  SuggestLoadingMoreTheme,
+} from '..';
 import { i18n } from '@i18n';
 
 <Meta title="Components/Suggest/Themes" of={SuggestStories} />
 
 <Title>{i18n.t('Themes')}</Title>
 
-## SuggestPrimaryTheme
+<Canvas of={SuggestStories.Default} />
+
+## SuggestFieldTheme
 
 ```jsx
-import { SuggestPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Suggest';
+import { SuggestFieldTheme } from '@kommo-crm/crm-react-ui-kit/Suggest';
 ```
 
 <ThemeVisualization
-  theme={SuggestPrimaryTheme}
-  of={SuggestStories.SuggestPrimary}
+  theme={SuggestFieldTheme}
+  of={SuggestStories.AutocompleteAndHighlight}
+/>
+
+## SuggestListTheme
+
+```jsx
+import { SuggestListTheme } from '@kommo-crm/crm-react-ui-kit/Suggest';
+```
+
+<ThemeVisualization theme={SuggestListTheme} />
+
+## SuggestGroupTitleTheme
+
+```jsx
+import { SuggestGroupTitleTheme } from '@kommo-crm/crm-react-ui-kit/Suggest';
+```
+
+<ThemeVisualization theme={SuggestGroupTitleTheme} of={SuggestStories.Groups} />
+
+## SuggestItemTheme
+
+```jsx
+import { SuggestItemTheme } from '@kommo-crm/crm-react-ui-kit/Suggest';
+```
+
+<ThemeVisualization theme={SuggestItemTheme} />
+
+## SuggestLoadingMoreTheme
+
+```jsx
+import { SuggestLoadingMoreTheme } from '@kommo-crm/crm-react-ui-kit/Suggest';
+```
+
+<ThemeVisualization
+  theme={SuggestLoadingMoreTheme}
+  of={SuggestStories.LoadMore}
+/>
+
+## SuggestEmptyTheme
+
+```jsx
+import { SuggestEmptyTheme } from '@kommo-crm/crm-react-ui-kit/Suggest';
+```
+
+<ThemeVisualization theme={SuggestEmptyTheme} />
+
+## SuggestErrorTheme
+
+```jsx
+import { SuggestErrorTheme } from '@kommo-crm/crm-react-ui-kit/Suggest';
+```
+
+<ThemeVisualization
+  theme={SuggestErrorTheme}
+  of={SuggestStories.ServerSearch}
 />

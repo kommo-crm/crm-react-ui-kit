@@ -11,7 +11,22 @@ import { type SelectItem } from '@ui-kit/components/Select';
 
 import SettingsIcon from '@ui-kit/icons/settings.svg';
 
-import { CheckboxesDropdown, CheckboxesDropdownPrimaryTheme } from '..';
+import {
+  CheckboxesDropdown,
+  CheckboxesDropdownArrowTheme,
+  CheckboxesDropdownButtonTheme,
+  CheckboxesDropdownEmptyTheme,
+  CheckboxesDropdownIconTheme,
+  CheckboxesDropdownItemTheme,
+  CheckboxesDropdownListTheme,
+  CheckboxesDropdownLoadingMoreTheme,
+  CheckboxesDropdownSearchClearTheme,
+  CheckboxesDropdownSearchIconTheme,
+  CheckboxesDropdownSearchInputTheme,
+  CheckboxesDropdownSearchTheme,
+  CheckboxesDropdownSelectAllItemTheme,
+  CheckboxesDropdownValueTheme,
+} from '..';
 
 import {
   DROPDOWN_CLASS_NAME,
@@ -133,53 +148,72 @@ const TestDropdown = (props: TestDropdownProps) => {
       }}
     >
       <CheckboxesDropdown
-        theme={CheckboxesDropdownPrimaryTheme}
         className={DROPDOWN_CLASS_NAME}
         defaultValue={defaultValue}
         isDefaultOpen={isOpen}
         isInvalid={isInvalid}
         isDisabled={isDisabled}
-        isLoading={isLoading}
       >
-        <CheckboxesDropdown.Button>
+        <CheckboxesDropdown.Button
+          theme={CheckboxesDropdownButtonTheme}
+          isLoading={isLoading}
+        >
           <CheckboxesDropdown.CheckboxSelectAll
             theme={CheckboxLightTheme}
             aria-label="Select all"
           />
           <CheckboxesDropdown.Value
+            theme={CheckboxesDropdownValueTheme}
             labels={VALUE_LABELS}
             maxVisibleValues={maxVisibleValues}
           />
-          <CheckboxesDropdown.Arrow />
+          <CheckboxesDropdown.Arrow theme={CheckboxesDropdownArrowTheme} />
         </CheckboxesDropdown.Button>
-        <CheckboxesDropdown.List className={LIST_CLASS_NAME}>
+        <CheckboxesDropdown.List
+          theme={CheckboxesDropdownListTheme}
+          className={LIST_CLASS_NAME}
+        >
           {hasSearch && (
             <CheckboxesDropdown.Search
+              theme={CheckboxesDropdownSearchTheme}
               {...(query === undefined ? {} : { value: query })}
             >
-              <CheckboxesDropdown.SearchIcon />
+              <CheckboxesDropdown.SearchIcon
+                theme={CheckboxesDropdownSearchIconTheme}
+              />
               <CheckboxesDropdown.SearchInput
+                theme={CheckboxesDropdownSearchInputTheme}
                 aria-label="Search"
                 placeholder="Search"
               />
-              <CheckboxesDropdown.SearchClear />
+              <CheckboxesDropdown.SearchClear
+                theme={CheckboxesDropdownSearchClearTheme}
+              />
             </CheckboxesDropdown.Search>
           )}
           {states}
           <CheckboxesDropdown.Options
             aria-label={hasSearch ? undefined : 'Cities'}
           >
-            <CheckboxesDropdown.SelectAllItem>
+            <CheckboxesDropdown.SelectAllItem
+              theme={CheckboxesDropdownSelectAllItemTheme}
+            >
               <CheckboxesDropdown.CheckboxSelectAll
                 theme={CheckboxLightTheme}
               />
               <CheckboxesDropdown.SelectAllOption labels={SELECT_ALL_LABELS} />
             </CheckboxesDropdown.SelectAllItem>
             {items.map((item) => (
-              <CheckboxesDropdown.Item key={item.value} item={item}>
+              <CheckboxesDropdown.Item
+                key={item.value}
+                theme={CheckboxesDropdownItemTheme}
+                item={item}
+              >
                 <CheckboxesDropdown.Checkbox theme={CheckboxLightTheme} />
                 {icon && (
-                  <CheckboxesDropdown.Icon>{icon}</CheckboxesDropdown.Icon>
+                  <CheckboxesDropdown.Icon theme={CheckboxesDropdownIconTheme}>
+                    {icon}
+                  </CheckboxesDropdown.Icon>
                 )}
                 <CheckboxesDropdown.Option>
                   {item.option}
@@ -188,7 +222,9 @@ const TestDropdown = (props: TestDropdownProps) => {
             ))}
             {after}
           </CheckboxesDropdown.Options>
-          <CheckboxesDropdown.Empty>No options found</CheckboxesDropdown.Empty>
+          <CheckboxesDropdown.Empty theme={CheckboxesDropdownEmptyTheme}>
+            No options found
+          </CheckboxesDropdown.Empty>
         </CheckboxesDropdown.List>
       </CheckboxesDropdown>
     </div>
@@ -267,7 +303,10 @@ const renderScenario = (scenario: CheckboxesDropdownScenario) => {
           items={CITIES.slice(0, 2)}
           defaultValue={[TIME]}
           after={
-            <CheckboxesDropdown.Item item={TIME}>
+            <CheckboxesDropdown.Item
+              theme={CheckboxesDropdownItemTheme}
+              item={TIME}
+            >
               <CheckboxesDropdown.Checkbox theme={CheckboxLightTheme} />
               <div style={{ display: 'flex', gap: 8 }}>
                 <Input
@@ -293,7 +332,11 @@ const renderScenario = (scenario: CheckboxesDropdownScenario) => {
           isOpen
           hasSearch={false}
           items={CITIES.slice(0, 3)}
-          after={<CheckboxesDropdown.LoadingMore />}
+          after={
+            <CheckboxesDropdown.LoadingMore
+              theme={CheckboxesDropdownLoadingMoreTheme}
+            />
+          }
         />
       );
     case 'narrowOpened':

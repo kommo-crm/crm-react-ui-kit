@@ -15,6 +15,7 @@ import {
   SelectItemTheme,
   SelectRootTheme,
   SelectSearchTheme,
+  SelectSearchInputTheme,
 } from '..';
 import { SelectItem } from '../Select.types';
 
@@ -348,7 +349,10 @@ export const SelectGeometryPlayground = ({
                 {isSearchable ? (
                   <>
                     <Select.Search theme={SelectSearchTheme}>
-                      <Select.SearchInput aria-label="Search" />
+                      <Select.SearchInput
+                        theme={SelectSearchInputTheme}
+                        aria-label="Search"
+                      />
                     </Select.Search>
                     <Select.Options>
                       {textItems.map((item) => (

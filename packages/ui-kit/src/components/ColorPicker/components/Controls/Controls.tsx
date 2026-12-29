@@ -1,6 +1,8 @@
 import React, { forwardRef } from 'react';
 import cx from 'classnames';
 
+import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
+
 import { usePickerColor } from '../../ColorPicker.context';
 import type { ColorPickerControlsProps } from '../../ColorPicker.props';
 import { HexInput } from '../HexInput/HexInput';
@@ -10,11 +12,17 @@ import { Range } from '../Range/Range';
 import s from '../../ColorPicker.styles';
 
 export const Controls = forwardRef<HTMLDivElement, ColorPickerControlsProps>(
-  ({ className, ...rest }, ref) => {
+  ({ theme, className, ...rest }, ref) => {
     usePickerColor('ColorPicker.Controls');
 
+    const themeClassName = useThemeClassName(theme);
+
     return (
-      <div {...rest} ref={ref} className={cx(s.controls, className)}>
+      <div
+        {...rest}
+        ref={ref}
+        className={cx(s.controls, themeClassName, className)}
+      >
         <Range />
         <HexInput />
         <HueSlider />

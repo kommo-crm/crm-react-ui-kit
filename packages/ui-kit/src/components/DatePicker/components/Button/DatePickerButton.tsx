@@ -8,6 +8,7 @@ import React, {
 } from 'react';
 import cx from 'classnames';
 
+import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { ButtonValueId, useDatePicker } from '../../DatePicker.context';
@@ -19,13 +20,17 @@ import s from './DatePickerButton.module.css';
 const DISPLAY_NAME = 'DatePicker.Button';
 
 export const Button = forwardRef<HTMLButtonElement, DatePickerButtonProps>(
-  ({ children, className, 'aria-describedby': describedBy, ...props }, ref) => {
+  (
+    { children, theme, className, 'aria-describedby': describedBy, ...props },
+    ref
+  ) => {
     /**
      * The field takes nothing from the root, but fails outside of it like the
      * other parts.
      */
     useDatePicker(DISPLAY_NAME);
 
+    const themeClassName = useThemeClassName(theme);
     const valueId = useId();
     const button = useRef<HTMLButtonElement>(null);
     const mergedRef = useMemo(() => mergeRefs(button, ref), [ref]);
@@ -52,7 +57,7 @@ export const Button = forwardRef<HTMLButtonElement, DatePickerButtonProps>(
         {...props}
         ref={mergedRef}
         type="button"
-        className={cx(s.button, className)}
+        className={cx(s.button, themeClassName, className)}
         aria-describedby={
           [describedBy, describe && valueId].filter(Boolean).join(' ') ||
           undefined

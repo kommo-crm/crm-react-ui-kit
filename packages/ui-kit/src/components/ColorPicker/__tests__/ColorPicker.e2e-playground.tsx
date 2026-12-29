@@ -10,7 +10,8 @@ import { Text, TextPrimaryTheme } from '@ui-kit/components/Text';
 
 import {
   ColorPicker,
-  ColorPickerPrimaryTheme,
+  ColorPickerContentTheme,
+  ColorPickerControlsTheme,
   type ColorPickerAlign,
   type ColorPickerSide,
 } from '..';
@@ -29,15 +30,15 @@ import {
  */
 const POPUP_ROOM = 290;
 
-const HEX_FONT = '--crm-ui-kit-color-picker-hex-input-font';
+const HEX_FONT = '--crm-ui-kit-color-picker-controls-hex-input-font';
 
 /**
  * Theme with the HEX font the browser uses when PT Sans is missing:
  * the declared family list without PT Sans.
  */
 const fallbackFontTheme = {
-  ...ColorPickerPrimaryTheme,
-  [HEX_FONT]: ColorPickerPrimaryTheme[HEX_FONT].replace(/"PT Sans",\s*/, ''),
+  ...ColorPickerControlsTheme,
+  [HEX_FONT]: ColorPickerControlsTheme[HEX_FONT].replace(/"PT Sans",\s*/, ''),
 };
 
 /**
@@ -118,17 +119,17 @@ export const ColorPickerPlaygroundItem = ({
         }}
       >
         {hasFallbackFont && <style>{FALLBACK_FONT_STYLE}</style>}
-        <ColorPicker
-          theme={hasFallbackFont ? fallbackFontTheme : ColorPickerPrimaryTheme}
-          defaultValue={VALUE}
-          isDefaultOpen
-        >
-          <ColorPicker.Trigger>
+        <ColorPicker defaultValue={VALUE} isDefaultOpen>
+          <ColorPicker.Trigger asChild>
             <Button id={TRIGGER_ID} type="button" theme={ButtonPrimaryTheme}>
               Accent color
             </Button>
           </ColorPicker.Trigger>
-          <ColorPicker.Content side={side} align={align}>
+          <ColorPicker.Content
+            theme={ColorPickerContentTheme}
+            side={side}
+            align={align}
+          >
             {slot === 'before' && (
               <Text
                 theme={TextPrimaryTheme}
@@ -138,7 +139,11 @@ export const ColorPickerPlaygroundItem = ({
                 {slotText ?? 'Transparent'}
               </Text>
             )}
-            <ColorPicker.Controls />
+            <ColorPicker.Controls
+              theme={
+                hasFallbackFont ? fallbackFontTheme : ColorPickerControlsTheme
+              }
+            />
             {slot === 'after' && (
               <Text
                 theme={TextPrimaryTheme}
@@ -185,11 +190,10 @@ const InlinePicker = ({
     <div style={{ padding: 20, width }}>
       <ColorPicker
         id={INLINE_ID}
-        theme={ColorPickerPrimaryTheme}
         defaultValue={value ?? VALUE}
         onChange={(next) => setChanges((list) => [...list, next])}
       >
-        <ColorPicker.Controls />
+        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
       </ColorPicker>
       <output id={CHANGES_ID} hidden>
         {changes.join(' ')}
@@ -222,7 +226,6 @@ const FieldPicker = () => {
   return (
     <div style={{ width: 320, padding: '8px 0', paddingBottom: POPUP_ROOM }}>
       <ColorPicker
-        theme={ColorPickerPrimaryTheme}
         defaultValue={VALUE}
         isOpen={isOpen}
         onOpenChange={(next) => {
@@ -230,11 +233,11 @@ const FieldPicker = () => {
           setIsOpen(next);
         }}
       >
-        <ColorPicker.Trigger>
+        <ColorPicker.Trigger asChild>
           <input id={FIELD_ID} aria-label="Color name" defaultValue="Accent" />
         </ColorPicker.Trigger>
-        <ColorPicker.Content>
-          <ColorPicker.Controls />
+        <ColorPicker.Content theme={ColorPickerContentTheme}>
+          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
         </ColorPicker.Content>
       </ColorPicker>
       <output id={OPEN_REPORTS_ID}>{reports.join(' ')}</output>

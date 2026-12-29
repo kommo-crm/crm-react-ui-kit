@@ -12,12 +12,13 @@ import {
   SelectListTheme,
   SelectRootTheme,
   SelectSearchTheme,
-  SelectStatusTheme,
+  SelectSearchInputTheme,
+  SelectErrorTheme,
 } from '..';
 
 const Field = ({ label = 'Query' }: { label?: string }) => (
   <Select.Search theme={SelectSearchTheme}>
-    <Select.SearchInput aria-label={label} />
+    <Select.SearchInput theme={SelectSearchInputTheme} aria-label={label} />
   </Select.Search>
 );
 
@@ -58,7 +59,7 @@ describe('Select panel interactions', () => {
             {state === 'Loading' ? (
               <Select.Loading isLoading />
             ) : (
-              <Select.Error theme={SelectStatusTheme}>Error</Select.Error>
+              <Select.Error theme={SelectErrorTheme}>Error</Select.Error>
             )}
           </Panel>
           <button type="submit">Submit</button>
@@ -344,7 +345,7 @@ describe('Select panel interactions', () => {
         <Panel>
           <Field />
           {error && (
-            <Select.Error theme={SelectStatusTheme}>
+            <Select.Error theme={SelectErrorTheme}>
               <button onClick={() => setError(false)}>Retry</button>
             </Select.Error>
           )}

@@ -1,6 +1,6 @@
 import { type ComponentPropsWithoutRef, type ReactNode } from 'react';
 
-import { type SelectStatusThemeType } from '../Status';
+import { type SelectErrorThemeType } from './Error.theme';
 
 /**
  * Props of `Select.Error`. `ref`, `className` and the rest of the props go
@@ -11,9 +11,9 @@ export type SelectErrorProps = Omit<
   'children'
 > & {
   /**
-   * Object with CSS properties of the theme: `SelectStatusTheme`.
+   * Object with CSS properties of the theme.
    */
-  theme: SelectStatusThemeType;
+  theme: SelectErrorThemeType;
   /**
    * Content of the row, e.g. the error text and a retry link. The first
    * child shrinks and the others stay whole: put a long text into an element

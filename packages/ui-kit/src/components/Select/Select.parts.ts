@@ -11,9 +11,14 @@ export const LIST_DISPLAY_NAME = 'Select.List';
 export const OPTIONS_DISPLAY_NAME = 'Select.Options';
 
 /**
- * Display name of a group of options with a title, inside the options part.
+ * Display name of a group of options, inside the options part.
  */
 export const GROUP_DISPLAY_NAME = 'Select.Group';
+
+/**
+ * Display name of the title of a group of options.
+ */
+export const GROUP_TITLE_DISPLAY_NAME = 'Select.GroupTitle';
 
 /**
  * Display name of the search field inside the list box.

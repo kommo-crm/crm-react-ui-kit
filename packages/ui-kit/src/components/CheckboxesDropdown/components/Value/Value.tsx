@@ -8,6 +8,8 @@ import React, {
 } from 'react';
 import cx from 'classnames';
 
+import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
+
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
 import { mergeRefs } from '@ui-kit/lib/utils';
 
@@ -16,6 +18,7 @@ import { useCheckboxesDropdownContext } from '../../CheckboxesDropdown.context';
 import { createValueDescriber } from '../../utils/createValueDescriber';
 
 import { type ValueProps } from './Value.props';
+import { type CheckboxesDropdownValueThemeType } from './Value.themes';
 
 import s from './CheckboxesDropdownValue.module.css';
 
@@ -27,6 +30,7 @@ const DEFAULT_MAX_VISIBLE_VALUES = 5;
 
 export const Value = forwardRef<El, ValueProps>((props, ref) => {
   const {
+    theme,
     labels,
     maxVisibleValues = DEFAULT_MAX_VISIBLE_VALUES,
     className,
@@ -45,25 +49,46 @@ export const Value = forwardRef<El, ValueProps>((props, ref) => {
     keepOutsideFocus,
   } = useCheckboxesDropdownContext(DISPLAY_NAME);
 
+  const themeClassName =
+    useThemeClassName<CheckboxesDropdownValueThemeType>(theme);
+
   const refs = useMemo(() => mergeRefs(buttonRef, ref), [buttonRef, ref]);
 
   const isOpenedRef = useRef(isOpened);
 
   /**
+   * Flag, another element has the focus when the list closes, e.g. a click
+   * on it has closed the list.
+   */
+  const isFocusTaken = useRef(false);
+
+  /**
    * Layout effects run before the cleanups of passive effects, so the
-   * cleanup below reads the state of the update that runs it.
+   * cleanup below reads the state of the update that runs it. The focus is
+   * read while the closed list has just left the DOM: a focus trap around
+   * the dropdown moves the lost focus to itself later. In an iframe the global
+   * `document` would give the iframe itself as the focused element.
    */
   useLayoutEffect(() => {
+    const { activeElement, body } =
+      buttonRef.current?.ownerDocument ?? document;
+
     isOpenedRef.current = isOpened;
-  }, [isOpened]);
+    isFocusTaken.current = activeElement !== null && activeElement !== body;
+  }, [buttonRef, isOpened]);
 
   /**
    * Returns the focus to the button after the list closes, unless the focus
-   * has left the list for another element.
+   * has left the list for another element. The page stays in place: it can be
+   * scrolled away from the button while the list is open.
    */
   const returnFocus = useCallback(() => {
-    if (!isOpenedRef.current && !keepOutsideFocus.current) {
-      buttonRef.current?.focus();
+    if (
+      !isOpenedRef.current &&
+      !keepOutsideFocus.current &&
+      !isFocusTaken.current
+    ) {
+      buttonRef.current?.focus({ preventScroll: true });
     }
   }, [buttonRef, keepOutsideFocus]);
 
@@ -107,7 +132,7 @@ export const Value = forwardRef<El, ValueProps>((props, ref) => {
       type="button"
       {...rest}
       ref={refs}
-      className={cx(s.value, className)}
+      className={cx(s.value, themeClassName, className)}
       disabled={isDisabled}
       aria-haspopup="listbox"
       aria-expanded={isOpened}

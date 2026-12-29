@@ -2,7 +2,7 @@
 
 An internal compound component for a search field: a magnifier, a text input and a clear button. `Search` stores the query and shows the clear button while the query is not empty.
 
-`Search` is not exported from the package. A component of the kit that needs a search field renders it and exposes it through its own parts and theme, as `Select` exposes the internal `SelectButton` as `Select.Button` and `DropdownListTheme` as `SelectListTheme`. For the same reason `Search` has no stories and no e2e snapshots of its own: the stories and snapshots of the component that renders it cover the field.
+`Search` is not exported from the package. A component of the kit that needs a search field renders it and exposes it through its own parts and themes, as `Select` exposes the internal `SelectButton` as `Select.Button` and `DropdownListTheme` as `SelectListTheme`. For the same reason `Search` has no stories and no e2e snapshots of its own: the stories and snapshots of the component that renders it cover the field.
 
 ## Table of Contents
 
@@ -19,7 +19,7 @@ An internal compound component for a search field: a magnifier, a text input and
 
 `Search` consists of four parts:
 
-- `Search` — the root that stores the query and applies the theme
+- `Search` — the root that stores the query
 - `Search.Icon` — the magnifier on the start side
 - `Search.Input` — the native text input of the query
 - `Search.Clear` — the button on the end side that clears the query
@@ -30,16 +30,26 @@ An internal compound component for a search field: a magnifier, a text input and
 
 ```tsx
 import { useState } from 'react';
-import { Search, SearchPrimaryTheme } from '@ui-kit/components/Search';
+import {
+  Search,
+  SearchClearTheme,
+  SearchIconTheme,
+  SearchInputTheme,
+  SearchPrimaryTheme,
+} from '@ui-kit/components/Search';
 
 function ContactsSearch() {
   const [query, setQuery] = useState('');
 
   return (
     <Search theme={SearchPrimaryTheme} value={query} onChange={setQuery}>
-      <Search.Icon />
-      <Search.Input placeholder="Search" aria-label="Search contacts" />
-      <Search.Clear />
+      <Search.Icon theme={SearchIconTheme} />
+      <Search.Input
+        theme={SearchInputTheme}
+        placeholder="Search"
+        aria-label="Search contacts"
+      />
+      <Search.Clear theme={SearchClearTheme} />
     </Search>
   );
 }
@@ -65,15 +75,15 @@ The root component. All other parts must be its descendants. Renders a `div`: `c
 
 ### [Search.Icon](./components/Icon/Icon.tsx)
 
-The magnifier. Renders a `span` with `aria-hidden`: `className`, `ref` and the other attributes go to it. `children` replace the kit magnifier.
+The magnifier. Takes the required `theme` of the type `SearchIconThemeType`. Renders a `span` with `aria-hidden`: `className`, `ref` and the other attributes go to it. `children` replace the kit magnifier.
 
-### [Search.Input](./components/Input/Input.tsx)
+### [Search.Input](./components/Input/SearchInput.tsx)
 
-The query field. Renders a native `input` of type `text`: `className`, `ref` and the other attributes go to it, such as `placeholder`, `aria-label`, `name` or `onKeyDown`. The value comes from the root, so the part takes no `value`, `defaultValue`, `onChange` or `type`. `autoComplete` is `"off"` unless you set it.
+The query field. Takes the required `theme` of the type `SearchInputThemeType`. Renders a native `input` of type `text`: `className`, `ref` and the other attributes go to it, such as `placeholder`, `aria-label`, `name` or `onKeyDown`. The value comes from the root, so the part takes no `value`, `defaultValue`, `onChange` or `type`. `autoComplete` is `"off"` unless you set it.
 
 ### [Search.Clear](./components/Clear/Clear.tsx)
 
-The clear button, rendered while the query is not empty. Renders a `button` of type `button`: `className`, `ref` and the other attributes go to it. A click clears the query, calls `onChange('')` and keeps the focus in the input. Your `onClick` and `onMouseDown` run before the internal ones: `preventDefault` in your `onClick` keeps the query. `children` replace the kit cross.
+The clear button, rendered while the query is not empty. Takes the required `theme` of the type `SearchClearThemeType`. Renders a `button` of type `button`: `className`, `ref` and the other attributes go to it. A click clears the query, calls `onChange('')` and keeps the focus in the input. Your `onClick` and `onMouseDown` run before the internal ones: `preventDefault` in your `onClick` keeps the query. `children` replace the kit cross.
 
 ## Controlled and Uncontrolled Modes
 
@@ -99,7 +109,7 @@ The mode is fixed on mount: a field mounted with a `value` other than `undefined
 
 ## Theming
 
-`Search` is styled through CSS custom properties passed to the root as the `theme` prop. The theme class is applied to the root element, and the parts inherit the properties from it.
+The root and each part take their own required `theme`, an object with CSS custom properties. A part puts the class of its theme on its own element and reads only the properties of this theme.
 
 ```tsx
 import {
@@ -116,27 +126,47 @@ const BorderlessSearchTheme: SearchThemeType = {
 <Search theme={BorderlessSearchTheme}>{/* ... */}</Search>;
 ```
 
-The theme object must be a stable reference (a module-level constant or a `useMemo` result) — a new object on every render creates a new generated class each time.
+A theme object must be a stable reference (a module-level constant or a `useMemo` result) — a new object on every render creates a new generated class each time.
 
 ### Tokens
 
-| Token                                   | Default                                          | Applies to                             |
-| --------------------------------------- | ------------------------------------------------ | -------------------------------------- |
-| `--crm-ui-kit-search-color`             | `var(--crm-ui-kit-palette-text-primary)`         | Query text and caret                   |
-| `--crm-ui-kit-search-placeholder-color` | `var(--crm-ui-kit-palette-text-secondary-light)` | Placeholder                            |
-| `--crm-ui-kit-search-icon-color`        | `var(--crm-ui-kit-palette-text-secondary-light)` | `Icon`                                 |
-| `--crm-ui-kit-search-clear-color`       | `var(--crm-ui-kit-color-curious-blue)`           | `Clear`                                |
-| `--crm-ui-kit-search-background-color`  | `var(--crm-ui-kit-palette-background-primary)`   | Root                                   |
-| `--crm-ui-kit-search-border-color`      | `var(--crm-ui-kit-palette-border-default)`       | Line under the field                   |
-| `--crm-ui-kit-search-height`            | `36px`                                           | Root, without the line under the field |
-| `--crm-ui-kit-search-padding`           | `8px`                                            | Root                                   |
-| `--crm-ui-kit-search-spacing`           | `8px`                                            | Between `Icon`, `Input` and `Clear`    |
-| `--crm-ui-kit-search-icon-size`         | `20px`                                           | `Icon` and `Clear`                     |
-| `--crm-ui-kit-search-font`              | `PT Sans`                                        | `Input`                                |
-| `--crm-ui-kit-search-font-size`         | `var(--crm-ui-kit-base-font-size)`               | `Input`                                |
-| `--crm-ui-kit-search-line-height`       | `20px`                                           | `Input`                                |
-| `--crm-ui-kit-search-font-weight`       | `400`                                            | `Input`                                |
-| `--crm-ui-kit-search-border-width`      | `0 0 1px`                                        | Line under the field                   |
+The top corners of the field have no token: the component that renders the field rounds them after its own panel.
+
+`SearchPrimaryTheme`, the root:
+
+| Token                                  | Default                                        | Applies to                          |
+| -------------------------------------- | ---------------------------------------------- | ----------------------------------- |
+| `--crm-ui-kit-search-height`           | `36px`                                         | Field, without the line under it    |
+| `--crm-ui-kit-search-padding`          | `8px`                                          | Field                               |
+| `--crm-ui-kit-search-spacing`          | `8px`                                          | Between `Icon`, `Input` and `Clear` |
+| `--crm-ui-kit-search-background-color` | `var(--crm-ui-kit-palette-background-primary)` | Field                               |
+| `--crm-ui-kit-search-border-color`     | `var(--crm-ui-kit-palette-border-default)`     | Line under the field                |
+| `--crm-ui-kit-search-border-width`     | `0 0 1px`                                      | Line under the field                |
+
+`SearchIconTheme`, `Search.Icon`:
+
+| Token                            | Default                                          | Applies to       |
+| -------------------------------- | ------------------------------------------------ | ---------------- |
+| `--crm-ui-kit-search-icon-size`  | `20px`                                           | Width and height |
+| `--crm-ui-kit-search-icon-color` | `var(--crm-ui-kit-palette-text-secondary-light)` | Icon             |
+
+`SearchInputTheme`, `Search.Input`:
+
+| Token                                         | Default                                          | Applies to                 |
+| --------------------------------------------- | ------------------------------------------------ | -------------------------- |
+| `--crm-ui-kit-search-input-color`             | `var(--crm-ui-kit-palette-text-primary)`         | Query text and caret       |
+| `--crm-ui-kit-search-input-placeholder-color` | `var(--crm-ui-kit-palette-text-secondary-light)` | Placeholder                |
+| `--crm-ui-kit-search-input-font`              | `PT Sans`                                        | Query text and placeholder |
+| `--crm-ui-kit-search-input-font-size`         | `var(--crm-ui-kit-base-font-size)`               | Query text and placeholder |
+| `--crm-ui-kit-search-input-line-height`       | `20px`                                           | Query text and placeholder |
+| `--crm-ui-kit-search-input-font-weight`       | `400`                                            | Query text and placeholder |
+
+`SearchClearTheme`, `Search.Clear`:
+
+| Token                             | Default                                | Applies to       |
+| --------------------------------- | -------------------------------------- | ---------------- |
+| `--crm-ui-kit-search-clear-size`  | `20px`                                 | Width and height |
+| `--crm-ui-kit-search-clear-color` | `var(--crm-ui-kit-color-curious-blue)` | Icon             |
 
 ## Keyboard Navigation
 

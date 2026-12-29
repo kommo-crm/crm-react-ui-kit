@@ -6,17 +6,29 @@ import {
 } from '@ui-kit/tests/e2e/ComponentPlayground';
 
 import { InlineInputPrimaryTheme } from '@ui-kit/components/InlineInput';
-import { InputLightTheme } from '@ui-kit/components/Input';
+import { Input, InputLightTheme } from '@ui-kit/components/Input';
 import { Link, LinkPrimaryTheme } from '@ui-kit/components/Link';
+import { TextareaLightTheme } from '@ui-kit/components/TextArea';
 import SettingsIcon from '@ui-kit/icons/settings.svg';
 
-import { Suggest, type SuggestItem, SuggestPrimaryTheme } from '..';
+import {
+  Suggest,
+  SuggestEmptyTheme,
+  SuggestErrorTheme,
+  SuggestFieldTheme,
+  SuggestGroupTitleTheme,
+  type SuggestItem,
+  SuggestItemTheme,
+  SuggestListTheme,
+  SuggestLoadingMoreTheme,
+} from '..';
 
 import {
   ANSWER_EVENT,
   LIST_TEST_ID,
   LONG_TEXTS,
   NEXT_TEST_ID,
+  PORTION_DELAY,
   type SuggestTestProps,
   VALUE_TEST_ID,
 } from './Suggest.e2e-constants';
@@ -64,11 +76,90 @@ const createElementItem = (title: string): SuggestItem => ({
 });
 
 const renderItems = (items: SuggestItem[]) =>
-  items.map((item) => <Suggest.Item key={item.value} item={item} />);
+  items.map((item) => (
+    <Suggest.Item key={item.value} item={item} theme={SuggestItemTheme} />
+  ));
+
+/**
+ * Styles of a field that the kit knows nothing about.
+ */
+const OWN_FIELD_STYLE = {
+  boxSizing: 'border-box',
+  width: 250,
+  padding: '9px 14px 5px 23px',
+  border: '3px solid var(--playwright-text)',
+  font: '700 17px/24px PT Sans',
+  letterSpacing: 1,
+} as const;
+
+const PORTION = 20;
+
+const LAST_COUNT = 60;
+
+const renderField = (props: SuggestTestProps) => {
+  const { field = 'input', isDisabled, isInvalid, isErrorAtRight } = props;
+
+  const nativeProps = { 'aria-label': 'Company', 'placeholder': 'Company' };
+  const fieldProps = {
+    ...nativeProps,
+    isDisabled,
+    isInvalid,
+    invalidDescription: isInvalid ? 'Select a company' : undefined,
+    isPlaceholderVisibleOnFocus: props.isPlaceholderHidden ? false : undefined,
+  };
+  const after = props.hasIcon ? (
+    <SettingsIcon width={20} height={20} color="var(--playwright-text)" />
+  ) : undefined;
+
+  switch (field) {
+    case 'inline':
+      return (
+        <Suggest.InlineInput
+          theme={InlineInputPrimaryTheme}
+          {...fieldProps}
+          after={after}
+        />
+      );
+
+    case 'area':
+      return (
+        <Suggest.TextArea
+          theme={TextareaLightTheme}
+          {...fieldProps}
+          isAutosized={props.isAutosized}
+          maxHeight={props.maxHeight}
+        />
+      );
+
+    case 'own':
+    case 'own centered':
+      return (
+        <input
+          {...nativeProps}
+          style={{
+            ...OWN_FIELD_STYLE,
+            textAlign: field === 'own' ? undefined : 'center',
+          }}
+        />
+      );
+
+    case 'plain input':
+      return <Input theme={InputLightTheme} {...fieldProps} after={after} />;
+
+    default:
+      return (
+        <Suggest.Input
+          theme={InputLightTheme}
+          {...fieldProps}
+          after={after}
+          invalidDescriptionPlacement={isErrorAtRight ? 'right' : undefined}
+        />
+      );
+  }
+};
 
 const SuggestExample = (props: SuggestTestProps) => {
   const {
-    field = 'input',
     value,
     groupsCount = 0,
     hasGroups = groupsCount > 0,
@@ -79,12 +170,14 @@ const SuggestExample = (props: SuggestTestProps) => {
     state,
     isAutocompleteEnabled,
     isHighlightEnabled,
-    isDisabled,
-    isInvalid,
+    untitledGroups = [],
+    hasPortions = false,
+    isLoadingMore = false,
+    isDefaultOpen,
+    hasButton = false,
     minQueryLength,
     hasEmpty = true,
     canCreate = false,
-    hasIcon = false,
     width = 300,
     offsetTop = 0,
   } = props;
@@ -93,24 +186,29 @@ const SuggestExample = (props: SuggestTestProps) => {
     value === undefined ? null : createItem(value)
   );
 
-  const [text, setText] = useState(value ?? '');
+  const [text, setText] = useState(props.text ?? value ?? '');
+
+  const [count, setCount] = useState(PORTION);
+  const [isPortionLoading, setIsPortionLoading] = useState(false);
+
+  const handleLoadMore = () => {
+    if (hasPortions && count < LAST_COUNT) {
+      setIsPortionLoading(true);
+      setTimeout(() => {
+        setCount(count + PORTION);
+        setIsPortionLoading(false);
+      }, PORTION_DELAY);
+    }
+  };
 
   const handleChange = (item: SuggestItem | null) => setSelected(item);
 
   const handleTextChange = (next: string) => setText(next);
 
-  const fieldProps = {
-    'aria-label': 'Company',
-    'placeholder': 'Company',
-    'after': hasIcon ? (
-      <SettingsIcon width={20} height={20} color="var(--playwright-text)" />
-    ) : undefined,
-    isDisabled,
-    isInvalid,
-    'invalidDescription': isInvalid ? 'Select a company' : undefined,
-  };
-
-  const texts = hasLongText ? LONG_TEXTS : COMPANIES;
+  const companies = hasPortions
+    ? Array.from({ length: count }, (_, index) => `Option ${index + 1}`)
+    : COMPANIES;
+  const texts = hasLongText ? LONG_TEXTS : companies;
   const groups = groupsCount ? createGroups(groupsCount) : GROUPS;
 
   return (
@@ -123,32 +221,46 @@ const SuggestExample = (props: SuggestTestProps) => {
       }}
     >
       <Suggest
-        theme={SuggestPrimaryTheme}
         value={selected}
         onChange={handleChange}
-        inputValue={text}
-        onInputValueChange={handleTextChange}
-        minQueryLength={minQueryLength}
         isLoading={state === 'loading'}
-        isAutocompleteEnabled={isAutocompleteEnabled}
-        isHighlightEnabled={isHighlightEnabled}
+        isDefaultOpen={isDefaultOpen}
       >
-        {field === 'input' ? (
-          <Suggest.Input theme={InputLightTheme} {...fieldProps} />
-        ) : (
-          <Suggest.InlineInput
-            theme={InlineInputPrimaryTheme}
-            {...fieldProps}
-          />
-        )}
-        <Suggest.List data-testid={LIST_TEST_ID} stickyTitles={stickyTitles}>
+        <div style={{ display: hasButton ? 'flex' : 'block' }}>
+          <Suggest.Field
+            theme={SuggestFieldTheme}
+            value={text}
+            onChange={handleTextChange}
+            minQueryLength={minQueryLength}
+            isAutocompleteEnabled={isAutocompleteEnabled}
+          >
+            {renderField(props)}
+          </Suggest.Field>
+          {hasButton && <button type="button">Add</button>}
+        </div>
+        <Suggest.List
+          theme={SuggestListTheme}
+          data-testid={LIST_TEST_ID}
+          stickyTitles={stickyTitles}
+          isHighlightEnabled={isHighlightEnabled}
+          onLoadMore={handleLoadMore}
+        >
           {hasGroups
             ? groups.map(({ title, options }, index) => (
                 <Suggest.Group
                   key={title}
-                  title={hasLongText && index === 0 ? LONG_TITLE : title}
-                  backgroundColor={index === 0 ? titleColor : undefined}
+                  aria-label={
+                    untitledGroups.includes(index) ? title : undefined
+                  }
                 >
+                  {!untitledGroups.includes(index) && (
+                    <Suggest.GroupTitle
+                      theme={SuggestGroupTitleTheme}
+                      backgroundColor={index === 0 ? titleColor : undefined}
+                    >
+                      {hasLongText && index === 0 ? LONG_TITLE : title}
+                    </Suggest.GroupTitle>
+                  )}
                   {renderItems(options.map(createItem))}
                 </Suggest.Group>
               ))
@@ -162,17 +274,27 @@ const SuggestExample = (props: SuggestTestProps) => {
                 option: `Create company ${text}`,
                 title: text,
               }}
+              theme={SuggestItemTheme}
             />
           )}
+          {(isLoadingMore || isPortionLoading) && (
+            <Suggest.LoadingMore theme={SuggestLoadingMoreTheme}>
+              {hasLongText ? LONG_TEXTS[1] : undefined}
+            </Suggest.LoadingMore>
+          )}
           {state === 'error' && (
-            <Suggest.Error>
+            <Suggest.Error theme={SuggestErrorTheme}>
               Couldn&apos;t load data.{' '}
               <Link theme={LinkPrimaryTheme} href="#retry">
                 Try again
               </Link>
             </Suggest.Error>
           )}
-          {hasEmpty && <Suggest.Empty>Nothing found</Suggest.Empty>}
+          {hasEmpty && (
+            <Suggest.Empty theme={SuggestEmptyTheme}>
+              Nothing found
+            </Suggest.Empty>
+          )}
         </Suggest.List>
       </Suggest>
     </div>
@@ -215,14 +337,16 @@ export const SuggestDisabledOnRequest = () => {
 
   return (
     <div style={{ width: 300, height: 350, margin: 24 }}>
-      <Suggest theme={SuggestPrimaryTheme} onChange={handleChange}>
-        <Suggest.Input
-          ref={fieldRef}
-          theme={InputLightTheme}
-          aria-label="Company"
-          isDisabled={isDisabled}
-        />
-        <Suggest.List data-testid={LIST_TEST_ID}>
+      <Suggest onChange={handleChange}>
+        <Suggest.Field theme={SuggestFieldTheme}>
+          <Suggest.Input
+            ref={fieldRef}
+            theme={InputLightTheme}
+            aria-label="Company"
+            isDisabled={isDisabled}
+          />
+        </Suggest.Field>
+        <Suggest.List theme={SuggestListTheme} data-testid={LIST_TEST_ID}>
           {renderItems(COMPANIES.map(createItem))}
         </Suggest.List>
       </Suggest>
@@ -252,11 +376,13 @@ export const SuggestRetry = ({ hasNext = false }: { hasNext?: boolean }) => {
   return (
     <div style={{ width: 300, height: 350, margin: 24 }}>
       <input aria-label="Previous" />
-      <Suggest theme={SuggestPrimaryTheme}>
-        <Suggest.Input theme={InputLightTheme} aria-label="Company" />
-        <Suggest.List data-testid={LIST_TEST_ID}>
+      <Suggest>
+        <Suggest.Field theme={SuggestFieldTheme}>
+          <Suggest.Input theme={InputLightTheme} aria-label="Company" />
+        </Suggest.Field>
+        <Suggest.List theme={SuggestListTheme} data-testid={LIST_TEST_ID}>
           {isFailed ? (
-            <Suggest.Error>
+            <Suggest.Error theme={SuggestErrorTheme}>
               Couldn&apos;t load data.{' '}
               <button type="button" onClick={() => setIsFailed(false)}>
                 Try again

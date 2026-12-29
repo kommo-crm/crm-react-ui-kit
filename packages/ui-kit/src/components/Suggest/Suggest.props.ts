@@ -1,22 +1,20 @@
 import { type ReactNode } from 'react';
 
-import { type SearchFilterProps } from '@ui-kit/components/Search';
+import { type SuggestItem } from './Suggest.types';
 
-import { type SuggestThemeType } from './Suggest.themes';
-import { type SuggestFilter, type SuggestItem } from './Suggest.types';
-
-interface SuggestBaseProps {
-  /**
-   * Theme of the list and of the completion in the field. The field has
-   * a theme of its own.
-   */
-  theme: SuggestThemeType;
+/**
+ * Props of the root, which renders no element of its own. The value, the text
+ * and the opening are controlled or not independently of each other, and
+ * the mode of each one is chosen on mount.
+ */
+export interface SuggestProps {
   /**
    * Selected option, `null` when nothing is selected. The field shows its text.
    */
   value?: SuggestItem | null;
   /**
    * Initially selected option of the uncontrolled component.
+   *
    * @default null
    */
   defaultValue?: SuggestItem | null;
@@ -27,58 +25,33 @@ interface SuggestBaseProps {
    */
   onChange?: (item: SuggestItem | null) => void;
   /**
-   * Text of the field.
+   * Whether the list is open. An open list is on the page only when the query
+   * is long enough and there is something to show. It does not move the focus
+   * to the field.
    */
-  inputValue?: string;
+  isOpen?: boolean;
   /**
-   * Initial text of the uncontrolled field. Defaults to the text of the value.
+   * Whether the list of the uncontrolled component is open on the first render.
+   *
+   * @default false
    */
-  defaultInputValue?: string;
+  isDefaultOpen?: boolean;
   /**
-   * Called when `Suggest` changes the text: typing, selecting an option, Escape
-   * and the return of the text after a refused `null`. A new `value` changes
-   * the text of an uncontrolled field without a call.
+   * Called when the list opens or closes by itself: focus, click, typing,
+   * arrows, a selection, Escape, Tab, leaving the field. Not called when
+   * an open list has nothing to show.
    */
-  onInputValueChange?: (text: string) => void;
+  onOpenChange?: (isOpen: boolean) => void;
   /**
-   * Number of characters from which the search starts. A shorter query keeps
-   * the list closed and does not call `onSearch`. Pass `3` when the options
-   * are loaded by a request.
-   * @default 0
-   */
-  minQueryLength?: number;
-  /**
-   * Shows a spinner at the end of the field. The list opens when the options
-   * are loaded. With `filter={null}` the spinner also shows while the query
-   * waits for `searchDelay`, before the request starts.
+   * The options are loading: the list opens with the answer, an open one keeps
+   * the previous options, which cannot be selected. The fields of the kit show
+   * a spinner. For the next portion render `Suggest.LoadingMore` instead.
+   *
    * @default false
    */
   isLoading?: boolean;
   /**
-   * Completes the query in the field with the rest of the highlighted option.
-   * @default false
-   */
-  isAutocompleteEnabled?: boolean;
-  /**
-   * Marks the part of an option that matches the query.
-   * @default false
-   */
-  isHighlightEnabled?: boolean;
-  /**
-   * Field and list.
+   * `Suggest.Field` and `Suggest.List`.
    */
   children: ReactNode;
 }
-
-/**
- * `filter` gets the trimmed query on each change, with no pause, and returns
- * the check of one option; a new function checks the query again: keep it with
- * `useCallback`. Without `filter` every word of the query has to be found
- * inside its own word of the option, case-insensitive and in any order.
- * `onSearch` gets the trimmed query on each change, or `searchDelay` after
- * the last change; at once on the arrows and Enter, and when the query becomes
- * empty. A query shorter than `minQueryLength` is not sent. `searchDelay` has
- * no effect without `onSearch`: for a search on a server pass a pause,
- * e.g. `300`. With `filter={null}` the field shows a spinner during that pause.
- */
-export type SuggestProps = SuggestBaseProps & SearchFilterProps<SuggestFilter>;

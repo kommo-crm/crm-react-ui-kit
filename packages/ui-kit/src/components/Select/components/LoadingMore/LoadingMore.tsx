@@ -11,9 +11,9 @@ import { useContentPart } from '../Content/hooks/useContentPart/useContentPart';
 
 import { useSelectOptionsContext } from '../OptionList/OptionList.context';
 
-import { type SelectStatusThemeType } from '../Status';
-
 import { SelectLoadingMoreProps } from './LoadingMore.props';
+
+import { type SelectLoadingMoreThemeType } from './LoadingMore.theme';
 
 import s from './SelectLoadingMore.module.css';
 
@@ -33,7 +33,7 @@ export const SelectLoadingMore = forwardRef<
     LOADING_MORE_DISPLAY_NAME
   );
 
-  const themeClassName = useThemeClassName<SelectStatusThemeType>(theme);
+  const themeClassName = useThemeClassName<SelectLoadingMoreThemeType>(theme);
 
   useLayoutEffect(() => registerLoadingMore(), [registerLoadingMore]);
 

@@ -6,12 +6,8 @@ import type React from 'react';
  */
 export interface OptionProps extends React.ComponentPropsWithoutRef<'span'> {
   /**
-   * Text of the row, cut with an ellipsis in one line.
+   * Text of the row, cut with an ellipsis in one line. A string shows in full
+   * in the native tooltip; for elements pass `title`.
    */
   children: React.ReactNode;
-  /**
-   * Native tooltip.
-   * @default the text, when `children` is a string
-   */
-  title?: string;
 }

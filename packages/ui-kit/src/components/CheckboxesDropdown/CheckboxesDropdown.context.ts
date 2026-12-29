@@ -44,10 +44,6 @@ export interface CheckboxesDropdownContextProps {
    */
   isDisabled: boolean;
   /**
-   * Flag, whether the options load.
-   */
-  isLoading: boolean;
-  /**
    * Flag, whether the value did not pass validation.
    */
   isInvalid: boolean;
@@ -65,10 +61,6 @@ export interface CheckboxesDropdownContextProps {
    * so closing the list does not move it back to the button.
    */
   keepOutsideFocus: MutableRefObject<boolean>;
-  /**
-   * Class of the theme for the list rendered into another container.
-   */
-  themeClassName: string;
 }
 
 export const [CheckboxesDropdownProvider, useCheckboxesDropdownContext] =

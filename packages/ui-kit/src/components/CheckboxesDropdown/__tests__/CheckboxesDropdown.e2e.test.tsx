@@ -1,6 +1,6 @@
 import React from 'react';
 import { expect } from '@playwright/experimental-ct-react';
-import { type Page } from '@playwright/test';
+import { type Locator, type Page } from '@playwright/test';
 
 import { test } from '@crm-react-ui-kit-e2e/test';
 
@@ -305,6 +305,44 @@ test.describe('CheckboxesDropdown Geometry', () => {
         bottom: closed.top + closed.height,
         width: closed.width,
       });
+  });
+
+  test('a neighbour with z-index: 40 does not cover the open panel', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <div>
+        <CheckboxesDropdownPlaygroundItem
+          appearance={appearance}
+          props={{ scenario: 'none' }}
+        />
+        <div
+          data-testid="neighbour"
+          style={{ position: 'relative', zIndex: 40, height: 100 }}
+        />
+      </div>
+    );
+
+    const control = await getControl(page).evaluate(bounds);
+    const neighbour = await page.getByTestId('neighbour').evaluate(bounds);
+    const point = {
+      x: control.left + control.width / 2,
+      y: neighbour.top + neighbour.height / 2,
+    };
+
+    const isOnTop = (locator: Locator) =>
+      locator.evaluate(
+        (node, { x, y }) => node.contains(document.elementFromPoint(x, y)),
+        point
+      );
+
+    expect(await isOnTop(page.getByTestId('neighbour'))).toBe(true);
+
+    await getButton(page).click();
+    await expect(getPanel(page)).toBeVisible();
+    await expect.poll(() => isOnTop(getPanel(page))).toBe(true);
   });
 
   test('the closed control is 36 px high', async ({

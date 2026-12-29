@@ -4,7 +4,14 @@ import { ConfigProvider } from '@ui-kit/components/ConfigProvider';
 import { Badge, BadgeNeutralTheme } from '@ui-kit/components/Badge';
 import type { Appearance } from '@ui-kit/lib/appearance';
 
-import { ForkGroup, ForkGroupPrimaryTheme } from '..';
+import {
+  ForkGroup,
+  ForkGroupDescriptionTheme,
+  ForkGroupIconTheme,
+  ForkGroupItemTheme,
+  ForkGroupPrimaryTheme,
+  ForkGroupTitleTheme,
+} from '..';
 
 interface PlaygroundProps {
   appearance: Appearance;
@@ -30,8 +37,8 @@ export const ForkGroupPlayground = ({
       }}
     >
       <ForkGroup theme={ForkGroupPrimaryTheme}>
-        <ForkGroup.Item isDisabled={isDisabled}>
-          <ForkGroup.Icon data-testid="action-icon">
+        <ForkGroup.Item theme={ForkGroupItemTheme} isDisabled={isDisabled}>
+          <ForkGroup.Icon theme={ForkGroupIconTheme} data-testid="action-icon">
             <svg
               width="40"
               height="40"
@@ -46,7 +53,7 @@ export const ForkGroupPlayground = ({
               <rect x="27" y="27" width="7" height="7" rx="1" />
             </svg>
           </ForkGroup.Icon>
-          <ForkGroup.Title>
+          <ForkGroup.Title theme={ForkGroupTitleTheme}>
             {isNarrow ? 'Configurar notificaciones' : 'Dynamic'}
             {isNarrow && <Badge theme={BadgeNeutralTheme}>New</Badge>}
             {isFormatted && (
@@ -56,15 +63,17 @@ export const ForkGroupPlayground = ({
               </>
             )}
           </ForkGroup.Title>
-          <ForkGroup.Description>
+          <ForkGroup.Description theme={ForkGroupDescriptionTheme}>
             {isNarrow
               ? 'Confirmação de configurações: atualizaçõesautomáticas'
               : 'Automatically add or remove leads based on conditions'}
           </ForkGroup.Description>
         </ForkGroup.Item>
         {isNarrow && (
-          <ForkGroup.Item>
-            <ForkGroup.Title>Manual</ForkGroup.Title>
+          <ForkGroup.Item theme={ForkGroupItemTheme}>
+            <ForkGroup.Title theme={ForkGroupTitleTheme}>
+              Manual
+            </ForkGroup.Title>
           </ForkGroup.Item>
         )}
       </ForkGroup>
@@ -85,13 +94,42 @@ export const TitleOnlyPlayground = ({
         theme={ForkGroupPrimaryTheme}
         style={{ minWidth: 0, width: '100%' }}
       >
-        <ForkGroup.Item>
-          <ForkGroup.Icon>+</ForkGroup.Icon>
-          <ForkGroup.Title data-testid="wrapping-title">
+        <ForkGroup.Item theme={ForkGroupItemTheme}>
+          <ForkGroup.Icon theme={ForkGroupIconTheme}>+</ForkGroup.Icon>
+          <ForkGroup.Title
+            theme={ForkGroupTitleTheme}
+            data-testid="wrapping-title"
+          >
             Configure an automatic reminder for each upcoming appointment
           </ForkGroup.Title>
         </ForkGroup.Item>
       </ForkGroup>
     </div>
+  </ConfigProvider>
+);
+
+export const DescriptionOnlyPlayground = ({
+  appearance,
+  hasIcon = false,
+}: Pick<PlaygroundProps, 'appearance'> & { hasIcon?: boolean }) => (
+  <ConfigProvider appearance={appearance}>
+    <ForkGroup theme={ForkGroupPrimaryTheme}>
+      <ForkGroup.Item theme={ForkGroupItemTheme}>
+        {hasIcon && (
+          <ForkGroup.Icon theme={ForkGroupIconTheme}>+</ForkGroup.Icon>
+        )}
+        <ForkGroup.Description theme={ForkGroupDescriptionTheme}>
+          Details
+          {hasIcon && (
+            <>
+              <br />
+              of the
+              <br />
+              action
+            </>
+          )}
+        </ForkGroup.Description>
+      </ForkGroup.Item>
+    </ForkGroup>
   </ConfigProvider>
 );

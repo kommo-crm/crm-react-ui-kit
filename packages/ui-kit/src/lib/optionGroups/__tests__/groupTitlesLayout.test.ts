@@ -1,6 +1,6 @@
 import {
-  getGroupScrollTop,
   getOptionScrollTop,
+  getTitleScrollTop,
   type GroupTitlesLayout,
   type StickyTitles,
 } from '../groupTitlesLayout';
@@ -13,21 +13,21 @@ const VIEWPORT_HEIGHT = 261;
 
 const createLayout = (
   stickyTitles: StickyTitles,
-  groupsCount: number
+  titlesCount: number
 ): GroupTitlesLayout => ({
   stickyTitles,
   titleHeight: TITLE_HEIGHT,
-  groupsCount,
+  titlesCount,
 });
 
 /**
  * Tops of the titles in the scroll area at a scroll position.
  */
 const getTitleTops = (
-  { stickyTitles, groupsCount }: GroupTitlesLayout,
+  { stickyTitles, titlesCount }: GroupTitlesLayout,
   scrollTop: number
 ) =>
-  Array.from({ length: groupsCount }, (_, index) => {
+  Array.from({ length: titlesCount }, (_, index) => {
     const flowTop = index * GROUP_HEIGHT - scrollTop;
 
     if (stickyTitles === 'single') {
@@ -37,26 +37,26 @@ const getTitleTops = (
       );
     }
 
-    const max = VIEWPORT_HEIGHT - (groupsCount - index) * TITLE_HEIGHT;
+    const max = VIEWPORT_HEIGHT - (titlesCount - index) * TITLE_HEIGHT;
 
     return Math.max(index * TITLE_HEIGHT, Math.min(max, flowTop));
   });
 
 describe('groupTitlesLayout', () => {
-  it('should scroll a group to the top when one title is pinned', () => {
+  it('should scroll a title to the top when one title is pinned', () => {
     const layout = createLayout('single', 6);
 
-    expect(getGroupScrollTop(layout, 0, TITLE_HEIGHT)).toBe(0);
-    expect(getGroupScrollTop(layout, 4, 4 * GROUP_HEIGHT + TITLE_HEIGHT)).toBe(
+    expect(getTitleScrollTop(layout, 1, TITLE_HEIGHT)).toBe(0);
+    expect(getTitleScrollTop(layout, 5, 4 * GROUP_HEIGHT + TITLE_HEIGHT)).toBe(
       4 * GROUP_HEIGHT
     );
   });
 
-  it('should scroll a group to its place in the stack', () => {
+  it('should scroll a title to its place in the stack', () => {
     const layout = createLayout('stack', 6);
 
-    expect(getGroupScrollTop(layout, 0, TITLE_HEIGHT)).toBe(0);
-    expect(getGroupScrollTop(layout, 4, 4 * GROUP_HEIGHT + TITLE_HEIGHT)).toBe(
+    expect(getTitleScrollTop(layout, 1, TITLE_HEIGHT)).toBe(0);
+    expect(getTitleScrollTop(layout, 5, 4 * GROUP_HEIGHT + TITLE_HEIGHT)).toBe(
       4 * GROUP_HEIGHT - 4 * TITLE_HEIGHT
     );
   });
@@ -89,7 +89,7 @@ describe('groupTitlesLayout', () => {
               maxScrollTop,
               getOptionScrollTop(
                 layout,
-                { top, height: OPTION_HEIGHT, group },
+                { top, height: OPTION_HEIGHT, titlesAbove: group + 1 },
                 VIEWPORT_HEIGHT
               )
             )
@@ -124,7 +124,7 @@ describe('groupTitlesLayout', () => {
       expect(
         getOptionScrollTop(
           layout,
-          { top: 5 * OPTION_HEIGHT, height: OPTION_HEIGHT, group: -1 },
+          { top: 5 * OPTION_HEIGHT, height: OPTION_HEIGHT, titlesAbove: 0 },
           VIEWPORT_HEIGHT
         )
       ).toBe(5 * OPTION_HEIGHT - (areaHeight - OPTION_HEIGHT) / 2);

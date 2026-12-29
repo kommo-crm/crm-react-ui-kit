@@ -1,6 +1,13 @@
 import '@ui-kit/tests/unit/resizeObserver';
 
-import React, { type ReactNode, StrictMode, useState } from 'react';
+import React, {
+  createElement,
+  type ElementType,
+  type ReactElement,
+  type ReactNode,
+  StrictMode,
+  useState,
+} from 'react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ReactDOM, { createPortal } from 'react-dom';
@@ -11,195 +18,114 @@ import { InlineInputPrimaryTheme } from '@ui-kit/components/InlineInput';
 import { InputLightTheme } from '@ui-kit/components/Input';
 import { Popup } from '@ui-kit/components/Popup';
 
+import { TextareaLightTheme } from '@ui-kit/components/TextArea';
+
+import {
+  BLUE_HARBOR,
+  createRect,
+  dragOutOfField,
+  getCompletion,
+  getCompletionNode,
+  getField,
+  getFieldRoot,
+  getHighlighted,
+  getOptions,
+  HARBOR,
+  ITEMS,
+  NORTHWIND,
+  notifyResize,
+  NOVA,
+  queryPanel,
+  querySpinner,
+  renderItems,
+  renderSuggest,
+  Tree,
+  type TreeProps,
+} from '@ui-kit/tests/unit/suggestTree';
+
 import {
   Suggest,
+  SuggestEmptyTheme,
+  SuggestErrorTheme,
+  type SuggestFieldProps,
+  SuggestFieldTheme,
   type SuggestFilter,
+  SuggestGroupTitleTheme,
   type SuggestItem,
-  type SuggestListProps,
-  SuggestPrimaryTheme,
+  SuggestItemTheme,
+  SuggestListTheme,
+  SuggestLoadingMoreTheme,
   type SuggestProps,
 } from '..';
 
 import '@testing-library/jest-dom';
 
-const NORTHWIND: SuggestItem = { value: 1, option: 'Northwind Traders' };
-const BLUE_HARBOR: SuggestItem = { value: 2, option: 'Blue Harbor' };
-const NOVA: SuggestItem = { value: 3, option: 'Nova Logistics' };
-const HARBOR: SuggestItem = { value: 4, option: 'Harbor & Sons' };
-
-const ITEMS = [NORTHWIND, BLUE_HARBOR, NOVA, HARBOR];
-
-const renderItems = (items: SuggestItem[]) =>
-  items.map((item) => <Suggest.Item key={item.value} item={item} />);
-
-interface TreeProps {
-  /**
-   * Props of the root.
-   */
-  root?: Partial<SuggestProps>;
-  /**
-   * Props of the field.
-   */
-  field?: Partial<React.ComponentProps<typeof Suggest.Input>>;
-  /**
-   * Props of the list.
-   */
-  list?: Partial<SuggestListProps>;
-  /**
-   * Content of the list.
-   */
-  children?: ReactNode;
-}
-
-const Tree = ({ root, field, list, children }: TreeProps) => (
-  <Suggest {...({ theme: SuggestPrimaryTheme, ...root } as SuggestProps)}>
-    <Suggest.Input
-      theme={InputLightTheme}
-      aria-label="Company"
-      placeholder="Company"
-      {...field}
-    />
-    <Suggest.List data-testid="panel" {...list}>
-      {children ?? renderItems(ITEMS)}
-    </Suggest.List>
-  </Suggest>
+const RootWrapper = ({ children }: { children: ReactNode }) => (
+  <Suggest>{children}</Suggest>
 );
-
-const renderSuggest = (props: TreeProps = {}) => {
-  const onChange = jest.fn();
-  const onInputValueChange = jest.fn();
-  const getTree = ({ root, ...rest }: TreeProps) => (
-    <>
-      <Tree {...rest} root={{ onChange, onInputValueChange, ...root }} />
-      <button type="button">Next</button>
-    </>
-  );
-  const view = render(getTree(props));
-
-  return {
-    onChange,
-    onInputValueChange,
-    update: (next: TreeProps) => view.rerender(getTree(next)),
-  };
-};
-
-const getField = () => screen.getByRole<HTMLInputElement>('combobox');
-
-const queryPanel = () => screen.queryByTestId('panel');
-
-const getOptions = () =>
-  screen.queryAllByRole('option').map(({ textContent }) => textContent);
-
-/**
- * Text of the option that the field points to.
- */
-const getHighlighted = () => {
-  const id = getField().getAttribute('aria-activedescendant');
-
-  return id ? document.getElementById(id)?.textContent : undefined;
-};
-
-const getCompletionNode = () =>
-  document.querySelector('span[aria-hidden="true"]');
-
-const getCompletion = () =>
-  getCompletionNode()?.lastChild?.lastChild?.textContent;
-
-const querySpinner = () => document.querySelector('.spinner');
-
-const getFieldRoot = () => getField().closest('.field');
-
-const waitForFrame = () =>
-  act(
-    () =>
-      new Promise<void>((resolve) => {
-        requestAnimationFrame(() => resolve());
-      })
-  );
-
-/**
- * Selects the text with the mouse and releases the button outside the field.
- * `Input` focuses itself in the frame after a press.
- */
-const dragOutOfField = async () => {
-  fireEvent.pointerDown(getField());
-  fireEvent.mouseDown(getField());
-  await waitForFrame();
-  fireEvent.mouseUp(document.body);
-  fireEvent.click(document.body, { detail: 1 });
-};
-
-/**
- * Without a target notifies all the observers that observe anything.
- */
-const notifyResize = (target?: Element | null) => {
-  const { calls, results } = jest.mocked(ResizeObserver).mock;
-
-  calls.forEach(([notify], index) => {
-    const observer: jest.Mocked<ResizeObserver> = results[index].value;
-
-    if (
-      observer.observe.mock.calls.some(
-        ([element]) => !target || element === target
-      )
-    ) {
-      notify([], observer);
-    }
-  });
-};
-
-/**
- * jsdom has neither a layout nor `DOMRect`.
- */
-const createRect = (
-  top: number,
-  height: number,
-  width = 300,
-  left = 0
-): DOMRect => ({
-  x: left,
-  y: top,
-  top,
-  left,
-  right: left + width,
-  bottom: top + height,
-  width,
-  height,
-  toJSON: () => null,
-});
 
 const FieldWrapper = ({ children }: { children: ReactNode }) => (
-  <Suggest theme={SuggestPrimaryTheme}>{children}</Suggest>
+  <RootWrapper>
+    <Suggest.Field theme={SuggestFieldTheme}>
+      {children as ReactElement}
+    </Suggest.Field>
+  </RootWrapper>
 );
 
-const focusOnMount = (input: HTMLInputElement | null) => input?.focus();
-
 const OpenWrapper = ({ children }: { children: ReactNode }) => (
-  <Suggest theme={SuggestPrimaryTheme}>
-    <Suggest.Input
-      ref={focusOnMount}
-      theme={InputLightTheme}
-      aria-label="Company"
-    />
+  <Suggest isDefaultOpen>
+    <Suggest.Field theme={SuggestFieldTheme}>
+      <Suggest.Input theme={InputLightTheme} aria-label="Company" />
+    </Suggest.Field>
     {children}
   </Suggest>
 );
 
 const OpenListWrapper = ({ children }: { children: ReactNode }) => (
   <OpenWrapper>
-    <Suggest.List>{children}</Suggest.List>
+    <Suggest.List theme={SuggestListTheme}>{children}</Suggest.List>
   </OpenWrapper>
 );
+
+const OpenGroupWrapper = ({ children }: { children: ReactNode }) => (
+  <OpenListWrapper>
+    <Suggest.Group>
+      {children}
+      <Suggest.Item item={NOVA} theme={SuggestItemTheme} />
+    </Suggest.Group>
+  </OpenListWrapper>
+);
+
+const OpenItemsWrapper = ({ children }: { children: ReactNode }) => (
+  <OpenListWrapper>
+    {children}
+    <Suggest.Item item={NOVA} theme={SuggestItemTheme} />
+  </OpenListWrapper>
+);
+
+/**
+ * Styles of the theme classes that an element has itself.
+ */
+const getThemeStyles = (element: HTMLElement) =>
+  [...document.head.querySelectorAll('style')]
+    .map(({ textContent }) => textContent ?? '')
+    .filter((styles) =>
+      [...element.classList].some((name) => styles.startsWith(`.${name} `))
+    );
 
 describe('Suggest', () => {
   it('should be defined', () => {
     expect(Suggest).toBeDefined();
     expect(Suggest.displayName).toBe('Suggest');
+    expect(Suggest.Field).toBeDefined();
     expect(Suggest.Input).toBeDefined();
     expect(Suggest.InlineInput).toBeDefined();
+    expect(Suggest.TextArea).toBeDefined();
     expect(Suggest.List).toBeDefined();
     expect(Suggest.Group).toBeDefined();
+    expect(Suggest.GroupTitle).toBeDefined();
     expect(Suggest.Item).toBeDefined();
+    expect(Suggest.LoadingMore).toBeDefined();
     expect(Suggest.Empty).toBeDefined();
     expect(Suggest.Error).toBeDefined();
   });
@@ -219,39 +145,137 @@ describe('Suggest', () => {
   });
 
   itFollowsComponentContract({
+    component: Suggest.TextArea,
+    displayName: 'Suggest.TextArea',
+    props: { 'theme': TextareaLightTheme, 'aria-label': 'Company' },
+    wrapper: FieldWrapper,
+  });
+
+  itFollowsComponentContract({
+    component: Suggest.Field,
+    displayName: 'Suggest.Field',
+    props: {
+      theme: SuggestFieldTheme,
+      children: <input aria-label="Company" />,
+    },
+    wrapper: RootWrapper,
+  });
+
+  itFollowsComponentContract({
     component: Suggest.List,
     displayName: 'Suggest.List',
-    props: { children: renderItems(ITEMS) },
+    props: { theme: SuggestListTheme, children: renderItems(ITEMS) },
     wrapper: OpenWrapper,
   });
 
   itFollowsComponentContract({
     component: Suggest.Group,
     displayName: 'Suggest.Group',
-    props: { title: 'Clients', children: renderItems(ITEMS) },
+    props: {
+      children: [
+        <Suggest.GroupTitle key="title" theme={SuggestGroupTitleTheme}>
+          Clients
+        </Suggest.GroupTitle>,
+        ...renderItems(ITEMS),
+      ],
+    },
     wrapper: OpenListWrapper,
+  });
+
+  itFollowsComponentContract({
+    component: Suggest.GroupTitle,
+    displayName: 'Suggest.GroupTitle',
+    props: { theme: SuggestGroupTitleTheme, children: 'Clients' },
+    wrapper: OpenGroupWrapper,
+  });
+
+  itFollowsComponentContract({
+    component: Suggest.LoadingMore,
+    displayName: 'Suggest.LoadingMore',
+    props: { theme: SuggestLoadingMoreTheme },
+    wrapper: OpenItemsWrapper,
   });
 
   itFollowsComponentContract({
     component: Suggest.Item,
     displayName: 'Suggest.Item',
-    props: { item: NOVA },
+    props: { theme: SuggestItemTheme, item: NOVA },
     wrapper: OpenListWrapper,
   });
 
   itFollowsComponentContract({
     component: Suggest.Empty,
     displayName: 'Suggest.Empty',
-    props: { children: 'Nothing found' },
+    props: { theme: SuggestEmptyTheme, children: 'Nothing found' },
     wrapper: OpenListWrapper,
   });
 
   itFollowsComponentContract({
     component: Suggest.Error,
     displayName: 'Suggest.Error',
-    props: { children: 'Failed' },
+    props: { theme: SuggestErrorTheme, children: 'Failed' },
     wrapper: OpenListWrapper,
   });
+
+  it.each([
+    {
+      part: Suggest.Field,
+      theme: SuggestFieldTheme,
+      props: { children: <input aria-label="Company" /> },
+      wrapper: RootWrapper,
+    },
+    {
+      part: Suggest.List,
+      theme: SuggestListTheme,
+      props: { children: renderItems(ITEMS) },
+      wrapper: OpenWrapper,
+    },
+    {
+      part: Suggest.GroupTitle,
+      theme: SuggestGroupTitleTheme,
+      props: { children: 'Clients' },
+      wrapper: OpenGroupWrapper,
+    },
+    {
+      part: Suggest.Item,
+      theme: SuggestItemTheme,
+      props: { item: NOVA },
+      wrapper: OpenListWrapper,
+    },
+    {
+      part: Suggest.LoadingMore,
+      theme: SuggestLoadingMoreTheme,
+      props: {},
+      wrapper: OpenItemsWrapper,
+    },
+    {
+      part: Suggest.Empty,
+      theme: SuggestEmptyTheme,
+      props: { children: 'Nothing found' },
+      wrapper: OpenListWrapper,
+    },
+    {
+      part: Suggest.Error,
+      theme: SuggestErrorTheme,
+      props: { children: 'Failed' },
+      wrapper: OpenListWrapper,
+    },
+  ])(
+    'should set the theme of $part.displayName on its element',
+    ({ part, theme, props, wrapper }) => {
+      const partProps = { ...props, theme, 'data-testid': 'part' };
+
+      render(createElement(part as ElementType, partProps), { wrapper });
+
+      expect(getThemeStyles(screen.getByTestId('part'))).toEqual([
+        expect.stringContaining(
+          Object.entries(theme)
+            .map(([name, value]) => `${name}: ${value};`)
+            .join('\n  ')
+        ),
+      ]);
+    }
+  );
 });
 
 describe('Suggest parts outside their parents', () => {
@@ -266,16 +290,16 @@ describe('Suggest parts outside their parents', () => {
   it('should name the part that is used outside Suggest', () => {
     expect(() =>
       render(<Suggest.Input theme={InputLightTheme} aria-label="Company" />)
-    ).toThrow('`Suggest.Input` must be used within `Suggest`');
+    ).toThrow('`Suggest.Input` must be used within `Suggest.Field`');
   });
 
   it('should name the option and the group outside the list', () => {
-    expect(() => render(<Suggest.Item item={NOVA} />)).toThrow(
-      '`Suggest.Item` must be a direct child of `Suggest.List`'
-    );
     expect(() =>
-      render(<Suggest.Group title="Clients">{[]}</Suggest.Group>)
-    ).toThrow('`Suggest.Group` must be a direct child of `Suggest.List`');
+      render(<Suggest.Item item={NOVA} theme={SuggestItemTheme} />)
+    ).toThrow('`Suggest.Item` must be a direct child of `Suggest.List`');
+    expect(() => render(<Suggest.Group>{[]}</Suggest.Group>)).toThrow(
+      '`Suggest.Group` must be a direct child of `Suggest.List`'
+    );
   });
 });
 
@@ -315,7 +339,7 @@ describe('Suggest opening', () => {
   });
 
   it('should stay closed until the query is long enough', async () => {
-    renderSuggest({ root: { minQueryLength: 3 } });
+    renderSuggest({ search: { minQueryLength: 3 } });
 
     await userEvent.type(getField(), 'no');
     expect(getOptions()).toEqual([]);
@@ -373,13 +397,13 @@ describe('Suggest opening', () => {
 
 describe('Suggest selection', () => {
   it('should select on a click, keep the focus and close', async () => {
-    const { onChange, onInputValueChange } = renderSuggest();
+    const { onChange, onTextChange } = renderSuggest();
 
     await userEvent.click(getField());
     await userEvent.click(screen.getByText('Blue Harbor'));
 
     expect(onChange.mock.calls).toEqual([[BLUE_HARBOR]]);
-    expect(onInputValueChange.mock.calls).toEqual([['Blue Harbor']]);
+    expect(onTextChange.mock.calls).toEqual([['Blue Harbor']]);
     expect(getField()).toHaveValue('Blue Harbor');
     expect(getField()).toHaveFocus();
     expect(getOptions()).toEqual([]);
@@ -455,7 +479,7 @@ describe('Suggest selection', () => {
   });
 
   it('should not report the same text', async () => {
-    const { onInputValueChange, onChange } = renderSuggest({
+    const { onTextChange, onChange } = renderSuggest({
       root: { value: NOVA },
     });
 
@@ -465,10 +489,10 @@ describe('Suggest selection', () => {
 
     await userEvent.keyboard('{ArrowDown}{Escape}');
     expect(getOptions()).toEqual([]);
-    expect(onInputValueChange).not.toHaveBeenCalled();
+    expect(onTextChange).not.toHaveBeenCalled();
 
     await userEvent.type(getField(), 'x');
-    expect(onInputValueChange.mock.calls).toEqual([['Nova Logisticsx']]);
+    expect(onTextChange.mock.calls).toEqual([['Nova Logisticsx']]);
   });
 
   it('should show the title of an element option in the field', async () => {
@@ -536,7 +560,7 @@ describe('Suggest text that is not selected', () => {
   });
 
   it('should bring the text back when the consumer keeps the value', async () => {
-    const { onChange, onInputValueChange } = renderSuggest({
+    const { onChange, onTextChange } = renderSuggest({
       root: { value: NOVA },
     });
 
@@ -545,7 +569,7 @@ describe('Suggest text that is not selected', () => {
 
     expect(onChange.mock.calls).toEqual([[null]]);
     expect(getField()).toHaveValue('Nova Logistics');
-    expect(onInputValueChange).toHaveBeenLastCalledWith('Nova Logistics');
+    expect(onTextChange).toHaveBeenLastCalledWith('Nova Logistics');
   });
 
   it('should not report an edit that ends with the same text', async () => {
@@ -636,7 +660,8 @@ describe('Suggest text that is not selected', () => {
 
   it('should report nothing when the user passes the field without an edit', async () => {
     const { onChange, update } = renderSuggest({
-      root: { value: NOVA, inputValue: 'Nova' },
+      root: { value: NOVA },
+      search: { value: 'Nova' },
     });
 
     await userEvent.click(getField());
@@ -652,23 +677,23 @@ describe('Suggest text that is not selected', () => {
     await userEvent.tab();
     expect(onChange.mock.calls).toEqual([[null]]);
 
-    update({ root: { value: NOVA, inputValue: 'Nova' } });
+    update({ root: { value: NOVA }, search: { value: 'Nova' } });
     await userEvent.click(getField());
     await userEvent.tab();
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 
   it('should bring the text of the selected option back on Escape', async () => {
-    const { onChange, onInputValueChange } = renderSuggest({
+    const { onChange, onTextChange } = renderSuggest({
       root: { value: NOVA },
     });
 
     await userEvent.type(getField(), '{Backspace}');
-    onInputValueChange.mockClear();
+    onTextChange.mockClear();
     await userEvent.keyboard('{Escape}');
 
     expect(getField()).toHaveValue('Nova Logistics');
-    expect(onInputValueChange.mock.calls).toEqual([['Nova Logistics']]);
+    expect(onTextChange.mock.calls).toEqual([['Nova Logistics']]);
     expect(getOptions()).toEqual([]);
 
     await userEvent.tab();
@@ -715,7 +740,12 @@ describe('Suggest Escape and clicks outside', () => {
   it('should close on a click outside and stay open on its own parts', async () => {
     renderSuggest({
       children: (
-        <Suggest.Group title="Clients">{renderItems(ITEMS)}</Suggest.Group>
+        <Suggest.Group>
+          <Suggest.GroupTitle theme={SuggestGroupTitleTheme}>
+            Clients
+          </Suggest.GroupTitle>
+          {renderItems(ITEMS)}
+        </Suggest.Group>
       ),
     });
 
@@ -797,17 +827,17 @@ describe('Suggest Escape and clicks outside', () => {
 
       render(
         <div tabIndex={-1}>
-          <Suggest
-            theme={SuggestPrimaryTheme}
-            defaultValue={NOVA}
-            onChange={onChange}
-          >
-            <Field
-              theme={theme as never}
-              aria-label="Company"
-              after={<i>icon</i>}
-            />
-            <Suggest.List>{renderItems(ITEMS)}</Suggest.List>
+          <Suggest defaultValue={NOVA} onChange={onChange}>
+            <Suggest.Field theme={SuggestFieldTheme}>
+              <Field
+                theme={theme as never}
+                aria-label="Company"
+                after={<i>icon</i>}
+              />
+            </Suggest.Field>
+            <Suggest.List theme={SuggestListTheme}>
+              {renderItems(ITEMS)}
+            </Suggest.List>
           </Suggest>
         </div>
       );
@@ -821,6 +851,18 @@ describe('Suggest Escape and clicks outside', () => {
       expect(onChange).not.toHaveBeenCalled();
     }
   );
+
+  it('should go on with the edit on a press on the icon of a replaced field', () => {
+    const { update } = renderSuggest({ field: { key: 'a' } });
+
+    update({ field: { key: 'b', after: <i>icon</i> } });
+    act(() => getField().focus());
+
+    /**
+     * `fireEvent` returns false for a prevented event.
+     */
+    expect(fireEvent.mouseDown(screen.getByText('icon'))).toBe(false);
+  });
 
   it('should close on Tab before the browser looks for the next control', async () => {
     renderSuggest();
@@ -844,6 +886,7 @@ describe('Suggest Escape and clicks outside', () => {
               </span>
             ),
           }}
+          theme={SuggestItemTheme}
         />
       ),
     });
@@ -950,6 +993,7 @@ describe('Suggest Escape and clicks outside', () => {
     renderSuggest({
       children: (
         <Suggest.Item
+          theme={SuggestItemTheme}
           item={{
             value: 1,
             title: 'Nova',
@@ -1003,6 +1047,7 @@ describe('Suggest Escape and clicks outside', () => {
         ...renderItems([NORTHWIND]),
         <Suggest.Item
           key="nova"
+          theme={SuggestItemTheme}
           item={NOVA}
           onClick={onClick}
           onMouseMove={onMouseMove}
@@ -1032,7 +1077,7 @@ describe('Suggest Escape and clicks outside', () => {
     renderSuggest({
       list,
       children: (
-        <Suggest.Error>
+        <Suggest.Error theme={SuggestErrorTheme}>
           Failed <button type="button">Try again</button>
         </Suggest.Error>
       ),
@@ -1056,7 +1101,7 @@ describe('Suggest Escape and clicks outside', () => {
   it('should take the focus to any control of a state row', async () => {
     renderSuggest({
       children: (
-        <Suggest.Error>
+        <Suggest.Error theme={SuggestErrorTheme}>
           Failed{' '}
           <span role="button" tabIndex={0}>
             Try again
@@ -1080,6 +1125,7 @@ describe('Suggest Escape and clicks outside', () => {
             title: 'Nova',
             option: <button type="button">Pick Nova</button>,
           }}
+          theme={SuggestItemTheme}
         />
       ),
     });
@@ -1188,7 +1234,7 @@ describe('Suggest inside another Popup', () => {
   });
 
   it('should leave a click to the popup when the list has nothing to show', async () => {
-    render(<Nested root={{ defaultInputValue: 'zzz' }} />);
+    render(<Nested search={{ defaultValue: 'zzz' }} />);
 
     await userEvent.click(getField());
     await userEvent.tab();
@@ -1256,11 +1302,8 @@ describe('Suggest search', () => {
     'should neither mark nor complete %p, which is not in the text',
     async (query, filter, expected) => {
       renderSuggest({
-        root: {
-          filter,
-          isHighlightEnabled: true,
-          isAutocompleteEnabled: true,
-        },
+        search: { filter, isAutocompleteEnabled: true },
+        list: { isHighlightEnabled: true },
       });
 
       await userEvent.type(getField(), query);
@@ -1272,7 +1315,7 @@ describe('Suggest search', () => {
   );
 
   it('should filter at once with searchDelay and the built-in filter', async () => {
-    renderSuggest({ root: { searchDelay: 10000 } });
+    renderSuggest({ search: { searchDelay: 10000 } });
 
     await userEvent.type(getField(), 'nova');
 
@@ -1284,7 +1327,7 @@ describe('Suggest search', () => {
     const filter: SuggestFilter = jest.fn(() => check);
     const onSearch = jest.fn();
 
-    renderSuggest({ root: { filter, onSearch, searchDelay: 10000 } });
+    renderSuggest({ search: { filter, onSearch, searchDelay: 10000 } });
 
     await userEvent.type(getField(), ' q ');
 
@@ -1302,7 +1345,9 @@ describe('Suggest search', () => {
     update({
       children: [
         ...renderItems(ITEMS),
-        <Suggest.Empty key="empty">Nothing found</Suggest.Empty>,
+        <Suggest.Empty key="empty" theme={SuggestEmptyTheme}>
+          Nothing found
+        </Suggest.Empty>,
       ],
     });
 
@@ -1318,10 +1363,16 @@ describe('Suggest search', () => {
   it('should hide the group without a match together with its title', async () => {
     renderSuggest({
       children: [
-        <Suggest.Group key="a" title="Clients">
+        <Suggest.Group key="a">
+          <Suggest.GroupTitle theme={SuggestGroupTitleTheme}>
+            Clients
+          </Suggest.GroupTitle>
           {renderItems([NORTHWIND, BLUE_HARBOR])}
         </Suggest.Group>,
-        <Suggest.Group key="b" title="Partners">
+        <Suggest.Group key="b">
+          <Suggest.GroupTitle theme={SuggestGroupTitleTheme}>
+            Partners
+          </Suggest.GroupTitle>
           {renderItems([NOVA])}
         </Suggest.Group>,
       ],
@@ -1364,7 +1415,7 @@ describe('Suggest highlight and autocomplete', () => {
     await userEvent.type(getField(), 'harbor');
     expect(document.querySelector('mark')).not.toBeInTheDocument();
 
-    update({ root: { isHighlightEnabled: true } });
+    update({ list: { isHighlightEnabled: true } });
     expect(
       [...document.querySelectorAll('mark')].map((mark) => mark.textContent)
     ).toEqual(['Harbor', 'Harbor']);
@@ -1372,7 +1423,7 @@ describe('Suggest highlight and autocomplete', () => {
   });
 
   it('should complete the text that starts the highlighted option', async () => {
-    renderSuggest({ root: { isAutocompleteEnabled: true } });
+    renderSuggest({ search: { isAutocompleteEnabled: true } });
 
     expect(getField()).toHaveAttribute('autocomplete', 'off');
     expect(getField()).toHaveAttribute('aria-autocomplete', 'both');
@@ -1403,7 +1454,7 @@ describe('Suggest highlight and autocomplete', () => {
     render(
       <div className="page">
         <style>{'.page input { width: 100%; padding: 0 10px; }'}</style>
-        <Tree root={{ isAutocompleteEnabled: true }} />
+        <Tree search={{ isAutocompleteEnabled: true }} />
       </div>
     );
     await userEvent.tab();
@@ -1418,7 +1469,7 @@ describe('Suggest highlight and autocomplete', () => {
   it('should keep the completion out of the form', async () => {
     render(
       <form aria-label="Form">
-        <Tree root={{ isAutocompleteEnabled: true }} />
+        <Tree search={{ isAutocompleteEnabled: true }} />
       </form>
     );
     await userEvent.tab();
@@ -1435,7 +1486,7 @@ describe('Suggest highlight and autocomplete', () => {
       .spyOn(Element.prototype, 'clientWidth', 'get')
       .mockReturnValue(100);
 
-    renderSuggest({ root: { isAutocompleteEnabled: true } });
+    renderSuggest({ search: { isAutocompleteEnabled: true } });
     await userEvent.tab();
 
     expect(getCompletion()).toBe('Northwind Traders');
@@ -1471,7 +1522,8 @@ describe('Suggest highlight and autocomplete', () => {
     const short: SuggestItem = { value: 'short', option: 'Nova' };
 
     renderSuggest({
-      root: { value: short, isAutocompleteEnabled: true },
+      root: { value: short },
+      search: { isAutocompleteEnabled: true },
       children: renderItems([short, NOVA]),
     });
 
@@ -1508,7 +1560,7 @@ describe('Suggest options from a server', () => {
   it('should call onSearch on each change without searchDelay', async () => {
     const onSearch = jest.fn();
 
-    renderSuggest({ root: { filter: null, onSearch } });
+    renderSuggest({ search: { filter: null, onSearch } });
     await typeText('n');
     await typeText('no ');
     await typeText('no');
@@ -1520,7 +1572,7 @@ describe('Suggest options from a server', () => {
   it.each([300, 700])('should wait %p ms and send one query', async (delay) => {
     const onSearch = jest.fn();
 
-    renderSuggest({ root: { ...SERVER, onSearch, searchDelay: delay } });
+    renderSuggest({ search: { ...SERVER, onSearch, searchDelay: delay } });
     await typeText('no');
     await wait(delay);
     expect(onSearch).not.toHaveBeenCalled();
@@ -1540,7 +1592,7 @@ describe('Suggest options from a server', () => {
     async (key) => {
       const onSearch = jest.fn();
       const { onChange } = renderSuggest({
-        root: { filter: null, onSearch, searchDelay: 700 },
+        search: { filter: null, onSearch, searchDelay: 700 },
       });
 
       await focusField();
@@ -1555,7 +1607,7 @@ describe('Suggest options from a server', () => {
   it('should send an empty query at once, also after a selection', async () => {
     const onSearch = jest.fn();
 
-    renderSuggest({ root: { filter: null, onSearch, searchDelay: 700 } });
+    renderSuggest({ search: { filter: null, onSearch, searchDelay: 700 } });
     await focusField();
     await typeText('nor');
     await wait(700);
@@ -1571,7 +1623,7 @@ describe('Suggest options from a server', () => {
   it('should drop a pending query that becomes too short', async () => {
     const onSearch = jest.fn();
 
-    renderSuggest({ root: { ...SERVER, onSearch, searchDelay: 700 } });
+    renderSuggest({ search: { ...SERVER, onSearch, searchDelay: 700 } });
     await typeText('nor');
     await typeText('no');
     await wait(700);
@@ -1585,7 +1637,7 @@ describe('Suggest options from a server', () => {
   });
 
   it('should close when the query becomes too short', async () => {
-    renderSuggest({ root: SERVER });
+    renderSuggest({ search: SERVER });
     await focusField();
     await typeText('nor');
     expect(getOptions()).toHaveLength(4);
@@ -1601,10 +1653,9 @@ describe('Suggest options from a server', () => {
 
     return (
       <Tree
-        root={{
+        root={{ onChange, isLoading }}
+        search={{
           ...SERVER,
-          onChange,
-          isLoading,
           isAutocompleteEnabled: true,
           onSearch: (next) => {
             setQuery(next);
@@ -1619,9 +1670,12 @@ describe('Suggest options from a server', () => {
         field={{ 'data-query': query } as TreeProps['field']}
       >
         {answer && (
-          <Suggest.Item item={{ value: answer, option: `${answer} found` }} />
+          <Suggest.Item
+            item={{ value: answer, option: `${answer} found` }}
+            theme={SuggestItemTheme}
+          />
         )}
-        <Suggest.Empty>Nothing found</Suggest.Empty>
+        <Suggest.Empty theme={SuggestEmptyTheme}>Nothing found</Suggest.Empty>
       </Tree>
     );
   };
@@ -1713,7 +1767,7 @@ describe('Suggest options from a server', () => {
 
   it('should not select a previous option during the pause', async () => {
     const { onChange } = renderSuggest({
-      root: { filter: null, onSearch: jest.fn(), searchDelay: 700 },
+      search: { filter: null, onSearch: jest.fn(), searchDelay: 700 },
     });
 
     await focusField();
@@ -1728,7 +1782,7 @@ describe('Suggest options from a server', () => {
 
   it('should not complete the text with a previous option', async () => {
     renderSuggest({
-      root: {
+      search: {
         filter: null,
         onSearch: jest.fn(),
         searchDelay: 700,
@@ -1747,7 +1801,7 @@ describe('Suggest options from a server', () => {
   it('should send a pending query and select at once with a filter on the page', async () => {
     const onSearch = jest.fn();
     const { onChange } = renderSuggest({
-      root: {
+      search: {
         filter: () => (item) => item === HARBOR,
         onSearch,
         searchDelay: 700,
@@ -1768,7 +1822,7 @@ describe('Suggest options from a server', () => {
     const onSearch = jest.fn();
 
     renderSuggest({
-      root: { ...SERVER, onSearch, defaultInputValue: 'nova' },
+      search: { ...SERVER, onSearch, defaultValue: 'nova' },
     });
     expect(onSearch).not.toHaveBeenCalled();
 
@@ -1791,7 +1845,9 @@ describe('Suggest options from a server', () => {
   it('should hide the previous error while the next answer is loading', async () => {
     const children = [
       ...renderItems(ITEMS),
-      <Suggest.Error key="error">Failed</Suggest.Error>,
+      <Suggest.Error key="error" theme={SuggestErrorTheme}>
+        Failed
+      </Suggest.Error>,
     ];
     const { update } = renderSuggest({ children });
 
@@ -1868,7 +1924,7 @@ describe('Suggest options from a server', () => {
 
   it('should show a spinner in place of the icon during the pause', async () => {
     renderSuggest({
-      root: { ...PAUSED, onSearch: jest.fn() },
+      search: { ...PAUSED, onSearch: jest.fn() },
       field: { after: <i>icon</i> },
     });
 
@@ -1882,7 +1938,7 @@ describe('Suggest options from a server', () => {
   });
 
   it('should hide the spinner when the query comes back to the sent one', async () => {
-    renderSuggest({ root: { ...PAUSED, onSearch: jest.fn() } });
+    renderSuggest({ search: { ...PAUSED, onSearch: jest.fn() } });
     await typeText('no');
     await wait(700);
 
@@ -1896,14 +1952,14 @@ describe('Suggest options from a server', () => {
   it('should not show a spinner without searchDelay until isLoading', async () => {
     const onSearch = jest.fn();
 
-    renderSuggest({ root: { filter: null, onSearch } });
+    renderSuggest({ search: { filter: null, onSearch } });
 
     expect(await recordSpinner(() => typeText('nor'))).toBe(false);
     expect(onSearch.mock.calls).toEqual([['nor']]);
   });
 
   it('should not show a spinner without onSearch', async () => {
-    renderSuggest({ root: PAUSED });
+    renderSuggest({ search: PAUSED });
 
     expect(await recordSpinner(() => typeText('nor'))).toBe(false);
   });
@@ -1911,7 +1967,7 @@ describe('Suggest options from a server', () => {
   it('should not show a spinner for a query shorter than minQueryLength', async () => {
     const onSearch = jest.fn();
 
-    renderSuggest({ root: { ...PAUSED, onSearch, minQueryLength: 3 } });
+    renderSuggest({ search: { ...PAUSED, onSearch, minQueryLength: 3 } });
     expect(await recordSpinner(() => typeText('no'))).toBe(false);
 
     await typeText('nor');
@@ -1925,7 +1981,7 @@ describe('Suggest options from a server', () => {
   it('should not show a spinner for an empty query', async () => {
     const onSearch = jest.fn();
 
-    renderSuggest({ root: { ...PAUSED, onSearch } });
+    renderSuggest({ search: { ...PAUSED, onSearch } });
     await typeText('nor');
     await wait(700);
 
@@ -1940,9 +1996,9 @@ describe('Suggest options from a server', () => {
     'should not show a spinner during the pause with %s filter',
     async (_name, filter) => {
       const onSearch = jest.fn();
-      const root = { filter, onSearch, searchDelay: 700 };
+      const search = { filter, onSearch, searchDelay: 700 };
 
-      renderSuggest({ root: root as Partial<SuggestProps> });
+      renderSuggest({ search: search as Partial<SuggestFieldProps> });
 
       expect(await recordSpinner(() => typeText('harbor'))).toBe(false);
       await wait(700);
@@ -1962,7 +2018,7 @@ describe('Suggest failed request', () => {
         <Tree root={{ isLoading: status === 'loading' }}>
           {status === 'ready' && renderItems(ITEMS)}
           {status === 'error' && (
-            <Suggest.Error>
+            <Suggest.Error theme={SuggestErrorTheme}>
               Failed.{' '}
               <button
                 type="button"
@@ -1975,7 +2031,7 @@ describe('Suggest failed request', () => {
               </button>
             </Suggest.Error>
           )}
-          <Suggest.Empty>Nothing found</Suggest.Empty>
+          <Suggest.Empty theme={SuggestEmptyTheme}>Nothing found</Suggest.Empty>
         </Tree>
         <button type="button">Next</button>
       </>
@@ -1986,8 +2042,12 @@ describe('Suggest failed request', () => {
     renderSuggest({
       children: [
         ...renderItems(ITEMS),
-        <Suggest.Empty key="empty">Nothing found</Suggest.Empty>,
-        <Suggest.Error key="error">Failed</Suggest.Error>,
+        <Suggest.Empty key="empty" theme={SuggestEmptyTheme}>
+          Nothing found
+        </Suggest.Empty>,
+        <Suggest.Error key="error" theme={SuggestErrorTheme}>
+          Failed
+        </Suggest.Error>,
       ],
     });
 
@@ -2051,7 +2111,7 @@ describe('Suggest failed request', () => {
         onBlur: (event) => event.preventDefault(),
       },
       children: (
-        <Suggest.Error>
+        <Suggest.Error theme={SuggestErrorTheme}>
           <button type="button">Try again</button>
         </Suggest.Error>
       ),
@@ -2069,7 +2129,7 @@ describe('Suggest failed request', () => {
   it('should go through several controls of the row with Tab', async () => {
     renderSuggest({
       children: (
-        <Suggest.Error>
+        <Suggest.Error theme={SuggestErrorTheme}>
           <button type="button" disabled>
             Wait
           </button>
@@ -2142,12 +2202,14 @@ it.each([0, ''])(
   'should leave the text of the field in place with an empty icon %p',
   (after) => {
     render(
-      <Suggest theme={SuggestPrimaryTheme}>
-        <Suggest.Input
-          theme={InputLightTheme}
-          aria-label="Company"
-          after={after}
-        />
+      <Suggest>
+        <Suggest.Field theme={SuggestFieldTheme}>
+          <Suggest.Input
+            theme={InputLightTheme}
+            aria-label="Company"
+            after={after}
+          />
+        </Suggest.Field>
       </Suggest>
     );
 
@@ -2191,12 +2253,16 @@ describe('Suggest width of the list', () => {
 
   it('should follow the icon when the frame has a fixed width', async () => {
     const renderTree = (isLoading: boolean) => (
-      <Suggest theme={SuggestPrimaryTheme} isLoading={isLoading}>
-        <Suggest.InlineInput
-          theme={InlineInputPrimaryTheme}
-          aria-label="Company"
-        />
-        <Suggest.List data-testid="panel">{renderItems(ITEMS)}</Suggest.List>
+      <Suggest isLoading={isLoading}>
+        <Suggest.Field theme={SuggestFieldTheme}>
+          <Suggest.InlineInput
+            theme={InlineInputPrimaryTheme}
+            aria-label="Company"
+          />
+        </Suggest.Field>
+        <Suggest.List theme={SuggestListTheme} data-testid="panel">
+          {renderItems(ITEMS)}
+        </Suggest.List>
       </Suggest>
     );
     let end = 325;
@@ -2234,13 +2300,17 @@ describe('Suggest width of the list', () => {
     'should include %s that InlineInput shows after its frame',
     async (_name, after) => {
       render(
-        <Suggest theme={SuggestPrimaryTheme}>
-          <Suggest.InlineInput
-            theme={InlineInputPrimaryTheme}
-            aria-label="Company"
-            after={after}
-          />
-          <Suggest.List data-testid="panel">{renderItems(ITEMS)}</Suggest.List>
+        <Suggest>
+          <Suggest.Field theme={SuggestFieldTheme}>
+            <Suggest.InlineInput
+              theme={InlineInputPrimaryTheme}
+              aria-label="Company"
+              after={after}
+            />
+          </Suggest.Field>
+          <Suggest.List theme={SuggestListTheme} data-testid="panel">
+            {renderItems(ITEMS)}
+          </Suggest.List>
         </Suggest>
       );
       mockWidth(getField().parentElement, 275);
@@ -2254,7 +2324,7 @@ describe('Suggest width of the list', () => {
 
 describe('Suggest controlled mode', () => {
   it('should show a new value and clear the field for null', () => {
-    const { update, onInputValueChange } = renderSuggest({
+    const { update, onTextChange } = renderSuggest({
       root: { value: NOVA },
     });
 
@@ -2263,7 +2333,7 @@ describe('Suggest controlled mode', () => {
 
     update({ root: { value: null } });
     expect(getField()).toHaveValue('');
-    expect(onInputValueChange).not.toHaveBeenCalled();
+    expect(onTextChange).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -2275,15 +2345,19 @@ describe('Suggest controlled mode', () => {
     await userEvent.type(getField(), 'x');
     update({ root: { value } });
 
-    expect(getField()).toHaveValue(value.option);
+    expect(getField()).toHaveValue(String(value.option));
   });
 
   it('should select the first of the options with the same value', async () => {
     renderSuggest({
       root: { value: NOVA },
       children: [
-        <Suggest.Item key="a" item={NOVA} />,
-        <Suggest.Item key="b" item={{ ...NOVA, option: 'Copy' }} />,
+        <Suggest.Item key="a" item={NOVA} theme={SuggestItemTheme} />,
+        <Suggest.Item
+          key="b"
+          item={{ ...NOVA, option: 'Copy' }}
+          theme={SuggestItemTheme}
+        />,
       ],
     });
 
@@ -2299,9 +2373,15 @@ describe('Suggest controlled mode', () => {
   it('should not select an option of a list that is gone', async () => {
     const onChange = jest.fn();
     const getTree = (hasList: boolean) => (
-      <Suggest theme={SuggestPrimaryTheme} onChange={onChange}>
-        <Suggest.Input theme={InputLightTheme} aria-label="Company" />
-        {hasList && <Suggest.List>{renderItems(ITEMS)}</Suggest.List>}
+      <Suggest onChange={onChange}>
+        <Suggest.Field theme={SuggestFieldTheme}>
+          <Suggest.Input theme={InputLightTheme} aria-label="Company" />
+        </Suggest.Field>
+        {hasList && (
+          <Suggest.List theme={SuggestListTheme}>
+            {renderItems(ITEMS)}
+          </Suggest.List>
+        )}
       </Suggest>
     );
     const { rerender } = render(getTree(true));
@@ -2316,15 +2396,15 @@ describe('Suggest controlled mode', () => {
 
   it('should check no option while the list is closed', async () => {
     const check = jest.fn(() => true);
-    const root = { inputValue: 'nova', filter: () => check };
-    const { update } = renderSuggest({ root });
+    const search = { value: 'nova', filter: () => check };
+    const { update } = renderSuggest({ search });
 
     await userEvent.tab();
     expect(getOptions()).toHaveLength(4);
 
     await userEvent.tab();
     check.mockClear();
-    update({ root: { ...root, filter: () => check } });
+    update({ search: { ...search, filter: () => check } });
     expect(check).not.toHaveBeenCalled();
   });
 
@@ -2332,7 +2412,7 @@ describe('Suggest controlled mode', () => {
     const check = jest.fn(() => true);
     const filter = jest.fn(() => check);
 
-    renderSuggest({ root: { filter, minQueryLength: 3 } });
+    renderSuggest({ search: { filter, minQueryLength: 3 } });
     await userEvent.type(getField(), 'no');
     expect(filter).not.toHaveBeenCalled();
 
@@ -2343,11 +2423,15 @@ describe('Suggest controlled mode', () => {
 
   it('should close when the field is gone', async () => {
     const getTree = (hasField: boolean) => (
-      <Suggest theme={SuggestPrimaryTheme}>
+      <Suggest>
         {hasField && (
-          <Suggest.Input theme={InputLightTheme} aria-label="Company" />
+          <Suggest.Field theme={SuggestFieldTheme}>
+            <Suggest.Input theme={InputLightTheme} aria-label="Company" />
+          </Suggest.Field>
         )}
-        <Suggest.List>{renderItems(ITEMS)}</Suggest.List>
+        <Suggest.List theme={SuggestListTheme}>
+          {renderItems(ITEMS)}
+        </Suggest.List>
       </Suggest>
     );
     const { rerender } = render(getTree(true));
@@ -2363,13 +2447,13 @@ describe('Suggest controlled mode', () => {
   });
 
   it('should show all options when the new value has the text of the query', async () => {
-    const root = { inputValue: 'Nova Logistics' };
-    const { update } = renderSuggest({ root: { ...root, value: null } });
+    const search = { value: 'Nova Logistics' };
+    const { update } = renderSuggest({ root: { value: null }, search });
 
     await userEvent.tab();
     expect(getOptions()).toEqual(['Nova Logistics']);
 
-    update({ root: { ...root, value: NOVA } });
+    update({ root: { value: NOVA }, search });
     expect(getOptions()).toHaveLength(4);
   });
 
@@ -2382,16 +2466,16 @@ describe('Suggest controlled mode', () => {
     expect(getField()).toHaveValue('Nova Logisticsx');
   });
 
-  it('should leave the text to the consumer when inputValue is passed', async () => {
-    const { update, onInputValueChange } = renderSuggest({
-      root: { inputValue: 'no' },
+  it('should leave the text to the consumer when it controls the text', async () => {
+    const { update, onTextChange } = renderSuggest({
+      search: { value: 'no' },
     });
 
     await userEvent.type(getField(), 'r');
-    expect(onInputValueChange).toHaveBeenCalledWith('nor');
+    expect(onTextChange).toHaveBeenCalledWith('nor');
     expect(getField()).toHaveValue('no');
 
-    update({ root: { inputValue: 'no', value: NOVA } });
+    update({ root: { value: NOVA }, search: { value: 'no' } });
     expect(getField()).toHaveValue('no');
   });
 
@@ -2407,12 +2491,8 @@ describe('Suggest controlled mode', () => {
 
       return (
         <Tree
-          root={{
-            value,
-            onChange: setValue,
-            inputValue: text,
-            onInputValueChange: handleTextChange,
-          }}
+          root={{ value, onChange: setValue }}
+          search={{ value: text, onChange: handleTextChange }}
         />
       );
     };
@@ -2429,8 +2509,8 @@ describe('Suggest controlled mode', () => {
     expect(getOptions()).toEqual(['Blue Harbor', 'Harbor & Sons']);
   });
 
-  it('should start with defaultInputValue as a query', async () => {
-    renderSuggest({ root: { defaultInputValue: 'nova' } });
+  it('should start with the initial text as a query', async () => {
+    renderSuggest({ search: { defaultValue: 'nova' } });
 
     await userEvent.tab();
 
@@ -2509,20 +2589,20 @@ describe('Suggest creating an option', () => {
     };
 
     return (
-      <Suggest
-        theme={SuggestPrimaryTheme}
-        value={value}
-        onChange={handleChange}
-        inputValue={text}
-        onInputValueChange={handleTextChange}
-      >
-        <Suggest.Input
-          ref={fieldRef}
-          theme={InputLightTheme}
-          aria-label="Lead"
-          isDisabled={isCreating}
-        />
-        <Suggest.List>
+      <Suggest value={value} onChange={handleChange}>
+        <Suggest.Field
+          theme={SuggestFieldTheme}
+          value={text}
+          onChange={handleTextChange}
+        >
+          <Suggest.Input
+            ref={fieldRef}
+            theme={InputLightTheme}
+            aria-label="Lead"
+            isDisabled={isCreating}
+          />
+        </Suggest.Field>
+        <Suggest.List theme={SuggestListTheme}>
           {renderItems([BLUE_HARBOR])}
           <Suggest.Item
             item={{
@@ -2530,8 +2610,11 @@ describe('Suggest creating an option', () => {
               option: `Create new lead ${text}`,
               title: text,
             }}
+            theme={SuggestItemTheme}
           />
-          <Suggest.Empty>Lead not found</Suggest.Empty>
+          <Suggest.Empty theme={SuggestEmptyTheme}>
+            Lead not found
+          </Suggest.Empty>
         </Suggest.List>
       </Suggest>
     );
@@ -2618,7 +2701,7 @@ describe('Suggest accessible names', () => {
 
   it('should name the list after the placeholder with a completion', async () => {
     renderSuggest({
-      root: { isAutocompleteEnabled: true },
+      search: { isAutocompleteEnabled: true },
       field: { 'aria-label': undefined },
     });
 
@@ -2675,10 +2758,12 @@ describe('Suggest from two copies of the kit', () => {
     render(
       <>
         {copies.map((Copy, index) => (
-          <Copy key={index} theme={SuggestPrimaryTheme}>
-            <Copy.Input theme={InputLightTheme} aria-label="Company" />
-            <Copy.List>
-              <Copy.Item item={NOVA} />
+          <Copy key={index}>
+            <Copy.Field theme={SuggestFieldTheme}>
+              <Copy.Input theme={InputLightTheme} aria-label="Company" />
+            </Copy.Field>
+            <Copy.List theme={SuggestListTheme}>
+              <Copy.Item item={NOVA} theme={SuggestItemTheme} />
             </Copy.List>
           </Copy>
         ))}
@@ -2714,7 +2799,10 @@ describe('Suggest.Group', () => {
   ) =>
     renderSuggest({
       children: GROUPS.map(({ title, items }) => (
-        <Suggest.Group key={title} title={title} {...props}>
+        <Suggest.Group key={title} {...props}>
+          <Suggest.GroupTitle theme={SuggestGroupTitleTheme}>
+            {title}
+          </Suggest.GroupTitle>
           {renderItems(items)}
         </Suggest.Group>
       )),
@@ -2785,7 +2873,10 @@ describe('Suggest.Group', () => {
 
   it('should follow a new stickyTitles while the list is open', async () => {
     const children = GROUPS.map(({ title, items }) => (
-      <Suggest.Group key={title} title={title}>
+      <Suggest.Group key={title}>
+        <Suggest.GroupTitle theme={SuggestGroupTitleTheme}>
+          {title}
+        </Suggest.GroupTitle>
         {renderItems(items)}
       </Suggest.Group>
     ));
@@ -2810,15 +2901,5 @@ describe('Suggest.Group', () => {
     await userEvent.click(screen.getByText('Partners'));
 
     expect(getViewport()?.scrollTop).toBe(0);
-  });
-
-  it('should set the color of the title and show it whole in the tooltip', async () => {
-    renderGroups({ backgroundColor: 'rgb(255, 204, 102)' });
-
-    await userEvent.tab();
-
-    expect(screen.getByTitle('Clients')).toHaveStyle({
-      backgroundColor: 'rgb(255, 204, 102)',
-    });
   });
 });

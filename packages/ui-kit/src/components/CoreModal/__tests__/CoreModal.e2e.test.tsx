@@ -44,6 +44,18 @@ const getWindow = (page: Page, name: string) => {
  */
 const clickOverlay = (page: Page) => page.mouse.click(5, 300);
 
+/**
+ * `Input` takes the focus once more in the frame after a click: a click on
+ * the overlay before that frame would open the list of `Suggest` again.
+ */
+const waitForNextFrame = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => resolve());
+      })
+  );
+
 const openByKeyboard = async (page: Page, name: string) => {
   await page.getByRole('button', { name, exact: true }).focus();
   await page.keyboard.press('Enter');
@@ -286,6 +298,7 @@ for (const picker of PICKER_KINDS) {
         .first()
         .click();
       await expect(page.getByTestId('popup')).toBeVisible();
+      await waitForNextFrame(page);
     });
 
     test('should close first on Escape and leave the focus in the window', async ({

@@ -54,5 +54,9 @@ export const itFollowsComponentContract = ({
      * Own classes of the component are still there.
      */
     expect(styledNode?.classList.length).toBeGreaterThan(1);
+    /**
+     * The theme becomes a class and does not reach the DOM.
+     */
+    expect(document.querySelector('[theme]')).toBeNull();
   });
 };

@@ -1,6 +1,6 @@
 import { type ComponentPropsWithoutRef, type ReactNode } from 'react';
 
-import { type SelectStatusThemeType } from '../Status';
+import { type SelectEmptyThemeType } from './Empty.theme';
 
 /**
  * Props of `Select.Empty`. `ref`, `className` and the rest of the props go
@@ -13,9 +13,9 @@ export type SelectEmptyProps = Omit<
   'children'
 > & {
   /**
-   * Object with CSS properties of the theme: `SelectStatusTheme`.
+   * Object with CSS properties of the theme.
    */
-  theme: SelectStatusThemeType;
+  theme: SelectEmptyThemeType;
   /**
    * Content of the row, e.g. “No options found”.
    */

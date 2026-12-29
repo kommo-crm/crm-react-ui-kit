@@ -7,3 +7,11 @@
   height: var(--crm-ui-kit-fork-group-icon-size);
   margin-inline-end: var(--crm-ui-kit-fork-group-icon-spacing);
 }
+
+/**
+ * With one part after the icon the second row is empty, and the gap before it
+ * would add a space under a part of several lines.
+ */
+.icon:nth-last-child(2) {
+  grid-row: 1;
+}

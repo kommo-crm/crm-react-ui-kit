@@ -37,25 +37,40 @@
   }
 
   /**
-   * The focus colours the border of the dropdown: the line lies over it.
+   * The focus colours the border of `CheckboxesDropdown.Button`: the line lies
+   * over it.
    */
   &:focus-visible::after {
     content: '';
 
     position: absolute;
-    top: calc(-1 * var(--crm-ui-kit-checkboxes-dropdown-button-border-width));
-    right: calc(-1 * var(--crm-ui-kit-checkboxes-dropdown-button-border-width));
-    bottom: calc(
-      -1 * var(--crm-ui-kit-checkboxes-dropdown-button-border-width)
+    top: calc(
+      -1 *
+        var(--crm-ui-kit-checkboxes-dropdown-value-focus-visible-border-width)
     );
-    left: calc(-1 * var(--crm-ui-kit-checkboxes-dropdown-button-border-width));
+    right: calc(
+      -1 *
+        var(--crm-ui-kit-checkboxes-dropdown-value-focus-visible-border-width)
+    );
+    bottom: calc(
+      -1 *
+        var(--crm-ui-kit-checkboxes-dropdown-value-focus-visible-border-width)
+    );
+    left: calc(
+      -1 *
+        var(--crm-ui-kit-checkboxes-dropdown-value-focus-visible-border-width)
+    );
 
-    border-width: var(--crm-ui-kit-checkboxes-dropdown-button-border-width);
+    border-width: var(
+      --crm-ui-kit-checkboxes-dropdown-value-focus-visible-border-width
+    );
     border-style: solid;
     border-color: var(
       --crm-ui-kit-checkboxes-dropdown-value-focus-visible-border-color
     );
-    border-radius: var(--crm-ui-kit-checkboxes-dropdown-button-border-radius);
+    border-radius: var(
+      --crm-ui-kit-checkboxes-dropdown-value-focus-visible-border-radius
+    );
 
     pointer-events: none;
   }

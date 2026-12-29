@@ -17,11 +17,11 @@ A compound component for selecting several options of a list. The closed dropdow
 
 ## Overview
 
-- `CheckboxesDropdown` — the root: stores the selection and the open state, applies the theme
+- `CheckboxesDropdown` — the root: stores the selection and the open state, holds the place of the panel
 - `CheckboxesDropdown.Button` — the border of the closed dropdown
 - `CheckboxesDropdown.CheckboxSelectAll` — the checkbox of the whole selection: in `Button` it selects every option or clears the selection, in `SelectAllItem` it only shows the state of the row
 - `CheckboxesDropdown.Value` — the native button that opens and closes the panel, with the text of the selection; its click area covers the whole border
-- `CheckboxesDropdown.Arrow` — the arrow; a spinner while `isLoading`
+- `CheckboxesDropdown.Arrow` — the arrow; a spinner while `Button` has `isLoading`
 - `CheckboxesDropdown.List` — the panel
 - `CheckboxesDropdown.Search`, `SearchIcon`, `SearchInput`, `SearchClear` — the search field, the same as in `Select`
 - `CheckboxesDropdown.Options` — the scrollable rows
@@ -34,7 +34,17 @@ A compound component for selecting several options of a list. The closed dropdow
 ```typescript
 import {
   CheckboxesDropdown,
-  CheckboxesDropdownPrimaryTheme,
+  CheckboxesDropdownArrowTheme,
+  CheckboxesDropdownButtonTheme,
+  CheckboxesDropdownEmptyTheme,
+  CheckboxesDropdownItemTheme,
+  CheckboxesDropdownListTheme,
+  CheckboxesDropdownSearchClearTheme,
+  CheckboxesDropdownSearchIconTheme,
+  CheckboxesDropdownSearchInputTheme,
+  CheckboxesDropdownSearchTheme,
+  CheckboxesDropdownSelectAllItemTheme,
+  CheckboxesDropdownValueTheme,
 } from '@kommo-crm/crm-react-ui-kit/CheckboxesDropdown';
 import { CheckboxLightTheme } from '@kommo-crm/crm-react-ui-kit/Checkbox';
 import { Text, TextErrorTheme } from '@kommo-crm/crm-react-ui-kit/Text';
@@ -47,17 +57,17 @@ import { type SelectItem } from '@kommo-crm/crm-react-ui-kit/Select';
 const [value, setValue] = useState<SelectItem[]>([]);
 
 <CheckboxesDropdown
-  theme={CheckboxesDropdownPrimaryTheme}
   value={value}
   onChange={setValue}
   isInvalid={Boolean(error)}
 >
-  <CheckboxesDropdown.Button>
+  <CheckboxesDropdown.Button theme={CheckboxesDropdownButtonTheme}>
     <CheckboxesDropdown.CheckboxSelectAll
       theme={CheckboxLightTheme}
       aria-label="Select all"
     />
     <CheckboxesDropdown.Value
+      theme={CheckboxesDropdownValueTheme}
       id="cities"
       aria-describedby={error ? 'cities-error' : undefined}
       labels={{
@@ -66,32 +76,45 @@ const [value, setValue] = useState<SelectItem[]>([]);
         more: (count) => `+${count} options`,
       }}
     />
-    <CheckboxesDropdown.Arrow />
+    <CheckboxesDropdown.Arrow theme={CheckboxesDropdownArrowTheme} />
   </CheckboxesDropdown.Button>
-  <CheckboxesDropdown.List>
-    <CheckboxesDropdown.Search>
-      <CheckboxesDropdown.SearchIcon />
+  <CheckboxesDropdown.List theme={CheckboxesDropdownListTheme}>
+    <CheckboxesDropdown.Search theme={CheckboxesDropdownSearchTheme}>
+      <CheckboxesDropdown.SearchIcon
+        theme={CheckboxesDropdownSearchIconTheme}
+      />
       <CheckboxesDropdown.SearchInput
+        theme={CheckboxesDropdownSearchInputTheme}
         aria-label="Search"
         placeholder="Search"
       />
-      <CheckboxesDropdown.SearchClear />
+      <CheckboxesDropdown.SearchClear
+        theme={CheckboxesDropdownSearchClearTheme}
+      />
     </CheckboxesDropdown.Search>
     <CheckboxesDropdown.Options>
-      <CheckboxesDropdown.SelectAllItem>
+      <CheckboxesDropdown.SelectAllItem
+        theme={CheckboxesDropdownSelectAllItemTheme}
+      >
         <CheckboxesDropdown.CheckboxSelectAll theme={CheckboxLightTheme} />
         <CheckboxesDropdown.SelectAllOption
           labels={{ selectAll: 'Select all', selectNone: 'Select none' }}
         />
       </CheckboxesDropdown.SelectAllItem>
       {cities.map((item) => (
-        <CheckboxesDropdown.Item key={item.value} item={item}>
+        <CheckboxesDropdown.Item
+          key={item.value}
+          theme={CheckboxesDropdownItemTheme}
+          item={item}
+        >
           <CheckboxesDropdown.Checkbox theme={CheckboxLightTheme} />
           <CheckboxesDropdown.Option>{item.option}</CheckboxesDropdown.Option>
         </CheckboxesDropdown.Item>
       ))}
     </CheckboxesDropdown.Options>
-    <CheckboxesDropdown.Empty>No options found</CheckboxesDropdown.Empty>
+    <CheckboxesDropdown.Empty theme={CheckboxesDropdownEmptyTheme}>
+      No options found
+    </CheckboxesDropdown.Empty>
   </CheckboxesDropdown.List>
 </CheckboxesDropdown>;
 {
@@ -109,36 +132,38 @@ The kit has no texts of its own: the consumer passes every text, the names of th
 
 ### `CheckboxesDropdown`
 
-| Prop            | Type                            | Default | Description                                                      |
-| --------------- | ------------------------------- | ------- | ---------------------------------------------------------------- |
-| `theme`         | `CheckboxesDropdownThemeType`   | —       | Theme of the dropdown and its parts                              |
-| `value`         | `SelectItem[]`                  | —       | Selected options in the order of selection (controlled)          |
-| `defaultValue`  | `SelectItem[]`                  | `[]`    | Initially selected options (uncontrolled)                        |
-| `onChange`      | `(value: SelectItem[]) => void` | —       | Called with the new selection after each change                  |
-| `isOpen`        | `boolean`                       | —       | Whether the panel is open (controlled)                           |
-| `isDefaultOpen` | `boolean`                       | `false` | Whether the panel is open at first (uncontrolled)                |
-| `onOpenChange`  | `(isOpen: boolean) => void`     | —       | Called when the panel asks to open or to close                   |
-| `isInvalid`     | `boolean`                       | `false` | Error colour of the border; the error text is the consumer's     |
-| `isDisabled`    | `boolean`                       | `false` | Blocks opening and changing the value                            |
-| `isLoading`     | `boolean`                       | `false` | Spinner in place of the arrow; blocks the checkbox of the border |
+| Prop            | Type                            | Default | Description                                                  |
+| --------------- | ------------------------------- | ------- | ------------------------------------------------------------ |
+| `value`         | `SelectItem[]`                  | —       | Selected options in the order of selection (controlled)      |
+| `defaultValue`  | `SelectItem[]`                  | `[]`    | Initially selected options (uncontrolled)                    |
+| `onChange`      | `(value: SelectItem[]) => void` | —       | Called with the new selection after each change              |
+| `isOpen`        | `boolean`                       | —       | Whether the panel is open (controlled)                       |
+| `isDefaultOpen` | `boolean`                       | `false` | Whether the panel is open at first (uncontrolled)            |
+| `onOpenChange`  | `(isOpen: boolean) => void`     | —       | Called when the panel asks to open or to close               |
+| `isInvalid`     | `boolean`                       | `false` | Error colour of the border; the error text is the consumer's |
+| `isDisabled`    | `boolean`                       | `false` | Blocks opening and changing the value                        |
 
 ### Parts
 
-| Part                            | Element        | Props                                                                                                         |
-| ------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------- |
-| `Button`                        | `div`          | `children`                                                                                                    |
-| `CheckboxSelectAll`, `Checkbox` | kit `Checkbox` | `theme` and the props of `Checkbox` without its state; `className` goes to the wrapper, the rest to the input |
-| `Value`                         | `button`       | `labels: { none, all, more: (count) => ReactNode }`, `maxVisibleValues` (`5`), attributes of `button`         |
-| `Arrow`                         | `span`         | `children` — own icon                                                                                         |
-| `List`                          | panel `div`    | `children`, `container`, `className`; no `ref`                                                                |
-| `Search`                        | `div`          | `value`, `onChange`, `onSearch`, `filter` (required with `onSearch`), `searchDelay` — as in `Select.Search`   |
-| `Options`                       | `ul`           | `children`, `onLoadMore`                                                                                      |
-| `SelectAllItem`                 | `li`           | `children`                                                                                                    |
-| `SelectAllOption`               | `span`         | `labels: { selectAll, selectNone }`, the props of `Option`                                                    |
-| `Item`                          | `li`           | `item`, `children`                                                                                            |
-| `Icon`, `Option`                | `span`         | `children`; `Option` takes `title`                                                                            |
-| `Loading`                       | `div`          | `isLoading` (required), `children` — as in `Select.Loading`                                                   |
-| `Empty`, `LoadingMore`          | `div`          | as in `Select`, without `theme`                                                                               |
+| Part                            | Element        | Props                                                                                                                |
+| ------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `Button`                        | `div`          | `theme`, `isLoading` (`false`): a spinner in place of the arrow, blocks the checkbox; `children`                     |
+| `CheckboxSelectAll`, `Checkbox` | kit `Checkbox` | `theme` and the props of `Checkbox` without its state; `className` goes to the wrapper, the rest to the input        |
+| `Value`                         | `button`       | `theme`, `labels: { none, all, more: (count) => ReactNode }`, `maxVisibleValues` (`5`), attributes of `button`       |
+| `Arrow`                         | `span`         | `theme`, `children` — own icon                                                                                       |
+| `List`                          | panel `div`    | `theme`, `children`, `container`, `className`; no `ref`                                                              |
+| `Search`                        | `div`          | `theme`, `value`, `onChange`, `onSearch`, `filter` (required with `onSearch`), `searchDelay` — as in `Select.Search` |
+| `SearchIcon`                    | `span`         | `theme`, `children`                                                                                                  |
+| `SearchInput`                   | `input`        | `theme`, attributes of `input`                                                                                       |
+| `SearchClear`                   | `button`       | `theme`, attributes of `button`                                                                                      |
+| `Options`                       | `ul`           | `children`, `onLoadMore`                                                                                             |
+| `SelectAllItem`                 | `li`           | `theme`, `children`                                                                                                  |
+| `SelectAllOption`               | `span`         | `labels: { selectAll, selectNone }`, the props of `Option`                                                           |
+| `Item`                          | `li`           | `theme`, `item`, `children`                                                                                          |
+| `Icon`                          | `span`         | `theme`, `children`                                                                                                  |
+| `Option`                        | `span`         | `children`, `title`                                                                                                  |
+| `Loading`                       | `div`          | `isLoading` (required), `children` — as in `Select.Loading`                                                          |
+| `Empty`, `LoadingMore`          | `div`          | `theme`, `children` — as in `Select`                                                                                 |
 
 ## Selection
 
@@ -154,17 +179,127 @@ The dropdown is controlled when `value` is passed and the open state when `isOpe
 
 ## Theming
 
-One theme on the root, `CheckboxesDropdownPrimaryTheme`. The panel rendered into a `container` gets the class of the theme too. The checkboxes take a theme of the kit `Checkbox`; the search field and the state rows use the themes of `Select`.
+Every part with a look of its own requires a `theme` and sets its class on its own element, so a part looks the same inside the dropdown and in a `container`. The root, `Options`, `Option`, `SelectAllOption` and `Loading` have no theme: `Option` and `SelectAllOption` take the font and the color of their row, own content of `Options` and `Loading` takes the font of the page. The theme object must be a stable reference: a module-level constant or a `useMemo` result.
 
-| Variable `--crm-ui-kit-checkboxes-dropdown-…`       | Applies to                           |
-| --------------------------------------------------- | ------------------------------------ |
-| `button-*`, `invalid-button-*`, `disabled-button-*` | `Button`                             |
-| `value-*`                                           | `Value`, its rows and its focus line |
-| `arrow-*`, `loading-arrow-color`                    | `Arrow`                              |
-| `list-*`                                            | `List`                               |
-| `item-*`                                            | `Item`, the text of `Option`         |
-| `icon-*`                                            | `Icon`                               |
-| `select-all-item-color`                             | `SelectAllItem`                      |
+```tsx
+import {
+  CheckboxesDropdownListTheme,
+  type CheckboxesDropdownListThemeType,
+} from '@kommo-crm/crm-react-ui-kit/CheckboxesDropdown';
+
+const HighLayerListTheme: CheckboxesDropdownListThemeType = {
+  ...CheckboxesDropdownListTheme,
+  '--crm-ui-kit-list-z-index': '2000',
+};
+```
+
+`CheckboxSelectAll` and `Checkbox` take a theme of the kit `Checkbox`. These parts take the themes of `Search` and `Select` under the names of the dropdown:
+
+| Part          | Theme                                | Same as                  |
+| ------------- | ------------------------------------ | ------------------------ |
+| `Search`      | `CheckboxesDropdownSearchTheme`      | `SearchPrimaryTheme`     |
+| `SearchIcon`  | `CheckboxesDropdownSearchIconTheme`  | `SearchIconTheme`        |
+| `SearchInput` | `CheckboxesDropdownSearchInputTheme` | `SearchInputTheme`       |
+| `SearchClear` | `CheckboxesDropdownSearchClearTheme` | `SearchClearTheme`       |
+| `Empty`       | `CheckboxesDropdownEmptyTheme`       | `SelectEmptyTheme`       |
+| `LoadingMore` | `CheckboxesDropdownLoadingMoreTheme` | `SelectLoadingMoreTheme` |
+
+### CheckboxesDropdownButtonTheme
+
+| Token                                                            | Default                                              | What it sets                                          |
+| ---------------------------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------- |
+| `--crm-ui-kit-checkboxes-dropdown-button-min-height`             | `36px`                                               | Smallest height                                       |
+| `--crm-ui-kit-checkboxes-dropdown-button-padding`                | `7px 8px`                                            | Padding                                               |
+| `--crm-ui-kit-checkboxes-dropdown-button-spacing`                | `8px`                                                | Spacing between the checkbox, the value and the arrow |
+| `--crm-ui-kit-checkboxes-dropdown-button-border-width`           | `1px`                                                | Border width                                          |
+| `--crm-ui-kit-checkboxes-dropdown-button-border-radius`          | `var(--crm-ui-kit-border-radius-default)`            | Border radius                                         |
+| `--crm-ui-kit-checkboxes-dropdown-button-border-color`           | `var(--crm-ui-kit-palette-border-default)`           | Border color                                          |
+| `--crm-ui-kit-checkboxes-dropdown-button-invalid-border-color`   | `var(--crm-ui-kit-palette-border-error)`             | Border color with `isInvalid`                         |
+| `--crm-ui-kit-checkboxes-dropdown-button-background-color`       | `var(--crm-ui-kit-palette-background-primary)`       | Background                                            |
+| `--crm-ui-kit-checkboxes-dropdown-button-hover-background-color` | `var(--crm-ui-kit-palette-background-secondary-100)` | Background under the pointer                          |
+| `--crm-ui-kit-checkboxes-dropdown-button-disabled-opacity`       | `0.5`                                                | Opacity with `isDisabled`                             |
+
+### CheckboxesDropdownValueTheme
+
+The focus line lies over the border of `Button`: with another border width or radius of `Button` set the same values here.
+
+| Token                                                                | Default                                         | What it sets                         |
+| -------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------ |
+| `--crm-ui-kit-checkboxes-dropdown-value-color`                       | `var(--crm-ui-kit-palette-text-primary)`        | Text color                           |
+| `--crm-ui-kit-checkboxes-dropdown-value-font-size`                   | `var(--crm-ui-kit-base-font-size)`              | Font size                            |
+| `--crm-ui-kit-checkboxes-dropdown-value-line-height`                 | `20px`                                          | Line height                          |
+| `--crm-ui-kit-checkboxes-dropdown-value-spacing`                     | `8px`                                           | Spacing between the selected options |
+| `--crm-ui-kit-checkboxes-dropdown-value-focus-visible-border-color`  | `var(--crm-ui-kit-palette-focus-visible-color)` | Color of the focus line              |
+| `--crm-ui-kit-checkboxes-dropdown-value-focus-visible-border-width`  | `1px`                                           | Width of the focus line              |
+| `--crm-ui-kit-checkboxes-dropdown-value-focus-visible-border-radius` | `var(--crm-ui-kit-border-radius-default)`       | Radius of the focus line             |
+
+### CheckboxesDropdownArrowTheme
+
+| Token                                                  | Default                                          | What it sets                               |
+| ------------------------------------------------------ | ------------------------------------------------ | ------------------------------------------ |
+| `--crm-ui-kit-checkboxes-dropdown-arrow-size`          | `20px`                                           | Width and height                           |
+| `--crm-ui-kit-checkboxes-dropdown-arrow-color`         | `var(--crm-ui-kit-palette-text-primary)`         | Color of the arrow                         |
+| `--crm-ui-kit-checkboxes-dropdown-arrow-loading-color` | `var(--crm-ui-kit-palette-spinner-border-color)` | Color of the spinner in place of the arrow |
+
+### CheckboxesDropdownListTheme
+
+The type is `CheckboxesDropdownListThemeType`, the theme type of the kit `DropdownList`. The width and the largest height count the border of the same theme, so the panel with the border is as wide as `Button` and not higher than 300px.
+
+| Token                                | Default                                                 | What it sets                                              |
+| ------------------------------------ | ------------------------------------------------------- | --------------------------------------------------------- |
+| `--crm-ui-kit-list-top`              | `0px`                                                   | Shift from the top of the root                            |
+| `--crm-ui-kit-list-left`             | `0px`                                                   | Shift from the left of the root                           |
+| `--crm-ui-kit-list-width`            | `calc(100% - 2 * var(--crm-ui-kit-list-border-width))`  | Width without the border                                  |
+| `--crm-ui-kit-list-max-height`       | `calc(300px - 2 * var(--crm-ui-kit-list-border-width))` | Largest height without the border                         |
+| `--crm-ui-kit-list-padding-right`    | `0px`                                                   | Padding on the right                                      |
+| `--crm-ui-kit-list-margin-right`     | `0px`                                                   | Margin on the right                                       |
+| `--crm-ui-kit-list-border-width`     | `1px`                                                   | Border width                                              |
+| `--crm-ui-kit-list-border-style`     | `solid`                                                 | Border style                                              |
+| `--crm-ui-kit-list-border-color`     | `var(--crm-ui-kit-palette-border-default)`              | Border color                                              |
+| `--crm-ui-kit-list-border-radius`    | `var(--crm-ui-kit-border-radius-default)`               | Border radius                                             |
+| `--crm-ui-kit-list-background-color` | `var(--crm-ui-kit-palette-background-primary)`          | Background                                                |
+| `--crm-ui-kit-list-color`            | `var(--crm-ui-kit-palette-text-primary)`                | Text color of `Empty` and of own content outside the rows |
+| `--crm-ui-kit-list-outline`          | `none`                                                  | Outline                                                   |
+| `--crm-ui-kit-list-z-index`          | `1000`                                                  | Layer of the panel                                        |
+
+### CheckboxesDropdownItemTheme
+
+The row sets the spacing after its checkbox only. The consumer spaces the elements of own content.
+
+| Token                                                          | Default                                        | What it sets                                                          |
+| -------------------------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------- |
+| `--crm-ui-kit-checkboxes-dropdown-item-min-height`             | `36px`                                         | Smallest height                                                       |
+| `--crm-ui-kit-checkboxes-dropdown-item-padding`                | `8px`                                          | Padding                                                               |
+| `--crm-ui-kit-checkboxes-dropdown-item-padding-inline-end`     | `32px`                                         | Padding at the end, which keeps the content off the scroll bar        |
+| `--crm-ui-kit-checkboxes-dropdown-item-spacing`                | `8px`                                          | Spacing after the checkbox                                            |
+| `--crm-ui-kit-checkboxes-dropdown-item-color`                  | `var(--crm-ui-kit-palette-text-primary)`       | Text color                                                            |
+| `--crm-ui-kit-checkboxes-dropdown-item-font-size`              | `var(--crm-ui-kit-base-font-size)`             | Font size                                                             |
+| `--crm-ui-kit-checkboxes-dropdown-item-line-height`            | `20px`                                         | Line height                                                           |
+| `--crm-ui-kit-checkboxes-dropdown-item-background-color`       | `var(--crm-ui-kit-palette-background-primary)` | Background                                                            |
+| `--crm-ui-kit-checkboxes-dropdown-item-hover-background-color` | `var(--crm-ui-kit-palette-background-default)` | Background under the pointer and of the row highlighted by the arrows |
+
+### CheckboxesDropdownSelectAllItemTheme
+
+The values are those of `CheckboxesDropdownItemTheme`, except the text color.
+
+| Token                                                                     | Default                                          | What it sets                                                          |
+| ------------------------------------------------------------------------- | ------------------------------------------------ | --------------------------------------------------------------------- |
+| `--crm-ui-kit-checkboxes-dropdown-select-all-item-min-height`             | `36px`                                           | Smallest height                                                       |
+| `--crm-ui-kit-checkboxes-dropdown-select-all-item-padding`                | `8px`                                            | Padding                                                               |
+| `--crm-ui-kit-checkboxes-dropdown-select-all-item-padding-inline-end`     | `32px`                                           | Padding at the end, which keeps the content off the scroll bar        |
+| `--crm-ui-kit-checkboxes-dropdown-select-all-item-spacing`                | `8px`                                            | Spacing after the checkbox                                            |
+| `--crm-ui-kit-checkboxes-dropdown-select-all-item-color`                  | `var(--crm-ui-kit-palette-text-secondary-light)` | Text color                                                            |
+| `--crm-ui-kit-checkboxes-dropdown-select-all-item-font-size`              | `var(--crm-ui-kit-base-font-size)`               | Font size                                                             |
+| `--crm-ui-kit-checkboxes-dropdown-select-all-item-line-height`            | `20px`                                           | Line height                                                           |
+| `--crm-ui-kit-checkboxes-dropdown-select-all-item-background-color`       | `var(--crm-ui-kit-palette-background-primary)`   | Background                                                            |
+| `--crm-ui-kit-checkboxes-dropdown-select-all-item-hover-background-color` | `var(--crm-ui-kit-palette-background-default)`   | Background under the pointer and of the row highlighted by the arrows |
+
+### CheckboxesDropdownIconTheme
+
+| Token                                           | Default | What it sets           |
+| ----------------------------------------------- | ------- | ---------------------- |
+| `--crm-ui-kit-checkboxes-dropdown-icon-size`    | `20px`  | Width and height       |
+| `--crm-ui-kit-checkboxes-dropdown-icon-spacing` | `6px`   | Spacing after the icon |
 
 ## Keyboard Navigation
 
@@ -193,5 +328,5 @@ The keys inside a field of an option stay with the field.
 - A click on an option of own content toggles it, except a click on a field, a button or a link inside. The dropdown does not know the content: it does not select the option on typing into its field.
 - `Item` grows to fit own content, and the checkbox stays in the middle of the row.
 - The `value` of an option is its key: two options with one `value` are one option for the selection.
-- While `isLoading` the checkbox of the border keeps its look and ignores clicks (`aria-disabled`); `isDisabled` greys it out. A list opened before `isDisabled` still closes.
-- `isLoading` of the root and `isLoading` of `CheckboxesDropdown.Loading` are two different flags. The root one is the spinner in place of the arrow and blocks the checkbox of the border: pass it while the dropdown has no options to show. The one of `Loading` is the row in place of the options: keep the part in the panel and pass `true` while a request of the search runs. With `filter={null}` the part also shows itself from the first letter, while the query waits for `searchDelay`; the arrow and the checkbox of the border do not change then.
+- While `Button` has `isLoading`, the checkbox of the border keeps its look and ignores clicks (`aria-disabled`); `isDisabled` greys it out. A list opened before `isDisabled` still closes.
+- `isLoading` of `CheckboxesDropdown.Button` and `isLoading` of `CheckboxesDropdown.Loading` are two different flags. The one of `Button` is the spinner in place of the arrow and blocks the checkbox of the border: pass it while the dropdown has no options to show. The one of `Loading` is the row in place of the options: keep the part in the panel and pass `true` while a request of the search runs. With `filter={null}` the part also shows itself from the first letter, while the query waits for `searchDelay`; the arrow and the checkbox of the border do not change then.

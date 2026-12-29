@@ -156,6 +156,72 @@ describe('Select', () => {
     expect(screen.getByRole('list')).toHaveFocus();
   });
 
+  it('should leave the focus on another element when the list closes', () => {
+    const renderWithField = (isOpen: boolean) => (
+      <>
+        <input />
+        <Select theme={SelectRootTheme} isOpen={isOpen}>
+          <Select.Button theme={SelectButtonLightTheme}>Button</Select.Button>
+          <Select.List theme={SelectListTheme}>
+            {defaultItems.map((item, index) => (
+              <Select.Item
+                theme={SelectItemTheme}
+                key={item.value}
+                item={item}
+                index={index}
+              />
+            ))}
+          </Select.List>
+        </Select>
+      </>
+    );
+
+    const { rerender } = render(renderWithField(true));
+    const field = screen.getByRole('textbox');
+
+    field.focus();
+    rerender(renderWithField(false));
+
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    expect(field).toHaveFocus();
+  });
+
+  it('should return the focus to the button inside an iframe', () => {
+    render(<iframe title="Frame" />);
+
+    const frame = screen.getByTitle<HTMLIFrameElement>('Frame');
+    const doc = frame.contentDocument as Document;
+    const { getByRole, queryByRole } = render(
+      <Select theme={SelectRootTheme}>
+        <Select.Button theme={SelectButtonLightTheme}>Button</Select.Button>
+        <Select.List theme={SelectListTheme}>
+          <Select.Item theme={SelectItemTheme} item={defaultItems[0]} />
+        </Select.List>
+      </Select>,
+      { container: doc.body.appendChild(doc.createElement('div')) }
+    );
+
+    frame.focus();
+    fireEvent.click(getByRole('button'));
+    fireEvent.keyDown(getByRole('list'), { code: 'Escape' });
+
+    expect(queryByRole('list')).not.toBeInTheDocument();
+    expect(doc.activeElement).toBe(getByRole('button'));
+  });
+
+  it('should return the focus to the button without a scroll of the page', () => {
+    renderSelect();
+
+    const button = screen.getByRole('button');
+    const focus = jest.spyOn(button, 'focus');
+
+    fireEvent.click(button);
+    fireEvent.keyDown(screen.getByRole('list'), { code: 'Escape' });
+
+    expect(button).toHaveFocus();
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+
   it('should leave the focus in a field when the container of an open list changes', () => {
     const renderWithContainer = (container: HTMLElement | null) => (
       <>
@@ -200,6 +266,34 @@ describe('Select', () => {
       value: 'Option 2',
       option: 'Option 2',
     });
+  });
+
+  it('should highlight options without an index by their position', () => {
+    render(
+      <Select theme={SelectRootTheme} isDefaultOpen>
+        <Select.Button theme={SelectButtonLightTheme}>Button</Select.Button>
+        <Select.List theme={SelectListTheme}>
+          {defaultItems.map((item) => (
+            <Select.Item theme={SelectItemTheme} key={item.value} item={item} />
+          ))}
+        </Select.List>
+      </Select>
+    );
+
+    const list = screen.getByRole('list');
+    const getHighlighted = () =>
+      screen
+        .getAllByRole('listitem')
+        .filter((option) => option.classList.contains('hovered'))
+        .map((option) => option.title);
+
+    fireEvent.keyDown(list, { code: 'ArrowDown' });
+
+    expect(getHighlighted()).toEqual(['Option 1']);
+
+    fireEvent.keyDown(list, { code: 'ArrowDown' });
+
+    expect(getHighlighted()).toEqual(['Option 2']);
   });
 
   it('should does not open the dropdown list when disabled', () => {

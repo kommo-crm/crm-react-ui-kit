@@ -15,8 +15,8 @@ Take the tree from the kit, not from the layers of the design. The design sets t
 1. Its name and the HTML element it renders.
 2. What goes inside, and whether the part is required, how many there can be, and whether the order matters.
 3. Which node receives `className`, `ref` and the rest props.
-4. What it takes from the root: the state, the callbacks, the theme. Only the root has `theme`.
-5. Where it is in the DOM. A part in a portal is outside the root, so it does not inherit the theme.
+4. What it takes from the root: the state, the callbacks.
+5. Its theme, or why it has none: see [component themes](../../../rules/component-themes.md). A part does not read the theme of the root.
 6. Whether it is another kit component inside, and which of its props the consumer sees.
 
 ## Files
@@ -43,6 +43,7 @@ A compound component adds:
    ├─ index.ts
    ├─ <Name><Part>.tsx
    ├─ <Part>.props.ts
+   ├─ <Part>.themes.ts        when the part has a theme
    └─ <Name><Part>.module.css
 ```
 
@@ -52,4 +53,4 @@ In the contract, list the folders of the parts and every file outside this set: 
 
 ## Public names
 
-List what the package exports: the component, its themes, and the types of its props and parts, `CardProps`, `CardTitleProps`. These names stay for the whole major version, so the user approves them together with the props.
+List what the package exports: the component, the themes of the root and of the parts with their types, `CardPrimaryTheme`, `CardTitleTheme`, `CardTitleThemeType`, and the props types, `CardProps`, `CardTitleProps`. These names stay for the whole major version, so the user approves them together with the props.

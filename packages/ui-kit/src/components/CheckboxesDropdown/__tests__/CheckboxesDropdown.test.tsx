@@ -1,4 +1,10 @@
-import React, { type ReactNode, StrictMode, useState } from 'react';
+import React, {
+  createElement,
+  type ElementType,
+  type ReactNode,
+  StrictMode,
+  useState,
+} from 'react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
@@ -17,7 +23,19 @@ import { type SearchFilterProps } from '@ui-kit/components/Search';
 import {
   CheckboxesDropdown,
   type CheckboxesDropdownProps,
-  CheckboxesDropdownPrimaryTheme,
+  CheckboxesDropdownArrowTheme,
+  CheckboxesDropdownButtonTheme,
+  CheckboxesDropdownEmptyTheme,
+  CheckboxesDropdownIconTheme,
+  CheckboxesDropdownItemTheme,
+  CheckboxesDropdownListTheme,
+  CheckboxesDropdownLoadingMoreTheme,
+  CheckboxesDropdownSearchClearTheme,
+  CheckboxesDropdownSearchIconTheme,
+  CheckboxesDropdownSearchInputTheme,
+  CheckboxesDropdownSearchTheme,
+  CheckboxesDropdownSelectAllItemTheme,
+  CheckboxesDropdownValueTheme,
 } from '..';
 
 beforeEach(() => {
@@ -89,7 +107,11 @@ const SELECT_ALL_LABELS = {
 
 const renderItems = (items = CITIES) => {
   return items.map((item) => (
-    <CheckboxesDropdown.Item key={item.value} item={item}>
+    <CheckboxesDropdown.Item
+      key={item.value}
+      theme={CheckboxesDropdownItemTheme}
+      item={item}
+    >
       <CheckboxesDropdown.Checkbox theme={CheckboxLightTheme} />
       <CheckboxesDropdown.Option>{item.option}</CheckboxesDropdown.Option>
     </CheckboxesDropdown.Item>
@@ -100,21 +122,29 @@ const renderSearch = (
   filter?: SelectFilter | null,
   search?: SearchPartProps
 ) => (
-  <CheckboxesDropdown.Search {...(search ?? { filter })}>
-    <CheckboxesDropdown.SearchIcon />
-    <CheckboxesDropdown.SearchInput aria-label="Search" />
-    <CheckboxesDropdown.SearchClear />
+  <CheckboxesDropdown.Search
+    theme={CheckboxesDropdownSearchTheme}
+    {...(search ?? { filter })}
+  >
+    <CheckboxesDropdown.SearchIcon theme={CheckboxesDropdownSearchIconTheme} />
+    <CheckboxesDropdown.SearchInput
+      theme={CheckboxesDropdownSearchInputTheme}
+      aria-label="Search"
+    />
+    <CheckboxesDropdown.SearchClear
+      theme={CheckboxesDropdownSearchClearTheme}
+    />
   </CheckboxesDropdown.Search>
 );
 
-interface DropdownProps
-  extends Omit<CheckboxesDropdownProps, 'theme' | 'children'> {
+interface DropdownProps extends Omit<CheckboxesDropdownProps, 'children'> {
   options?: ReactNode;
   hasSearch?: boolean;
   filter?: SelectFilter | null;
   search?: SearchPartProps;
   maxVisibleValues?: number;
   hasLoadMore?: boolean;
+  isLoading?: boolean;
   /**
    * Rows before the options, such as `CheckboxesDropdown.Loading`.
    */
@@ -129,6 +159,7 @@ const Dropdown = (props: DropdownProps) => {
     search,
     maxVisibleValues,
     hasLoadMore = false,
+    isLoading,
     states,
     ...rest
   } = props;
@@ -136,30 +167,38 @@ const Dropdown = (props: DropdownProps) => {
   const onLoadMore = hasLoadMore ? handleLoadMore : undefined;
 
   return (
-    <CheckboxesDropdown theme={CheckboxesDropdownPrimaryTheme} {...rest}>
-      <CheckboxesDropdown.Button>
+    <CheckboxesDropdown {...rest}>
+      <CheckboxesDropdown.Button
+        theme={CheckboxesDropdownButtonTheme}
+        isLoading={isLoading}
+      >
         <CheckboxesDropdown.CheckboxSelectAll
           theme={CheckboxLightTheme}
           aria-label="Select all cities"
         />
         <CheckboxesDropdown.Value
+          theme={CheckboxesDropdownValueTheme}
           aria-label="Cities"
           labels={VALUE_LABELS}
           maxVisibleValues={maxVisibleValues}
         />
-        <CheckboxesDropdown.Arrow />
+        <CheckboxesDropdown.Arrow theme={CheckboxesDropdownArrowTheme} />
       </CheckboxesDropdown.Button>
-      <CheckboxesDropdown.List>
+      <CheckboxesDropdown.List theme={CheckboxesDropdownListTheme}>
         {hasSearch && renderSearch(filter, search)}
         {states}
         <CheckboxesDropdown.Options onLoadMore={onLoadMore}>
-          <CheckboxesDropdown.SelectAllItem>
+          <CheckboxesDropdown.SelectAllItem
+            theme={CheckboxesDropdownSelectAllItemTheme}
+          >
             <CheckboxesDropdown.CheckboxSelectAll theme={CheckboxLightTheme} />
             <CheckboxesDropdown.SelectAllOption labels={SELECT_ALL_LABELS} />
           </CheckboxesDropdown.SelectAllItem>
           {options}
         </CheckboxesDropdown.Options>
-        <CheckboxesDropdown.Empty>No options found</CheckboxesDropdown.Empty>
+        <CheckboxesDropdown.Empty theme={CheckboxesDropdownEmptyTheme}>
+          No options found
+        </CheckboxesDropdown.Empty>
       </CheckboxesDropdown.List>
     </CheckboxesDropdown>
   );
@@ -237,7 +276,7 @@ describe('CheckboxesDropdown', () => {
 
     expect(() =>
       render(
-        <CheckboxesDropdown.Button>
+        <CheckboxesDropdown.Button theme={CheckboxesDropdownButtonTheme}>
           <span />
         </CheckboxesDropdown.Button>
       )
@@ -464,8 +503,8 @@ describe('CheckboxesDropdown', () => {
 
     it('should put className on the wrapper of the kit checkbox', () => {
       render(
-        <CheckboxesDropdown theme={CheckboxesDropdownPrimaryTheme}>
-          <CheckboxesDropdown.Button>
+        <CheckboxesDropdown>
+          <CheckboxesDropdown.Button theme={CheckboxesDropdownButtonTheme}>
             <CheckboxesDropdown.CheckboxSelectAll
               theme={CheckboxLightTheme}
               className="custom"
@@ -615,9 +654,10 @@ describe('CheckboxesDropdown', () => {
     it('should describe the button by the text the consumer links', () => {
       render(
         <>
-          <CheckboxesDropdown theme={CheckboxesDropdownPrimaryTheme}>
-            <CheckboxesDropdown.Button>
+          <CheckboxesDropdown>
+            <CheckboxesDropdown.Button theme={CheckboxesDropdownButtonTheme}>
               <CheckboxesDropdown.Value
+                theme={CheckboxesDropdownValueTheme}
                 aria-label="Cities"
                 aria-describedby="error"
                 labels={VALUE_LABELS}
@@ -707,6 +747,54 @@ describe('CheckboxesDropdown', () => {
         expect(screen.getByRole('combobox')).toHaveFocus();
       }
     );
+
+    it('should leave the focus on another element when the list closes', () => {
+      const renderWithField = (isOpen: boolean) => (
+        <>
+          <input aria-label="Field" />
+          <Dropdown isOpen={isOpen} />
+        </>
+      );
+
+      const { rerender } = render(renderWithField(true));
+      const field = screen.getByRole('textbox', { name: 'Field' });
+
+      act(() => field.focus());
+      rerender(renderWithField(false));
+
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+      expect(field).toHaveFocus();
+    });
+
+    it('should return the focus to the button inside an iframe', () => {
+      render(<iframe title="Frame" />);
+
+      const frame = screen.getByTitle<HTMLIFrameElement>('Frame');
+      const doc = frame.contentDocument as Document;
+      const container = doc.body.appendChild(doc.createElement('div'));
+      const { rerender } = render(<Dropdown isOpen />, { container });
+
+      act(() => frame.focus());
+      rerender(<Dropdown isOpen={false} />);
+
+      expect(doc.activeElement).toBe(container.querySelector('button'));
+    });
+
+    it('should return the focus to the button without a scroll of the page', async () => {
+      const user = setupUser();
+
+      render(<Dropdown />);
+
+      const button = getButton();
+      const focus = jest.spyOn(button, 'focus');
+
+      await user.click(button);
+      focus.mockClear();
+      await user.keyboard('{Escape}');
+
+      expect(button).toHaveFocus();
+      expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    });
 
     it('should toggle the highlighted option on Enter and close on Escape', async () => {
       const user = setupUser();
@@ -1114,6 +1202,7 @@ describe('CheckboxesDropdown', () => {
       ...renderItems(CITIES.slice(0, 1)),
       <CheckboxesDropdown.Item
         key="time"
+        theme={CheckboxesDropdownItemTheme}
         item={{ value: 'time', option: 'Time' }}
       >
         <CheckboxesDropdown.Checkbox theme={CheckboxLightTheme} />
@@ -1211,6 +1300,7 @@ describe('CheckboxesDropdown', () => {
             options={[
               <CheckboxesDropdown.Item
                 key="time"
+                theme={CheckboxesDropdownItemTheme}
                 item={{ value: 'time', option: 'Time' }}
               >
                 <input aria-label="Minutes" ref={focusOnMount} />
@@ -1237,6 +1327,7 @@ describe('CheckboxesDropdown', () => {
           options={[
             <CheckboxesDropdown.Item
               key="minutes"
+              theme={CheckboxesDropdownItemTheme}
               item={{ value: 'minutes', option: 'Minutes' }}
             >
               <input aria-label="Minutes" ref={focusOnMount} />
@@ -1291,7 +1382,7 @@ describe('CheckboxesDropdown', () => {
   itFollowsComponentContract({
     component: CheckboxesDropdown,
     displayName: 'CheckboxesDropdown',
-    props: { theme: CheckboxesDropdownPrimaryTheme, children: null },
+    props: { children: null },
   });
 
   describe('handlers of the consumer', () => {
@@ -1307,18 +1398,16 @@ describe('CheckboxesDropdown', () => {
       const { onOpenChange, ...valueProps } = props;
 
       render(
-        <CheckboxesDropdown
-          theme={CheckboxesDropdownPrimaryTheme}
-          onOpenChange={onOpenChange}
-        >
-          <CheckboxesDropdown.Button>
+        <CheckboxesDropdown onOpenChange={onOpenChange}>
+          <CheckboxesDropdown.Button theme={CheckboxesDropdownButtonTheme}>
             <CheckboxesDropdown.Value
+              theme={CheckboxesDropdownValueTheme}
               {...valueProps}
               aria-label="Cities"
               labels={VALUE_LABELS}
             />
           </CheckboxesDropdown.Button>
-          <CheckboxesDropdown.List>
+          <CheckboxesDropdown.List theme={CheckboxesDropdownListTheme}>
             <CheckboxesDropdown.Options>
               {renderItems()}
             </CheckboxesDropdown.Options>
@@ -1365,7 +1454,11 @@ describe('CheckboxesDropdown', () => {
           isDefaultOpen
           onChange={onChange}
           options={
-            <CheckboxesDropdown.Item item={CITIES[0]} onClick={onClick}>
+            <CheckboxesDropdown.Item
+              theme={CheckboxesDropdownItemTheme}
+              item={CITIES[0]}
+              onClick={onClick}
+            >
               <CheckboxesDropdown.Option>
                 {CITIES[0].option}
               </CheckboxesDropdown.Option>
@@ -1386,20 +1479,20 @@ describe('CheckboxesDropdown', () => {
       const onClick = jest.fn(preventDefault);
 
       render(
-        <CheckboxesDropdown
-          theme={CheckboxesDropdownPrimaryTheme}
-          isDefaultOpen
-          onChange={onChange}
-        >
-          <CheckboxesDropdown.Button>
+        <CheckboxesDropdown isDefaultOpen onChange={onChange}>
+          <CheckboxesDropdown.Button theme={CheckboxesDropdownButtonTheme}>
             <CheckboxesDropdown.Value
+              theme={CheckboxesDropdownValueTheme}
               aria-label="Cities"
               labels={VALUE_LABELS}
             />
           </CheckboxesDropdown.Button>
-          <CheckboxesDropdown.List>
+          <CheckboxesDropdown.List theme={CheckboxesDropdownListTheme}>
             <CheckboxesDropdown.Options>
-              <CheckboxesDropdown.SelectAllItem onClick={onClick}>
+              <CheckboxesDropdown.SelectAllItem
+                theme={CheckboxesDropdownSelectAllItemTheme}
+                onClick={onClick}
+              >
                 <CheckboxesDropdown.SelectAllOption
                   labels={SELECT_ALL_LABELS}
                 />
@@ -1419,26 +1512,24 @@ describe('CheckboxesDropdown', () => {
 
   describe('parts', () => {
     const Root = ({ children }: { children: ReactNode }) => (
-      <CheckboxesDropdown theme={CheckboxesDropdownPrimaryTheme}>
-        {children}
-      </CheckboxesDropdown>
+      <CheckboxesDropdown>{children}</CheckboxesDropdown>
     );
 
     const OpenRoot = ({ children }: { children: ReactNode }) => (
-      <CheckboxesDropdown theme={CheckboxesDropdownPrimaryTheme} isDefaultOpen>
-        {children}
-      </CheckboxesDropdown>
+      <CheckboxesDropdown isDefaultOpen>{children}</CheckboxesDropdown>
     );
 
     const InList = ({ children }: { children: ReactNode }) => (
       <OpenRoot>
-        <CheckboxesDropdown.List>{children}</CheckboxesDropdown.List>
+        <CheckboxesDropdown.List theme={CheckboxesDropdownListTheme}>
+          {children}
+        </CheckboxesDropdown.List>
       </OpenRoot>
     );
 
     const InOptions = ({ children }: { children: ReactNode }) => (
       <OpenRoot>
-        <CheckboxesDropdown.List>
+        <CheckboxesDropdown.List theme={CheckboxesDropdownListTheme}>
           <CheckboxesDropdown.Options>
             {children}
             {renderItems(CITIES.slice(0, 1))}
@@ -1449,7 +1540,10 @@ describe('CheckboxesDropdown', () => {
 
     const InItem = ({ children }: { children: ReactNode }) => (
       <InOptions>
-        <CheckboxesDropdown.Item item={CITIES[1]}>
+        <CheckboxesDropdown.Item
+          theme={CheckboxesDropdownItemTheme}
+          item={CITIES[1]}
+        >
           {children}
         </CheckboxesDropdown.Item>
       </InOptions>
@@ -1457,7 +1551,10 @@ describe('CheckboxesDropdown', () => {
 
     const InSearch = ({ children }: { children: ReactNode }) => (
       <InList>
-        <CheckboxesDropdown.Search value="New">
+        <CheckboxesDropdown.Search
+          theme={CheckboxesDropdownSearchTheme}
+          value="New"
+        >
           {children}
         </CheckboxesDropdown.Search>
       </InList>
@@ -1473,21 +1570,21 @@ describe('CheckboxesDropdown', () => {
     itFollowsComponentContract({
       component: CheckboxesDropdown.Button,
       displayName: 'CheckboxesDropdown.Button',
-      props: { children: 'Cities' },
+      props: { theme: CheckboxesDropdownButtonTheme, children: 'Cities' },
       wrapper: Root,
     });
 
     itFollowsComponentContract({
       component: CheckboxesDropdown.Value,
       displayName: 'CheckboxesDropdown.Value',
-      props: { labels: VALUE_LABELS },
+      props: { theme: CheckboxesDropdownValueTheme, labels: VALUE_LABELS },
       wrapper: Root,
     });
 
     itFollowsComponentContract({
       component: CheckboxesDropdown.Arrow,
       displayName: 'CheckboxesDropdown.Arrow',
-      props: {},
+      props: { theme: CheckboxesDropdownArrowTheme },
       wrapper: Root,
     });
 
@@ -1495,7 +1592,13 @@ describe('CheckboxesDropdown', () => {
       component: CheckboxesDropdown.Search,
       displayName: 'CheckboxesDropdown.Search',
       props: {
-        children: <CheckboxesDropdown.SearchInput aria-label="Search" />,
+        theme: CheckboxesDropdownSearchTheme,
+        children: (
+          <CheckboxesDropdown.SearchInput
+            theme={CheckboxesDropdownSearchInputTheme}
+            aria-label="Search"
+          />
+        ),
       },
       wrapper: InList,
     });
@@ -1503,21 +1606,24 @@ describe('CheckboxesDropdown', () => {
     itFollowsComponentContract({
       component: CheckboxesDropdown.SearchIcon,
       displayName: 'CheckboxesDropdown.SearchIcon',
-      props: {},
+      props: { theme: CheckboxesDropdownSearchIconTheme },
       wrapper: InSearch,
     });
 
     itFollowsComponentContract({
       component: CheckboxesDropdown.SearchInput,
       displayName: 'CheckboxesDropdown.SearchInput',
-      props: { 'aria-label': 'Search' },
+      props: {
+        'theme': CheckboxesDropdownSearchInputTheme,
+        'aria-label': 'Search',
+      },
       wrapper: InSearch,
     });
 
     itFollowsComponentContract({
       component: CheckboxesDropdown.SearchClear,
       displayName: 'CheckboxesDropdown.SearchClear',
-      props: {},
+      props: { theme: CheckboxesDropdownSearchClearTheme },
       wrapper: InSearch,
     });
 
@@ -1531,7 +1637,10 @@ describe('CheckboxesDropdown', () => {
     itFollowsComponentContract({
       component: CheckboxesDropdown.SelectAllItem,
       displayName: 'CheckboxesDropdown.SelectAllItem',
-      props: { children: 'Select all' },
+      props: {
+        theme: CheckboxesDropdownSelectAllItemTheme,
+        children: 'Select all',
+      },
       wrapper: InOptions,
     });
 
@@ -1545,7 +1654,11 @@ describe('CheckboxesDropdown', () => {
     itFollowsComponentContract({
       component: CheckboxesDropdown.Item,
       displayName: 'CheckboxesDropdown.Item',
-      props: { item: CITIES[2], children: 'Chicago' },
+      props: {
+        theme: CheckboxesDropdownItemTheme,
+        item: CITIES[2],
+        children: 'Chicago',
+      },
       wrapper: InOptions,
     });
 
@@ -1559,7 +1672,7 @@ describe('CheckboxesDropdown', () => {
     itFollowsComponentContract({
       component: CheckboxesDropdown.Icon,
       displayName: 'CheckboxesDropdown.Icon',
-      props: { children: '*' },
+      props: { theme: CheckboxesDropdownIconTheme, children: '*' },
       wrapper: InItem,
     });
 
@@ -1580,17 +1693,20 @@ describe('CheckboxesDropdown', () => {
     itFollowsComponentContract({
       component: CheckboxesDropdown.Empty,
       displayName: 'CheckboxesDropdown.Empty',
-      props: { children: 'No options found' },
+      props: {
+        theme: CheckboxesDropdownEmptyTheme,
+        children: 'No options found',
+      },
       wrapper: InList,
     });
 
     itFollowsComponentContract({
       component: CheckboxesDropdown.LoadingMore,
       displayName: 'CheckboxesDropdown.LoadingMore',
-      props: {},
+      props: { theme: CheckboxesDropdownLoadingMoreTheme },
       wrapper: ({ children }: { children: ReactNode }) => (
         <OpenRoot>
-          <CheckboxesDropdown.List>
+          <CheckboxesDropdown.List theme={CheckboxesDropdownListTheme}>
             <CheckboxesDropdown.Options>
               {renderItems()}
               {children}
@@ -1599,5 +1715,117 @@ describe('CheckboxesDropdown', () => {
         </OpenRoot>
       ),
     });
+
+    const PART_CLASS_NAME = 'part';
+
+    /**
+     * Styles of the theme classes that an element has itself.
+     */
+    const getThemeStyles = (element: Element | null) =>
+      [...document.head.querySelectorAll('style')]
+        .map(({ textContent }) => textContent ?? '')
+        .filter((styles) =>
+          [...(element?.classList ?? [])].some((name) =>
+            styles.startsWith(`.${name} `)
+          )
+        );
+
+    it.each([
+      {
+        part: CheckboxesDropdown.Button,
+        theme: CheckboxesDropdownButtonTheme,
+        props: { children: 'Cities' },
+        wrapper: Root,
+      },
+      {
+        part: CheckboxesDropdown.Value,
+        theme: CheckboxesDropdownValueTheme,
+        props: { labels: VALUE_LABELS },
+        wrapper: Root,
+      },
+      {
+        part: CheckboxesDropdown.Arrow,
+        theme: CheckboxesDropdownArrowTheme,
+        props: {},
+        wrapper: Root,
+      },
+      {
+        part: CheckboxesDropdown.List,
+        theme: CheckboxesDropdownListTheme,
+        props: { children: null },
+        wrapper: OpenRoot,
+      },
+      {
+        part: CheckboxesDropdown.Search,
+        theme: CheckboxesDropdownSearchTheme,
+        props: { children: null },
+        wrapper: InList,
+      },
+      {
+        part: CheckboxesDropdown.SearchIcon,
+        theme: CheckboxesDropdownSearchIconTheme,
+        props: {},
+        wrapper: InSearch,
+      },
+      {
+        part: CheckboxesDropdown.SearchInput,
+        theme: CheckboxesDropdownSearchInputTheme,
+        props: { 'aria-label': 'Search' },
+        wrapper: InSearch,
+      },
+      {
+        part: CheckboxesDropdown.SearchClear,
+        theme: CheckboxesDropdownSearchClearTheme,
+        props: {},
+        wrapper: InSearch,
+      },
+      {
+        part: CheckboxesDropdown.SelectAllItem,
+        theme: CheckboxesDropdownSelectAllItemTheme,
+        props: { children: 'Select all' },
+        wrapper: InOptions,
+      },
+      {
+        part: CheckboxesDropdown.Item,
+        theme: CheckboxesDropdownItemTheme,
+        props: { item: CITIES[2], children: 'Chicago' },
+        wrapper: InOptions,
+      },
+      {
+        part: CheckboxesDropdown.Icon,
+        theme: CheckboxesDropdownIconTheme,
+        props: { children: '*' },
+        wrapper: InItem,
+      },
+      {
+        part: CheckboxesDropdown.LoadingMore,
+        theme: CheckboxesDropdownLoadingMoreTheme,
+        props: {},
+        wrapper: InOptions,
+      },
+      {
+        part: CheckboxesDropdown.Empty,
+        theme: CheckboxesDropdownEmptyTheme,
+        props: { children: 'No options found' },
+        wrapper: InList,
+      },
+    ])(
+      'should set the theme of $part.displayName on its element',
+      ({ part, theme, props, wrapper }) => {
+        const partProps = { ...props, theme, className: PART_CLASS_NAME };
+
+        render(createElement(part as ElementType, partProps), { wrapper });
+
+        expect(
+          getThemeStyles(document.querySelector(`.${PART_CLASS_NAME}`))
+        ).toEqual([
+          expect.stringContaining(
+            Object.entries(theme)
+              .map(([name, value]) => `${name}: ${value};`)
+              .join('\n  ')
+          ),
+        ]);
+      }
+    );
   });
 });

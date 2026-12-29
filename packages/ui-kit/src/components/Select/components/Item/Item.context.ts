@@ -13,7 +13,7 @@ export interface ItemSlot {
 }
 
 /**
- * Place of the option among the shown options, set by the options part;
- * null outside it.
+ * Place of the option among the shown options, set by the list or by the
+ * options part; null outside them.
  */
 export const ItemSlotContext = createContext<ItemSlot | null>(null);

@@ -7,6 +7,7 @@ import { ItemProps } from './components/Item/Item.props';
 import { ListProps } from './components/List/List.props';
 import { OptionListProps } from './components/OptionList/OptionList.props';
 import { type SelectGroupProps } from './components/Group/Group.props';
+import { type SelectGroupTitleProps } from './components/GroupTitle/GroupTitle.props';
 import { SelectSearchProps } from './components/Search/Search.props';
 import { SelectLoadingProps } from './components/Loading/Loading.props';
 import { SelectErrorProps } from './components/Error/Error.props';
@@ -71,7 +72,10 @@ export type SelectProps = {
    */
   onChange?: (item: SelectItem) => void;
   /**
-   * A callback that works out when opening/closing a select.
+   * Called when the list asks to open or to close: a click on the button,
+   * a selection, the keys, a click outside, the focus leaving a list with
+   * a search field or other parts. It is called in both modes; with `isOpen`
+   * the list changes only when the parent passes a new value.
    */
   onOpenChange?: (open: boolean) => void;
   /**
@@ -83,7 +87,8 @@ export type SelectProps = {
    */
   children?: React.ReactNode;
   /**
-   * Flag whether the list is open.
+   * Flag whether the list is open, when it is stored by the parent:
+   * `onOpenChange` tells when to change it.
    */
   isOpen?: boolean;
   /**
@@ -146,6 +151,13 @@ export type SelectType = React.ForwardRefExoticComponent<
    */
   Group: React.ForwardRefExoticComponent<
     SelectGroupProps & React.RefAttributes<HTMLLIElement>
+  >;
+  /**
+   * Title of a group, a direct child of `Select.Group`. A click on it scrolls
+   * the list to the group; `stickyTitles` of `Select.Options` pins it.
+   */
+  GroupTitle: React.ForwardRefExoticComponent<
+    SelectGroupTitleProps & React.RefAttributes<HTMLDivElement>
   >;
   /**
    * Search field inside the list box: applies the query to the options.

@@ -5,12 +5,19 @@ Shows a pipeline stage together with the name of its pipeline.
 ```tsx
 import {
   StagePill,
+  StagePillPipelineTheme,
   StagePillPrimaryTheme,
+  StagePillStageTheme,
 } from '@kommo-crm/crm-react-ui-kit/StagePill';
 
 <StagePill theme={StagePillPrimaryTheme}>
-  <StagePill.Pipeline>{pipeline.name}</StagePill.Pipeline>
-  <StagePill.Stage backgroundColor={stage.color || '#e6e8ea'}>
+  <StagePill.Pipeline theme={StagePillPipelineTheme}>
+    {pipeline.name}
+  </StagePill.Pipeline>
+  <StagePill.Stage
+    theme={StagePillStageTheme}
+    backgroundColor={stage.color || '#e6e8ea'}
+  >
     {stage.name}
   </StagePill.Stage>
 </StagePill>;
@@ -18,11 +25,11 @@ import {
 
 | Part                 | Element            | Purpose                                                               |
 | -------------------- | ------------------ | --------------------------------------------------------------------- |
-| `StagePill`          | `span`             | Frame and layout of the parts. Takes the required `theme`.            |
+| `StagePill`          | `span`             | Frame and layout of the parts.                                        |
 | `StagePill.Pipeline` | `span`             | Name of the pipeline.                                                 |
 | `StagePill.Stage`    | `span` (ColorPill) | Name of the stage on its color. Takes the required `backgroundColor`. |
 
-Both parts are required, the pipeline comes first. `ref`, `className`, `style` and the rest attributes of a part go to its own element.
+Each part takes its own required `theme`. Both parts are required, the pipeline comes first. `ref`, `className`, `style` and the rest attributes of a part go to its own element.
 
 ## Color
 
@@ -40,7 +47,9 @@ A grid inside the root splits the width, and StagePill sets no `max-width` on th
 
 ## Theming
 
-`StagePillPrimaryTheme` works in both appearances. The `--crm-ui-kit-stage-pill-pipeline-*` variables style the pipeline name, the other variables style the frame. Change the space between the parts with `--crm-ui-kit-stage-pill-spacing`: the parts lie in an inner element, so `gap` and `justify-content: space-between` on the root have no effect. The stage always has `ColorPillPrimarySmallTheme`.
+The themes work in both appearances. `StagePillPrimaryTheme` styles the frame, `StagePillPipelineTheme` the name of the pipeline. `StagePillStageTheme` is `ColorPillPrimarySmallTheme`: the stage is a ColorPill and takes its themes. A part reads only its own theme, so set the `--crm-ui-kit-stage-pill-pipeline-*` variables on `StagePill.Pipeline`: on the root they have no effect.
+
+Change the space between the parts with `--crm-ui-kit-stage-pill-spacing`: the parts lie in an inner element, so `gap` and `justify-content: space-between` on the root have no effect.
 
 ## Accessibility
 

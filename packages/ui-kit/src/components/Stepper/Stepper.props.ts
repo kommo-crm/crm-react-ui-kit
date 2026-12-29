@@ -6,6 +6,7 @@ import type {
   RefAttributes,
 } from 'react';
 
+import type { StepperItemProps } from './components/Item';
 import type { StepperThemeType } from './Stepper.themes';
 
 interface StepperBaseProps<Value extends string>
@@ -97,25 +98,6 @@ export interface UncontrolledStepperProps<Value extends string = string>
 export type StepperProps<Value extends string = string> =
   | ControlledStepperProps<Value>
   | UncontrolledStepperProps<Value>;
-
-/**
- * `ref`, `className` and the native attributes go to the list item.
- */
-export interface StepperItemProps
-  extends Omit<
-    ComponentPropsWithoutRef<'li'>,
-    'children' | 'dangerouslySetInnerHTML' | 'value'
-  > {
-  /**
-   * The value of the step, unique within `Stepper`.
-   */
-  value: string;
-  /**
-   * Label of the step. Provide non-interactive content that gives a selectable
-   * step an accessible name.
-   */
-  children: ReactNode;
-}
 
 export interface StepperContextProps {
   /**

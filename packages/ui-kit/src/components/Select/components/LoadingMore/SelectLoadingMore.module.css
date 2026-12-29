@@ -2,5 +2,5 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: var(--crm-ui-kit-select-status-height);
+  height: var(--crm-ui-kit-select-loading-more-height);
 }

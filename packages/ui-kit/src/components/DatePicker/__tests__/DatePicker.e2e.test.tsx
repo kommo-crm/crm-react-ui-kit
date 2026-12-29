@@ -12,6 +12,8 @@ import {
   CrampedPicker,
   DatePickerPlayground,
   FormPicker,
+  InlinePicker,
+  LayeredPicker,
   SavingPicker,
   ScrollablePicker,
 } from './DatePicker.e2e-playground';
@@ -765,6 +767,17 @@ test.describe('DatePicker', () => {
     }
   });
 
+  test('the calendar has the font of its theme outside a popup', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(<InlinePicker appearance={appearance} />);
+    const calendar = page.getByRole('group');
+
+    await expect(calendar).toHaveCSS('font-family', /PT Sans.*Arial/);
+  });
+
   test('places the popup below, above or below with scrolling', async ({
     mount,
     page,
@@ -855,6 +868,33 @@ test.describe('DatePicker', () => {
     await expect(trigger).toBeInViewport({ ratio: 1 });
   });
 
+  test('shows the calendar over a layer with z-index 500', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(<LayeredPicker appearance={appearance} />);
+    const trigger = page.getByRole('button', { name: 'Choose day' });
+    const dialog = page.getByRole('dialog');
+
+    await trigger.click();
+    await expect.poll(() => measureGap(trigger, dialog)).toEqual([0, 2]);
+
+    const covering = await dialog.evaluate((panel) => {
+      const { left, top, width, height } = panel.getBoundingClientRect();
+      const target = document.elementFromPoint(
+        left + width / 2,
+        top + height / 2
+      );
+
+      return panel.contains(target)
+        ? 'calendar'
+        : target?.closest('[data-testid]')?.getAttribute('data-testid');
+    });
+
+    expect(covering).toBe('calendar');
+  });
+
   test('keeps its size with application texts, a narrow parent and another font', async ({
     mount,
     page,
@@ -873,8 +913,19 @@ test.describe('DatePicker', () => {
     const value = page.getByTestId('long');
     const icon = page.getByTestId('icon');
 
-    expect(await offsetIn(icon, icon)).toEqual([0, 0, 11, 11]);
-    expect(await offsetIn(icon.locator('svg'), icon)).toEqual([0, 0, 11, 11]);
+    const [iconX, iconY, ...iconSize] = await offsetIn(
+      icon.locator('svg'),
+      icon
+    );
+
+    expect([iconX, ...iconSize]).toEqual([0, 11, 11]);
+    /**
+     * The middle of the line, whose height the trigger takes from the browser.
+     */
+    const { height: lineHeight } = (await icon.boundingBox())!;
+
+    expect(lineHeight).toBeGreaterThan(11);
+    expect(iconY).toBeCloseTo((lineHeight - 11) / 2, 0);
     expect(await offsetIn(field, field)).toEqual([0, 0, 239, 35]);
     expect(await offsetIn(value, field)).toEqual([29, 8, 200, 20]);
     expect(

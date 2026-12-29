@@ -1,6 +1,8 @@
 import React, { forwardRef, useMemo } from 'react';
 import cx from 'classnames';
 
+import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
+
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { useCheckboxesDropdownContext } from '../../CheckboxesDropdown.context';
@@ -11,8 +13,7 @@ import { RowCheckboxContext, type RowCheckboxState } from '../Checkbox';
 import { useOptionRow } from '../Item/useOptionRow';
 
 import { type SelectAllItemProps } from './SelectAllItem.props';
-
-import itemStyles from '../Item/CheckboxesDropdownItem.module.css';
+import { type CheckboxesDropdownSelectAllItemThemeType } from './SelectAllItem.themes';
 
 import s from './CheckboxesDropdownSelectAllItem.module.css';
 
@@ -30,15 +31,27 @@ const getAriaChecked = (selection: CheckboxesDropdownSelection) => {
 
 export const SelectAllItem = forwardRef<El, SelectAllItemProps>(
   (props, ref) => {
-    const { children, className, onClick, onMouseDown, onKeyDown, ...rest } =
-      props;
+    const {
+      theme,
+      children,
+      className,
+      onClick,
+      onMouseDown,
+      onKeyDown,
+      ...rest
+    } = props;
 
     const { selection, onToggleAll } =
       useCheckboxesDropdownContext(DISPLAY_NAME);
+
+    const themeClassName =
+      useThemeClassName<CheckboxesDropdownSelectAllItemThemeType>(theme);
+
     const checkboxState = useMemo<RowCheckboxState>(
       () => ({
         isChecked: selection !== 'none',
         isIndeterminate: selection === 'some',
+        className: s.checkbox,
       }),
       [selection]
     );
@@ -65,9 +78,9 @@ export const SelectAllItem = forwardRef<El, SelectAllItemProps>(
         {...rest}
         ref={refs}
         className={cx(
-          itemStyles.item,
           s.select_all,
-          { [itemStyles.hovered]: isHovered },
+          { [s.hovered]: isHovered },
+          themeClassName,
           className
         )}
         id={id}

@@ -6,12 +6,19 @@ import userEvent from '@testing-library/user-event';
 
 import { InlineInputPrimaryTheme } from '@ui-kit/components/InlineInput';
 import { InputLightTheme } from '@ui-kit/components/Input';
+import { TextareaLightTheme } from '@ui-kit/components/TextArea';
 
 import {
   Suggest,
+  SuggestEmptyTheme,
+  SuggestErrorTheme,
+  type SuggestFieldProps,
+  SuggestFieldTheme,
+  SuggestGroupTitleTheme,
   type SuggestInputProps,
   type SuggestItemProps,
-  SuggestPrimaryTheme,
+  SuggestItemTheme,
+  SuggestListTheme,
   type SuggestProps,
 } from '..';
 
@@ -23,41 +30,70 @@ import '@testing-library/jest-dom';
  */
 const checkType: <Type>(value?: Type) => void = () => undefined;
 
-const root = { theme: SuggestPrimaryTheme, children: null };
+const root = { children: null };
 const onSearch = () => undefined;
 
 checkType<SuggestProps>(root);
-checkType<SuggestProps>({ ...root, onSearch, filter: null });
-checkType<SuggestProps>({ ...root, onSearch, filter: () => () => true });
+// @ts-expect-error the text belongs to Suggest.Field
+checkType<SuggestProps>({ ...root, inputValue: 'Nova' });
+// @ts-expect-error the search belongs to Suggest.Field
+checkType<SuggestProps>({ ...root, filter: null });
+// @ts-expect-error the root draws nothing
+checkType<SuggestProps>({ ...root, theme: SuggestListTheme });
+
+const search = { theme: SuggestFieldTheme, children: <input /> };
+
+checkType<SuggestFieldProps>(search);
+checkType<SuggestFieldProps>({ ...search, onSearch, filter: null });
+checkType<SuggestFieldProps>({ ...search, onSearch, filter: () => () => true });
 // @ts-expect-error onSearch needs filter
-checkType<SuggestProps>({ ...root, onSearch });
+checkType<SuggestFieldProps>({ ...search, onSearch });
+// @ts-expect-error the field is one element
+checkType<SuggestFieldProps>({ ...search, children: 'Company' });
+// @ts-expect-error the completion needs a theme
+checkType<SuggestFieldProps>({ children: <input /> });
 
 const field = { 'theme': InputLightTheme, 'data-id': 'field' };
 const inline = { theme: InlineInputPrimaryTheme };
+const area = { theme: TextareaLightTheme };
 const option = { 'item': { value: 1, option: 'Nova' }, 'data-id': 'option' };
 
 checkType(
   <>
     {/* @ts-expect-error the field is a combobox */}
     <Suggest.Input {...field} role="searchbox" />
-    {/* @ts-expect-error the placeholder is always visible in focus */}
     <Suggest.Input {...field} isPlaceholderVisibleOnFocus={false} />
-    {/* @ts-expect-error Suggest owns the text */}
+    {/* @ts-expect-error the text belongs to Suggest.Field */}
     <Suggest.Input {...field} value="Nova" />
     {/* @ts-expect-error the field is a combobox */}
     <Suggest.InlineInput {...inline} role="searchbox" />
+    {/* @ts-expect-error the search belongs to Suggest.Field */}
+    <Suggest.InlineInput {...inline} filter={null} />
+    <Suggest.TextArea {...area} isReadOnly rows={3} />
+    {/* @ts-expect-error the text belongs to Suggest.Field */}
+    <Suggest.TextArea {...area} onChange={onSearch} />
+    {/* @ts-expect-error the panel needs a theme */}
+    <Suggest.List>{[]}</Suggest.List>
+    {/* @ts-expect-error the group draws nothing */}
+    <Suggest.Group theme={SuggestListTheme}>{[]}</Suggest.Group>
     {/* @ts-expect-error the list sets the id */}
-    <Suggest.Item {...option} id="nova" />
+    <Suggest.Item theme={SuggestItemTheme} {...option} id="nova" />
     {/* @ts-expect-error the list sets the role */}
-    <Suggest.Item {...option} role="menuitem" />
+    <Suggest.Item theme={SuggestItemTheme} {...option} role="menuitem" />
     {/* @ts-expect-error the group has no role of its own */}
-    <Suggest.Group title="Clients" role="group">
-      {[]}
-    </Suggest.Group>
+    <Suggest.Group role="group">{[]}</Suggest.Group>
+    {/* @ts-expect-error the title has no role of its own */}
+    <Suggest.GroupTitle theme={SuggestGroupTitleTheme} role="heading">
+      Clients
+    </Suggest.GroupTitle>
     {/* @ts-expect-error the row is a status */}
-    <Suggest.Empty role="note">Nothing found</Suggest.Empty>
+    <Suggest.Empty theme={SuggestEmptyTheme} role="note">
+      Nothing found
+    </Suggest.Empty>
     {/* @ts-expect-error the row is an alert */}
-    <Suggest.Error role="note">Failed</Suggest.Error>
+    <Suggest.Error theme={SuggestErrorTheme} role="note">
+      Failed
+    </Suggest.Error>
   </>
 );
 
@@ -76,18 +112,26 @@ describe('Suggest types', () => {
     const optionRef = React.createRef<HTMLLIElement>();
 
     render(
-      <Suggest theme={SuggestPrimaryTheme}>
-        <Suggest.Input
-          {...field}
-          ref={inputRef}
-          id="company"
-          name="company"
-          autoComplete="organization"
-          aria-describedby="hint"
-          aria-label="Company"
-        />
-        <Suggest.List>
-          <Suggest.Item {...option} ref={optionRef} title="Tooltip" lang="en" />
+      <Suggest>
+        <Suggest.Field theme={SuggestFieldTheme}>
+          <Suggest.Input
+            {...field}
+            ref={inputRef}
+            id="company"
+            name="company"
+            autoComplete="organization"
+            aria-describedby="hint"
+            aria-label="Company"
+          />
+        </Suggest.Field>
+        <Suggest.List theme={SuggestListTheme}>
+          <Suggest.Item
+            {...option}
+            ref={optionRef}
+            theme={SuggestItemTheme}
+            title="Tooltip"
+            lang="en"
+          />
         </Suggest.List>
       </Suggest>
     );

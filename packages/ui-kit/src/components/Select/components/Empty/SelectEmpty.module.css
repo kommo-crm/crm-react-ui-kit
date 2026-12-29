@@ -1,0 +1,29 @@
+/**
+ * The row spans the column of the scrollbar, as the options do. Its font
+ * reaches the content that sets none.
+ */
+.empty {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: var(--crm-ui-kit-select-empty-height);
+  padding: var(--crm-ui-kit-select-empty-padding);
+  box-sizing: border-box;
+
+  font-size: var(--crm-ui-kit-select-empty-font-size);
+  line-height: var(--crm-ui-kit-select-empty-line-height);
+  white-space: nowrap;
+}
+
+/**
+ * The first child shrinks, e.g. a text with an ellipsis, the others stay
+ * whole, e.g. a link.
+ */
+.empty > * {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.empty > * + * {
+  flex: none;
+}

@@ -5,12 +5,7 @@ type StagePillThemeKey =
   | '--crm-ui-kit-stage-pill-border-radius'
   | '--crm-ui-kit-stage-pill-height'
   | '--crm-ui-kit-stage-pill-padding'
-  | '--crm-ui-kit-stage-pill-spacing'
-  | '--crm-ui-kit-stage-pill-pipeline-color'
-  | '--crm-ui-kit-stage-pill-pipeline-font'
-  | '--crm-ui-kit-stage-pill-pipeline-font-size'
-  | '--crm-ui-kit-stage-pill-pipeline-line-height'
-  | '--crm-ui-kit-stage-pill-pipeline-font-weight';
+  | '--crm-ui-kit-stage-pill-spacing';
 
 export type StagePillThemeType = {
   [K in StagePillThemeKey]: string;
@@ -27,10 +22,4 @@ export const StagePillPrimaryTheme: StagePillThemeType = {
   '--crm-ui-kit-stage-pill-height': '24px',
   '--crm-ui-kit-stage-pill-padding': '0 2px 0 9px',
   '--crm-ui-kit-stage-pill-spacing': '8px',
-  '--crm-ui-kit-stage-pill-pipeline-color':
-    'var(--crm-ui-kit-palette-text-secondary-light)',
-  '--crm-ui-kit-stage-pill-pipeline-font': 'PT Sans',
-  '--crm-ui-kit-stage-pill-pipeline-font-size': '13px',
-  '--crm-ui-kit-stage-pill-pipeline-line-height': '15px',
-  '--crm-ui-kit-stage-pill-pipeline-font-weight': '400',
 };

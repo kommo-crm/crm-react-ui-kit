@@ -1,6 +1,8 @@
 import React, { forwardRef, useMemo } from 'react';
 import cx from 'classnames';
 
+import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
+
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { useCheckboxesDropdownContext } from '../../CheckboxesDropdown.context';
@@ -8,6 +10,7 @@ import { useCheckboxesDropdownContext } from '../../CheckboxesDropdown.context';
 import { RowCheckboxContext, type RowCheckboxState } from '../Checkbox';
 
 import { type ItemProps } from './Item.props';
+import { type CheckboxesDropdownItemThemeType } from './Item.themes';
 import { useOptionRow } from './useOptionRow';
 
 import s from './CheckboxesDropdownItem.module.css';
@@ -18,6 +21,7 @@ const DISPLAY_NAME = 'CheckboxesDropdown.Item';
 
 export const Item = forwardRef<El, ItemProps>((props, ref) => {
   const {
+    theme,
     item,
     children,
     className,
@@ -30,10 +34,17 @@ export const Item = forwardRef<El, ItemProps>((props, ref) => {
   const { selectedValues, onToggleItem } =
     useCheckboxesDropdownContext(DISPLAY_NAME);
 
+  const themeClassName =
+    useThemeClassName<CheckboxesDropdownItemThemeType>(theme);
+
   const isSelected = selectedValues.has(item.value);
 
   const checkboxState = useMemo<RowCheckboxState>(
-    () => ({ isChecked: isSelected, isIndeterminate: false }),
+    () => ({
+      isChecked: isSelected,
+      isIndeterminate: false,
+      className: s.checkbox,
+    }),
     [isSelected]
   );
 
@@ -52,7 +63,12 @@ export const Item = forwardRef<El, ItemProps>((props, ref) => {
     <li
       {...rest}
       ref={refs}
-      className={cx(s.item, { [s.hovered]: isHovered }, className)}
+      className={cx(
+        s.item,
+        { [s.hovered]: isHovered },
+        themeClassName,
+        className
+      )}
       id={id}
       role="option"
       aria-selected={isSelected}

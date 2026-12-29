@@ -1,10 +1,16 @@
 import type React from 'react';
 
+import { type DropdownListThemeType } from '@ui-kit/components/DropdownList';
+
 /**
  * Props of the panel. `className` goes to the panel with the border.
  * The `ul` of the options takes the `ref` of `CheckboxesDropdown.Options`.
  */
 export interface ListProps {
+  /**
+   * Theme of the panel.
+   */
+  theme: DropdownListThemeType;
   /**
    * `CheckboxesDropdown.Search`, `CheckboxesDropdown.Options`,
    * `CheckboxesDropdown.Loading` and `CheckboxesDropdown.Empty`.

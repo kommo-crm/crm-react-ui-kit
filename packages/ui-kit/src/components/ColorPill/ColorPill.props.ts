@@ -20,15 +20,10 @@ interface ColorPillOwnProps {
   backgroundColor: string;
   /**
    * Status name. It stays on one line and is trimmed with an ellipsis when
-   * it does not fit. Text content also provides the default browser tooltip.
+   * it does not fit. Text content also provides the default browser tooltip:
+   * `title` replaces it, an empty `title` removes it.
    */
   children?: React.ReactNode;
-  /**
-   * Browser tooltip. An empty string removes it.
-   *
-   * @default the text of `children`; none when `children` is empty or has elements
-   */
-  title?: string;
 }
 
 /**

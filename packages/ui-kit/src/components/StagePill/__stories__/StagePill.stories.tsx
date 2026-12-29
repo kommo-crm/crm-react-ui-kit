@@ -5,7 +5,13 @@ import { CanvasCentered } from '@storybook-utils/constants';
 
 import { i18n } from '@i18n';
 
-import { StagePill, StagePillPrimaryTheme, type StagePillProps } from '..';
+import {
+  StagePill,
+  StagePillPipelineTheme,
+  StagePillPrimaryTheme,
+  StagePillStageTheme,
+  type StagePillProps,
+} from '..';
 
 interface StoryArgs extends StagePillProps {
   /**
@@ -71,13 +77,20 @@ const themeMap = {
 };
 
 const USAGE = `
-import { StagePill, StagePillPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/StagePill';
+import {
+  StagePill,
+  StagePillPipelineTheme,
+  StagePillPrimaryTheme,
+  StagePillStageTheme,
+} from '@kommo-crm/crm-react-ui-kit/StagePill';
 
 function App() {
   return (
     <StagePill theme={StagePillPrimaryTheme}>
-      <StagePill.Pipeline>${i18n.t('Sales')}</StagePill.Pipeline>
-      <StagePill.Stage backgroundColor="${CONTRACT_STAGE_COLOR}">
+      <StagePill.Pipeline theme={StagePillPipelineTheme}>
+        ${i18n.t('Sales')}
+      </StagePill.Pipeline>
+      <StagePill.Stage theme={StagePillStageTheme} backgroundColor="${CONTRACT_STAGE_COLOR}">
         ${i18n.t('Contract discussion')}
       </StagePill.Stage>
     </StagePill>
@@ -111,8 +124,12 @@ const renderStagePill = ({
   ...props
 }: StoryArgs) => (
   <StagePill {...props}>
-    <StagePill.Pipeline>{pipeline}</StagePill.Pipeline>
-    <StagePill.Stage backgroundColor={stageColor}>{stage}</StagePill.Stage>
+    <StagePill.Pipeline theme={StagePillPipelineTheme}>
+      {pipeline}
+    </StagePill.Pipeline>
+    <StagePill.Stage theme={StagePillStageTheme} backgroundColor={stageColor}>
+      {stage}
+    </StagePill.Stage>
   </StagePill>
 );
 

@@ -17,16 +17,17 @@ A compound component that shows the progress of a multi-step process: the steps 
 
 `Stepper` consists of two parts:
 
-- `Stepper` — the root: an ordered list that knows which step is current and applies the theme
-- `Stepper.Item` — a single step; the consumer passes its value and label, and the kit draws the number, the check of a completed step and the arrow between steps
+- `Stepper` — the root: an ordered list that knows which step is current and sets the space between the steps
+- `Stepper.Item` — a single step; the consumer passes its value and label, and the kit draws the number, the check of a completed step and the arrow before the step
 
-The number, the check and the arrow are not separate parts: their look and order come from the design, so a consumer has nothing to compose there.
+The number, the check and the arrow are not separate parts: their look and order come from the design, so a consumer has nothing to compose there. Their variables are in the theme of `Stepper.Item`.
 
 ## Installation
 
 ```typescript
 import {
   Stepper,
+  StepperItemTheme,
   StepperPrimaryTheme,
 } from '@kommo-crm/crm-react-ui-kit/Stepper';
 ```
@@ -37,9 +38,16 @@ import {
 import { useState } from 'react';
 import {
   Stepper,
+  StepperItemTheme,
   StepperPrimaryTheme,
 } from '@kommo-crm/crm-react-ui-kit/Stepper';
 
+const steps = [
+  { value: 'plan', label: 'Plan' },
+  { value: 'details', label: 'Details' },
+  { value: 'payment', label: 'Payment' },
+  { value: 'review', label: 'Review' },
+];
 const visitedValues = ['plan', 'details', 'payment'];
 
 function Checkout() {
@@ -53,10 +61,11 @@ function Checkout() {
       visitedValues={visitedValues}
       onChange={setStep}
     >
-      <Stepper.Item value="plan">Plan</Stepper.Item>
-      <Stepper.Item value="details">Details</Stepper.Item>
-      <Stepper.Item value="payment">Payment</Stepper.Item>
-      <Stepper.Item value="review">Review</Stepper.Item>
+      {steps.map(({ value, label }) => (
+        <Stepper.Item key={value} value={value} theme={StepperItemTheme}>
+          {label}
+        </Stepper.Item>
+      ))}
     </Stepper>
   );
 }
@@ -80,14 +89,15 @@ The root component. Renders an `ol` with `role="list"`; `ref`, `className` and t
 
 `Stepper` is generic over the step values and takes their type from `value` and `visitedValues`, or from `defaultValue` and `defaultVisitedValues`. When both are typed as `'plan' | 'details'`, `onChange` gets the same union; a history typed as `string[]` widens it to `string`. A single string literal narrows the type to that one value: pass the union explicitly, `<Stepper<Step> defaultValue="plan">`. TypeScript does not check that the `Stepper.Item` values belong to the union.
 
-### [Stepper.Item](./Stepper.tsx)
+### [Stepper.Item](./components/Item/StepperItem.tsx)
 
 A single step. Renders an `li`; `ref`, `className` and the native attributes go to it.
 
-| Prop       | Type        | Default | Description                                                  |
-| ---------- | ----------- | ------- | ------------------------------------------------------------ |
-| `value`    | `string`    | —       | **Required.** The value of the step, unique within `Stepper` |
-| `children` | `ReactNode` | —       | **Required.** Label of the step                              |
+| Prop       | Type                   | Default | Description                                                  |
+| ---------- | ---------------------- | ------- | ------------------------------------------------------------ |
+| `theme`    | `StepperItemThemeType` | —       | **Required.** Object with CSS theme properties               |
+| `value`    | `string`               | —       | **Required.** The value of the step, unique within `Stepper` |
+| `children` | `ReactNode`            | —       | **Required.** Label of the step                              |
 
 ## Controlled and Uncontrolled Modes
 
@@ -101,9 +111,14 @@ The types do not allow props of both modes together. The mode is chosen on mount
 
 ## Theming
 
-`Stepper` is styled through CSS custom properties passed to the root as the `theme` prop. Start from `StepperPrimaryTheme` and override the keys you need.
+Each part is styled through CSS custom properties passed as its own `theme` prop. Start from the theme of the part and override the keys you need:
 
-The theme object must be a stable reference (a module-level constant or a `useMemo` result) — a new object on every render creates a new generated class each time.
+- `StepperPrimaryTheme` of the root sets the space between the steps, `--crm-ui-kit-stepper-spacing`
+- `StepperItemTheme` of `Stepper.Item` sets the look of the number, the check, the label and the arrow
+
+The arrow belongs to the step after it: its color, size and the space between it and the number come from the theme of that step. The space before the arrow is the space between the steps.
+
+A theme object must be a stable reference (a module-level constant or a `useMemo` result) — a new object on every render creates a new generated class each time.
 
 ## Accessibility
 
@@ -115,7 +130,7 @@ The theme object must be a stable reference (a module-level constant or a `useMe
 
 ## Notes
 
-- The root reads the step order from its children, so `Stepper.Item` elements may come from arrays, conditions, fragments and wrappers of any depth, such as `<Tooltip><Stepper.Item value="plan">Plan</Stepper.Item></Tooltip>`. A `Stepper.Item` that another component renders itself, such as `<PlanStep />`, throws an error: the root cannot see it and cannot give it a number
+- The root reads the step order from its children, so `Stepper.Item` elements may come from arrays, conditions, fragments and wrappers of any depth, such as `<Tooltip><Stepper.Item value="plan" theme={StepperItemTheme}>Plan</Stepper.Item></Tooltip>`. A `Stepper.Item` that another component renders itself, such as `<PlanStep />`, throws an error: the root cannot see it and cannot give it a number
 - A wrapper must render its `children` and add no element around them: only `li` elements are allowed in the list
 - With a current value that no step has, there is no current step and no completed steps, and the user can select only the visited steps
 - Values in `visitedValues` that no step has are ignored

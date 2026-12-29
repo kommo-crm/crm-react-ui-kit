@@ -1,22 +1,23 @@
 .icon {
-  display: inline-block;
-  margin-top: calc(
-    (
-        var(--crm-ui-kit-date-picker-button-line-height) -
-          var(--crm-ui-kit-date-picker-button-icon-size)
-      ) /
-      2
-  );
+  display: inline-flex;
   flex: none;
-  width: var(--crm-ui-kit-date-picker-button-icon-size);
-  height: var(--crm-ui-kit-date-picker-button-icon-size);
-  color: var(--crm-ui-kit-date-picker-button-icon-color);
+  align-items: center;
+  color: var(--crm-ui-kit-date-picker-icon-color);
+}
+/**
+ * An empty line of text: the box gets the height of the line next to it, and
+ * the icon stands in the middle of that line.
+ */
+.icon::before {
+  content: '\200b';
+  width: 0;
 }
 .icon > * {
   display: block;
-  width: 100%;
-  height: 100%;
+  flex: none;
+  width: var(--crm-ui-kit-date-picker-icon-size);
+  height: var(--crm-ui-kit-date-picker-icon-size);
 }
 .empty {
-  margin-top: var(--crm-ui-kit-date-picker-button-empty-icon-offset);
+  align-self: center;
 }

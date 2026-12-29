@@ -142,6 +142,11 @@ const STACK_CASES: Record<string, SnapshotCase> = {
   },
   'long titles': { props: { titles: 'long' } },
   'narrow': { props: { titles: 'long', width: 150 } },
+  'titles with an icon and a badge': { props: { titles: 'badge' } },
+  'groups without a title': {
+    props: { titles: 'untitled', groupsCount: 4 },
+    scrolledRows: 3.5,
+  },
 };
 
 const SINGLE: SelectGroupTestProps = { stickyTitles: 'single' };
@@ -369,6 +374,8 @@ test.describe('Select Group Behaviour', () => {
     { groupsCount: 3 },
     { groupsCount: 6 },
     { groupsCount: 6, hasSearch: false },
+    { ...SINGLE, groupsCount: 6, titles: 'untitled' },
+    { groupsCount: 6, titles: 'untitled' },
   ] as SelectGroupTestProps[]) {
     test(`the arrows show every option in full: ${JSON.stringify(props)}`, async ({
       mount,
@@ -554,6 +561,74 @@ test.describe('Select Group Behaviour', () => {
       expect(scrollTop).toBeCloseTo(groupTops[group] - group * ROW_HEIGHT, 0);
       expect(visible[group]).toEqual({ name, top: group * ROW_HEIGHT });
     }
+  });
+
+  for (const stickyTitles of ['single', 'stack'] as const) {
+    test(`a click on a title after groups without a title puts it at its place: ${stickyTitles}`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await mount(
+        <SelectGroupPlaygroundItem
+          appearance={appearance}
+          props={{ stickyTitles, titles: 'untitled' }}
+        />
+      );
+      await waitForFrames(page);
+      await expect(getTitles(page)).toHaveText([
+        'Conversations',
+        'Company',
+        'Customers',
+      ]);
+
+      const { groupTops } = await readTitles(page);
+      const pinnedAbove = stickyTitles === 'stack' ? 1 : 0;
+
+      /**
+       * A single title of a far group is out of the list until it scrolls.
+       */
+      await scrollTo(page, 8 * ROW_HEIGHT);
+      await getBox(page).locator('[title="Company"]').click();
+      await waitForFrames(page);
+
+      const { visible, scrollTop } = await readTitles(page);
+
+      expect(scrollTop).toBeCloseTo(groupTops[1] - pinnedAbove * ROW_HEIGHT, 0);
+      expect(visible[pinnedAbove]).toEqual({
+        name: 'Company',
+        top: pinnedAbove * ROW_HEIGHT,
+      });
+    });
+  }
+
+  test('a long title keeps its icon and badge in view and scrolls the list on a click on the badge', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SelectGroupPlaygroundItem
+        appearance={appearance}
+        props={{ ...SINGLE, titles: 'badge' }}
+      />
+    );
+    await waitForFrames(page);
+
+    const title = getTitles(page).nth(1);
+    const badge = title.getByText('New');
+    const { groupTops } = await readTitles(page);
+    const titleBox = await title.boundingBox();
+    const badgeBox = await badge.boundingBox();
+
+    expect(titleBox?.height).toBeCloseTo(ROW_HEIGHT, 1);
+    expect((badgeBox?.x ?? NaN) + (badgeBox?.width ?? NaN)).toBeLessThanOrEqual(
+      (titleBox?.x ?? NaN) + (titleBox?.width ?? NaN)
+    );
+
+    await badge.click();
+    await waitForFrames(page);
+    expect((await readTitles(page)).scrollTop).toBeCloseTo(groupTops[1], 0);
   });
 
   test('a double click on a title does not select the option that comes under the pointer', async ({
