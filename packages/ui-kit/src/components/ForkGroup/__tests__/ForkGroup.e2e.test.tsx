@@ -206,6 +206,23 @@ test.describe('ForkGroup optional content', () => {
      */
     await expect(page.getByRole('button')).toHaveCSS('height', '52px');
   });
+
+  test('adds no space under a long description next to the icon', async ({
+    page,
+    mount,
+    appearance,
+  }) => {
+    test.skip(
+      appearance !== Appearance.DEFAULT,
+      'The appearance changes only colors, which this check does not read'
+    );
+    await mount(<DescriptionOnlyPlayground appearance={appearance} hasIcon />);
+
+    /**
+     * Three lines of 20px and two paddings of 16px.
+     */
+    await expect(page.getByRole('button')).toHaveCSS('height', '92px');
+  });
 });
 
 test.describe('ForkGroup touch', () => {

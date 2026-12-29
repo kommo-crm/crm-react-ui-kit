@@ -110,12 +110,24 @@ export const TitleOnlyPlayground = ({
 
 export const DescriptionOnlyPlayground = ({
   appearance,
-}: Pick<PlaygroundProps, 'appearance'>) => (
+  hasIcon = false,
+}: Pick<PlaygroundProps, 'appearance'> & { hasIcon?: boolean }) => (
   <ConfigProvider appearance={appearance}>
     <ForkGroup theme={ForkGroupPrimaryTheme}>
       <ForkGroup.Item theme={ForkGroupItemTheme}>
+        {hasIcon && (
+          <ForkGroup.Icon theme={ForkGroupIconTheme}>+</ForkGroup.Icon>
+        )}
         <ForkGroup.Description theme={ForkGroupDescriptionTheme}>
           Details
+          {hasIcon && (
+            <>
+              <br />
+              of the
+              <br />
+              action
+            </>
+          )}
         </ForkGroup.Description>
       </ForkGroup.Item>
     </ForkGroup>

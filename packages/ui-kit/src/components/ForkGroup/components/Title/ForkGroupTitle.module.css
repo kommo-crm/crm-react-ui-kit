@@ -2,11 +2,3 @@
   grid-column: 2;
   font-weight: var(--crm-ui-kit-fork-group-title-font-weight);
 }
-
-/**
- * Icon takes two rows. Without a Description the second one is empty, and the
- * gap before it would add a space under a long Title.
- */
-.title:last-child {
-  grid-row: span 2;
-}
