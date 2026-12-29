@@ -1,6 +1,6 @@
 # Code of a compound component
 
-The contract already has the parts, the files and the names. This page is about the code. The sample is `K/ForkGroup`: static parts, one theme. `K/DatePicker` adds a context and a popup. The file names in `ForkGroup` are older than the rule: take them from the contract.
+The contract already has the parts, the files and the names. This page is about the code. The sample of the parts is `K/ForkGroup`, but it is released with one theme on the root: take the themes from `K/Accordion` and `K/Select`. `K/DatePicker` adds a context and a popup. The file names in `ForkGroup` are older than the rule: take them from the contract.
 
 ## Root
 
@@ -35,9 +35,9 @@ export const Card = Object.assign(CardRoot, {
 
 ## Theme
 
-The parts read the theme variables through CSS inheritance. A part in a portal inherits nothing: pass the theme class to it through the context, as `DatePicker.Content` does.
+Each part calls `useThemeClassName(theme)` and sets the class on its own element, like the root above. The theme class does not go through the context. A part also gets the variables of the parts around it through CSS inheritance: check that its stylesheet reads only the variables of its own theme, otherwise it loses them in another place of the tree.
 
-When a part renders another kit component, give that component a theme whose values are the variables of yours: `'var(--crm-ui-kit-card-title-color)'`. The consumer then has one theme to change. `CheckboxesDropdownList.tsx` shows it.
+A part that renders another kit component passes its `theme` on, as `Select.List` does. When the kit draws that component inside a part, such as a spinner, give it a theme whose values are the variables of the part: `'var(--crm-ui-kit-card-action-color)'`.
 
 ## Context
 

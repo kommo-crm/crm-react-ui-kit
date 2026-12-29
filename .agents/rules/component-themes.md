@@ -10,14 +10,25 @@ paths:
 
 ## Where the theme goes
 
-A compound component takes one `theme`, on the root, and its parts read the variables from there. A part in a portal is outside the root, so it gets the theme class from the context. A new part of a component whose parts already have their own `theme` follows that component.
+Every part of a compound component with a look of its own takes its own required `theme`, and so does the root. The samples are `Accordion`, `RadioGroup` and `Select`.
+
+- **One part, one theme.** A part sets the theme class on its own element and reads only the variables of its own theme, not of the root or a neighbour. It then looks the same in a portal and outside it.
+- **No look, no theme.** A root that renders no element, or a part without a themed value, has no `theme`.
+- **Internal parts.** What the kit draws and the consumer does not render, such as a check mark, takes its variables from the theme of the part that draws it.
+- **State of the root.** When a state of the root changes a part, the variable is in the theme of the part that changes: `card-disabled-title-color` is in `CardTitleTheme`.
+- **Another kit component as a part.** The part takes the theme type of that component, and the theme is exported under the name of yours: `Select.List` takes `DropdownListThemeType`, exported as `SelectListThemeType`.
+- **Parts with the same look** share a theme: `Select.Empty` and `Select.Error` take `SelectStatusTheme`.
+
+The theme of the root is `<Component>PrimaryTheme`. The theme of a part is `<Component><Part>Theme`, with the type `<Component><Part>ThemeType`, in `components/<Part>/<Part>.themes.ts`. The package exports both.
+
+`Tabs`, `ForkGroup` and `ContextMenu` are released with one theme for all parts. They keep it, and their new parts read the variables from it.
 
 ## Values
 
 - Read a themed value, sizes included, from a `--crm-ui-kit-<component>-*` variable of the component theme, not from a palette variable. Structural values such as `100%`, `0` and `auto` stay in the CSS module.
 - Declare a color that differs between the default and the alternative appearance in both blocks of `theme.css`. A color declared only in `:root` is shared by both on purpose.
 - Choose a palette variable by the role of the element, not by a matching color. When several variables have the measured value, compare them in the alternative appearance too.
-- Set the `z-index` of a popup with a theme variable, `--crm-ui-kit-<component>-<part>-z-index`, `1000` by default: the consumer has to be able to raise it over a layer of the application.
+- Set the `z-index` of a popup with a variable in the theme of the popup part, `--crm-ui-kit-<component>-<part>-z-index`, `1000` by default: the consumer has to be able to raise it over a layer of the application.
 - Write values that the browsers in `.browserslistrc` support, such as `rgba(0, 0, 0, 0.1)` instead of `rgb(0 0 0 / 10%)`: neither the build nor Stylelint processes the values in a theme file.
 
 ## Names of variables
