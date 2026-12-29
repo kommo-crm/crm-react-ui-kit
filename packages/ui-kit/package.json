@@ -12,6 +12,7 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./InlineTabs": "./dist/components/InlineTabs/index.js",
     "./Tooltip": "./dist/components/Tooltip/index.js",
     "./PaywallModal": "./dist/components/PaywallModal/index.js",
     "./SuccessModal": "./dist/components/SuccessModal/index.js",
@@ -63,6 +64,7 @@
     "./Ribbon": "./dist/components/Ribbon/index.js",
     "./Flex": "./dist/components/Flex/index.js",
     "./Skeleton": "./dist/components/Skeleton/index.js",
+    "./assets/InlineTabs.css": "./dist/assets/InlineTabs.css",
     "./assets/DatePicker.css": "./dist/assets/DatePicker.css",
     "./assets/ColorPicker.css": "./dist/assets/ColorPicker.css",
     "./assets/CheckboxesDropdown.css": "./dist/assets/CheckboxesDropdown.css",
@@ -101,6 +103,9 @@
   },
   "typesVersions": {
     "*": {
+      "InlineTabs": [
+        "./dist/components/InlineTabs/index.d.ts"
+      ],
       "Tooltip": [
         "./dist/components/Tooltip/index.d.ts"
       ],
