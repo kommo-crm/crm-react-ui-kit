@@ -1,10 +1,33 @@
 # ForkGroup
 
-Import `ForkGroup` and `ForkGroupPrimaryTheme` from `@kommo-crm/crm-react-ui-kit/ForkGroup`. The root is a vertical list of independent actions.
+A vertical list of independent actions.
+
+```tsx
+import {
+  ForkGroup,
+  ForkGroupDescriptionTheme,
+  ForkGroupIconTheme,
+  ForkGroupItemTheme,
+  ForkGroupPrimaryTheme,
+  ForkGroupTitleTheme,
+} from '@kommo-crm/crm-react-ui-kit/ForkGroup';
+
+<ForkGroup theme={ForkGroupPrimaryTheme} aria-label="Create a reminder">
+  <ForkGroup.Item theme={ForkGroupItemTheme} onClick={createReminder}>
+    <ForkGroup.Icon theme={ForkGroupIconTheme}>
+      <CalendarIcon />
+    </ForkGroup.Icon>
+    <ForkGroup.Title theme={ForkGroupTitleTheme}>New reminder</ForkGroup.Title>
+    <ForkGroup.Description theme={ForkGroupDescriptionTheme}>
+      Choose a date on your calendar.
+    </ForkGroup.Description>
+  </ForkGroup.Item>
+</ForkGroup>;
+```
 
 | Part        | Element              | Purpose                                                                                              |
 | ----------- | -------------------- | ---------------------------------------------------------------------------------------------------- |
-| ForkGroup   | ul                   | Applies the required theme to all items.                                                             |
+| ForkGroup   | ul                   | List of the actions.                                                                                 |
 | Item        | li containing button | Receives native button props, className and ref on the button. Set isDisabled to prevent activation. |
 | Icon        | span                 | Optional decorative graphic in a fixed-size field.                                                   |
 | Title       | span                 | Labels the action. Accepts text and non-interactive elements.                                        |
@@ -12,12 +35,20 @@ Import `ForkGroup` and `ForkGroupPrimaryTheme` from `@kommo-crm/crm-react-ui-kit
 
 Put the parts of a card in the order Icon, Title, Description.
 
-The theme is inherited through CSS. Root spacing applies to the list. Item tokens control the card, border, typography and keyboard outline. Icon, Title and Description tokens control their respective parts.
+Each part takes its own required `theme` and reads only the variables of that theme:
+
+- `ForkGroupPrimaryTheme` sets the space between the cards
+- `ForkGroupItemTheme` sets the card: its padding, border, background, text color, font and keyboard outline
+- `ForkGroupIconTheme` sets the size of the icon field and the space after it
+- `ForkGroupTitleTheme` sets the font weight of the title
+- `ForkGroupDescriptionTheme` sets the font weight of the description and the space between it and the title
+
+Title and Description take the text color, the font and its size from Item.
 
 Text and elements in Title flow inline, and the consumer sets the spacing between them. For example, a badge 8px after the text:
 
 ```tsx
-<ForkGroup.Title>
+<ForkGroup.Title theme={ForkGroupTitleTheme}>
   <span style={{ marginRight: 8 }}>Schedule a reminder</span>
   <Badge theme={BadgeNeutralTheme}>Recommended</Badge>
 </ForkGroup.Title>
@@ -29,5 +60,5 @@ Tab and Shift+Tab move between enabled buttons. Enter and Space activate the foc
 
 - `isDisabled` sets the native `disabled` attribute: an unavailable action leaves the Tab order and ignores clicks, and a disabled `fieldset` disables the cards the same way.
 - Touch feedback is tracked per card in JS: the highlight stays while any finger rests on the card and clears on the last `touchend` or `touchcancel`.
-- Title adds the spacing above the parts that follow it, so a card without a Title or a Description keeps no empty space.
+- Description has a space above only after a Title, so a card without a Title or a Description keeps no empty space.
 - The border on hover and press uses its own palette key, `--crm-ui-kit-palette-fork-group-hover-border-color`, so the dark theme follows the mockup without changing shared colours.

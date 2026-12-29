@@ -5,7 +5,14 @@ import userEvent from '@testing-library/user-event';
 import { Badge, BadgeNeutralTheme } from '@ui-kit/components/Badge';
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
-import { ForkGroup, ForkGroupPrimaryTheme } from '..';
+import {
+  ForkGroup,
+  ForkGroupDescriptionTheme,
+  ForkGroupIconTheme,
+  ForkGroupItemTheme,
+  ForkGroupPrimaryTheme,
+  ForkGroupTitleTheme,
+} from '..';
 
 import '@testing-library/jest-dom';
 
@@ -16,16 +23,58 @@ describe('ForkGroup', () => {
     props: { theme: ForkGroupPrimaryTheme },
   });
 
-  for (const part of ['Item', 'Icon', 'Title', 'Description'] as const) {
+  for (const [part, theme] of [
+    ['Item', ForkGroupItemTheme],
+    ['Icon', ForkGroupIconTheme],
+    ['Title', ForkGroupTitleTheme],
+    ['Description', ForkGroupDescriptionTheme],
+  ] as const) {
     itFollowsComponentContract({
       component: ForkGroup[part],
       displayName: `ForkGroup.${part}`,
-      props: {},
+      props: { theme },
     });
   }
 
+  it('gives each part its own theme', () => {
+    render(
+      <ForkGroup theme={ForkGroupPrimaryTheme}>
+        <ForkGroup.Item theme={ForkGroupItemTheme}>
+          <ForkGroup.Icon theme={ForkGroupIconTheme} data-testid="icon" />
+          <ForkGroup.Title theme={ForkGroupTitleTheme}>Title</ForkGroup.Title>
+          <ForkGroup.Description theme={ForkGroupDescriptionTheme}>
+            Description
+          </ForkGroup.Description>
+        </ForkGroup.Item>
+      </ForkGroup>
+    );
+
+    const themes = [
+      [screen.getByRole('list'), ForkGroupPrimaryTheme],
+      [screen.getByRole('button'), ForkGroupItemTheme],
+      [screen.getByTestId('icon'), ForkGroupIconTheme],
+      [screen.getByText('Title'), ForkGroupTitleTheme],
+      [screen.getByText('Description'), ForkGroupDescriptionTheme],
+    ] as const;
+    const names = themes.flatMap(([, theme]) => Object.keys(theme));
+
+    for (const [element, theme] of themes) {
+      const style = getComputedStyle(element);
+
+      expect(names.filter((name) => style.getPropertyValue(name))).toEqual(
+        Object.keys(theme)
+      );
+    }
+  });
+
   it('keeps the icon hidden from assistive technology when aria-hidden is passed', () => {
-    render(<ForkGroup.Icon aria-hidden={false} data-testid="icon" />);
+    render(
+      <ForkGroup.Icon
+        theme={ForkGroupIconTheme}
+        aria-hidden={false}
+        data-testid="icon"
+      />
+    );
 
     expect(screen.getByTestId('icon')).toHaveAttribute('aria-hidden', 'true');
   });
@@ -38,7 +87,9 @@ describe('ForkGroup', () => {
       render(
         <ForkGroup theme={ForkGroupPrimaryTheme}>
           {names.map((name) => (
-            <ForkGroup.Item key={name}>{name}</ForkGroup.Item>
+            <ForkGroup.Item theme={ForkGroupItemTheme} key={name}>
+              {name}
+            </ForkGroup.Item>
           ))}
         </ForkGroup>
       );
@@ -58,6 +109,7 @@ describe('ForkGroup', () => {
     render(
       <ForkGroup theme={ForkGroupPrimaryTheme}>
         <ForkGroup.Item
+          theme={ForkGroupItemTheme}
           onClick={onClick}
           onTouchStart={onTouchStart}
           onTouchEnd={onTouchEnd}
@@ -91,11 +143,13 @@ describe('ForkGroup', () => {
   it('keeps each action highlighted until all its own contacts end or cancel', () => {
     render(
       <ForkGroup theme={ForkGroupPrimaryTheme}>
-        <ForkGroup.Item className="consumer-card">
-          <ForkGroup.Title>Primary</ForkGroup.Title>
-          <ForkGroup.Description>Details</ForkGroup.Description>
+        <ForkGroup.Item theme={ForkGroupItemTheme} className="consumer-card">
+          <ForkGroup.Title theme={ForkGroupTitleTheme}>Primary</ForkGroup.Title>
+          <ForkGroup.Description theme={ForkGroupDescriptionTheme}>
+            Details
+          </ForkGroup.Description>
         </ForkGroup.Item>
-        <ForkGroup.Item>Other</ForkGroup.Item>
+        <ForkGroup.Item theme={ForkGroupItemTheme}>Other</ForkGroup.Item>
       </ForkGroup>
     );
     const first = screen.getByRole('button', { name: 'Primary Details' });
@@ -135,20 +189,32 @@ describe('ForkGroup', () => {
     render(
       <form onSubmit={onSubmit}>
         <ForkGroup theme={ForkGroupPrimaryTheme} aria-label="Actions">
-          <ForkGroup.Item onClick={onFirst}>
-            <ForkGroup.Icon>Decorative</ForkGroup.Icon>
-            <ForkGroup.Title>
+          <ForkGroup.Item theme={ForkGroupItemTheme} onClick={onFirst}>
+            <ForkGroup.Icon theme={ForkGroupIconTheme}>
+              Decorative
+            </ForkGroup.Icon>
+            <ForkGroup.Title theme={ForkGroupTitleTheme}>
               First <Badge theme={BadgeNeutralTheme}>Recommended</Badge>
             </ForkGroup.Title>
-            <ForkGroup.Description>Details</ForkGroup.Description>
+            <ForkGroup.Description theme={ForkGroupDescriptionTheme}>
+              Details
+            </ForkGroup.Description>
           </ForkGroup.Item>
-          <ForkGroup.Item isDisabled onClick={onSecond}>
+          <ForkGroup.Item
+            theme={ForkGroupItemTheme}
+            isDisabled
+            onClick={onSecond}
+          >
             Unavailable
           </ForkGroup.Item>
-          <ForkGroup.Item onClick={onSecond}>{0}</ForkGroup.Item>
+          <ForkGroup.Item theme={ForkGroupItemTheme} onClick={onSecond}>
+            {0}
+          </ForkGroup.Item>
         </ForkGroup>
         <ForkGroup theme={ForkGroupPrimaryTheme}>
-          <ForkGroup.Item type="submit">Submit</ForkGroup.Item>
+          <ForkGroup.Item theme={ForkGroupItemTheme} type="submit">
+            Submit
+          </ForkGroup.Item>
         </ForkGroup>
       </form>
     );
