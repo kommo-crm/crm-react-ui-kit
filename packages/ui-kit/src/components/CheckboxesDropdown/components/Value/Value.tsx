@@ -66,14 +66,16 @@ export const Value = forwardRef<El, ValueProps>((props, ref) => {
    * Layout effects run before the cleanups of passive effects, so the
    * cleanup below reads the state of the update that runs it. The focus is
    * read while the closed list has just left the DOM: a focus trap around
-   * the dropdown moves the lost focus to itself later.
+   * the dropdown moves the lost focus to itself later. In an iframe the global
+   * `document` would give the iframe itself as the focused element.
    */
   useLayoutEffect(() => {
-    const { activeElement, body } = document;
+    const { activeElement, body } =
+      buttonRef.current?.ownerDocument ?? document;
 
     isOpenedRef.current = isOpened;
     isFocusTaken.current = activeElement !== null && activeElement !== body;
-  }, [isOpened]);
+  }, [buttonRef, isOpened]);
 
   /**
    * Returns the focus to the button after the list closes, unless the focus

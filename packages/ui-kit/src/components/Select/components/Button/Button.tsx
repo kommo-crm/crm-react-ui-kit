@@ -46,14 +46,16 @@ export const Button = forwardRef<I, ButtonProps>((props, ref) => {
 
   /**
    * Reads the focus while the closed list has just left the DOM: a focus trap
-   * around the Select moves the lost focus to itself later.
+   * around the Select moves the lost focus to itself later. In an iframe
+   * the global `document` would give the iframe itself as the focused element.
    */
   useLayoutEffect(() => {
-    const { activeElement, body } = document;
+    const { activeElement, body } =
+      buttonRef.current?.ownerDocument ?? document;
 
     isFocusTaken.current =
       !isOpened && activeElement !== null && activeElement !== body;
-  }, [isOpened]);
+  }, [buttonRef, isOpened]);
 
   useEffect(() => {
     return () => {

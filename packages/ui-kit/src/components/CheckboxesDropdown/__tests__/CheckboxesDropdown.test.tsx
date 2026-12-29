@@ -766,6 +766,20 @@ describe('CheckboxesDropdown', () => {
       expect(field).toHaveFocus();
     });
 
+    it('should return the focus to the button inside an iframe', () => {
+      render(<iframe title="Frame" />);
+
+      const frame = screen.getByTitle<HTMLIFrameElement>('Frame');
+      const doc = frame.contentDocument as Document;
+      const container = doc.body.appendChild(doc.createElement('div'));
+      const { rerender } = render(<Dropdown isOpen />, { container });
+
+      act(() => frame.focus());
+      rerender(<Dropdown isOpen={false} />);
+
+      expect(doc.activeElement).toBe(container.querySelector('button'));
+    });
+
     it('should return the focus to the button without a scroll of the page', async () => {
       const user = setupUser();
 

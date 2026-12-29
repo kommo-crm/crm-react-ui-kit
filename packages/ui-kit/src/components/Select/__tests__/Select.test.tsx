@@ -186,6 +186,29 @@ describe('Select', () => {
     expect(field).toHaveFocus();
   });
 
+  it('should return the focus to the button inside an iframe', () => {
+    render(<iframe title="Frame" />);
+
+    const frame = screen.getByTitle<HTMLIFrameElement>('Frame');
+    const doc = frame.contentDocument as Document;
+    const { getByRole, queryByRole } = render(
+      <Select theme={SelectRootTheme}>
+        <Select.Button theme={SelectButtonLightTheme}>Button</Select.Button>
+        <Select.List theme={SelectListTheme}>
+          <Select.Item theme={SelectItemTheme} item={defaultItems[0]} />
+        </Select.List>
+      </Select>,
+      { container: doc.body.appendChild(doc.createElement('div')) }
+    );
+
+    frame.focus();
+    fireEvent.click(getByRole('button'));
+    fireEvent.keyDown(getByRole('list'), { code: 'Escape' });
+
+    expect(queryByRole('list')).not.toBeInTheDocument();
+    expect(doc.activeElement).toBe(getByRole('button'));
+  });
+
   it('should return the focus to the button without a scroll of the page', () => {
     renderSelect();
 
