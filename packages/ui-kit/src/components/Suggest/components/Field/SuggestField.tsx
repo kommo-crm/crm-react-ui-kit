@@ -75,7 +75,12 @@ export const SuggestField = forwardRef<D, FieldProps>((props, ref) => {
   const [frame, setFrame] = useState<HTMLElement | null>(null);
   const [after, setAfter] = useState<HTMLElement | null>(null);
 
-  const { ref: nativeRef, native, isEditable } = useNativeField();
+  const {
+    ref: nativeRef,
+    native,
+    isEditable,
+    checkEditable,
+  } = useNativeField();
 
   const isMultiline = native?.tagName === 'TEXTAREA';
 
@@ -89,7 +94,7 @@ export const SuggestField = forwardRef<D, FieldProps>((props, ref) => {
       filter,
       onSearch,
     } as FieldProps,
-    { isEditable, isMultiline }
+    { isEditable, checkEditable, isMultiline }
   );
 
   const {
@@ -185,7 +190,7 @@ export const SuggestField = forwardRef<D, FieldProps>((props, ref) => {
   const { fieldProps, completion } = useFieldProps({
     search,
     native,
-    isEditable,
+    checkEditable,
     isMultiline,
     isAutocompleteEnabled,
   });

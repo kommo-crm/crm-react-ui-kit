@@ -31,6 +31,10 @@ interface FieldState {
    */
   isEditable: boolean;
   /**
+   * Reads from the element whether the user can edit the field.
+   */
+  checkEditable: () => boolean;
+  /**
    * Flag, the field is a `textarea`.
    */
   isMultiline: boolean;
@@ -42,7 +46,7 @@ interface FieldState {
  */
 export const useFieldSearch = (
   props: SearchProps,
-  { isEditable, isMultiline }: FieldState
+  { isEditable, checkEditable, isMultiline }: FieldState
 ) => {
   const {
     value,
@@ -147,7 +151,7 @@ export const useFieldSearch = (
    * select an option in place of another break.
    */
   const type = useLatestCallback((nextText: string, isLineBreak: boolean) => {
-    const isSearch = isEditable && (isShown || !isLineBreak);
+    const isSearch = checkEditable() && (isShown || !isLineBreak);
 
     typeText(nextText, isSearch);
 
