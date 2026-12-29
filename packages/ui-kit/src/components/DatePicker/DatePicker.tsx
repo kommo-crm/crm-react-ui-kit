@@ -32,8 +32,6 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
     className,
     value,
     onChange,
-    weekStart = 1,
-    labels,
     minDate,
     maxDate,
     maxRangeDays,
@@ -99,12 +97,6 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
       pending={draft.day}
       setPending={(day) => setDraft({ signature, day })}
       commit={commit}
-      weekStart={
-        Number.isInteger(weekStart) && weekStart >= 0 && weekStart <= 6
-          ? weekStart
-          : 1
-      }
-      labels={labels}
       minDate={minDate}
       maxDate={maxDate}
       maxRangeDays={maxRangeDays}

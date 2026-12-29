@@ -63,6 +63,8 @@ const keyboardTarget = (
 export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
   (
     {
+      labels,
+      weekStart: weekStartProp = 1,
       className,
       captionFormat = 'month-year',
       defaultVisibleDate,
@@ -82,9 +84,13 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
       minDate,
       maxDate,
       maxRangeDays,
-      labels,
-      weekStart,
     } = useDatePicker(DISPLAY_NAME);
+    const weekStart =
+      Number.isInteger(weekStartProp) &&
+      weekStartProp >= 0 &&
+      weekStartProp <= 6
+        ? weekStartProp
+        : 1;
     const [start, end] = selectionEnds(value);
     const signature = [range, start, end].join(':');
     const today = todayKey();

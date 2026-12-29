@@ -39,7 +39,7 @@ const labels = {
   nextMonth: 'Next month',
 };
 
-<DatePicker theme={DatePickerPrimaryTheme} labels={labels} defaultValue="2026-10-06">
+<DatePicker theme={DatePickerPrimaryTheme} defaultValue="2026-10-06">
   <DatePicker.Trigger asChild>
     <DatePicker.Button aria-label="${i18n.t('Travel date')}">
       <DatePicker.Icon />
@@ -47,7 +47,11 @@ const labels = {
     </DatePicker.Button>
   </DatePicker.Trigger>
   <DatePicker.Content aria-label="${i18n.t('Choose a travel date')}">
-    <DatePicker.Calendar aria-label="${i18n.t('Travel calendar')}" captionFormat="month-year" />
+    <DatePicker.Calendar
+      labels={labels}
+      aria-label="${i18n.t('Travel calendar')}"
+      captionFormat="month-year"
+    />
   </DatePicker.Content>
 </DatePicker>`;
 
@@ -96,6 +100,8 @@ export const PUBLIC_API = `
 
 | ${i18n.t('Name')} | ${i18n.t('Default')} | ${i18n.t('Description')} |
 | --- | --- | --- |
+| \`labels\` | — | ${i18n.t('datepicker-calendar-labels')} |
+| \`weekStart\` | \`1\` | ${i18n.t('datepicker-calendar-week-start')} |
 | \`captionFormat\` | \`'month-year'\` | ${i18n.t('datepicker-calendar-caption')} \`'month-year'\`, \`'month'\`. |
 | \`defaultVisibleDate\` | ${i18n.t('Today')} | ${i18n.t('datepicker-calendar-default-visible-date')} |
 | \`onVisibleMonthChange\` | — | ${i18n.t('datepicker-calendar-on-visible-month-change')} |
@@ -116,6 +122,7 @@ const renderPicker = (
       </DatePicker.Trigger>
       <DatePicker.Content aria-label={i18n.t('Choose a travel date')}>
         <DatePicker.Calendar
+          labels={englishLabels}
           aria-label={i18n.t('Travel calendar')}
           captionFormat={captionFormat}
         />
@@ -133,7 +140,6 @@ const meta = {
   },
   args: {
     theme: DatePickerPrimaryTheme,
-    labels: englishLabels,
     children: null,
   },
   argTypes: {
@@ -212,7 +218,7 @@ export const CustomTrigger: StoryObj<typeof meta> = {
         </Button>
       </DatePicker.Trigger>
       <DatePicker.Content aria-label={i18n.t('Choose a meeting date')}>
-        <DatePicker.Calendar />
+        <DatePicker.Calendar labels={englishLabels} />
       </DatePicker.Content>
     </DatePicker>
   ),
@@ -269,14 +275,10 @@ export const DateFormat: StoryObj<typeof meta> = {
 };
 
 export const CalendarLabels: StoryObj<typeof meta> = {
-  args: {
-    ...defaultArgs,
-    labels: spanishLabels,
-    weekStart: 1,
-  },
+  args: defaultArgs,
   render: (props) => (
     <DatePicker {...props}>
-      <DatePicker.Calendar />
+      <DatePicker.Calendar labels={spanishLabels} />
     </DatePicker>
   ),
 };
@@ -291,7 +293,10 @@ export const OpeningDate: StoryObj<typeof meta> = {
         </DatePicker.Button>
       </DatePicker.Trigger>
       <DatePicker.Content aria-label={i18n.t('Choose a travel date')}>
-        <DatePicker.Calendar defaultVisibleDate="2027-02-10" />
+        <DatePicker.Calendar
+          labels={englishLabels}
+          defaultVisibleDate="2027-02-10"
+        />
       </DatePicker.Content>
     </DatePicker>
   ),
@@ -304,11 +309,14 @@ export const InlineRange: StoryObj<typeof meta> = {
     minDate: '2026-10-05',
     maxDate: '2026-10-20',
     maxRangeDays: 7,
-    weekStart: 0,
   },
   render: (props) => (
     <DatePicker {...props}>
-      <DatePicker.Calendar captionFormat="month" />
+      <DatePicker.Calendar
+        labels={englishLabels}
+        weekStart={0}
+        captionFormat="month"
+      />
     </DatePicker>
   ),
 };

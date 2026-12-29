@@ -29,6 +29,7 @@ export const DatePickerPrimaryTheme = {
     'var(--crm-ui-kit-palette-calendar-selected-background)',
   '--crm-ui-kit-date-picker-day-today-color':
     'var(--crm-ui-kit-palette-calendar-today-color)',
+  '--crm-ui-kit-date-picker-content-z-index': '1000',
   '--crm-ui-kit-date-picker-button-width': '239px',
   '--crm-ui-kit-date-picker-calendar-width': '239px',
   '--crm-ui-kit-date-picker-button-height': '35px',

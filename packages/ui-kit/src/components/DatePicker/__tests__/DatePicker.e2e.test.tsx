@@ -12,6 +12,7 @@ import {
   CrampedPicker,
   DatePickerPlayground,
   FormPicker,
+  LayeredPicker,
   SavingPicker,
   ScrollablePicker,
 } from './DatePicker.e2e-playground';
@@ -853,6 +854,33 @@ test.describe('DatePicker', () => {
     await expect.poll(() => measureGap(trigger, dialog)).toEqual([0, 2]);
     expect(await parent.evaluate((node) => node.scrollTop)).toBe(180);
     await expect(trigger).toBeInViewport({ ratio: 1 });
+  });
+
+  test('shows the calendar over a layer with z-index 500', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(<LayeredPicker appearance={appearance} />);
+    const trigger = page.getByRole('button', { name: 'Choose day' });
+    const dialog = page.getByRole('dialog');
+
+    await trigger.click();
+    await expect.poll(() => measureGap(trigger, dialog)).toEqual([0, 2]);
+
+    const covering = await dialog.evaluate((panel) => {
+      const { left, top, width, height } = panel.getBoundingClientRect();
+      const target = document.elementFromPoint(
+        left + width / 2,
+        top + height / 2
+      );
+
+      return panel.contains(target)
+        ? 'calendar'
+        : target?.closest('[data-testid]')?.getAttribute('data-testid');
+    });
+
+    expect(covering).toBe('calendar');
   });
 
   test('keeps its size with application texts, a narrow parent and another font', async ({

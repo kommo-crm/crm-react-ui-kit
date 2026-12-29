@@ -12,6 +12,10 @@ export default {
   'datepicker-content-label': 'Accessible name of the dialog.',
   'datepicker-content-children':
     'Dialog content, typically `DatePicker.Calendar`.',
+  'datepicker-calendar-labels':
+    'Texts of the calendar: month names from January, short weekday names from Sunday and the names of the two month arrows. Required.',
+  'datepicker-calendar-week-start':
+    'First weekday, from 0 for Sunday to 6 for Saturday.',
   'datepicker-calendar-caption':
     'Shows the month and year or just the month. The accessible name of the grid includes the year in both formats.',
   'datepicker-calendar-default-visible-date':

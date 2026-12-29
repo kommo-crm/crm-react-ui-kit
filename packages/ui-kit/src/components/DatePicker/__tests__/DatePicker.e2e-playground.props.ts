@@ -1,13 +1,9 @@
 import type { Appearance } from '@ui-kit/lib/appearance';
 
-import type {
-  DatePickerCalendarProps,
-  DatePickerProps,
-  DatePickerValueProps,
-} from '..';
+import type { DatePickerCalendarProps, DatePickerValueProps } from '..';
 
 export interface PlaygroundProps
-  extends Partial<Pick<DatePickerProps, 'labels'>>,
+  extends Partial<Pick<DatePickerCalendarProps, 'labels'>>,
     Pick<DatePickerCalendarProps, 'defaultVisibleDate'>,
     Pick<DatePickerValueProps, 'format'> {
   /**

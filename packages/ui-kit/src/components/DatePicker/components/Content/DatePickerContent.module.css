@@ -1,4 +1,6 @@
 .content {
+  z-index: var(--crm-ui-kit-date-picker-content-z-index);
+
   width: max-content;
   scroll-margin-top: var(--crm-ui-kit-date-picker-calendar-offset);
   font-family: var(--crm-ui-kit-date-picker-font);

@@ -68,15 +68,6 @@ export type DatePickerProps = Omit<
    */
   theme: DatePickerThemeType;
   /**
-   * Texts of the calendar in the language of the application.
-   */
-  labels: DatePickerLabels;
-  /**
-   * First weekday, starting at zero for Sunday.
-   * @default 1
-   */
-  weekStart?: DatePickerWeekStart;
-  /**
    * Earliest selectable day, inclusive, in YYYY-MM-DD format. No day can be
    * selected when the date is impossible or later than `maxDate`.
    */
@@ -142,10 +133,7 @@ export interface RangeDraft {
 }
 
 export interface PickerState
-  extends Pick<
-    DatePickerProps,
-    'labels' | 'minDate' | 'maxDate' | 'maxRangeDays'
-  > {
+  extends Pick<DatePickerProps, 'minDate' | 'maxDate' | 'maxRangeDays'> {
   /**
    * Popup visibility, trigger and focus management shared by the parts.
    */
@@ -174,8 +162,4 @@ export interface PickerState
    * Applies the selection and reports it to the consumer.
    */
   commit: (value: string | DatePickerRange) => void;
-  /**
-   * Resolved first weekday, from zero for Sunday to six for Saturday.
-   */
-  weekStart: DatePickerWeekStart;
 }

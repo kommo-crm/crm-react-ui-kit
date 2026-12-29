@@ -12,6 +12,10 @@ export default {
   'datepicker-content-label': 'Nome acessível da caixa de diálogo.',
   'datepicker-content-children':
     'Conteúdo da caixa de diálogo, normalmente `DatePicker.Calendar`.',
+  'datepicker-calendar-labels':
+    'Textos do calendário: nomes dos meses a partir de janeiro, nomes curtos dos dias a partir de domingo e nomes das duas setas do mês. Obrigatório.',
+  'datepicker-calendar-week-start':
+    'Primeiro dia da semana, de 0 para domingo a 6 para sábado.',
   'datepicker-calendar-caption':
     'Apresenta o mês e o ano ou apenas o mês. O nome acessível da grelha inclui o ano em ambos os formatos.',
   'datepicker-calendar-default-visible-date':

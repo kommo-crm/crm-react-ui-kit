@@ -33,8 +33,6 @@ export const DatePickerPlayground = ({
         <DatePicker
           theme={DatePickerPrimaryTheme}
           {...initial}
-          weekStart={weekStart}
-          labels={labels}
           minDate={withBounds ? '2026-10-05' : undefined}
           maxDate={withBounds ? '2026-10-20' : undefined}
         >
@@ -50,6 +48,8 @@ export const DatePickerPlayground = ({
           </DatePicker.Trigger>
           <DatePicker.Content aria-label="Choose dates">
             <DatePicker.Calendar
+              labels={labels}
+              weekStart={weekStart}
               captionFormat={withBounds ? 'month' : 'month-year'}
               defaultVisibleDate={defaultVisibleDate}
             />
@@ -80,12 +80,11 @@ export const ScrollablePicker = ({
           <div style={{ paddingTop: 380, paddingBottom: 600 }}>
             <DatePicker
               theme={DatePickerPrimaryTheme}
-              labels={englishLabels}
               defaultValue="2026-10-06"
             >
               <DatePicker.Trigger>Choose day</DatePicker.Trigger>
               <DatePicker.Content aria-label="Choose dates">
-                <DatePicker.Calendar />
+                <DatePicker.Calendar labels={englishLabels} />
               </DatePicker.Content>
             </DatePicker>
           </div>
@@ -105,14 +104,13 @@ export const FormPicker = ({
           <button type="button">Before</button>
           <DatePicker
             theme={DatePickerPrimaryTheme}
-            labels={englishLabels}
             defaultValue="2026-10-15"
             minDate="2026-09-10"
             maxDate="2026-11-20"
           >
             <DatePicker.Trigger>Due date</DatePicker.Trigger>
             <DatePicker.Content aria-label="Choose dates">
-              <DatePicker.Calendar />
+              <DatePicker.Calendar labels={englishLabels} />
               <button type="button" style={{ display: 'none' }}>
                 Clear
               </button>
@@ -164,13 +162,12 @@ export const SavingPicker = ({
         <>
           <DatePicker
             theme={DatePickerPrimaryTheme}
-            labels={englishLabels}
             isOpen={isOpen}
             onOpenChange={(next) => setIsOpen(next)}
           >
             <DatePicker.Trigger>Due date</DatePicker.Trigger>
             <DatePicker.Content aria-label="Choose dates">
-              <DatePicker.Calendar />
+              <DatePicker.Calendar labels={englishLabels} />
               <button type="button" disabled={isSaving} onClick={handleSave}>
                 Save
               </button>
@@ -205,14 +202,10 @@ export const CrampedPicker = ({
   place: 'clipped' | 'low' | 'fixed' | 'page';
 }) => {
   const picker = (
-    <DatePicker
-      theme={DatePickerPrimaryTheme}
-      labels={englishLabels}
-      defaultValue="2026-10-06"
-    >
+    <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2026-10-06">
       <DatePicker.Trigger>Choose day</DatePicker.Trigger>
       <DatePicker.Content aria-label="Choose dates">
-        <DatePicker.Calendar />
+        <DatePicker.Calendar labels={englishLabels} />
       </DatePicker.Content>
     </DatePicker>
   );
@@ -241,6 +234,31 @@ export const CrampedPicker = ({
 };
 
 /**
+ * Puts a picker into a layer over the page, as a modal does.
+ */
+export const LayeredPicker = ({
+  appearance,
+}: Pick<PlaygroundProps, 'appearance'>) => {
+  return (
+    <ComponentPlayground appearance={appearance} props={{}}>
+      {() => (
+        <div
+          data-testid="layer"
+          style={{ position: 'fixed', inset: 0, zIndex: 500 }}
+        >
+          <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2026-10-06">
+            <DatePicker.Trigger>Choose day</DatePicker.Trigger>
+            <DatePicker.Content aria-label="Choose dates">
+              <DatePicker.Calendar labels={englishLabels} />
+            </DatePicker.Content>
+          </DatePicker>
+        </div>
+      )}
+    </ComponentPlayground>
+  );
+};
+
+/**
  * Shows the parts with the content of an application: an own trigger without a
  * layout of its own, a long text in a field with a narrow parent.
  */
@@ -252,20 +270,12 @@ export const ContentPicker = ({
     <ComponentPlayground appearance={appearance} props={{}}>
       {() => (
         <div style={{ width: 180 }}>
-          <DatePicker
-            theme={DatePickerPrimaryTheme}
-            labels={labels}
-            defaultValue="2026-09-06"
-          >
+          <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2026-09-06">
             <DatePicker.Trigger>
               <DatePicker.Icon data-testid="icon" /> <DatePicker.Value />
             </DatePicker.Trigger>
           </DatePicker>
-          <DatePicker
-            theme={DatePickerPrimaryTheme}
-            labels={labels}
-            defaultValue="2026-09-06"
-          >
+          <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2026-09-06">
             <DatePicker.Trigger asChild>
               <DatePicker.Button aria-label="Date">
                 <DatePicker.Icon />
@@ -275,7 +285,7 @@ export const ContentPicker = ({
               </DatePicker.Button>
             </DatePicker.Trigger>
             <DatePicker.Content aria-label="Choose dates">
-              <DatePicker.Calendar />
+              <DatePicker.Calendar labels={labels} />
             </DatePicker.Content>
           </DatePicker>
         </div>
