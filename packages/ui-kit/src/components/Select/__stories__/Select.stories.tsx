@@ -33,7 +33,12 @@ import {
   SelectArrowTheme,
   SelectGroupTitleTheme,
   SelectSearchTheme,
-  SelectStatusTheme,
+  SelectSearchIconTheme,
+  SelectSearchInputTheme,
+  SelectSearchClearTheme,
+  SelectEmptyTheme,
+  SelectErrorTheme,
+  SelectLoadingMoreTheme,
   type StringSelectItem,
   SelectEmptyValueItemTheme,
   type SelectFilter,
@@ -265,13 +270,16 @@ import {
   Select,
   SelectArrowTheme,
   SelectButtonLightTheme,
+  SelectEmptyTheme,
   SelectEmptyValueItemTheme,
   type SelectItem,
   SelectItemTheme,
   SelectListTheme,
   SelectRootTheme,
+  SelectSearchClearTheme,
+  SelectSearchIconTheme,
+  SelectSearchInputTheme,
   SelectSearchTheme,
-  SelectStatusTheme,
 } from "@kommo-crm/crm-react-ui-kit/Select";
 
 const bots = [
@@ -291,12 +299,13 @@ function App() {
 
       <Select.List theme={SelectListTheme}>
         <Select.Search theme={SelectSearchTheme}>
-          <Select.SearchIcon />
+          <Select.SearchIcon theme={SelectSearchIconTheme} />
           <Select.SearchInput
+            theme={SelectSearchInputTheme}
             aria-label="${i18n.t('Search')}"
             placeholder="${i18n.t('Search')}"
           />
-          <Select.SearchClear />
+          <Select.SearchClear theme={SelectSearchClearTheme} />
         </Select.Search>
         <Select.Options>
           <Select.EmptyValueItem
@@ -307,7 +316,7 @@ function App() {
             <Select.Item key={item.value} item={item} theme={SelectItemTheme} />
           ))}
         </Select.Options>
-        <Select.Empty theme={SelectStatusTheme}>${i18n.t('No options found')}</Select.Empty>
+        <Select.Empty theme={SelectEmptyTheme}>${i18n.t('No options found')}</Select.Empty>
       </Select.List>
     </Select>
   );
@@ -320,13 +329,16 @@ import {
   Select,
   SelectArrowTheme,
   SelectButtonLightTheme,
+  SelectEmptyTheme,
   SelectGroupTitleTheme,
   type SelectItem,
   SelectItemTheme,
   SelectListTheme,
   SelectRootTheme,
+  SelectSearchClearTheme,
+  SelectSearchIconTheme,
+  SelectSearchInputTheme,
   SelectSearchTheme,
-  SelectStatusTheme,
 } from "@kommo-crm/crm-react-ui-kit/Select";
 
 const groups = [
@@ -360,12 +372,13 @@ function App() {
 
       <Select.List theme={SelectListTheme}>
         <Select.Search theme={SelectSearchTheme}>
-          <Select.SearchIcon />
+          <Select.SearchIcon theme={SelectSearchIconTheme} />
           <Select.SearchInput
+            theme={SelectSearchInputTheme}
             aria-label="${i18n.t('Search')}"
             placeholder="${i18n.t('Search')}"
           />
-          <Select.SearchClear />
+          <Select.SearchClear theme={SelectSearchClearTheme} />
         </Select.Search>
         <Select.Options>
           {groups.map(({ title, items }) => (
@@ -383,7 +396,7 @@ function App() {
             </Select.Group>
           ))}
         </Select.Options>
-        <Select.Empty theme={SelectStatusTheme}>${i18n.t('No options found')}</Select.Empty>
+        <Select.Empty theme={SelectEmptyTheme}>${i18n.t('No options found')}</Select.Empty>
       </Select.List>
     </Select>
   );
@@ -450,13 +463,6 @@ const optionProps: Prop[] = [
     "Native tooltip. With the default content, it uses the item's title or text.",
   ],
   className,
-];
-
-const statusTheme: Prop = [
-  'theme',
-  'SelectStatusThemeType',
-  'Theme for the status row. Use `SelectStatusTheme`.',
-  'required',
 ];
 
 export const getSelectPropsDocs = () =>
@@ -756,6 +762,12 @@ export const getSelectPropsDocs = () =>
     ]),
     propsTable('`Select.SearchInput`', [
       [
+        'theme',
+        'SelectSearchInputThemeType',
+        'Theme for the search input. Use `SelectSearchInputTheme`.',
+        'required',
+      ],
+      [
         'aria-label',
         'string',
         'Accessible name for the search input when it has no visible label.',
@@ -767,6 +779,12 @@ export const getSelectPropsDocs = () =>
     ]),
     propsTable('`Select.SearchIcon`', [
       [
+        'theme',
+        'SelectSearchIconThemeType',
+        'Theme for the icon. Use `SelectSearchIconTheme`.',
+        'required',
+      ],
+      [
         'children',
         'ReactNode',
         'Custom icon in place of the default magnifier.',
@@ -775,6 +793,12 @@ export const getSelectPropsDocs = () =>
       ['ref', 'Ref<HTMLSpanElement>', 'Ref to the rendered DOM element.'],
     ]),
     propsTable('`Select.SearchClear`', [
+      [
+        'theme',
+        'SelectSearchClearThemeType',
+        'Theme for the clear button. Use `SelectSearchClearTheme`.',
+        'required',
+      ],
       ['children', 'ReactNode', 'Custom icon in place of the default cross.'],
       [
         'onClick',
@@ -800,7 +824,12 @@ export const getSelectPropsDocs = () =>
       ['ref', 'Ref<HTMLDivElement>', 'Ref to the rendered DOM element.'],
     ]),
     propsTable('`Select.Error`', [
-      statusTheme,
+      [
+        'theme',
+        'SelectErrorThemeType',
+        'Theme for the error row. Use `SelectErrorTheme`.',
+        'required',
+      ],
       [
         'children',
         'ReactNode',
@@ -811,7 +840,12 @@ export const getSelectPropsDocs = () =>
       ['ref', 'Ref<HTMLDivElement>', 'Ref to the rendered DOM element.'],
     ]),
     propsTable('`Select.Empty`', [
-      statusTheme,
+      [
+        'theme',
+        'SelectEmptyThemeType',
+        'Theme for the row. Use `SelectEmptyTheme`.',
+        'required',
+      ],
       [
         'children',
         'ReactNode',
@@ -822,7 +856,12 @@ export const getSelectPropsDocs = () =>
       ['ref', 'Ref<HTMLDivElement>', 'Ref to the rendered DOM element.'],
     ]),
     propsTable('`Select.LoadingMore`', [
-      statusTheme,
+      [
+        'theme',
+        'SelectLoadingMoreThemeType',
+        'Theme for the row. Use `SelectLoadingMoreTheme`.',
+        'required',
+      ],
       [
         'children',
         'ReactNode',
@@ -1083,20 +1122,21 @@ const SearchExample = ({
             onChange={(next) => setQuery(next)}
             {...searchProps}
           >
-            <Select.SearchIcon>
+            <Select.SearchIcon theme={SelectSearchIconTheme}>
               {state === 'Custom icons' ? <SettingsIcon /> : undefined}
             </Select.SearchIcon>
             <Select.SearchInput
+              theme={SelectSearchInputTheme}
               aria-label={t('Search')}
               placeholder={t('Search')}
             />
-            <Select.SearchClear>
+            <Select.SearchClear theme={SelectSearchClearTheme}>
               {state === 'Custom icons' ? <CloseIcon /> : undefined}
             </Select.SearchClear>
           </Select.Search>
           <Select.Loading isLoading={state === 'Loading'} />
           {state === 'Error' && (
-            <Select.Error theme={SelectStatusTheme}>
+            <Select.Error theme={SelectErrorTheme}>
               <Text theme={TextInheritColorTheme} size="l" isEllipsis>
                 {t("Couldn't load data.")}
               </Text>
@@ -1130,10 +1170,10 @@ const SearchExample = ({
               />
             ))}
             {state === 'Loading more' && (
-              <Select.LoadingMore theme={SelectStatusTheme} />
+              <Select.LoadingMore theme={SelectLoadingMoreTheme} />
             )}
           </Select.Options>
-          <Select.Empty theme={SelectStatusTheme}>
+          <Select.Empty theme={SelectEmptyTheme}>
             <Text theme={TextPrimaryTheme} size="l" isEllipsis>
               {t('No options found')}
             </Text>
@@ -1352,12 +1392,13 @@ const GroupsExample = ({
         <Select.List theme={SelectListTheme}>
           {hasSearch && (
             <Select.Search theme={SelectSearchTheme}>
-              <Select.SearchIcon />
+              <Select.SearchIcon theme={SelectSearchIconTheme} />
               <Select.SearchInput
+                theme={SelectSearchInputTheme}
                 aria-label={t('Search')}
                 placeholder={t('Search')}
               />
-              <Select.SearchClear />
+              <Select.SearchClear theme={SelectSearchClearTheme} />
             </Select.Search>
           )}
           <Select.Options stickyTitles={stickyTitles}>
@@ -1397,7 +1438,7 @@ const GroupsExample = ({
               </Select.Group>
             ))}
           </Select.Options>
-          <Select.Empty theme={SelectStatusTheme}>
+          <Select.Empty theme={SelectEmptyTheme}>
             <Text theme={TextPrimaryTheme} size="l" isEllipsis>
               {t('No options found')}
             </Text>

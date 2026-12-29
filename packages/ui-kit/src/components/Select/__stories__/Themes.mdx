@@ -6,7 +6,13 @@ import {
   SelectItemTheme,
   SelectGroupTitleTheme,
   SelectSearchTheme,
-  SelectStatusTheme,
+  SelectSearchIconTheme,
+  SelectSearchInputTheme,
+  SelectSearchClearTheme,
+  SelectEmptyValueItemTheme,
+  SelectEmptyTheme,
+  SelectErrorTheme,
+  SelectLoadingMoreTheme,
   SelectListTheme,
   SelectButtonLightTheme,
   SelectButtonDarkTheme,
@@ -81,10 +87,61 @@ import { SelectSearchTheme } from '@kommo-crm/crm-react-ui-kit/Select';
 
 <ThemeVisualization theme={SelectSearchTheme} of={SelectStories.Search} />
 
-## SelectStatusTheme
+## SelectSearchIconTheme
 
 ```jsx
-import { SelectStatusTheme } from '@kommo-crm/crm-react-ui-kit/Select';
+import { SelectSearchIconTheme } from '@kommo-crm/crm-react-ui-kit/Select';
 ```
 
-<ThemeVisualization theme={SelectStatusTheme} of={SelectStories.SearchStates} />
+<ThemeVisualization theme={SelectSearchIconTheme} />
+
+## SelectSearchInputTheme
+
+```jsx
+import { SelectSearchInputTheme } from '@kommo-crm/crm-react-ui-kit/Select';
+```
+
+<ThemeVisualization theme={SelectSearchInputTheme} />
+
+## SelectSearchClearTheme
+
+```jsx
+import { SelectSearchClearTheme } from '@kommo-crm/crm-react-ui-kit/Select';
+```
+
+<ThemeVisualization theme={SelectSearchClearTheme} />
+
+## SelectEmptyValueItemTheme
+
+```jsx
+import { SelectEmptyValueItemTheme } from '@kommo-crm/crm-react-ui-kit/Select';
+```
+
+<ThemeVisualization
+  theme={SelectEmptyValueItemTheme}
+  of={SelectStories.EmptyValueOption}
+/>
+
+## SelectEmptyTheme
+
+```jsx
+import { SelectEmptyTheme } from '@kommo-crm/crm-react-ui-kit/Select';
+```
+
+<ThemeVisualization theme={SelectEmptyTheme} of={SelectStories.SearchStates} />
+
+## SelectErrorTheme
+
+```jsx
+import { SelectErrorTheme } from '@kommo-crm/crm-react-ui-kit/Select';
+```
+
+<ThemeVisualization theme={SelectErrorTheme} />
+
+## SelectLoadingMoreTheme
+
+```jsx
+import { SelectLoadingMoreTheme } from '@kommo-crm/crm-react-ui-kit/Select';
+```
+
+<ThemeVisualization theme={SelectLoadingMoreTheme} />

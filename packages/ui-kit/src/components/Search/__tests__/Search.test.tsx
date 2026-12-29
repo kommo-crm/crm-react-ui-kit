@@ -5,7 +5,14 @@ import userEvent from '@testing-library/user-event';
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 import { noop } from '@ui-kit/utils';
 
-import { Search, SearchPrimaryTheme, type SearchProps } from '..';
+import {
+  Search,
+  SearchPrimaryTheme,
+  type SearchProps,
+  SearchIconTheme,
+  SearchInputTheme,
+  SearchClearTheme,
+} from '..';
 
 import '@testing-library/jest-dom';
 
@@ -14,9 +21,13 @@ const renderSearch = (props: Partial<SearchProps> = {}) => {
 
   render(
     <Search theme={SearchPrimaryTheme} onChange={handleChange} {...props}>
-      <Search.Icon />
-      <Search.Input placeholder="Search" aria-label="Search contacts" />
-      <Search.Clear />
+      <Search.Icon theme={SearchIconTheme} />
+      <Search.Input
+        theme={SearchInputTheme}
+        placeholder="Search"
+        aria-label="Search contacts"
+      />
+      <Search.Clear theme={SearchClearTheme} />
     </Search>
   );
 
@@ -37,6 +48,19 @@ const SearchWrapper = ({ children }: { children: ReactNode }) => (
   </Search>
 );
 
+/**
+ * Text of the style that a theme class sets on the element.
+ */
+const getThemeStyles = (element: HTMLElement) =>
+  Array.from(document.head.querySelectorAll('style'))
+    .map((style) => style.textContent ?? '')
+    .filter((content) =>
+      Array.from(element.classList).some((className) =>
+        content.startsWith(`.${className} {`)
+      )
+    )
+    .join('');
+
 describe('Search', () => {
   it('should be defined', () => {
     expect(Search).toBeDefined();
@@ -48,28 +72,79 @@ describe('Search', () => {
   itFollowsComponentContract({
     component: Search,
     displayName: 'Search',
-    props: { theme: SearchPrimaryTheme, children: <Search.Input /> },
+    props: {
+      theme: SearchPrimaryTheme,
+      children: <Search.Input theme={SearchInputTheme} />,
+    },
   });
 
   itFollowsComponentContract({
     component: Search.Icon,
     displayName: 'Search.Icon',
-    props: {},
+    props: { theme: SearchIconTheme },
     wrapper: SearchWrapper,
   });
 
   itFollowsComponentContract({
     component: Search.Input,
     displayName: 'Search.Input',
-    props: {},
+    props: { theme: SearchInputTheme },
     wrapper: SearchWrapper,
   });
 
   itFollowsComponentContract({
     component: Search.Clear,
     displayName: 'Search.Clear',
-    props: {},
+    props: { theme: SearchClearTheme },
     wrapper: SearchWrapper,
+  });
+
+  it.each([
+    [
+      'Search',
+      <Search
+        key="part"
+        data-testid="part"
+        theme={{ ...SearchPrimaryTheme, '--crm-ui-kit-search-height': '1px' }}
+      >
+        <Search.Input theme={SearchInputTheme} />
+      </Search>,
+      '--crm-ui-kit-search-height: 1px;',
+    ],
+    [
+      'Search.Icon',
+      <Search.Icon
+        key="part"
+        data-testid="part"
+        theme={{ ...SearchIconTheme, '--crm-ui-kit-search-icon-size': '1px' }}
+      />,
+      '--crm-ui-kit-search-icon-size: 1px;',
+    ],
+    [
+      'Search.Input',
+      <Search.Input
+        key="part"
+        data-testid="part"
+        theme={{
+          ...SearchInputTheme,
+          '--crm-ui-kit-search-input-font-size': '1px',
+        }}
+      />,
+      '--crm-ui-kit-search-input-font-size: 1px;',
+    ],
+    [
+      'Search.Clear',
+      <Search.Clear
+        key="part"
+        data-testid="part"
+        theme={{ ...SearchClearTheme, '--crm-ui-kit-search-clear-size': '1px' }}
+      />,
+      '--crm-ui-kit-search-clear-size: 1px;',
+    ],
+  ])('should set the theme of %s on its element', (_, part, style) => {
+    render(part, { wrapper: SearchWrapper });
+
+    expect(getThemeStyles(screen.getByTestId('part'))).toContain(style);
   });
 
   it('should call onChange on typing and keep the typed query in uncontrolled mode', async () => {
@@ -89,6 +164,7 @@ describe('Search', () => {
         inputAriaProps={{ 'role': 'combobox', 'aria-autocomplete': 'list' }}
       >
         <Search.Input
+          theme={SearchInputTheme}
           role="searchbox"
           aria-autocomplete="none"
           aria-label="Search contacts"
@@ -138,7 +214,7 @@ describe('Search', () => {
     const handleChange = jest.fn();
     const renderWith = (props: Partial<SearchProps>) => (
       <Search theme={SearchPrimaryTheme} onChange={handleChange} {...props}>
-        <Search.Input aria-label="Search contacts" />
+        <Search.Input theme={SearchInputTheme} aria-label="Search contacts" />
       </Search>
     );
 
@@ -158,7 +234,7 @@ describe('Search', () => {
     const handleChange = jest.fn();
     const renderWith = (props: Partial<SearchProps>) => (
       <Search theme={SearchPrimaryTheme} onChange={handleChange} {...props}>
-        <Search.Input aria-label="Search contacts" />
+        <Search.Input theme={SearchInputTheme} aria-label="Search contacts" />
       </Search>
     );
 
@@ -187,8 +263,8 @@ describe('Search', () => {
           value={query}
           onChange={handleChange}
         >
-          <Search.Input aria-label="Search contacts" />
-          <Search.Clear />
+          <Search.Input theme={SearchInputTheme} aria-label="Search contacts" />
+          <Search.Clear theme={SearchClearTheme} />
         </Search>
       );
     };
@@ -262,8 +338,12 @@ describe('Search', () => {
         defaultValue="euro"
         onChange={handleChange}
       >
-        <Search.Input aria-label="Search contacts" />
-        <Search.Clear onClick={handleClick} onMouseDown={handleMouseDown} />
+        <Search.Input theme={SearchInputTheme} aria-label="Search contacts" />
+        <Search.Clear
+          theme={SearchClearTheme}
+          onClick={handleClick}
+          onMouseDown={handleMouseDown}
+        />
       </Search>
     );
 
@@ -284,8 +364,11 @@ describe('Search', () => {
         defaultValue="euro"
         onChange={handleChange}
       >
-        <Search.Input aria-label="Search contacts" />
-        <Search.Clear onClick={(event) => event.preventDefault()} />
+        <Search.Input theme={SearchInputTheme} aria-label="Search contacts" />
+        <Search.Clear
+          theme={SearchClearTheme}
+          onClick={(event) => event.preventDefault()}
+        />
       </Search>
     );
 
@@ -298,7 +381,7 @@ describe('Search', () => {
   it('should turn autocomplete off by default and let the consumer turn it on', () => {
     const { rerender } = render(
       <Search theme={SearchPrimaryTheme}>
-        <Search.Input aria-label="Search contacts" />
+        <Search.Input theme={SearchInputTheme} aria-label="Search contacts" />
       </Search>
     );
 
@@ -307,7 +390,11 @@ describe('Search', () => {
 
     rerender(
       <Search theme={SearchPrimaryTheme}>
-        <Search.Input aria-label="Search contacts" autoComplete="on" />
+        <Search.Input
+          theme={SearchInputTheme}
+          aria-label="Search contacts"
+          autoComplete="on"
+        />
       </Search>
     );
 
@@ -320,6 +407,7 @@ describe('Search', () => {
     render(
       <Search theme={SearchPrimaryTheme}>
         <Search.Input
+          theme={SearchInputTheme}
           aria-label="Search contacts"
           name="contacts"
           maxLength={3}
@@ -338,9 +426,9 @@ describe('Search', () => {
   it('should render the kit icons by default and replace them with children', () => {
     const { rerender } = render(
       <Search theme={SearchPrimaryTheme} defaultValue="euro">
-        <Search.Icon data-testid="icon" />
-        <Search.Input aria-label="Search contacts" />
-        <Search.Clear data-testid="clear" />
+        <Search.Icon theme={SearchIconTheme} data-testid="icon" />
+        <Search.Input theme={SearchInputTheme} aria-label="Search contacts" />
+        <Search.Clear theme={SearchClearTheme} data-testid="clear" />
       </Search>
     );
 
@@ -352,11 +440,11 @@ describe('Search', () => {
 
     rerender(
       <Search theme={SearchPrimaryTheme} defaultValue="euro">
-        <Search.Icon data-testid="icon">
+        <Search.Icon theme={SearchIconTheme} data-testid="icon">
           <i data-testid="own-icon" />
         </Search.Icon>
-        <Search.Input aria-label="Search contacts" />
-        <Search.Clear data-testid="clear">
+        <Search.Input theme={SearchInputTheme} aria-label="Search contacts" />
+        <Search.Clear theme={SearchClearTheme} data-testid="clear">
           <i data-testid="own-clear" />
         </Search.Clear>
       </Search>
@@ -373,8 +461,8 @@ describe('Search', () => {
   });
 
   it.each([
-    ['Search.Input', <Search.Input key="input" />],
-    ['Search.Clear', <Search.Clear key="clear" />],
+    ['Search.Input', <Search.Input theme={SearchInputTheme} key="input" />],
+    ['Search.Clear', <Search.Clear theme={SearchClearTheme} key="clear" />],
   ])(
     'should throw a context error when %s is used outside Search',
     (name, part) => {

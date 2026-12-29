@@ -28,10 +28,12 @@ import {
   SelectListTheme,
   SelectRootTheme,
   SelectSearchTheme,
-  SelectStatusTheme,
   type SelectItem,
   type SelectProps,
   type SelectStickyTitles,
+  SelectSearchInputTheme,
+  SelectEmptyTheme,
+  SelectErrorTheme,
 } from '..';
 
 interface TestGroup {
@@ -140,14 +142,17 @@ const GroupedSelect = ({
           theme={SelectSearchTheme}
           {...getSearchProps({ onSearch, searchDelay, filter })}
         >
-          <Select.SearchInput aria-label="Search" />
+          <Select.SearchInput
+            theme={SelectSearchInputTheme}
+            aria-label="Search"
+          />
         </Select.Search>
       )}
       {states}
       <Select.Options stickyTitles={stickyTitles} onLoadMore={onLoadMore}>
         {options}
       </Select.Options>
-      <Select.Empty theme={SelectStatusTheme}>No options found</Select.Empty>
+      <Select.Empty theme={SelectEmptyTheme}>No options found</Select.Empty>
     </Select.List>
   </Select>
 );
@@ -944,7 +949,7 @@ describe('Select.Group', () => {
     ['loading', <Select.Loading key="loading" isLoading />],
     [
       'error',
-      <Select.Error key="error" theme={SelectStatusTheme}>
+      <Select.Error key="error" theme={SelectErrorTheme}>
         Error
       </Select.Error>,
     ],

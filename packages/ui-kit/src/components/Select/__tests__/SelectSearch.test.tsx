@@ -19,6 +19,9 @@ import {
   SelectItemTheme,
   SelectListTheme,
   SelectSearchTheme,
+  SelectSearchIconTheme,
+  SelectSearchInputTheme,
+  SelectSearchClearTheme,
 } from '..';
 
 import { type SelectItem } from '../Select.types';
@@ -74,9 +77,13 @@ const renderItems = (items = CURRENCIES) => {
 };
 
 const renderField = () => [
-  <Select.SearchIcon key="icon" />,
-  <Select.SearchInput key="input" aria-label="Search currency" />,
-  <Select.SearchClear key="clear" />,
+  <Select.SearchIcon theme={SelectSearchIconTheme} key="icon" />,
+  <Select.SearchInput
+    theme={SelectSearchInputTheme}
+    key="input"
+    aria-label="Search currency"
+  />,
+  <Select.SearchClear theme={SelectSearchClearTheme} key="clear" />,
 ];
 
 interface SearchSelectProps {
@@ -148,13 +155,31 @@ const getOptionTexts = () => {
   return screen.queryAllByRole('option').map((option) => option.textContent);
 };
 
+/**
+ * Text of the style that a theme class sets on the element.
+ */
+const getThemeStyles = (element: HTMLElement) =>
+  Array.from(document.head.querySelectorAll('style'))
+    .map((style) => style.textContent ?? '')
+    .filter((content) =>
+      Array.from(element.classList).some((className) =>
+        content.startsWith(`.${className} {`)
+      )
+    )
+    .join('');
+
 describe('Select.Search', () => {
   itFollowsComponentContract({
     component: Select.Search,
     displayName: 'Select.Search',
     props: {
       theme: SelectSearchTheme,
-      children: <Select.SearchInput aria-label="Search currency" />,
+      children: (
+        <Select.SearchInput
+          theme={SelectSearchInputTheme}
+          aria-label="Search currency"
+        />
+      ),
     },
     wrapper: InContent,
   });
@@ -170,21 +195,21 @@ describe('Select.Search', () => {
   itFollowsComponentContract({
     component: Select.SearchIcon,
     displayName: 'Select.SearchIcon',
-    props: {},
+    props: { theme: SelectSearchIconTheme },
     wrapper: InSearch,
   });
 
   itFollowsComponentContract({
     component: Select.SearchInput,
     displayName: 'Select.SearchInput',
-    props: {},
+    props: { theme: SelectSearchInputTheme },
     wrapper: InSearch,
   });
 
   itFollowsComponentContract({
     component: Select.SearchClear,
     displayName: 'Select.SearchClear',
-    props: {},
+    props: { theme: SelectSearchClearTheme },
     wrapper: InSearch,
   });
 
@@ -193,7 +218,7 @@ describe('Select.Search', () => {
     displayName: 'Select.EmptyValueItem',
     props: {
       item: { value: 0, option: 'Not selected' },
-      theme: SelectItemTheme,
+      theme: SelectEmptyValueItemTheme,
     },
     wrapper: ({ children }) => <SearchSelect options={children} />,
   });
@@ -685,6 +710,38 @@ describe('Select.Search', () => {
       }
     );
 
+    it('should have its own theme and the states of an option', async () => {
+      const user = setupUser();
+      const theme = {
+        ...SelectEmptyValueItemTheme,
+        '--crm-ui-kit-select-empty-value-item-color': 'rgb(1, 2, 3)',
+      };
+
+      render(
+        <SearchSelect
+          value={empty}
+          options={[
+            <Select.EmptyValueItem key="empty" item={empty} theme={theme} />,
+            options[1],
+          ]}
+        />
+      );
+
+      const row = screen.getByRole('option', { name: empty.option });
+      const styles = getThemeStyles(row);
+
+      expect(styles).toContain(
+        '--crm-ui-kit-select-empty-value-item-color: rgb(1, 2, 3);'
+      );
+      expect(styles).not.toContain('--crm-ui-kit-select-item-');
+      expect(row).toHaveClass('selected', 'hovered');
+
+      await user.keyboard('{ArrowDown}');
+
+      expect(row).toHaveClass('selected');
+      expect(row).not.toHaveClass('hovered');
+    });
+
     it('should restore the selectable empty value when the query clears', async () => {
       const user = setupUser();
       const onChange = jest.fn();
@@ -1022,11 +1079,17 @@ describe('Select.Search twice in a list box', () => {
           {...firstSearchProps}
           {...(firstQuery === undefined ? {} : { value: firstQuery })}
         >
-          <Select.SearchInput aria-label="First" />
+          <Select.SearchInput
+            theme={SelectSearchInputTheme}
+            aria-label="First"
+          />
         </Select.Search>
         {isSecondShown && (
           <Select.Search theme={SelectSearchTheme}>
-            <Select.SearchInput aria-label="Second" />
+            <Select.SearchInput
+              theme={SelectSearchInputTheme}
+              aria-label="Second"
+            />
           </Select.Search>
         )}
         <>

@@ -1,9 +1,14 @@
 import React, { forwardRef } from 'react';
 
-import { SelectStatusTheme } from '@ui-kit/components/Select/components/Status';
-import { SelectEmpty } from '@ui-kit/components/Select/components/Empty';
+import {
+  SelectEmpty,
+  SelectEmptyTheme,
+} from '@ui-kit/components/Select/components/Empty';
 import { SelectLoading } from '@ui-kit/components/Select/components/Loading';
-import { SelectLoadingMore } from '@ui-kit/components/Select/components/LoadingMore';
+import {
+  SelectLoadingMore,
+  SelectLoadingMoreTheme,
+} from '@ui-kit/components/Select/components/LoadingMore';
 import { type SelectEmptyProps } from '@ui-kit/components/Select/components/Empty/Empty.props';
 import { type SelectLoadingProps } from '@ui-kit/components/Select/components/Loading/Loading.props';
 import { type SelectLoadingMoreProps } from '@ui-kit/components/Select/components/LoadingMore/LoadingMore.props';
@@ -36,14 +41,14 @@ export const Loading = forwardRef<HTMLDivElement, LoadingProps>(
 Loading.displayName = 'CheckboxesDropdown.Loading';
 
 export const Empty = forwardRef<HTMLDivElement, EmptyProps>((props, ref) => (
-  <SelectEmpty {...props} ref={ref} theme={SelectStatusTheme} />
+  <SelectEmpty {...props} ref={ref} theme={SelectEmptyTheme} />
 ));
 
 Empty.displayName = 'CheckboxesDropdown.Empty';
 
 export const LoadingMore = forwardRef<HTMLDivElement, LoadingMoreProps>(
   (props, ref) => (
-    <SelectLoadingMore {...props} ref={ref} theme={SelectStatusTheme} />
+    <SelectLoadingMore {...props} ref={ref} theme={SelectLoadingMoreTheme} />
   )
 );
 

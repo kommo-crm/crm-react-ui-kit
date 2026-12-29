@@ -2,6 +2,9 @@ import React, { forwardRef } from 'react';
 
 import {
   Search as KitSearch,
+  SearchClearTheme,
+  SearchIconTheme,
+  SearchInputTheme,
   SearchPrimaryTheme,
   type SearchClearProps,
   type SearchFilterProps,
@@ -30,20 +33,29 @@ export const Search = forwardRef<HTMLDivElement, SearchProps>((props, ref) => (
 
 Search.displayName = 'CheckboxesDropdown.Search';
 
-export const SearchIcon = forwardRef<HTMLSpanElement, SearchIconProps>(
-  (props, ref) => <KitSearch.Icon {...props} ref={ref} />
-);
+export const SearchIcon = forwardRef<
+  HTMLSpanElement,
+  Omit<SearchIconProps, 'theme'>
+>((props, ref) => (
+  <KitSearch.Icon {...props} ref={ref} theme={SearchIconTheme} />
+));
 
 SearchIcon.displayName = 'CheckboxesDropdown.SearchIcon';
 
-export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
-  (props, ref) => <KitSearch.Input {...props} ref={ref} />
-);
+export const SearchInput = forwardRef<
+  HTMLInputElement,
+  Omit<SearchInputProps, 'theme'>
+>((props, ref) => (
+  <KitSearch.Input {...props} ref={ref} theme={SearchInputTheme} />
+));
 
 SearchInput.displayName = 'CheckboxesDropdown.SearchInput';
 
-export const SearchClear = forwardRef<HTMLButtonElement, SearchClearProps>(
-  (props, ref) => <KitSearch.Clear {...props} ref={ref} />
-);
+export const SearchClear = forwardRef<
+  HTMLButtonElement,
+  Omit<SearchClearProps, 'theme'>
+>((props, ref) => (
+  <KitSearch.Clear {...props} ref={ref} theme={SearchClearTheme} />
+));
 
 SearchClear.displayName = 'CheckboxesDropdown.SearchClear';

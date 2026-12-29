@@ -1,12 +1,15 @@
 import React, { forwardRef, useMemo, type ChangeEvent } from 'react';
 import cx from 'classnames';
 
+import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
+
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { useSearchContext } from '../../Search.context';
 import { SEARCH_DISPLAY_NAMES } from '../../Search.constants';
 
 import { type InputProps } from './Input.props';
+import { type SearchInputThemeType } from './Input.themes';
 
 import s from './SearchInput.module.css';
 
@@ -15,7 +18,9 @@ type El = HTMLInputElement;
 const DISPLAY_NAME = SEARCH_DISPLAY_NAMES.input;
 
 export const Input = forwardRef<El, InputProps>((props, ref) => {
-  const { className, ...rest } = props;
+  const { className, theme, ...rest } = props;
+
+  const themeClassName = useThemeClassName<SearchInputThemeType>(theme);
 
   const { query, changeQuery, inputRef, inputAriaProps } =
     useSearchContext(DISPLAY_NAME);
@@ -29,7 +34,7 @@ export const Input = forwardRef<El, InputProps>((props, ref) => {
   return (
     <input
       ref={refs}
-      className={cx(s.search_input, className)}
+      className={cx(s.search_input, themeClassName, className)}
       autoComplete="off"
       {...rest}
       {...inputAriaProps}

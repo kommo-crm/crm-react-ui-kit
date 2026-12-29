@@ -1,3 +1,39 @@
 .empty_value_item {
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  padding: var(--crm-ui-kit-select-empty-value-item-padding);
+  margin: var(--crm-ui-kit-select-empty-value-item-margin);
+  box-sizing: border-box;
+
+  cursor: pointer;
+  list-style-type: none;
+
+  font-size: var(--crm-ui-kit-select-empty-value-item-font-size);
+  font-weight: var(--crm-ui-kit-select-empty-value-item-font-weight);
   color: var(--crm-ui-kit-select-empty-value-item-color);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  word-wrap: normal;
+
+  &:hover {
+    background-color: var(
+      --crm-ui-kit-select-empty-value-item-hover-background-color
+    );
+  }
+}
+
+.selected {
+  background: var(--crm-ui-kit-select-empty-value-item-selected-background);
+
+  background-color: var(
+    --crm-ui-kit-select-empty-value-item-selected-background-color
+  );
+}
+
+.hovered {
+  background-color: var(
+    --crm-ui-kit-select-empty-value-item-hovered-background-color
+  );
 }
