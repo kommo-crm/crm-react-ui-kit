@@ -153,7 +153,7 @@ The dropdown is controlled when `value` is passed and the open state when `isOpe
 
 ## Theming
 
-One theme on the root, `CheckboxesDropdownPrimaryTheme`. The panel rendered into a `container` gets the class of the theme too. The checkboxes take a theme of the kit `Checkbox`; the search field and the state rows use the themes of `Select`.
+One theme on the root, `CheckboxesDropdownPrimaryTheme`. The panel rendered into a `container` gets the class of the theme too. The checkboxes take a theme of the kit `Checkbox`; the search field and the state rows use the themes of `Select`. The panel has `z-index: 1000`: to show it over a higher layer, change `list-z-index` in the theme.
 
 | Variable `--crm-ui-kit-checkboxes-dropdown-…`       | Applies to                           |
 | --------------------------------------------------- | ------------------------------------ |
