@@ -1,3 +1,5 @@
+import { type DropdownListThemeType } from '@ui-kit/components/DropdownList';
+
 type KeyType<T extends string> = {
   [K in T]: string;
 };
@@ -92,4 +94,32 @@ export const CheckboxesDropdownPrimaryTheme: CheckboxesDropdownThemeType = {
     'var(--crm-ui-kit-palette-background-primary)',
   '--crm-ui-kit-checkboxes-dropdown-select-all-item-color':
     'var(--crm-ui-kit-palette-text-secondary-light)',
+};
+
+/**
+ * Theme of the inner `DropdownList` panel: it reads only its own variables, so
+ * they get the values of the dropdown theme.
+ */
+export const CheckboxesDropdownListTheme: DropdownListThemeType = {
+  '--crm-ui-kit-list-top': '0px',
+  '--crm-ui-kit-list-left': '0px',
+  '--crm-ui-kit-list-width':
+    'calc(100% - 2 * var(--crm-ui-kit-checkboxes-dropdown-list-border-width))',
+  '--crm-ui-kit-list-max-height':
+    'calc(var(--crm-ui-kit-checkboxes-dropdown-list-max-height) - 2 * var(--crm-ui-kit-checkboxes-dropdown-list-border-width))',
+  '--crm-ui-kit-list-padding-right': '0px',
+  '--crm-ui-kit-list-margin-right': '0px',
+  '--crm-ui-kit-list-border-width':
+    'var(--crm-ui-kit-checkboxes-dropdown-list-border-width)',
+  '--crm-ui-kit-list-border-style': 'solid',
+  '--crm-ui-kit-list-border-color':
+    'var(--crm-ui-kit-checkboxes-dropdown-list-border-color)',
+  '--crm-ui-kit-list-border-radius':
+    'var(--crm-ui-kit-checkboxes-dropdown-list-border-radius)',
+  '--crm-ui-kit-list-background-color':
+    'var(--crm-ui-kit-checkboxes-dropdown-list-background-color)',
+  '--crm-ui-kit-list-color': 'var(--crm-ui-kit-checkboxes-dropdown-item-color)',
+  '--crm-ui-kit-list-outline': 'none',
+  '--crm-ui-kit-list-z-index':
+    'var(--crm-ui-kit-checkboxes-dropdown-list-z-index)',
 };
