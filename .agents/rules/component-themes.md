@@ -17,7 +17,7 @@ Every part of a compound component with a look of its own takes its own required
 - **Internal parts.** What the kit draws and the consumer does not render, such as a check mark, takes its variables from the theme of the part that draws it.
 - **State of the root.** When a state of the root changes a part, the variable is in the theme of the part that changes: `card-title-disabled-color` is in `CardTitleTheme`.
 - **Another kit component as a part.** The part takes the theme type of that component. When one theme fits the part, export it under the name of yours: `SelectListTheme` for `Select.List`. When the consumer picks among the themes of a public component, they import them from it: `InputLightTheme` for `Suggest.Input`.
-- **Parts with the same look** share a theme: `Select.Empty` and `Select.Error` take `SelectStatusTheme`.
+- **Parts with the same look** still have a theme each: `SelectEmptyTheme` and `SelectErrorTheme`. The consumer can then change one part and leave the other.
 
 The theme of the root is `<Component>PrimaryTheme`. The theme of a part is `<Component><Part>Theme`, with the type `<Component><Part>ThemeType`, in `components/<Part>/<Part>.themes.ts`. The package exports both.
 
