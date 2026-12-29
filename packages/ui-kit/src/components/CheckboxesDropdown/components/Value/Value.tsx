@@ -57,20 +57,36 @@ export const Value = forwardRef<El, ValueProps>((props, ref) => {
   const isOpenedRef = useRef(isOpened);
 
   /**
+   * Flag, another element has the focus when the list closes, e.g. a click
+   * on it has closed the list.
+   */
+  const isFocusTaken = useRef(false);
+
+  /**
    * Layout effects run before the cleanups of passive effects, so the
-   * cleanup below reads the state of the update that runs it.
+   * cleanup below reads the state of the update that runs it. The focus is
+   * read while the closed list has just left the DOM: a focus trap around
+   * the dropdown moves the lost focus to itself later.
    */
   useLayoutEffect(() => {
+    const { activeElement, body } = document;
+
     isOpenedRef.current = isOpened;
+    isFocusTaken.current = activeElement !== null && activeElement !== body;
   }, [isOpened]);
 
   /**
    * Returns the focus to the button after the list closes, unless the focus
-   * has left the list for another element.
+   * has left the list for another element. The page stays in place: it can be
+   * scrolled away from the button while the list is open.
    */
   const returnFocus = useCallback(() => {
-    if (!isOpenedRef.current && !keepOutsideFocus.current) {
-      buttonRef.current?.focus();
+    if (
+      !isOpenedRef.current &&
+      !keepOutsideFocus.current &&
+      !isFocusTaken.current
+    ) {
+      buttonRef.current?.focus({ preventScroll: true });
     }
   }, [buttonRef, keepOutsideFocus]);
 

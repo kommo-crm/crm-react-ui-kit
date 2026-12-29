@@ -890,7 +890,7 @@ const meta = {
       context.parameters.layout === 'fullscreen' ? (
         <Story />
       ) : (
-        <div style={{ width: '100%', marginBottom: '200px' }}>
+        <div style={{ width: '100%', marginBottom: '240px' }}>
           <Story />
         </div>
       ),
@@ -1067,6 +1067,12 @@ const getCurrencies = (codes: string[]) => {
   return codes.map((value) => ({ value, option: names.of(value) ?? value }));
 };
 
+/**
+ * On the docs page the lists stay closed: an open one takes the focus and
+ * scrolls the page to itself.
+ */
+const isOpenOnMount = (viewMode: string) => viewMode !== 'docs';
+
 type SearchState =
   | 'Default'
   | 'Typing'
@@ -1077,7 +1083,10 @@ type SearchState =
   | 'Custom icons';
 
 interface ExampleProps
-  extends Pick<SelectProps, 'onChange' | 'isDisabled' | 'isInvalid'> {
+  extends Pick<
+    SelectProps,
+    'onChange' | 'isDisabled' | 'isInvalid' | 'isDefaultOpen'
+  > {
   items?: StringSelectItem[];
   state?: SearchState;
   initialQuery?: string;
@@ -1096,6 +1105,7 @@ const SearchExample = ({
   hasEmptyValue,
   width = 300,
   language,
+  isDefaultOpen = true,
   onSearch,
   onLoadMore,
   onRetry,
@@ -1110,7 +1120,11 @@ const SearchExample = ({
 
   return (
     <div style={{ width }}>
-      <Select {...rootProps} theme={SelectRootTheme} isDefaultOpen>
+      <Select
+        {...rootProps}
+        theme={SelectRootTheme}
+        isDefaultOpen={isDefaultOpen}
+      >
         <Select.Button theme={SelectButtonLightTheme}>
           <Select.Value placeholder={label} />
           <Select.Arrow theme={SelectArrowTheme} />
@@ -1242,7 +1256,9 @@ export const Search: SelectStory = {
       source: { code: SEARCH_USAGE, language: 'tsx' },
     },
   },
-  render: (props) => <SearchExample {...props} />,
+  render: (props, { viewMode }) => (
+    <SearchExample {...props} isDefaultOpen={isOpenOnMount(viewMode)} />
+  ),
 };
 
 const stateQueries: Partial<Record<SearchState, string>> = {
@@ -1333,7 +1349,10 @@ const getFieldGroups = (t: (key: string) => string) =>
   }));
 
 interface GroupsExampleProps
-  extends Pick<SelectProps, 'onChange' | 'isDisabled' | 'isInvalid'> {
+  extends Pick<
+    SelectProps,
+    'onChange' | 'isDisabled' | 'isInvalid' | 'isDefaultOpen'
+  > {
   /**
    * Titles that stay in view.
    */
@@ -1377,6 +1396,7 @@ const GroupsExample = ({
   hasTitleBadges = false,
   width = 300,
   language,
+  isDefaultOpen = true,
   ...rootProps
 }: GroupsExampleProps) => {
   const t = (key: string) => i18n.t(key, { lng: language });
@@ -1384,7 +1404,11 @@ const GroupsExample = ({
 
   return (
     <div style={{ width }}>
-      <Select {...rootProps} theme={SelectRootTheme} isDefaultOpen>
+      <Select
+        {...rootProps}
+        theme={SelectRootTheme}
+        isDefaultOpen={isDefaultOpen}
+      >
         <Select.Button theme={SelectButtonLightTheme}>
           <Select.Value placeholder={t('Field')} />
           <Select.Arrow theme={SelectArrowTheme} />
@@ -1453,14 +1477,15 @@ export const Groups: SelectStory = {
   parameters: {
     docs: {
       source: { code: GROUPS_USAGE, language: 'tsx' },
-      /**
-       * In its own frame the list opens below the button: the docs page mounts
-       * the story below the window, where the list has more room above.
-       */
-      story: { inline: false, height: '340px' },
     },
   },
-  render: (props) => <GroupsExample {...props} groupsCount={2} />,
+  render: (props, { viewMode }) => (
+    <GroupsExample
+      {...props}
+      groupsCount={2}
+      isDefaultOpen={isOpenOnMount(viewMode)}
+    />
+  ),
 };
 
 export const StickyGroupTitles: SelectStory = {

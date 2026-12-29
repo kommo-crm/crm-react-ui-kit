@@ -748,6 +748,40 @@ describe('CheckboxesDropdown', () => {
       }
     );
 
+    it('should leave the focus on another element when the list closes', () => {
+      const renderWithField = (isOpen: boolean) => (
+        <>
+          <input aria-label="Field" />
+          <Dropdown isOpen={isOpen} />
+        </>
+      );
+
+      const { rerender } = render(renderWithField(true));
+      const field = screen.getByRole('textbox', { name: 'Field' });
+
+      act(() => field.focus());
+      rerender(renderWithField(false));
+
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+      expect(field).toHaveFocus();
+    });
+
+    it('should return the focus to the button without a scroll of the page', async () => {
+      const user = setupUser();
+
+      render(<Dropdown />);
+
+      const button = getButton();
+      const focus = jest.spyOn(button, 'focus');
+
+      await user.click(button);
+      focus.mockClear();
+      await user.keyboard('{Escape}');
+
+      expect(button).toHaveFocus();
+      expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    });
+
     it('should toggle the highlighted option on Enter and close on Escape', async () => {
       const user = setupUser();
       const onChange = jest.fn();

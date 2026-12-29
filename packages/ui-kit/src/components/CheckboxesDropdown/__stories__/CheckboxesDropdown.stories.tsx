@@ -325,6 +325,17 @@ const meta = {
       source: { code: USAGE, language: 'jsx' },
     },
   },
+  decorators: [
+    /**
+     * Leaves room for the open list on the docs page: without it the example
+     * scrolls inside its frame.
+     */
+    (Story, { viewMode }) => (
+      <div style={{ marginBottom: viewMode === 'docs' ? '240px' : undefined }}>
+        <Story />
+      </div>
+    ),
+  ],
   component: CheckboxesDropdown,
   argTypes: {
     value: { control: false },
