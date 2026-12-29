@@ -12,6 +12,7 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./DataList": "./dist/components/DataList/index.js",
     "./InlineTabs": "./dist/components/InlineTabs/index.js",
     "./Tooltip": "./dist/components/Tooltip/index.js",
     "./PaywallModal": "./dist/components/PaywallModal/index.js",
@@ -64,6 +65,7 @@
     "./Ribbon": "./dist/components/Ribbon/index.js",
     "./Flex": "./dist/components/Flex/index.js",
     "./Skeleton": "./dist/components/Skeleton/index.js",
+    "./assets/DataList.css": "./dist/assets/DataList.css",
     "./assets/InlineTabs.css": "./dist/assets/InlineTabs.css",
     "./assets/DatePicker.css": "./dist/assets/DatePicker.css",
     "./assets/ColorPicker.css": "./dist/assets/ColorPicker.css",
@@ -103,6 +105,9 @@
   },
   "typesVersions": {
     "*": {
+      "DataList": [
+        "./dist/components/DataList/index.d.ts"
+      ],
       "InlineTabs": [
         "./dist/components/InlineTabs/index.d.ts"
       ],
