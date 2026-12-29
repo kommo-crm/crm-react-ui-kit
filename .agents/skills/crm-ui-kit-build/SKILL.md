@@ -93,7 +93,7 @@ Done when every "e2e" scenario has a test name next to it, and you have opened e
 
 `Default` shows the main use. Add a story only for a state that the controls cannot show. `Themes.mdx` shows each theme with `ThemeVisualization`. `K/ForkGroup/__stories__` has all three files.
 
-- Text on the screen goes through `i18n.t`.
+- Text on the screen goes through `i18n.t`. The key is the English text, added to every locale.
 - Storybook reads JSDoc at start: restart it after a change to the props.
 - `ArgTypes` is empty for a part that only wraps another component. Link to the props of that component instead.
 - The page describes the API. Advice on when to use the component belongs to the designers' guide.

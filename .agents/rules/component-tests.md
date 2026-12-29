@@ -31,4 +31,6 @@ A component comes with `<Name>.test.tsx`, `<Name>.e2e.test.tsx` and `<Name>.stor
 ## Stories
 
 - Make the `USAGE` snippet render the same result as the Default story and import from the public entry point.
-- Add a key for every label shown in a story to every locale of `packages/storybook/locales`.
+- Add every text a story shows, and the name of every story, to every locale of `packages/storybook/locales`. Reuse the key if the text is already there.
+- Make the key the English text itself: `'Travel date': 'Travel date'` in `en_US`, `'Travel date': 'Fecha del viaje'` in `es_ES`. The same goes for a long description of a prop. A made-up key such as `card-title-description` hides the text from the reader of the story, and without a translation the page shows the key. Such keys of `Button` and `ContextMenu` are not an example to follow.
+- Put the key in the section of its component, in the same place in all locales.
