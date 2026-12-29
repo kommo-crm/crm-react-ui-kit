@@ -22,12 +22,15 @@ Place `Select.Search` above `Select.Options` inside `Select.List`. In a plain li
 import {
   Select,
   SelectButtonLightTheme,
+  SelectEmptyTheme,
   SelectEmptyValueItemTheme,
   SelectItemTheme,
   SelectListTheme,
   SelectRootTheme,
+  SelectSearchClearTheme,
+  SelectSearchIconTheme,
+  SelectSearchInputTheme,
   SelectSearchTheme,
-  SelectStatusTheme,
 } from '@kommo-crm/crm-react-ui-kit/Select';
 
 <Select theme={SelectRootTheme}>
@@ -36,9 +39,13 @@ import {
   </Select.Button>
   <Select.List theme={SelectListTheme}>
     <Select.Search theme={SelectSearchTheme}>
-      <Select.SearchIcon />
-      <Select.SearchInput aria-label="Search bots" placeholder="Search" />
-      <Select.SearchClear />
+      <Select.SearchIcon theme={SelectSearchIconTheme} />
+      <Select.SearchInput
+        theme={SelectSearchInputTheme}
+        aria-label="Search bots"
+        placeholder="Search"
+      />
+      <Select.SearchClear theme={SelectSearchClearTheme} />
     </Select.Search>
     <Select.Options>
       <Select.EmptyValueItem
@@ -49,7 +56,7 @@ import {
         <Select.Item key={item.value} item={item} theme={SelectItemTheme} />
       ))}
     </Select.Options>
-    <Select.Empty theme={SelectStatusTheme}>No options found</Select.Empty>
+    <Select.Empty theme={SelectEmptyTheme}>No options found</Select.Empty>
   </Select.List>
 </Select>;
 ```
@@ -69,12 +76,15 @@ const filter = useCallback(
 
 const field = (
   <Select.Search theme={SelectSearchTheme} filter={filter}>
-    <Select.SearchInput aria-label="Search bots" />
+    <Select.SearchInput
+      theme={SelectSearchInputTheme}
+      aria-label="Search bots"
+    />
   </Select.Search>
 );
 ```
 
-Place `Select.EmptyValueItem` directly inside `Select.Options` to offer a selectable empty value. It accepts the same item and children as `Select.Item` and takes `SelectEmptyValueItemTheme`, which makes its text grey. A non-empty query hides it at once, with `filter={null}` too. `Select.Empty` displays a message when there are zero visible options. It counts the options of `Select.Options`: without `Select.Options` in the list box it shows nothing.
+Place `Select.EmptyValueItem` directly inside `Select.Options` to offer a selectable empty value. It accepts the same item and children as `Select.Item` and takes a theme of its own, `SelectEmptyValueItemTheme`, which makes its text grey: a change of `SelectItemTheme` does not reach it. A non-empty query hides it at once, with `filter={null}` too. `Select.Empty` displays a message when there are zero visible options. It counts the options of `Select.Options`: without `Select.Options` in the list box it shows nothing.
 
 ## Groups of options
 

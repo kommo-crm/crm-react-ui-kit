@@ -31,8 +31,13 @@ import {
   SelectItemTheme,
   SelectListTheme,
   SelectRootTheme,
-  SelectStatusTheme,
   SelectSearchTheme,
+  SelectSearchIconTheme,
+  SelectSearchInputTheme,
+  SelectSearchClearTheme,
+  SelectEmptyTheme,
+  SelectErrorTheme,
+  SelectLoadingMoreTheme,
 } from '..';
 import { type SelectFilter, type SelectItem } from '../Select.types';
 
@@ -104,13 +109,18 @@ interface TestSelectProps {
 }
 
 const FIELD = [
-  <Select.SearchIcon key="icon" />,
-  <Select.SearchInput key="input" placeholder="Search" aria-label="Search" />,
-  <Select.SearchClear key="clear" />,
+  <Select.SearchIcon theme={SelectSearchIconTheme} key="icon" />,
+  <Select.SearchInput
+    theme={SelectSearchInputTheme}
+    key="input"
+    placeholder="Search"
+    aria-label="Search"
+  />,
+  <Select.SearchClear theme={SelectSearchClearTheme} key="clear" />,
 ];
 
 const EMPTY = (
-  <Select.Empty theme={SelectStatusTheme}>
+  <Select.Empty theme={SelectEmptyTheme}>
     <Text theme={TextPrimaryTheme} size="l" isEllipsis>
       No options found
     </Text>
@@ -221,7 +231,7 @@ const LoadMoreSelect = () => {
 };
 
 const errorRow = (text: string, link: string) => (
-  <Select.Error theme={SelectStatusTheme}>
+  <Select.Error theme={SelectErrorTheme}>
     <Text theme={TextInheritColorTheme} size="l" isEllipsis>
       {text}
     </Text>
@@ -247,7 +257,10 @@ const PortalledFieldSelect = () => (
     <Select.Button theme={SelectButtonLightTheme}>Outer</Select.Button>
     <Select.List theme={SelectListTheme}>
       <Select.Search theme={SelectSearchTheme}>
-        <Select.SearchInput aria-label="Outer query" />
+        <Select.SearchInput
+          theme={SelectSearchInputTheme}
+          aria-label="Outer query"
+        />
       </Select.Search>
       <Portal>
         <input
@@ -284,8 +297,14 @@ const NestedSelect = () => {
       <Select.Button theme={SelectButtonLightTheme}>Outer</Select.Button>
       <Select.List theme={SelectListTheme}>
         <Select.Search theme={SelectSearchTheme}>
-          <Select.SearchIcon data-testid="outer-icon" />
-          <Select.SearchInput aria-label="Outer query" />
+          <Select.SearchIcon
+            theme={SelectSearchIconTheme}
+            data-testid="outer-icon"
+          />
+          <Select.SearchInput
+            theme={SelectSearchInputTheme}
+            aria-label="Outer query"
+          />
         </Select.Search>
         <Select theme={SelectRootTheme}>
           <Select.Button theme={SelectButtonLightTheme}>Inner</Select.Button>
@@ -295,7 +314,10 @@ const NestedSelect = () => {
               value={query}
               onChange={handleQueryChange}
             >
-              <Select.SearchInput aria-label="Inner query" />
+              <Select.SearchInput
+                theme={SelectSearchInputTheme}
+                aria-label="Inner query"
+              />
             </Select.Search>
             <Select.Options>
               {CURRENCIES.slice(0, 3).map((item) => (
@@ -331,11 +353,15 @@ const renderScenario = (scenario: SelectSearchScenario) => {
         <TestSelect
           query="Dollar"
           field={[
-            <Select.SearchIcon key="icon">
+            <Select.SearchIcon theme={SelectSearchIconTheme} key="icon">
               <SettingsIcon />
             </Select.SearchIcon>,
-            <Select.SearchInput key="input" aria-label="Search" />,
-            <Select.SearchClear key="clear">
+            <Select.SearchInput
+              theme={SelectSearchInputTheme}
+              key="input"
+              aria-label="Search"
+            />,
+            <Select.SearchClear theme={SelectSearchClearTheme} key="clear">
               <CloseIcon />
             </Select.SearchClear>,
           ]}
@@ -375,7 +401,7 @@ const renderScenario = (scenario: SelectSearchScenario) => {
       return (
         <TestSelect
           items={CURRENCIES.slice(0, 3)}
-          more={<Select.LoadingMore theme={SelectStatusTheme} />}
+          more={<Select.LoadingMore theme={SelectLoadingMoreTheme} />}
         />
       );
     case 'longEmpty':
@@ -384,7 +410,7 @@ const renderScenario = (scenario: SelectSearchScenario) => {
           width={150}
           query="Yen"
           empty={
-            <Select.Empty theme={SelectStatusTheme}>
+            <Select.Empty theme={SelectEmptyTheme}>
               <Text theme={TextPrimaryTheme} size="l" isEllipsis>
                 No se encontraron opciones
               </Text>

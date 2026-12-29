@@ -9,11 +9,11 @@ import { SelectStatusContext } from '../Content/Content.context';
 
 import { useContentPart } from '../Content/hooks/useContentPart/useContentPart';
 
-import { type SelectStatusThemeType } from '../Status';
-
 import { SelectEmptyProps } from './Empty.props';
 
-import s from '../Status/SelectStatusRow.module.css';
+import { type SelectEmptyThemeType } from './Empty.theme';
+
+import s from './SelectEmpty.module.css';
 
 /**
  * Shows its row when no option is shown, unless `Select.Loading` is shown
@@ -30,7 +30,7 @@ export const SelectEmpty = forwardRef<HTMLDivElement, SelectEmptyProps>(
     const { isLoading, isError, optionsCount } =
       useContext(SelectStatusContext);
 
-    const themeClassName = useThemeClassName<SelectStatusThemeType>(theme);
+    const themeClassName = useThemeClassName<SelectEmptyThemeType>(theme);
 
     /**
      * `null` – the options have not reported their number yet: a row shown
@@ -42,7 +42,7 @@ export const SelectEmpty = forwardRef<HTMLDivElement, SelectEmptyProps>(
     return (
       <div
         ref={ref}
-        className={cx({ [s.row]: isShown }, themeClassName, className)}
+        className={cx({ [s.empty]: isShown }, themeClassName, className)}
         {...rest}
         role="status"
       >

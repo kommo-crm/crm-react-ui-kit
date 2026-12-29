@@ -14,6 +14,7 @@ import {
   SelectSearchTheme,
   type SelectItem,
   type SelectProps,
+  SelectSearchInputTheme,
 } from '..';
 
 const ITEMS: SelectItem[] = [
@@ -55,7 +56,10 @@ const TestSelect = ({ list, ...props }: TestSelectProps) => {
         ) : (
           <Select.List theme={SelectListTheme}>
             <Select.Search theme={SelectSearchTheme}>
-              <Select.SearchInput aria-label="Search" />
+              <Select.SearchInput
+                theme={SelectSearchInputTheme}
+                aria-label="Search"
+              />
             </Select.Search>
             <Select.Options>{items}</Select.Options>
           </Select.List>

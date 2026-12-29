@@ -8,10 +8,6 @@ export {
 } from './Select.types';
 export { SelectRootTheme, type SelectRootThemeType } from './Select.theme';
 
-export {
-  SelectStatusTheme,
-  type SelectStatusThemeType,
-} from './components/Status';
 export { type SelectGroupProps } from './components/Group';
 export {
   SelectGroupTitleTheme,
@@ -24,9 +20,21 @@ export {
 } from './components/OptionList';
 export { type SelectSearchProps } from './components/Search';
 export { type SelectLoadingProps } from './components/Loading';
-export { type SelectErrorProps } from './components/Error';
-export { type SelectEmptyProps } from './components/Empty';
-export { type SelectLoadingMoreProps } from './components/LoadingMore';
+export {
+  SelectErrorTheme,
+  type SelectErrorThemeType,
+  type SelectErrorProps,
+} from './components/Error';
+export {
+  SelectEmptyTheme,
+  type SelectEmptyThemeType,
+  type SelectEmptyProps,
+} from './components/Empty';
+export {
+  SelectLoadingMoreTheme,
+  type SelectLoadingMoreThemeType,
+  type SelectLoadingMoreProps,
+} from './components/LoadingMore';
 export {
   SelectItemTheme,
   type SelectItemThemeType,
@@ -43,8 +51,14 @@ export { SelectIconTheme, type SelectIconThemeType } from './components/Icon';
 export {
   SearchPrimaryTheme as SelectSearchTheme,
   type SearchThemeType as SelectSearchThemeType,
+  SearchIconTheme as SelectSearchIconTheme,
+  type SearchIconThemeType as SelectSearchIconThemeType,
   type SearchIconProps as SelectSearchIconProps,
+  SearchInputTheme as SelectSearchInputTheme,
+  type SearchInputThemeType as SelectSearchInputThemeType,
   type SearchInputProps as SelectSearchInputProps,
+  SearchClearTheme as SelectSearchClearTheme,
+  type SearchClearThemeType as SelectSearchClearThemeType,
   type SearchClearProps as SelectSearchClearProps,
 } from '../Search';
 

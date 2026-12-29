@@ -23,7 +23,11 @@ import {
   SelectListTheme,
   SelectRootTheme,
   SelectSearchTheme,
-  SelectStatusTheme,
+  SelectSearchIconTheme,
+  SelectSearchInputTheme,
+  SelectSearchClearTheme,
+  SelectEmptyTheme,
+  SelectErrorTheme,
 } from '..';
 
 import {
@@ -166,14 +170,18 @@ const GroupedSelect = (props: SelectGroupTestProps) => {
               {...(query === undefined ? {} : { value: query })}
               {...searchProps}
             >
-              <Select.SearchIcon />
-              <Select.SearchInput placeholder="Search" aria-label="Search" />
-              <Select.SearchClear />
+              <Select.SearchIcon theme={SelectSearchIconTheme} />
+              <Select.SearchInput
+                theme={SelectSearchInputTheme}
+                placeholder="Search"
+                aria-label="Search"
+              />
+              <Select.SearchClear theme={SelectSearchClearTheme} />
             </Select.Search>
           )}
           <Select.Loading isLoading={state === 'loading'} />
           {state === 'error' && (
-            <Select.Error theme={SelectStatusTheme}>
+            <Select.Error theme={SelectErrorTheme}>
               Couldn&apos;t load data.
             </Select.Error>
           )}
@@ -204,9 +212,7 @@ const GroupedSelect = (props: SelectGroupTestProps) => {
               </Select.Group>
             ))}
           </Select.Options>
-          <Select.Empty theme={SelectStatusTheme}>
-            No options found
-          </Select.Empty>
+          <Select.Empty theme={SelectEmptyTheme}>No options found</Select.Empty>
         </Select.List>
       </Select>
     </div>

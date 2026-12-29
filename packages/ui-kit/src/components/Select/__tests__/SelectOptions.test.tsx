@@ -14,7 +14,8 @@ import {
   SelectItemTheme,
   SelectListTheme,
   SelectSearchTheme,
-  SelectStatusTheme,
+  SelectSearchInputTheme,
+  SelectErrorTheme,
 } from '..';
 import { type SelectFilter, type SelectItem } from '../Select.types';
 
@@ -74,11 +75,14 @@ const Example = ({
         theme={SelectSearchTheme}
         {...getSearchProps(onSearch, filter)}
       >
-        <Select.SearchInput aria-label="Search" />
+        <Select.SearchInput
+          theme={SelectSearchInputTheme}
+          aria-label="Search"
+        />
       </Select.Search>
       <Select.Loading isLoading={state === 'loading'} />
       {state === 'error' && (
-        <Select.Error theme={SelectStatusTheme}>Error</Select.Error>
+        <Select.Error theme={SelectErrorTheme}>Error</Select.Error>
       )}
       <Select.Options id={id}>
         {values.map((item) => (

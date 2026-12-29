@@ -15,7 +15,10 @@ import {
   SelectItemTheme,
   SelectListTheme,
   SelectSearchTheme,
-  SelectStatusTheme,
+  SelectSearchInputTheme,
+  SelectSearchClearTheme,
+  SelectEmptyTheme,
+  SelectErrorTheme,
 } from '..';
 
 import { type SelectItem } from '../Select.types';
@@ -132,8 +135,11 @@ const RemoteSelect = (props: RemoteSelectProps) => {
           onSearch={handleSearch}
           searchDelay={searchDelay}
         >
-          <Select.SearchInput aria-label="Search currency" />
-          <Select.SearchClear />
+          <Select.SearchInput
+            theme={SelectSearchInputTheme}
+            aria-label="Search currency"
+          />
+          <Select.SearchClear theme={SelectSearchClearTheme} />
         </Select.Search>
         {hasLoading && (
           <Select.Loading isLoading={isLoading} data-testid="loading">
@@ -141,14 +147,14 @@ const RemoteSelect = (props: RemoteSelectProps) => {
           </Select.Loading>
         )}
         {isError && !isLoading && (
-          <Select.Error theme={SelectStatusTheme}>Error</Select.Error>
+          <Select.Error theme={SelectErrorTheme}>Error</Select.Error>
         )}
         <Select.Options onLoadMore={onLoadMore}>
           {items.map((item) => (
             <Select.Item theme={SelectItemTheme} key={item.value} item={item} />
           ))}
         </Select.Options>
-        <Select.Empty theme={SelectStatusTheme}>No options found</Select.Empty>
+        <Select.Empty theme={SelectEmptyTheme}>No options found</Select.Empty>
       </Select.List>
     </Select>
   );
@@ -414,7 +420,10 @@ describe('Select.Loading with searchDelay', () => {
             filter={null}
             searchDelay={DELAY}
           >
-            <Select.SearchInput aria-label="Search currency" />
+            <Select.SearchInput
+              theme={SelectSearchInputTheme}
+              aria-label="Search currency"
+            />
           </Select.Search>
           <Select.Loading isLoading={false} data-testid="loading" />
         </Select.List>

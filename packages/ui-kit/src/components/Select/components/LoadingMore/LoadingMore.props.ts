@@ -1,6 +1,6 @@
 import { type ComponentPropsWithoutRef, type ReactNode } from 'react';
 
-import { type SelectStatusThemeType } from '../Status';
+import { type SelectLoadingMoreThemeType } from './LoadingMore.theme';
 
 /**
  * Props of `Select.LoadingMore`. `ref`, `className` and the rest of the props
@@ -11,10 +11,9 @@ export type SelectLoadingMoreProps = Omit<
   'children'
 > & {
   /**
-   * Object with CSS properties of the theme: `SelectStatusTheme`. The row
-   * uses only `--crm-ui-kit-select-status-height`.
+   * Object with CSS properties of the theme.
    */
-  theme: SelectStatusThemeType;
+  theme: SelectLoadingMoreThemeType;
   /**
    * Content of the row in place of the kit spinner.
    * @default <Spinner theme={SpinnerPrimaryTheme} />
