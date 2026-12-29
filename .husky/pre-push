@@ -1,1 +1,1 @@
-yarn test
+yarn test --output-logs=errors-only
