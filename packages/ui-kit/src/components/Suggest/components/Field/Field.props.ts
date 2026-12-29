@@ -4,6 +4,8 @@ import { type SearchFilterProps } from '@ui-kit/components/Search';
 
 import { type SuggestFilter } from '../../Suggest.types';
 
+import { type SuggestFieldThemeType } from './Field.themes';
+
 /**
  * Props of the field without the ones of the search.
  */
@@ -12,6 +14,10 @@ interface FieldBaseProps
     ComponentPropsWithoutRef<'div'>,
     'children' | 'defaultValue' | 'onChange'
   > {
+  /**
+   * Theme of the completion. The field inside has a theme of its own.
+   */
+  theme: SuggestFieldThemeType;
   /**
    * Text of the field.
    */

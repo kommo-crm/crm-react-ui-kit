@@ -14,7 +14,7 @@
 
   border: 0 solid transparent;
 
-  color: var(--crm-ui-kit-suggest-autocomplete-color);
+  color: var(--crm-ui-kit-suggest-field-autocomplete-color);
   white-space: pre;
 
   pointer-events: none;

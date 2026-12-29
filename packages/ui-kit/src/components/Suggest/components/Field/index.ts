@@ -5,3 +5,4 @@ export {
   type PlaceholderProps,
 } from './Field.props';
 export { useFieldPart } from './useFieldPart';
+export { SuggestFieldTheme, type SuggestFieldThemeType } from './Field.themes';

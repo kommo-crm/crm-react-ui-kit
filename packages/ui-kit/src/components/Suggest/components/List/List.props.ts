@@ -2,6 +2,8 @@ import { type ComponentPropsWithoutRef, type ReactNode } from 'react';
 
 import { type StickyTitles } from '@ui-kit/lib/optionGroups';
 
+import { type SuggestListThemeType } from './List.themes';
+
 /**
  * Titles of the groups that stay in view while the list scrolls.
  */
@@ -12,6 +14,10 @@ export type SuggestStickyTitles = StickyTitles;
  * to the `div` of the panel, which is on the page only while the list is shown.
  */
 export interface ListProps extends ComponentPropsWithoutRef<'div'> {
+  /**
+   * Theme of the panel. The parts inside have themes of their own.
+   */
+  theme: SuggestListThemeType;
   /**
    * Options, groups and rows, its direct children: a wrapper or a fragment
    * around them is not recognized.

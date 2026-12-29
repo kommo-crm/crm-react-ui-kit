@@ -3,12 +3,12 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  min-height: var(--crm-ui-kit-suggest-status-min-height);
-  padding: var(--crm-ui-kit-suggest-status-padding);
+  min-height: var(--crm-ui-kit-suggest-loading-more-min-height);
+  padding: var(--crm-ui-kit-suggest-loading-more-padding);
 
-  font-family: var(--crm-ui-kit-suggest-item-font);
-  font-size: var(--crm-ui-kit-suggest-item-font-size);
-  font-weight: var(--crm-ui-kit-suggest-item-font-weight);
-  line-height: var(--crm-ui-kit-suggest-item-line-height);
-  color: var(--crm-ui-kit-suggest-item-color);
+  font-family: var(--crm-ui-kit-suggest-loading-more-font);
+  font-size: var(--crm-ui-kit-suggest-loading-more-font-size);
+  font-weight: var(--crm-ui-kit-suggest-loading-more-font-weight);
+  line-height: var(--crm-ui-kit-suggest-loading-more-line-height);
+  color: var(--crm-ui-kit-suggest-loading-more-color);
 }

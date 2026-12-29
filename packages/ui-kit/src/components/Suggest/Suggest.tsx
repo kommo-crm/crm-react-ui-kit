@@ -6,8 +6,6 @@ import React, {
   useState,
 } from 'react';
 
-import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
-
 import { useControllableState } from './hooks/useControllableState';
 import { useLatestCallback } from './hooks/useLatestCallback';
 
@@ -31,16 +29,13 @@ import {
 } from './Suggest.context';
 import { ROOT_DISPLAY_NAME } from './Suggest.parts';
 import { type SuggestProps } from './Suggest.props';
-import { type SuggestThemeType } from './Suggest.themes';
 import {
   type SuggestFieldElement,
   type SuggestItem as SuggestItemType,
 } from './Suggest.types';
 
 const SuggestRoot = (props: SuggestProps) => {
-  const { theme, isLoading = false, children } = props;
-
-  const themeClassName = useThemeClassName<SuggestThemeType>(theme);
+  const { isLoading = false, children } = props;
 
   const { value: selected, change: changeSelected } =
     useControllableState<SuggestItemType | null>({
@@ -97,7 +92,6 @@ const SuggestRoot = (props: SuggestProps) => {
 
   return (
     <SuggestProvider
-      themeClassName={themeClassName}
       selected={selected}
       changeValue={changeValue}
       isOpen={isOpen}

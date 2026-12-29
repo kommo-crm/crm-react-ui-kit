@@ -12,6 +12,8 @@ import React, {
 import cx from 'classnames';
 import { Slot } from '@radix-ui/react-slot';
 
+import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
+
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import {
@@ -26,6 +28,7 @@ import { OutsideClickGuard } from '../OutsideClickGuard';
 import { Completion } from './Completion';
 import { FieldProvider } from './Field.context';
 import { type FieldProps } from './Field.props';
+import { type SuggestFieldThemeType } from './Field.themes';
 import { useFieldPress } from './useFieldPress';
 import { useFieldProps } from './useFieldProps';
 import { useFieldSearch } from './useFieldSearch';
@@ -37,6 +40,7 @@ type D = HTMLDivElement;
 
 export const SuggestField = forwardRef<D, FieldProps>((props, ref) => {
   const {
+    theme,
     value,
     defaultValue,
     onChange,
@@ -60,14 +64,10 @@ export const SuggestField = forwardRef<D, FieldProps>((props, ref) => {
     );
   }
 
-  const {
-    themeClassName,
-    isOpen,
-    changeOpen,
-    setField,
-    inputRef,
-    isListPressRef,
-  } = useSuggestContext(FIELD_DISPLAY_NAME);
+  const themeClassName = useThemeClassName<SuggestFieldThemeType>(theme);
+
+  const { isOpen, changeOpen, setField, inputRef, isListPressRef } =
+    useSuggestContext(FIELD_DISPLAY_NAME);
 
   const rootRef = useRef<D>(null);
   const refs = useMemo(() => mergeRefs(rootRef, ref), [ref]);
@@ -206,6 +206,7 @@ export const SuggestField = forwardRef<D, FieldProps>((props, ref) => {
       className={cx(
         s.field,
         completion && !text && isCompletionFit && s.completed,
+        themeClassName,
         className
       )}
     >
@@ -224,7 +225,6 @@ export const SuggestField = forwardRef<D, FieldProps>((props, ref) => {
         <Completion
           native={native}
           rootRef={rootRef}
-          themeClassName={themeClassName}
           text={text}
           completion={completion}
           onFitChange={handleFitChange}

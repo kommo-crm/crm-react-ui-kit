@@ -6,9 +6,11 @@ import { InputLightTheme } from '@ui-kit/components/Input';
 import {
   Suggest,
   type SuggestFieldProps,
+  SuggestFieldTheme,
   type SuggestItem,
+  SuggestItemTheme,
   type SuggestListProps,
-  SuggestPrimaryTheme,
+  SuggestListTheme,
   type SuggestProps,
 } from '@ui-kit/components/Suggest';
 
@@ -20,7 +22,9 @@ export const HARBOR: SuggestItem = { value: 4, option: 'Harbor & Sons' };
 export const ITEMS = [NORTHWIND, BLUE_HARBOR, NOVA, HARBOR];
 
 export const renderItems = (items: SuggestItem[]) =>
-  items.map((item) => <Suggest.Item key={item.value} item={item} />);
+  items.map((item) => (
+    <Suggest.Item key={item.value} item={item} theme={SuggestItemTheme} />
+  ));
 
 export interface TreeProps {
   /**
@@ -46,8 +50,10 @@ export interface TreeProps {
 }
 
 export const Tree = ({ root, search, field, list, children }: TreeProps) => (
-  <Suggest {...({ theme: SuggestPrimaryTheme, ...root } as SuggestProps)}>
-    <Suggest.Field {...(search as SuggestFieldProps)}>
+  <Suggest {...(root as SuggestProps)}>
+    <Suggest.Field
+      {...({ theme: SuggestFieldTheme, ...search } as SuggestFieldProps)}
+    >
       <Suggest.Input
         theme={InputLightTheme}
         aria-label="Company"
@@ -55,7 +61,7 @@ export const Tree = ({ root, search, field, list, children }: TreeProps) => (
         {...field}
       />
     </Suggest.Field>
-    <Suggest.List data-testid="panel" {...list}>
+    <Suggest.List theme={SuggestListTheme} data-testid="panel" {...list}>
       {children ?? renderItems(ITEMS)}
     </Suggest.List>
   </Suggest>

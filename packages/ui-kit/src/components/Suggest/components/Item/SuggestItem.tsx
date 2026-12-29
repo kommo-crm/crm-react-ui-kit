@@ -1,6 +1,8 @@
 import React, { forwardRef, memo, type MouseEvent, useContext } from 'react';
 import cx from 'classnames';
 
+import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
+
 import {
   GROUP_DISPLAY_NAME,
   ITEM_DISPLAY_NAME,
@@ -11,13 +13,16 @@ import { getItemText } from '../../utils/getItemText';
 
 import { ItemSlotContext } from './Item.context';
 import { type ItemProps } from './Item.props';
+import { type SuggestItemThemeType } from './Item.themes';
 
 import s from './SuggestItem.module.css';
 
 type L = HTMLLIElement;
 
 const Item = forwardRef<L, ItemProps>((props, ref) => {
-  const { item, className, onClick, onMouseMove, ...rest } = props;
+  const { theme, item, className, onClick, onMouseMove, ...rest } = props;
+
+  const themeClassName = useThemeClassName<SuggestItemThemeType>(theme);
 
   const slot = useContext(ItemSlotContext);
 
@@ -70,7 +75,12 @@ const Item = forwardRef<L, ItemProps>((props, ref) => {
       {...rest}
       {...optionProps}
       ref={ref}
-      className={cx(s.item, { [s.active]: isActive }, className)}
+      className={cx(
+        s.item,
+        { [s.active]: isActive },
+        themeClassName,
+        className
+      )}
     >
       {found ? (
         <>

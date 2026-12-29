@@ -10,6 +10,8 @@ import React, {
 } from 'react';
 import cx from 'classnames';
 
+import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
+
 import { Popup, type PopupCloseReason } from '@ui-kit/components/Popup';
 import { ScrollArea } from '@ui-kit/components/ScrollArea';
 import { type OptionElement } from '@ui-kit/components/Select/utils/isOption';
@@ -31,7 +33,10 @@ import { GroupSlotContext } from '../Group';
 import { collectList } from './collectList';
 import { getListName } from './getListName';
 import { type ListProps } from './List.props';
-import { SuggestScrollAreaTheme } from './List.theme';
+import {
+  type SuggestListThemeType,
+  SuggestScrollAreaTheme,
+} from './List.themes';
 import { OptionSlot } from './OptionSlot';
 import { useFrameWidth } from './useFrameWidth';
 import { useListHighlight } from './useListHighlight';
@@ -43,6 +48,7 @@ type D = HTMLDivElement;
 
 export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
   const {
+    theme,
     children,
     isHighlightEnabled = false,
     onLoadMore,
@@ -57,8 +63,9 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
     ...rest
   } = props;
 
+  const themeClassName = useThemeClassName<SuggestListThemeType>(theme);
+
   const {
-    themeClassName,
     selected,
     activeIndex,
     setActiveIndex,

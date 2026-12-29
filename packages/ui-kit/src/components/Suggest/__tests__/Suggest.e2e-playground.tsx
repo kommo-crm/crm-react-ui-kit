@@ -11,7 +11,17 @@ import { Link, LinkPrimaryTheme } from '@ui-kit/components/Link';
 import { TextareaLightTheme } from '@ui-kit/components/TextArea';
 import SettingsIcon from '@ui-kit/icons/settings.svg';
 
-import { Suggest, type SuggestItem, SuggestPrimaryTheme } from '..';
+import {
+  Suggest,
+  SuggestEmptyTheme,
+  SuggestErrorTheme,
+  SuggestFieldTheme,
+  SuggestGroupTitleTheme,
+  type SuggestItem,
+  SuggestItemTheme,
+  SuggestListTheme,
+  SuggestLoadingMoreTheme,
+} from '..';
 
 import {
   ANSWER_EVENT,
@@ -65,7 +75,9 @@ const createElementItem = (title: string): SuggestItem => ({
 });
 
 const renderItems = (items: SuggestItem[]) =>
-  items.map((item) => <Suggest.Item key={item.value} item={item} />);
+  items.map((item) => (
+    <Suggest.Item key={item.value} item={item} theme={SuggestItemTheme} />
+  ));
 
 /**
  * Styles of a field that the kit knows nothing about.
@@ -210,7 +222,6 @@ const SuggestExample = (props: SuggestTestProps) => {
       }}
     >
       <Suggest
-        theme={SuggestPrimaryTheme}
         value={selected}
         onChange={handleChange}
         isLoading={state === 'loading'}
@@ -218,6 +229,7 @@ const SuggestExample = (props: SuggestTestProps) => {
       >
         <div style={{ display: hasButton ? 'flex' : 'block' }}>
           <Suggest.Field
+            theme={SuggestFieldTheme}
             value={text}
             onChange={handleTextChange}
             minQueryLength={minQueryLength}
@@ -228,6 +240,7 @@ const SuggestExample = (props: SuggestTestProps) => {
           {hasButton && <button type="button">Add</button>}
         </div>
         <Suggest.List
+          theme={SuggestListTheme}
           data-testid={LIST_TEST_ID}
           stickyTitles={stickyTitles}
           isHighlightEnabled={isHighlightEnabled}
@@ -243,6 +256,7 @@ const SuggestExample = (props: SuggestTestProps) => {
                 >
                   {!untitledGroups.includes(index) && (
                     <Suggest.GroupTitle
+                      theme={SuggestGroupTitleTheme}
                       backgroundColor={index === 0 ? titleColor : undefined}
                     >
                       {hasLongText && index === 0 ? LONG_TITLE : title}
@@ -261,18 +275,25 @@ const SuggestExample = (props: SuggestTestProps) => {
                 option: `Create company ${text}`,
                 title: text,
               }}
+              theme={SuggestItemTheme}
             />
           )}
-          {(isLoadingMore || isPortionLoading) && <Suggest.LoadingMore />}
+          {(isLoadingMore || isPortionLoading) && (
+            <Suggest.LoadingMore theme={SuggestLoadingMoreTheme} />
+          )}
           {state === 'error' && (
-            <Suggest.Error>
+            <Suggest.Error theme={SuggestErrorTheme}>
               Couldn&apos;t load data.{' '}
               <Link theme={LinkPrimaryTheme} href="#retry">
                 Try again
               </Link>
             </Suggest.Error>
           )}
-          {hasEmpty && <Suggest.Empty>Nothing found</Suggest.Empty>}
+          {hasEmpty && (
+            <Suggest.Empty theme={SuggestEmptyTheme}>
+              Nothing found
+            </Suggest.Empty>
+          )}
         </Suggest.List>
       </Suggest>
     </div>
@@ -315,8 +336,8 @@ export const SuggestDisabledOnRequest = () => {
 
   return (
     <div style={{ width: 300, height: 350, margin: 24 }}>
-      <Suggest theme={SuggestPrimaryTheme} onChange={handleChange}>
-        <Suggest.Field>
+      <Suggest onChange={handleChange}>
+        <Suggest.Field theme={SuggestFieldTheme}>
           <Suggest.Input
             ref={fieldRef}
             theme={InputLightTheme}
@@ -324,7 +345,7 @@ export const SuggestDisabledOnRequest = () => {
             isDisabled={isDisabled}
           />
         </Suggest.Field>
-        <Suggest.List data-testid={LIST_TEST_ID}>
+        <Suggest.List theme={SuggestListTheme} data-testid={LIST_TEST_ID}>
           {renderItems(COMPANIES.map(createItem))}
         </Suggest.List>
       </Suggest>
@@ -354,13 +375,13 @@ export const SuggestRetry = ({ hasNext = false }: { hasNext?: boolean }) => {
   return (
     <div style={{ width: 300, height: 350, margin: 24 }}>
       <input aria-label="Previous" />
-      <Suggest theme={SuggestPrimaryTheme}>
-        <Suggest.Field>
+      <Suggest>
+        <Suggest.Field theme={SuggestFieldTheme}>
           <Suggest.Input theme={InputLightTheme} aria-label="Company" />
         </Suggest.Field>
-        <Suggest.List data-testid={LIST_TEST_ID}>
+        <Suggest.List theme={SuggestListTheme} data-testid={LIST_TEST_ID}>
           {isFailed ? (
-            <Suggest.Error>
+            <Suggest.Error theme={SuggestErrorTheme}>
               Couldn&apos;t load data.{' '}
               <button type="button" onClick={() => setIsFailed(false)}>
                 Try again
