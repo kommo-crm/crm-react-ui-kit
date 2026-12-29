@@ -4,10 +4,9 @@
 }
 
 /**
- * Tells Description that a Title stands before it: only then Description has
- * a space above. A selector with the classes of both parts does not work here:
- * it would win over a class of the consumer.
+ * Description has a space above only after a Title. It reads the variable from
+ * its own theme, so another element after the Title gets no space.
  */
 .title ~ * {
-  --crm-ui-kit-fork-group-has-title: 1;
+  margin-top: var(--crm-ui-kit-fork-group-description-spacing);
 }
