@@ -1,6 +1,7 @@
-export { SuggestInput } from './SuggestInput';
-export { SuggestInlineInput } from './SuggestInlineInput';
+export { SuggestField } from './SuggestField';
 export {
-  type SuggestInputProps,
-  type SuggestInlineInputProps,
+  type FieldProps,
+  type FieldOwnProps,
+  type PlaceholderProps,
 } from './Field.props';
+export { useFieldPart } from './useFieldPart';

@@ -1,44 +1,59 @@
 import { useLayoutEffect, useReducer, useRef, useState } from 'react';
 
-import { type SuggestProps } from '../Suggest.props';
 import { type SuggestItem } from '../Suggest.types';
 import { getItemText } from '../utils/getItemText';
 
+import { useControllableState } from './useControllableState';
 import { useLatestCallback } from './useLatestCallback';
 
+interface SuggestTextOptions {
+  /**
+   * Selected option; null – nothing is selected.
+   */
+  selected: SuggestItem | null;
+  /**
+   * Selects an option or nothing.
+   */
+  changeValue: (item: SuggestItem | null) => void;
+  /**
+   * Flag, the list is open.
+   */
+  isOpen: boolean;
+  /**
+   * Text of the consumer.
+   */
+  value?: string;
+  /**
+   * Initial text of the uncontrolled field.
+   */
+  defaultValue?: string;
+  /**
+   * Callback on a change of the text by `Suggest`.
+   */
+  onChange?: (text: string) => void;
+}
+
 /**
- * Stores the selected option and the text of the field. Each of them is
- * controlled or not on its own, and the mode is chosen on mount.
+ * Stores the text of the field and tells a query from the text of the selected
+ * option.
  */
-export const useSuggestValue = (
-  props: Pick<
-    SuggestProps,
-    | 'value'
-    | 'defaultValue'
-    | 'onChange'
-    | 'inputValue'
-    | 'defaultInputValue'
-    | 'onInputValueChange'
-  >
-) => {
-  const {
-    value,
-    defaultValue = null,
-    onChange,
-    inputValue,
-    defaultInputValue,
-    onInputValueChange,
-  } = props;
+export const useSuggestText = (options: SuggestTextOptions) => {
+  const { selected, changeValue, isOpen, value, defaultValue, onChange } =
+    options;
 
-  const { current: isValueControlled } = useRef(value !== undefined);
-  const { current: isTextControlled } = useRef(inputValue !== undefined);
-
-  const [ownValue, setOwnValue] = useState(defaultValue);
-  const selected = isValueControlled ? (value ?? null) : ownValue;
   const selectedText = selected ? getItemText(selected) : '';
 
-  const [ownText, setOwnText] = useState(defaultInputValue ?? selectedText);
-  const text = isTextControlled ? (inputValue ?? '') : ownText;
+  const {
+    value: text,
+    isControlled: isTextControlled,
+    change,
+    setOwnValue: setOwnText,
+  } = useControllableState({
+    value,
+    defaultValue: defaultValue ?? selectedText,
+    emptyValue: '',
+    onChange,
+  });
 
   /**
    * Flag, the text searches the options. The text of the selected option does
@@ -61,29 +76,46 @@ export const useSuggestValue = (
   const isNullAskedRef = useRef(false);
   const [nullsCount, countNull] = useReducer((count: number) => count + 1, 0);
 
+  /**
+   * Makes a text that was not selected a query again, e.g. on a return
+   * to the field.
+   */
+  const resumeQuery = () => {
+    if (text !== selectedText) {
+      setIsQuery(true);
+    }
+  };
+
+  /**
+   * The consumer can open the list too, so the query is resumed in the render
+   * that opens it: the list never shows the options of another query.
+   */
+  const [wasOpen, setWasOpen] = useState(false);
+
+  if (wasOpen !== isOpen) {
+    setWasOpen(isOpen);
+
+    if (isOpen) {
+      resumeQuery();
+    }
+  }
+
   const changeText = (nextText: string) => {
-    if (nextText === text) {
-      return;
+    if (nextText !== text) {
+      change(nextText);
     }
-
-    if (!isTextControlled) {
-      setOwnText(nextText);
-    }
-
-    onInputValueChange?.(nextText);
   };
 
-  const changeValue = (item: SuggestItem | null) => {
-    if (!isValueControlled) {
-      setOwnValue(item);
-    }
-
-    onChange?.(item);
-  };
-
-  const typeText = (nextText: string) => {
+  /**
+   * A text that does not search becomes a query when the list opens.
+   */
+  const typeText = (nextText: string, isSearch: boolean) => {
     isEditedRef.current = true;
-    setIsQuery(true);
+
+    if (isSearch) {
+      setIsQuery(true);
+    }
+
     changeText(nextText);
   };
 
@@ -101,16 +133,6 @@ export const useSuggestValue = (
     isEditedRef.current = false;
     setIsQuery(false);
     changeText(selectedText);
-  };
-
-  /**
-   * Makes a text that was not selected a query again, e.g. on a return
-   * to the field.
-   */
-  const resumeQuery = () => {
-    if (text !== selectedText) {
-      setIsQuery(true);
-    }
   };
 
   /**
@@ -171,7 +193,6 @@ export const useSuggestValue = (
   useLayoutEffect(applyValue, [selectedKey, nullsCount, applyValue]);
 
   return {
-    selected,
     text,
     query: isQuery ? text.trim() : '',
     isQuery,

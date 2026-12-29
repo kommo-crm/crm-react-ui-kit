@@ -1,196 +1,121 @@
-import React, { useId, useLayoutEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 
-/**
- * The search is the one of `Select.Search`: a change of the pause, of the pending
- * query or of the built-in filter there changes `Suggest` too.
- */
-import { useAppliedQuery } from '@ui-kit/components/Select/components/Search/hooks/useAppliedQuery/useAppliedQuery';
-import { createDefaultFilter } from '@ui-kit/components/Select/utils/createDefaultFilter/createDefaultFilter';
-
+import { useControllableState } from './hooks/useControllableState';
 import { useLatestCallback } from './hooks/useLatestCallback';
-
-import { useSuggestValue } from './hooks/useSuggestValue';
 
 import { SuggestEmpty } from './components/Empty';
 import { SuggestError } from './components/Error';
-import { SuggestInlineInput, SuggestInput } from './components/Field';
+import { SuggestField } from './components/Field';
 import { SuggestGroup } from './components/Group';
+import { SuggestGroupTitle } from './components/GroupTitle';
+import { SuggestInlineInput } from './components/InlineInput';
+import { SuggestInput } from './components/Input';
 import { SuggestItem } from './components/Item';
 import { SuggestList } from './components/List';
-import { OutsideClickGuard } from './components/OutsideClickGuard';
+import { SuggestLoadingMore } from './components/LoadingMore';
+import { SuggestTextArea } from './components/TextArea';
 
-import { EMPTY_LIST, SuggestProvider } from './Suggest.context';
+import {
+  EMPTY_FIELD,
+  EMPTY_LIST,
+  type SuggestFieldState,
+  SuggestProvider,
+} from './Suggest.context';
 import { ROOT_DISPLAY_NAME } from './Suggest.parts';
 import { type SuggestProps } from './Suggest.props';
 import { type SuggestThemeType } from './Suggest.themes';
+import {
+  type SuggestFieldElement,
+  type SuggestItem as SuggestItemType,
+} from './Suggest.types';
 
 const SuggestRoot = (props: SuggestProps) => {
-  const {
-    theme,
-    filter = createDefaultFilter,
-    onSearch,
-    searchDelay,
-    minQueryLength = 0,
-    isLoading = false,
-    isAutocompleteEnabled = false,
-    isHighlightEnabled = false,
-    children,
-  } = props;
+  const { theme, isLoading = false, children } = props;
 
   const themeClassName = useThemeClassName<SuggestThemeType>(theme);
 
-  const {
-    selected,
-    text,
-    query,
-    isQuery,
-    typeText,
-    selectItem,
-    restoreText,
-    resumeQuery,
-    settleText,
-  } = useSuggestValue(props);
+  const { value: selected, change: changeSelected } =
+    useControllableState<SuggestItemType | null>({
+      value: props.value,
+      defaultValue: props.defaultValue ?? null,
+      emptyValue: null,
+      onChange: props.onChange,
+    });
 
-  const [isOpen, setIsOpen] = useState(false);
+  const { value: isOpen, change: changeIsOpen } = useControllableState({
+    value: props.isOpen,
+    defaultValue: props.isDefaultOpen ?? false,
+    emptyValue: false,
+    onChange: props.onOpenChange,
+  });
+
   const [activeIndex, setActiveIndex] = useState(0);
-  const [frame, setFrame] = useState<HTMLElement | null>(null);
-  const [after, setAfter] = useState<HTMLElement | null>(null);
   const [list, setList] = useState(EMPTY_LIST);
+  const [field, setField] = useState(EMPTY_FIELD);
 
   const listId = useId();
-  const inputRef = useRef<HTMLInputElement>(null);
+  const latestFieldRef = useRef(EMPTY_FIELD);
+  const inputRef = useRef<SuggestFieldElement | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const isListPressRef = useRef(false);
-  const isFocusReturnRef = useRef(false);
   const scrollToOptionRef = useRef<((index: number) => void) | null>(null);
 
-  /**
-   * A shorter query is not a search: it cancels the pending one and leaves
-   * the options of the last search as they are.
-   */
-  const isLongEnough = query.length >= minQueryLength;
+  const updateField = useCallback((nextField: SuggestFieldState) => {
+    latestFieldRef.current = nextField;
+    setField(nextField);
+  }, []);
 
-  const { appliedQuery, applyPending } = useAppliedQuery({
-    query,
-    onSearch,
-    isActive: isLongEnough,
-    delay: searchDelay,
-  });
-
-  const isPending =
-    onSearch !== undefined && filter === null && appliedQuery !== query;
-  const isWaiting = isLoading || isPending;
+  const changeValue = useLatestCallback(changeSelected);
 
   /**
-   * Without a pause `appliedQuery` follows the query in the next render:
-   * the spinner would show for that render.
+   * The field closes the list when it is gone. A `Suggest` that is gone with
+   * its field has nothing to report.
    */
-  const isSpinnerShown =
-    isLoading ||
-    (isPending && isLongEnough && query !== '' && Boolean(searchDelay));
-
-  /**
-   * The previous options stay in an open list until the answer comes:
-   * otherwise the list would blink on each letter. A closed one opens with
-   * the answer.
-   */
-  const wasShownRef = useRef(false);
-  const hasOptions = list.items.length > 0;
-  const hasContent = isWaiting
-    ? wasShownRef.current && hasOptions && !list.hasError
-    : hasOptions || list.hasEmpty || list.hasError;
-  const isShown = isOpen && isLongEnough && hasContent;
+  const isMountedRef = useRef(false);
 
   useLayoutEffect(() => {
-    wasShownRef.current = isShown;
-  });
+    isMountedRef.current = true;
 
-  const returnFocus = useLatestCallback(() => {
-    isFocusReturnRef.current = true;
-    inputRef.current?.focus({ preventScroll: true });
-    isFocusReturnRef.current = false;
-  });
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
-  const open = useLatestCallback(() => {
-    resumeQuery();
-    setIsOpen(true);
-  });
-
-  const close = useLatestCallback(() => {
-    setIsOpen(false);
-  });
-
-  const type = useLatestCallback((nextText: string) => {
-    typeText(nextText);
-    setIsOpen(true);
-  });
-
-  const select = useLatestCallback((index: number) => {
-    const item = list.items[index];
-
-    if (item && !isWaiting) {
-      selectItem(item);
-      setIsOpen(false);
+  const changeOpen = useLatestCallback((isNextOpen: boolean) => {
+    if (isNextOpen !== isOpen && isMountedRef.current) {
+      changeIsOpen(isNextOpen);
     }
   });
-
-  const cancel = useLatestCallback(() => {
-    restoreText();
-    setIsOpen(false);
-  });
-
-  const settle = useLatestCallback(settleText);
-
-  const leave = useLatestCallback(() => {
-    settleText();
-    setIsOpen(false);
-  });
-
-  const sendPending = useLatestCallback(
-    () => applyPending() && filter === null
-  );
 
   return (
     <SuggestProvider
       themeClassName={themeClassName}
       selected={selected}
-      text={text}
-      query={query}
-      filter={filter}
-      isQuery={isQuery}
-      isSpinnerShown={isSpinnerShown}
-      isWaiting={isWaiting}
-      isOpen={isOpen && isLongEnough}
-      isShown={isShown}
-      isAutocompleteEnabled={isAutocompleteEnabled}
-      isHighlightEnabled={isHighlightEnabled}
+      changeValue={changeValue}
+      isOpen={isOpen}
+      changeOpen={changeOpen}
+      isLoading={isLoading}
       activeIndex={Math.min(activeIndex, Math.max(list.items.length - 1, 0))}
+      setActiveIndex={setActiveIndex}
       list={list}
+      setList={setList}
+      field={field}
+      latestFieldRef={latestFieldRef}
+      setField={updateField}
       listId={listId}
       inputRef={inputRef}
       panelRef={panelRef}
-      frame={frame}
-      setFrame={setFrame}
-      after={after}
-      setAfter={setAfter}
       isListPressRef={isListPressRef}
-      isFocusReturnRef={isFocusReturnRef}
       scrollToOptionRef={scrollToOptionRef}
-      setList={setList}
-      setActiveIndex={setActiveIndex}
-      returnFocus={returnFocus}
-      open={open}
-      close={close}
-      type={type}
-      select={select}
-      cancel={cancel}
-      settle={settle}
-      leave={leave}
-      sendPending={sendPending}
     >
-      <OutsideClickGuard isShown={isShown} inputRef={inputRef} />
       {children}
     </SuggestProvider>
   );
@@ -200,25 +125,41 @@ SuggestRoot.displayName = ROOT_DISPLAY_NAME;
 
 export const Suggest = Object.assign(SuggestRoot, {
   /**
-   * Field with a border: `Input` connected to the list.
+   * Element around the field: connects it to the list and stores its text.
+   */
+  Field: SuggestField,
+  /**
+   * Field with a border: `Input` with a spinner.
    */
   Input: SuggestInput,
   /**
-   * Field without a border: `InlineInput` connected to the list.
+   * Field without a border: `InlineInput` with a spinner.
    */
   InlineInput: SuggestInlineInput,
+  /**
+   * Field of several lines: `TextArea` with a spinner.
+   */
+  TextArea: SuggestTextArea,
   /**
    * Panel with the options, groups and state rows, as wide as the field.
    */
   List: SuggestList,
   /**
-   * Group of options with a title that stays in view.
+   * Group of options.
    */
   Group: SuggestGroup,
+  /**
+   * Title of a group, which stays in view.
+   */
+  GroupTitle: SuggestGroupTitle,
   /**
    * Option.
    */
   Item: SuggestItem,
+  /**
+   * Row after the options while the next portion loads.
+   */
+  LoadingMore: SuggestLoadingMore,
   /**
    * Row shown when no option matches.
    */

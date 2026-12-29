@@ -1,5 +1,6 @@
 type SuggestThemeKey =
   | '--crm-ui-kit-suggest-autocomplete-color'
+  | '--crm-ui-kit-suggest-spinner-spacing'
   | '--crm-ui-kit-suggest-list-spacing'
   | '--crm-ui-kit-suggest-list-max-height'
   | '--crm-ui-kit-suggest-list-border-width'
@@ -38,6 +39,7 @@ export type SuggestThemeType = {
 export const SuggestPrimaryTheme: SuggestThemeType = {
   '--crm-ui-kit-suggest-autocomplete-color':
     'var(--crm-ui-kit-palette-placeholder-primary)',
+  '--crm-ui-kit-suggest-spinner-spacing': '8px',
   '--crm-ui-kit-suggest-list-spacing': '2px',
   '--crm-ui-kit-suggest-list-max-height': '298px',
   '--crm-ui-kit-suggest-list-border-width': '1px',

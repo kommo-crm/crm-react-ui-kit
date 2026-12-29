@@ -1,9 +1,14 @@
 import { type MutableRefObject, type RefObject } from 'react';
 
 import { createComponentContext } from '@ui-kit/lib/react';
+import { noop } from '@ui-kit/utils';
 
 import { ROOT_DISPLAY_NAME } from './Suggest.parts';
-import { type SuggestFilter, type SuggestItem } from './Suggest.types';
+import {
+  type SuggestFieldElement,
+  type SuggestFilter,
+  type SuggestItem,
+} from './Suggest.types';
 
 export interface SuggestListState {
   /**
@@ -29,19 +34,10 @@ export const EMPTY_LIST: SuggestListState = {
   hasError: false,
 };
 
-export interface SuggestContextProps {
-  /**
-   * Class of the theme, for the list and the completion.
-   */
-  themeClassName: string;
-  /**
-   * Selected option; null – nothing is selected.
-   */
-  selected: SuggestItem | null;
-  /**
-   * Text of the field.
-   */
-  text: string;
+/**
+ * What the field tells the list.
+ */
+export interface SuggestFieldState {
   /**
    * Trimmed text that searches the options; '' – all options are shown.
    */
@@ -50,15 +46,6 @@ export interface SuggestContextProps {
    * Check of the options; null – they are shown as they are.
    */
   filter: SuggestFilter | null;
-  /**
-   * Flag, the text is typed and not the one of the selected option.
-   */
-  isQuery: boolean;
-  /**
-   * Flag, the spinner is shown in the field: the options are loading, or
-   * the query waits for `searchDelay`.
-   */
-  isSpinnerShown: boolean;
   /**
    * Flag, the options of the query have not come yet.
    */
@@ -72,109 +59,125 @@ export interface SuggestContextProps {
    */
   isShown: boolean;
   /**
-   * Flag, the field shows the rest of the highlighted option.
+   * Element that the list stands under; null until the field renders.
    */
-  isAutocompleteEnabled: boolean;
+  frame: HTMLElement | null;
   /**
-   * Flag, the options mark the text of the query.
+   * Icon or spinner that `Suggest.InlineInput` renders next to its frame;
+   * null for the other fields.
    */
-  isHighlightEnabled: boolean;
+  after: HTMLElement | null;
+  /**
+   * Selects an option by its position.
+   */
+  select: (index: number) => void;
+  /**
+   * Closes the list as Escape does.
+   */
+  cancel: () => void;
+  /**
+   * Closes the list and ends the edit.
+   */
+  leave: () => void;
+  /**
+   * Moves the focus from the list to the field.
+   */
+  returnFocus: () => void;
+}
+
+/**
+ * State of a `Suggest` without a field.
+ */
+export const EMPTY_FIELD: SuggestFieldState = {
+  query: '',
+  filter: null,
+  isWaiting: false,
+  isOpen: false,
+  isShown: false,
+  frame: null,
+  after: null,
+  select: noop,
+  cancel: noop,
+  leave: noop,
+  returnFocus: noop,
+};
+
+export interface SuggestContextProps {
+  /**
+   * Class of the theme, for the list and the completion.
+   */
+  themeClassName: string;
+  /**
+   * Selected option; null – nothing is selected.
+   */
+  selected: SuggestItem | null;
+  /**
+   * Selects an option or nothing.
+   */
+  changeValue: (item: SuggestItem | null) => void;
+  /**
+   * Flag, the list is open, even with nothing to show.
+   */
+  isOpen: boolean;
+  /**
+   * Opens or closes the list, or asks the consumer to do it.
+   */
+  changeOpen: (isOpen: boolean) => void;
+  /**
+   * Flag, the consumer is loading the options.
+   */
+  isLoading: boolean;
   /**
    * Position of the highlighted option among the shown ones.
    */
   activeIndex: number;
   /**
+   * Highlights an option.
+   */
+  setActiveIndex: (index: number) => void;
+  /**
    * Options and state rows that the list has.
    */
   list: SuggestListState;
+  /**
+   * Stores the options and the state rows of the list.
+   */
+  setList: (list: SuggestListState) => void;
+  /**
+   * State of the field. It comes one render later than the props of the field,
+   * before the browser paints.
+   */
+  field: SuggestFieldState;
+  /**
+   * State that the field has set last: another one in `field` means that
+   * a new render is coming.
+   */
+  latestFieldRef: RefObject<SuggestFieldState>;
+  /**
+   * Stores the state of the field.
+   */
+  setField: (field: SuggestFieldState) => void;
   /**
    * Id of the `ul` with the options.
    */
   listId: string;
   /**
-   * Native input of the field.
+   * Native element of the field.
    */
-  inputRef: RefObject<HTMLInputElement>;
+  inputRef: MutableRefObject<SuggestFieldElement | null>;
   /**
    * Panel of the list.
    */
   panelRef: RefObject<HTMLDivElement>;
-  /**
-   * Frame of the field, which the list is attached to; null until it renders.
-   */
-  frame: HTMLElement | null;
-  /**
-   * Sets the frame of the field.
-   */
-  setFrame: (frame: HTMLElement | null) => void;
-  /**
-   * Icon or spinner that `InlineInput` renders next to its frame; `null` for
-   * `Input`, which renders it inside.
-   */
-  after: HTMLElement | null;
-  /**
-   * Remembers the icon or the spinner.
-   */
-  setAfter: (after: HTMLElement | null) => void;
   /**
    * Flag, the last press belongs to the list or to an element that its content
    * renders elsewhere: the click after it is not a click outside.
    */
   isListPressRef: MutableRefObject<boolean>;
   /**
-   * Flag, the focus goes from the list back to the field: it does not open
-   * the list.
-   */
-  isFocusReturnRef: MutableRefObject<boolean>;
-  /**
    * Scrolls the list to an option; null – the list is closed.
    */
   scrollToOptionRef: MutableRefObject<((index: number) => void) | null>;
-  /**
-   * Stores the options and the state rows of the list.
-   */
-  setList: (list: SuggestListState) => void;
-  /**
-   * Highlights an option.
-   */
-  setActiveIndex: (index: number) => void;
-  /**
-   * Moves the focus from the list to the field.
-   */
-  returnFocus: () => void;
-  /**
-   * Opens the list, once there is something to show.
-   */
-  open: () => void;
-  /**
-   * Closes the list and keeps the text.
-   */
-  close: () => void;
-  /**
-   * Handles a text typed by the user.
-   */
-  type: (text: string) => void;
-  /**
-   * Selects an option by its position.
-   */
-  select: (index: number) => void;
-  /**
-   * Closes the list and brings the text of the selected option back.
-   */
-  cancel: () => void;
-  /**
-   * Ends the edit: a text that was not selected leaves nothing selected.
-   */
-  settle: () => void;
-  /**
-   * Closes the list and ends the edit.
-   */
-  leave: () => void;
-  /**
-   * Sends a pending query to `onSearch`. Returns whether the options of it
-   * come later, so the key that sent it does nothing more.
-   */
-  sendPending: () => boolean;
 }
 
 /**

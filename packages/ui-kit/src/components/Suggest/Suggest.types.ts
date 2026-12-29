@@ -38,3 +38,8 @@ export type SuggestItem = StringSuggestItem | ReactElementSuggestItem;
  * each change and returns whether an option matches it.
  */
 export type SuggestFilter = (query: string) => (item: SuggestItem) => boolean;
+
+/**
+ * Native element of the field.
+ */
+export type SuggestFieldElement = HTMLInputElement | HTMLTextAreaElement;

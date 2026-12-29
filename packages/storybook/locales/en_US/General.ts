@@ -363,6 +363,8 @@ export default {
   'Create company': 'Create company',
   'Failed to load options': "Couldn't load the options.",
   'With Inline Input': 'With Inline Input',
+  'With Text Area': 'With Text Area',
+  'Own Field': 'Own Field',
   'Autocomplete And Highlight': 'Autocomplete And Highlight',
   'Server Search': 'Server Search',
   'Create Option': 'Create Option',
