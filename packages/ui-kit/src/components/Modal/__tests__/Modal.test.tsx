@@ -23,23 +23,25 @@ const DialogWrapper = ({ children }: { children: ReactNode }) => (
 const renderWithParts = (
   parts: {
     hasCloseCrossButton?: boolean;
-    hasAsideContent?: boolean;
+    hasHeaderActions?: boolean;
   } = {}
 ) => {
-  const { hasCloseCrossButton = false, hasAsideContent = false } = parts;
+  const { hasCloseCrossButton = false, hasHeaderActions = false } = parts;
 
   return (
     <DialogWrapper>
       <Modal.Header data-testid="header">
         <Modal.HeaderTitle>Title</Modal.HeaderTitle>
+        {hasHeaderActions && <Modal.HeaderActions />}
         {hasCloseCrossButton && <Modal.CloseCrossButton aria-label="Close" />}
       </Modal.Header>
-      {hasAsideContent && <Modal.AsideContent />}
+      <Modal.Subheading data-testid="subheading" />
     </DialogWrapper>
   );
 };
 
 const getHeader = () => screen.getByTestId('header');
+const getSubheading = () => screen.getByTestId('subheading');
 
 describe('Modal', () => {
   itFollowsComponentContract({
@@ -94,13 +96,6 @@ describe('Modal', () => {
   itFollowsComponentContract({
     component: Modal.Content,
     displayName: 'Modal.Content',
-    props: {},
-    wrapper: DialogWrapper,
-  });
-
-  itFollowsComponentContract({
-    component: Modal.AsideContent,
-    displayName: 'Modal.AsideContent',
     props: {},
     wrapper: DialogWrapper,
   });
@@ -191,18 +186,18 @@ describe('Modal', () => {
     expect(getHeader().className).toBe(headerClassName);
   });
 
-  it('should leave room for the side content only while it is rendered', () => {
+  it('should move the subheading away from the buttons only while they are rendered', () => {
     const { rerender } = render(renderWithParts());
 
-    const dialogClassName = screen.getByRole('dialog').className;
+    const subheadingClassName = getSubheading().className;
 
-    rerender(renderWithParts({ hasAsideContent: true }));
+    rerender(renderWithParts({ hasHeaderActions: true }));
 
-    expect(screen.getByRole('dialog').className).not.toBe(dialogClassName);
+    expect(getSubheading().className).not.toBe(subheadingClassName);
 
     rerender(renderWithParts());
 
-    expect(screen.getByRole('dialog').className).toBe(dialogClassName);
+    expect(getSubheading().className).toBe(subheadingClassName);
   });
 
   it('should explain that a part is used outside of the root', () => {

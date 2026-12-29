@@ -383,6 +383,9 @@ export default {
   'Modal subheading': 'Lead #24817',
   'Modal description': 'The assignee will get a notification.',
   'Task text': 'Task text',
+  'Dropdowns in a window': 'Dropdowns in a window',
+  'Dropdowns in a window text':
+    'Escape or a click outside closes only what is on top.',
   'Import contacts': 'Import contacts',
   'Import contacts text':
     'Upload a file, match the columns and check the result.',

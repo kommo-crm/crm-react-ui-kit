@@ -43,6 +43,7 @@ const preview: Preview = {
           'Typography',
           'Layout',
           'Components',
+          'Modals',
         ],
       },
     },

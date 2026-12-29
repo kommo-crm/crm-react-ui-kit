@@ -2,6 +2,7 @@
 .content {
   --crm-ui-kit-modal-content-spacing: 0px;
 
+  padding: var(--crm-ui-kit-success-modal-content-padding);
   text-align: center;
 }
 

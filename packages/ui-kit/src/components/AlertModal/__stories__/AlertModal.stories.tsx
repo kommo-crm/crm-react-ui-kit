@@ -79,7 +79,7 @@ function App() {
 
   return (
     <Button theme={ButtonPrimaryTheme} onClick={handleClick}>
-      ${i18n.t('Open window')}
+      showAlertModal
     </Button>
   );
 }
@@ -134,7 +134,7 @@ const renderAlertModal = (props: AlertModalRootProps) => {
 };
 
 const meta = {
-  title: 'Components/AlertModal',
+  title: 'Modals/AlertModal',
   parameters: {
     ...CanvasCentered,
     docs: {
@@ -184,7 +184,7 @@ export const Method: Story = {
         });
       }}
     >
-      {i18n.t('Open window')}
+      showAlertModal
     </Button>
   ),
 };

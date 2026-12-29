@@ -124,7 +124,7 @@ const renderSideModal = (props: SideModalRootProps) => {
 };
 
 const meta = {
-  title: 'Components/SideModal',
+  title: 'Modals/SideModal',
   parameters: {
     ...CanvasCentered,
     docs: {

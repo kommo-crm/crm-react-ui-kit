@@ -80,7 +80,7 @@ function App() {
 
   return (
     <Button theme={ButtonPrimaryTheme} onClick={handleClick}>
-      ${i18n.t('Open window')}
+      showErrorModal
     </Button>
   );
 }
@@ -129,7 +129,7 @@ const renderErrorModal = (props: ErrorModalRootProps) => {
 };
 
 const meta = {
-  title: 'Components/ErrorModal',
+  title: 'Modals/ErrorModal',
   parameters: {
     ...CanvasCentered,
     docs: {
@@ -178,7 +178,7 @@ export const Method: Story = {
         });
       }}
     >
-      {i18n.t('Open window')}
+      showErrorModal
     </Button>
   ),
 };

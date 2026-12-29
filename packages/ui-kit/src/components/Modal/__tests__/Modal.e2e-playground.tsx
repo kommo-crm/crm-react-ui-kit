@@ -22,7 +22,6 @@ import {
 } from '..';
 
 export interface ModalTestProps {
-  hasHeader?: boolean;
   title?: 'none' | 'short' | 'several lines' | 'long word';
   hasCloseCrossButton?: boolean;
   hasHeaderActions?: boolean;
@@ -30,7 +29,6 @@ export interface ModalTestProps {
   hasDescription?: boolean;
   content?: 'none' | 'block' | 'long word';
   hasFooter?: boolean;
-  hasAsideContent?: boolean;
   stageWidth?: number;
 }
 
@@ -40,12 +38,8 @@ const TITLES = {
   'long word': LONG_WORD,
 };
 
-const Actions = () => (
-  <>
-    <Button theme={ButtonPrimaryTheme}>Save</Button>
-    <Button theme={ButtonSecondaryTheme}>Cancel</Button>
-  </>
-);
+const SAVE = <Button theme={ButtonPrimaryTheme}>Save</Button>;
+const CANCEL = <Button theme={ButtonSecondaryTheme}>Cancel</Button>;
 
 const FILL_STYLE = {
   height: '100%',
@@ -59,7 +53,6 @@ const ModalTestItem = (props: {
 }) => {
   const { theme, testProps } = props;
   const {
-    hasHeader = true,
     title = 'short',
     hasCloseCrossButton = false,
     hasHeaderActions = false,
@@ -67,28 +60,26 @@ const ModalTestItem = (props: {
     hasDescription = false,
     content = 'none',
     hasFooter = false,
-    hasAsideContent = false,
   } = testProps;
 
   return (
     <ModalStage>
       <Modal.Root theme={theme} isOpen onOpenChange={() => undefined}>
         <Modal.Dialog aria-label="Example">
-          {hasHeader && (
-            <Modal.Header>
-              {title !== 'none' && (
-                <Modal.HeaderTitle>{TITLES[title]}</Modal.HeaderTitle>
-              )}
-              {hasHeaderActions && (
-                <Modal.HeaderActions>
-                  <Actions />
-                </Modal.HeaderActions>
-              )}
-              {hasCloseCrossButton && (
-                <Modal.CloseCrossButton aria-label="Close" />
-              )}
-            </Modal.Header>
-          )}
+          <Modal.Header>
+            {title !== 'none' && (
+              <Modal.HeaderTitle>{TITLES[title]}</Modal.HeaderTitle>
+            )}
+            {hasHeaderActions && (
+              <Modal.HeaderActions>
+                {CANCEL}
+                {SAVE}
+              </Modal.HeaderActions>
+            )}
+            {hasCloseCrossButton && (
+              <Modal.CloseCrossButton aria-label="Close" />
+            )}
+          </Modal.Header>
 
           {hasSubheading && <Modal.Subheading>Lead #24817</Modal.Subheading>}
 
@@ -104,16 +95,11 @@ const ModalTestItem = (props: {
             </Modal.Content>
           )}
 
-          {hasAsideContent && (
-            <Modal.AsideContent>
-              <div style={FILL_STYLE} />
-            </Modal.AsideContent>
-          )}
-
           {hasFooter && (
             <Modal.Footer>
               <Modal.FooterActions>
-                <Actions />
+                {SAVE}
+                {CANCEL}
               </Modal.FooterActions>
             </Modal.Footer>
           )}

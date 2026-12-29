@@ -1,6 +1,8 @@
 import React, { forwardRef } from 'react';
 import cx from 'classnames';
 
+import { useRegisteredPart } from '@ui-kit/hooks/useRegisteredPart';
+
 import { useModalContext } from '../../Modal.context';
 
 import { styles as s } from '../../Modal.styles';
@@ -15,7 +17,9 @@ export const HeaderActions = forwardRef<El, ModalHeaderActionsProps>(
   (props, ref) => {
     const { className, ...rest } = props;
 
-    useModalContext(DISPLAY_NAME);
+    const { setHasHeaderActions } = useModalContext(DISPLAY_NAME);
+
+    useRegisteredPart(true, setHasHeaderActions);
 
     return (
       <div {...rest} ref={ref} className={cx(s.header_actions, className)} />

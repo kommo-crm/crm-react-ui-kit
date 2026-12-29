@@ -383,6 +383,9 @@ export default {
   'Modal subheading': 'Lead #24817',
   'Modal description': 'O responsável receberá uma notificação.',
   'Task text': 'Texto da tarefa',
+  'Dropdowns in a window': 'Listas suspensas numa janela',
+  'Dropdowns in a window text':
+    'Escape ou um clique fora fecha apenas o que está por cima.',
   'Import contacts': 'Importar contatos',
   'Import contacts text':
     'Envie um arquivo, associe as colunas e confira o resultado.',

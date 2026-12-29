@@ -92,7 +92,7 @@ function App() {
 
   return (
     <Button theme={ButtonPrimaryTheme} onClick={handleClick}>
-      ${i18n.t('Open window')}
+      showConfirmModal
     </Button>
   );
 }
@@ -148,7 +148,7 @@ const renderConfirmModal = (props: ConfirmModalRootProps) => {
 };
 
 const meta = {
-  title: 'Components/ConfirmModal',
+  title: 'Modals/ConfirmModal',
   parameters: {
     ...CanvasCentered,
     docs: {
@@ -200,7 +200,7 @@ export const Method: Story = {
         });
       }}
     >
-      {i18n.t('Open window')}
+      showConfirmModal
     </Button>
   ),
 };

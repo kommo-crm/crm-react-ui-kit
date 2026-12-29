@@ -8,7 +8,6 @@ import { CanvasCentered } from '@storybook-utils/constants';
 import { i18n } from '@i18n';
 
 import { Button, ButtonPrimaryTheme } from '@ui-kit/components/Button';
-import { Text, TextPrimaryTheme } from '@ui-kit/components/Text';
 
 import { BaseModal, BaseModalTheme, type BaseModalRootProps } from '..';
 
@@ -19,7 +18,6 @@ const themeMap = {
 const USAGE = `
 import { useState } from 'react';
 import { Button, ButtonPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Button';
-import { Text, TextPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Text';
 import { BaseModal, BaseModalTheme } from '@kommo-crm/crm-react-ui-kit/BaseModal';
 
 function App() {
@@ -36,44 +34,14 @@ function App() {
         isOpen={isOpen}
         onOpenChange={setIsOpen}
       >
-        <BaseModal.Dialog>
-          <BaseModal.CloseCrossButton aria-label="${i18n.t('Close')}" />
-
-          <BaseModal.Title style={{ margin: 0 }}>
-            <Text theme={TextPrimaryTheme} size="xl">
-              ${i18n.t('Import contacts')}
-            </Text>
-          </BaseModal.Title>
-
-          <div>
-            <Text theme={TextPrimaryTheme} size="l">
-              ${i18n.t('Import contacts text')}
-            </Text>
-          </div>
-        </BaseModal.Dialog>
+        <BaseModal.Dialog aria-label="${i18n.t('Import contacts')}" />
       </BaseModal.Root>
     </>
   );
 }
 `;
 
-const DIALOG = (
-  <BaseModal.Dialog>
-    <BaseModal.CloseCrossButton aria-label={i18n.t('Close')} />
-
-    <BaseModal.Title style={{ margin: 0 }}>
-      <Text theme={TextPrimaryTheme} size="xl">
-        {i18n.t('Import contacts')}
-      </Text>
-    </BaseModal.Title>
-
-    <div>
-      <Text theme={TextPrimaryTheme} size="l">
-        {i18n.t('Import contacts text')}
-      </Text>
-    </div>
-  </BaseModal.Dialog>
-);
+const DIALOG = <BaseModal.Dialog aria-label={i18n.t('Import contacts')} />;
 
 const renderBaseModal = (props: BaseModalRootProps) => {
   const [, setArgs] = useArgs();
@@ -101,7 +69,7 @@ const renderBaseModal = (props: BaseModalRootProps) => {
 };
 
 const meta = {
-  title: 'Components/BaseModal',
+  title: 'Modals/BaseModal',
   parameters: {
     ...CanvasCentered,
     docs: {
@@ -133,22 +101,11 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-const LINES_COUNT = 60;
-
 export const LongContent: Story = {
   args: {
     children: (
-      <BaseModal.Dialog aria-label={i18n.t('Long text')}>
-        {Array.from({ length: LINES_COUNT }, (_, index) => (
-          <Text
-            key={index}
-            theme={TextPrimaryTheme}
-            size="l"
-            style={{ display: 'block' }}
-          >
-            {i18n.t('Import contacts text')}
-          </Text>
-        ))}
+      <BaseModal.Dialog aria-label={i18n.t('Import contacts')}>
+        <div style={{ height: '150vh' }} />
       </BaseModal.Dialog>
     ),
   },

@@ -30,14 +30,22 @@ const overlayStyle = {
   position: 'fixed',
   inset: 0,
   zIndex: 1000,
+  display: 'flex',
+  boxSizing: 'border-box',
+  padding: '65px 16px',
   overflowY: 'auto',
+  backgroundColor: 'var(--crm-ui-kit-palette-modal-overlay-background-color)',
 };
 
 const dialogStyle = {
   boxSizing: 'border-box',
-  minHeight: '100%',
+  width: 500,
+  maxWidth: '100%',
+  margin: 'auto',
   padding: 32,
   backgroundColor: 'var(--crm-ui-kit-palette-background-primary)',
+  borderRadius: 'var(--crm-ui-kit-border-radius-default)',
+  boxShadow: 'var(--crm-ui-kit-palette-modal-box-shadow)',
   outline: 'none',
 };
 
@@ -82,14 +90,22 @@ const OVERLAY_STYLE: React.CSSProperties = {
   position: 'fixed',
   inset: 0,
   zIndex: 1000,
+  display: 'flex',
+  boxSizing: 'border-box',
+  padding: '65px 16px',
   overflowY: 'auto',
+  backgroundColor: 'var(--crm-ui-kit-palette-modal-overlay-background-color)',
 };
 
 const DIALOG_STYLE: React.CSSProperties = {
   boxSizing: 'border-box',
-  minHeight: '100%',
+  width: 500,
+  maxWidth: '100%',
+  margin: 'auto',
   padding: 32,
   backgroundColor: 'var(--crm-ui-kit-palette-background-primary)',
+  borderRadius: 'var(--crm-ui-kit-border-radius-default)',
+  boxShadow: 'var(--crm-ui-kit-palette-modal-box-shadow)',
   outline: 'none',
 };
 
@@ -143,7 +159,7 @@ const renderCoreModal = (props: CoreModalRootProps) => {
 };
 
 const meta = {
-  title: 'Components/CoreModal',
+  title: 'Modals/CoreModal',
   parameters: {
     ...CanvasCentered,
     docs: {

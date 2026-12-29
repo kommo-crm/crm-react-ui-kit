@@ -8,7 +8,6 @@ import { createPartAlias } from '@ui-kit/lib/react';
 import { type ModalRootProps } from './Modal.props';
 import { DISPLAY_NAME, ModalProvider } from './Modal.context';
 
-import { AsideContent } from './components/AsideContent';
 import { Content } from './components/Content';
 import { Description } from './components/Description';
 import { Dialog } from './components/Dialog';
@@ -24,14 +23,14 @@ const Root = (props: ModalRootProps) => {
   const { theme, children, ...rest } = props;
 
   const [hasCloseCrossButton, setHasCloseCrossButton] = useState<boolean>();
-  const [hasAsideContent, setHasAsideContent] = useState<boolean>();
+  const [hasHeaderActions, setHasHeaderActions] = useState<boolean>();
 
   return (
     <ModalProvider
       hasCloseCrossButton={hasCloseCrossButton}
-      hasAsideContent={hasAsideContent}
+      hasHeaderActions={hasHeaderActions}
       setHasCloseCrossButton={setHasCloseCrossButton}
-      setHasAsideContent={setHasAsideContent}
+      setHasHeaderActions={setHasHeaderActions}
     >
       <BaseModal.Root
         {...rest}
@@ -55,7 +54,6 @@ export const Modal = {
   Subheading,
   Description,
   Content,
-  AsideContent,
   Footer,
   FooterActions,
   Close: createPartAlias(BaseModal.Close, `${DISPLAY_NAME}.Close`),

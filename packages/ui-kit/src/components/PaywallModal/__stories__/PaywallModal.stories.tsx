@@ -97,7 +97,7 @@ function App() {
 
   return (
     <Button theme={ButtonPrimaryTheme} onClick={handleClick}>
-      ${i18n.t('Open window')}
+      showPaywallModal
     </Button>
   );
 }
@@ -154,7 +154,7 @@ const renderPaywallModal = (props: PaywallModalRootProps) => {
 };
 
 const meta = {
-  title: 'Components/PaywallModal',
+  title: 'Modals/PaywallModal',
   parameters: {
     ...CanvasCentered,
     docs: {
@@ -205,7 +205,7 @@ export const Method: Story = {
         });
       }}
     >
-      {i18n.t('Open window')}
+      showPaywallModal
     </Button>
   ),
 };

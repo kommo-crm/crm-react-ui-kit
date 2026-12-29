@@ -14,9 +14,19 @@ type El = HTMLDivElement;
 export const Subheading = forwardRef<El, ModalSubheadingProps>((props, ref) => {
   const { className, ...rest } = props;
 
-  useModalContext(DISPLAY_NAME);
+  const { hasHeaderActions } = useModalContext(DISPLAY_NAME);
 
-  return <div {...rest} ref={ref} className={cx(s.subheading, className)} />;
+  return (
+    <div
+      {...rest}
+      ref={ref}
+      className={cx(
+        s.subheading,
+        { [s.subheading_under_actions]: hasHeaderActions },
+        className
+      )}
+    />
+  );
 });
 
 Subheading.displayName = DISPLAY_NAME;

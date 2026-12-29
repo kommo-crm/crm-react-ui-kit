@@ -5,33 +5,10 @@
 }
 
 /*
- * The media takes exactly half of the window. Percentages of the padding are
- * counted from the overlay, the same as in `max-width` of the window, so half
- * of the real width is `min(width, 100%) / 2`.
- *
  * Here and in the modals built on this one a class never sets a property that
  * another class of the kit sets on the same element. It changes the variable
  * that property reads, so the result doesn't depend on the order of stylesheets.
  */
-.dialog_with_aside {
-  --crm-ui-kit-modal-aside-width: calc(var(--crm-ui-kit-modal-width) / 2);
-  --crm-ui-kit-base-modal-padding: var(--crm-ui-kit-modal-padding)
-    var(--crm-ui-kit-modal-padding) var(--crm-ui-kit-modal-padding)
-    calc(
-      var(--crm-ui-kit-modal-aside-width) -
-        var(--crm-ui-kit-modal-border-width) + var(--crm-ui-kit-modal-padding)
-    );
-}
-
-/* Older browsers don't narrow the half together with the window. */
-@supports (width: min(1px, 1%)) {
-  .dialog_with_aside {
-    --crm-ui-kit-modal-aside-width: calc(
-      min(var(--crm-ui-kit-modal-width), 100%) / 2
-    );
-  }
-}
-
 .header {
   display: flex;
   gap: var(--crm-ui-kit-modal-header-spacing);
@@ -43,11 +20,7 @@
 .header_with_close_cross_button {
   padding-right: var(
     --crm-ui-kit-modal-header-padding-right,
-    calc(
-      var(--crm-ui-kit-modal-close-button-offset) +
-        var(--crm-ui-kit-modal-close-button-size) +
-        var(--crm-ui-kit-modal-header-spacing) - var(--crm-ui-kit-modal-padding)
-    )
+    var(--crm-ui-kit-modal-header-spacing)
   );
 }
 
@@ -89,6 +62,10 @@
   margin-top: var(--crm-ui-kit-modal-subheading-spacing);
 }
 
+.subheading_under_actions {
+  margin-top: var(--crm-ui-kit-modal-subheading-under-actions-spacing);
+}
+
 .description {
   margin-top: var(--crm-ui-kit-modal-description-spacing);
 }
@@ -107,22 +84,4 @@
 .content:first-child,
 .footer:first-child {
   margin-top: 0;
-}
-
-.aside {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 50%;
-  overflow: hidden;
-  border-radius: calc(
-      var(--crm-ui-kit-modal-border-radius) -
-        var(--crm-ui-kit-modal-border-width)
-    )
-    0 0
-    calc(
-      var(--crm-ui-kit-modal-border-radius) -
-        var(--crm-ui-kit-modal-border-width)
-    );
 }

@@ -6,7 +6,6 @@ export {
   type ModalThemeType,
 } from './Modal.themes';
 export { type ModalCloseProps, type ModalRootProps } from './Modal.props';
-export { type ModalAsideContentProps } from './components/AsideContent';
 export { type ModalContentProps } from './components/Content';
 export { type ModalDescriptionProps } from './components/Description';
 export { type ModalDialogProps } from './components/Dialog';

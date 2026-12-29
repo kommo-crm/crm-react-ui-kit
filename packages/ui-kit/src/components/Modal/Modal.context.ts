@@ -6,11 +6,12 @@ export interface ModalContextProps {
    */
   hasCloseCrossButton: boolean | undefined;
   /**
-   * Whether `Modal.AsideContent` is rendered: the dialog leaves room for it.
+   * Whether `Modal.HeaderActions` is rendered: the subheading stands further
+   * from the header.
    */
-  hasAsideContent: boolean | undefined;
+  hasHeaderActions: boolean | undefined;
   setHasCloseCrossButton: (hasCloseCrossButton: boolean | undefined) => void;
-  setHasAsideContent: (hasAsideContent: boolean | undefined) => void;
+  setHasHeaderActions: (hasHeaderActions: boolean | undefined) => void;
 }
 
 const DISPLAY_NAME = 'Modal';

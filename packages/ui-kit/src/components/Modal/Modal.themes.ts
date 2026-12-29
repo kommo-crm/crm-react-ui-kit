@@ -27,6 +27,7 @@ type ModalThemeKey =
   | '--crm-ui-kit-modal-line-height'
   | '--crm-ui-kit-modal-subheading-color'
   | '--crm-ui-kit-modal-subheading-spacing'
+  | '--crm-ui-kit-modal-subheading-under-actions-spacing'
   | '--crm-ui-kit-modal-description-spacing'
   | '--crm-ui-kit-modal-content-spacing'
   | '--crm-ui-kit-modal-footer-spacing'
@@ -76,6 +77,7 @@ export const ModalSmallTheme: ModalThemeType = {
   '--crm-ui-kit-modal-subheading-color':
     'var(--crm-ui-kit-palette-text-secondary-light)',
   '--crm-ui-kit-modal-subheading-spacing': '4px',
+  '--crm-ui-kit-modal-subheading-under-actions-spacing': '20px',
   '--crm-ui-kit-modal-description-spacing': '16px',
   '--crm-ui-kit-modal-content-spacing': '24px',
   '--crm-ui-kit-modal-footer-spacing': '24px',

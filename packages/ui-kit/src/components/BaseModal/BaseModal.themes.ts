@@ -46,7 +46,7 @@ export const BaseModalTheme: BaseModalThemeType = {
   '--crm-ui-kit-base-modal-color': 'var(--crm-ui-kit-palette-text-primary)',
   '--crm-ui-kit-base-modal-close-button-size': '24px',
   '--crm-ui-kit-base-modal-close-button-icon-size': '20px',
-  '--crm-ui-kit-base-modal-close-button-offset': '14px',
+  '--crm-ui-kit-base-modal-close-button-offset': '18px',
   '--crm-ui-kit-base-modal-close-button-color':
     'var(--crm-ui-kit-palette-border-default)',
   '--crm-ui-kit-base-modal-close-button-focus-visible-outline-color':

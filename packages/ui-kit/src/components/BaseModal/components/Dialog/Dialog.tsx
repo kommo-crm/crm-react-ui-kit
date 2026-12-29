@@ -20,11 +20,13 @@ const DISPLAY_NAME = 'BaseModal.Dialog';
 
 /**
  * The scrollbar lies over the side margin of the window, so the window doesn't
- * move when it appears.
+ * move when it appears. It stands at the edge of the screen, so its track has no
+ * rounded corners.
  */
 const DialogScrollAreaTheme: ScrollAreaThemeType = {
   ...ScrollAreaSurfaceTheme,
   '--crm-ui-kit-scroll-area-scrollbar-offset': '0px',
+  '--crm-ui-kit-scroll-area-track-border-radius': '0px',
 };
 
 type El = HTMLDivElement;

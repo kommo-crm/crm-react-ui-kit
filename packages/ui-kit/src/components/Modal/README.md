@@ -1,6 +1,6 @@
 # `Modal` Component
 
-A standard window: title, text, content, media and buttons. State, closing, focus and scrolling work as in [`BaseModal`](../BaseModal/README.md).
+A standard window: title, text, content and buttons. State, closing, focus and scrolling work as in [`BaseModal`](../BaseModal/README.md).
 
 ## Anatomy
 
@@ -14,7 +14,6 @@ Modal.Root                    state and theme, no DOM node
     ├── Modal.Subheading
     ├── Modal.Description     text, also the description for a screen reader
     ├── Modal.Content         anything
-    ├── Modal.AsideContent    media up to the edges, the left half of the window
     └── Modal.Footer
         └── Modal.FooterActions   buttons, the main one first
             └── Modal.Close       closes the window
@@ -59,15 +58,9 @@ import { Modal, ModalMediumTheme } from '@kommo-crm/crm-react-ui-kit/Modal';
 
 The window, whose data or code is loading, is opened at once: see [Loading](../BaseModal/README.md#loading) in `BaseModal`.
 
-## Media
-
-`Modal.AsideContent` takes the left half of the window up to its edges, the rest of the parts share the right one. Use it with `ModalLargeTheme`.
-
-Put it after `Header` and the text: a screen reader reads the parts in this order. In a window without `Header`, the part right after the media keeps its gap from the top.
-
 ## Buttons
 
-In the header the buttons stand on the right, in the footer on the left. Buttons that don't fit into a row go to the next line.
+In the header the buttons stand on the right with the main one last, in the footer on the left with the main one first. Buttons that don't fit into a row go to the next line.
 
 ## Sizes
 
@@ -94,5 +87,5 @@ const RuleModalTheme: ModalThemeType = {
 ## Why it works this way
 
 - **Themes of `BaseModal` don't fit `Modal`.** `Modal` has its own set of keys, and `Root` passes them down to `BaseModal`. The consumer sets one theme and doesn't need to know what the window is made of.
-- **`Header` and `Dialog` know about their neighbours.** `CloseCrossButton` and `AsideContent` report themselves to `Root`, and the classes that leave room for them appear before the first paint.
+- **The parts know about their neighbours.** `CloseCrossButton` and `HeaderActions` report themselves to `Root`: the title leaves room for the cross, and `Subheading` stands further from the buttons. The classes appear before the first paint.
 - **`CloseCrossButton` stands out of the row.** It is positioned in the corner of the window, so a long title doesn't move it.

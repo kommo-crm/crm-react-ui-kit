@@ -88,7 +88,7 @@ function App() {
 
   return (
     <Button theme={ButtonPrimaryTheme} onClick={handleClick}>
-      ${i18n.t('Open window')}
+      showSuccessModal
     </Button>
   );
 }
@@ -143,7 +143,7 @@ const renderSuccessModal = (props: SuccessModalRootProps) => {
 };
 
 const meta = {
-  title: 'Components/SuccessModal',
+  title: 'Modals/SuccessModal',
   parameters: {
     ...CanvasCentered,
     docs: {
@@ -192,7 +192,7 @@ export const Method: Story = {
         });
       }}
     >
-      {i18n.t('Open window')}
+      showSuccessModal
     </Button>
   ),
 };

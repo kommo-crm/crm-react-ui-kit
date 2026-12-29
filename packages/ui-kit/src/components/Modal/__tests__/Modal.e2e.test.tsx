@@ -32,6 +32,7 @@ const smallCombinations = multiCartesian<ModalTestProps>([
   { hasCloseCrossButton: [true], hasDescription: [true] },
   { hasCloseCrossButton: [true], content: ['block'] },
   { title: ['short', 'none'], hasHeaderActions: [true], content: ['block'] },
+  { hasHeaderActions: [true], hasSubheading: [true], hasDescription: [true] },
   { title: ['several lines'], hasCloseCrossButton: [true, false] },
   {
     title: ['long word'],
@@ -39,29 +40,6 @@ const smallCombinations = multiCartesian<ModalTestProps>([
     content: ['long word'],
     hasFooter: [true],
     stageWidth: [320],
-  },
-]);
-
-const largeCombinations = multiCartesian<ModalTestProps>([
-  {
-    hasAsideContent: [true],
-    title: ['several lines'],
-    hasCloseCrossButton: [true],
-    hasDescription: [true],
-    hasFooter: [true],
-    stageWidth: [1040],
-  },
-  {
-    hasAsideContent: [true],
-    title: ['several lines'],
-    hasCloseCrossButton: [true],
-    stageWidth: [480],
-  },
-  {
-    hasAsideContent: [true],
-    hasHeader: [false],
-    content: ['block'],
-    stageWidth: [1040],
   },
 ]);
 
@@ -101,7 +79,9 @@ for (const props of multiCartesian<ModalTestProps>([
   });
 }
 
-for (const props of largeCombinations) {
+for (const props of multiCartesian<ModalTestProps>([
+  { hasCloseCrossButton: [true], hasDescription: [true], stageWidth: [1040] },
+])) {
   test.describe('Modal Large', () => {
     test(
       prettyProps(props),

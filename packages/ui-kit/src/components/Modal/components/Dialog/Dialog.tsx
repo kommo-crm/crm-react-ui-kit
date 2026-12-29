@@ -16,18 +16,10 @@ type El = HTMLDivElement;
 export const Dialog = forwardRef<El, ModalDialogProps>((props, ref) => {
   const { className, ...rest } = props;
 
-  const { hasAsideContent } = useModalContext(DISPLAY_NAME);
+  useModalContext(DISPLAY_NAME);
 
   return (
-    <BaseModal.Dialog
-      {...rest}
-      ref={ref}
-      className={cx(
-        s.dialog,
-        { [s.dialog_with_aside]: hasAsideContent },
-        className
-      )}
-    />
+    <BaseModal.Dialog {...rest} ref={ref} className={cx(s.dialog, className)} />
   );
 });
 
