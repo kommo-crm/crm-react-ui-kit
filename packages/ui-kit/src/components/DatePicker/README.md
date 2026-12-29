@@ -104,13 +104,7 @@ The callback gets the month in `YYYY-MM` format. It runs when the calendar mount
 
 Place one trigger and one popup in the same root. Keep `DatePicker.Content` rendered while the popup is closed: without it the trigger does not open anything. Supply `isOpen` and `onOpenChange` to control visibility or `isDefaultOpen` to start open. The non-modal dialog aligns to the trigger with a 2 px gap. It prefers the space below, then the space above. When neither side fits the whole calendar, it opens below and scrolls the nearest scrollable container to reveal the calendar, but never moves the trigger out of view.
 
-The popup is rendered at the end of the body with `position: fixed` and without a `z-index`. When the picker stands inside a layer that has one, such as a modal, pass a higher value through `className` or `style`:
-
-```tsx
-<DatePicker.Content aria-label="Choose a travel date" style={{ zIndex: 1100 }}>
-  <DatePicker.Calendar labels={labels} />
-</DatePicker.Content>
-```
+The popup is rendered at the end of the body with `position: fixed` and `z-index: 1000`. To show it over a higher layer, change `--crm-ui-kit-date-picker-content-z-index` in the theme.
 
 Enter, Space or Alt+Arrow Down opens the calendar. Arrow keys move by day or week, Home and End move to the bounds of the configured week, and Page Up and Page Down change the month. Selecting a date or completing a range closes the popup. Escape discards an unfinished range and restores focus to the trigger. Clicking outside dismisses the calendar and leaves focus with the clicked control. If that control does not take focus and leaves it inside the calendar, focus returns to the trigger. A press that starts inside the calendar and ends outside leaves it open. Holding Escape closes nested popups one after another. A modal around the picker receives the same Escape and the same click, so a press of Escape or a click on the backdrop can close both. A click on the `<label>` of an open field closes the calendar and opens it again, as in `Select`. An inline calendar stays visible after selection.
 

@@ -234,6 +234,31 @@ export const CrampedPicker = ({
 };
 
 /**
+ * Puts a picker into a layer over the page, as a modal does.
+ */
+export const LayeredPicker = ({
+  appearance,
+}: Pick<PlaygroundProps, 'appearance'>) => {
+  return (
+    <ComponentPlayground appearance={appearance} props={{}}>
+      {() => (
+        <div
+          data-testid="layer"
+          style={{ position: 'fixed', inset: 0, zIndex: 500 }}
+        >
+          <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2026-10-06">
+            <DatePicker.Trigger>Choose day</DatePicker.Trigger>
+            <DatePicker.Content aria-label="Choose dates">
+              <DatePicker.Calendar labels={englishLabels} />
+            </DatePicker.Content>
+          </DatePicker>
+        </div>
+      )}
+    </ComponentPlayground>
+  );
+};
+
+/**
  * Shows the parts with the content of an application: an own trigger without a
  * layout of its own, a long text in a field with a narrow parent.
  */
