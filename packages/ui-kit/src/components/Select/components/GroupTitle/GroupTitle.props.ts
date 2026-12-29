@@ -13,12 +13,8 @@ export interface SelectGroupTitleProps extends ComponentPropsWithoutRef<'div'> {
   theme: SelectGroupTitleThemeType;
   /**
    * Name of the group, with an icon, a counter or a badge if needed. It takes
-   * one line: a longer text ends with an ellipsis.
+   * one line: a longer text ends with an ellipsis. A string shows in full in
+   * the native tooltip; for elements pass `title`.
    */
   children: ReactNode;
-  /**
-   * Native tooltip. It defaults to `children` when they are a string; with
-   * elements inside pass it to show the full text of a cut title.
-   */
-  title?: string;
 }
