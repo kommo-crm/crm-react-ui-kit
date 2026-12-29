@@ -1,31 +1,20 @@
 import React, { forwardRef, useContext, useId, useRef } from 'react';
 import cx from 'classnames';
 
-import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
-
-import { type CrmUiKitCSSProperties } from '@ui-kit/lib/theme';
-
 import { GROUP_DISPLAY_NAME, OPTIONS_DISPLAY_NAME } from '../../Select.parts';
+
+import { GroupTitleSlotContext } from '../GroupTitle/GroupTitle.context';
 
 import { GroupSlotContext } from './Group.context';
 import { type SelectGroupProps } from './Group.props';
-import { type SelectGroupThemeType } from './Group.theme';
 
 import s from './SelectGroup.module.css';
 
-/**
- * Keeps the focus where it is: a click on the title only scrolls the list.
- */
-const handleTitleMouseDown = (event: React.MouseEvent) => {
-  event.preventDefault();
-};
-
 export const SelectGroup = forwardRef<HTMLLIElement, SelectGroupProps>(
   (props, ref) => {
-    const { theme, title, className, onClick, ...rest } = props;
+    const { 'aria-label': ariaLabel, className, onClick, ...rest } = props;
 
-    const themeClassName = useThemeClassName<SelectGroupThemeType>(theme);
-    const titleId = useId();
+    const generatedTitleId = useId();
     const titleRef = useRef<HTMLDivElement>(null);
     const slot = useContext(GroupSlotContext);
 
@@ -35,13 +24,10 @@ export const SelectGroup = forwardRef<HTMLLIElement, SelectGroupProps>(
       );
     }
 
-    const { index, options, isListbox, groupsCount, onTitleClick } = slot;
-    const isStack = slot.stickyTitles === 'stack';
+    const { index, title, options, isListbox, stickyTitles, onTitleClick } =
+      slot;
 
-    const titleStyle: CrmUiKitCSSProperties = {
-      '--crm-ui-kit-option-group-index': String(index),
-      '--crm-ui-kit-option-groups-count': String(groupsCount),
-    };
+    const titleId = title?.props.id ?? generatedTitleId;
 
     /**
      * The click is handled on the `li`, after the handler of the consumer:
@@ -64,9 +50,14 @@ export const SelectGroup = forwardRef<HTMLLIElement, SelectGroupProps>(
       onClick: handleClick,
     };
 
+    const nameProps =
+      ariaLabel === undefined && title
+        ? { 'aria-labelledby': titleId }
+        : { 'aria-label': ariaLabel };
+
     /**
-     * The options that are shown come from the slot, in place of `children`
-     * in `rest`.
+     * The title and the options that are shown come from the slot, in place
+     * of `children` in `rest`.
      */
     return (
       <GroupSlotContext.Provider value={null}>
@@ -74,25 +65,36 @@ export const SelectGroup = forwardRef<HTMLLIElement, SelectGroupProps>(
           {...itemProps}
           ref={ref}
           className={cx(
-            { [s.group_stack]: isStack },
-            themeClassName,
+            { [s.group_stack]: stickyTitles === 'stack' },
             className
           )}
         >
-          <div
-            ref={titleRef}
-            id={titleId}
-            role="presentation"
-            className={cx(s.title, isStack ? s.title_stack : s.title_single)}
-            style={isStack ? titleStyle : undefined}
-            title={title}
-            onMouseDown={handleTitleMouseDown}
-          >
-            <span className={s.title_text}>{title}</span>
-          </div>
+          {title ? (
+            <GroupTitleSlotContext.Provider
+              value={{
+                id: titleId,
+                titleRef,
+                index: slot.titleIndex,
+                count: slot.titlesCount,
+                stickyTitles,
+              }}
+            >
+              {title}
+            </GroupTitleSlotContext.Provider>
+          ) : (
+            /**
+             * `useGroupTitles` takes the first child of a group for its title
+             * and measures the height of the titles by the first group.
+             */
+            <div
+              aria-hidden
+              className={s.no_title}
+              style={{ height: slot.titleHeight }}
+            />
+          )}
           <ul
+            {...nameProps}
             role={isListbox ? 'group' : 'list'}
-            aria-labelledby={titleId}
             className={s.options}
           >
             {options}

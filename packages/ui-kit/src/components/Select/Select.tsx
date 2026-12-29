@@ -15,6 +15,7 @@ import { List } from './components/List';
 import { ContentPresenceContext } from './components/Content';
 import { OptionList } from './components/OptionList';
 import { SelectGroup } from './components/Group';
+import { SelectGroupTitle } from './components/GroupTitle';
 import {
   SearchClear,
   SearchIcon,
@@ -145,6 +146,7 @@ Select.Root = Select;
 Select.List = List;
 Select.Options = OptionList;
 Select.Group = SelectGroup;
+Select.GroupTitle = SelectGroupTitle;
 Select.Search = SelectSearch;
 Select.SearchIcon = SearchIcon;
 Select.SearchInput = SearchInput;

@@ -7,6 +7,7 @@ import { ItemProps } from './components/Item/Item.props';
 import { ListProps } from './components/List/List.props';
 import { OptionListProps } from './components/OptionList/OptionList.props';
 import { type SelectGroupProps } from './components/Group/Group.props';
+import { type SelectGroupTitleProps } from './components/GroupTitle/GroupTitle.props';
 import { SelectSearchProps } from './components/Search/Search.props';
 import { SelectLoadingProps } from './components/Loading/Loading.props';
 import { SelectErrorProps } from './components/Error/Error.props';
@@ -150,6 +151,13 @@ export type SelectType = React.ForwardRefExoticComponent<
    */
   Group: React.ForwardRefExoticComponent<
     SelectGroupProps & React.RefAttributes<HTMLLIElement>
+  >;
+  /**
+   * Title of a group, a direct child of `Select.Group`. A click on it scrolls
+   * the list to the group; `stickyTitles` of `Select.Options` pins it.
+   */
+  GroupTitle: React.ForwardRefExoticComponent<
+    SelectGroupTitleProps & React.RefAttributes<HTMLDivElement>
   >;
   /**
    * Search field inside the list box: applies the query to the options.

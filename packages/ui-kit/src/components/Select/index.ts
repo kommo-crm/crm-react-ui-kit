@@ -12,11 +12,12 @@ export {
   SelectStatusTheme,
   type SelectStatusThemeType,
 } from './components/Status';
+export { type SelectGroupProps } from './components/Group';
 export {
-  SelectGroupTheme,
-  type SelectGroupThemeType,
-  type SelectGroupProps,
-} from './components/Group';
+  SelectGroupTitleTheme,
+  type SelectGroupTitleThemeType,
+  type SelectGroupTitleProps,
+} from './components/GroupTitle';
 export {
   type OptionListProps as SelectOptionsProps,
   type SelectStickyTitles,

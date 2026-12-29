@@ -5,8 +5,11 @@ import {
   type ComponentPlaygroundProps,
 } from '@ui-kit/tests/e2e/ComponentPlayground';
 
+import { Badge, BadgeInfoTheme } from '@ui-kit/components/Badge';
 import { type SearchFilterProps } from '@ui-kit/components/Search';
 import { SelectButtonLightTheme } from '@ui-kit/components/SelectButton';
+
+import SettingsIcon from '@ui-kit/icons/settings.svg';
 
 import { noop } from '@ui-kit/utils';
 
@@ -15,7 +18,7 @@ import {
   SelectArrowTheme,
   SelectEmptyValueItemTheme,
   type SelectFilter,
-  SelectGroupTheme,
+  SelectGroupTitleTheme,
   SelectItemTheme,
   SelectListTheme,
   SelectRootTheme,
@@ -54,7 +57,7 @@ const LONG_TITLES = [
 ];
 
 const OWN_THEME = {
-  ...SelectGroupTheme,
+  ...SelectGroupTitleTheme,
   '--crm-ui-kit-select-group-title-font': OWN_THEME_FONT,
   '--crm-ui-kit-select-group-title-height': '48px',
 };
@@ -74,6 +77,51 @@ const getOptions = (options: string[], count = options.length) =>
     (_, index) => options[index] ?? `Option ${index + 1}`
   );
 
+/**
+ * Returns the title of the group; null – the group has none.
+ */
+const renderTitle = (
+  title: string,
+  index: number,
+  { titles, theme }: SelectGroupTestProps
+) => {
+  const titleTheme = theme === 'own' ? OWN_THEME : SelectGroupTitleTheme;
+
+  if (titles === 'untitled' && index % 2 === 0) {
+    return null;
+  }
+
+  if (titles === 'badge' && index < 2) {
+    const text = index === 0 ? title : LONG_TITLES[index];
+
+    return (
+      <Select.GroupTitle theme={titleTheme} title={text}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <SettingsIcon width={20} height={20} style={{ flexShrink: 0 }} />
+          <span
+            style={{
+              minWidth: 0,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+            }}
+          >
+            {text}
+          </span>
+          <Badge theme={BadgeInfoTheme} style={{ flexShrink: 0 }}>
+            New
+          </Badge>
+        </span>
+      </Select.GroupTitle>
+    );
+  }
+
+  return (
+    <Select.GroupTitle theme={titleTheme}>
+      {titles === 'long' ? (LONG_TITLES[index] ?? title) : title}
+    </Select.GroupTitle>
+  );
+};
+
 const createItem = (option: string) => ({ value: option, option });
 
 const GroupedSelect = (props: SelectGroupTestProps) => {
@@ -88,9 +136,7 @@ const GroupedSelect = (props: SelectGroupTestProps) => {
     query,
     isServer = false,
     state,
-    titles,
     width = 300,
-    theme,
   } = props;
 
   const groups = Array.from({ length: groupsCount }, (_, index) =>
@@ -141,11 +187,13 @@ const GroupedSelect = (props: SelectGroupTestProps) => {
             {groups.map(({ title, options }, index) => (
               <Select.Group
                 key={title}
-                theme={theme === 'own' ? OWN_THEME : SelectGroupTheme}
-                title={
-                  titles === 'long' ? (LONG_TITLES[index] ?? title) : title
+                aria-label={
+                  props.titles === 'untitled' && index % 2 === 0
+                    ? title
+                    : undefined
                 }
               >
+                {renderTitle(title, index, props)}
                 {getOptions(options, optionsCount).map((option) => (
                   <Select.Item
                     key={option}
