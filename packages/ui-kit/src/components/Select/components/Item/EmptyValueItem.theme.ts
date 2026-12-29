@@ -4,8 +4,7 @@ type SelectEmptyValueItemThemeKey =
   | '--crm-ui-kit-select-empty-value-item-font-size'
   | '--crm-ui-kit-select-empty-value-item-font-weight'
   | '--crm-ui-kit-select-empty-value-item-selected-background-color'
-  | '--crm-ui-kit-select-empty-value-item-selected-background'
-  | '--crm-ui-kit-select-empty-value-item-hovered-background-color'
+  | '--crm-ui-kit-select-empty-value-item-selected-background-image'
   | '--crm-ui-kit-select-empty-value-item-hover-background-color'
   | '--crm-ui-kit-select-empty-value-item-color';
 
@@ -21,10 +20,8 @@ export const SelectEmptyValueItemTheme: SelectEmptyValueItemThemeType = {
   '--crm-ui-kit-select-empty-value-item-font-weight': '400',
   '--crm-ui-kit-select-empty-value-item-selected-background-color':
     'var(--crm-ui-kit-palette-background-default)',
-  '--crm-ui-kit-select-empty-value-item-selected-background':
-    'var(--crm-ui-kit-icon-check-mark) 8px 14px no-repeat',
-  '--crm-ui-kit-select-empty-value-item-hovered-background-color':
-    'var(--crm-ui-kit-palette-background-default)',
+  '--crm-ui-kit-select-empty-value-item-selected-background-image':
+    'var(--crm-ui-kit-icon-check-mark)',
   '--crm-ui-kit-select-empty-value-item-hover-background-color':
     'var(--crm-ui-kit-palette-background-default)',
   '--crm-ui-kit-select-empty-value-item-color':

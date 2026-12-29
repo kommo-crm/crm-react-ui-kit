@@ -25,15 +25,18 @@
 }
 
 .selected {
-  background: var(--crm-ui-kit-select-empty-value-item-selected-background);
-
   background-color: var(
     --crm-ui-kit-select-empty-value-item-selected-background-color
   );
+  background-image: var(
+    --crm-ui-kit-select-empty-value-item-selected-background-image
+  );
+  background-repeat: no-repeat;
+  background-position: 8px 14px;
 }
 
 .hovered {
   background-color: var(
-    --crm-ui-kit-select-empty-value-item-hovered-background-color
+    --crm-ui-kit-select-empty-value-item-hover-background-color
   );
 }
