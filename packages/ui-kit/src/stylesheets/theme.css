@@ -16,7 +16,6 @@
   --crm-ui-kit-color-silver-sand: #c5c5c5;
   --crm-ui-kit-color-dark-gray: #aaaaaa;
   --crm-ui-kit-color-lotion: #fcfcfc;
-  --crm-ui-kit-color-alabaster: #fbfbfb;
   --crm-ui-kit-color-philippine-silver: #b5b5b5;
   --crm-ui-kit-color-spanish-gray: #92989b;
   --crm-ui-kit-color-dusk-gray: #69768d;
@@ -89,7 +88,6 @@
   --crm-ui-kit-color-dove-gray: #737373;
   --crm-ui-kit-color-fiery-orange: #b75610;
   --crm-ui-kit-color-hibiscus: #cc2d73;
-  --crm-ui-kit-color-flush-mahogany: #ce3942;
   --crm-ui-kit-color-ottoman: #e2f5eb;
   --crm-ui-kit-color-blue-chalk: #e8dcfd;
   --crm-ui-kit-color-solitude: #e9f1fe;
@@ -142,9 +140,6 @@
   );
   --crm-ui-kit-palette-background-secondary-800: var(
     --crm-ui-kit-color-mercury
-  );
-  --crm-ui-kit-palette-background-secondary-100: var(
-    --crm-ui-kit-color-alabaster
   );
 
   --crm-ui-kit-palette-surface-background-color: var(
@@ -293,9 +288,6 @@
   );
   --crm-ui-kit-palette-background-secondary-800: var(
     --crm-ui-kit-color-firefly
-  );
-  --crm-ui-kit-palette-background-secondary-100: var(
-    --crm-ui-kit-color-dark-gunmetal
   );
 
   --crm-ui-kit-palette-text-primary: var(--crm-ui-kit-color-anti-flash-white);
