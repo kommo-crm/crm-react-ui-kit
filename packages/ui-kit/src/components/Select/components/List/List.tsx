@@ -10,6 +10,8 @@ import { useOnOutsideClick } from '@kommo-crm/react-hooks';
 
 import { DropdownList as BaseList } from '@ui-kit/components/DropdownList';
 
+import { usePageLayer } from '@ui-kit/hooks/usePageLayer';
+
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { noop } from '@ui-kit/utils';
@@ -118,6 +120,8 @@ const ItemList = forwardRef<L, ListProps>((props, ref) => {
     ref: popupRef,
     handler: handleOutsideClick,
   });
+
+  usePageLayer({ ref: popupRef, isOpen: isOpened });
 
   const handleHoveredIndexChange = (index: number) => {
     onHoveredIndexChange(index);

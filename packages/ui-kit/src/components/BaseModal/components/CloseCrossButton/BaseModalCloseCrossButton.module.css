@@ -1,0 +1,56 @@
+.close_cross_button {
+  position: var(--crm-ui-kit-base-modal-close-cross-button-position);
+  top: var(--crm-ui-kit-base-modal-close-cross-button-offset);
+  right: var(--crm-ui-kit-base-modal-close-cross-button-offset);
+  z-index: var(--crm-ui-kit-base-modal-close-cross-button-z-index);
+  display: var(--crm-ui-kit-base-modal-close-cross-button-display);
+  align-items: var(--crm-ui-kit-base-modal-close-cross-button-align-items);
+  justify-content: var(
+    --crm-ui-kit-base-modal-close-cross-button-justify-content
+  );
+  box-sizing: var(--crm-ui-kit-base-modal-close-cross-button-box-sizing);
+  width: var(--crm-ui-kit-base-modal-close-cross-button-size);
+  height: var(--crm-ui-kit-base-modal-close-cross-button-size);
+  padding: var(--crm-ui-kit-base-modal-close-cross-button-padding);
+  color: var(--crm-ui-kit-base-modal-close-cross-button-color);
+  background: var(--crm-ui-kit-base-modal-close-cross-button-background);
+  border-color: var(--crm-ui-kit-base-modal-close-cross-button-border-color);
+  border-style: var(--crm-ui-kit-base-modal-close-cross-button-border-style);
+  border-width: var(--crm-ui-kit-base-modal-close-cross-button-border-width);
+  border-radius: var(--crm-ui-kit-base-modal-close-cross-button-border-radius);
+  cursor: var(--crm-ui-kit-base-modal-close-cross-button-cursor);
+}
+
+@media (hover: hover) {
+  .close_cross_button:hover {
+    color: var(--crm-ui-kit-base-modal-close-cross-button-hover-color);
+    background: var(
+      --crm-ui-kit-base-modal-close-cross-button-hover-background
+    );
+  }
+}
+
+.close_cross_button:focus-visible {
+  outline: var(
+      --crm-ui-kit-base-modal-close-cross-button-focus-visible-outline-width
+    )
+    var(--crm-ui-kit-base-modal-close-cross-button-focus-visible-outline-style)
+    var(--crm-ui-kit-base-modal-close-cross-button-focus-visible-outline-color);
+  outline-offset: var(
+    --crm-ui-kit-base-modal-close-cross-button-focus-visible-outline-offset
+  );
+}
+
+.close_cross_button:disabled {
+  color: var(--crm-ui-kit-base-modal-close-cross-button-disabled-color);
+  background: var(
+    --crm-ui-kit-base-modal-close-cross-button-disabled-background
+  );
+  cursor: var(--crm-ui-kit-base-modal-close-cross-button-disabled-cursor);
+}
+
+.icon {
+  flex-shrink: var(--crm-ui-kit-base-modal-close-cross-button-icon-flex-shrink);
+  width: var(--crm-ui-kit-base-modal-close-cross-button-icon-size);
+  height: var(--crm-ui-kit-base-modal-close-cross-button-icon-size);
+}

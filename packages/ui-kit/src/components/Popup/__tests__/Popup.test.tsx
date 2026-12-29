@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event';
 
 import '@testing-library/jest-dom';
 
+import { getLayers } from '@kommo-crm/page-layers/LayerStack';
+
 import { Portal } from '@ui-kit/components/Portal';
 
 import { Popup } from '../Popup';
@@ -69,6 +71,30 @@ describe('Popup', () => {
     fireEvent.keyDown(view.getByText('Control'), { key: 'Escape' });
     expect(view.queryByText('Control')).toBeNull();
     expect(document.activeElement).toBe(trigger);
+  });
+
+  it('is a layer of the page only while it is open', () => {
+    const anchor = document.body.appendChild(document.createElement('button'));
+    const handleRequestClose = jest.fn();
+
+    const renderPopup = (isOpen: boolean) => (
+      <Popup
+        anchor={anchor}
+        isOpen={isOpen}
+        onRequestClose={handleRequestClose}
+        data-testid="panel"
+      />
+    );
+
+    const { rerender } = render(renderPopup(true));
+
+    expect(getLayers()).toEqual([screen.getByTestId('panel')]);
+
+    rerender(renderPopup(false));
+
+    expect(getLayers()).toEqual([]);
+
+    anchor.remove();
   });
 
   it('leaves focus where the owner moves it on Escape', () => {

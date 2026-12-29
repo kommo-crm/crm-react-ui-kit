@@ -1,0 +1,16 @@
+export {
+  ModalCloseCrossButtonTheme as ConfirmModalCloseCrossButtonTheme,
+  type ModalCloseCrossButtonThemeType as ConfirmModalCloseCrossButtonThemeType,
+  ModalDescriptionTheme as ConfirmModalDescriptionTheme,
+  type ModalDescriptionThemeType as ConfirmModalDescriptionThemeType,
+  ModalDialogSmallTheme as ConfirmModalDialogTheme,
+  type ModalDialogThemeType as ConfirmModalDialogThemeType,
+  ModalFooterTheme as ConfirmModalFooterTheme,
+  type ModalFooterThemeType as ConfirmModalFooterThemeType,
+  ModalFooterActionsTheme as ConfirmModalFooterActionsTheme,
+  type ModalFooterActionsThemeType as ConfirmModalFooterActionsThemeType,
+  ModalHeaderTheme as ConfirmModalHeaderTheme,
+  type ModalHeaderThemeType as ConfirmModalHeaderThemeType,
+  ModalHeaderTitleTheme as ConfirmModalHeaderTitleTheme,
+  type ModalHeaderTitleThemeType as ConfirmModalHeaderTitleThemeType,
+} from '@ui-kit/components/Modal';

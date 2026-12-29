@@ -158,6 +158,14 @@ describe('ScrollArea', () => {
     expect(handleMockFn).toHaveBeenCalledTimes(1);
   });
 
+  it('should not let a press on the scrollbar move the focus', () => {
+    const { root } = renderScrollArea({ type: 'always' });
+
+    const isDefaultAllowed = fireEvent.mouseDown(getScrollbar(root)!);
+
+    expect(isDefaultAllowed).toBe(false);
+  });
+
   it('should show the scrollbar while scrolling and hide it after scrollHideDelay with type="scroll"', () => {
     jest.useFakeTimers();
 

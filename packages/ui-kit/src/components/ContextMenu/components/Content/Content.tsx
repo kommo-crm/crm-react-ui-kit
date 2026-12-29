@@ -9,6 +9,8 @@ import cx from 'classnames';
 
 import { useSpring, animated, easings } from '@react-spring/web';
 
+import { usePageLayer } from '@ui-kit/hooks/usePageLayer';
+
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
@@ -121,6 +123,8 @@ export const Content = forwardRef<El, ContentProps>((props, ref) => {
   const { navigationContentRef } = useContextMenuRootContext(DISPLAY_NAME);
 
   const { themeClassName } = useContextMenuThemeContext(DISPLAY_NAME);
+
+  usePageLayer({ ref: contentRef, isOpen });
 
   /**
    * Register focus outside handler to allow preventing menu closure.

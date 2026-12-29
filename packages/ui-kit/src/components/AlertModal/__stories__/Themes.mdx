@@ -1,0 +1,75 @@
+import { Title, Meta, Canvas } from '@storybook/blocks';
+import * as AlertModalStories from './AlertModal.stories';
+import { ThemeVisualization } from '@storybook-utils/components';
+import {
+  AlertModalDialogTheme,
+  AlertModalHeaderTheme,
+  AlertModalHeaderTitleTheme,
+  AlertModalCloseCrossButtonTheme,
+  AlertModalDescriptionTheme,
+  AlertModalFooterTheme,
+  AlertModalFooterActionsTheme,
+} from '..';
+import { i18n } from '@i18n';
+
+<Meta title="Modals/AlertModal/Themes" of={AlertModalStories} />
+
+<Title>{i18n.t('Themes')}</Title>
+
+<Canvas of={AlertModalStories.Default} />
+
+## AlertModalDialogTheme
+
+```jsx
+import { AlertModalDialogTheme } from '@kommo-crm/crm-react-ui-kit/AlertModal';
+```
+
+<ThemeVisualization theme={AlertModalDialogTheme} />
+
+## AlertModalHeaderTheme
+
+```jsx
+import { AlertModalHeaderTheme } from '@kommo-crm/crm-react-ui-kit/AlertModal';
+```
+
+<ThemeVisualization theme={AlertModalHeaderTheme} />
+
+## AlertModalHeaderTitleTheme
+
+```jsx
+import { AlertModalHeaderTitleTheme } from '@kommo-crm/crm-react-ui-kit/AlertModal';
+```
+
+<ThemeVisualization theme={AlertModalHeaderTitleTheme} />
+
+## AlertModalCloseCrossButtonTheme
+
+```jsx
+import { AlertModalCloseCrossButtonTheme } from '@kommo-crm/crm-react-ui-kit/AlertModal';
+```
+
+<ThemeVisualization theme={AlertModalCloseCrossButtonTheme} />
+
+## AlertModalDescriptionTheme
+
+```jsx
+import { AlertModalDescriptionTheme } from '@kommo-crm/crm-react-ui-kit/AlertModal';
+```
+
+<ThemeVisualization theme={AlertModalDescriptionTheme} />
+
+## AlertModalFooterTheme
+
+```jsx
+import { AlertModalFooterTheme } from '@kommo-crm/crm-react-ui-kit/AlertModal';
+```
+
+<ThemeVisualization theme={AlertModalFooterTheme} />
+
+## AlertModalFooterActionsTheme
+
+```jsx
+import { AlertModalFooterActionsTheme } from '@kommo-crm/crm-react-ui-kit/AlertModal';
+```
+
+<ThemeVisualization theme={AlertModalFooterActionsTheme} />

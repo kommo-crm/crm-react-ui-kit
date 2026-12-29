@@ -9,6 +9,7 @@ export default {
   'Components': 'Components',
   'Layout': 'Layout',
   'Default': 'Default',
+  'Method': 'Method',
   'Sizes': 'Sizes',
   'Ellipsis': 'Ellipsis',
   'Loading': 'Loading',
@@ -31,6 +32,10 @@ export default {
   'Vertical Menu': 'Vertical Menu',
   'Stage Colors': 'Stage Colors',
   'Type': 'Type',
+  'Long Content': 'Long Content',
+  'Aside Content': 'Aside Content',
+  'Header Actions': 'Header Actions',
+  'Nested Modal': 'Nested Modal',
 
   /**
    * Used in docs
@@ -379,6 +384,42 @@ export default {
   'Choose a meeting date': 'Choose a meeting date',
   'Date format': 'Date format',
   'Travel date': 'Travel date',
+
+  /**
+   * Modals
+   */
+  'Open window': 'Open window',
+  'Close': 'Close',
+  'Cancel': 'Cancel',
+  'Save': 'Save',
+  'New task': 'New task',
+  'Modal subheading': 'Lead #24817',
+  'Modal description': 'The assignee will get a notification.',
+  'Task text': 'Task text',
+  'Dropdowns in a window': 'Dropdowns in a window',
+  'modal-dialog-theme':
+    'Theme of the window: its size, background, paddings, overlay and scrollbar.',
+  'Dropdowns in a window text':
+    'Escape or a click outside closes only what is on top.',
+  'Import contacts': 'Import contacts',
+  'Import contacts text':
+    'Upload a file, match the columns and check the result.',
+  'Scheduling': 'Scheduling',
+  'Scheduling text':
+    'Clients choose a free time on the booking page, and the meeting appears in the calendar.',
+  'Delete the pipeline?': 'Delete the pipeline?',
+  'Delete the pipeline text': 'All 24 leads will move to the archive.',
+  'The new menu is on': 'The new menu is on',
+  'The new menu text': 'You can switch back to the classic menu at any time.',
+  'Got it': 'Got it',
+  'Something went wrong': 'Oops! Something went wrong',
+  'Successfully submitted': 'Successfully submitted',
+  'Successfully submitted text': 'The bot will start in a minute.',
+  'Go to Salesbot': 'Go to Salesbot',
+  'Limit reached': 'Limit reached',
+  'Limit reached text': 'You are using 2 of 2 available connections.',
+  'Go to billing': 'Go to billing',
+  'Pro plan': 'Pro plan',
 
   /**
    * ColorPicker

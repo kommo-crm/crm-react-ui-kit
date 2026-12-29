@@ -1,0 +1,22 @@
+/*
+ * The title and the actions share the first row. Everything else, like a list
+ * of tabs, takes a row of its own and touches the bottom of the header.
+ */
+.header {
+  display: var(--crm-ui-kit-side-modal-header-display);
+  flex-shrink: var(--crm-ui-kit-side-modal-header-flex-shrink);
+  grid-template-columns: var(
+    --crm-ui-kit-side-modal-header-grid-template-columns
+  );
+  align-items: var(--crm-ui-kit-side-modal-header-align-items);
+  padding: var(--crm-ui-kit-side-modal-header-padding);
+  background: var(--crm-ui-kit-side-modal-header-background);
+  border-color: var(--crm-ui-kit-side-modal-header-border-color);
+  border-style: var(--crm-ui-kit-side-modal-header-border-style);
+  border-width: var(--crm-ui-kit-side-modal-header-border-width);
+  border-radius: var(--crm-ui-kit-side-modal-header-border-radius);
+}
+
+.header > * {
+  grid-column: var(--crm-ui-kit-side-modal-header-item-grid-column);
+}

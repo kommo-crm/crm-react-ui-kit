@@ -1,0 +1,89 @@
+{
+  "name": "@kommo-crm/page-layers",
+  "description": "Shared layers and scroll lock for everything that opens above the page",
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "LICENCE"
+  ],
+  "keywords": [
+    "layers",
+    "focus",
+    "modal",
+    "Kommo"
+  ],
+  "exports": {
+    "./LayerStack": {
+      "types": "./dist/LayerStack/index.d.ts",
+      "default": "./dist/LayerStack.js"
+    },
+    "./ScrollLock": {
+      "types": "./dist/ScrollLock/index.d.ts",
+      "default": "./dist/ScrollLock.js"
+    },
+    "./Siblings": {
+      "types": "./dist/Siblings/index.d.ts",
+      "default": "./dist/Siblings.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "default": "./dist/react.js"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "LayerStack": [
+        "./dist/LayerStack/index.d.ts"
+      ],
+      "ScrollLock": [
+        "./dist/ScrollLock/index.d.ts"
+      ],
+      "Siblings": [
+        "./dist/Siblings/index.d.ts"
+      ],
+      "react": [
+        "./dist/react/index.d.ts"
+      ]
+    }
+  },
+  "scripts": {
+    "prepublishOnly": "cp ../../LICENCE ./LICENCE",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && vite build",
+    "test": "jest --maxWorkers 2",
+    "eslint": "eslint --quiet",
+    "tslint": "tsc --noEmit",
+    "lint": "concurrently --kill-others-on-fail \"yarn eslint src/\" \"yarn tslint\""
+  },
+  "devDependencies": {
+    "@swc/core": "1.7.28",
+    "@swc/jest": "0.2.36",
+    "@testing-library/jest-dom": "6.5.0",
+    "@testing-library/react": "16.0.1",
+    "@testing-library/user-event": "14.5.2",
+    "@types/jest": "29.5.12",
+    "jest": "29.7.0",
+    "jest-environment-jsdom": "29.7.0",
+    "react": "18",
+    "react-dom": "18",
+    "vite": "5.4.2"
+  },
+  "peerDependencies": {
+    "@types/react": "*",
+    "react": "^18.0"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  }
+}

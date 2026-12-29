@@ -9,6 +9,7 @@ export default {
   'Components': 'Componentes',
   'Layout': 'Distribución',
   'Default': 'Predeterminado',
+  'Method': 'Método',
   'Sizes': 'Tamaños',
   'Ellipsis': 'Elipsis',
   'Loading': 'Cargando',
@@ -31,6 +32,10 @@ export default {
   'Vertical Menu': 'Menú vertical',
   'Stage Colors': 'Colores de etapas',
   'Type': 'Tipo',
+  'Long Content': 'Contenido largo',
+  'Aside Content': 'Contenido lateral',
+  'Header Actions': 'Acciones del encabezado',
+  'Nested Modal': 'Modal anidado',
 
   /**
    * Used in docs
@@ -378,6 +383,42 @@ export default {
   'Choose a meeting date': 'Elige la fecha de la reunión',
   'Date format': 'Formato de fecha',
   'Travel date': 'Fecha del viaje',
+
+  /**
+   * Modals
+   */
+  'Open window': 'Abrir ventana',
+  'Close': 'Cerrar',
+  'Cancel': 'Cancelar',
+  'Save': 'Guardar',
+  'New task': 'Nueva tarea',
+  'Modal subheading': 'Lead #24817',
+  'Modal description': 'El responsable recibirá una notificación.',
+  'Task text': 'Texto de la tarea',
+  'Dropdowns in a window': 'Listas desplegables en una ventana',
+  'modal-dialog-theme':
+    'Tema de la ventana: su tamaño, fondo, márgenes internos, capa de fondo y barra de desplazamiento.',
+  'Dropdowns in a window text':
+    'Escape o un clic fuera cierra solo lo que está encima.',
+  'Import contacts': 'Importar contactos',
+  'Import contacts text':
+    'Sube un archivo, relaciona las columnas y comprueba el resultado.',
+  'Scheduling': 'Programación',
+  'Scheduling text':
+    'Los clientes eligen una hora libre en la página de reservas y la reunión aparece en el calendario.',
+  'Delete the pipeline?': '¿Eliminar el embudo?',
+  'Delete the pipeline text': 'Los 24 leads pasarán al archivo.',
+  'The new menu is on': 'El nuevo menú está activado',
+  'The new menu text': 'Puedes volver al menú clásico en cualquier momento.',
+  'Got it': 'Entendido',
+  'Something went wrong': '¡Vaya! Algo salió mal',
+  'Successfully submitted': 'Enviado correctamente',
+  'Successfully submitted text': 'El bot se iniciará en un minuto.',
+  'Go to Salesbot': 'Ir a Salesbot',
+  'Limit reached': 'Límite alcanzado',
+  'Limit reached text': 'Estás usando 2 de 2 conexiones disponibles.',
+  'Go to billing': 'Ir a facturación',
+  'Pro plan': 'Plan Pro',
 
   /**
    * ColorPicker

@@ -1,0 +1,18 @@
+.footer_actions {
+  display: var(--crm-ui-kit-paywall-modal-footer-actions-display);
+  flex-wrap: var(--crm-ui-kit-paywall-modal-footer-actions-flex-wrap);
+  gap: var(--crm-ui-kit-paywall-modal-footer-actions-spacing);
+  justify-content: var(
+    --crm-ui-kit-paywall-modal-footer-actions-justify-content
+  );
+  align-items: var(--crm-ui-kit-paywall-modal-footer-actions-align-items);
+}
+
+/*
+ * `Button` has a margin of its own after another one: `.button + .button`. The
+ * selector is deliberately stronger than that one: the distance between the
+ * buttons is set only by `gap`.
+ */
+.footer_actions.footer_actions > *:not(:first-child) {
+  margin-left: var(--crm-ui-kit-paywall-modal-footer-actions-item-margin-left);
+}

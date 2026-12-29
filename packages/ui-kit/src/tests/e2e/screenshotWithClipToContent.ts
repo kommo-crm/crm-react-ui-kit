@@ -1,6 +1,7 @@
 import type { Page, PlaywrightWorkerOptions } from '@playwright/test';
 
 import { DEFAULT_CROP_TO_CONTENT_SELECTOR } from './constants';
+import { waitForScrollbars } from './waitForScrollbars';
 
 export const screenshotWithClipToContent = async (
   page: Page,
@@ -60,6 +61,7 @@ export const screenshotWithClipToContent = async (
     width: Math.max(clip.x + clip.width, viewportSize.width),
     height: Math.max(clip.y + clip.height, viewportSize.height),
   });
+  await waitForScrollbars(page);
 
   return page.screenshot({
     clip,
