@@ -25,7 +25,7 @@ const subscribeToWindowResize = (onResize: () => void) => {
 
   window.addEventListener('resize', handleResize);
 
-  document.fonts?.ready.then(() => {
+  void document.fonts?.ready.then(() => {
     if (isActive) {
       onResize();
     }

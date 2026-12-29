@@ -475,15 +475,16 @@ describe('InlineTabs', () => {
   });
 
   it('should keep the tab semantics when Tab gets id, role and aria props', () => {
+    const customProps = {
+      'id': 'custom-a',
+      'role': 'presentation',
+      'aria-selected': false,
+    };
+
     render(
       <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="a">
         <InlineTabs.List>
-          <InlineTabs.Tab
-            value="a"
-            id="custom-a"
-            role="presentation"
-            aria-selected={false}
-          >
+          <InlineTabs.Tab value="a" {...customProps}>
             A
           </InlineTabs.Tab>
         </InlineTabs.List>
@@ -1287,14 +1288,18 @@ describe('InlineTabs', () => {
       return OFFSETS[el.textContent ?? ''] ?? [0, 0];
     };
 
+    const boxMock = {
+      getBoundingClientRect(this: HTMLElement) {
+        const [left, width] = boxOf(this);
+
+        return { left, width } as DOMRect;
+      },
+    };
+
     beforeEach(() => {
       boxSpy = jest
         .spyOn(Element.prototype, 'getBoundingClientRect')
-        .mockImplementation(function mock(this: HTMLElement) {
-          const [left, width] = boxOf(this);
-
-          return { left, width } as DOMRect;
-        });
+        .mockImplementation(boxMock.getBoundingClientRect);
     });
 
     afterEach(() => {

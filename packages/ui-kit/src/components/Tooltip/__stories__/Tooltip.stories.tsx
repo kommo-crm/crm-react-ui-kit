@@ -45,11 +45,17 @@ const LONG_TEXT =
   'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.';
 
 type DemoProps = {
-  /** Text of the trigger button. */
+  /**
+   * Text of the trigger button.
+   */
   label?: React.ReactNode;
-  /** Tooltip content. */
+  /**
+   * Tooltip content.
+   */
   content?: React.ReactNode;
-  /** Called when the trigger is activated. */
+  /**
+   * Called when the trigger is activated.
+   */
   onTriggerClick?: () => void;
 } & Omit<React.ComponentProps<typeof Tooltip.Root>, 'children'>;
 

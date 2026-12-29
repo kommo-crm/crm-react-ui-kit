@@ -75,7 +75,7 @@ describe('useTabsLayout', () => {
     overflowWidthByVisibleTabs = null;
     copyWidthByLabel = null;
 
-    function widthOf(element: Element) {
+    const widthOf = (element: Element) => {
       if (element.getAttribute('role') === 'tablist') {
         return panelWidth;
       }
@@ -97,15 +97,17 @@ describe('useTabsLayout', () => {
       }
 
       return copyWidthByLabel?.[element.textContent ?? ''] ?? tabWidth;
-    }
-
-    Element.prototype.getBoundingClientRect = function getBoundingClientRect(
-      this: Element
-    ) {
-      const left = this.getAttribute('role') === 'tab' ? liveTabLeft : 0;
-
-      return { left, width: widthOf(this) } as DOMRect;
     };
+
+    const boxMock = {
+      getBoundingClientRect(this: Element) {
+        const left = this.getAttribute('role') === 'tab' ? liveTabLeft : 0;
+
+        return { left, width: widthOf(this) } as DOMRect;
+      },
+    };
+
+    Element.prototype.getBoundingClientRect = boxMock.getBoundingClientRect;
   });
 
   afterEach(() => {

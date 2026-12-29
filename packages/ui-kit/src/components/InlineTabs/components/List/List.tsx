@@ -174,7 +174,9 @@ export const List = forwardRef<El, ListProps>((props, ref) => {
 
   const hiddenTabs = tabs.slice(visibleCount);
 
-  /** The menu unmounts with the overflow button without reporting onOpen(false). */
+  /**
+   * The menu unmounts with the overflow button without reporting onOpen(false).
+   */
   if (isMenuOpen && hiddenTabs.length === 0) {
     setIsMenuOpen(false);
   }

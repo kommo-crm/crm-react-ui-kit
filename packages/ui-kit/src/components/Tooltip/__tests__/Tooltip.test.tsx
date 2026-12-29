@@ -526,7 +526,9 @@ describe('Tooltip on touch', () => {
     await screen.findByRole('tooltip');
 
     firePointer(getVisibleContent()!, 'pointerdown', 'mouse');
-    trigger.blur();
+    act(() => {
+      trigger.blur();
+    });
 
     await expectClosed();
   });
@@ -535,10 +537,14 @@ describe('Tooltip on touch', () => {
     const { trigger } = renderTouchTooltip();
 
     tap(trigger);
-    trigger.focus();
+    act(() => {
+      trigger.focus();
+    });
     await screen.findByRole('tooltip');
 
-    trigger.blur();
+    act(() => {
+      trigger.blur();
+    });
 
     await expectClosed();
   });
