@@ -15,6 +15,7 @@ import {
   Select,
   SelectItemTheme,
   SelectEmptyValueItemTheme,
+  SelectGroupTitleTheme,
   SelectListTheme,
   SelectSearchTheme,
   SelectSearchInputTheme,
@@ -192,6 +193,13 @@ describe('Select state parts', () => {
   });
 
   itFollowsComponentContract({
+    component: Select.Item,
+    displayName: 'Select.Item',
+    props: { theme: SelectItemTheme, item: CURRENCIES[0] },
+    wrapper: InViewport,
+  });
+
+  itFollowsComponentContract({
     component: Select.LoadingMore,
     displayName: 'Select.LoadingMore',
     props: { theme: SelectLoadingMoreTheme },
@@ -241,6 +249,34 @@ describe('Select state parts', () => {
         }}
       />,
       '--crm-ui-kit-select-loading-more-height: 1px;',
+    ],
+    [
+      'Select.Item',
+      InViewport,
+      <Select.Item
+        key="part"
+        data-testid="part"
+        item={CURRENCIES[0]}
+        theme={{ ...SelectItemTheme, '--crm-ui-kit-select-item-margin': '1px' }}
+      />,
+      '--crm-ui-kit-select-item-margin: 1px;',
+    ],
+    [
+      'Select.GroupTitle',
+      InViewport,
+      <Select.Group key="part">
+        <Select.GroupTitle
+          data-testid="part"
+          theme={{
+            ...SelectGroupTitleTheme,
+            '--crm-ui-kit-select-group-title-height': '1px',
+          }}
+        >
+          Currencies
+        </Select.GroupTitle>
+        {renderItems()}
+      </Select.Group>,
+      '--crm-ui-kit-select-group-title-height: 1px;',
     ],
   ])('should set the theme of %s on its element', (_, wrapper, part, style) => {
     render(part, { wrapper });

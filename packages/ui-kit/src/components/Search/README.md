@@ -77,7 +77,7 @@ The root component. All other parts must be its descendants. Renders a `div`: `c
 
 The magnifier. Takes the required `theme` of the type `SearchIconThemeType`. Renders a `span` with `aria-hidden`: `className`, `ref` and the other attributes go to it. `children` replace the kit magnifier.
 
-### [Search.Input](./components/Input/Input.tsx)
+### [Search.Input](./components/Input/SearchInput.tsx)
 
 The query field. Takes the required `theme` of the type `SearchInputThemeType`. Renders a native `input` of type `text`: `className`, `ref` and the other attributes go to it, such as `placeholder`, `aria-label`, `name` or `onKeyDown`. The value comes from the root, so the part takes no `value`, `defaultValue`, `onChange` or `type`. `autoComplete` is `"off"` unless you set it.
 
