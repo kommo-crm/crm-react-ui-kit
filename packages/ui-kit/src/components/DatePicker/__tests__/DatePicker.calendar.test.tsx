@@ -5,7 +5,9 @@ import userEvent from '@testing-library/user-event';
 
 import {
   DatePicker,
-  DatePickerPrimaryTheme,
+  DatePickerButtonTheme,
+  DatePickerCalendarTheme,
+  DatePickerContentTheme,
   type DatePickerLabels,
   type DatePickerRange,
 } from '..';
@@ -16,7 +18,6 @@ const bounds = {
   minDate: '2026-10-05',
   maxDate: '2026-10-20',
 };
-const base = { theme: DatePickerPrimaryTheme };
 const day = (number: number) =>
   screen.getByLabelText(`2026-10-${String(number).padStart(2, '0')}`, {
     selector: 'button',
@@ -32,8 +33,9 @@ describe('DatePicker.Calendar', () => {
       nextMonth: 'Forward',
     };
     const view = (weekStart: 1 | 6, texts: DatePickerLabels) => (
-      <DatePicker {...base} defaultValue="2026-12-31">
+      <DatePicker defaultValue="2026-12-31">
         <DatePicker.Calendar
+          theme={DatePickerCalendarTheme}
           labels={texts}
           weekStart={weekStart}
           lang="es"
@@ -76,13 +78,11 @@ describe('DatePicker.Calendar', () => {
     const onChange = jest.fn();
 
     render(
-      <DatePicker
-        {...base}
-        {...bounds}
-        defaultValue="2026-10-04"
-        onChange={onChange}
-      >
-        <DatePicker.Calendar labels={englishLabels} />
+      <DatePicker {...bounds} defaultValue="2026-10-04" onChange={onChange}>
+        <DatePicker.Calendar
+          theme={DatePickerCalendarTheme}
+          labels={englishLabels}
+        />
       </DatePicker>
     );
 
@@ -107,14 +107,11 @@ describe('DatePicker.Calendar', () => {
     const onChange = jest.fn();
 
     render(
-      <DatePicker
-        {...base}
-        {...bounds}
-        mode="range"
-        maxRangeDays={7}
-        onChange={onChange}
-      >
-        <DatePicker.Calendar labels={englishLabels} />
+      <DatePicker {...bounds} mode="range" maxRangeDays={7} onChange={onChange}>
+        <DatePicker.Calendar
+          theme={DatePickerCalendarTheme}
+          labels={englishLabels}
+        />
       </DatePicker>
     );
     const user = userEvent.setup();
@@ -144,8 +141,11 @@ describe('DatePicker.Calendar', () => {
     ['maxRangeDays is fractional', { maxRangeDays: 1.5 }],
   ])('has no selectable day when %s', (_, limits) => {
     const view = (props: object) => (
-      <DatePicker {...base} {...bounds} mode="range" {...props}>
-        <DatePicker.Calendar labels={englishLabels} />
+      <DatePicker {...bounds} mode="range" {...props}>
+        <DatePicker.Calendar
+          theme={DatePickerCalendarTheme}
+          labels={englishLabels}
+        />
       </DatePicker>
     );
     const { rerender } = render(view({}));
@@ -161,14 +161,16 @@ describe('DatePicker.Calendar', () => {
     const onChange = jest.fn();
     const view = (minDate: string, maxRangeDays: number) => (
       <DatePicker
-        {...base}
         {...bounds}
         minDate={minDate}
         mode="range"
         maxRangeDays={maxRangeDays}
         onChange={onChange}
       >
-        <DatePicker.Calendar labels={englishLabels} />
+        <DatePicker.Calendar
+          theme={DatePickerCalendarTheme}
+          labels={englishLabels}
+        />
       </DatePicker>
     );
     const { rerender } = render(view(bounds.minDate, 7));
@@ -193,14 +195,9 @@ describe('DatePicker.Calendar', () => {
     const user = userEvent.setup();
     const onChange = jest.fn();
     const view = (props: object) => (
-      <DatePicker
-        {...base}
-        {...bounds}
-        mode="range"
-        onChange={onChange}
-        {...props}
-      >
+      <DatePicker {...bounds} mode="range" onChange={onChange} {...props}>
         <DatePicker.Calendar
+          theme={DatePickerCalendarTheme}
           labels={englishLabels}
           defaultVisibleDate="2026-10-10"
         />
@@ -224,12 +221,14 @@ describe('DatePicker.Calendar', () => {
 
     render(
       <DatePicker
-        {...base}
         mode="range"
         maxRangeDays={90}
         defaultValue={{ start: '2026-12-31', end: '2026-12-31' }}
       >
-        <DatePicker.Calendar labels={englishLabels} />
+        <DatePicker.Calendar
+          theme={DatePickerCalendarTheme}
+          labels={englishLabels}
+        />
       </DatePicker>
     );
     await user.click(screen.getByRole('button', { name: '2026-12-31' }));
@@ -248,12 +247,14 @@ describe('DatePicker.Calendar', () => {
     const onChange = jest.fn();
     const view = (end: string) => (
       <DatePicker
-        {...base}
         mode="range"
         value={{ start: '2026-10-06', end }}
         onChange={onChange}
       >
-        <DatePicker.Calendar labels={englishLabels} />
+        <DatePicker.Calendar
+          theme={DatePickerCalendarTheme}
+          labels={englishLabels}
+        />
       </DatePicker>
     );
     const { rerender } = render(view('2026-10-10'));
@@ -274,11 +275,12 @@ describe('DatePicker.Calendar', () => {
       valueProps: object,
       calendarProps: object = {}
     ) => (
-      <DatePicker {...base} mode="range" {...props}>
-        <DatePicker.Button>
+      <DatePicker mode="range" {...props}>
+        <DatePicker.Button theme={DatePickerButtonTheme}>
           Period <DatePicker.Value {...valueProps} />
         </DatePicker.Button>
         <DatePicker.Calendar
+          theme={DatePickerCalendarTheme}
           labels={englishLabels}
           defaultVisibleDate="2026-10-06"
           {...calendarProps}
@@ -309,8 +311,9 @@ describe('DatePicker.Calendar', () => {
   it('uses the configured week for Home and End', async () => {
     const onChange = jest.fn();
     const view = (weekStart: 0 | 1 | 6 | undefined) => (
-      <DatePicker {...base} defaultValue="2026-10-07" onChange={onChange}>
+      <DatePicker defaultValue="2026-10-07" onChange={onChange}>
         <DatePicker.Calendar
+          theme={DatePickerCalendarTheme}
           labels={englishLabels}
           weekStart={weekStart}
           captionFormat="month"
@@ -351,8 +354,11 @@ describe('DatePicker.Calendar', () => {
     const user = userEvent.setup();
 
     render(
-      <DatePicker {...base} defaultValue="2026-10-15">
-        <DatePicker.Calendar labels={englishLabels} />
+      <DatePicker defaultValue="2026-10-15">
+        <DatePicker.Calendar
+          theme={DatePickerCalendarTheme}
+          labels={englishLabels}
+        />
       </DatePicker>
     );
     day(15).focus();
@@ -371,8 +377,9 @@ describe('DatePicker.Calendar', () => {
     );
 
     render(
-      <DatePicker {...base} defaultValue="2026-10-15">
+      <DatePicker defaultValue="2026-10-15">
         <DatePicker.Calendar
+          theme={DatePickerCalendarTheme}
           labels={englishLabels}
           onKeyDownCapture={handleKeyDown}
         />
@@ -389,8 +396,11 @@ describe('DatePicker.Calendar', () => {
 
   it('leaves the arrows with a modifier to the browser', async () => {
     render(
-      <DatePicker {...base} defaultValue="2026-10-15">
-        <DatePicker.Calendar labels={englishLabels} />
+      <DatePicker defaultValue="2026-10-15">
+        <DatePicker.Calendar
+          theme={DatePickerCalendarTheme}
+          labels={englishLabels}
+        />
       </DatePicker>
     );
     day(15).focus();
@@ -411,8 +421,9 @@ describe('DatePicker.Calendar', () => {
     const onChange = jest.fn();
 
     render(
-      <DatePicker {...base} defaultValue="2026-10-15" onChange={onChange}>
+      <DatePicker defaultValue="2026-10-15" onChange={onChange}>
         <DatePicker.Calendar
+          theme={DatePickerCalendarTheme}
           labels={englishLabels}
           onKeyDown={() => screen.getByRole('textbox').focus()}
         />
@@ -433,8 +444,11 @@ describe('DatePicker.Calendar', () => {
     const user = userEvent.setup();
 
     render(
-      <DatePicker {...base} defaultValue="2026-10-15">
-        <DatePicker.Calendar labels={englishLabels} />
+      <DatePicker defaultValue="2026-10-15">
+        <DatePicker.Calendar
+          theme={DatePickerCalendarTheme}
+          labels={englishLabels}
+        />
       </DatePicker>
     );
     await user.click(screen.getByRole('button', { name: '2026-09-28' }));
@@ -447,8 +461,11 @@ describe('DatePicker.Calendar', () => {
     const user = userEvent.setup();
 
     render(
-      <DatePicker {...base} defaultValue="2026-10-06">
-        <DatePicker.Calendar labels={englishLabels} />
+      <DatePicker defaultValue="2026-10-06">
+        <DatePicker.Calendar
+          theme={DatePickerCalendarTheme}
+          labels={englishLabels}
+        />
       </DatePicker>
     );
     await user.pointer([
@@ -467,8 +484,11 @@ describe('DatePicker.Calendar', () => {
     'moves focus from the month arrow to the active day when %s disables the arrow',
     (_, value, maxDate, activeDay) => {
       const view = (props: { value: string; maxDate: string }) => (
-        <DatePicker {...base} {...props}>
-          <DatePicker.Calendar labels={englishLabels} />
+        <DatePicker {...props}>
+          <DatePicker.Calendar
+            theme={DatePickerCalendarTheme}
+            labels={englishLabels}
+          />
         </DatePicker>
       );
       const { rerender } = render(
@@ -491,8 +511,11 @@ describe('DatePicker.Calendar', () => {
     const user = userEvent.setup();
     const view = (maxDate: string) => (
       <>
-        <DatePicker {...base} defaultValue="2026-10-15" maxDate={maxDate}>
-          <DatePicker.Calendar labels={englishLabels} />
+        <DatePicker defaultValue="2026-10-15" maxDate={maxDate}>
+          <DatePicker.Calendar
+            theme={DatePickerCalendarTheme}
+            labels={englishLabels}
+          />
         </DatePicker>
         <input aria-label="Note" />
       </>
@@ -515,12 +538,12 @@ describe('DatePicker.Calendar', () => {
 
       return (
         <DatePicker
-          {...base}
           mode="range"
           value={draft}
           onChange={(range) => setDraft(range)}
         >
           <DatePicker.Calendar
+            theme={DatePickerCalendarTheme}
             labels={englishLabels}
             defaultVisibleDate="2026-10-05"
           />
@@ -578,8 +601,11 @@ describe('DatePicker.Calendar', () => {
       'marks today for screen readers with maxDate %s',
       (maxDate) => {
         render(
-          <DatePicker {...base} maxDate={maxDate}>
-            <DatePicker.Calendar labels={englishLabels} />
+          <DatePicker maxDate={maxDate}>
+            <DatePicker.Calendar
+              theme={DatePickerCalendarTheme}
+              labels={englishLabels}
+            />
           </DatePicker>
         );
         const current = document.querySelectorAll('[aria-current="date"]');
@@ -634,8 +660,9 @@ describe('DatePicker.Calendar', () => {
       },
     ])('opens on $name', ({ date, props, day: expectedDay, month }) => {
       render(
-        <DatePicker {...base} {...props}>
+        <DatePicker {...props}>
           <DatePicker.Calendar
+            theme={DatePickerCalendarTheme}
             labels={englishLabels}
             defaultVisibleDate={date}
           />
@@ -652,11 +679,11 @@ describe('DatePicker.Calendar', () => {
     it('opens on the start of a selected range before defaultVisibleDate', () => {
       render(
         <DatePicker
-          {...base}
           mode="range"
           defaultValue={{ start: '2026-01-10', end: '2026-04-01' }}
         >
           <DatePicker.Calendar
+            theme={DatePickerCalendarTheme}
             labels={englishLabels}
             defaultVisibleDate="2026-10-06"
           />
@@ -670,10 +697,11 @@ describe('DatePicker.Calendar', () => {
       const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       const onChange = jest.fn();
       const view = (date: string) => (
-        <DatePicker {...base} onChange={onChange}>
+        <DatePicker onChange={onChange}>
           <DatePicker.Trigger>Open</DatePicker.Trigger>
-          <DatePicker.Content>
+          <DatePicker.Content theme={DatePickerContentTheme}>
             <DatePicker.Calendar
+              theme={DatePickerCalendarTheme}
               labels={englishLabels}
               defaultVisibleDate={date}
             />
@@ -700,8 +728,9 @@ describe('DatePicker.Calendar', () => {
 
     it('returns an inline calendar to defaultVisibleDate after its value is reset', () => {
       const view = (value: string | null) => (
-        <DatePicker {...base} value={value}>
+        <DatePicker value={value}>
           <DatePicker.Calendar
+            theme={DatePickerCalendarTheme}
             labels={englishLabels}
             defaultVisibleDate="2026-10-06"
           />
@@ -721,10 +750,11 @@ describe('DatePicker.Calendar', () => {
       const onVisibleMonthChange = jest.fn();
 
       render(
-        <DatePicker {...base}>
+        <DatePicker>
           <DatePicker.Trigger>Open</DatePicker.Trigger>
-          <DatePicker.Content>
+          <DatePicker.Content theme={DatePickerContentTheme}>
             <DatePicker.Calendar
+              theme={DatePickerCalendarTheme}
               labels={englishLabels}
               defaultVisibleDate="2026-12-10"
               onVisibleMonthChange={onVisibleMonthChange}
@@ -758,8 +788,9 @@ describe('DatePicker.Calendar', () => {
     it('reports the month of a new value and of new limits', () => {
       const onVisibleMonthChange = jest.fn();
       const view = (props: { value: string | null; minDate?: string }) => (
-        <DatePicker {...base} {...props}>
+        <DatePicker {...props}>
           <DatePicker.Calendar
+            theme={DatePickerCalendarTheme}
             labels={englishLabels}
             defaultVisibleDate="2026-10-06"
             onVisibleMonthChange={onVisibleMonthChange}
@@ -784,8 +815,9 @@ describe('DatePicker.Calendar', () => {
       const onVisibleMonthChange = jest.fn();
       const view = () => (
         <StrictMode>
-          <DatePicker {...base}>
+          <DatePicker>
             <DatePicker.Calendar
+              theme={DatePickerCalendarTheme}
               labels={englishLabels}
               defaultVisibleDate="2026-10-06"
               onVisibleMonthChange={(month) => onVisibleMonthChange(month)}

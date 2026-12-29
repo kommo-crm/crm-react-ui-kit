@@ -10,6 +10,7 @@ import React, {
 } from 'react';
 import cx from 'classnames';
 
+import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
 
 import type { DatePickerWeekStart } from '../../DatePicker.props';
@@ -64,6 +65,7 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
   (
     {
       labels,
+      theme,
       weekStart: weekStartProp = 1,
       className,
       captionFormat = 'month-year',
@@ -85,6 +87,7 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
       maxDate,
       maxRangeDays,
     } = useDatePicker(DISPLAY_NAME);
+    const themeClassName = useThemeClassName(theme);
     const weekStart =
       Number.isInteger(weekStartProp) &&
       weekStartProp >= 0 &&
@@ -345,7 +348,7 @@ export const Calendar = forwardRef<HTMLDivElement, DatePickerCalendarProps>(
         {...props}
         ref={ref}
         role="group"
-        className={cx(s.calendar, value && s.filled, className)}
+        className={cx(s.calendar, value && s.filled, themeClassName, className)}
       >
         <div className={s.caption}>
           {arrow(-1)}

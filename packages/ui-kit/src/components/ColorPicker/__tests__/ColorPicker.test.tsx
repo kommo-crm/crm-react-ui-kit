@@ -12,11 +12,15 @@ import userEvent from '@testing-library/user-event';
 
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
-import { ColorPicker, ColorPickerPrimaryTheme } from '..';
+import {
+  ColorPicker,
+  ColorPickerContentTheme,
+  ColorPickerControlsTheme,
+} from '..';
 import { fromHex, toHex } from '../color';
 
 const wrapper = ({ children }: { children: ReactNode }) => (
-  <ColorPicker theme={ColorPickerPrimaryTheme}>{children}</ColorPicker>
+  <ColorPicker>{children}</ColorPicker>
 );
 
 /**
@@ -79,22 +83,22 @@ describe('ColorPicker', () => {
   itFollowsComponentContract({
     component: ColorPicker,
     displayName: 'ColorPicker',
-    props: { theme: ColorPickerPrimaryTheme, children: null },
+    props: { children: null },
   });
   itFollowsComponentContract({
     component: ColorPicker.Trigger,
     displayName: 'ColorPicker.Trigger',
-    props: { children: <button type="button" /> },
+    props: { children: 'Color' },
     wrapper,
   });
 
   itFollowsComponentContract({
     component: ColorPicker.Content,
     displayName: 'ColorPicker.Content',
-    props: { children: null },
+    props: { theme: ColorPickerContentTheme, children: null },
     wrapper: ({ children }) => (
-      <ColorPicker theme={ColorPickerPrimaryTheme} isDefaultOpen>
-        <ColorPicker.Trigger>
+      <ColorPicker isDefaultOpen>
+        <ColorPicker.Trigger asChild>
           <button type="button" />
         </ColorPicker.Trigger>
         {children}
@@ -105,14 +109,17 @@ describe('ColorPicker', () => {
   itFollowsComponentContract({
     component: ColorPicker.Controls,
     displayName: 'ColorPicker.Controls',
-    props: {},
+    props: { theme: ColorPickerControlsTheme },
     wrapper,
   });
 
   it('renders the color area, the HEX field and the hue slider in Controls', () => {
     render(
-      <ColorPicker theme={ColorPickerPrimaryTheme} defaultValue="#404dd4">
-        <ColorPicker.Controls data-testid="controls" />
+      <ColorPicker defaultValue="#404dd4">
+        <ColorPicker.Controls
+          theme={ColorPickerControlsTheme}
+          data-testid="controls"
+        />
       </ColorPicker>
     );
     const controls = screen.getByTestId('controls');
@@ -129,15 +136,18 @@ describe('ColorPicker', () => {
 
   it('renders any Content children in source order and focuses the HEX field inside Controls', () => {
     render(
-      <ColorPicker theme={ColorPickerPrimaryTheme} isDefaultOpen>
-        <ColorPicker.Trigger>
+      <ColorPicker isDefaultOpen>
+        <ColorPicker.Trigger asChild>
           <button type="button">Color</button>
         </ColorPicker.Trigger>
-        <ColorPicker.Content>
+        <ColorPicker.Content theme={ColorPickerContentTheme}>
           <label>
             <input type="checkbox" /> Transparent
           </label>
-          <ColorPicker.Controls data-testid="controls" />
+          <ColorPicker.Controls
+            theme={ColorPickerControlsTheme}
+            data-testid="controls"
+          />
           <span>Applies to the chat button</span>
         </ColorPicker.Content>
       </ColorPicker>
@@ -157,17 +167,114 @@ describe('ColorPicker', () => {
     expect(hex).toHaveFocus();
   });
 
+  it('renders its own button that toggles the popup and does not submit the form', async () => {
+    const user = userEvent.setup();
+    const onSubmit = jest.fn((event: React.FormEvent) =>
+      event.preventDefault()
+    );
+
+    render(
+      <form onSubmit={onSubmit}>
+        <ColorPicker>
+          <ColorPicker.Trigger>Color</ColorPicker.Trigger>
+          <ColorPicker.Content theme={ColorPickerContentTheme}>
+            <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+          </ColorPicker.Content>
+        </ColorPicker>
+        <button>Save</button>
+      </form>
+    );
+    const button = screen.getByRole('button', { name: 'Color' });
+
+    await user.click(button);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(button).toHaveFocus();
+    expect(onSubmit).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['no type', <input key="field" aria-label="Color" />, null],
+    ['a type', <input key="field" type="text" aria-label="Color" />, 'text'],
+  ])(
+    'gives the behavior to a field with %s and keeps it so',
+    async (_, child, type) => {
+      const user = userEvent.setup();
+      const ref = createRef<HTMLButtonElement>();
+
+      render(
+        <ColorPicker>
+          <ColorPicker.Trigger asChild ref={ref} className="custom">
+            {child}
+          </ColorPicker.Trigger>
+          <ColorPicker.Content theme={ColorPickerContentTheme}>
+            <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+          </ColorPicker.Content>
+        </ColorPicker>
+      );
+      const field = screen.getByRole('textbox', { name: 'Color' });
+
+      expect(screen.queryByRole('button')).toBeNull();
+      expect(field.getAttribute('type')).toBe(type);
+      expect(ref.current).toBe(field);
+      expect(field).toHaveClass('custom');
+      await user.click(field);
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    }
+  );
+
+  it('puts the theme of each part on its own element and updates it in an open popup', () => {
+    const picker = (content: string, controls: string) => {
+      const controlsTheme = {
+        ...ColorPickerControlsTheme,
+        '--crm-ui-kit-color-picker-controls-spacing': controls,
+      };
+
+      return (
+        <ColorPicker isDefaultOpen>
+          <ColorPicker.Trigger>Color</ColorPicker.Trigger>
+          <ColorPicker.Controls theme={controlsTheme} data-testid="inline" />
+          <ColorPicker.Content
+            theme={{
+              ...ColorPickerContentTheme,
+              '--crm-ui-kit-color-picker-content-z-index': content,
+            }}
+          >
+            <ColorPicker.Controls theme={controlsTheme} data-testid="popup" />
+          </ColorPicker.Content>
+        </ColorPicker>
+      );
+    };
+
+    const values = () =>
+      (
+        [
+          [screen.getByRole('dialog'), 'content-z-index'],
+          [screen.getByTestId('popup'), 'controls-spacing'],
+          [screen.getByTestId('inline'), 'controls-spacing'],
+        ] as const
+      ).map(([element, name]) =>
+        getComputedStyle(element).getPropertyValue(
+          `--crm-ui-kit-color-picker-${name}`
+        )
+      );
+    const { rerender } = render(picker('1100', '12px'));
+
+    expect(values()).toEqual(['1100', '12px', '12px']);
+    rerender(picker('1200', '14px'));
+    expect(values()).toEqual(['1200', '14px', '14px']);
+  });
+
   it('preserves the child ref, respects cancelled clicks and requests controlled opening', async () => {
     const ref = createRef<HTMLButtonElement>();
     const onOpenChange = jest.fn();
     const user = userEvent.setup();
     const picker = (cancel: boolean) => (
-      <ColorPicker
-        theme={ColorPickerPrimaryTheme}
-        isOpen={false}
-        onOpenChange={onOpenChange}
-      >
-        <ColorPicker.Trigger>
+      <ColorPicker isOpen={false} onOpenChange={onOpenChange}>
+        <ColorPicker.Trigger asChild>
           <button
             type="button"
             ref={ref}
@@ -180,8 +287,8 @@ describe('ColorPicker', () => {
             Color
           </button>
         </ColorPicker.Trigger>
-        <ColorPicker.Content>
-          <ColorPicker.Controls />
+        <ColorPicker.Content theme={ColorPickerContentTheme}>
+          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
         </ColorPicker.Content>
       </ColorPicker>
     );
@@ -202,8 +309,8 @@ describe('ColorPicker', () => {
     const onChange = jest.fn();
 
     render(
-      <ColorPicker theme={ColorPickerPrimaryTheme} onChange={onChange}>
-        <ColorPicker.Controls />
+      <ColorPicker onChange={onChange}>
+        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
       </ColorPicker>
     );
     const field = getHex();
@@ -224,12 +331,8 @@ describe('ColorPicker', () => {
     const onChange = jest.fn();
 
     render(
-      <ColorPicker
-        theme={ColorPickerPrimaryTheme}
-        value="#404dd4"
-        onChange={onChange}
-      >
-        <ColorPicker.Controls />
+      <ColorPicker value="#404dd4" onChange={onChange}>
+        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
       </ColorPicker>
     );
     const field = getHex();
@@ -245,16 +348,12 @@ describe('ColorPicker', () => {
     const onOpenChange = jest.fn();
 
     render(
-      <ColorPicker
-        theme={ColorPickerPrimaryTheme}
-        isOpen
-        onOpenChange={onOpenChange}
-      >
-        <ColorPicker.Trigger>
+      <ColorPicker isOpen onOpenChange={onOpenChange}>
+        <ColorPicker.Trigger asChild>
           <button type="button">Color</button>
         </ColorPicker.Trigger>
-        <ColorPicker.Content>
-          <ColorPicker.Controls />
+        <ColorPicker.Content theme={ColorPickerContentTheme}>
+          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
         </ColorPicker.Content>
       </ColorPicker>
     );
@@ -273,8 +372,8 @@ describe('ColorPicker', () => {
     render(
       <form onSubmit={onSubmit}>
         <input aria-label="Name" />
-        <ColorPicker theme={ColorPickerPrimaryTheme}>
-          <ColorPicker.Controls />
+        <ColorPicker>
+          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
         </ColorPicker>
         <button type="submit">Save</button>
       </form>
@@ -301,15 +400,14 @@ describe('ColorPicker', () => {
             Owner
           </button>
           <ColorPicker
-            theme={ColorPickerPrimaryTheme}
             isOpen={isOpen}
             onOpenChange={(value) => setIsOpen(value)}
           >
-            <ColorPicker.Trigger>
+            <ColorPicker.Trigger asChild>
               <button type="button">Color</button>
             </ColorPicker.Trigger>
-            <ColorPicker.Content>
-              <ColorPicker.Controls />
+            <ColorPicker.Content theme={ColorPickerContentTheme}>
+              <ColorPicker.Controls theme={ColorPickerControlsTheme} />
             </ColorPicker.Content>
           </ColorPicker>
         </>
@@ -340,12 +438,12 @@ describe('ColorPicker', () => {
           <button type="button" onClick={() => setIsOpen(true)}>
             Owner
           </button>
-          <ColorPicker theme={ColorPickerPrimaryTheme} isOpen={isOpen}>
-            <ColorPicker.Trigger>
+          <ColorPicker isOpen={isOpen}>
+            <ColorPicker.Trigger asChild>
               <button type="button">Color</button>
             </ColorPicker.Trigger>
-            <ColorPicker.Content>
-              <ColorPicker.Controls />
+            <ColorPicker.Content theme={ColorPickerContentTheme}>
+              <ColorPicker.Controls theme={ColorPickerControlsTheme} />
             </ColorPicker.Content>
           </ColorPicker>
         </>
@@ -362,12 +460,12 @@ describe('ColorPicker', () => {
   it('keeps the pointer focus when the owner opens later after a click', async () => {
     const user = userEvent.setup();
     const picker = (isOpen: boolean) => (
-      <ColorPicker theme={ColorPickerPrimaryTheme} isOpen={isOpen}>
-        <ColorPicker.Trigger>
+      <ColorPicker isOpen={isOpen}>
+        <ColorPicker.Trigger asChild>
           <button type="button">Color</button>
         </ColorPicker.Trigger>
-        <ColorPicker.Content>
-          <ColorPicker.Controls />
+        <ColorPicker.Content theme={ColorPickerContentTheme}>
+          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
         </ColorPicker.Content>
       </ColorPicker>
     );
@@ -382,8 +480,8 @@ describe('ColorPicker', () => {
     const onChange = jest.fn();
 
     render(
-      <ColorPicker theme={ColorPickerPrimaryTheme} onChange={onChange}>
-        <ColorPicker.Controls />
+      <ColorPicker onChange={onChange}>
+        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
       </ColorPicker>
     );
     const range = getRange();
@@ -410,12 +508,12 @@ describe('ColorPicker', () => {
             Show
           </button>
           {isShown && (
-            <ColorPicker theme={ColorPickerPrimaryTheme} isDefaultOpen>
-              <ColorPicker.Trigger>
+            <ColorPicker isDefaultOpen>
+              <ColorPicker.Trigger asChild>
                 <button type="button">Color</button>
               </ColorPicker.Trigger>
-              <ColorPicker.Content>
-                <ColorPicker.Controls />
+              <ColorPicker.Content theme={ColorPickerContentTheme}>
+                <ColorPicker.Controls theme={ColorPickerControlsTheme} />
               </ColorPicker.Content>
             </ColorPicker>
           )}
@@ -432,12 +530,8 @@ describe('ColorPicker', () => {
     const onChange = jest.fn();
 
     render(
-      <ColorPicker
-        theme={ColorPickerPrimaryTheme}
-        value="#ff0000"
-        onChange={onChange}
-      >
-        <ColorPicker.Controls />
+      <ColorPicker value="#ff0000" onChange={onChange}>
+        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
       </ColorPicker>
     );
     const range = getRange();
@@ -454,12 +548,8 @@ describe('ColorPicker', () => {
     const onChange = jest.fn();
 
     render(
-      <ColorPicker
-        theme={ColorPickerPrimaryTheme}
-        value="#404dd4"
-        onChange={onChange}
-      >
-        <ColorPicker.Controls />
+      <ColorPicker value="#404dd4" onChange={onChange}>
+        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
       </ColorPicker>
     );
     const hex = getHex();
@@ -483,12 +573,12 @@ describe('ColorPicker', () => {
     const user = userEvent.setup();
 
     render(
-      <ColorPicker theme={ColorPickerPrimaryTheme}>
-        <ColorPicker.Trigger>
+      <ColorPicker>
+        <ColorPicker.Trigger asChild>
           <input aria-label="Color" />
         </ColorPicker.Trigger>
-        <ColorPicker.Content>
-          <ColorPicker.Controls />
+        <ColorPicker.Content theme={ColorPickerContentTheme}>
+          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
         </ColorPicker.Content>
       </ColorPicker>
     );
@@ -508,8 +598,8 @@ describe('ColorPicker', () => {
     const onChange = jest.fn();
 
     render(
-      <ColorPicker theme={ColorPickerPrimaryTheme} onChange={onChange}>
-        <ColorPicker.Controls />
+      <ColorPicker onChange={onChange}>
+        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
       </ColorPicker>
     );
     const hex = getHex();
@@ -528,8 +618,8 @@ describe('ColorPicker', () => {
     const user = userEvent.setup();
 
     render(
-      <ColorPicker theme={ColorPickerPrimaryTheme}>
-        <ColorPicker.Controls />
+      <ColorPicker>
+        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
       </ColorPicker>
     );
 
@@ -542,8 +632,8 @@ describe('ColorPicker', () => {
     const user = userEvent.setup();
 
     render(
-      <ColorPicker theme={ColorPickerPrimaryTheme}>
-        <ColorPicker.Controls />
+      <ColorPicker>
+        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
         <button type="button">Next</button>
       </ColorPicker>
     );
@@ -566,12 +656,12 @@ describe('ColorPicker', () => {
     const user = userEvent.setup();
 
     render(
-      <ColorPicker theme={ColorPickerPrimaryTheme} defaultValue="#ff0000">
-        <ColorPicker.Trigger>
+      <ColorPicker defaultValue="#ff0000">
+        <ColorPicker.Trigger asChild>
           <button type="button">Color</button>
         </ColorPicker.Trigger>
-        <ColorPicker.Content>
-          <ColorPicker.Controls />
+        <ColorPicker.Content theme={ColorPickerContentTheme}>
+          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
           <input type="checkbox" aria-label="Default" />
         </ColorPicker.Content>
       </ColorPicker>
@@ -594,8 +684,8 @@ describe('ColorPicker', () => {
     const onChange = jest.fn();
 
     render(
-      <ColorPicker theme={ColorPickerPrimaryTheme} onChange={onChange}>
-        <ColorPicker.Controls />
+      <ColorPicker onChange={onChange}>
+        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
       </ColorPicker>
     );
     const range = getRange();
@@ -612,12 +702,8 @@ describe('ColorPicker', () => {
     const onChange = jest.fn();
 
     render(
-      <ColorPicker
-        theme={ColorPickerPrimaryTheme}
-        defaultValue="#0000ff"
-        onChange={onChange}
-      >
-        <ColorPicker.Controls />
+      <ColorPicker defaultValue="#0000ff" onChange={onChange}>
+        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
       </ColorPicker>
     );
     const range = getRange();
@@ -640,12 +726,8 @@ describe('ColorPicker', () => {
     const onChange = jest.fn();
 
     render(
-      <ColorPicker
-        theme={ColorPickerPrimaryTheme}
-        defaultValue="#ff0000"
-        onChange={onChange}
-      >
-        <ColorPicker.Controls />
+      <ColorPicker defaultValue="#ff0000" onChange={onChange}>
+        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
       </ColorPicker>
     );
     const hue = getHue();
@@ -665,17 +747,13 @@ describe('ColorPicker', () => {
     'retains hue for gray and saturation for black typed in HEX when %s',
     async (mode) => {
       const user = userEvent.setup();
-      const parts = <ColorPicker.Controls />;
+      const parts = <ColorPicker.Controls theme={ColorPickerControlsTheme} />;
 
       const Owner = () => {
         const [value, setValue] = useState('#0000ff');
 
         return (
-          <ColorPicker
-            theme={ColorPickerPrimaryTheme}
-            value={value}
-            onChange={(next) => setValue(next)}
-          >
+          <ColorPicker value={value} onChange={(next) => setValue(next)}>
             {parts}
           </ColorPicker>
         );
@@ -685,9 +763,7 @@ describe('ColorPicker', () => {
         mode === 'controlled' ? (
           <Owner />
         ) : (
-          <ColorPicker theme={ColorPickerPrimaryTheme} defaultValue="#0000ff">
-            {parts}
-          </ColorPicker>
+          <ColorPicker defaultValue="#0000ff">{parts}</ColorPicker>
         )
       );
       const hex = getHex();
@@ -711,8 +787,8 @@ describe('ColorPicker', () => {
 
   it('retains hue and saturation when the owner passes gray and black', () => {
     const picker = (value: string) => (
-      <ColorPicker theme={ColorPickerPrimaryTheme} value={value}>
-        <ColorPicker.Controls />
+      <ColorPicker value={value}>
+        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
       </ColorPicker>
     );
     const { rerender } = render(picker('#0000ff'));
@@ -736,8 +812,8 @@ describe('ColorPicker', () => {
 
   it('keeps the owner coordinates when the owner returns to the mount color', () => {
     const picker = (value: string) => (
-      <ColorPicker theme={ColorPickerPrimaryTheme} value={value}>
-        <ColorPicker.Controls />
+      <ColorPicker value={value}>
+        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
       </ColorPicker>
     );
     const { rerender } = render(picker('#808080'));
@@ -760,12 +836,8 @@ describe('ColorPicker', () => {
   it('moves the hue of the owner gray without onChange', () => {
     const onChange = jest.fn();
     const picker = (value: string) => (
-      <ColorPicker
-        theme={ColorPickerPrimaryTheme}
-        value={value}
-        onChange={onChange}
-      >
-        <ColorPicker.Controls />
+      <ColorPicker value={value} onChange={onChange}>
+        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
       </ColorPicker>
     );
     const { rerender } = render(picker('#0000ff'));
@@ -785,18 +857,17 @@ describe('ColorPicker', () => {
     const onChange = jest.fn();
     const page = (value: string, defaultValue: string) => (
       <>
-        <ColorPicker
-          theme={ColorPickerPrimaryTheme}
-          value={value}
-          onChange={onChange}
-        >
-          <ColorPicker.Controls data-testid="first" />
+        <ColorPicker value={value} onChange={onChange}>
+          <ColorPicker.Controls
+            theme={ColorPickerControlsTheme}
+            data-testid="first"
+          />
         </ColorPicker>
-        <ColorPicker
-          theme={ColorPickerPrimaryTheme}
-          defaultValue={defaultValue}
-        >
-          <ColorPicker.Controls data-testid="second" />
+        <ColorPicker defaultValue={defaultValue}>
+          <ColorPicker.Controls
+            theme={ColorPickerControlsTheme}
+            data-testid="second"
+          />
         </ColorPicker>
       </>
     );
@@ -828,8 +899,8 @@ describe('ColorPicker', () => {
     const onChange = jest.fn();
 
     render(
-      <ColorPicker theme={ColorPickerPrimaryTheme} onChange={onChange}>
-        <ColorPicker.Controls />
+      <ColorPicker onChange={onChange}>
+        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
       </ColorPicker>
     );
     const hex = getHex();
@@ -853,21 +924,17 @@ describe('ColorPicker', () => {
   it('names the part rendered outside the root', () => {
     jest.spyOn(console, 'error').mockImplementation(jest.fn());
 
-    expect(() => render(<ColorPicker.Controls />)).toThrow(
-      /`ColorPicker\.Controls`/
-    );
+    expect(() =>
+      render(<ColorPicker.Controls theme={ColorPickerControlsTheme} />)
+    ).toThrow(/`ColorPicker\.Controls`/);
   });
 
   it('ignores other buttons and pointers and starts again after a cancel', () => {
     const onChange = jest.fn();
 
     render(
-      <ColorPicker
-        theme={ColorPickerPrimaryTheme}
-        defaultValue="#ff0000"
-        onChange={onChange}
-      >
-        <ColorPicker.Controls />
+      <ColorPicker defaultValue="#ff0000" onChange={onChange}>
+        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
       </ColorPicker>
     );
     const range = getRange();
@@ -895,14 +962,15 @@ describe('ColorPicker', () => {
     let isPrevented = true;
 
     render(
-      <ColorPicker theme={ColorPickerPrimaryTheme}>
+      <ColorPicker>
         <ColorPicker.Trigger
+          asChild
           onKeyDown={(event) => isPrevented && event.preventDefault()}
         >
           <button type="button">Color</button>
         </ColorPicker.Trigger>
-        <ColorPicker.Content>
-          <ColorPicker.Controls />
+        <ColorPicker.Content theme={ColorPickerContentTheme}>
+          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
         </ColorPicker.Content>
       </ColorPicker>
     );
@@ -921,14 +989,14 @@ describe('ColorPicker', () => {
       isOpen?: boolean;
       isDefaultOpen?: boolean;
     }) => (
-      <ColorPicker theme={ColorPickerPrimaryTheme} {...props}>
-        <ColorPicker.Trigger>
+      <ColorPicker {...props}>
+        <ColorPicker.Trigger asChild>
           <button type="button">Color</button>
         </ColorPicker.Trigger>
-        <ColorPicker.Content>
-          <ColorPicker.Controls />
+        <ColorPicker.Content theme={ColorPickerContentTheme}>
+          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
         </ColorPicker.Content>
-        <ColorPicker.Controls />
+        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
       </ColorPicker>
     );
     const { rerender } = render(
@@ -953,16 +1021,12 @@ describe('ColorPicker', () => {
     const onChange = jest.fn();
 
     render(
-      <ColorPicker
-        theme={ColorPickerPrimaryTheme}
-        defaultValue="#404dd4"
-        onChange={onChange}
-      >
-        <ColorPicker.Trigger>
+      <ColorPicker defaultValue="#404dd4" onChange={onChange}>
+        <ColorPicker.Trigger asChild>
           <button type="button">Color</button>
         </ColorPicker.Trigger>
-        <ColorPicker.Content>
-          <ColorPicker.Controls />
+        <ColorPicker.Content theme={ColorPickerContentTheme}>
+          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
         </ColorPicker.Content>
       </ColorPicker>
     );
@@ -982,12 +1046,12 @@ describe('ColorPicker', () => {
     const user = userEvent.setup();
 
     render(
-      <ColorPicker theme={ColorPickerPrimaryTheme}>
-        <ColorPicker.Trigger>
+      <ColorPicker>
+        <ColorPicker.Trigger asChild>
           <input aria-label="Color" />
         </ColorPicker.Trigger>
-        <ColorPicker.Content>
-          <ColorPicker.Controls />
+        <ColorPicker.Content theme={ColorPickerContentTheme}>
+          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
         </ColorPicker.Content>
       </ColorPicker>
     );
@@ -1009,16 +1073,12 @@ describe('ColorPicker', () => {
     const onOpenChange = jest.fn();
 
     render(
-      <ColorPicker
-        theme={ColorPickerPrimaryTheme}
-        onChange={onChange}
-        onOpenChange={onOpenChange}
-      >
-        <ColorPicker.Trigger>
+      <ColorPicker onChange={onChange} onOpenChange={onOpenChange}>
+        <ColorPicker.Trigger asChild>
           <input aria-label="Color" defaultValue="Accent" />
         </ColorPicker.Trigger>
-        <ColorPicker.Content>
-          <ColorPicker.Controls />
+        <ColorPicker.Content theme={ColorPickerContentTheme}>
+          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
         </ColorPicker.Content>
       </ColorPicker>
     );
@@ -1040,14 +1100,15 @@ describe('ColorPicker', () => {
     let isPrevented = true;
 
     render(
-      <ColorPicker theme={ColorPickerPrimaryTheme}>
+      <ColorPicker>
         <ColorPicker.Trigger
+          asChild
           onKeyDown={(event) => isPrevented && event.preventDefault()}
         >
           <input aria-label="Color" />
         </ColorPicker.Trigger>
-        <ColorPicker.Content>
-          <ColorPicker.Controls />
+        <ColorPicker.Content theme={ColorPickerContentTheme}>
+          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
         </ColorPicker.Content>
       </ColorPicker>
     );
@@ -1064,12 +1125,12 @@ describe('ColorPicker', () => {
     const user = userEvent.setup();
 
     render(
-      <ColorPicker theme={ColorPickerPrimaryTheme}>
-        <ColorPicker.Trigger>
+      <ColorPicker>
+        <ColorPicker.Trigger asChild>
           <button type="button">Color</button>
         </ColorPicker.Trigger>
-        <ColorPicker.Content>
-          <ColorPicker.Controls />
+        <ColorPicker.Content theme={ColorPickerContentTheme}>
+          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
         </ColorPicker.Content>
       </ColorPicker>
     );
@@ -1091,12 +1152,12 @@ describe('ColorPicker', () => {
     );
 
     render(
-      <ColorPicker theme={ColorPickerPrimaryTheme}>
-        <ColorPicker.Trigger>
+      <ColorPicker>
+        <ColorPicker.Trigger asChild>
           <input aria-label="Color" />
         </ColorPicker.Trigger>
-        <ColorPicker.Content>
-          <ColorPicker.Controls />
+        <ColorPicker.Content theme={ColorPickerContentTheme}>
+          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
         </ColorPicker.Content>
       </ColorPicker>
     );
@@ -1114,12 +1175,12 @@ describe('ColorPicker', () => {
   it('links the trigger to the popup by its id', async () => {
     const user = userEvent.setup();
     const page = (id?: string) => (
-      <ColorPicker theme={ColorPickerPrimaryTheme}>
-        <ColorPicker.Trigger>
+      <ColorPicker>
+        <ColorPicker.Trigger asChild>
           <button type="button">Color</button>
         </ColorPicker.Trigger>
-        <ColorPicker.Content id={id}>
-          <ColorPicker.Controls />
+        <ColorPicker.Content theme={ColorPickerContentTheme} id={id}>
+          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
         </ColorPicker.Content>
       </ColorPicker>
     );
@@ -1144,8 +1205,8 @@ describe('ColorPicker', () => {
     const onChange = jest.fn();
 
     const { unmount } = render(
-      <ColorPicker theme={ColorPickerPrimaryTheme} onChange={onChange}>
-        <ColorPicker.Controls />
+      <ColorPicker onChange={onChange}>
+        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
       </ColorPicker>
     );
     const hex = getHex();
@@ -1162,12 +1223,12 @@ describe('ColorPicker', () => {
     expect(onChange.mock.calls).toEqual([['#a1b2c3']]);
     unmount();
     render(
-      <ColorPicker theme={ColorPickerPrimaryTheme}>
-        <ColorPicker.Trigger>
+      <ColorPicker>
+        <ColorPicker.Trigger asChild>
           <input aria-label="Color" />
         </ColorPicker.Trigger>
-        <ColorPicker.Content>
-          <ColorPicker.Controls />
+        <ColorPicker.Content theme={ColorPickerContentTheme}>
+          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
         </ColorPicker.Content>
       </ColorPicker>
     );
@@ -1194,12 +1255,12 @@ describe('ColorPicker', () => {
     const user = userEvent.setup({ document: doc });
 
     const { unmount } = render(
-      <ColorPicker theme={ColorPickerPrimaryTheme}>
-        <ColorPicker.Trigger>
+      <ColorPicker>
+        <ColorPicker.Trigger asChild>
           <button type="button">Color</button>
         </ColorPicker.Trigger>
-        <ColorPicker.Content>
-          <ColorPicker.Controls />
+        <ColorPicker.Content theme={ColorPickerContentTheme}>
+          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
         </ColorPicker.Content>
       </ColorPicker>,
       { container: doc.body.appendChild(doc.createElement('div')) }

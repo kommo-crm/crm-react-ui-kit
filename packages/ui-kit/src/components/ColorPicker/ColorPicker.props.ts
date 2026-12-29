@@ -1,14 +1,10 @@
-import type { ComponentPropsWithoutRef, ReactElement, ReactNode } from 'react';
-import type { Slot } from '@radix-ui/react-slot';
+import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 
-import type { ColorPickerThemeType } from './ColorPicker.themes';
+import type { ColorPickerContentThemeType } from './components/Content/Content.themes';
+import type { ColorPickerControlsThemeType } from './components/Controls/Controls.themes';
 
 export interface ColorPickerProps
   extends Omit<ComponentPropsWithoutRef<'div'>, 'onChange' | 'defaultValue'> {
-  /**
-   * Theme shared by the controls and portalled popup.
-   */
-  theme: ColorPickerThemeType;
   /**
    * Trigger and Content, or Controls inline.
    */
@@ -43,12 +39,17 @@ export interface ColorPickerProps
   onOpenChange?: (isOpen: boolean) => void;
 }
 
+/**
+ * className, ref and native attributes target the button, or the child element
+ * with `asChild`.
+ */
 export interface ColorPickerTriggerProps
-  extends Omit<ComponentPropsWithoutRef<typeof Slot>, 'children'> {
+  extends Omit<ComponentPropsWithoutRef<'button'>, 'type'> {
   /**
-   * One focusable element that forwards its ref and event handlers.
+   * Applies the trigger behavior to a single child that forwards its props and ref.
+   * @default false
    */
-  children: ReactElement;
+  asChild?: boolean;
 }
 
 export type ColorPickerSide = 'top' | 'bottom';
@@ -63,6 +64,10 @@ export type ColorPickerAlign = 'start' | 'center';
  */
 export interface ColorPickerContentProps
   extends ComponentPropsWithoutRef<'div'> {
+  /**
+   * Theme of the part.
+   */
+  theme: ColorPickerContentThemeType;
   /**
    * Preferred side of the trigger.
    * @default 'bottom'
@@ -79,7 +84,13 @@ export interface ColorPickerContentProps
  * className, ref and native attributes target the grid that places
  * the color area, the HEX field and the hue slider.
  */
-export type ColorPickerControlsProps = Omit<
-  ComponentPropsWithoutRef<'div'>,
-  'children' | 'onChange' | 'defaultValue'
->;
+export interface ColorPickerControlsProps
+  extends Omit<
+    ComponentPropsWithoutRef<'div'>,
+    'children' | 'onChange' | 'defaultValue'
+  > {
+  /**
+   * Theme of the part.
+   */
+  theme: ColorPickerControlsThemeType;
+}

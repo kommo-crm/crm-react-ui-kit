@@ -2,7 +2,13 @@ import React, { useState } from 'react';
 
 import { ComponentPlayground } from '@ui-kit/tests/e2e/ComponentPlayground';
 
-import { DatePicker, DatePickerPrimaryTheme } from '..';
+import {
+  DatePicker,
+  DatePickerButtonTheme,
+  DatePickerCalendarTheme,
+  DatePickerContentTheme,
+  DatePickerIconTheme,
+} from '..';
 
 import { englishLabels } from '../__stories__/DatePicker.labels';
 
@@ -31,7 +37,6 @@ export const DatePickerPlayground = ({
     <ComponentPlayground appearance={appearance} props={{ isRange }}>
       {() => (
         <DatePicker
-          theme={DatePickerPrimaryTheme}
           {...initial}
           minDate={withBounds ? '2026-10-05' : undefined}
           maxDate={withBounds ? '2026-10-20' : undefined}
@@ -40,14 +45,21 @@ export const DatePickerPlayground = ({
             {withCustomTrigger ? (
               <button type="button">Reschedule</button>
             ) : (
-              <DatePicker.Button aria-label="Date">
-                <DatePicker.Icon />
+              <DatePicker.Button
+                theme={DatePickerButtonTheme}
+                aria-label="Date"
+              >
+                <DatePicker.Icon theme={DatePickerIconTheme} />
                 <DatePicker.Value format={format} />
               </DatePicker.Button>
             )}
           </DatePicker.Trigger>
-          <DatePicker.Content aria-label="Choose dates">
+          <DatePicker.Content
+            theme={DatePickerContentTheme}
+            aria-label="Choose dates"
+          >
             <DatePicker.Calendar
+              theme={DatePickerCalendarTheme}
               labels={labels}
               weekStart={weekStart}
               captionFormat={withBounds ? 'month' : 'month-year'}
@@ -78,13 +90,16 @@ export const ScrollablePicker = ({
           }}
         >
           <div style={{ paddingTop: 380, paddingBottom: 600 }}>
-            <DatePicker
-              theme={DatePickerPrimaryTheme}
-              defaultValue="2026-10-06"
-            >
+            <DatePicker defaultValue="2026-10-06">
               <DatePicker.Trigger>Choose day</DatePicker.Trigger>
-              <DatePicker.Content aria-label="Choose dates">
-                <DatePicker.Calendar labels={englishLabels} />
+              <DatePicker.Content
+                theme={DatePickerContentTheme}
+                aria-label="Choose dates"
+              >
+                <DatePicker.Calendar
+                  theme={DatePickerCalendarTheme}
+                  labels={englishLabels}
+                />
               </DatePicker.Content>
             </DatePicker>
           </div>
@@ -103,14 +118,19 @@ export const FormPicker = ({
         <div style={{ display: 'flex', gap: 8 }}>
           <button type="button">Before</button>
           <DatePicker
-            theme={DatePickerPrimaryTheme}
             defaultValue="2026-10-15"
             minDate="2026-09-10"
             maxDate="2026-11-20"
           >
             <DatePicker.Trigger>Due date</DatePicker.Trigger>
-            <DatePicker.Content aria-label="Choose dates">
-              <DatePicker.Calendar labels={englishLabels} />
+            <DatePicker.Content
+              theme={DatePickerContentTheme}
+              aria-label="Choose dates"
+            >
+              <DatePicker.Calendar
+                theme={DatePickerCalendarTheme}
+                labels={englishLabels}
+              />
               <button type="button" style={{ display: 'none' }}>
                 Clear
               </button>
@@ -160,14 +180,16 @@ export const SavingPicker = ({
     <ComponentPlayground appearance={appearance} props={{}}>
       {() => (
         <>
-          <DatePicker
-            theme={DatePickerPrimaryTheme}
-            isOpen={isOpen}
-            onOpenChange={(next) => setIsOpen(next)}
-          >
+          <DatePicker isOpen={isOpen} onOpenChange={(next) => setIsOpen(next)}>
             <DatePicker.Trigger>Due date</DatePicker.Trigger>
-            <DatePicker.Content aria-label="Choose dates">
-              <DatePicker.Calendar labels={englishLabels} />
+            <DatePicker.Content
+              theme={DatePickerContentTheme}
+              aria-label="Choose dates"
+            >
+              <DatePicker.Calendar
+                theme={DatePickerCalendarTheme}
+                labels={englishLabels}
+              />
               <button type="button" disabled={isSaving} onClick={handleSave}>
                 Save
               </button>
@@ -202,10 +224,16 @@ export const CrampedPicker = ({
   place: 'clipped' | 'low' | 'fixed' | 'page';
 }) => {
   const picker = (
-    <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2026-10-06">
+    <DatePicker defaultValue="2026-10-06">
       <DatePicker.Trigger>Choose day</DatePicker.Trigger>
-      <DatePicker.Content aria-label="Choose dates">
-        <DatePicker.Calendar labels={englishLabels} />
+      <DatePicker.Content
+        theme={DatePickerContentTheme}
+        aria-label="Choose dates"
+      >
+        <DatePicker.Calendar
+          theme={DatePickerCalendarTheme}
+          labels={englishLabels}
+        />
       </DatePicker.Content>
     </DatePicker>
   );
@@ -246,10 +274,16 @@ export const LayeredPicker = ({
           data-testid="layer"
           style={{ position: 'fixed', inset: 0, zIndex: 500 }}
         >
-          <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2026-10-06">
+          <DatePicker defaultValue="2026-10-06">
             <DatePicker.Trigger>Choose day</DatePicker.Trigger>
-            <DatePicker.Content aria-label="Choose dates">
-              <DatePicker.Calendar labels={englishLabels} />
+            <DatePicker.Content
+              theme={DatePickerContentTheme}
+              aria-label="Choose dates"
+            >
+              <DatePicker.Calendar
+                theme={DatePickerCalendarTheme}
+                labels={englishLabels}
+              />
             </DatePicker.Content>
           </DatePicker>
         </div>
@@ -270,22 +304,32 @@ export const ContentPicker = ({
     <ComponentPlayground appearance={appearance} props={{}}>
       {() => (
         <div style={{ width: 180 }}>
-          <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2026-09-06">
+          <DatePicker defaultValue="2026-09-06">
             <DatePicker.Trigger>
-              <DatePicker.Icon data-testid="icon" /> <DatePicker.Value />
+              <DatePicker.Icon theme={DatePickerIconTheme} data-testid="icon" />{' '}
+              <DatePicker.Value />
             </DatePicker.Trigger>
           </DatePicker>
-          <DatePicker theme={DatePickerPrimaryTheme} defaultValue="2026-09-06">
+          <DatePicker defaultValue="2026-09-06">
             <DatePicker.Trigger asChild>
-              <DatePicker.Button aria-label="Date">
-                <DatePicker.Icon />
+              <DatePicker.Button
+                theme={DatePickerButtonTheme}
+                aria-label="Date"
+              >
+                <DatePicker.Icon theme={DatePickerIconTheme} />
                 <DatePicker.Value data-testid="long">
                   Domingo 6 de septiembre de 2026, Constantinopolitanischerweg
                 </DatePicker.Value>
               </DatePicker.Button>
             </DatePicker.Trigger>
-            <DatePicker.Content aria-label="Choose dates">
-              <DatePicker.Calendar labels={labels} />
+            <DatePicker.Content
+              theme={DatePickerContentTheme}
+              aria-label="Choose dates"
+            >
+              <DatePicker.Calendar
+                theme={DatePickerCalendarTheme}
+                labels={labels}
+              />
             </DatePicker.Content>
           </DatePicker>
         </div>

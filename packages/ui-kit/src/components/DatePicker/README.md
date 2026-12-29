@@ -1,11 +1,14 @@
 # DatePicker
 
-Use a button to open a calendar for a single date or an inclusive range. The root owns the selection, popup visibility and theme. Render the calendar directly inside the root for an inline picker.
+Use a button to open a calendar for a single date or an inclusive range. The root owns the selection and popup visibility and has no theme: `Button`, `Icon`, `Content` and `Calendar` each take their own. Render the calendar directly inside the root for an inline picker.
 
 ```tsx
 import {
   DatePicker,
-  DatePickerPrimaryTheme,
+  DatePickerButtonTheme,
+  DatePickerCalendarTheme,
+  DatePickerContentTheme,
+  DatePickerIconTheme,
 } from '@kommo-crm/crm-react-ui-kit/DatePicker';
 
 const labels = {
@@ -28,15 +31,18 @@ const labels = {
   nextMonth: 'Next month',
 };
 
-<DatePicker theme={DatePickerPrimaryTheme} defaultValue="2026-10-06">
+<DatePicker defaultValue="2026-10-06">
   <DatePicker.Trigger asChild>
-    <DatePicker.Button aria-label="Travel date">
-      <DatePicker.Icon />
+    <DatePicker.Button theme={DatePickerButtonTheme} aria-label="Travel date">
+      <DatePicker.Icon theme={DatePickerIconTheme} />
       <DatePicker.Value format="MM/DD/YYYY" />
     </DatePicker.Button>
   </DatePicker.Trigger>
-  <DatePicker.Content aria-label="Choose a travel date">
-    <DatePicker.Calendar labels={labels} />
+  <DatePicker.Content
+    theme={DatePickerContentTheme}
+    aria-label="Choose a travel date"
+  >
+    <DatePicker.Calendar theme={DatePickerCalendarTheme} labels={labels} />
   </DatePicker.Content>
 </DatePicker>;
 ```
@@ -45,13 +51,16 @@ const labels = {
 
 `DatePicker.Trigger` renders a button. Pass text, an icon or both as children. With `asChild`, supply one focusable button component that forwards its props and ref. An icon-only trigger needs an accessible name. The trigger anchors the dialog and receives focus after selection or Escape, and when your own control inside the dialog closes it through `isOpen`.
 
-`DatePicker.Button` is the supplied button styled as a field. Activate it to pick from the calendar. Typing and pasting leave the value unchanged. Compose it from `DatePicker.Icon`, a decorative calendar icon, and `DatePicker.Value`, the formatted selection. Change their order or omit the icon as needed. Children of either part replace its icon or text. Put your own text into `DatePicker.Value` rather than next to it: a field named by `aria-label` or a label reads the text of this part as its description.
+`DatePicker.Button` is the supplied button styled as a field. Activate it to pick from the calendar. Typing and pasting leave the value unchanged. Compose it from `DatePicker.Icon`, a decorative calendar icon, and `DatePicker.Value`, the formatted selection. Change their order or omit the icon as needed. Children of either part replace its icon or text. The icon stands in the middle of the text line next to it, and in an empty field in the middle of the field. Put your own text into `DatePicker.Value` rather than next to it: a field named by `aria-label` or a label reads the text of this part as its description.
 
 ```tsx
 <DatePicker.Trigger asChild>
-  <DatePicker.Button aria-label="Reporting period">
+  <DatePicker.Button
+    theme={DatePickerButtonTheme}
+    aria-label="Reporting period"
+  >
     <DatePicker.Value format="YYYY-MM-DD" />
-    <DatePicker.Icon />
+    <DatePicker.Icon theme={DatePickerIconTheme} />
   </DatePicker.Button>
 </DatePicker.Trigger>
 ```
@@ -64,14 +73,18 @@ Single selection uses a Gregorian calendar date in `YYYY-MM-DD` format. Range mo
 
 ```tsx
 <DatePicker
-  theme={DatePickerPrimaryTheme}
   mode="range"
   minDate="2026-10-05"
   maxDate="2026-10-20"
   maxRangeDays={7}
   defaultValue={{ start: '2026-10-06', end: '2026-10-10' }}
 >
-  <DatePicker.Calendar labels={labels} weekStart={0} captionFormat="month" />
+  <DatePicker.Calendar
+    theme={DatePickerCalendarTheme}
+    labels={labels}
+    weekStart={0}
+    captionFormat="month"
+  />
 </DatePicker>
 ```
 
@@ -80,7 +93,11 @@ Single selection uses a Gregorian calendar date in `YYYY-MM-DD` format. Range mo
 An empty calendar opens on today. Pass `defaultVisibleDate` to open it on another day, for example to open the "to" field in the month of the "from" field:
 
 ```tsx
-<DatePicker.Calendar labels={labels} defaultVisibleDate={from ?? undefined} />
+<DatePicker.Calendar
+  theme={DatePickerCalendarTheme}
+  labels={labels}
+  defaultVisibleDate={from ?? undefined}
+/>
 ```
 
 The prop sets the visible month and the day that takes focus. It selects nothing and does not call `onChange`. A selected date, or the start of a selected range, takes priority. A day outside `minDate` and `maxDate` gives way to the nearest available one, and an impossible date is ignored. A popup reads the prop on every opening. An inline calendar reads it when it mounts and when its value is reset to `null`.
@@ -89,6 +106,7 @@ Pass `onVisibleMonthChange` to follow the month on screen, for example to load d
 
 ```tsx
 <DatePicker.Calendar
+  theme={DatePickerCalendarTheme}
   labels={labels}
   onVisibleMonthChange={(month) => loadSlots(month)}
 />
@@ -104,7 +122,7 @@ The callback gets the month in `YYYY-MM` format. It runs when the calendar mount
 
 Place one trigger and one popup in the same root. Keep `DatePicker.Content` rendered while the popup is closed: without it the trigger does not open anything. Supply `isOpen` and `onOpenChange` to control visibility or `isDefaultOpen` to start open. The non-modal dialog aligns to the trigger with a 2 px gap. It prefers the space below, then the space above. When neither side fits the whole calendar, it opens below and scrolls the nearest scrollable container to reveal the calendar, but never moves the trigger out of view.
 
-The popup is rendered at the end of the body with `position: fixed` and `z-index: 1000`. To show it over a higher layer, change `--crm-ui-kit-date-picker-content-z-index` in the theme.
+The popup is rendered at the end of the body with `position: fixed` and `z-index: 1000`. To show it over a higher layer, change `--crm-ui-kit-date-picker-content-z-index` in `DatePickerContentTheme`.
 
 Enter, Space or Alt+Arrow Down opens the calendar. Arrow keys move by day or week, Home and End move to the bounds of the configured week, and Page Up and Page Down change the month. Selecting a date or completing a range closes the popup. Escape discards an unfinished range and restores focus to the trigger. Clicking outside dismisses the calendar and leaves focus with the clicked control. If that control does not take focus and leaves it inside the calendar, focus returns to the trigger. A press that starts inside the calendar and ends outside leaves it open. Holding Escape closes nested popups one after another. A modal around the picker receives the same Escape and the same click, so a press of Escape or a click on the backdrop can close both. A click on the `<label>` of an open field closes the calendar and opens it again, as in `Select`. An inline calendar stays visible after selection.
 

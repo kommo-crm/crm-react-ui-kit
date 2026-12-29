@@ -52,10 +52,6 @@ interface PickerPopupContext {
    * Registers the consumer-supplied panel id.
    */
   setContentId: (id: string | undefined) => void;
-  /**
-   * Theme class applied across portals.
-   */
-  themeClass: string;
 }
 
 export const [PickerColorProvider, usePickerColor] =

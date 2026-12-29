@@ -9,8 +9,6 @@ import React, {
 } from 'react';
 import cx from 'classnames';
 
-import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
-
 import { fromHex, normalizeHex, toHex } from './color';
 import { trackInput } from './inputModality';
 import {
@@ -26,7 +24,6 @@ import s from './ColorPicker.styles';
 
 const Root = forwardRef<HTMLDivElement, ColorPickerProps>((props, ref) => {
   const {
-    theme,
     value,
     defaultValue = '#ffffff',
     onChange,
@@ -37,7 +34,6 @@ const Root = forwardRef<HTMLDivElement, ColorPickerProps>((props, ref) => {
     children,
     ...rest
   } = props;
-  const themeClass = useThemeClassName(theme);
   const generatedId = useId();
   const [contentId, setContentId] = useState<string>();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -150,10 +146,9 @@ const Root = forwardRef<HTMLDivElement, ColorPickerProps>((props, ref) => {
       requestOpen={requestOpen}
       panelId={contentId ?? generatedId}
       setContentId={setContentId}
-      themeClass={themeClass}
     >
       <PickerColorProvider hex={hex} hsv={hsv} begin={begin} select={select}>
-        <div {...rest} ref={ref} className={cx(s.root, themeClass, className)}>
+        <div {...rest} ref={ref} className={cx(s.root, className)}>
           {children}
         </div>
       </PickerColorProvider>

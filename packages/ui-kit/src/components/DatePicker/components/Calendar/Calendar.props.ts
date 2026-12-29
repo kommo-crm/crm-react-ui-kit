@@ -5,6 +5,8 @@ import type {
   DatePickerWeekStart,
 } from '../../DatePicker.props';
 
+import type { DatePickerCalendarThemeType } from './Calendar.themes';
+
 /**
  * className, ref and native attributes target the calendar box, which holds
  * the caption and the day grid. The grid handles its keys before `onKeyDown`:
@@ -14,6 +16,10 @@ export type DatePickerCalendarProps = Omit<
   ComponentPropsWithoutRef<'div'>,
   'children'
 > & {
+  /**
+   * Theme of the part.
+   */
+  theme: DatePickerCalendarThemeType;
   /**
    * Texts of the calendar in the language of the application.
    */

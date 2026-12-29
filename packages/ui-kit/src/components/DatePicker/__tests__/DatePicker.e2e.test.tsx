@@ -901,8 +901,16 @@ test.describe('DatePicker', () => {
     const value = page.getByTestId('long');
     const icon = page.getByTestId('icon');
 
-    expect(await offsetIn(icon, icon)).toEqual([0, 0, 11, 11]);
-    expect(await offsetIn(icon.locator('svg'), icon)).toEqual([0, 0, 11, 11]);
+    const [iconX, iconY, ...iconSize] = await offsetIn(
+      icon.locator('svg'),
+      icon
+    );
+
+    expect([iconX, ...iconSize]).toEqual([0, 11, 11]);
+    /**
+     * The middle of the line, whose height the trigger takes from the browser.
+     */
+    expect(iconY).toBeCloseTo(((await icon.boundingBox())!.height - 11) / 2, 0);
     expect(await offsetIn(field, field)).toEqual([0, 0, 239, 35]);
     expect(await offsetIn(value, field)).toEqual([29, 8, 200, 20]);
     expect(

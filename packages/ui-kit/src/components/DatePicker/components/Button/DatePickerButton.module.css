@@ -12,6 +12,8 @@
   border-radius: var(--crm-ui-kit-date-picker-button-border-radius);
   text-align: start;
   font: inherit;
+  font-family: var(--crm-ui-kit-date-picker-button-font);
+  font-weight: var(--crm-ui-kit-date-picker-button-font-weight);
   font-size: var(--crm-ui-kit-date-picker-button-font-size);
   line-height: var(--crm-ui-kit-date-picker-button-line-height);
   color: var(--crm-ui-kit-date-picker-button-color);

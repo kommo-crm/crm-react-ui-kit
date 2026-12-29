@@ -19,9 +19,10 @@ const inputTheme = {
   '--crm-ui-kit-input-border-width': '0px',
   '--crm-ui-kit-input-border-radius': '0',
   '--crm-ui-kit-input-before-min-width': '0',
-  '--crm-ui-kit-input-color': 'var(--crm-ui-kit-color-picker-hex-input-color)',
+  '--crm-ui-kit-input-color':
+    'var(--crm-ui-kit-color-picker-controls-hex-input-color)',
   '--crm-ui-kit-input-background-color':
-    'var(--crm-ui-kit-color-picker-hex-input-background-color)',
+    'var(--crm-ui-kit-color-picker-controls-hex-input-background-color)',
   '--crm-ui-kit-input-height': '100%',
 };
 
