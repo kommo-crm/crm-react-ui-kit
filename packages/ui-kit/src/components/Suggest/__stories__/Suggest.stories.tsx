@@ -238,7 +238,7 @@ const SERVER_USAGE = `
     ))}
     {isFailed && (
       <Suggest.Error>
-        ${i18n.t('Failed to load options')}{' '}
+        ${i18n.t("Couldn't load the options.")}{' '}
         <Link theme={LinkPrimaryTheme} href="#" onClick={retry}>${i18n.t('Try again')}</Link>
       </Suggest.Error>
     )}
@@ -383,7 +383,7 @@ const ServerSuggest = (props: SuggestProps) => {
         {renderItems(items)}
         {status === 'failed' && (
           <Suggest.Error>
-            {i18n.t('Failed to load options')}{' '}
+            {i18n.t("Couldn't load the options.")}{' '}
             <Link
               theme={LinkPrimaryTheme}
               href="#"

@@ -68,43 +68,43 @@ export const PUBLIC_API = `
 
 | ${i18n.t('Name')} | ${i18n.t('Default')} | ${i18n.t('Description')} |
 | --- | --- | --- |
-| \`asChild\` | \`false\` | ${i18n.t('datepicker-trigger-as-child')} |
+| \`asChild\` | \`false\` | ${i18n.t('Uses one focusable child that forwards its props and ref. By default, the trigger renders a button.')} |
 
 ### \`DatePicker.Button\`
 
 | ${i18n.t('Name')} | ${i18n.t('Default')} | ${i18n.t('Description')} |
 | --- | --- | --- |
-| \`children\` | — | ${i18n.t('datepicker-button-children')} |
+| \`children\` | — | ${i18n.t('Content of the field, typically `DatePicker.Icon` and `DatePicker.Value`.')} |
 
 ### \`DatePicker.Icon\`
 
 | ${i18n.t('Name')} | ${i18n.t('Default')} | ${i18n.t('Description')} |
 | --- | --- | --- |
-| \`children\` | — | ${i18n.t('datepicker-icon-children')} |
+| \`children\` | — | ${i18n.t('Icon to show instead of the calendar icon.')} |
 
 ### \`DatePicker.Value\`
 
 | ${i18n.t('Name')} | ${i18n.t('Default')} | ${i18n.t('Description')} |
 | --- | --- | --- |
-| \`format\` | \`'DD.MM.YYYY'\` | ${i18n.t('datepicker-value-format')} ${formats.map((format) => `\`${format}\``).join(', ')}. |
-| \`children\` | — | ${i18n.t('datepicker-value-children')} |
+| \`format\` | \`'DD.MM.YYYY'\` | ${i18n.t('Display format for the selected date and both endpoints of a range. Selection values stay in YYYY-MM-DD format.')} ${formats.map((format) => `\`${format}\``).join(', ')}. |
+| \`children\` | — | ${i18n.t('Text to show instead of the formatted selection.')} |
 
 ### \`DatePicker.Content\`
 
 | ${i18n.t('Name')} | ${i18n.t('Default')} | ${i18n.t('Description')} |
 | --- | --- | --- |
-| \`aria-label\` | \`'Calendar'\` | ${i18n.t('datepicker-content-label')} |
-| \`children\` | — | ${i18n.t('datepicker-content-children')} |
+| \`aria-label\` | \`'Calendar'\` | ${i18n.t('Accessible name of the dialog.')} |
+| \`children\` | — | ${i18n.t('Dialog content, typically `DatePicker.Calendar`.')} |
 
 ### \`DatePicker.Calendar\`
 
 | ${i18n.t('Name')} | ${i18n.t('Default')} | ${i18n.t('Description')} |
 | --- | --- | --- |
-| \`labels\` | — | ${i18n.t('datepicker-calendar-labels')} |
-| \`weekStart\` | \`1\` | ${i18n.t('datepicker-calendar-week-start')} |
-| \`captionFormat\` | \`'month-year'\` | ${i18n.t('datepicker-calendar-caption')} \`'month-year'\`, \`'month'\`. |
-| \`defaultVisibleDate\` | ${i18n.t('Today')} | ${i18n.t('datepicker-calendar-default-visible-date')} |
-| \`onVisibleMonthChange\` | — | ${i18n.t('datepicker-calendar-on-visible-month-change')} |
+| \`labels\` | — | ${i18n.t('Texts of the calendar: month names from January, short weekday names from Sunday and the names of the two month arrows. Required.')} |
+| \`weekStart\` | \`1\` | ${i18n.t('First weekday, from 0 for Sunday to 6 for Saturday.')} |
+| \`captionFormat\` | \`'month-year'\` | ${i18n.t('Shows the month and year or just the month. The accessible name of the grid includes the year in both formats.')} \`'month-year'\`, \`'month'\`. |
+| \`defaultVisibleDate\` | ${i18n.t('Today')} | ${i18n.t('Day to open on while nothing is selected, in YYYY-MM-DD format. Sets the visible month and the day that takes focus, without selecting it. A popup reads it on every opening.')} |
+| \`onVisibleMonthChange\` | — | ${i18n.t('Reports the month on screen in YYYY-MM format. Runs when the calendar mounts, for a popup on every opening, and whenever another month is shown.')} |
 `;
 
 const renderPicker = (
@@ -175,7 +175,9 @@ export const Default: StoryObj<typeof meta> = {
     format: {
       control: 'select',
       options: formats,
-      description: i18n.t('datepicker-value-format'),
+      description: i18n.t(
+        'Display format for the selected date and both endpoints of a range. Selection values stay in YYYY-MM-DD format.'
+      ),
       table: {
         category: 'DatePicker.Value',
         defaultValue: { summary: 'DD.MM.YYYY' },
@@ -184,7 +186,9 @@ export const Default: StoryObj<typeof meta> = {
     captionFormat: {
       control: 'select',
       options: ['month-year', 'month'],
-      description: i18n.t('datepicker-calendar-caption'),
+      description: i18n.t(
+        'Shows the month and year or just the month. The accessible name of the grid includes the year in both formats.'
+      ),
       table: {
         category: 'DatePicker.Calendar',
         defaultValue: { summary: 'month-year' },
