@@ -8,20 +8,21 @@ import { Button, ButtonPrimaryTheme } from '@ui-kit/components/Button';
 
 import {
   ColorPicker,
-  ColorPickerPrimaryTheme,
+  ColorPickerContentTheme,
+  ColorPickerControlsTheme,
   type ColorPickerProps,
 } from '..';
 
 const renderPicker = (props: ColorPickerProps) => (
   <div style={{ minHeight: 300, textAlign: 'center' }}>
     <ColorPicker {...props}>
-      <ColorPicker.Trigger>
+      <ColorPicker.Trigger asChild>
         <Button type="button" theme={ButtonPrimaryTheme}>
           {i18n.t('Accent color')}
         </Button>
       </ColorPicker.Trigger>
-      <ColorPicker.Content>
-        <ColorPicker.Controls />
+      <ColorPicker.Content theme={ColorPickerContentTheme}>
+        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
       </ColorPicker.Content>
     </ColorPicker>
   </div>
@@ -30,9 +31,8 @@ const renderPicker = (props: ColorPickerProps) => (
 const meta = {
   title: 'Components/ColorPicker',
   component: ColorPicker,
-  args: { theme: ColorPickerPrimaryTheme, children: <></> },
+  args: { children: <></> },
   argTypes: {
-    theme: { control: false },
     children: { control: false },
     value: { control: 'color' },
   },

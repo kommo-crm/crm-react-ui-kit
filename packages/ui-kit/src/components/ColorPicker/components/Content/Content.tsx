@@ -2,6 +2,7 @@ import React, { forwardRef, useLayoutEffect } from 'react';
 import cx from 'classnames';
 
 import { Popup } from '@ui-kit/components/Popup';
+import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 
 import {
   PickerContentProvider,
@@ -13,11 +14,21 @@ import s from '../../ColorPicker.styles';
 
 export const Content = forwardRef<HTMLDivElement, ColorPickerContentProps>(
   (
-    { children, side = 'bottom', align = 'center', id, className, ...rest },
+    {
+      children,
+      theme,
+      side = 'bottom',
+      align = 'center',
+      id,
+      className,
+      ...rest
+    },
     ref
   ) => {
-    const { anchor, open, requestOpen, panelId, setContentId, themeClass } =
-      usePickerPopup('ColorPicker.Content');
+    const { anchor, open, requestOpen, panelId, setContentId } = usePickerPopup(
+      'ColorPicker.Content'
+    );
+    const themeClassName = useThemeClassName(theme);
 
     useLayoutEffect(() => {
       setContentId(id);
@@ -38,7 +49,7 @@ export const Content = forwardRef<HTMLDivElement, ColorPickerContentProps>(
         side={side}
         align={align}
         gap={0}
-        className={cx(s.content, themeClass, className)}
+        className={cx(s.content, themeClassName, className)}
       >
         <div className={s.arrowStrip} aria-hidden="true">
           <svg

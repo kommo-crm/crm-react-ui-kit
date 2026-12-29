@@ -13,17 +13,22 @@ import * as Stories from './ColorPicker.stories';
 import { Button, ButtonPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Button';
 import {
   ColorPicker,
-  ColorPickerPrimaryTheme,
+  ColorPickerContentTheme,
+  ColorPickerControlsTheme,
 } from '@kommo-crm/crm-react-ui-kit/ColorPicker';
 
-<ColorPicker theme={ColorPickerPrimaryTheme} value={color} onChange={setColor}>
-  <ColorPicker.Trigger>
+<ColorPicker value={color} onChange={setColor}>
+  <ColorPicker.Trigger asChild>
     <Button type="button" theme={ButtonPrimaryTheme}>
       Accent color
     </Button>
   </ColorPicker.Trigger>
-  <ColorPicker.Content side="bottom" align="center">
-    <ColorPicker.Controls />
+  <ColorPicker.Content
+    theme={ColorPickerContentTheme}
+    side="bottom"
+    align="center"
+  >
+    <ColorPicker.Controls theme={ColorPickerControlsTheme} />
   </ColorPicker.Content>
 </ColorPicker>;
 ```
@@ -34,16 +39,18 @@ import {
 
 ### ColorPicker.Trigger
 
-Pass one focusable button or input as its child. Custom triggers forward their ref and events.
+Renders a button. With `asChild`, it gives its behavior to its only child: a focusable button or input that forwards its ref and events.
 
 ### ColorPicker.Content
 
+`theme` is `ColorPickerContentTheme`.
 `side` prefers the top or bottom of the trigger. `align` defaults to center.
 Children can be any JSX: they stack in a column in the order they are written, with no space between them.
 The application sets the space between its content and Controls.
 
 ### ColorPicker.Controls
 
+`theme` is `ColorPickerControlsTheme`.
 Renders the color area, the HEX field and the hue slider; it takes no children.
 Drag the area to select saturation and brightness, and the slider to select hue.
 Enter or blur commits six hexadecimal digits typed in the HEX field, which also accepts a pasted hash
