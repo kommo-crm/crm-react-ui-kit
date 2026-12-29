@@ -1,7 +1,11 @@
 import { Title, Meta } from '@storybook/blocks';
 import * as StagePillStories from './StagePill.stories';
 import { ThemeVisualization } from '@storybook-utils/components';
-import { StagePillPrimaryTheme } from '..';
+import {
+  StagePillPipelineTheme,
+  StagePillPrimaryTheme,
+  StagePillStageTheme,
+} from '..';
 import { i18n } from '@i18n';
 
 <Meta title="Components/StagePill/Themes" of={StagePillStories} />
@@ -18,3 +22,19 @@ import { StagePillPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/StagePill';
   theme={StagePillPrimaryTheme}
   of={StagePillStories.StagePillPrimaryThemeStory}
 />
+
+## StagePillPipelineTheme
+
+```jsx
+import { StagePillPipelineTheme } from '@kommo-crm/crm-react-ui-kit/StagePill';
+```
+
+<ThemeVisualization theme={StagePillPipelineTheme} />
+
+## StagePillStageTheme
+
+```jsx
+import { StagePillStageTheme } from '@kommo-crm/crm-react-ui-kit/StagePill';
+```
+
+<ThemeVisualization theme={StagePillStageTheme} />
