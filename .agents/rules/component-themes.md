@@ -39,12 +39,13 @@ A theme variable is named `--crm-ui-kit-<component>-<part>-<state>-<property>`. 
 | ------------------------------------- | ---------------------------------------------------------------------------- |
 | `card-padding`                        | The card                                                                     |
 | `card-title-color`                    | The title                                                                    |
+| `card-title-check-mark-size`          | The check mark that the kit draws in the title                               |
 | `card-hover-border-color`             | The card under the pointer                                                   |
 | `card-title-hover-color`              | The title under the pointer                                                  |
 | `card-disabled-title-color`           | The title of a disabled card                                                 |
 | `card-dark-color`, `card-light-color` | The dark and the light text: the card picks one by the background brightness |
 
-- **Part**: a part of the component, not the content a consumer may put there. `card-title-spacing`, not `card-title-badge-spacing`.
+- **Part**: a part of the component, not the content a consumer may put there. `card-title-spacing`, not `card-title-badge-spacing`. A detail that the kit draws inside a part follows the name of the part: `card-title-check-mark-size`, not `card-check-mark-size`. The name then shows the theme that has the variable.
 - **State**: the name of its prop or pseudo-class, right after the element that has the state.
 - **Variant**: when the component itself picks one of several values, the name of the variant takes the place of the state.
 - **Property**: the full name of the CSS property. `background-color`, not `background`, and `padding-left`, not `padding-x`. Four short names are allowed: `size` for an equal width and height, `spacing` for the distance between parts, `offset` for a shift from an edge, and `font` for the font family.
