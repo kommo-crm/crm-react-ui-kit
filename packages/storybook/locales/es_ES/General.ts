@@ -13,6 +13,10 @@ export default {
   'datepicker-content-label': 'Nombre accesible del diálogo.',
   'datepicker-content-children':
     'Contenido del diálogo, habitualmente `DatePicker.Calendar`.',
+  'datepicker-calendar-labels':
+    'Textos del calendario: nombres de los meses desde enero, nombres cortos de los días desde el domingo y nombres de las dos flechas de mes. Obligatorio.',
+  'datepicker-calendar-week-start':
+    'Primer día de la semana, de 0 para el domingo a 6 para el sábado.',
   'datepicker-calendar-caption':
     'Muestra el mes y el año o solo el mes. El nombre accesible de la cuadrícula incluye el año en ambos formatos.',
   'datepicker-calendar-default-visible-date':

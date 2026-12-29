@@ -16,7 +16,7 @@ const bounds = {
   minDate: '2026-10-05',
   maxDate: '2026-10-20',
 };
-const base = { theme: DatePickerPrimaryTheme, labels: englishLabels };
+const base = { theme: DatePickerPrimaryTheme };
 const day = (number: number) =>
   screen.getByLabelText(`2026-10-${String(number).padStart(2, '0')}`, {
     selector: 'button',
@@ -32,13 +32,13 @@ describe('DatePicker.Calendar', () => {
       nextMonth: 'Forward',
     };
     const view = (weekStart: 1 | 6, texts: DatePickerLabels) => (
-      <DatePicker
-        {...base}
-        defaultValue="2026-12-31"
-        labels={texts}
-        weekStart={weekStart}
-      >
-        <DatePicker.Calendar lang="es" captionFormat="month" />
+      <DatePicker {...base} defaultValue="2026-12-31">
+        <DatePicker.Calendar
+          labels={texts}
+          weekStart={weekStart}
+          lang="es"
+          captionFormat="month"
+        />
       </DatePicker>
     );
     const { rerender } = render(view(6, labels));
@@ -82,7 +82,7 @@ describe('DatePicker.Calendar', () => {
         defaultValue="2026-10-04"
         onChange={onChange}
       >
-        <DatePicker.Calendar />
+        <DatePicker.Calendar labels={englishLabels} />
       </DatePicker>
     );
 
@@ -114,7 +114,7 @@ describe('DatePicker.Calendar', () => {
         maxRangeDays={7}
         onChange={onChange}
       >
-        <DatePicker.Calendar />
+        <DatePicker.Calendar labels={englishLabels} />
       </DatePicker>
     );
     const user = userEvent.setup();
@@ -145,7 +145,7 @@ describe('DatePicker.Calendar', () => {
   ])('has no selectable day when %s', (_, limits) => {
     const view = (props: object) => (
       <DatePicker {...base} {...bounds} mode="range" {...props}>
-        <DatePicker.Calendar />
+        <DatePicker.Calendar labels={englishLabels} />
       </DatePicker>
     );
     const { rerender } = render(view({}));
@@ -168,7 +168,7 @@ describe('DatePicker.Calendar', () => {
         maxRangeDays={maxRangeDays}
         onChange={onChange}
       >
-        <DatePicker.Calendar />
+        <DatePicker.Calendar labels={englishLabels} />
       </DatePicker>
     );
     const { rerender } = render(view(bounds.minDate, 7));
@@ -200,7 +200,10 @@ describe('DatePicker.Calendar', () => {
         onChange={onChange}
         {...props}
       >
-        <DatePicker.Calendar defaultVisibleDate="2026-10-10" />
+        <DatePicker.Calendar
+          labels={englishLabels}
+          defaultVisibleDate="2026-10-10"
+        />
       </DatePicker>
     );
     const { rerender } = render(view({}));
@@ -226,7 +229,7 @@ describe('DatePicker.Calendar', () => {
         maxRangeDays={90}
         defaultValue={{ start: '2026-12-31', end: '2026-12-31' }}
       >
-        <DatePicker.Calendar />
+        <DatePicker.Calendar labels={englishLabels} />
       </DatePicker>
     );
     await user.click(screen.getByRole('button', { name: '2026-12-31' }));
@@ -250,7 +253,7 @@ describe('DatePicker.Calendar', () => {
         value={{ start: '2026-10-06', end }}
         onChange={onChange}
       >
-        <DatePicker.Calendar />
+        <DatePicker.Calendar labels={englishLabels} />
       </DatePicker>
     );
     const { rerender } = render(view('2026-10-10'));
@@ -266,12 +269,20 @@ describe('DatePicker.Calendar', () => {
   });
 
   it('falls back to an empty selection, Monday and the default format on values outside the types', () => {
-    const view = (props: object, valueProps: object) => (
+    const view = (
+      props: object,
+      valueProps: object,
+      calendarProps: object = {}
+    ) => (
       <DatePicker {...base} mode="range" {...props}>
         <DatePicker.Button>
           Period <DatePicker.Value {...valueProps} />
         </DatePicker.Button>
-        <DatePicker.Calendar defaultVisibleDate="2026-10-06" />
+        <DatePicker.Calendar
+          labels={englishLabels}
+          defaultVisibleDate="2026-10-06"
+          {...calendarProps}
+        />
       </DatePicker>
     );
     const range = { start: '2026-10-06', end: '2026-10-10' };
@@ -283,7 +294,7 @@ describe('DatePicker.Calendar', () => {
     expect(screen.queryAllByRole('gridcell', { selected: true })).toEqual([]);
 
     for (const weekStart of [7, -1, 1.5]) {
-      rerender(view({ value: range, weekStart }, { format: 'D MMM' }));
+      rerender(view({ value: range }, { format: 'D MMM' }, { weekStart }));
       expect(
         screen.getByText('Mo').parentElement?.firstChild
       ).toHaveTextContent('Mo');
@@ -298,13 +309,12 @@ describe('DatePicker.Calendar', () => {
   it('uses the configured week for Home and End', async () => {
     const onChange = jest.fn();
     const view = (weekStart: 0 | 1 | 6 | undefined) => (
-      <DatePicker
-        {...base}
-        weekStart={weekStart}
-        defaultValue="2026-10-07"
-        onChange={onChange}
-      >
-        <DatePicker.Calendar captionFormat="month" />
+      <DatePicker {...base} defaultValue="2026-10-07" onChange={onChange}>
+        <DatePicker.Calendar
+          labels={englishLabels}
+          weekStart={weekStart}
+          captionFormat="month"
+        />
       </DatePicker>
     );
     const { rerender } = render(view(undefined));
@@ -342,7 +352,7 @@ describe('DatePicker.Calendar', () => {
 
     render(
       <DatePicker {...base} defaultValue="2026-10-15">
-        <DatePicker.Calendar />
+        <DatePicker.Calendar labels={englishLabels} />
       </DatePicker>
     );
     day(15).focus();
@@ -362,7 +372,10 @@ describe('DatePicker.Calendar', () => {
 
     render(
       <DatePicker {...base} defaultValue="2026-10-15">
-        <DatePicker.Calendar onKeyDownCapture={handleKeyDown} />
+        <DatePicker.Calendar
+          labels={englishLabels}
+          onKeyDownCapture={handleKeyDown}
+        />
       </DatePicker>
     );
     act(() => day(15).focus());
@@ -377,7 +390,7 @@ describe('DatePicker.Calendar', () => {
   it('leaves the arrows with a modifier to the browser', async () => {
     render(
       <DatePicker {...base} defaultValue="2026-10-15">
-        <DatePicker.Calendar />
+        <DatePicker.Calendar labels={englishLabels} />
       </DatePicker>
     );
     day(15).focus();
@@ -400,6 +413,7 @@ describe('DatePicker.Calendar', () => {
     render(
       <DatePicker {...base} defaultValue="2026-10-15" onChange={onChange}>
         <DatePicker.Calendar
+          labels={englishLabels}
           onKeyDown={() => screen.getByRole('textbox').focus()}
         />
         <input aria-label="Time" onKeyDown={() => day(15).focus()} />
@@ -420,7 +434,7 @@ describe('DatePicker.Calendar', () => {
 
     render(
       <DatePicker {...base} defaultValue="2026-10-15">
-        <DatePicker.Calendar />
+        <DatePicker.Calendar labels={englishLabels} />
       </DatePicker>
     );
     await user.click(screen.getByRole('button', { name: '2026-09-28' }));
@@ -434,7 +448,7 @@ describe('DatePicker.Calendar', () => {
 
     render(
       <DatePicker {...base} defaultValue="2026-10-06">
-        <DatePicker.Calendar />
+        <DatePicker.Calendar labels={englishLabels} />
       </DatePicker>
     );
     await user.pointer([
@@ -454,7 +468,7 @@ describe('DatePicker.Calendar', () => {
     (_, value, maxDate, activeDay) => {
       const view = (props: { value: string; maxDate: string }) => (
         <DatePicker {...base} {...props}>
-          <DatePicker.Calendar />
+          <DatePicker.Calendar labels={englishLabels} />
         </DatePicker>
       );
       const { rerender } = render(
@@ -478,7 +492,7 @@ describe('DatePicker.Calendar', () => {
     const view = (maxDate: string) => (
       <>
         <DatePicker {...base} defaultValue="2026-10-15" maxDate={maxDate}>
-          <DatePicker.Calendar />
+          <DatePicker.Calendar labels={englishLabels} />
         </DatePicker>
         <input aria-label="Note" />
       </>
@@ -506,7 +520,10 @@ describe('DatePicker.Calendar', () => {
           value={draft}
           onChange={(range) => setDraft(range)}
         >
-          <DatePicker.Calendar defaultVisibleDate="2026-10-05" />
+          <DatePicker.Calendar
+            labels={englishLabels}
+            defaultVisibleDate="2026-10-05"
+          />
           <button type="button" onClick={() => handleApply(draft)}>
             Done
           </button>
@@ -562,7 +579,7 @@ describe('DatePicker.Calendar', () => {
       (maxDate) => {
         render(
           <DatePicker {...base} maxDate={maxDate}>
-            <DatePicker.Calendar />
+            <DatePicker.Calendar labels={englishLabels} />
           </DatePicker>
         );
         const current = document.querySelectorAll('[aria-current="date"]');
@@ -618,7 +635,10 @@ describe('DatePicker.Calendar', () => {
     ])('opens on $name', ({ date, props, day: expectedDay, month }) => {
       render(
         <DatePicker {...base} {...props}>
-          <DatePicker.Calendar defaultVisibleDate={date} />
+          <DatePicker.Calendar
+            labels={englishLabels}
+            defaultVisibleDate={date}
+          />
         </DatePicker>
       );
 
@@ -636,7 +656,10 @@ describe('DatePicker.Calendar', () => {
           mode="range"
           defaultValue={{ start: '2026-01-10', end: '2026-04-01' }}
         >
-          <DatePicker.Calendar defaultVisibleDate="2026-10-06" />
+          <DatePicker.Calendar
+            labels={englishLabels}
+            defaultVisibleDate="2026-10-06"
+          />
         </DatePicker>
       );
 
@@ -650,7 +673,10 @@ describe('DatePicker.Calendar', () => {
         <DatePicker {...base} onChange={onChange}>
           <DatePicker.Trigger>Open</DatePicker.Trigger>
           <DatePicker.Content>
-            <DatePicker.Calendar defaultVisibleDate={date} />
+            <DatePicker.Calendar
+              labels={englishLabels}
+              defaultVisibleDate={date}
+            />
           </DatePicker.Content>
         </DatePicker>
       );
@@ -675,7 +701,10 @@ describe('DatePicker.Calendar', () => {
     it('returns an inline calendar to defaultVisibleDate after its value is reset', () => {
       const view = (value: string | null) => (
         <DatePicker {...base} value={value}>
-          <DatePicker.Calendar defaultVisibleDate="2026-10-06" />
+          <DatePicker.Calendar
+            labels={englishLabels}
+            defaultVisibleDate="2026-10-06"
+          />
         </DatePicker>
       );
       const { rerender } = render(view('2026-03-15'));
@@ -696,6 +725,7 @@ describe('DatePicker.Calendar', () => {
           <DatePicker.Trigger>Open</DatePicker.Trigger>
           <DatePicker.Content>
             <DatePicker.Calendar
+              labels={englishLabels}
               defaultVisibleDate="2026-12-10"
               onVisibleMonthChange={onVisibleMonthChange}
             />
@@ -730,6 +760,7 @@ describe('DatePicker.Calendar', () => {
       const view = (props: { value: string | null; minDate?: string }) => (
         <DatePicker {...base} {...props}>
           <DatePicker.Calendar
+            labels={englishLabels}
             defaultVisibleDate="2026-10-06"
             onVisibleMonthChange={onVisibleMonthChange}
           />
@@ -755,6 +786,7 @@ describe('DatePicker.Calendar', () => {
         <StrictMode>
           <DatePicker {...base}>
             <DatePicker.Calendar
+              labels={englishLabels}
               defaultVisibleDate="2026-10-06"
               onVisibleMonthChange={(month) => onVisibleMonthChange(month)}
             />
