@@ -1,9 +1,6 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 
-import type { DatePickerPrimaryTheme } from './DatePicker.themes';
 import type { usePickerPopup } from './usePickerPopup';
-
-export type DatePickerThemeType = typeof DatePickerPrimaryTheme;
 
 export type DatePickerWeekStart = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -63,10 +60,6 @@ export type DatePickerProps = Omit<
   ComponentPropsWithoutRef<'div'>,
   'onChange' | 'defaultValue' | 'children'
 > & {
-  /**
-   * Theme inherited by all parts.
-   */
-  theme: DatePickerThemeType;
   /**
    * Earliest selectable day, inclusive, in YYYY-MM-DD format. No day can be
    * selected when the date is impossible or later than `maxDate`.
@@ -138,10 +131,6 @@ export interface PickerState
    * Popup visibility, trigger and focus management shared by the parts.
    */
   popup: ReturnType<typeof usePickerPopup>;
-  /**
-   * Theme class applied to the root and portaled popup.
-   */
-  themeClass: string;
   /**
    * Whether the calendar selects a range of days.
    */

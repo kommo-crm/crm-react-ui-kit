@@ -2,6 +2,7 @@ import React, { forwardRef, useId, useLayoutEffect, useMemo } from 'react';
 import cx from 'classnames';
 
 import { Popup } from '@ui-kit/components/Popup';
+import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { InDatePickerContent, useDatePicker } from '../../DatePicker.context';
@@ -14,6 +15,7 @@ export const Content = forwardRef<HTMLDivElement, DatePickerContentProps>(
   (
     {
       children,
+      theme,
       className,
       id,
       onClickCapture,
@@ -23,9 +25,10 @@ export const Content = forwardRef<HTMLDivElement, DatePickerContentProps>(
     },
     ref
   ) => {
-    const { popup, themeClass } = useDatePicker('DatePicker.Content');
+    const { popup } = useDatePicker('DatePicker.Content');
     const { anchor, open, request, setId, setSurface, markInside, leaveByTab } =
       popup;
+    const themeClassName = useThemeClassName(theme);
     const defaultId = useId();
     const mergedRef = useMemo(
       () => mergeRefs<HTMLDivElement>(setSurface, ref),
@@ -58,7 +61,7 @@ export const Content = forwardRef<HTMLDivElement, DatePickerContentProps>(
           leaveByTab(event);
         }}
         overflowBehavior="scroll"
-        className={cx(s.content, themeClass, className)}
+        className={cx(s.content, themeClassName, className)}
       >
         <InDatePickerContent.Provider value>
           {children}

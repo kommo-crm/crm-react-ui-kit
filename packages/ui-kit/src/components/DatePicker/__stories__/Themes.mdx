@@ -1,20 +1,48 @@
-import { Title, Meta } from '@storybook/blocks';
+import { Title, Meta, Canvas } from '@storybook/blocks';
 import * as DatePickerStories from './DatePicker.stories';
 import { ThemeVisualization } from '@storybook-utils/components';
-import { DatePickerPrimaryTheme } from '..';
+import {
+  DatePickerButtonTheme,
+  DatePickerIconTheme,
+  DatePickerContentTheme,
+  DatePickerCalendarTheme,
+} from '..';
 import { i18n } from '@i18n';
 
 <Meta title="Components/DatePicker/Themes" of={DatePickerStories} />
 
 <Title>{i18n.t('Themes')}</Title>
 
-## DatePickerPrimaryTheme
+<Canvas of={DatePickerStories.Theme} />
+
+## DatePickerButtonTheme
 
 ```jsx
-import { DatePickerPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/DatePicker';
+import { DatePickerButtonTheme } from '@kommo-crm/crm-react-ui-kit/DatePicker';
 ```
 
-<ThemeVisualization
-  theme={DatePickerPrimaryTheme}
-  of={DatePickerStories.Theme}
-/>
+<ThemeVisualization theme={DatePickerButtonTheme} />
+
+## DatePickerIconTheme
+
+```jsx
+import { DatePickerIconTheme } from '@kommo-crm/crm-react-ui-kit/DatePicker';
+```
+
+<ThemeVisualization theme={DatePickerIconTheme} />
+
+## DatePickerContentTheme
+
+```jsx
+import { DatePickerContentTheme } from '@kommo-crm/crm-react-ui-kit/DatePicker';
+```
+
+<ThemeVisualization theme={DatePickerContentTheme} />
+
+## DatePickerCalendarTheme
+
+```jsx
+import { DatePickerCalendarTheme } from '@kommo-crm/crm-react-ui-kit/DatePicker';
+```
+
+<ThemeVisualization theme={DatePickerCalendarTheme} />

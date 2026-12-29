@@ -1,8 +1,6 @@
 import React, { forwardRef, useRef, useState } from 'react';
 import cx from 'classnames';
 
-import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
-
 import { DatePickerProvider, InDatePickerContent } from './DatePicker.context';
 import type {
   DatePickerProps,
@@ -27,7 +25,6 @@ import s from './DatePicker.module.css';
 const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
   const {
     children,
-    theme,
     mode,
     className,
     value,
@@ -53,7 +50,6 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
     signature,
     day: null,
   });
-  const themeClass = useThemeClassName(theme);
   const limits = calendarBounds(
     minDate,
     maxDate,
@@ -91,7 +87,6 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
   return (
     <DatePickerProvider
       popup={popup}
-      themeClass={themeClass}
       value={selected}
       range={range}
       pending={draft.day}
@@ -105,7 +100,7 @@ const Root = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
         role="presentation"
         {...rest}
         ref={ref}
-        className={cx(s.date_picker, themeClass, className)}
+        className={cx(s.date_picker, className)}
       >
         {/**
          * A picker inside the content of another one is not in its own popup.

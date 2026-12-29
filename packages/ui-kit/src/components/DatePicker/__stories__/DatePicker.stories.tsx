@@ -17,7 +17,10 @@ import {
 
 import {
   DatePicker,
-  DatePickerPrimaryTheme,
+  DatePickerButtonTheme,
+  DatePickerCalendarTheme,
+  DatePickerContentTheme,
+  DatePickerIconTheme,
   type DatePickerCalendarProps,
   type DatePickerFormat,
   type DatePickerProps,
@@ -27,7 +30,13 @@ import { englishLabels, spanishLabels } from './DatePicker.labels';
 import type { DatePickerStoryProps } from './DatePicker.story.props';
 
 const USAGE = `
-import { DatePicker, DatePickerPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/DatePicker';
+import {
+  DatePicker,
+  DatePickerButtonTheme,
+  DatePickerCalendarTheme,
+  DatePickerContentTheme,
+  DatePickerIconTheme,
+} from '@kommo-crm/crm-react-ui-kit/DatePicker';
 
 const labels = {
   months: [
@@ -39,15 +48,22 @@ const labels = {
   nextMonth: 'Next month',
 };
 
-<DatePicker theme={DatePickerPrimaryTheme} defaultValue="2026-10-06">
+<DatePicker defaultValue="2026-10-06">
   <DatePicker.Trigger asChild>
-    <DatePicker.Button aria-label="${i18n.t('Travel date')}">
-      <DatePicker.Icon />
+    <DatePicker.Button
+      theme={DatePickerButtonTheme}
+      aria-label="${i18n.t('Travel date')}"
+    >
+      <DatePicker.Icon theme={DatePickerIconTheme} />
       <DatePicker.Value format="DD.MM.YYYY" />
     </DatePicker.Button>
   </DatePicker.Trigger>
-  <DatePicker.Content aria-label="${i18n.t('Choose a travel date')}">
+  <DatePicker.Content
+    theme={DatePickerContentTheme}
+    aria-label="${i18n.t('Choose a travel date')}"
+  >
     <DatePicker.Calendar
+      theme={DatePickerCalendarTheme}
       labels={labels}
       aria-label="${i18n.t('Travel calendar')}"
       captionFormat="month-year"
@@ -74,12 +90,14 @@ export const PUBLIC_API = `
 
 | ${i18n.t('Name')} | ${i18n.t('Default')} | ${i18n.t('Description')} |
 | --- | --- | --- |
+| \`theme\` | — | ${i18n.t('Theme')}: \`DatePickerButtonTheme\`. |
 | \`children\` | — | ${i18n.t('Content of the field, typically `DatePicker.Icon` and `DatePicker.Value`.')} |
 
 ### \`DatePicker.Icon\`
 
 | ${i18n.t('Name')} | ${i18n.t('Default')} | ${i18n.t('Description')} |
 | --- | --- | --- |
+| \`theme\` | — | ${i18n.t('Theme')}: \`DatePickerIconTheme\`. |
 | \`children\` | — | ${i18n.t('Icon to show instead of the calendar icon.')} |
 
 ### \`DatePicker.Value\`
@@ -93,6 +111,7 @@ export const PUBLIC_API = `
 
 | ${i18n.t('Name')} | ${i18n.t('Default')} | ${i18n.t('Description')} |
 | --- | --- | --- |
+| \`theme\` | — | ${i18n.t('Theme')}: \`DatePickerContentTheme\`. |
 | \`aria-label\` | \`'Calendar'\` | ${i18n.t('Accessible name of the dialog.')} |
 | \`children\` | — | ${i18n.t('Dialog content, typically `DatePicker.Calendar`.')} |
 
@@ -100,6 +119,7 @@ export const PUBLIC_API = `
 
 | ${i18n.t('Name')} | ${i18n.t('Default')} | ${i18n.t('Description')} |
 | --- | --- | --- |
+| \`theme\` | — | ${i18n.t('Theme')}: \`DatePickerCalendarTheme\`. |
 | \`labels\` | — | ${i18n.t('Texts of the calendar: month names from January, short weekday names from Sunday and the names of the two month arrows. Required.')} |
 | \`weekStart\` | \`1\` | ${i18n.t('First weekday, from 0 for Sunday to 6 for Saturday.')} |
 | \`captionFormat\` | \`'month-year'\` | ${i18n.t('Shows the month and year or just the month. The accessible name of the grid includes the year in both formats.')} \`'month-year'\`, \`'month'\`. |
@@ -115,13 +135,20 @@ const renderPicker = (
   return (
     <DatePicker {...props}>
       <DatePicker.Trigger asChild>
-        <DatePicker.Button aria-label={i18n.t('Travel date')}>
-          <DatePicker.Icon />
+        <DatePicker.Button
+          theme={DatePickerButtonTheme}
+          aria-label={i18n.t('Travel date')}
+        >
+          <DatePicker.Icon theme={DatePickerIconTheme} />
           <DatePicker.Value format={format} />
         </DatePicker.Button>
       </DatePicker.Trigger>
-      <DatePicker.Content aria-label={i18n.t('Choose a travel date')}>
+      <DatePicker.Content
+        theme={DatePickerContentTheme}
+        aria-label={i18n.t('Choose a travel date')}
+      >
         <DatePicker.Calendar
+          theme={DatePickerCalendarTheme}
           labels={englishLabels}
           aria-label={i18n.t('Travel calendar')}
           captionFormat={captionFormat}
@@ -139,16 +166,10 @@ const meta = {
     ...CanvasCentered,
   },
   args: {
-    theme: DatePickerPrimaryTheme,
     children: null,
   },
   argTypes: {
     children: { control: false },
-    theme: {
-      control: 'select',
-      options: ['DatePickerPrimaryTheme'],
-      mapping: { DatePickerPrimaryTheme },
-    },
     mode: { control: false },
     /**
      * Storybook gives a prop named `*Date` a date control, which passes
@@ -221,8 +242,14 @@ export const CustomTrigger: StoryObj<typeof meta> = {
           {i18n.t('Reschedule meeting')}
         </Button>
       </DatePicker.Trigger>
-      <DatePicker.Content aria-label={i18n.t('Choose a meeting date')}>
-        <DatePicker.Calendar labels={englishLabels} />
+      <DatePicker.Content
+        theme={DatePickerContentTheme}
+        aria-label={i18n.t('Choose a meeting date')}
+      >
+        <DatePicker.Calendar
+          theme={DatePickerCalendarTheme}
+          labels={englishLabels}
+        />
       </DatePicker.Content>
     </DatePicker>
   ),
@@ -282,7 +309,10 @@ export const CalendarLabels: StoryObj<typeof meta> = {
   args: defaultArgs,
   render: (props) => (
     <DatePicker {...props}>
-      <DatePicker.Calendar labels={spanishLabels} />
+      <DatePicker.Calendar
+        theme={DatePickerCalendarTheme}
+        labels={spanishLabels}
+      />
     </DatePicker>
   ),
 };
@@ -291,13 +321,20 @@ export const OpeningDate: StoryObj<typeof meta> = {
   render: (props) => (
     <DatePicker {...props}>
       <DatePicker.Trigger asChild>
-        <DatePicker.Button aria-label={i18n.t('Travel date')}>
-          <DatePicker.Icon />
+        <DatePicker.Button
+          theme={DatePickerButtonTheme}
+          aria-label={i18n.t('Travel date')}
+        >
+          <DatePicker.Icon theme={DatePickerIconTheme} />
           <DatePicker.Value />
         </DatePicker.Button>
       </DatePicker.Trigger>
-      <DatePicker.Content aria-label={i18n.t('Choose a travel date')}>
+      <DatePicker.Content
+        theme={DatePickerContentTheme}
+        aria-label={i18n.t('Choose a travel date')}
+      >
         <DatePicker.Calendar
+          theme={DatePickerCalendarTheme}
           labels={englishLabels}
           defaultVisibleDate="2027-02-10"
         />
@@ -317,6 +354,7 @@ export const InlineRange: StoryObj<typeof meta> = {
   render: (props) => (
     <DatePicker {...props}>
       <DatePicker.Calendar
+        theme={DatePickerCalendarTheme}
         labels={englishLabels}
         weekStart={0}
         captionFormat="month"
