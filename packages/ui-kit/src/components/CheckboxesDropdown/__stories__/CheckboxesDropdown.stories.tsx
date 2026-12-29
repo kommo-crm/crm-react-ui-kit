@@ -141,6 +141,10 @@ interface RenderOptions {
    */
   hasSearch?: boolean;
   /**
+   * Flag, whether the button shows a spinner.
+   */
+  isLoading?: boolean;
+  /**
    * Id of the error text that describes the value.
    */
   errorId?: string;
@@ -179,6 +183,7 @@ const renderCheckboxesDropdown = (
   const {
     items = getCities(),
     hasSearch = true,
+    isLoading,
     errorId,
     icon,
     after,
@@ -188,7 +193,7 @@ const renderCheckboxesDropdown = (
 
   return (
     <CheckboxesDropdown style={{ width: '300px' }} {...props}>
-      <CheckboxesDropdown.Button>
+      <CheckboxesDropdown.Button isLoading={isLoading}>
         <CheckboxesDropdown.CheckboxSelectAll
           theme={CheckboxLightTheme}
           aria-label={i18n.t('Select all')}
@@ -286,7 +291,6 @@ const meta = {
     onOpenChange: action('onOpenChange'),
     isInvalid: false,
     isDisabled: false,
-    isLoading: false,
     children: null,
   },
   render: (props) => {
@@ -363,8 +367,7 @@ export const Disabled: Story = {
 };
 
 export const Loading: Story = {
-  args: { isLoading: true },
-  render: (props) => renderCheckboxesDropdown(props),
+  render: (props) => renderCheckboxesDropdown(props, { isLoading: true }),
 };
 
 export const WithIcons: Story = {

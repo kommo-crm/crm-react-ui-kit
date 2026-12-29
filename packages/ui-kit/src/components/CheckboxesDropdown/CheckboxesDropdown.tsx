@@ -90,7 +90,6 @@ const CheckboxesDropdownRoot = forwardRef<El, CheckboxesDropdownProps>(
       onOpenChange = noop,
       isInvalid = false,
       isDisabled = false,
-      isLoading = false,
       className,
       children,
       onKeyDownCapture,
@@ -270,7 +269,6 @@ const CheckboxesDropdownRoot = forwardRef<El, CheckboxesDropdownProps>(
           onOpen={handleOpen}
           isOpened={isOpened}
           isDisabled={isDisabled}
-          isLoading={isLoading}
           isInvalid={isInvalid}
           buttonRef={buttonRef}
           borderRef={borderRef}

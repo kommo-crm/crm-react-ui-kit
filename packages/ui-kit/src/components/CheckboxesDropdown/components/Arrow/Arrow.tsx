@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useContext } from 'react';
 import cx from 'classnames';
 
 import DropdownArrowIcon from '@ui-kit/icons/dropdownArrow.svg';
@@ -9,7 +9,7 @@ import {
   type SpinnerTheme,
 } from '@ui-kit/components/Spinner';
 
-import { useCheckboxesDropdownContext } from '../../CheckboxesDropdown.context';
+import { ButtonLoadingContext } from '../Button';
 
 import { type ArrowProps } from './Arrow.props';
 
@@ -28,7 +28,7 @@ const spinnerTheme: SpinnerTheme = {
 export const Arrow = forwardRef<El, ArrowProps>((props, ref) => {
   const { className, children, ...rest } = props;
 
-  const { isLoading } = useCheckboxesDropdownContext(DISPLAY_NAME);
+  const isLoading = useContext(ButtonLoadingContext);
 
   return (
     <span {...rest} ref={ref} className={cx(s.arrow, className)} aria-hidden>

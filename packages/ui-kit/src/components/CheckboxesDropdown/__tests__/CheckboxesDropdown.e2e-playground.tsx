@@ -139,9 +139,8 @@ const TestDropdown = (props: TestDropdownProps) => {
         isDefaultOpen={isOpen}
         isInvalid={isInvalid}
         isDisabled={isDisabled}
-        isLoading={isLoading}
       >
-        <CheckboxesDropdown.Button>
+        <CheckboxesDropdown.Button isLoading={isLoading}>
           <CheckboxesDropdown.CheckboxSelectAll
             theme={CheckboxLightTheme}
             aria-label="Select all"

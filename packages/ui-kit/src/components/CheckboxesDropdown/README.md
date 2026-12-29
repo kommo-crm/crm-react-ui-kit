@@ -21,7 +21,7 @@ A compound component for selecting several options of a list. The closed dropdow
 - `CheckboxesDropdown.Button` — the border of the closed dropdown
 - `CheckboxesDropdown.CheckboxSelectAll` — the checkbox of the whole selection: in `Button` it selects every option or clears the selection, in `SelectAllItem` it only shows the state of the row
 - `CheckboxesDropdown.Value` — the native button that opens and closes the panel, with the text of the selection; its click area covers the whole border
-- `CheckboxesDropdown.Arrow` — the arrow; a spinner while `isLoading`
+- `CheckboxesDropdown.Arrow` — the arrow; a spinner while `Button` has `isLoading`
 - `CheckboxesDropdown.List` — the panel
 - `CheckboxesDropdown.Search`, `SearchIcon`, `SearchInput`, `SearchClear` — the search field, the same as in `Select`
 - `CheckboxesDropdown.Options` — the scrollable rows
@@ -109,24 +109,23 @@ The kit has no texts of its own: the consumer passes every text, the names of th
 
 ### `CheckboxesDropdown`
 
-| Prop            | Type                            | Default | Description                                                      |
-| --------------- | ------------------------------- | ------- | ---------------------------------------------------------------- |
-| `theme`         | `CheckboxesDropdownThemeType`   | —       | Theme of the dropdown and its parts                              |
-| `value`         | `SelectItem[]`                  | —       | Selected options in the order of selection (controlled)          |
-| `defaultValue`  | `SelectItem[]`                  | `[]`    | Initially selected options (uncontrolled)                        |
-| `onChange`      | `(value: SelectItem[]) => void` | —       | Called with the new selection after each change                  |
-| `isOpen`        | `boolean`                       | —       | Whether the panel is open (controlled)                           |
-| `isDefaultOpen` | `boolean`                       | `false` | Whether the panel is open at first (uncontrolled)                |
-| `onOpenChange`  | `(isOpen: boolean) => void`     | —       | Called when the panel asks to open or to close                   |
-| `isInvalid`     | `boolean`                       | `false` | Error colour of the border; the error text is the consumer's     |
-| `isDisabled`    | `boolean`                       | `false` | Blocks opening and changing the value                            |
-| `isLoading`     | `boolean`                       | `false` | Spinner in place of the arrow; blocks the checkbox of the border |
+| Prop            | Type                            | Default | Description                                                  |
+| --------------- | ------------------------------- | ------- | ------------------------------------------------------------ |
+| `theme`         | `CheckboxesDropdownThemeType`   | —       | Theme of the dropdown and its parts                          |
+| `value`         | `SelectItem[]`                  | —       | Selected options in the order of selection (controlled)      |
+| `defaultValue`  | `SelectItem[]`                  | `[]`    | Initially selected options (uncontrolled)                    |
+| `onChange`      | `(value: SelectItem[]) => void` | —       | Called with the new selection after each change              |
+| `isOpen`        | `boolean`                       | —       | Whether the panel is open (controlled)                       |
+| `isDefaultOpen` | `boolean`                       | `false` | Whether the panel is open at first (uncontrolled)            |
+| `onOpenChange`  | `(isOpen: boolean) => void`     | —       | Called when the panel asks to open or to close               |
+| `isInvalid`     | `boolean`                       | `false` | Error colour of the border; the error text is the consumer's |
+| `isDisabled`    | `boolean`                       | `false` | Blocks opening and changing the value                        |
 
 ### Parts
 
 | Part                            | Element        | Props                                                                                                         |
 | ------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------- |
-| `Button`                        | `div`          | `children`                                                                                                    |
+| `Button`                        | `div`          | `isLoading` (`false`): a spinner in place of the arrow, blocks the checkbox; `children`                       |
 | `CheckboxSelectAll`, `Checkbox` | kit `Checkbox` | `theme` and the props of `Checkbox` without its state; `className` goes to the wrapper, the rest to the input |
 | `Value`                         | `button`       | `labels: { none, all, more: (count) => ReactNode }`, `maxVisibleValues` (`5`), attributes of `button`         |
 | `Arrow`                         | `span`         | `children` — own icon                                                                                         |
@@ -193,5 +192,5 @@ The keys inside a field of an option stay with the field.
 - A click on an option of own content toggles it, except a click on a field, a button or a link inside. The dropdown does not know the content: it does not select the option on typing into its field.
 - `Item` grows to fit own content, and the checkbox stays in the middle of the row.
 - The `value` of an option is its key: two options with one `value` are one option for the selection.
-- While `isLoading` the checkbox of the border keeps its look and ignores clicks (`aria-disabled`); `isDisabled` greys it out. A list opened before `isDisabled` still closes.
-- `isLoading` of the root and `isLoading` of `CheckboxesDropdown.Loading` are two different flags. The root one is the spinner in place of the arrow and blocks the checkbox of the border: pass it while the dropdown has no options to show. The one of `Loading` is the row in place of the options: keep the part in the panel and pass `true` while a request of the search runs. With `filter={null}` the part also shows itself from the first letter, while the query waits for `searchDelay`; the arrow and the checkbox of the border do not change then.
+- While `Button` has `isLoading`, the checkbox of the border keeps its look and ignores clicks (`aria-disabled`); `isDisabled` greys it out. A list opened before `isDisabled` still closes.
+- `isLoading` of `CheckboxesDropdown.Button` and `isLoading` of `CheckboxesDropdown.Loading` are two different flags. The one of `Button` is the spinner in place of the arrow and blocks the checkbox of the border: pass it while the dropdown has no options to show. The one of `Loading` is the row in place of the options: keep the part in the panel and pass `true` while a request of the search runs. With `filter={null}` the part also shows itself from the first letter, while the query waits for `searchDelay`; the arrow and the checkbox of the border do not change then.

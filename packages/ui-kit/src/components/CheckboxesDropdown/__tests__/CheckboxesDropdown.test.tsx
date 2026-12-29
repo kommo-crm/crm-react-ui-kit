@@ -115,6 +115,7 @@ interface DropdownProps
   search?: SearchPartProps;
   maxVisibleValues?: number;
   hasLoadMore?: boolean;
+  isLoading?: boolean;
   /**
    * Rows before the options, such as `CheckboxesDropdown.Loading`.
    */
@@ -129,6 +130,7 @@ const Dropdown = (props: DropdownProps) => {
     search,
     maxVisibleValues,
     hasLoadMore = false,
+    isLoading,
     states,
     ...rest
   } = props;
@@ -137,7 +139,7 @@ const Dropdown = (props: DropdownProps) => {
 
   return (
     <CheckboxesDropdown theme={CheckboxesDropdownPrimaryTheme} {...rest}>
-      <CheckboxesDropdown.Button>
+      <CheckboxesDropdown.Button isLoading={isLoading}>
         <CheckboxesDropdown.CheckboxSelectAll
           theme={CheckboxLightTheme}
           aria-label="Select all cities"

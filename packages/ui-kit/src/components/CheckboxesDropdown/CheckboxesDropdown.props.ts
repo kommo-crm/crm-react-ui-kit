@@ -65,12 +65,6 @@ export interface CheckboxesDropdownProps
    */
   isDisabled?: boolean;
   /**
-   * Shows a spinner in place of the arrow and blocks the checkbox
-   * of the button while the options load.
-   * @default false
-   */
-  isLoading?: boolean;
-  /**
    * `CheckboxesDropdown.Button` and `CheckboxesDropdown.List`. The dropdown
    * reads its options from the tree: `List` and `Options` have to be direct
    * children, not inside a fragment or a wrapper.

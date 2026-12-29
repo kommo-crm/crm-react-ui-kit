@@ -5,6 +5,7 @@ import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { useCheckboxesDropdownContext } from '../../CheckboxesDropdown.context';
 
+import { ButtonLoadingContext } from './Button.context';
 import { type ButtonProps } from './Button.props';
 
 import s from './CheckboxesDropdownButton.module.css';
@@ -14,7 +15,7 @@ type El = HTMLDivElement;
 const DISPLAY_NAME = 'CheckboxesDropdown.Button';
 
 export const Button = forwardRef<El, ButtonProps>((props, ref) => {
-  const { className, children, ...rest } = props;
+  const { isLoading = false, className, children, ...rest } = props;
 
   const { isInvalid, isDisabled, borderRef } =
     useCheckboxesDropdownContext(DISPLAY_NAME);
@@ -31,7 +32,9 @@ export const Button = forwardRef<El, ButtonProps>((props, ref) => {
         className
       )}
     >
-      {children}
+      <ButtonLoadingContext.Provider value={isLoading}>
+        {children}
+      </ButtonLoadingContext.Provider>
     </div>
   );
 });
