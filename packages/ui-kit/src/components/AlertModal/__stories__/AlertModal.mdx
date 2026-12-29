@@ -1,0 +1,21 @@
+import { Title, Meta, Canvas, Controls } from '@storybook/blocks';
+import { CodeBlock } from '@storybook-utils/components';
+import * as AlertModalStories from './AlertModal.stories';
+import { i18n } from '@i18n';
+import ReactMarkdown from 'react-markdown';
+
+<Meta of={AlertModalStories} />
+
+<Title>AlertModal</Title>
+
+<Canvas of={AlertModalStories.Default} />
+
+<ReactMarkdown>{'## ' + i18n.t('Usage')}</ReactMarkdown>
+
+<CodeBlock of={AlertModalStories.Default} />
+
+<CodeBlock of={AlertModalStories.Method} />
+
+<ReactMarkdown>{'## ' + i18n.t('Props')}</ReactMarkdown>
+
+<Controls of={AlertModalStories.Default} />

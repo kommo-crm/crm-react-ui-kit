@@ -1,0 +1,5 @@
+.dialog {
+  font-family: var(--crm-ui-kit-modal-dialog-font);
+  font-size: var(--crm-ui-kit-modal-dialog-font-size);
+  line-height: var(--crm-ui-kit-modal-dialog-line-height);
+}

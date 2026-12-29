@@ -116,7 +116,7 @@ export interface ContextMenuContextProps {
   isAnimatedOpen: boolean;
   /**
    * Whether to skip the animation when closing or opening the menu.
-   * Used to instantly close the first and open the second ContextMenu via contextMenuBus.
+   * Used to instantly close the first and open the second ContextMenu.
    *
    * @remarks
    * This prop is only used for `ContextMenu` (root) components.

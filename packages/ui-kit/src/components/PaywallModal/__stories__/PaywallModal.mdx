@@ -1,0 +1,21 @@
+import { Title, Meta, Canvas, Controls } from '@storybook/blocks';
+import { CodeBlock } from '@storybook-utils/components';
+import * as PaywallModalStories from './PaywallModal.stories';
+import { i18n } from '@i18n';
+import ReactMarkdown from 'react-markdown';
+
+<Meta of={PaywallModalStories} />
+
+<Title>PaywallModal</Title>
+
+<Canvas of={PaywallModalStories.Default} />
+
+<ReactMarkdown>{'## ' + i18n.t('Usage')}</ReactMarkdown>
+
+<CodeBlock of={PaywallModalStories.Default} />
+
+<CodeBlock of={PaywallModalStories.Method} />
+
+<ReactMarkdown>{'## ' + i18n.t('Props')}</ReactMarkdown>
+
+<Controls of={PaywallModalStories.Default} />

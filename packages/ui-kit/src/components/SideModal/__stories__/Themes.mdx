@@ -1,0 +1,84 @@
+import { Title, Meta, Canvas } from '@storybook/blocks';
+import * as SideModalStories from './SideModal.stories';
+import { ThemeVisualization } from '@storybook-utils/components';
+import {
+  SideModalDialogTheme,
+  SideModalCloseCrossButtonTheme,
+  SideModalHeaderTheme,
+  SideModalHeaderTitleTheme,
+  SideModalHeaderActionsTheme,
+  SideModalContentTheme,
+  SideModalFooterTheme,
+  SideModalFooterActionsTheme,
+} from '..';
+import { i18n } from '@i18n';
+
+<Meta title="Modals/SideModal/Themes" of={SideModalStories} />
+
+<Title>{i18n.t('Themes')}</Title>
+
+<Canvas of={SideModalStories.Default} />
+
+## SideModalDialogTheme
+
+```jsx
+import { SideModalDialogTheme } from '@kommo-crm/crm-react-ui-kit/SideModal';
+```
+
+<ThemeVisualization theme={SideModalDialogTheme} />
+
+## SideModalCloseCrossButtonTheme
+
+```jsx
+import { SideModalCloseCrossButtonTheme } from '@kommo-crm/crm-react-ui-kit/SideModal';
+```
+
+<ThemeVisualization theme={SideModalCloseCrossButtonTheme} />
+
+## SideModalHeaderTheme
+
+```jsx
+import { SideModalHeaderTheme } from '@kommo-crm/crm-react-ui-kit/SideModal';
+```
+
+<ThemeVisualization theme={SideModalHeaderTheme} />
+
+## SideModalHeaderTitleTheme
+
+```jsx
+import { SideModalHeaderTitleTheme } from '@kommo-crm/crm-react-ui-kit/SideModal';
+```
+
+<ThemeVisualization theme={SideModalHeaderTitleTheme} />
+
+## SideModalHeaderActionsTheme
+
+```jsx
+import { SideModalHeaderActionsTheme } from '@kommo-crm/crm-react-ui-kit/SideModal';
+```
+
+<ThemeVisualization theme={SideModalHeaderActionsTheme} />
+
+## SideModalContentTheme
+
+```jsx
+import { SideModalContentTheme } from '@kommo-crm/crm-react-ui-kit/SideModal';
+```
+
+<ThemeVisualization theme={SideModalContentTheme} />
+
+## SideModalFooterTheme
+
+```jsx
+import { SideModalFooterTheme } from '@kommo-crm/crm-react-ui-kit/SideModal';
+```
+
+<ThemeVisualization theme={SideModalFooterTheme} />
+
+## SideModalFooterActionsTheme
+
+```jsx
+import { SideModalFooterActionsTheme } from '@kommo-crm/crm-react-ui-kit/SideModal';
+```
+
+<ThemeVisualization theme={SideModalFooterActionsTheme} />

@@ -1,0 +1,22 @@
+.dialog {
+  display: var(--crm-ui-kit-paywall-modal-dialog-display);
+  flex-direction: var(--crm-ui-kit-paywall-modal-dialog-flex-direction);
+  min-height: var(--crm-ui-kit-paywall-modal-dialog-min-height);
+  font-family: var(--crm-ui-kit-paywall-modal-dialog-font);
+  font-size: var(--crm-ui-kit-paywall-modal-dialog-font-size);
+  line-height: var(--crm-ui-kit-paywall-modal-dialog-line-height);
+}
+
+.body {
+  display: var(--crm-ui-kit-paywall-modal-dialog-body-display);
+  flex: var(--crm-ui-kit-paywall-modal-dialog-body-flex);
+  flex-direction: var(--crm-ui-kit-paywall-modal-dialog-body-flex-direction);
+  padding: var(--crm-ui-kit-paywall-modal-dialog-body-padding);
+}
+
+/* The media stands outside of the flow, so the body leaves room for it. */
+.body_with_aside_content {
+  padding: var(
+    --crm-ui-kit-paywall-modal-dialog-body-with-aside-content-padding
+  );
+}

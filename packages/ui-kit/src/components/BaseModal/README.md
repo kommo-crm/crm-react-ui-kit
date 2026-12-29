@@ -1,0 +1,149 @@
+# `BaseModal` Component
+
+A window in the centre of the screen: overlay, container, scrolling and padding. The layout inside is free. For a standard window with a title and buttons take [`Modal`](../Modal/README.md), which is built on this component. For a window without this overlay and container, take [`CoreModal`](../CoreModal/README.md).
+
+## Anatomy
+
+```text
+BaseModal.Root                  state, no DOM node
+└── BaseModal.Dialog            portal, overlay and container
+    ├── BaseModal.Title             h2, name for a screen reader
+    ├── BaseModal.CloseCrossButton  cross in the corner, optional
+    └── BaseModal.Close             button, optional
+
+BaseModal.Suspense              loader while the code of the window is loading
+```
+
+`Title` and `Close` have no styles. `Close` with `asChild` renders the single child instead of its own button.
+
+`CloseCrossButton` is the same in every window of the kit: don't draw a cross of your own with `Close`. It stands in the top right corner above the content, and the content leaves room for it. The label comes in `aria-label`: the kit has no translations.
+
+## Usage
+
+```tsx
+import {
+  BaseModal,
+  BaseModalCloseCrossButtonTheme,
+  BaseModalDialogTheme,
+} from '@kommo-crm/crm-react-ui-kit/BaseModal';
+
+<BaseModal.Root isOpen={isOpen} onOpenChange={setIsOpen}>
+  <BaseModal.Dialog theme={BaseModalDialogTheme}>
+    <BaseModal.CloseCrossButton
+      theme={BaseModalCloseCrossButtonTheme}
+      aria-label="Close"
+    />
+    <BaseModal.Title className={s.title}>Import contacts</BaseModal.Title>
+
+    <ImportSteps />
+  </BaseModal.Dialog>
+</BaseModal.Root>;
+```
+
+The window needs a name: `BaseModal.Title`, or `aria-label` on `BaseModal.Dialog`.
+
+## State
+
+In **controlled** mode the parent stores the state: pass `isOpen` and change it in `onOpenChange`. Until then the window stays as it is, so the parent may refuse to close it.
+
+In **uncontrolled** mode the window stores the state itself: `isDefaultOpen` opens it on the first render, and it closes on its own. `onOpenChange` is optional and only reports the closing. To open it again, change `key`. To open a window with a button, use the controlled mode.
+
+The types do not allow `isOpen` and `isDefaultOpen` together. The mode is chosen on mount and does not change.
+
+`onOpenChange` gets the reason in the second argument: `close`, `escape` or `overlay-click`.
+
+```tsx
+<BaseModal.Root
+  isOpen={isOpen}
+  onOpenChange={(nextIsOpen, { reason }) => {
+    if (reason === 'overlay-click' && isDirty) {
+      return;
+    }
+
+    setIsOpen(nextIsOpen);
+  }}
+>
+```
+
+A closed window is unmounted, so the state of its content is lost.
+
+## Closing
+
+Escape and a click on the overlay close only the top window. A list, a menu or another window opened above closes first.
+
+`isDismissEnabled={false}` on `BaseModal.Dialog` turns both off, for example while the form is being saved. `BaseModal.Close` and `BaseModal.CloseCrossButton` keep working.
+
+A press on the scrollbar of the overlay and a text selection released on the overlay don't close the window.
+
+## Focus
+
+1. On opening, the focus goes to the element with `autoFocus`, otherwise to the window itself. The first button doesn't get it: the Enter that opened the window would press it.
+2. `Tab` stays inside the window.
+3. On closing, the focus returns to the element that was focused before. It doesn't wait for the exit animation.
+
+`autoFocus` is the only way to choose another element on opening.
+
+If a window with `autoFocus` opens from `onKeyDown`, call `event.preventDefault()` there. Otherwise the same Enter gets into the field and submits the form.
+
+## Loading
+
+The overlay with a spinner has to appear right after the click. Never wait for anything before opening the window.
+
+**The data is loading.** Open the window at once and pass `isLoading` to `Dialog`. The children are not mounted until it becomes `false`, so `autoFocus` inside works as usual. After the window is shown, `isLoading` is ignored: a repeated loading must not hide the content.
+
+```tsx
+<BaseModal.Dialog
+  theme={BaseModalDialogTheme}
+  aria-label="Template"
+  isLoading={!data}
+>
+  {data ? <TemplateForm template={data} /> : null}
+</BaseModal.Dialog>
+```
+
+**The code is loading.** There is no window yet to pass `isLoading` to, so wrap it in `BaseModal.Suspense`. It fits any window of the kit, `SideModal` too.
+
+```tsx
+const TemplateModal = lazy(() => import('./TemplateModal'));
+
+<BaseModal.Suspense
+  theme={BaseModalDialogTheme}
+  aria-label="Template"
+  isOpen={isOpen}
+  onOpenChange={setIsOpen}
+>
+  <TemplateModal isOpen={isOpen} onOpenChange={setIsOpen} />
+</BaseModal.Suspense>;
+```
+
+- The code is requested at the first opening.
+- The window takes the place of the loader without a blink: the overlay goes on fading in, and on closing the focus returns to the element that opened the loader.
+- Escape and a click on the overlay interrupt the loading. The code that arrives later doesn't open the window.
+- An error of the loading goes to the closest error boundary.
+
+`aria-label` names the window until its `Title` is mounted.
+
+## Popups inside
+
+The dropdowns of the kit work inside a window: Escape and a click on the overlay close them first. `DatePicker.Content` also needs a `z-index` above the window.
+
+`Select.List` with `container={document.body}` leaves the window and gets under the overlay. Raise it in the theme of the list above `--crm-ui-kit-base-modal-dialog-z-index`, which is `1000`:
+
+```tsx
+const ListInModalTheme: SelectListThemeType = {
+  ...SelectListTheme,
+  '--crm-ui-kit-list-z-index': '1001',
+};
+```
+
+## Scrolling
+
+A window higher than the screen scrolls as a whole, and the scrollbar of `ScrollArea` stands at the right edge of the overlay. It doesn't move the window. The page below doesn't scroll.
+
+## Theming
+
+`Dialog` and `CloseCrossButton` have a `theme` each: `BaseModalDialogTheme` and `BaseModalCloseCrossButtonTheme`. The theme of `Dialog` is for the overlay, the window, the scrollbar and the spinner. The keys of a part have its name: `--crm-ui-kit-base-modal-dialog-width`, `--crm-ui-kit-base-modal-close-cross-button-size`.
+
+`dialog-overlay-left` moves the overlay away from the left edge of the screen. The kit doesn't know the width of the menu on the page, so the application sets it.
+
+A theme object has to be a constant: a new object on every render creates a new class.

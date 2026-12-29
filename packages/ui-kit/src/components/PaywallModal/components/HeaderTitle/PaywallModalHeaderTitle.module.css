@@ -1,0 +1,9 @@
+.title {
+  margin: var(--crm-ui-kit-paywall-modal-header-title-margin);
+  font-weight: var(--crm-ui-kit-paywall-modal-header-title-font-weight);
+  font-size: var(--crm-ui-kit-paywall-modal-header-title-font-size);
+  font-family: var(--crm-ui-kit-paywall-modal-header-title-font);
+  line-height: var(--crm-ui-kit-paywall-modal-header-title-line-height);
+  color: var(--crm-ui-kit-paywall-modal-header-title-color);
+  text-align: var(--crm-ui-kit-paywall-modal-header-title-text-align);
+}

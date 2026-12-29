@@ -15,6 +15,13 @@ import s from './ScrollArea.module.css';
 
 type El = HTMLDivElement;
 
+/**
+ * Like a native scrollbar, this one doesn't take the focus from a field.
+ */
+const handleScrollbarMouseDown = (event: React.MouseEvent) => {
+  event.preventDefault();
+};
+
 export const ScrollArea = forwardRef<El, ScrollAreaProps>((props, ref) => {
   const {
     className = '',
@@ -92,6 +99,7 @@ export const ScrollArea = forwardRef<El, ScrollAreaProps>((props, ref) => {
         className={cx(s.scrollbar, {
           [s.scrollbar_hidden]: isScrollbarHidden,
         })}
+        onMouseDown={handleScrollbarMouseDown}
       >
         <RadixScrollArea.Thumb
           forceMount={isScrollbarPersistent || undefined}

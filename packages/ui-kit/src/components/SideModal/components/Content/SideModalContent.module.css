@@ -1,0 +1,15 @@
+.scroll_area {
+  flex: var(--crm-ui-kit-side-modal-content-flex);
+  min-height: var(--crm-ui-kit-side-modal-content-min-height);
+  background: var(--crm-ui-kit-side-modal-content-background);
+  border-color: var(--crm-ui-kit-side-modal-content-border-color);
+  border-style: var(--crm-ui-kit-side-modal-content-border-style);
+  border-width: var(--crm-ui-kit-side-modal-content-border-width);
+  border-radius: var(--crm-ui-kit-side-modal-content-border-radius);
+}
+
+.content {
+  box-sizing: var(--crm-ui-kit-side-modal-content-box-sizing);
+  padding: var(--crm-ui-kit-side-modal-content-padding);
+  text-align: var(--crm-ui-kit-side-modal-content-text-align);
+}

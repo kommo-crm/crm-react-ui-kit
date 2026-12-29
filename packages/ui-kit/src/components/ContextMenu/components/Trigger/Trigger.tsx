@@ -68,7 +68,12 @@ export const Trigger = forwardRef<El, TriggerProps>((props, ref) => {
    */
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
     if (mode === ContextMenuMode.HOVER) {
-      e.stopPropagation();
+      /**
+       * Escape goes further: the window with the trigger closes on it.
+       */
+      if (e.key !== KeyboardKey.ESCAPE) {
+        e.stopPropagation();
+      }
 
       if (
         [KeyboardKey.ENTER, KeyboardKey.SPACE, KeyboardKey.ARROW_DOWN].includes(

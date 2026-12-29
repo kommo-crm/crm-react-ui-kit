@@ -1,0 +1,3 @@
+.ribbon {
+  z-index: var(--crm-ui-kit-paywall-modal-ribbon-z-index);
+}

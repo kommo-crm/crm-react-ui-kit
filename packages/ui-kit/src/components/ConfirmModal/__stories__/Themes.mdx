@@ -1,0 +1,75 @@
+import { Title, Meta, Canvas } from '@storybook/blocks';
+import * as ConfirmModalStories from './ConfirmModal.stories';
+import { ThemeVisualization } from '@storybook-utils/components';
+import {
+  ConfirmModalDialogTheme,
+  ConfirmModalHeaderTheme,
+  ConfirmModalHeaderTitleTheme,
+  ConfirmModalCloseCrossButtonTheme,
+  ConfirmModalDescriptionTheme,
+  ConfirmModalFooterTheme,
+  ConfirmModalFooterActionsTheme,
+} from '..';
+import { i18n } from '@i18n';
+
+<Meta title="Modals/ConfirmModal/Themes" of={ConfirmModalStories} />
+
+<Title>{i18n.t('Themes')}</Title>
+
+<Canvas of={ConfirmModalStories.Default} />
+
+## ConfirmModalDialogTheme
+
+```jsx
+import { ConfirmModalDialogTheme } from '@kommo-crm/crm-react-ui-kit/ConfirmModal';
+```
+
+<ThemeVisualization theme={ConfirmModalDialogTheme} />
+
+## ConfirmModalHeaderTheme
+
+```jsx
+import { ConfirmModalHeaderTheme } from '@kommo-crm/crm-react-ui-kit/ConfirmModal';
+```
+
+<ThemeVisualization theme={ConfirmModalHeaderTheme} />
+
+## ConfirmModalHeaderTitleTheme
+
+```jsx
+import { ConfirmModalHeaderTitleTheme } from '@kommo-crm/crm-react-ui-kit/ConfirmModal';
+```
+
+<ThemeVisualization theme={ConfirmModalHeaderTitleTheme} />
+
+## ConfirmModalCloseCrossButtonTheme
+
+```jsx
+import { ConfirmModalCloseCrossButtonTheme } from '@kommo-crm/crm-react-ui-kit/ConfirmModal';
+```
+
+<ThemeVisualization theme={ConfirmModalCloseCrossButtonTheme} />
+
+## ConfirmModalDescriptionTheme
+
+```jsx
+import { ConfirmModalDescriptionTheme } from '@kommo-crm/crm-react-ui-kit/ConfirmModal';
+```
+
+<ThemeVisualization theme={ConfirmModalDescriptionTheme} />
+
+## ConfirmModalFooterTheme
+
+```jsx
+import { ConfirmModalFooterTheme } from '@kommo-crm/crm-react-ui-kit/ConfirmModal';
+```
+
+<ThemeVisualization theme={ConfirmModalFooterTheme} />
+
+## ConfirmModalFooterActionsTheme
+
+```jsx
+import { ConfirmModalFooterActionsTheme } from '@kommo-crm/crm-react-ui-kit/ConfirmModal';
+```
+
+<ThemeVisualization theme={ConfirmModalFooterActionsTheme} />

@@ -12,6 +12,7 @@ import React, {
 import cx from 'classnames';
 import { useOnOutsideClick } from '@kommo-crm/react-hooks';
 
+import { usePageLayer } from '@ui-kit/hooks/usePageLayer';
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
 import { isTouchableDevice } from '@ui-kit/lib/utils';
@@ -263,6 +264,8 @@ export const Content = (props: ContentProps) => {
   );
 
   useOnOutsideClick({ ref: boxRef, handler: handleOutsideClick });
+
+  usePageLayer({ ref: boxRef, isOpen: isOpened });
 
   /**
    * The parts get these handlers from the first render of the box,

@@ -1,0 +1,21 @@
+import { Title, Meta, Canvas, Controls } from '@storybook/blocks';
+import { CodeBlock } from '@storybook-utils/components';
+import * as SuccessModalStories from './SuccessModal.stories';
+import { i18n } from '@i18n';
+import ReactMarkdown from 'react-markdown';
+
+<Meta of={SuccessModalStories} />
+
+<Title>SuccessModal</Title>
+
+<Canvas of={SuccessModalStories.Default} />
+
+<ReactMarkdown>{'## ' + i18n.t('Usage')}</ReactMarkdown>
+
+<CodeBlock of={SuccessModalStories.Default} />
+
+<CodeBlock of={SuccessModalStories.Method} />
+
+<ReactMarkdown>{'## ' + i18n.t('Props')}</ReactMarkdown>
+
+<Controls of={SuccessModalStories.Default} />

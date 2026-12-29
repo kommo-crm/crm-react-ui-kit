@@ -1,5 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
+import { waitForSiblings } from '@kommo-crm/page-layers/Siblings';
+import { useSiblingClose } from '@kommo-crm/page-layers/react';
 import { useIsTouchDevice, useIsAiming } from '@kommo-crm/react-hooks';
 
 import { useFocusChange, FocusChangeEvent } from '@ui-kit/hooks';
@@ -9,8 +11,6 @@ import { noop } from '@ui-kit/utils';
 import { ContextMenuMode } from '../../ContextMenu.enums';
 
 import { ContextMenuModeType } from '../../ContextMenu.types';
-
-import { contextMenuBus } from './utils';
 
 import {
   UseContextMenuOptions,
@@ -38,8 +38,6 @@ export const useContextMenu = (
     aimingIdleTimeout,
   } = options;
 
-  const id = useId();
-
   /**
    * The menu is controlled when the `isOpen` prop is passed.
    * In this case the open state belongs to the consumer and the internal state
@@ -50,7 +48,7 @@ export const useContextMenu = (
 
   /**
    * The prop is kept in a ref and updated on every render, so the callbacks
-   * captured once (the context menu bus subscription, timers) always read
+   * captured once (the closing by another menu, timers) always read
    * the current controlled state instead of the one seen on mount.
    */
   const isOpenForcefullyRef = useRef(isOpenForcefully);
@@ -117,10 +115,9 @@ export const useContextMenu = (
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const shouldPreventFocusRestoreRef = useRef(false);
   const pendingCloseRef = useRef(false);
-  const deferredEmitRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isChildAimingRef = useRef(false);
-  const isHoveredRef = useRef(false);
-  const handleContentEnterRef = useRef<() => void>(noop);
+  const cancelWaitRef = useRef<() => void>(noop);
+  const enterContentRef = useRef<() => void>(noop);
   const onFocusOutsideCallbackRef = useRef(onFocusOutside);
   const onOpenCallbackRef = useRef(onOpen);
   const lastReportedOpenRef = useRef(isOpen);
@@ -135,8 +132,8 @@ export const useContextMenu = (
    * Notifies the consumer about the open state change.
    *
    * The same value is never reported twice in a row, which prevents duplicated
-   * calls from the overlapping close paths (timers,
-   * the context menu bus, focus loss).
+   * calls from the overlapping close paths (timers, another menu,
+   * focus loss).
    *
    * In controlled mode the actual state is the `isOpen` prop, so the callback
    * reports every interaction that requests a different state, even if the
@@ -180,11 +177,14 @@ export const useContextMenu = (
       clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
     }
+  };
 
-    if (deferredEmitRef.current) {
-      clearTimeout(deferredEmitRef.current);
-      deferredEmitRef.current = null;
-    }
+  /**
+   * Cancels the opening that waits for another menu.
+   */
+  const cancelWait = () => {
+    cancelWaitRef.current();
+    cancelWaitRef.current = noop;
   };
 
   /**
@@ -192,8 +192,8 @@ export const useContextMenu = (
    */
   const handleClose = () => {
     clearTimers();
+    cancelWait();
     pendingCloseRef.current = false;
-    isHoveredRef.current = false;
     setIsOpen(false);
     emitOpen(false);
     setIsInsideContent(false);
@@ -201,9 +201,58 @@ export const useContextMenu = (
     setIsRootContentBlocked(false);
   };
 
+  /**
+   * Closes the menu immediately.
+   * Used when another menu opens and in other immediate close scenarios.
+   * @param preventFocusRestore - If true, prevents Radix from restoring focus to trigger.
+   * @param skipAnimationFlag - If true, skips animation when closing or opening.
+   */
+  const closeMenuImmediately = ({
+    preventFocusRestore = false,
+    skipAnimationFlag = false,
+  }: {
+    preventFocusRestore?: boolean;
+    skipAnimationFlag?: boolean;
+  }) => {
+    shouldPreventFocusRestoreRef.current = preventFocusRestore;
+    clearTimers();
+    cancelWait();
+    pendingCloseRef.current = false;
+    setSkipAnimation(skipAnimationFlag);
+    setIsAnimatedOpen(false);
+    setIsOpen(false);
+    emitOpen(false);
+    setIsInsideContent(false);
+    isInsideContentRef.current = false;
+    setIsRootContentBlocked(false);
+  };
+
+  /**
+   * Closes the menu when another one opens from the same place.
+   * Prevents focus restore to avoid triggering focus-outside handlers
+   * on the newly opened menu.
+   */
+  const handleSiblingOpen = () => {
+    closeMenuImmediately({
+      preventFocusRestore: true,
+      skipAnimationFlag: true,
+    });
+  };
+
+  const { setHeld } = useSiblingClose({
+    isOpen,
+    openerRef: triggerRef,
+    onSiblingOpen: handleSiblingOpen,
+  });
+
   const handleAimingChange = (aiming: boolean) => {
     onAiming?.(aiming);
-    contextMenuBus.emitAimingChange(aiming);
+
+    /**
+     * Until the cursor gets to this menu, the menus on its way don't open on
+     * hover.
+     */
+    setHeld(aiming);
 
     /**
      * When aiming stops and there's a pending close request,
@@ -266,7 +315,7 @@ export const useContextMenu = (
     clearTimers();
 
     /**
-     * Reset skipAnimation for normal close (not via contextMenuBus)
+     * Reset skipAnimation for normal close (not because of another menu)
      * to ensure animation plays on timeout-based closure
      */
     setSkipAnimation(false);
@@ -315,32 +364,6 @@ export const useContextMenu = (
   };
 
   /**
-   * Closes the menu immediately.
-   * Used when closing via contextMenuBus or other immediate close scenarios.
-   * @param preventFocusRestore - If true, prevents Radix from restoring focus to trigger.
-   * @param skipAnimationFlag - If true, skips animation when closing or opening.
-   */
-  const closeMenuImmediately = ({
-    preventFocusRestore = false,
-    skipAnimationFlag = false,
-  }: {
-    preventFocusRestore?: boolean;
-    skipAnimationFlag?: boolean;
-  }) => {
-    shouldPreventFocusRestoreRef.current = preventFocusRestore;
-    clearTimers();
-    pendingCloseRef.current = false;
-    isHoveredRef.current = false;
-    setSkipAnimation(skipAnimationFlag);
-    setIsAnimatedOpen(false);
-    setIsOpen(false);
-    emitOpen(false);
-    setIsInsideContent(false);
-    isInsideContentRef.current = false;
-    setIsRootContentBlocked(false);
-  };
-
-  /**
    * Resets the focus restore prevention flag when menu opens.
    * We reset on open (not close) because Radix's FocusScope restores focus
    * asynchronously via setTimeout(0) on unmount. If we reset the flag on close,
@@ -385,13 +408,6 @@ export const useContextMenu = (
       setIsOpen(true);
       emitOpen(true);
 
-      if (!getIsControlled() || isOpenForcefullyRef.current) {
-        contextMenuBus.emit({
-          id,
-          isAiming,
-        });
-      }
-
       return;
     }
 
@@ -415,16 +431,11 @@ export const useContextMenu = (
   };
 
   /**
-   * Handles entering the menu content area.
-   * Keeps the menu open in hover mode by canceling close timers.
+   * Opens the menu in hover mode.
+   * Keeps an open one from closing by canceling close timers.
    */
-  const handleContentEnter = () => {
-    isHoveredRef.current = true;
-
-    if (
-      mode !== ContextMenuMode.HOVER ||
-      (contextMenuBus.isAiming?.() && contextMenuBus.activeMenuId !== id)
-    ) {
+  const enterContent = () => {
+    if (mode !== ContextMenuMode.HOVER) {
       return;
     }
 
@@ -451,28 +462,35 @@ export const useContextMenu = (
       emitOpen(true);
       setIsInsideContent(true);
       isInsideContentRef.current = true;
-
-      deferredEmitRef.current = setTimeout(() => {
-        deferredEmitRef.current = null;
-
-        if (!getIsControlled() || isOpenForcefullyRef.current) {
-          contextMenuBus.emit({
-            id,
-            isAiming,
-          });
-        }
-      }, 0);
     }
   };
 
-  handleContentEnterRef.current = handleContentEnter;
+  enterContentRef.current = enterContent;
+
+  /**
+   * Handles entering the menu content area or its trigger.
+   * A closed menu waits while the cursor is on its way to another one.
+   */
+  const handleContentEnter = () => {
+    cancelWait();
+
+    if (isOpen || mode !== ContextMenuMode.HOVER) {
+      enterContent();
+
+      return;
+    }
+
+    cancelWaitRef.current = waitForSiblings(triggerRef.current, () => {
+      enterContentRef.current();
+    });
+  };
 
   /**
    * Handles leaving the menu content area.
    * Allows the menu to close in hover mode.
    */
   const handleContentLeave = () => {
-    isHoveredRef.current = false;
+    cancelWait();
 
     if (mode !== ContextMenuMode.HOVER) {
       return;
@@ -517,40 +535,9 @@ export const useContextMenu = (
   };
 
   /**
-   * Closes the menu when the context menu bus emits an event.
-   * Prevents focus restore to avoid triggering focus-outside handlers
-   * on the newly opened menu.
+   * An unmounted menu has nothing to wait for.
    */
-  useEffect(() => {
-    const unsubscribe = contextMenuBus.subscribe(({ id: openedId }) => {
-      if (openedId !== id) {
-        closeMenuImmediately({
-          preventFocusRestore: true,
-          skipAnimationFlag: true,
-        });
-      }
-    });
-
-    return unsubscribe;
-  }, [id]);
-
-  /**
-   * When another menu's aiming stops and cursor is hovering this menu's
-   * trigger/content, retry opening this menu.
-   */
-  useEffect(() => {
-    if (mode !== ContextMenuMode.HOVER) {
-      return;
-    }
-
-    const unsubscribe = contextMenuBus.subscribeAimingChange((aiming) => {
-      if (!aiming && isHoveredRef.current) {
-        handleContentEnterRef.current();
-      }
-    });
-
-    return unsubscribe;
-  }, [mode]);
+  useEffect(() => cancelWait, []);
 
   /**
    * Handles the hover close delay.

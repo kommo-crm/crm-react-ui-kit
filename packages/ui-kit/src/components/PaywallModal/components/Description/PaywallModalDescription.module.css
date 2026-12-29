@@ -1,0 +1,9 @@
+.description {
+  margin-top: var(--crm-ui-kit-paywall-modal-description-spacing);
+  font-weight: var(--crm-ui-kit-paywall-modal-description-font-weight);
+  font-size: var(--crm-ui-kit-paywall-modal-description-font-size);
+  font-family: var(--crm-ui-kit-paywall-modal-description-font);
+  line-height: var(--crm-ui-kit-paywall-modal-description-line-height);
+  color: var(--crm-ui-kit-paywall-modal-description-color);
+  text-align: var(--crm-ui-kit-paywall-modal-description-text-align);
+}

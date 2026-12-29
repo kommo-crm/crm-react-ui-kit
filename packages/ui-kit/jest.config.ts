@@ -15,8 +15,13 @@ const config: Config.InitialOptions = {
   testPathIgnorePatterns: ['<rootDir>/src/.*\\.e2e\\.test\\.(ts|tsx)$'],
   transformIgnorePatterns: ['<rootDir>/node_modules/!(nanoid)'],
   moduleNameMapper: {
+    /**
+     * The sources of `page-layers` import each other with `.js`.
+     */
+    '^(\\.{1,2}/.*)\\.js$': '$1',
     '^@ui-kit/(.*)$': '<rootDir>/src/$1',
     '^@ui-kit$': '<rootDir>/src/index.ts',
+    '^@kommo-crm/page-layers/(.*)$': '<rootDir>/../page-layers/src/$1',
     '^@storybook-utils/(.*)$': '<rootDir>/../storybook/storybook/$1',
   },
 };

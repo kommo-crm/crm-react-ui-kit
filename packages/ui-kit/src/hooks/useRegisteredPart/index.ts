@@ -1,0 +1,1 @@
+export { useRegisteredPart } from './useRegisteredPart';

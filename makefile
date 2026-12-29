@@ -6,6 +6,15 @@ minor:
 	$(MAKE) -C packages/ui-kit publish-minor
 	$(MAKE) -C packages/storybook deploy
 
+page-layers:
+	$(MAKE) -C packages/page-layers publish
+
+page-layers-patch:
+	$(MAKE) -C packages/page-layers publish-patch
+
+page-layers-minor:
+	$(MAKE) -C packages/page-layers publish-minor
+
 storybook:
 	$(MAKE) -C packages/storybook deploy
 

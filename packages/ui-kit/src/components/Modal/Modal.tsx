@@ -1,0 +1,52 @@
+import React, { useState } from 'react';
+
+import { BaseModal } from '@ui-kit/components/BaseModal';
+
+import { createPartAlias } from '@ui-kit/lib/react';
+
+import { type ModalRootProps } from './Modal.props';
+import { DISPLAY_NAME, ModalProvider } from './Modal.context';
+
+import { Content } from './components/Content';
+import { Description } from './components/Description';
+import { Dialog } from './components/Dialog';
+import { Footer } from './components/Footer';
+import { FooterActions } from './components/FooterActions';
+import { Header } from './components/Header';
+import { HeaderActions } from './components/HeaderActions';
+import { HeaderTitle } from './components/HeaderTitle';
+import { CloseCrossButton } from './components/CloseCrossButton';
+import { Subheading } from './components/Subheading';
+
+const Root = (props: ModalRootProps) => {
+  const [hasCloseCrossButton, setHasCloseCrossButton] = useState<boolean>();
+  const [hasHeaderActions, setHasHeaderActions] = useState<boolean>();
+
+  return (
+    <ModalProvider
+      hasCloseCrossButton={hasCloseCrossButton}
+      hasHeaderActions={hasHeaderActions}
+      setHasCloseCrossButton={setHasCloseCrossButton}
+      setHasHeaderActions={setHasHeaderActions}
+    >
+      <BaseModal.Root {...props} />
+    </ModalProvider>
+  );
+};
+
+Root.displayName = `${DISPLAY_NAME}.Root`;
+
+export const Modal = {
+  Root,
+  Dialog,
+  Header,
+  HeaderTitle,
+  HeaderActions,
+  CloseCrossButton,
+  Subheading,
+  Description,
+  Content,
+  Footer,
+  FooterActions,
+  Close: createPartAlias(BaseModal.Close, `${DISPLAY_NAME}.Close`),
+};

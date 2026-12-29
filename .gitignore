@@ -79,6 +79,7 @@ e2e-results.json
 __diff_output__
 e2e-result.json
 packages/ui-kit/LICENCE
+packages/page-layers/LICENCE
 
 # turborepo build output
 .turbo

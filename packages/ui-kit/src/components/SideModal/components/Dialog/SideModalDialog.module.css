@@ -1,0 +1,108 @@
+@keyframes side-modal-overlay-show {
+  from {
+    background-color: var(
+      --crm-ui-kit-side-modal-dialog-overlay-closed-background-color
+    );
+  }
+}
+
+@keyframes side-modal-overlay-hide {
+  to {
+    background-color: var(
+      --crm-ui-kit-side-modal-dialog-overlay-closed-background-color
+    );
+  }
+}
+
+@keyframes side-modal-panel-show {
+  from {
+    transform: var(--crm-ui-kit-side-modal-dialog-closed-transform);
+  }
+}
+
+@keyframes side-modal-panel-hide {
+  to {
+    transform: var(--crm-ui-kit-side-modal-dialog-closed-transform);
+  }
+}
+
+.overlay {
+  position: var(--crm-ui-kit-side-modal-dialog-overlay-position);
+  top: var(--crm-ui-kit-side-modal-dialog-overlay-top);
+  right: var(--crm-ui-kit-side-modal-dialog-overlay-right);
+  bottom: var(--crm-ui-kit-side-modal-dialog-overlay-bottom);
+  left: var(--crm-ui-kit-side-modal-dialog-overlay-left);
+  z-index: var(--crm-ui-kit-side-modal-dialog-z-index);
+  display: var(--crm-ui-kit-side-modal-dialog-overlay-display);
+  overflow: var(--crm-ui-kit-side-modal-dialog-overlay-overflow);
+  background: var(--crm-ui-kit-side-modal-dialog-overlay-background);
+  animation: side-modal-overlay-show
+    var(--crm-ui-kit-side-modal-dialog-overlay-animation-duration)
+    var(--crm-ui-kit-side-modal-dialog-overlay-animation-timing-function);
+}
+
+/*
+ * `clip` can't be scrolled at all. With `hidden` a field with `autoFocus` scrolls
+ * the overlay to the panel that is still outside of the screen.
+ */
+@supports (overflow: clip) {
+  .overlay {
+    overflow: var(--crm-ui-kit-side-modal-dialog-overlay-clipped-overflow);
+  }
+}
+
+.overlay[data-state='closed'] {
+  animation: side-modal-overlay-hide
+    var(--crm-ui-kit-side-modal-dialog-overlay-animation-duration)
+    var(--crm-ui-kit-side-modal-dialog-overlay-animation-timing-function)
+    var(--crm-ui-kit-side-modal-dialog-overlay-closed-animation-fill-mode);
+}
+
+.panel {
+  position: var(--crm-ui-kit-side-modal-dialog-position);
+  display: var(--crm-ui-kit-side-modal-dialog-display);
+  flex-direction: var(--crm-ui-kit-side-modal-dialog-flex-direction);
+  box-sizing: var(--crm-ui-kit-side-modal-dialog-box-sizing);
+  width: var(--crm-ui-kit-side-modal-dialog-width);
+  min-width: var(--crm-ui-kit-side-modal-dialog-min-width);
+  max-width: var(--crm-ui-kit-side-modal-dialog-max-width);
+  margin: var(--crm-ui-kit-side-modal-dialog-margin);
+  color: var(--crm-ui-kit-side-modal-dialog-color);
+  background: var(--crm-ui-kit-side-modal-dialog-background);
+  border-color: var(--crm-ui-kit-side-modal-dialog-border-color);
+  border-style: var(--crm-ui-kit-side-modal-dialog-border-style);
+  border-width: var(--crm-ui-kit-side-modal-dialog-border-width);
+  border-radius: var(--crm-ui-kit-side-modal-dialog-border-radius);
+  box-shadow: var(--crm-ui-kit-side-modal-dialog-box-shadow);
+  outline: var(--crm-ui-kit-side-modal-dialog-outline);
+  overflow-wrap: var(--crm-ui-kit-side-modal-dialog-overflow-wrap);
+  animation: side-modal-panel-show
+    var(--crm-ui-kit-side-modal-dialog-animation-duration)
+    var(--crm-ui-kit-side-modal-dialog-animation-timing-function);
+}
+
+.panel[data-state='closed'] {
+  animation: side-modal-panel-hide
+    var(--crm-ui-kit-side-modal-dialog-animation-duration)
+    var(--crm-ui-kit-side-modal-dialog-animation-timing-function)
+    var(--crm-ui-kit-side-modal-dialog-closed-animation-fill-mode);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: var(--crm-ui-kit-side-modal-dialog-reduced-motion-animation);
+  }
+
+  .panel[data-state='closed'] {
+    visibility: var(
+      --crm-ui-kit-side-modal-dialog-reduced-motion-closed-visibility
+    );
+    animation: var(--crm-ui-kit-side-modal-dialog-reduced-motion-animation);
+  }
+}
+
+.panel_with_close_cross_button {
+  max-width: var(
+    --crm-ui-kit-side-modal-dialog-with-close-cross-button-max-width
+  );
+}

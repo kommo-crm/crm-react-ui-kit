@@ -1,0 +1,106 @@
+import { Title, Meta } from '@storybook/blocks';
+import * as PaywallModalStories from './PaywallModal.stories';
+import { ThemeVisualization } from '@storybook-utils/components';
+import {
+  PaywallModalDialogSmallTheme,
+  PaywallModalDialogLargeTheme,
+  PaywallModalRibbonTheme,
+  PaywallModalHeaderTheme,
+  PaywallModalHeaderTitleTheme,
+  PaywallModalDescriptionTheme,
+  PaywallModalContentTheme,
+  PaywallModalAsideContentTheme,
+  PaywallModalFooterTheme,
+  PaywallModalFooterActionsTheme,
+} from '..';
+import { i18n } from '@i18n';
+
+<Meta title="Modals/PaywallModal/Themes" of={PaywallModalStories} />
+
+<Title>{i18n.t('Themes')}</Title>
+
+## PaywallModalDialogSmallTheme
+
+```jsx
+import { PaywallModalDialogSmallTheme } from '@kommo-crm/crm-react-ui-kit/PaywallModal';
+```
+
+<ThemeVisualization
+  theme={PaywallModalDialogSmallTheme}
+  of={PaywallModalStories.PaywallModalDialogSmall}
+/>
+
+## PaywallModalDialogLargeTheme
+
+```jsx
+import { PaywallModalDialogLargeTheme } from '@kommo-crm/crm-react-ui-kit/PaywallModal';
+```
+
+<ThemeVisualization
+  theme={PaywallModalDialogLargeTheme}
+  of={PaywallModalStories.PaywallModalDialogLarge}
+/>
+
+## PaywallModalRibbonTheme
+
+```jsx
+import { PaywallModalRibbonTheme } from '@kommo-crm/crm-react-ui-kit/PaywallModal';
+```
+
+<ThemeVisualization theme={PaywallModalRibbonTheme} />
+
+## PaywallModalHeaderTheme
+
+```jsx
+import { PaywallModalHeaderTheme } from '@kommo-crm/crm-react-ui-kit/PaywallModal';
+```
+
+<ThemeVisualization theme={PaywallModalHeaderTheme} />
+
+## PaywallModalHeaderTitleTheme
+
+```jsx
+import { PaywallModalHeaderTitleTheme } from '@kommo-crm/crm-react-ui-kit/PaywallModal';
+```
+
+<ThemeVisualization theme={PaywallModalHeaderTitleTheme} />
+
+## PaywallModalDescriptionTheme
+
+```jsx
+import { PaywallModalDescriptionTheme } from '@kommo-crm/crm-react-ui-kit/PaywallModal';
+```
+
+<ThemeVisualization theme={PaywallModalDescriptionTheme} />
+
+## PaywallModalContentTheme
+
+```jsx
+import { PaywallModalContentTheme } from '@kommo-crm/crm-react-ui-kit/PaywallModal';
+```
+
+<ThemeVisualization theme={PaywallModalContentTheme} />
+
+## PaywallModalAsideContentTheme
+
+```jsx
+import { PaywallModalAsideContentTheme } from '@kommo-crm/crm-react-ui-kit/PaywallModal';
+```
+
+<ThemeVisualization theme={PaywallModalAsideContentTheme} />
+
+## PaywallModalFooterTheme
+
+```jsx
+import { PaywallModalFooterTheme } from '@kommo-crm/crm-react-ui-kit/PaywallModal';
+```
+
+<ThemeVisualization theme={PaywallModalFooterTheme} />
+
+## PaywallModalFooterActionsTheme
+
+```jsx
+import { PaywallModalFooterActionsTheme } from '@kommo-crm/crm-react-ui-kit/PaywallModal';
+```
+
+<ThemeVisualization theme={PaywallModalFooterActionsTheme} />

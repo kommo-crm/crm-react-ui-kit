@@ -1,0 +1,13 @@
+.description {
+  margin-top: var(--crm-ui-kit-modal-description-spacing);
+  font-weight: var(--crm-ui-kit-modal-description-font-weight);
+  font-size: var(--crm-ui-kit-modal-description-font-size);
+  font-family: var(--crm-ui-kit-modal-description-font);
+  line-height: var(--crm-ui-kit-modal-description-line-height);
+  color: var(--crm-ui-kit-modal-description-color);
+  text-align: var(--crm-ui-kit-modal-description-text-align);
+}
+
+.description:first-child {
+  margin-top: var(--crm-ui-kit-modal-description-first-child-spacing);
+}

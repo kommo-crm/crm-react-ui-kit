@@ -22,6 +22,12 @@ Run from the monorepo root or from this package directory:
 | `yarn test:e2e`                  | Run Playwright screenshot tests (requires Docker) |
 | `yarn test:e2e:update-snapshots` | Regenerate screenshots                            |
 
+`build` and `lint` use the build of [`@kommo-crm/page-layers`](../page-layers). From the monorepo root it is built automatically. From this directory build it first and after every change in it:
+
+```sh
+yarn workspace @kommo-crm/page-layers build
+```
+
 ## Testing
 
 **Unit tests:**

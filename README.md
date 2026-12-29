@@ -7,6 +7,7 @@ Monorepo for Kommo CRM React UI Kit — a collection of ready-to-use React compo
 | Package                                            | Description                 |
 | -------------------------------------------------- | --------------------------- |
 | [`@kommo-crm/crm-react-ui-kit`](./packages/ui-kit) | Component library           |
+| [`@kommo-crm/page-layers`](./packages/page-layers) | Layers, focus and scrolling |
 | [`@kommo-crm/storybook`](./packages/storybook)     | Storybook documentation app |
 
 ## Requirements

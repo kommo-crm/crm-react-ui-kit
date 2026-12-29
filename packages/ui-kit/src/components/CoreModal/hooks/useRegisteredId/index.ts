@@ -1,0 +1,1 @@
+export { useRegisteredId } from './useRegisteredId';

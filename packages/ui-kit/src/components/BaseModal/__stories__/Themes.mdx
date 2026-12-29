@@ -1,0 +1,27 @@
+import { Title, Meta, Canvas } from '@storybook/blocks';
+import * as BaseModalStories from './BaseModal.stories';
+import { ThemeVisualization } from '@storybook-utils/components';
+import { BaseModalDialogTheme, BaseModalCloseCrossButtonTheme } from '..';
+import { i18n } from '@i18n';
+
+<Meta title="Modals/BaseModal/Themes" of={BaseModalStories} />
+
+<Title>{i18n.t('Themes')}</Title>
+
+<Canvas of={BaseModalStories.Default} />
+
+## BaseModalDialogTheme
+
+```jsx
+import { BaseModalDialogTheme } from '@kommo-crm/crm-react-ui-kit/BaseModal';
+```
+
+<ThemeVisualization theme={BaseModalDialogTheme} />
+
+## BaseModalCloseCrossButtonTheme
+
+```jsx
+import { BaseModalCloseCrossButtonTheme } from '@kommo-crm/crm-react-ui-kit/BaseModal';
+```
+
+<ThemeVisualization theme={BaseModalCloseCrossButtonTheme} />

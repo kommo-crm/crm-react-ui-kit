@@ -1,0 +1,1 @@
+export { useIsTopWindow } from './useIsTopWindow';
