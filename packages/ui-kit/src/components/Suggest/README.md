@@ -10,6 +10,8 @@ A text field with a list of suggestions. The user types, the list shows the opti
 - [Component API](#component-api)
 - [Text That Is Not Selected](#text-that-is-not-selected)
 - [Search](#search)
+- [Loading in Portions](#loading-in-portions)
+- [Opening the List](#opening-the-list)
 - [Groups of Options](#groups-of-options)
 - [Creating an Option](#creating-an-option)
 - [Controlled and Uncontrolled Modes](#controlled-and-uncontrolled-modes)
@@ -20,12 +22,14 @@ A text field with a list of suggestions. The user types, the list shows the opti
 
 ## Overview
 
-- `Suggest` — the root that stores the value and the text; it renders no element
-- `Suggest.Input` — the field with a border, the `Input` of the kit
-- `Suggest.InlineInput` — the field without a border, the `InlineInput` of the kit
+- `Suggest` — the root that stores the value and the opening; it renders no element
+- `Suggest.Field` — the element around one field: it stores the text, searches and connects the field to the list
+- `Suggest.Input`, `Suggest.InlineInput`, `Suggest.TextArea` — the fields of the kit with a spinner
 - `Suggest.List` — the panel with the options, as wide as the field
-- `Suggest.Group` — options under a title
+- `Suggest.Group` — options with a common name
+- `Suggest.GroupTitle` — the title of a group, which stays in view
 - `Suggest.Item` — an option
+- `Suggest.LoadingMore` — the row after the options while the next portion loads
 - `Suggest.Empty` — the row shown when no option matches
 - `Suggest.Error` — the row shown when the options fail to load
 
@@ -59,7 +63,9 @@ function CompanyField() {
 
   return (
     <Suggest theme={SuggestPrimaryTheme} value={company} onChange={setCompany}>
-      <Suggest.Input theme={InputLightTheme} aria-label="Company" />
+      <Suggest.Field>
+        <Suggest.Input theme={InputLightTheme} aria-label="Company" />
+      </Suggest.Field>
       <Suggest.List>
         {companies.map((item) => (
           <Suggest.Item key={item.value} item={item} />
@@ -75,51 +81,90 @@ function CompanyField() {
 
 ### [Suggest](./Suggest.tsx)
 
-| Prop                    | Type                                  | Default           | Description                                                                                                                                |
-| ----------------------- | ------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `theme`                 | `SuggestThemeType`                    | —                 | **Required.** Theme of the list and of the completion. The field has a theme of its own                                                    |
-| `value`                 | `SuggestItem \| null`                 | —                 | Selected option in controlled mode                                                                                                         |
-| `defaultValue`          | `SuggestItem \| null`                 | `null`            | Initially selected option in uncontrolled mode                                                                                             |
-| `onChange`              | `(item: SuggestItem \| null) => void` | —                 | Called with the selected option, and with `null` when the user edits the text of a selected option and leaves                              |
-| `inputValue`            | `string`                              | —                 | Text of the field in controlled mode                                                                                                       |
-| `defaultInputValue`     | `string`                              | text of the value | Initial text in uncontrolled mode                                                                                                          |
-| `onInputValueChange`    | `(text: string) => void`              | —                 | Called when `Suggest` changes the text: typing, selecting, Escape, a refused `null`. Not called for a new `value`                          |
-| `filter`                | `SuggestFilter \| null`               | search by words   | Check of the options for a query; `null` shows them as they are. Required together with `onSearch`                                         |
-| `onSearch`              | `(query: string) => void`             | —                 | Called with the trimmed query                                                                                                              |
-| `searchDelay`           | `number`                              | —                 | Pause before `onSearch`, in milliseconds. With `filter={null}` the field shows a spinner during it                                         |
-| `minQueryLength`        | `number`                              | `0`               | Number of characters from which the list opens                                                                                             |
-| `isLoading`             | `boolean`                             | `false`           | Shows a spinner in the field; the list opens when the options are loaded. With `filter={null}` the spinner also shows during `searchDelay` |
-| `isAutocompleteEnabled` | `boolean`                             | `false`           | Completes the query with the rest of the highlighted option                                                                                |
-| `isHighlightEnabled`    | `boolean`                             | `false`           | Marks the part of an option that matches the query                                                                                         |
+| Prop            | Type                                  | Default | Description                                                                                                   |
+| --------------- | ------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------- |
+| `theme`         | `SuggestThemeType`                    | —       | **Required.** Theme of the list and of the completion. The field has a theme of its own                       |
+| `value`         | `SuggestItem \| null`                 | —       | Selected option in controlled mode                                                                            |
+| `defaultValue`  | `SuggestItem \| null`                 | `null`  | Initially selected option in uncontrolled mode                                                                |
+| `onChange`      | `(item: SuggestItem \| null) => void` | —       | Called with the selected option, and with `null` when the user edits the text of a selected option and leaves |
+| `isOpen`        | `boolean`                             | —       | Whether the list is open, in controlled mode. It does not move the focus to the field                         |
+| `isDefaultOpen` | `boolean`                             | `false` | Whether the list is open on the first render, in uncontrolled mode                                            |
+| `onOpenChange`  | `(isOpen: boolean) => void`           | —       | Called when the list opens or closes by itself                                                                |
+| `isLoading`     | `boolean`                             | `false` | The options are loading: the fields of the kit show a spinner, the list opens with the answer                 |
 
 `SuggestItem` has a unique `value`, an `option` and an optional `title`. `title` is the text in the field and in the native tooltip; it is required when `option` is an element.
 
-### [Suggest.Input](./components/Field/SuggestInput.tsx) and [Suggest.InlineInput](./components/Field/SuggestInlineInput.tsx)
+### [Suggest.Field](./components/Field/SuggestField.tsx)
 
-Take the props of `Input` and `InlineInput`, `theme` included, without the ones that `Suggest` sets itself: `value`, `defaultValue`, `onChange`, `isPlaceholderVisibleOnFocus`, `role`, `aria-expanded`, `aria-controls`, `aria-activedescendant` and `aria-autocomplete`. The handlers of the consumer run before the built-in ones, and `event.preventDefault()` cancels the built-in one. While the spinner is shown, it takes the place of `after`.
+| Prop                    | Type                      | Default                     | Description                                                                                                                    |
+| ----------------------- | ------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `children`              | `ReactElement`            | —                           | **Required.** One field                                                                                                        |
+| `value`                 | `string`                  | —                           | Text of the field in controlled mode                                                                                           |
+| `defaultValue`          | `string`                  | text of the selected option | Initial text in uncontrolled mode                                                                                              |
+| `onChange`              | `(text: string) => void`  | —                           | Called when `Suggest` changes the text: typing, selecting, Escape, a refused `null`. Not called for a new `value` of `Suggest` |
+| `filter`                | `SuggestFilter \| null`   | search by words             | Check of the options for a query; `null` shows them as they are. Required together with `onSearch`                             |
+| `onSearch`              | `(query: string) => void` | —                           | Called with the trimmed query                                                                                                  |
+| `searchDelay`           | `number`                  | —                           | Pause before `onSearch`, in milliseconds                                                                                       |
+| `minQueryLength`        | `number`                  | `0`                         | Number of characters from which the search starts                                                                              |
+| `isAutocompleteEnabled` | `boolean`                 | `false`                     | Completes the query with the rest of the highlighted option, in a single-line field                                            |
+
+`ref`, `className` and the rest of the props go to the `div` around the field, which is as wide as its parent.
+
+### [Suggest.Input](./components/Input/SuggestInput.tsx), [Suggest.InlineInput](./components/InlineInput/SuggestInlineInput.tsx) and [Suggest.TextArea](./components/TextArea/SuggestTextArea.tsx)
+
+Take the props of `Input`, `InlineInput` and `TextArea`, `theme` included, without the text, the role and the ARIA attributes that `Suggest.Field` sets. `isPlaceholderVisibleOnFocus` is `true` by default.
+
+While the options load, a spinner takes the place of `after`. `Suggest.TextArea` shows it in the top right corner, and its place is always free of the text.
+
+### A Field of Your Own
+
+`Suggest.Field` takes an `input`, a `textarea` or a component that passes `ref`, `value`, `onChange` with the native event and the rest of the props to one of them:
+
+```tsx
+<Suggest.Field>
+  <input aria-label="Company" />
+</Suggest.Field>
+```
+
+- For the fields of the kit use `Suggest.Input`, `Suggest.InlineInput` and `Suggest.TextArea`. A plain `Input` works too, but it has no spinner, and the list stands under its native `input` and not under the frame.
+- The list is as wide as the `input` or the `textarea` itself.
+- The handlers of the field run before the ones of `Suggest`, and `event.preventDefault()` cancels the one of `Suggest`.
+- Set the text on `Suggest.Field`: `value`, `defaultValue`, `role` and the ARIA attributes of the list on the field itself would replace the ones of `Suggest`.
+- `disabled`, also from a `fieldset`, and `readOnly` keep the list closed. `Suggest` reads them from the element.
+- A component without `forwardRef` leaves the list closed. A `ref` on another element, a fragment and several elements throw an error.
 
 ### [Suggest.List](./components/List/SuggestList.tsx)
 
-| Prop           | Type                  | Default  | Description                                                   |
-| -------------- | --------------------- | -------- | ------------------------------------------------------------- |
-| `stickyTitles` | `'single' \| 'stack'` | `single` | Titles of the groups that stay in view while the list scrolls |
+| Prop                 | Type                  | Default  | Description                                                             |
+| -------------------- | --------------------- | -------- | ----------------------------------------------------------------------- |
+| `isHighlightEnabled` | `boolean`             | `false`  | Marks the part of an option that matches the query                      |
+| `onLoadMore`         | `() => void`          | —        | Called on scrolling to the end of the options, to load the next portion |
+| `stickyTitles`       | `'single' \| 'stack'` | `single` | Titles of the groups that stay in view while the list scrolls           |
 
 The list renders at the end of the page, below the field, or above it when there is no place below. The side is chosen once per opening. When there is no place on both sides, the page or the nearest scrolled parent scrolls to show the list, and the field stays in view.
 
-### [Suggest.Group](./components/Group/Group.tsx)
+### [Suggest.Group](./components/Group/SuggestGroup.tsx)
 
-| Prop              | Type     | Default            | Description                            |
-| ----------------- | -------- | ------------------ | -------------------------------------- |
-| `title`           | `string` | —                  | **Required.** Name of the group        |
-| `backgroundColor` | `string` | color of the theme | Background of the title, any CSS color |
+Holds `Suggest.GroupTitle` and the options. The rest of the props go to the `li`, `aria-label` and `aria-labelledby` — to the `ul` of the options. Give an `aria-label` to a group without a title.
 
-### [Suggest.Item](./components/Item/Item.tsx)
+### [Suggest.GroupTitle](./components/GroupTitle/SuggestGroupTitle.tsx)
+
+| Prop              | Type        | Default            | Description                                                                                                        |
+| ----------------- | ----------- | ------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `children`        | `ReactNode` | —                  | **Required.** Name of the group, one line. A string shows in full in the native tooltip; for elements pass `title` |
+| `backgroundColor` | `string`    | color of the theme | Background of the title, any CSS color                                                                             |
+
+### [Suggest.Item](./components/Item/SuggestItem.tsx)
 
 | Prop   | Type          | Default | Description                                |
 | ------ | ------------- | ------- | ------------------------------------------ |
 | `item` | `SuggestItem` | —       | **Required.** Value and text of the option |
 
 Takes the attributes of `li` without `id`, `role` and `aria-selected`. Keep the same `item` objects between renders, e.g. outside the component or with `useMemo`: an option with a new object renders again on each letter.
+
+### [Suggest.LoadingMore](./components/LoadingMore/SuggestLoadingMore.tsx)
+
+Row with the spinner of the kit, or with `children` in its place. It stands after the options wherever it is among the children of the list, and does not show without options.
 
 ### [Suggest.Empty](./components/Empty/Empty.tsx) and [Suggest.Error](./components/Error/Error.tsx)
 
@@ -131,7 +176,7 @@ The value changes only when an option is selected or the user leaves the field. 
 
 - The user edits the text of the selected option and leaves: `onChange(null)` is called once, the text stays.
 - Ignore that `null` to require a selection: the text of the selected option comes back.
-- Escape closes the list and brings the text of the selected option back, or clears the field when nothing is selected.
+- Escape in a single-line field closes the list and brings the text of the selected option back, or clears the field when nothing is selected. In a `textarea` it only closes the list: the text stays, and the edit goes on.
 
 ## Search
 
@@ -144,13 +189,16 @@ Options from a server:
   theme={SuggestPrimaryTheme}
   value={company}
   onChange={setCompany}
-  filter={null}
-  minQueryLength={3}
-  onSearch={loadCompanies}
-  searchDelay={700}
   isLoading={isLoading}
 >
-  <Suggest.Input theme={InputLightTheme} aria-label="Company" />
+  <Suggest.Field
+    filter={null}
+    minQueryLength={3}
+    onSearch={loadCompanies}
+    searchDelay={700}
+  >
+    <Suggest.Input theme={InputLightTheme} aria-label="Company" />
+  </Suggest.Field>
   <Suggest.List>
     {companies.map((item) => (
       <Suggest.Item key={item.value} item={item} />
@@ -173,12 +221,36 @@ Options from a server:
 - The arrows and Enter send a pending query at once. So does a query that becomes empty, unless `minQueryLength` is greater than 0.
 - `Link` needs an `href` to be reached with Tab. Call `event.preventDefault()` in its handler.
 
+## Loading in Portions
+
+```tsx
+<Suggest.List onLoadMore={hasNext ? loadNext : undefined}>
+  {companies.map((item) => (
+    <Suggest.Item key={item.value} item={item} />
+  ))}
+  {isNextLoading && <Suggest.LoadingMore />}
+</Suggest.List>
+```
+
+- `onLoadMore` is called once for each number of options, when the end of the list is in view. A list that fits without a scroll is at its end at once. A new query and a new opening start the count again.
+- It is not called while `Suggest.LoadingMore` or `Suggest.Error` is there, or the options of a query are loading. Use `isLoading` for the options of a new query only.
+- The scroll and the highlighted option stay in place, even when a portion adds options before them.
+- `Suggest.Error` hides all options. Show an error of the next portion in another way, e.g. in `Suggest.LoadingMore`.
+
+## Opening the List
+
+The list opens on focus, a click, typing and, in a single-line field, on the arrows. `isOpen` and `onOpenChange` control it.
+
+- With `isOpen` the list only asks: it stays as it is until the prop changes. The text and the value change anyway.
+- An open list is on the page only when the query has `minQueryLength` characters and there is something to show. `onOpenChange` is not called when such a list hides.
+
 ## Groups of Options
 
 ```tsx
 <Suggest.List stickyTitles="single">
   {groups.map(({ title, items }) => (
-    <Suggest.Group key={title} title={title}>
+    <Suggest.Group key={title}>
+      <Suggest.GroupTitle>{title}</Suggest.GroupTitle>
       {items.map((item) => (
         <Suggest.Item key={item.value} item={item} />
       ))}
@@ -188,12 +260,13 @@ Options from a server:
 ```
 
 - `single` keeps the title of the current group at the top. `stack` keeps all titles: the passed ones at the top, the next ones at the bottom. Use `single` for a list with many groups.
-- A click on a title scrolls the list to its group; `event.preventDefault()` in `onClick` of the group cancels it.
+- A click on a title scrolls the list to its group; `event.preventDefault()` in `onClick` of the title or the group cancels it.
+- Groups with and without a title can stand in one list. Only the titles that are there stay in view.
 - A group without a matching option is not rendered. The search does not look through the titles.
 
 ## Creating an Option
 
-Add a `Suggest.Item` at the end of the list with the typed text as its `title`, and recognize it by its `value` in `onChange`. Control both `value` and `inputValue`: the text stays in the field while the request goes, and the previous value does not.
+Add a `Suggest.Item` at the end of the list with the typed text as its `title`, and recognize it by its `value` in `onChange`. Control both `value` of `Suggest` and `value` of `Suggest.Field`: the text stays in the field while the request goes, and the previous value does not.
 
 ```tsx
 const handleChange = async (item: SuggestItem | null) => {
@@ -223,16 +296,16 @@ A field with `isDisabled` loses the focus. Return it with `focus()` through `ref
 
 ## Controlled and Uncontrolled Modes
 
-`value` and `inputValue` are controlled independently. The mode is chosen on mount.
+The value, the opening and the text of `Suggest.Field` are controlled independently. The mode of each one is chosen on mount.
 
-- A new `value` changes the text of the field, unless `inputValue` is controlled.
+- A new `value` changes the text of the field, unless the text is controlled.
 - `value` that becomes `null` clears the text. The `null` that answers `onChange(null)` leaves it.
-- Set the new `value` in `onChange` itself, not after a request. A `value` that stays the same after `onChange(null)` counts as a refusal and brings the text of the option back; a `null` that comes later clears the field. An option that you refuse leaves its text in the field: control `inputValue` to change it.
-- A clear button in `after` needs a controlled `inputValue`: during an edit `value` can be `null` already, and only the text is left to clear.
+- Set the new `value` in `onChange` itself, not after a request. A `value` that stays the same after `onChange(null)` counts as a refusal and brings the text of the option back; a `null` that comes later clears the field. An option that you refuse leaves its text in the field: control the text to change it.
+- A clear button in `after` needs a controlled text: during an edit `value` can be `null` already, and only the text is left to clear.
 
 ## Theming
 
-The theme class is applied to the list and to the completion. The theme object must be a stable reference: a module-level constant or a `useMemo` result.
+The theme class is applied to the list, the completion and `Suggest.TextArea`. The theme object must be a stable reference: a module-level constant or a `useMemo` result.
 
 ```tsx
 import {
@@ -248,39 +321,40 @@ const LowSuggestTheme: SuggestThemeType = {
 
 ### Tokens
 
-| Token                                                  | Default                                         | Applies to                                  |
-| ------------------------------------------------------ | ----------------------------------------------- | ------------------------------------------- |
-| `--crm-ui-kit-suggest-autocomplete-color`              | `var(--crm-ui-kit-palette-placeholder-primary)` | Completion in the field                     |
-| `--crm-ui-kit-suggest-list-spacing`                    | `2px`                                           | Spacing between the field and `List`        |
-| `--crm-ui-kit-suggest-list-max-height`                 | `298px`                                         | Scrolled part of `List`, without the border |
-| `--crm-ui-kit-suggest-list-border-width`               | `1px`                                           | `List`                                      |
-| `--crm-ui-kit-suggest-list-border-color`               | `var(--crm-ui-kit-palette-border-default)`      | `List`                                      |
-| `--crm-ui-kit-suggest-list-border-radius`              | `4px`                                           | `List`                                      |
-| `--crm-ui-kit-suggest-list-background-color`           | `var(--crm-ui-kit-palette-background-primary)`  | `List`                                      |
-| `--crm-ui-kit-suggest-list-box-shadow`                 | `0 14px 24px 1px rgba(0, 0, 0, 0.1)`            | `List`                                      |
-| `--crm-ui-kit-suggest-list-z-index`                    | `1000`                                          | `List`                                      |
-| `--crm-ui-kit-suggest-item-padding`                    | `8px 10px`                                      | `Item`                                      |
-| `--crm-ui-kit-suggest-item-font`                       | `PT Sans`                                       | `Item`, `Empty` and `Error`                 |
-| `--crm-ui-kit-suggest-item-font-size`                  | `var(--crm-ui-kit-base-font-size)`              | `Item`, `Empty` and `Error`                 |
-| `--crm-ui-kit-suggest-item-line-height`                | `20px`                                          | `Item`, `Empty` and `Error`                 |
-| `--crm-ui-kit-suggest-item-font-weight`                | `400`                                           | `Item`, `Empty` and `Error`                 |
-| `--crm-ui-kit-suggest-item-color`                      | `var(--crm-ui-kit-palette-text-primary)`        | `Item`, `Empty`                             |
-| `--crm-ui-kit-suggest-item-hover-background-color`     | `var(--crm-ui-kit-palette-background-default)`  | Highlighted `Item`                          |
-| `--crm-ui-kit-suggest-highlight-color`                 | `var(--crm-ui-kit-color-onyx)`                  | Text of a match in `Item`                   |
-| `--crm-ui-kit-suggest-highlight-background-color`      | `var(--crm-ui-kit-color-primrose)`              | Background of a match in `Item`             |
-| `--crm-ui-kit-suggest-group-title-height`              | `36px`                                          | Title of `Group`                            |
-| `--crm-ui-kit-suggest-group-title-padding`             | `0 10px`                                        | Title of `Group`                            |
-| `--crm-ui-kit-suggest-group-title-font`                | `PT Sans Caption`                               | Title of `Group`                            |
-| `--crm-ui-kit-suggest-group-title-font-size`           | `12px`                                          | Title of `Group`                            |
-| `--crm-ui-kit-suggest-group-title-line-height`         | `15px`                                          | Title of `Group`                            |
-| `--crm-ui-kit-suggest-group-title-font-weight`         | `700`                                           | Title of `Group`                            |
-| `--crm-ui-kit-suggest-group-title-letter-spacing`      | `1px`                                           | Title of `Group`                            |
-| `--crm-ui-kit-suggest-group-title-color`               | `var(--crm-ui-kit-color-onyx)`                  | Title of `Group`                            |
-| `--crm-ui-kit-suggest-group-title-background-color`    | `var(--crm-ui-kit-color-pale-cornflower-blue)`  | Title of `Group`                            |
-| `--crm-ui-kit-suggest-group-title-hover-overlay-color` | `var(--crm-ui-kit-color-platinum-translucent)`  | Layer over the title of `Group` on hover    |
-| `--crm-ui-kit-suggest-status-min-height`               | `36px`                                          | Minimum height of `Empty` and `Error`       |
-| `--crm-ui-kit-suggest-status-padding`                  | `0 10px`                                        | `Empty` and `Error`                         |
-| `--crm-ui-kit-suggest-status-error-color`              | `var(--crm-ui-kit-palette-select-error-color)`  | Text of `Error`                             |
+| Token                                                  | Default                                         | Applies to                                                     |
+| ------------------------------------------------------ | ----------------------------------------------- | -------------------------------------------------------------- |
+| `--crm-ui-kit-suggest-autocomplete-color`              | `var(--crm-ui-kit-palette-placeholder-primary)` | Completion in the field                                        |
+| `--crm-ui-kit-suggest-spinner-spacing`                 | `8px`                                           | Spacing between the text and the spinner in `Suggest.TextArea` |
+| `--crm-ui-kit-suggest-list-spacing`                    | `2px`                                           | Spacing between the field and `List`                           |
+| `--crm-ui-kit-suggest-list-max-height`                 | `298px`                                         | Scrolled part of `List`, without the border                    |
+| `--crm-ui-kit-suggest-list-border-width`               | `1px`                                           | `List`                                                         |
+| `--crm-ui-kit-suggest-list-border-color`               | `var(--crm-ui-kit-palette-border-default)`      | `List`                                                         |
+| `--crm-ui-kit-suggest-list-border-radius`              | `4px`                                           | `List`                                                         |
+| `--crm-ui-kit-suggest-list-background-color`           | `var(--crm-ui-kit-palette-background-primary)`  | `List`                                                         |
+| `--crm-ui-kit-suggest-list-box-shadow`                 | `0 14px 24px 1px rgba(0, 0, 0, 0.1)`            | `List`                                                         |
+| `--crm-ui-kit-suggest-list-z-index`                    | `1000`                                          | `List`                                                         |
+| `--crm-ui-kit-suggest-item-padding`                    | `8px 10px`                                      | `Item`                                                         |
+| `--crm-ui-kit-suggest-item-font`                       | `PT Sans`                                       | `Item`, `LoadingMore`, `Empty` and `Error`                     |
+| `--crm-ui-kit-suggest-item-font-size`                  | `var(--crm-ui-kit-base-font-size)`              | `Item`, `LoadingMore`, `Empty` and `Error`                     |
+| `--crm-ui-kit-suggest-item-line-height`                | `20px`                                          | `Item`, `LoadingMore`, `Empty` and `Error`                     |
+| `--crm-ui-kit-suggest-item-font-weight`                | `400`                                           | `Item`, `LoadingMore`, `Empty` and `Error`                     |
+| `--crm-ui-kit-suggest-item-color`                      | `var(--crm-ui-kit-palette-text-primary)`        | `Item`, `Empty`                                                |
+| `--crm-ui-kit-suggest-item-hover-background-color`     | `var(--crm-ui-kit-palette-background-default)`  | Highlighted `Item`                                             |
+| `--crm-ui-kit-suggest-highlight-color`                 | `var(--crm-ui-kit-color-onyx)`                  | Text of a match in `Item`                                      |
+| `--crm-ui-kit-suggest-highlight-background-color`      | `var(--crm-ui-kit-color-primrose)`              | Background of a match in `Item`                                |
+| `--crm-ui-kit-suggest-group-title-height`              | `36px`                                          | `GroupTitle`                                                   |
+| `--crm-ui-kit-suggest-group-title-padding`             | `0 10px`                                        | `GroupTitle`                                                   |
+| `--crm-ui-kit-suggest-group-title-font`                | `PT Sans Caption`                               | `GroupTitle`                                                   |
+| `--crm-ui-kit-suggest-group-title-font-size`           | `12px`                                          | `GroupTitle`                                                   |
+| `--crm-ui-kit-suggest-group-title-line-height`         | `15px`                                          | `GroupTitle`                                                   |
+| `--crm-ui-kit-suggest-group-title-font-weight`         | `700`                                           | `GroupTitle`                                                   |
+| `--crm-ui-kit-suggest-group-title-letter-spacing`      | `1px`                                           | `GroupTitle`                                                   |
+| `--crm-ui-kit-suggest-group-title-color`               | `var(--crm-ui-kit-color-onyx)`                  | `GroupTitle`                                                   |
+| `--crm-ui-kit-suggest-group-title-background-color`    | `var(--crm-ui-kit-color-pale-cornflower-blue)`  | `GroupTitle`                                                   |
+| `--crm-ui-kit-suggest-group-title-hover-overlay-color` | `var(--crm-ui-kit-color-platinum-translucent)`  | Layer over `GroupTitle` on hover                               |
+| `--crm-ui-kit-suggest-status-min-height`               | `36px`                                          | Minimum height of `LoadingMore`, `Empty` and `Error`           |
+| `--crm-ui-kit-suggest-status-padding`                  | `0 10px`                                        | `LoadingMore`, `Empty` and `Error`                             |
+| `--crm-ui-kit-suggest-status-error-color`              | `var(--crm-ui-kit-palette-select-error-color)`  | Text of `Error`                                                |
 
 ## Keyboard Navigation
 
@@ -289,10 +363,17 @@ const LowSuggestTheme: SuggestThemeType = {
 - **Escape**: Closes the list and calls `preventDefault()`; with a closed list is left to the page
 - **Tab**: Closes the list without a selection. In a row with a link moves the focus to the link; from the link Tab closes the list and goes on to the control after the field, Shift+Tab returns to the field
 
+In a `textarea` the arrows and Enter work with an open list that has options, and with the text otherwise:
+
+- **Shift+Enter** always breaks the line, Enter with Ctrl, Alt or Meta closes the list and is left to the page
+- A line break in a closed list does not open it, any other input does
+- A held Enter that has selected an option adds no lines
+
 ## Accessibility
 
-- The field has the `combobox` role with `aria-expanded`, `aria-controls` and `aria-activedescendant`. A list with a state row only is not expanded
-- The list has the `listbox` role and the name of the field, a group the `group` role named by its title, an option the `option` role
+- A single-line field has the `combobox` role with `aria-expanded`, `aria-controls` and `aria-activedescendant`. A list with a state row only is not expanded
+- A `textarea` stays a `textbox`: ARIA in HTML allows no other role on it. It has `aria-haspopup`, `aria-controls` and `aria-activedescendant`
+- The list has the `listbox` role and the name of the field, a group the `group` role named by its title or `aria-label`, an option the `option` role
 - `Suggest.Empty` has the `status` role, `Suggest.Error` the `alert` role
 - The completion is hidden from screen readers
 
