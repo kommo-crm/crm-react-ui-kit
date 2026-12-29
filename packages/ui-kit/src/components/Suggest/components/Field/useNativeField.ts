@@ -75,5 +75,14 @@ export const useNativeField = () => {
     return () => observer.disconnect();
   }, [native]);
 
-  return { ref, native, isEditable };
+  /**
+   * For the handlers: the consumer can turn the field on and focus it in one
+   * commit, before the render with the new `isEditable`.
+   */
+  const checkEditable = useCallback(
+    () => inputRef.current !== null && canEdit(inputRef.current),
+    [inputRef]
+  );
+
+  return { ref, native, isEditable, checkEditable };
 };

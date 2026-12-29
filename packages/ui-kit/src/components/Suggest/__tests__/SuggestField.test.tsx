@@ -4,6 +4,8 @@ import React, {
   type ComponentPropsWithoutRef,
   forwardRef,
   type ReactElement,
+  useEffect,
+  useRef,
   useState,
 } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
@@ -437,6 +439,98 @@ describe('Suggest.Field that cannot be changed', () => {
 
     update(<input aria-label="Company" disabled />);
     expect(blur).toHaveBeenCalled();
+  });
+
+  describe('and changes together with an action of the consumer', () => {
+    type Action = (field: HTMLInputElement) => void;
+
+    interface LockedProps {
+      isLocked: boolean;
+      kind: 'disabled' | 'readOnly' | 'fieldset';
+      action: Action;
+      onChange?: (item: SuggestItem | null) => void;
+    }
+
+    /**
+     * Runs the action in the effect of the render that locks or unlocks
+     * the field.
+     */
+    const Locked = ({ isLocked, kind, action, onChange }: LockedProps) => {
+      const fieldRef = useRef<HTMLInputElement>(null);
+      const wasLockedRef = useRef(isLocked);
+
+      useEffect(() => {
+        if (wasLockedRef.current !== isLocked && fieldRef.current) {
+          action(fieldRef.current);
+        }
+
+        wasLockedRef.current = isLocked;
+      }, [isLocked, action]);
+
+      return (
+        <fieldset disabled={kind === 'fieldset' && isLocked}>
+          <Suggest
+            theme={SuggestPrimaryTheme}
+            defaultValue={NORTHWIND}
+            onChange={onChange}
+          >
+            <Suggest.Field>
+              <Suggest.Input
+                ref={fieldRef}
+                theme={InputLightTheme}
+                aria-label="Company"
+                isDisabled={kind === 'disabled' && isLocked}
+                isReadonly={kind === 'readOnly' && isLocked}
+              />
+            </Suggest.Field>
+            <Suggest.List data-testid="panel">
+              {renderItems(ITEMS)}
+            </Suggest.List>
+          </Suggest>
+          <button type="button">Next</button>
+        </fieldset>
+      );
+    };
+
+    const focus: Action = (field) => field.focus();
+    const click: Action = (field) => field.click();
+    const leave: Action = () => screen.getByText('Next').focus();
+
+    it.each([
+      ['disabled', 'focus', focus],
+      ['disabled', 'click', click],
+      ['readOnly', 'focus', focus],
+      ['readOnly', 'click', click],
+      ['fieldset', 'focus', focus],
+    ] as const)(
+      'should open when it is no longer %s and gets a %s',
+      (kind, _, action) => {
+        const { rerender } = render(
+          <Locked isLocked kind={kind} action={action} />
+        );
+
+        rerender(<Locked isLocked={false} kind={kind} action={action} />);
+
+        expect(queryPanel()).toBeInTheDocument();
+      }
+    );
+
+    it('should not end the edit when it gets readOnly and loses the focus', () => {
+      const onChange = jest.fn();
+      const props = { kind: 'readOnly', action: leave, onChange } as const;
+      const { rerender } = render(<Locked isLocked={false} {...props} />);
+
+      act(() => getNative().focus());
+      fireEvent.change(getNative(), { target: { value: 'Nova' } });
+      expect(getOptions()).toEqual(['Nova Logistics']);
+
+      rerender(<Locked isLocked {...props} />);
+
+      expect(screen.getByText('Next')).toHaveFocus();
+      expect(getNative()).toHaveValue('Nova');
+      expect(queryPanel()).not.toBeInTheDocument();
+      expect(onChange).not.toHaveBeenCalled();
+    });
   });
 
   it('should follow the fieldset around it', async () => {

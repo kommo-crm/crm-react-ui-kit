@@ -33,9 +33,9 @@ interface FieldPropsOptions {
    */
   native: E | null;
   /**
-   * Flag, the user can edit the field.
+   * Reads from the element whether the user can edit the field.
    */
-  isEditable: boolean;
+  checkEditable: () => boolean;
   /**
    * Flag, the field is a `textarea`: the arrows and Enter belong to its text
    * while the list has no options to choose from.
@@ -59,7 +59,7 @@ type SlotProps = HTMLAttributes<HTMLElement> &
  * them.
  */
 export const useFieldProps = (options: FieldPropsOptions) => {
-  const { search, native, isEditable, isMultiline, isAutocompleteEnabled } =
+  const { search, native, checkEditable, isMultiline, isAutocompleteEnabled } =
     options;
 
   const {
@@ -108,7 +108,7 @@ export const useFieldProps = (options: FieldPropsOptions) => {
 
     if (
       !event.defaultPrevented &&
-      isEditable &&
+      checkEditable() &&
       !isWindowReturn &&
       !isFocusReturnRef.current
     ) {
@@ -125,7 +125,7 @@ export const useFieldProps = (options: FieldPropsOptions) => {
 
     if (
       !event.defaultPrevented &&
-      isEditable &&
+      checkEditable() &&
       !panelRef.current?.contains(event.relatedTarget)
     ) {
       leave();
@@ -133,7 +133,7 @@ export const useFieldProps = (options: FieldPropsOptions) => {
   };
 
   const handleClick = (event: MouseEvent<E>) => {
-    if (!event.defaultPrevented && isEditable) {
+    if (!event.defaultPrevented && checkEditable()) {
       open();
     }
   };
@@ -239,7 +239,7 @@ export const useFieldProps = (options: FieldPropsOptions) => {
   };
 
   const handleKeyDown = (event: KeyboardEvent<E>) => {
-    if (event.defaultPrevented || !isEditable || isComposingKey(event)) {
+    if (event.defaultPrevented || !checkEditable() || isComposingKey(event)) {
       return;
     }
 
