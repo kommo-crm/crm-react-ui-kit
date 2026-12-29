@@ -6,21 +6,27 @@ import '@testing-library/jest-dom';
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 import '@ui-kit/tests/unit/resizeObserver';
 
-import { ErrorModal, ErrorModalTheme } from '..';
+import {
+  ErrorModal,
+  ErrorModalCloseCrossButtonTheme,
+  ErrorModalDialogTheme,
+  ErrorModalFooterActionsTheme,
+  ErrorModalFooterTheme,
+  ErrorModalHeaderTheme,
+  ErrorModalHeaderTitleTheme,
+} from '..';
 
 const RootWrapper = ({ children }: { children: ReactNode }) => (
-  <ErrorModal.Root
-    theme={ErrorModalTheme}
-    isOpen
-    onOpenChange={() => undefined}
-  >
+  <ErrorModal.Root isOpen onOpenChange={() => undefined}>
     {children}
   </ErrorModal.Root>
 );
 
 const DialogWrapper = ({ children }: { children: ReactNode }) => (
   <RootWrapper>
-    <ErrorModal.Dialog>{children}</ErrorModal.Dialog>
+    <ErrorModal.Dialog theme={ErrorModalDialogTheme}>
+      {children}
+    </ErrorModal.Dialog>
   </RootWrapper>
 );
 
@@ -28,49 +34,51 @@ describe('ErrorModal', () => {
   itFollowsComponentContract({
     component: ErrorModal.Dialog,
     displayName: 'ErrorModal.Dialog',
-    props: {},
+    props: { theme: ErrorModalDialogTheme },
     wrapper: RootWrapper,
   });
 
   itFollowsComponentContract({
     component: ErrorModal.Header,
     displayName: 'ErrorModal.Header',
-    props: {},
+    props: { theme: ErrorModalHeaderTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: ErrorModal.HeaderTitle,
     displayName: 'ErrorModal.HeaderTitle',
-    props: {},
+    props: { theme: ErrorModalHeaderTitleTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: ErrorModal.CloseCrossButton,
     displayName: 'ErrorModal.CloseCrossButton',
-    props: { 'aria-label': 'Close' },
+    props: { 'theme': ErrorModalCloseCrossButtonTheme, 'aria-label': 'Close' },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: ErrorModal.Footer,
     displayName: 'ErrorModal.Footer',
-    props: {},
+    props: { theme: ErrorModalFooterTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: ErrorModal.FooterActions,
     displayName: 'ErrorModal.FooterActions',
-    props: {},
+    props: { theme: ErrorModalFooterActionsTheme },
     wrapper: DialogWrapper,
   });
 
   it('should be an alertdialog', () => {
     render(
       <DialogWrapper>
-        <ErrorModal.HeaderTitle>Title</ErrorModal.HeaderTitle>
+        <ErrorModal.HeaderTitle theme={ErrorModalHeaderTitleTheme}>
+          Title
+        </ErrorModal.HeaderTitle>
       </DialogWrapper>
     );
 
@@ -82,7 +90,7 @@ describe('ErrorModal', () => {
   it('should let the consumer change the role', () => {
     render(
       <RootWrapper>
-        <ErrorModal.Dialog role="dialog" />
+        <ErrorModal.Dialog theme={ErrorModalDialogTheme} role="dialog" />
       </RootWrapper>
     );
 
@@ -91,8 +99,8 @@ describe('ErrorModal', () => {
 
   it('should close itself with isDefaultOpen', async () => {
     render(
-      <ErrorModal.Root theme={ErrorModalTheme} isDefaultOpen>
-        <ErrorModal.Dialog aria-label="Window" />
+      <ErrorModal.Root isDefaultOpen>
+        <ErrorModal.Dialog theme={ErrorModalDialogTheme} aria-label="Window" />
       </ErrorModal.Root>
     );
 

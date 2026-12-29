@@ -5,7 +5,7 @@ import '@testing-library/jest-dom';
 import '@ui-kit/tests/unit/resizeObserver';
 
 import {
-  SuccessModalTheme,
+  SuccessModalDialogTheme,
   showSuccessModal,
   type ShowSuccessModalOptions,
 } from '..';
@@ -79,13 +79,16 @@ describe('showSuccessModal', () => {
     expect(onAction).toHaveBeenCalledTimes(1);
   });
 
-  it('should put its own theme on the modal', async () => {
+  it('should put its own theme on the dialog', async () => {
     const { modal } = show({
-      theme: { ...SuccessModalTheme, '--crm-ui-kit-modal-width': '777px' },
+      dialogTheme: {
+        ...SuccessModalDialogTheme,
+        '--crm-ui-kit-base-modal-dialog-width': '777px',
+      },
     });
 
     expect(getModal().closest('[data-crm-ui-kit-modal-overlay]')).toHaveStyle({
-      '--crm-ui-kit-modal-width': '777px',
+      '--crm-ui-kit-base-modal-dialog-width': '777px',
     });
 
     act(() => modal.close());

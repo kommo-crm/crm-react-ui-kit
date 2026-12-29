@@ -7,7 +7,7 @@ import { getLayers } from '@kommo-crm/page-layers/LayerStack';
 
 import '@ui-kit/tests/unit/resizeObserver';
 
-import { BaseModal, BaseModalTheme } from '..';
+import { BaseModal, BaseModalDialogTheme } from '..';
 
 interface WindowProps {
   isOpen: boolean;
@@ -15,12 +15,8 @@ interface WindowProps {
 }
 
 const Window = ({ isOpen, onOpenChange }: WindowProps) => (
-  <BaseModal.Root
-    theme={BaseModalTheme}
-    isOpen={isOpen}
-    onOpenChange={onOpenChange}
-  >
-    <BaseModal.Dialog aria-label="Window">
+  <BaseModal.Root isOpen={isOpen} onOpenChange={onOpenChange}>
+    <BaseModal.Dialog theme={BaseModalDialogTheme} aria-label="Window">
       <input aria-label="Name" />
     </BaseModal.Dialog>
   </BaseModal.Root>
@@ -59,7 +55,7 @@ const Page = ({
       <button onClick={() => handleOpenChange(true)}>Open</button>
 
       <BaseModal.Suspense
-        theme={BaseModalTheme}
+        theme={BaseModalDialogTheme}
         aria-label="Loading window"
         isOpen={isOpen}
         onOpenChange={handleOpenChange}

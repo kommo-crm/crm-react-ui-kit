@@ -1,2 +1,2 @@
-export { Dialog } from './Dialog';
+export { Dialog } from './CoreModalDialog';
 export { type CoreModalDialogProps } from './Dialog.props';

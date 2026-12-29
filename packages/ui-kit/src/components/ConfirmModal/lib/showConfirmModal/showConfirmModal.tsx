@@ -15,7 +15,15 @@ import {
 } from '@ui-kit/lib/react/openModal';
 
 import { ConfirmModal } from '../../ConfirmModal';
-import { ConfirmModalTheme } from '../../ConfirmModal.themes';
+import {
+  ConfirmModalCloseCrossButtonTheme,
+  ConfirmModalDescriptionTheme,
+  ConfirmModalDialogTheme,
+  ConfirmModalFooterActionsTheme,
+  ConfirmModalFooterTheme,
+  ConfirmModalHeaderTheme,
+  ConfirmModalHeaderTitleTheme,
+} from '../../ConfirmModal.themes';
 
 import { type ShowConfirmModalOptions } from './showConfirmModal.types';
 
@@ -31,7 +39,7 @@ const Host = (props: HostProps) => {
     cancelText,
     closeLabel,
     isDanger = false,
-    theme = ConfirmModalTheme,
+    dialogTheme = ConfirmModalDialogTheme,
     onAccept,
     onClose,
     onFail,
@@ -61,26 +69,27 @@ const Host = (props: HostProps) => {
   };
 
   return (
-    <ConfirmModal.Root
-      theme={theme}
-      isOpen={isOpen}
-      onOpenChange={handleOpenChange}
-    >
-      <ConfirmModal.Dialog ref={dialogRef}>
-        <ConfirmModal.Header>
-          <ConfirmModal.HeaderTitle>{title}</ConfirmModal.HeaderTitle>
+    <ConfirmModal.Root isOpen={isOpen} onOpenChange={handleOpenChange}>
+      <ConfirmModal.Dialog theme={dialogTheme} ref={dialogRef}>
+        <ConfirmModal.Header theme={ConfirmModalHeaderTheme}>
+          <ConfirmModal.HeaderTitle theme={ConfirmModalHeaderTitleTheme}>
+            {title}
+          </ConfirmModal.HeaderTitle>
           <ConfirmModal.CloseCrossButton
+            theme={ConfirmModalCloseCrossButtonTheme}
             aria-label={closeLabel}
             disabled={isAccepting}
           />
         </ConfirmModal.Header>
 
         {hasContent(description) ? (
-          <ConfirmModal.Description>{description}</ConfirmModal.Description>
+          <ConfirmModal.Description theme={ConfirmModalDescriptionTheme}>
+            {description}
+          </ConfirmModal.Description>
         ) : null}
 
-        <ConfirmModal.Footer>
-          <ConfirmModal.FooterActions>
+        <ConfirmModal.Footer theme={ConfirmModalFooterTheme}>
+          <ConfirmModal.FooterActions theme={ConfirmModalFooterActionsTheme}>
             <Button
               theme={isDanger ? ButtonDangerPrimaryTheme : ButtonPrimaryTheme}
               isLoading={isAccepting}

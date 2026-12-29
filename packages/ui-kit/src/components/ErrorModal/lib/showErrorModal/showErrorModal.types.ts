@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 
-import { type ModalThemeType } from '@ui-kit/components/Modal';
+import { type ErrorModalDialogThemeType } from '../../ErrorModal.themes';
 
 export interface ShowErrorModalOptions {
   /**
@@ -20,8 +20,8 @@ export interface ShowErrorModalOptions {
    */
   onAction?: () => void;
   /**
-   * Colours and sizes of the modal.
-   * @default ErrorModalTheme
+   * Theme of `Dialog`: the overlay and the window.
+   * @default ErrorModalDialogTheme
    */
-  theme?: ModalThemeType;
+  dialogTheme?: ErrorModalDialogThemeType;
 }

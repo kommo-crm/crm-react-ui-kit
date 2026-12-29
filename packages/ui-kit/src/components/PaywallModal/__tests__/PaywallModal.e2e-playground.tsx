@@ -15,8 +15,16 @@ import { ModalStage } from '@ui-kit/tests/e2e/ModalStage';
 
 import {
   PaywallModal,
-  PaywallModalLargeTheme,
-  PaywallModalSmallTheme,
+  PaywallModalAsideContentTheme,
+  PaywallModalContentTheme,
+  PaywallModalDescriptionTheme,
+  PaywallModalDialogLargeTheme,
+  PaywallModalDialogSmallTheme,
+  PaywallModalFooterActionsTheme,
+  PaywallModalFooterTheme,
+  PaywallModalHeaderTheme,
+  PaywallModalHeaderTitleTheme,
+  PaywallModalRibbonTheme,
 } from '..';
 
 export interface PaywallModalTestProps {
@@ -37,8 +45,8 @@ const FILL_STYLE = {
 };
 
 const Footer = () => (
-  <PaywallModal.Footer>
-    <PaywallModal.FooterActions>
+  <PaywallModal.Footer theme={PaywallModalFooterTheme}>
+    <PaywallModal.FooterActions theme={PaywallModalFooterActionsTheme}>
       <Button theme={ButtonPrimaryTheme}>Go to billing</Button>
       <PaywallModal.Close asChild>
         <Button theme={ButtonSecondaryTheme}>Close</Button>
@@ -57,21 +65,20 @@ export const PaywallModalSmallPlaygroundItem = ({
   >
     {({ title = 'short' }) => (
       <ModalStage>
-        <PaywallModal.Root
-          theme={PaywallModalSmallTheme}
-          isOpen
-          onOpenChange={() => undefined}
-        >
-          <PaywallModal.Dialog>
-            <PaywallModal.Ribbon label="Pro plan" />
+        <PaywallModal.Root isOpen onOpenChange={() => undefined}>
+          <PaywallModal.Dialog theme={PaywallModalDialogSmallTheme}>
+            <PaywallModal.Ribbon
+              theme={PaywallModalRibbonTheme}
+              label="Pro plan"
+            />
 
-            <PaywallModal.Header>
-              <PaywallModal.HeaderTitle>
+            <PaywallModal.Header theme={PaywallModalHeaderTheme}>
+              <PaywallModal.HeaderTitle theme={PaywallModalHeaderTitleTheme}>
                 {TITLES[title]}
               </PaywallModal.HeaderTitle>
             </PaywallModal.Header>
 
-            <PaywallModal.Description>
+            <PaywallModal.Description theme={PaywallModalDescriptionTheme}>
               You are using 2 of 2 available connections.
             </PaywallModal.Description>
 
@@ -93,29 +100,28 @@ export const PaywallModalLargePlaygroundItem = ({
   >
     {({ title = 'short' }) => (
       <ModalStage height={640}>
-        <PaywallModal.Root
-          theme={PaywallModalLargeTheme}
-          isOpen
-          onOpenChange={() => undefined}
-        >
-          <PaywallModal.Dialog>
-            <PaywallModal.Ribbon label="Pro plan" />
+        <PaywallModal.Root isOpen onOpenChange={() => undefined}>
+          <PaywallModal.Dialog theme={PaywallModalDialogLargeTheme}>
+            <PaywallModal.Ribbon
+              theme={PaywallModalRibbonTheme}
+              label="Pro plan"
+            />
 
-            <PaywallModal.Header>
-              <PaywallModal.HeaderTitle>
+            <PaywallModal.Header theme={PaywallModalHeaderTheme}>
+              <PaywallModal.HeaderTitle theme={PaywallModalHeaderTitleTheme}>
                 {TITLES[title]}
               </PaywallModal.HeaderTitle>
             </PaywallModal.Header>
 
-            <PaywallModal.Description>
+            <PaywallModal.Description theme={PaywallModalDescriptionTheme}>
               You are using 2 of 2 available connections.
             </PaywallModal.Description>
 
-            <PaywallModal.Content>
+            <PaywallModal.Content theme={PaywallModalContentTheme}>
               <div style={FILL_STYLE} />
             </PaywallModal.Content>
 
-            <PaywallModal.AsideContent>
+            <PaywallModal.AsideContent theme={PaywallModalAsideContentTheme}>
               <div style={FILL_STYLE} />
             </PaywallModal.AsideContent>
 

@@ -5,7 +5,7 @@ import '@testing-library/jest-dom';
 import '@ui-kit/tests/unit/resizeObserver';
 
 import {
-  ErrorModalTheme,
+  ErrorModalDialogTheme,
   showErrorModal,
   type ShowErrorModalOptions,
 } from '..';
@@ -69,13 +69,16 @@ describe('showErrorModal', () => {
     expect(onAction).toHaveBeenCalledTimes(1);
   });
 
-  it('should put its own theme on the modal', async () => {
+  it('should put its own theme on the dialog', async () => {
     const { modal } = show({
-      theme: { ...ErrorModalTheme, '--crm-ui-kit-modal-width': '777px' },
+      dialogTheme: {
+        ...ErrorModalDialogTheme,
+        '--crm-ui-kit-base-modal-dialog-width': '777px',
+      },
     });
 
     expect(getModal().closest('[data-crm-ui-kit-modal-overlay]')).toHaveStyle({
-      '--crm-ui-kit-modal-width': '777px',
+      '--crm-ui-kit-base-modal-dialog-width': '777px',
     });
 
     act(() => modal.close());

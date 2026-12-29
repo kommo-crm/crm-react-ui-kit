@@ -5,7 +5,14 @@ import { Button, ButtonNeutralTheme } from '@ui-kit/components/Button';
 import { openModal, type OpenedModal } from '@ui-kit/lib/react/openModal';
 
 import { ErrorModal } from '../../ErrorModal';
-import { ErrorModalTheme } from '../../ErrorModal.themes';
+import {
+  ErrorModalCloseCrossButtonTheme,
+  ErrorModalDialogTheme,
+  ErrorModalFooterTheme,
+} from '../../ErrorModal.themes';
+import { ErrorModalFooterActionsTheme } from '../../components/FooterActions';
+import { ErrorModalHeaderTheme } from '../../components/Header';
+import { ErrorModalHeaderTitleTheme } from '../../components/HeaderTitle';
 
 import { type ShowErrorModalOptions } from './showErrorModal.types';
 
@@ -17,7 +24,7 @@ export const showErrorModal = (options: ShowErrorModalOptions): OpenedModal => {
     title,
     closeLabel,
     actionText,
-    theme = ErrorModalTheme,
+    dialogTheme = ErrorModalDialogTheme,
     onAction,
   } = options;
 
@@ -28,20 +35,21 @@ export const showErrorModal = (options: ShowErrorModalOptions): OpenedModal => {
     };
 
     return (
-      <ErrorModal.Root
-        theme={theme}
-        isOpen={isOpen}
-        onOpenChange={() => onClose()}
-      >
-        <ErrorModal.Dialog ref={dialogRef}>
-          <ErrorModal.Header>
-            <ErrorModal.HeaderTitle>{title}</ErrorModal.HeaderTitle>
-            <ErrorModal.CloseCrossButton aria-label={closeLabel} />
+      <ErrorModal.Root isOpen={isOpen} onOpenChange={() => onClose()}>
+        <ErrorModal.Dialog theme={dialogTheme} ref={dialogRef}>
+          <ErrorModal.Header theme={ErrorModalHeaderTheme}>
+            <ErrorModal.HeaderTitle theme={ErrorModalHeaderTitleTheme}>
+              {title}
+            </ErrorModal.HeaderTitle>
+            <ErrorModal.CloseCrossButton
+              theme={ErrorModalCloseCrossButtonTheme}
+              aria-label={closeLabel}
+            />
           </ErrorModal.Header>
 
           {actionText ? (
-            <ErrorModal.Footer>
-              <ErrorModal.FooterActions>
+            <ErrorModal.Footer theme={ErrorModalFooterTheme}>
+              <ErrorModal.FooterActions theme={ErrorModalFooterActionsTheme}>
                 <Button theme={ButtonNeutralTheme} onClick={handleActionClick}>
                   {actionText}
                 </Button>

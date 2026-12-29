@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 
 import { BaseModal } from '@ui-kit/components/BaseModal';
-import { getContainerTheme } from '@ui-kit/components/BaseModal/lib';
 
 import { createPartAlias } from '@ui-kit/lib/react';
 
@@ -20,8 +19,6 @@ import { CloseCrossButton } from './components/CloseCrossButton';
 import { Subheading } from './components/Subheading';
 
 const Root = (props: ModalRootProps) => {
-  const { theme, children, ...rest } = props;
-
   const [hasCloseCrossButton, setHasCloseCrossButton] = useState<boolean>();
   const [hasHeaderActions, setHasHeaderActions] = useState<boolean>();
 
@@ -32,12 +29,7 @@ const Root = (props: ModalRootProps) => {
       setHasCloseCrossButton={setHasCloseCrossButton}
       setHasHeaderActions={setHasHeaderActions}
     >
-      <BaseModal.Root
-        {...rest}
-        theme={getContainerTheme(theme, '--crm-ui-kit-modal-')}
-      >
-        {children}
-      </BaseModal.Root>
+      <BaseModal.Root {...props} />
     </ModalProvider>
   );
 };

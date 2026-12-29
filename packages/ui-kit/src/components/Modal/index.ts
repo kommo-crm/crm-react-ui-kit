@@ -1,21 +1,57 @@
 export { Modal } from './Modal';
-export {
-  ModalLargeTheme,
-  ModalMediumTheme,
-  ModalSmallTheme,
-  type ModalThemeType,
-} from './Modal.themes';
 export { type ModalCloseProps, type ModalRootProps } from './Modal.props';
-export { type ModalContentProps } from './components/Content';
-export { type ModalDescriptionProps } from './components/Description';
-export { type ModalDialogProps } from './components/Dialog';
-export { type ModalFooterProps } from './components/Footer';
-export { type ModalFooterActionsProps } from './components/FooterActions';
-export { type ModalHeaderProps } from './components/Header';
-export { type ModalHeaderActionsProps } from './components/HeaderActions';
-export { type ModalHeaderTitleProps } from './components/HeaderTitle';
-export { type ModalCloseCrossButtonProps } from './components/CloseCrossButton';
-export { type ModalSubheadingProps } from './components/Subheading';
+export {
+  ModalDialogLargeTheme,
+  ModalDialogMediumTheme,
+  ModalDialogSmallTheme,
+  type ModalDialogProps,
+  type ModalDialogThemeType,
+} from './components/Dialog';
+export {
+  ModalContentTheme,
+  type ModalContentProps,
+  type ModalContentThemeType,
+} from './components/Content';
+export {
+  ModalDescriptionTheme,
+  type ModalDescriptionProps,
+  type ModalDescriptionThemeType,
+} from './components/Description';
+export {
+  ModalFooterTheme,
+  type ModalFooterProps,
+  type ModalFooterThemeType,
+} from './components/Footer';
+export {
+  ModalFooterActionsTheme,
+  type ModalFooterActionsProps,
+  type ModalFooterActionsThemeType,
+} from './components/FooterActions';
+export {
+  ModalHeaderTheme,
+  type ModalHeaderProps,
+  type ModalHeaderThemeType,
+} from './components/Header';
+export {
+  ModalHeaderActionsTheme,
+  type ModalHeaderActionsProps,
+  type ModalHeaderActionsThemeType,
+} from './components/HeaderActions';
+export {
+  ModalHeaderTitleTheme,
+  type ModalHeaderTitleProps,
+  type ModalHeaderTitleThemeType,
+} from './components/HeaderTitle';
+export {
+  ModalCloseCrossButtonTheme,
+  type ModalCloseCrossButtonProps,
+  type ModalCloseCrossButtonThemeType,
+} from './components/CloseCrossButton';
+export {
+  ModalSubheadingTheme,
+  type ModalSubheadingProps,
+  type ModalSubheadingThemeType,
+} from './components/Subheading';
 export {
   type ModalChangeDetails,
   type ModalChangeReason,

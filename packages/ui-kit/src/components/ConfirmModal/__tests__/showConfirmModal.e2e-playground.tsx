@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-import { Modal, ModalSmallTheme } from '@ui-kit/components/Modal';
+import { Modal, ModalDialogSmallTheme } from '@ui-kit/components/Modal';
 
 import '@ui-kit/stylesheets/theme.css';
 
@@ -27,12 +27,8 @@ export const ShowConfirmModalPlayground = () => {
     <>
       <button onClick={() => setIsOpen(true)}>Open form</button>
 
-      <Modal.Root
-        theme={ModalSmallTheme}
-        isOpen={isOpen}
-        onOpenChange={handleOpenChange}
-      >
-        <Modal.Dialog aria-label="Form">
+      <Modal.Root isOpen={isOpen} onOpenChange={handleOpenChange}>
+        <Modal.Dialog theme={ModalDialogSmallTheme} aria-label="Form">
           <button onClick={handleClick}>Ask</button>
         </Modal.Dialog>
       </Modal.Root>

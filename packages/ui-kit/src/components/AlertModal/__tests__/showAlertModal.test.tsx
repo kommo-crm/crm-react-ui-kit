@@ -5,7 +5,7 @@ import '@testing-library/jest-dom';
 import '@ui-kit/tests/unit/resizeObserver';
 
 import {
-  AlertModalTheme,
+  AlertModalDialogTheme,
   showAlertModal,
   type ShowAlertModalOptions,
 } from '..';
@@ -69,13 +69,16 @@ describe('showAlertModal', () => {
     expect(queryModal()).not.toBeInTheDocument();
   });
 
-  it('should put its own theme on the modal', async () => {
+  it('should put its own theme on the dialog', async () => {
     const { modal } = show({
-      theme: { ...AlertModalTheme, '--crm-ui-kit-modal-width': '777px' },
+      dialogTheme: {
+        ...AlertModalDialogTheme,
+        '--crm-ui-kit-base-modal-dialog-width': '777px',
+      },
     });
 
     expect(getModal().closest('[data-crm-ui-kit-modal-overlay]')).toHaveStyle({
-      '--crm-ui-kit-modal-width': '777px',
+      '--crm-ui-kit-base-modal-dialog-width': '777px',
     });
 
     act(() => modal.close());

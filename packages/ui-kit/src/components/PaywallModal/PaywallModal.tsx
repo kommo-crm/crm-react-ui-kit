@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 
 import { BaseModal } from '@ui-kit/components/BaseModal';
-import { getContainerTheme } from '@ui-kit/components/BaseModal/lib';
 
 import { createPartAlias } from '@ui-kit/lib/react';
 
@@ -19,8 +18,6 @@ import { HeaderTitle } from './components/HeaderTitle';
 import { Ribbon } from './components/Ribbon';
 
 const Root = (props: PaywallModalRootProps) => {
-  const { theme, children, ...rest } = props;
-
   const [hasAsideContent, setHasAsideContent] = useState<boolean>();
   const [hasRibbon, setHasRibbon] = useState<boolean>();
 
@@ -31,12 +28,7 @@ const Root = (props: PaywallModalRootProps) => {
       hasRibbon={hasRibbon}
       setHasRibbon={setHasRibbon}
     >
-      <BaseModal.Root
-        {...rest}
-        theme={getContainerTheme(theme, '--crm-ui-kit-paywall-modal-')}
-      >
-        {children}
-      </BaseModal.Root>
+      <BaseModal.Root {...props} />
     </PaywallModalProvider>
   );
 };

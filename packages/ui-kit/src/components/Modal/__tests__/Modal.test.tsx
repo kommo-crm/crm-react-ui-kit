@@ -6,17 +6,30 @@ import '@testing-library/jest-dom';
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 import '@ui-kit/tests/unit/resizeObserver';
 
-import { Modal, ModalSmallTheme } from '..';
+import {
+  Modal,
+  ModalCloseCrossButtonTheme,
+  ModalContentTheme,
+  ModalDescriptionTheme,
+  ModalDialogSmallTheme,
+  ModalFooterActionsTheme,
+  ModalFooterTheme,
+  ModalHeaderActionsTheme,
+  ModalHeaderTheme,
+  ModalHeaderTitleTheme,
+  ModalSubheadingTheme,
+  type ModalContentThemeType,
+} from '..';
 
 const RootWrapper = ({ children }: { children: ReactNode }) => (
-  <Modal.Root theme={ModalSmallTheme} isOpen onOpenChange={() => undefined}>
+  <Modal.Root isOpen onOpenChange={() => undefined}>
     {children}
   </Modal.Root>
 );
 
 const DialogWrapper = ({ children }: { children: ReactNode }) => (
   <RootWrapper>
-    <Modal.Dialog>{children}</Modal.Dialog>
+    <Modal.Dialog theme={ModalDialogSmallTheme}>{children}</Modal.Dialog>
   </RootWrapper>
 );
 
@@ -30,12 +43,21 @@ const renderWithParts = (
 
   return (
     <DialogWrapper>
-      <Modal.Header data-testid="header">
-        <Modal.HeaderTitle>Title</Modal.HeaderTitle>
-        {hasHeaderActions && <Modal.HeaderActions />}
-        {hasCloseCrossButton && <Modal.CloseCrossButton aria-label="Close" />}
+      <Modal.Header theme={ModalHeaderTheme} data-testid="header">
+        <Modal.HeaderTitle theme={ModalHeaderTitleTheme}>
+          Title
+        </Modal.HeaderTitle>
+        {hasHeaderActions && (
+          <Modal.HeaderActions theme={ModalHeaderActionsTheme} />
+        )}
+        {hasCloseCrossButton && (
+          <Modal.CloseCrossButton
+            theme={ModalCloseCrossButtonTheme}
+            aria-label="Close"
+          />
+        )}
       </Modal.Header>
-      <Modal.Subheading data-testid="subheading" />
+      <Modal.Subheading theme={ModalSubheadingTheme} data-testid="subheading" />
     </DialogWrapper>
   );
 };
@@ -47,70 +69,70 @@ describe('Modal', () => {
   itFollowsComponentContract({
     component: Modal.Dialog,
     displayName: 'Modal.Dialog',
-    props: {},
+    props: { theme: ModalDialogSmallTheme },
     wrapper: RootWrapper,
   });
 
   itFollowsComponentContract({
     component: Modal.Header,
     displayName: 'Modal.Header',
-    props: {},
+    props: { theme: ModalHeaderTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: Modal.HeaderTitle,
     displayName: 'Modal.HeaderTitle',
-    props: {},
+    props: { theme: ModalHeaderTitleTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: Modal.HeaderActions,
     displayName: 'Modal.HeaderActions',
-    props: {},
+    props: { theme: ModalHeaderActionsTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: Modal.CloseCrossButton,
     displayName: 'Modal.CloseCrossButton',
-    props: { 'aria-label': 'Close' },
+    props: { 'theme': ModalCloseCrossButtonTheme, 'aria-label': 'Close' },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: Modal.Subheading,
     displayName: 'Modal.Subheading',
-    props: {},
+    props: { theme: ModalSubheadingTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: Modal.Description,
     displayName: 'Modal.Description',
-    props: {},
+    props: { theme: ModalDescriptionTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: Modal.Content,
     displayName: 'Modal.Content',
-    props: {},
+    props: { theme: ModalContentTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: Modal.Footer,
     displayName: 'Modal.Footer',
-    props: {},
+    props: { theme: ModalFooterTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: Modal.FooterActions,
     displayName: 'Modal.FooterActions',
-    props: {},
+    props: { theme: ModalFooterActionsTheme },
     wrapper: DialogWrapper,
   });
 
@@ -124,10 +146,14 @@ describe('Modal', () => {
   it('should name and describe the dialog by its parts', () => {
     render(
       <DialogWrapper>
-        <Modal.Header>
-          <Modal.HeaderTitle>Title</Modal.HeaderTitle>
+        <Modal.Header theme={ModalHeaderTheme}>
+          <Modal.HeaderTitle theme={ModalHeaderTitleTheme}>
+            Title
+          </Modal.HeaderTitle>
         </Modal.Header>
-        <Modal.Description>Description</Modal.Description>
+        <Modal.Description theme={ModalDescriptionTheme}>
+          Description
+        </Modal.Description>
       </DialogWrapper>
     );
 
@@ -139,8 +165,12 @@ describe('Modal', () => {
   it('should use the custom ids of the title and the description', () => {
     render(
       <DialogWrapper>
-        <Modal.HeaderTitle id="title">Title</Modal.HeaderTitle>
-        <Modal.Description id="description">Description</Modal.Description>
+        <Modal.HeaderTitle theme={ModalHeaderTitleTheme} id="title">
+          Title
+        </Modal.HeaderTitle>
+        <Modal.Description theme={ModalDescriptionTheme} id="description">
+          Description
+        </Modal.Description>
       </DialogWrapper>
     );
 
@@ -155,9 +185,12 @@ describe('Modal', () => {
     const user = userEvent.setup();
 
     render(
-      <Modal.Root theme={ModalSmallTheme} isOpen onOpenChange={onOpenChange}>
-        <Modal.Dialog>
-          <Modal.CloseCrossButton aria-label="Cross" />
+      <Modal.Root isOpen onOpenChange={onOpenChange}>
+        <Modal.Dialog theme={ModalDialogSmallTheme}>
+          <Modal.CloseCrossButton
+            theme={ModalCloseCrossButtonTheme}
+            aria-label="Cross"
+          />
           <Modal.Close>Cancel</Modal.Close>
         </Modal.Dialog>
       </Modal.Root>
@@ -200,18 +233,41 @@ describe('Modal', () => {
     expect(getSubheading().className).toBe(subheadingClassName);
   });
 
+  it('should let two parts of one window look different', () => {
+    const closeContentTheme: ModalContentThemeType = {
+      ...ModalContentTheme,
+      '--crm-ui-kit-modal-content-spacing': '4px',
+    };
+
+    render(
+      <DialogWrapper>
+        <Modal.Content theme={ModalContentTheme} data-testid="default" />
+        <Modal.Content theme={closeContentTheme} data-testid="close" />
+      </DialogWrapper>
+    );
+
+    expect(screen.getByTestId('default')).toHaveStyle({
+      '--crm-ui-kit-modal-content-spacing': '24px',
+    });
+    expect(screen.getByTestId('close')).toHaveStyle({
+      '--crm-ui-kit-modal-content-spacing': '4px',
+    });
+  });
+
   it('should explain that a part is used outside of the root', () => {
     const consoleError = jest.spyOn(console, 'error').mockImplementation();
 
-    expect(() => render(<Modal.Footer />)).toThrow('Modal.Footer');
+    expect(() => render(<Modal.Footer theme={ModalFooterTheme} />)).toThrow(
+      'Modal.Footer'
+    );
 
     consoleError.mockRestore();
   });
 
   it('should close itself with isDefaultOpen', async () => {
     render(
-      <Modal.Root theme={ModalSmallTheme} isDefaultOpen>
-        <Modal.Dialog aria-label="Window" />
+      <Modal.Root isDefaultOpen>
+        <Modal.Dialog theme={ModalDialogSmallTheme} aria-label="Window" />
       </Modal.Root>
     );
 

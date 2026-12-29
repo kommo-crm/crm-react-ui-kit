@@ -1,0 +1,13 @@
+.footer {
+  margin-top: var(--crm-ui-kit-modal-footer-spacing);
+  padding: var(--crm-ui-kit-modal-footer-padding);
+  background: var(--crm-ui-kit-modal-footer-background);
+  border-color: var(--crm-ui-kit-modal-footer-border-color);
+  border-style: var(--crm-ui-kit-modal-footer-border-style);
+  border-width: var(--crm-ui-kit-modal-footer-border-width);
+  border-radius: var(--crm-ui-kit-modal-footer-border-radius);
+}
+
+.footer:first-child {
+  margin-top: var(--crm-ui-kit-modal-footer-first-child-spacing);
+}

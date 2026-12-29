@@ -49,16 +49,26 @@ import {
 
 import {
   Modal,
-  ModalSmallTheme,
-  ModalMediumTheme,
-  ModalLargeTheme,
+  ModalCloseCrossButtonTheme,
+  ModalContentTheme,
+  ModalDescriptionTheme,
+  ModalDialogLargeTheme,
+  ModalDialogMediumTheme,
+  ModalDialogSmallTheme,
+  ModalFooterActionsTheme,
+  ModalFooterTheme,
+  ModalHeaderActionsTheme,
+  ModalHeaderTheme,
+  ModalHeaderTitleTheme,
+  ModalSubheadingTheme,
+  type ModalDialogThemeType,
   type ModalRootProps,
 } from '..';
 
 const themeMap = {
-  ModalSmallTheme,
-  ModalMediumTheme,
-  ModalLargeTheme,
+  ModalDialogSmallTheme,
+  ModalDialogMediumTheme,
+  ModalDialogLargeTheme,
 };
 
 const USAGE = `
@@ -71,7 +81,15 @@ import {
 import { Input, InputLightTheme } from '@kommo-crm/crm-react-ui-kit/Input';
 import {
   Modal,
-  ModalSmallTheme,
+  ModalCloseCrossButtonTheme,
+  ModalContentTheme,
+  ModalDescriptionTheme,
+  ModalDialogSmallTheme,
+  ModalFooterActionsTheme,
+  ModalFooterTheme,
+  ModalHeaderTheme,
+  ModalHeaderTitleTheme,
+  ModalSubheadingTheme,
 } from '@kommo-crm/crm-react-ui-kit/Modal';
 
 function App() {
@@ -83,29 +101,32 @@ function App() {
         ${i18n.t('Open window')}
       </Button>
 
-      <Modal.Root
-        theme={ModalSmallTheme}
-        isOpen={isOpen}
-        onOpenChange={setIsOpen}
-      >
-        <Modal.Dialog>
-          <Modal.Header>
-            <Modal.HeaderTitle>${i18n.t('New task')}</Modal.HeaderTitle>
-            <Modal.CloseCrossButton aria-label="${i18n.t('Close')}" />
+      <Modal.Root isOpen={isOpen} onOpenChange={setIsOpen}>
+        <Modal.Dialog theme={ModalDialogSmallTheme}>
+          <Modal.Header theme={ModalHeaderTheme}>
+            <Modal.HeaderTitle theme={ModalHeaderTitleTheme}>
+              ${i18n.t('New task')}
+            </Modal.HeaderTitle>
+            <Modal.CloseCrossButton
+              theme={ModalCloseCrossButtonTheme}
+              aria-label="${i18n.t('Close')}"
+            />
           </Modal.Header>
 
-          <Modal.Subheading>${i18n.t('Modal subheading')}</Modal.Subheading>
+          <Modal.Subheading theme={ModalSubheadingTheme}>
+            ${i18n.t('Modal subheading')}
+          </Modal.Subheading>
 
-          <Modal.Description>
+          <Modal.Description theme={ModalDescriptionTheme}>
             ${i18n.t('Modal description')}
           </Modal.Description>
 
-          <Modal.Content>
+          <Modal.Content theme={ModalContentTheme}>
             <Input theme={InputLightTheme} placeholder="${i18n.t('Task text')}" />
           </Modal.Content>
 
-          <Modal.Footer>
-            <Modal.FooterActions>
+          <Modal.Footer theme={ModalFooterTheme}>
+            <Modal.FooterActions theme={ModalFooterActionsTheme}>
               <Button theme={ButtonPrimaryTheme}>${i18n.t('Save')}</Button>
               <Modal.Close asChild>
                 <Button theme={ButtonSecondaryTheme}>${i18n.t('Cancel')}</Button>
@@ -119,33 +140,51 @@ function App() {
 }
 `;
 
-const DIALOG = (
-  <Modal.Dialog>
-    <Modal.Header>
-      <Modal.HeaderTitle>{i18n.t('New task')}</Modal.HeaderTitle>
-      <Modal.CloseCrossButton aria-label={i18n.t('Close')} />
+const CONTENT = (
+  <>
+    <Modal.Header theme={ModalHeaderTheme}>
+      <Modal.HeaderTitle theme={ModalHeaderTitleTheme}>
+        {i18n.t('New task')}
+      </Modal.HeaderTitle>
+      <Modal.CloseCrossButton
+        theme={ModalCloseCrossButtonTheme}
+        aria-label={i18n.t('Close')}
+      />
     </Modal.Header>
 
-    <Modal.Subheading>{i18n.t('Modal subheading')}</Modal.Subheading>
+    <Modal.Subheading theme={ModalSubheadingTheme}>
+      {i18n.t('Modal subheading')}
+    </Modal.Subheading>
 
-    <Modal.Description>{i18n.t('Modal description')}</Modal.Description>
+    <Modal.Description theme={ModalDescriptionTheme}>
+      {i18n.t('Modal description')}
+    </Modal.Description>
 
-    <Modal.Content>
+    <Modal.Content theme={ModalContentTheme}>
       <Input theme={InputLightTheme} placeholder={i18n.t('Task text')} />
     </Modal.Content>
 
-    <Modal.Footer>
-      <Modal.FooterActions>
+    <Modal.Footer theme={ModalFooterTheme}>
+      <Modal.FooterActions theme={ModalFooterActionsTheme}>
         <Button theme={ButtonPrimaryTheme}>{i18n.t('Save')}</Button>
         <Modal.Close asChild>
           <Button theme={ButtonSecondaryTheme}>{i18n.t('Cancel')}</Button>
         </Modal.Close>
       </Modal.FooterActions>
     </Modal.Footer>
-  </Modal.Dialog>
+  </>
 );
 
-const renderModal = (props: ModalRootProps) => {
+type ModalStoryProps = ModalRootProps & {
+  /**
+   * Theme of `Modal.Dialog`: the size of the window.
+   */
+  theme: ModalDialogThemeType;
+};
+
+const renderModal = (props: ModalStoryProps) => {
+  const { theme, children, ...rest } = props;
+
   const [, setArgs] = useArgs();
 
   const handleOpenChange: ModalRootProps['onOpenChange'] = (
@@ -165,7 +204,9 @@ const renderModal = (props: ModalRootProps) => {
         {i18n.t('Open window')}
       </Button>
 
-      <Modal.Root {...props} onOpenChange={handleOpenChange} />
+      <Modal.Root {...rest} onOpenChange={handleOpenChange}>
+        <Modal.Dialog theme={theme}>{children}</Modal.Dialog>
+      </Modal.Root>
     </>
   );
 };
@@ -183,19 +224,24 @@ const meta = {
     isOpen: { control: 'boolean' },
     children: { table: { disable: true } },
     theme: {
+      description: i18n.t('modal-dialog-theme'),
       control: 'select',
       options: Object.keys(themeMap),
       mapping: themeMap,
+      table: {
+        category: 'Modal.Dialog',
+        type: { summary: 'ModalDialogThemeType' },
+      },
     },
   },
   args: {
-    theme: ModalSmallTheme,
+    theme: ModalDialogSmallTheme,
     isOpen: false,
     onOpenChange: action('onOpenChange'),
-    children: DIALOG,
+    children: CONTENT,
   },
   render: renderModal,
-} satisfies Meta<typeof Modal.Root>;
+} satisfies Meta<ModalStoryProps>;
 
 export default meta;
 
@@ -206,10 +252,12 @@ export const Default: Story = {};
 export const HeaderActions: Story = {
   args: {
     children: (
-      <Modal.Dialog>
-        <Modal.Header>
-          <Modal.HeaderTitle>{i18n.t('New task')}</Modal.HeaderTitle>
-          <Modal.HeaderActions>
+      <>
+        <Modal.Header theme={ModalHeaderTheme}>
+          <Modal.HeaderTitle theme={ModalHeaderTitleTheme}>
+            {i18n.t('New task')}
+          </Modal.HeaderTitle>
+          <Modal.HeaderActions theme={ModalHeaderActionsTheme}>
             <Modal.Close asChild>
               <Button theme={ButtonSecondaryTheme}>{i18n.t('Cancel')}</Button>
             </Modal.Close>
@@ -217,8 +265,10 @@ export const HeaderActions: Story = {
           </Modal.HeaderActions>
         </Modal.Header>
 
-        <Modal.Description>{i18n.t('Modal description')}</Modal.Description>
-      </Modal.Dialog>
+        <Modal.Description theme={ModalDescriptionTheme}>
+          {i18n.t('Modal description')}
+        </Modal.Description>
+      </>
     ),
   },
 };
@@ -422,18 +472,23 @@ const handleNestedOpen = () => {
 /**
  * Every dropdown of the kit that shares the layers of the page with a window.
  */
-const DROPDOWNS_DIALOG = (
-  <Modal.Dialog>
-    <Modal.Header>
-      <Modal.HeaderTitle>{i18n.t('Dropdowns in a window')}</Modal.HeaderTitle>
-      <Modal.CloseCrossButton aria-label={i18n.t('Close')} />
+const DROPDOWNS_CONTENT = (
+  <>
+    <Modal.Header theme={ModalHeaderTheme}>
+      <Modal.HeaderTitle theme={ModalHeaderTitleTheme}>
+        {i18n.t('Dropdowns in a window')}
+      </Modal.HeaderTitle>
+      <Modal.CloseCrossButton
+        theme={ModalCloseCrossButtonTheme}
+        aria-label={i18n.t('Close')}
+      />
     </Modal.Header>
 
-    <Modal.Description>
+    <Modal.Description theme={ModalDescriptionTheme}>
       {i18n.t('Dropdowns in a window text')}
     </Modal.Description>
 
-    <Modal.Content>
+    <Modal.Content theme={ModalContentTheme}>
       <div style={GRID_STYLE}>
         {renderField('Select', SELECT)}
         {renderField('Select + Search', SELECT_WITH_SEARCH)}
@@ -445,8 +500,8 @@ const DROPDOWNS_DIALOG = (
       </div>
     </Modal.Content>
 
-    <Modal.Footer>
-      <Modal.FooterActions>
+    <Modal.Footer theme={ModalFooterTheme}>
+      <Modal.FooterActions theme={ModalFooterActionsTheme}>
         <Button theme={ButtonPrimaryTheme} onClick={handleNestedOpen}>
           {i18n.t('Open window')}
         </Button>
@@ -455,7 +510,7 @@ const DROPDOWNS_DIALOG = (
         </Modal.Close>
       </Modal.FooterActions>
     </Modal.Footer>
-  </Modal.Dialog>
+  </>
 );
 
 /**
@@ -463,21 +518,21 @@ const DROPDOWNS_DIALOG = (
  * change, and `Select.Root`, which is `Select` itself, makes that endless.
  */
 export const Dropdowns: Story = {
-  args: { theme: ModalMediumTheme },
-  render: (props) => renderModal({ ...props, children: DROPDOWNS_DIALOG }),
+  args: { theme: ModalDialogMediumTheme },
+  render: (props) => renderModal({ ...props, children: DROPDOWNS_CONTENT }),
 };
 
-export const ModalSmall: Story = {
+export const ModalDialogSmall: Story = {
   tags: ['!dev'],
-  args: { theme: ModalSmallTheme },
+  args: { theme: ModalDialogSmallTheme },
 };
 
-export const ModalMedium: Story = {
+export const ModalDialogMedium: Story = {
   tags: ['!dev'],
-  args: { theme: ModalMediumTheme },
+  args: { theme: ModalDialogMediumTheme },
 };
 
-export const ModalLarge: Story = {
+export const ModalDialogLarge: Story = {
   tags: ['!dev'],
-  args: { theme: ModalLargeTheme },
+  args: { theme: ModalDialogLargeTheme },
 };

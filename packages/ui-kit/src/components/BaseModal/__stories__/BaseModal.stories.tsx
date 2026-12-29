@@ -9,16 +9,15 @@ import { i18n } from '@i18n';
 
 import { Button, ButtonPrimaryTheme } from '@ui-kit/components/Button';
 
-import { BaseModal, BaseModalTheme, type BaseModalRootProps } from '..';
-
-const themeMap = {
-  BaseModalTheme,
-};
+import { BaseModal, BaseModalDialogTheme, type BaseModalRootProps } from '..';
 
 const USAGE = `
 import { useState } from 'react';
 import { Button, ButtonPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Button';
-import { BaseModal, BaseModalTheme } from '@kommo-crm/crm-react-ui-kit/BaseModal';
+import {
+  BaseModal,
+  BaseModalDialogTheme,
+} from '@kommo-crm/crm-react-ui-kit/BaseModal';
 
 function App() {
   const [isOpen, setIsOpen] = useState(false);
@@ -29,19 +28,20 @@ function App() {
         ${i18n.t('Open window')}
       </Button>
 
-      <BaseModal.Root
-        theme={BaseModalTheme}
-        isOpen={isOpen}
-        onOpenChange={setIsOpen}
-      >
-        <BaseModal.Dialog aria-label="${i18n.t('Import contacts')}" />
+      <BaseModal.Root isOpen={isOpen} onOpenChange={setIsOpen}>
+        <BaseModal.Dialog theme={BaseModalDialogTheme} aria-label="${i18n.t('Import contacts')}" />
       </BaseModal.Root>
     </>
   );
 }
 `;
 
-const DIALOG = <BaseModal.Dialog aria-label={i18n.t('Import contacts')} />;
+const DIALOG = (
+  <BaseModal.Dialog
+    theme={BaseModalDialogTheme}
+    aria-label={i18n.t('Import contacts')}
+  />
+);
 
 const renderBaseModal = (props: BaseModalRootProps) => {
   const [, setArgs] = useArgs();
@@ -80,14 +80,8 @@ const meta = {
   argTypes: {
     isOpen: { control: 'boolean' },
     children: { table: { disable: true } },
-    theme: {
-      control: 'select',
-      options: Object.keys(themeMap),
-      mapping: themeMap,
-    },
   },
   args: {
-    theme: BaseModalTheme,
     isOpen: false,
     onOpenChange: action('onOpenChange'),
     children: DIALOG,
@@ -104,7 +98,10 @@ export const Default: Story = {};
 export const LongContent: Story = {
   args: {
     children: (
-      <BaseModal.Dialog aria-label={i18n.t('Import contacts')}>
+      <BaseModal.Dialog
+        theme={BaseModalDialogTheme}
+        aria-label={i18n.t('Import contacts')}
+      >
         <div style={{ height: '150vh' }} />
       </BaseModal.Dialog>
     ),
@@ -114,12 +111,11 @@ export const LongContent: Story = {
 export const Loading: Story = {
   args: {
     children: (
-      <BaseModal.Dialog aria-label={i18n.t('Import contacts')} isLoading />
+      <BaseModal.Dialog
+        theme={BaseModalDialogTheme}
+        aria-label={i18n.t('Import contacts')}
+        isLoading
+      />
     ),
   },
-};
-
-export const BaseModalThemed: Story = {
-  tags: ['!dev'],
-  args: { theme: BaseModalTheme },
 };

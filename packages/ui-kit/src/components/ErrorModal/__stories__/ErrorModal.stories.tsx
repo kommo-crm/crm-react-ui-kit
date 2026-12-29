@@ -15,14 +15,15 @@ import {
 
 import {
   ErrorModal,
-  ErrorModalTheme,
+  ErrorModalCloseCrossButtonTheme,
+  ErrorModalDialogTheme,
+  ErrorModalFooterActionsTheme,
+  ErrorModalFooterTheme,
+  ErrorModalHeaderTheme,
+  ErrorModalHeaderTitleTheme,
   type ErrorModalRootProps,
   showErrorModal,
 } from '..';
-
-const themeMap = {
-  ErrorModalTheme,
-};
 
 const USAGE = `
 import { useState } from 'react';
@@ -31,7 +32,15 @@ import {
   ButtonNeutralTheme,
   ButtonPrimaryTheme,
 } from '@kommo-crm/crm-react-ui-kit/Button';
-import { ErrorModal, ErrorModalTheme } from '@kommo-crm/crm-react-ui-kit/ErrorModal';
+import {
+  ErrorModal,
+  ErrorModalCloseCrossButtonTheme,
+  ErrorModalDialogTheme,
+  ErrorModalFooterActionsTheme,
+  ErrorModalFooterTheme,
+  ErrorModalHeaderTheme,
+  ErrorModalHeaderTitleTheme,
+} from '@kommo-crm/crm-react-ui-kit/ErrorModal';
 
 function App() {
   const [isOpen, setIsOpen] = useState(false);
@@ -42,19 +51,20 @@ function App() {
         ${i18n.t('Open window')}
       </Button>
 
-      <ErrorModal.Root
-        theme={ErrorModalTheme}
-        isOpen={isOpen}
-        onOpenChange={setIsOpen}
-      >
-        <ErrorModal.Dialog>
-          <ErrorModal.Header>
-            <ErrorModal.HeaderTitle>${i18n.t('Something went wrong')}</ErrorModal.HeaderTitle>
-            <ErrorModal.CloseCrossButton aria-label="${i18n.t('Close')}" />
+      <ErrorModal.Root isOpen={isOpen} onOpenChange={setIsOpen}>
+        <ErrorModal.Dialog theme={ErrorModalDialogTheme}>
+          <ErrorModal.Header theme={ErrorModalHeaderTheme}>
+            <ErrorModal.HeaderTitle theme={ErrorModalHeaderTitleTheme}>
+              ${i18n.t('Something went wrong')}
+            </ErrorModal.HeaderTitle>
+            <ErrorModal.CloseCrossButton
+              theme={ErrorModalCloseCrossButtonTheme}
+              aria-label="${i18n.t('Close')}"
+            />
           </ErrorModal.Header>
 
-          <ErrorModal.Footer>
-            <ErrorModal.FooterActions>
+          <ErrorModal.Footer theme={ErrorModalFooterTheme}>
+            <ErrorModal.FooterActions theme={ErrorModalFooterActionsTheme}>
               <Button theme={ButtonNeutralTheme}>${i18n.t('Try again')}</Button>
             </ErrorModal.FooterActions>
           </ErrorModal.Footer>
@@ -87,16 +97,19 @@ function App() {
 `;
 
 const DIALOG = (
-  <ErrorModal.Dialog>
-    <ErrorModal.Header>
-      <ErrorModal.HeaderTitle>
+  <ErrorModal.Dialog theme={ErrorModalDialogTheme}>
+    <ErrorModal.Header theme={ErrorModalHeaderTheme}>
+      <ErrorModal.HeaderTitle theme={ErrorModalHeaderTitleTheme}>
         {i18n.t('Something went wrong')}
       </ErrorModal.HeaderTitle>
-      <ErrorModal.CloseCrossButton aria-label={i18n.t('Close')} />
+      <ErrorModal.CloseCrossButton
+        theme={ErrorModalCloseCrossButtonTheme}
+        aria-label={i18n.t('Close')}
+      />
     </ErrorModal.Header>
 
-    <ErrorModal.Footer>
-      <ErrorModal.FooterActions>
+    <ErrorModal.Footer theme={ErrorModalFooterTheme}>
+      <ErrorModal.FooterActions theme={ErrorModalFooterActionsTheme}>
         <Button theme={ButtonNeutralTheme}>{i18n.t('Try again')}</Button>
       </ErrorModal.FooterActions>
     </ErrorModal.Footer>
@@ -140,14 +153,8 @@ const meta = {
   argTypes: {
     isOpen: { control: 'boolean' },
     children: { table: { disable: true } },
-    theme: {
-      control: 'select',
-      options: Object.keys(themeMap),
-      mapping: themeMap,
-    },
   },
   args: {
-    theme: ErrorModalTheme,
     isOpen: false,
     onOpenChange: action('onOpenChange'),
     children: DIALOG,
@@ -181,9 +188,4 @@ export const Method: Story = {
       showErrorModal
     </Button>
   ),
-};
-
-export const ErrorModalThemed: Story = {
-  tags: ['!dev'],
-  args: { theme: ErrorModalTheme },
 };

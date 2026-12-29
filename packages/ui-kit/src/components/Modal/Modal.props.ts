@@ -1,13 +1,8 @@
-import { type BaseModalCloseProps } from '@ui-kit/components/BaseModal';
-import { type CoreModalRootProps } from '@ui-kit/components/CoreModal';
+import {
+  type BaseModalCloseProps,
+  type BaseModalRootProps,
+} from '@ui-kit/components/BaseModal';
 
-import { type ModalThemeType } from './Modal.themes';
-
-export type ModalRootProps = CoreModalRootProps & {
-  /**
-   * `ModalSmallTheme`, `ModalMediumTheme` or `ModalLargeTheme`.
-   */
-  theme: ModalThemeType;
-};
+export type ModalRootProps = BaseModalRootProps;
 
 export type ModalCloseProps = BaseModalCloseProps;

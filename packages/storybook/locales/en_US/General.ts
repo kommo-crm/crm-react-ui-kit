@@ -384,6 +384,8 @@ export default {
   'Modal description': 'The assignee will get a notification.',
   'Task text': 'Task text',
   'Dropdowns in a window': 'Dropdowns in a window',
+  'modal-dialog-theme':
+    'Theme of the window: its size, background, paddings, overlay and scrollbar.',
   'Dropdowns in a window text':
     'Escape or a click outside closes only what is on top.',
   'Import contacts': 'Import contacts',

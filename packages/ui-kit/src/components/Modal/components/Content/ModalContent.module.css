@@ -1,0 +1,14 @@
+.content {
+  margin-top: var(--crm-ui-kit-modal-content-spacing);
+  padding: var(--crm-ui-kit-modal-content-padding);
+  background: var(--crm-ui-kit-modal-content-background);
+  border-color: var(--crm-ui-kit-modal-content-border-color);
+  border-style: var(--crm-ui-kit-modal-content-border-style);
+  border-width: var(--crm-ui-kit-modal-content-border-width);
+  border-radius: var(--crm-ui-kit-modal-content-border-radius);
+  text-align: var(--crm-ui-kit-modal-content-text-align);
+}
+
+.content:first-child {
+  margin-top: var(--crm-ui-kit-modal-content-first-child-spacing);
+}

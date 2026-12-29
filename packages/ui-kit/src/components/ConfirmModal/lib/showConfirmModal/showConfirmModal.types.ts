@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 
-import { type ModalThemeType } from '@ui-kit/components/Modal';
+import { type ConfirmModalDialogThemeType } from '../../ConfirmModal.themes';
 
 export interface ShowConfirmModalOptions {
   /**
@@ -34,8 +34,8 @@ export interface ShowConfirmModalOptions {
    */
   onAccept?: () => void | Promise<unknown>;
   /**
-   * Colours and sizes of the modal.
-   * @default ConfirmModalTheme
+   * Theme of `Dialog`: the overlay and the window.
+   * @default ConfirmModalDialogTheme
    */
-  theme?: ModalThemeType;
+  dialogTheme?: ConfirmModalDialogThemeType;
 }

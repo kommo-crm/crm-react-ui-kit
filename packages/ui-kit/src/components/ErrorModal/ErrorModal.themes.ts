@@ -1,6 +1,8 @@
-import { ModalSmallTheme, type ModalThemeType } from '@ui-kit/components/Modal';
-
-export const ErrorModalTheme: ModalThemeType = {
-  ...ModalSmallTheme,
-  '--crm-ui-kit-modal-title-color': 'var(--crm-ui-kit-color-error)',
-};
+export {
+  ModalCloseCrossButtonTheme as ErrorModalCloseCrossButtonTheme,
+  type ModalCloseCrossButtonThemeType as ErrorModalCloseCrossButtonThemeType,
+  ModalDialogSmallTheme as ErrorModalDialogTheme,
+  type ModalDialogThemeType as ErrorModalDialogThemeType,
+  ModalFooterTheme as ErrorModalFooterTheme,
+  type ModalFooterThemeType as ErrorModalFooterThemeType,
+} from '@ui-kit/components/Modal';

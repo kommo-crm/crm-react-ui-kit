@@ -23,7 +23,7 @@ import {
   DatePickerPrimaryTheme,
 } from '@ui-kit/components/DatePicker';
 import { InputLightTheme } from '@ui-kit/components/Input';
-import { Modal, ModalSmallTheme } from '@ui-kit/components/Modal';
+import { Modal, ModalDialogSmallTheme } from '@ui-kit/components/Modal';
 import { SelectButtonLightTheme } from '@ui-kit/components/SelectButton';
 import {
   Select,
@@ -34,7 +34,11 @@ import {
   SelectRootTheme,
   SelectSearchTheme,
 } from '@ui-kit/components/Select';
-import { SideModal, SideModalTheme } from '@ui-kit/components/SideModal';
+import {
+  SideModal,
+  SideModalContentTheme,
+  SideModalDialogTheme,
+} from '@ui-kit/components/SideModal';
 import { Suggest, SuggestPrimaryTheme } from '@ui-kit/components/Suggest';
 
 import '@ui-kit/stylesheets/theme.css';
@@ -103,25 +107,21 @@ const Window = (props: WindowProps & { kind: WindowKind }) => {
 
   if (kind === 'modal') {
     return (
-      <Modal.Root
-        theme={ModalSmallTheme}
-        isOpen={isOpen}
-        onOpenChange={onOpenChange}
-      >
-        <Modal.Dialog aria-label={label}>{children}</Modal.Dialog>
+      <Modal.Root isOpen={isOpen} onOpenChange={onOpenChange}>
+        <Modal.Dialog theme={ModalDialogSmallTheme} aria-label={label}>
+          {children}
+        </Modal.Dialog>
       </Modal.Root>
     );
   }
 
   if (kind === 'side') {
     return (
-      <SideModal.Root
-        theme={SideModalTheme}
-        isOpen={isOpen}
-        onOpenChange={onOpenChange}
-      >
-        <SideModal.Dialog aria-label={label}>
-          <SideModal.Content>{children}</SideModal.Content>
+      <SideModal.Root isOpen={isOpen} onOpenChange={onOpenChange}>
+        <SideModal.Dialog theme={SideModalDialogTheme} aria-label={label}>
+          <SideModal.Content theme={SideModalContentTheme}>
+            {children}
+          </SideModal.Content>
         </SideModal.Dialog>
       </SideModal.Root>
     );
@@ -503,8 +503,8 @@ export type LastContent =
  * A window that ends with something `tabIndex` alone tells nothing about.
  */
 export const LastContentPlayground = ({ last }: { last: LastContent }) => (
-  <Modal.Root theme={ModalSmallTheme} isOpen onOpenChange={() => undefined}>
-    <Modal.Dialog aria-label="Window">
+  <Modal.Root isOpen onOpenChange={() => undefined}>
+    <Modal.Dialog theme={ModalDialogSmallTheme} aria-label="Window">
       <input aria-label="First field" />
       <input aria-label="Second field" />
 
@@ -545,8 +545,8 @@ const LINES = Array.from({ length: 60 }, (_, index) => `Line ${index + 1}`);
  * A window higher than the screen with a field on each end.
  */
 export const LongFormPlayground = () => (
-  <Modal.Root theme={ModalSmallTheme} isOpen onOpenChange={() => undefined}>
-    <Modal.Dialog aria-label="Window">
+  <Modal.Root isOpen onOpenChange={() => undefined}>
+    <Modal.Dialog theme={ModalDialogSmallTheme} aria-label="Window">
       <input aria-label="First field" />
       {LINES.map((line) => (
         <p key={line}>{line}</p>
@@ -566,12 +566,8 @@ export const LongPagePlayground = () => {
 
   return (
     <>
-      <Modal.Root
-        theme={ModalSmallTheme}
-        isOpen={isOpen}
-        onOpenChange={handleOpenChange}
-      >
-        <Modal.Dialog aria-label="Window">
+      <Modal.Root isOpen={isOpen} onOpenChange={handleOpenChange}>
+        <Modal.Dialog theme={ModalDialogSmallTheme} aria-label="Window">
           <Modal.Close>Close</Modal.Close>
         </Modal.Dialog>
       </Modal.Root>
@@ -595,12 +591,8 @@ export const HigherThanScreenPlayground = () => {
     <>
       <button onClick={() => setIsOpen(true)}>Open window</button>
 
-      <Modal.Root
-        theme={ModalSmallTheme}
-        isOpen={isOpen}
-        onOpenChange={handleOpenChange}
-      >
-        <Modal.Dialog aria-label="Window">
+      <Modal.Root isOpen={isOpen} onOpenChange={handleOpenChange}>
+        <Modal.Dialog theme={ModalDialogSmallTheme} aria-label="Window">
           {LINES.map((line) => (
             <p key={line}>{line}</p>
           ))}
@@ -618,9 +610,9 @@ export const HigherThanScreenPlayground = () => {
  * A panel with nothing but a long text.
  */
 export const LongTextInSideModalPlayground = () => (
-  <SideModal.Root theme={SideModalTheme} isOpen onOpenChange={() => undefined}>
-    <SideModal.Dialog aria-label="Window">
-      <SideModal.Content>
+  <SideModal.Root isOpen onOpenChange={() => undefined}>
+    <SideModal.Dialog theme={SideModalDialogTheme} aria-label="Window">
+      <SideModal.Content theme={SideModalContentTheme}>
         {LINES.map((line) => (
           <p key={line}>{line}</p>
         ))}

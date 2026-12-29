@@ -15,7 +15,17 @@ import {
 import { LONG_TEXT, LONG_WORD } from '@ui-kit/tests/e2e/constants';
 import { ModalStage } from '@ui-kit/tests/e2e/ModalStage';
 
-import { SideModal, SideModalTheme } from '..';
+import {
+  SideModal,
+  SideModalCloseCrossButtonTheme,
+  SideModalContentTheme,
+  SideModalDialogTheme,
+  SideModalFooterActionsTheme,
+  SideModalFooterTheme,
+  SideModalHeaderActionsTheme,
+  SideModalHeaderTheme,
+  SideModalHeaderTitleTheme,
+} from '..';
 
 export interface SideModalTestProps {
   content: 'short' | 'long word' | 'higher than screen';
@@ -57,11 +67,13 @@ const Header = (props: SideModalTestProps) => {
   }
 
   return (
-    <SideModal.Header>
-      <SideModal.HeaderTitle>{TITLES[title]}</SideModal.HeaderTitle>
+    <SideModal.Header theme={SideModalHeaderTheme}>
+      <SideModal.HeaderTitle theme={SideModalHeaderTitleTheme}>
+        {TITLES[title]}
+      </SideModal.HeaderTitle>
 
       {hasHeaderActions && (
-        <SideModal.HeaderActions>
+        <SideModal.HeaderActions theme={SideModalHeaderActionsTheme}>
           <Button theme={ButtonSecondaryTheme}>Edit</Button>
           <Button theme={ButtonSecondaryTheme}>Delete</Button>
         </SideModal.HeaderActions>
@@ -92,14 +104,13 @@ export const SideModalPlaygroundItem = ({
       ...headerProps
     }) => (
       <ModalStage>
-        <SideModal.Root
-          theme={SideModalTheme}
-          isOpen
-          onOpenChange={() => undefined}
-        >
-          <SideModal.Dialog aria-label="Example">
+        <SideModal.Root isOpen onOpenChange={() => undefined}>
+          <SideModal.Dialog theme={SideModalDialogTheme} aria-label="Example">
             {hasCloseCrossButton && (
-              <SideModal.CloseCrossButton aria-label="Close" />
+              <SideModal.CloseCrossButton
+                theme={SideModalCloseCrossButtonTheme}
+                aria-label="Close"
+              />
             )}
 
             <Tabs
@@ -109,7 +120,7 @@ export const SideModalPlaygroundItem = ({
             >
               <Header content={content} {...headerProps} />
 
-              <SideModal.Content>
+              <SideModal.Content theme={SideModalContentTheme}>
                 {getLines(content).map((line) => (
                   <Text
                     key={line}
@@ -124,8 +135,8 @@ export const SideModalPlaygroundItem = ({
             </Tabs>
 
             {hasFooter && (
-              <SideModal.Footer>
-                <SideModal.FooterActions>
+              <SideModal.Footer theme={SideModalFooterTheme}>
+                <SideModal.FooterActions theme={SideModalFooterActionsTheme}>
                   <Button theme={ButtonPrimaryTheme}>Save</Button>
                   <Button theme={ButtonSecondaryTheme}>Cancel</Button>
                 </SideModal.FooterActions>

@@ -1,0 +1,11 @@
+.footer_actions {
+  display: var(--crm-ui-kit-modal-footer-actions-display);
+  flex-wrap: var(--crm-ui-kit-modal-footer-actions-flex-wrap);
+  align-items: var(--crm-ui-kit-modal-footer-actions-align-items);
+  gap: var(--crm-ui-kit-modal-footer-actions-spacing);
+  justify-content: var(--crm-ui-kit-modal-footer-actions-justify-content);
+}
+
+.footer_actions.footer_actions > *:not(:first-child) {
+  margin-left: var(--crm-ui-kit-modal-footer-actions-item-margin-left);
+}

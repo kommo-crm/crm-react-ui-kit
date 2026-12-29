@@ -1,7 +1,6 @@
 import { createComponentContext } from '@ui-kit/lib/react';
 
 export interface SideModalContextProps {
-  themeClassName: string;
   /**
    * Whether `SideModal.CloseCrossButton` is rendered: the panel leaves room
    * for it on a narrow screen.

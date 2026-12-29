@@ -6,7 +6,16 @@ import { hasContent } from '@ui-kit/lib/react/hasContent';
 import { openModal, type OpenedModal } from '@ui-kit/lib/react/openModal';
 
 import { SuccessModal } from '../../SuccessModal';
-import { SuccessModalTheme } from '../../SuccessModal.themes';
+import {
+  SuccessModalCloseCrossButtonTheme,
+  SuccessModalDialogTheme,
+  SuccessModalFooterTheme,
+  SuccessModalHeaderTheme,
+} from '../../SuccessModal.themes';
+import { SuccessModalContentTheme } from '../../components/Content';
+import { SuccessModalDescriptionTheme } from '../../components/Description';
+import { SuccessModalFooterActionsTheme } from '../../components/FooterActions';
+import { SuccessModalHeaderTitleTheme } from '../../components/HeaderTitle';
 
 import { type ShowSuccessModalOptions } from './showSuccessModal.types';
 
@@ -22,7 +31,7 @@ export const showSuccessModal = (
     description,
     closeLabel,
     actionText,
-    theme = SuccessModalTheme,
+    dialogTheme = SuccessModalDialogTheme,
     onAction,
   } = options;
 
@@ -33,27 +42,32 @@ export const showSuccessModal = (
     };
 
     return (
-      <SuccessModal.Root
-        theme={theme}
-        isOpen={isOpen}
-        onOpenChange={() => onClose()}
-      >
-        <SuccessModal.Dialog ref={dialogRef}>
-          <SuccessModal.Header>
-            <SuccessModal.CloseCrossButton aria-label={closeLabel} />
+      <SuccessModal.Root isOpen={isOpen} onOpenChange={() => onClose()}>
+        <SuccessModal.Dialog theme={dialogTheme} ref={dialogRef}>
+          <SuccessModal.Header theme={SuccessModalHeaderTheme}>
+            <SuccessModal.CloseCrossButton
+              theme={SuccessModalCloseCrossButtonTheme}
+              aria-label={closeLabel}
+            />
           </SuccessModal.Header>
 
-          <SuccessModal.Content>
-            <SuccessModal.HeaderTitle>{title}</SuccessModal.HeaderTitle>
+          <SuccessModal.Content theme={SuccessModalContentTheme}>
+            <SuccessModal.HeaderTitle theme={SuccessModalHeaderTitleTheme}>
+              {title}
+            </SuccessModal.HeaderTitle>
 
             {hasContent(description) ? (
-              <SuccessModal.Description>{description}</SuccessModal.Description>
+              <SuccessModal.Description theme={SuccessModalDescriptionTheme}>
+                {description}
+              </SuccessModal.Description>
             ) : null}
           </SuccessModal.Content>
 
           {actionText ? (
-            <SuccessModal.Footer>
-              <SuccessModal.FooterActions>
+            <SuccessModal.Footer theme={SuccessModalFooterTheme}>
+              <SuccessModal.FooterActions
+                theme={SuccessModalFooterActionsTheme}
+              >
                 <Button theme={ButtonNeutralTheme} onClick={handleActionClick}>
                   {actionText}
                 </Button>

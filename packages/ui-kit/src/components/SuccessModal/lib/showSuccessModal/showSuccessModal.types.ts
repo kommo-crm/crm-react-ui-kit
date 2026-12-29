@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 
-import { type SuccessModalThemeType } from '../../SuccessModal.themes';
+import { type SuccessModalDialogThemeType } from '../../SuccessModal.themes';
 
 export interface ShowSuccessModalOptions {
   /**
@@ -24,8 +24,8 @@ export interface ShowSuccessModalOptions {
    */
   onAction?: () => void;
   /**
-   * Colours and sizes of the modal.
-   * @default SuccessModalTheme
+   * Theme of `Dialog`: the overlay and the window.
+   * @default SuccessModalDialogTheme
    */
-  theme?: SuccessModalThemeType;
+  dialogTheme?: SuccessModalDialogThemeType;
 }

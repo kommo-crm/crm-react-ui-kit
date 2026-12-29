@@ -1,10 +1,14 @@
 import React, { lazy, useState } from 'react';
 
-import { SideModal, SideModalTheme } from '@ui-kit/components/SideModal';
+import {
+  SideModal,
+  SideModalContentTheme,
+  SideModalDialogTheme,
+} from '@ui-kit/components/SideModal';
 
 import '@ui-kit/stylesheets/theme.css';
 
-import { BaseModal, BaseModalTheme } from '..';
+import { BaseModal, BaseModalDialogTheme } from '..';
 
 declare global {
   interface Window {
@@ -21,12 +25,8 @@ interface WindowProps {
 }
 
 const CenteredWindow = ({ isOpen, onOpenChange }: WindowProps) => (
-  <BaseModal.Root
-    theme={BaseModalTheme}
-    isOpen={isOpen}
-    onOpenChange={onOpenChange}
-  >
-    <BaseModal.Dialog aria-label="Window">
+  <BaseModal.Root isOpen={isOpen} onOpenChange={onOpenChange}>
+    <BaseModal.Dialog theme={BaseModalDialogTheme} aria-label="Window">
       {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
       <input aria-label="Field" autoFocus />
     </BaseModal.Dialog>
@@ -34,13 +34,9 @@ const CenteredWindow = ({ isOpen, onOpenChange }: WindowProps) => (
 );
 
 const SideWindow = ({ isOpen, onOpenChange }: WindowProps) => (
-  <SideModal.Root
-    theme={SideModalTheme}
-    isOpen={isOpen}
-    onOpenChange={onOpenChange}
-  >
-    <SideModal.Dialog aria-label="Window">
-      <SideModal.Content>
+  <SideModal.Root isOpen={isOpen} onOpenChange={onOpenChange}>
+    <SideModal.Dialog theme={SideModalDialogTheme} aria-label="Window">
+      <SideModal.Content theme={SideModalContentTheme}>
         {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
         <input aria-label="Field" autoFocus />
       </SideModal.Content>
@@ -75,7 +71,7 @@ export const SuspensePlayground = (props: {
       <button onClick={() => handleOpenChange(true)}>Open window</button>
 
       <BaseModal.Suspense
-        theme={BaseModalTheme}
+        theme={BaseModalDialogTheme}
         aria-label="Loading"
         isOpen={isOpen}
         onOpenChange={handleOpenChange}

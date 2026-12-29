@@ -6,21 +6,28 @@ import '@testing-library/jest-dom';
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 import '@ui-kit/tests/unit/resizeObserver';
 
-import { ConfirmModal, ConfirmModalTheme } from '..';
+import {
+  ConfirmModal,
+  ConfirmModalCloseCrossButtonTheme,
+  ConfirmModalDescriptionTheme,
+  ConfirmModalDialogTheme,
+  ConfirmModalFooterActionsTheme,
+  ConfirmModalFooterTheme,
+  ConfirmModalHeaderTheme,
+  ConfirmModalHeaderTitleTheme,
+} from '..';
 
 const RootWrapper = ({ children }: { children: ReactNode }) => (
-  <ConfirmModal.Root
-    theme={ConfirmModalTheme}
-    isOpen
-    onOpenChange={() => undefined}
-  >
+  <ConfirmModal.Root isOpen onOpenChange={() => undefined}>
     {children}
   </ConfirmModal.Root>
 );
 
 const DialogWrapper = ({ children }: { children: ReactNode }) => (
   <RootWrapper>
-    <ConfirmModal.Dialog>{children}</ConfirmModal.Dialog>
+    <ConfirmModal.Dialog theme={ConfirmModalDialogTheme}>
+      {children}
+    </ConfirmModal.Dialog>
   </RootWrapper>
 );
 
@@ -28,49 +35,52 @@ describe('ConfirmModal', () => {
   itFollowsComponentContract({
     component: ConfirmModal.Dialog,
     displayName: 'ConfirmModal.Dialog',
-    props: {},
+    props: { theme: ConfirmModalDialogTheme },
     wrapper: RootWrapper,
   });
 
   itFollowsComponentContract({
     component: ConfirmModal.Header,
     displayName: 'ConfirmModal.Header',
-    props: {},
+    props: { theme: ConfirmModalHeaderTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: ConfirmModal.HeaderTitle,
     displayName: 'ConfirmModal.HeaderTitle',
-    props: {},
+    props: { theme: ConfirmModalHeaderTitleTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: ConfirmModal.CloseCrossButton,
     displayName: 'ConfirmModal.CloseCrossButton',
-    props: { 'aria-label': 'Close' },
+    props: {
+      'theme': ConfirmModalCloseCrossButtonTheme,
+      'aria-label': 'Close',
+    },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: ConfirmModal.Description,
     displayName: 'ConfirmModal.Description',
-    props: {},
+    props: { theme: ConfirmModalDescriptionTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: ConfirmModal.Footer,
     displayName: 'ConfirmModal.Footer',
-    props: {},
+    props: { theme: ConfirmModalFooterTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: ConfirmModal.FooterActions,
     displayName: 'ConfirmModal.FooterActions',
-    props: {},
+    props: { theme: ConfirmModalFooterActionsTheme },
     wrapper: DialogWrapper,
   });
 
@@ -84,8 +94,12 @@ describe('ConfirmModal', () => {
   it('should be an alertdialog with a description', () => {
     render(
       <DialogWrapper>
-        <ConfirmModal.HeaderTitle>Title</ConfirmModal.HeaderTitle>
-        <ConfirmModal.Description>Description</ConfirmModal.Description>
+        <ConfirmModal.HeaderTitle theme={ConfirmModalHeaderTitleTheme}>
+          Title
+        </ConfirmModal.HeaderTitle>
+        <ConfirmModal.Description theme={ConfirmModalDescriptionTheme}>
+          Description
+        </ConfirmModal.Description>
       </DialogWrapper>
     );
 
@@ -97,7 +111,7 @@ describe('ConfirmModal', () => {
   it('should let the consumer change the role', () => {
     render(
       <RootWrapper>
-        <ConfirmModal.Dialog role="dialog" />
+        <ConfirmModal.Dialog theme={ConfirmModalDialogTheme} role="dialog" />
       </RootWrapper>
     );
 
@@ -110,12 +124,8 @@ describe('ConfirmModal', () => {
     const user = userEvent.setup();
 
     render(
-      <ConfirmModal.Root
-        theme={ConfirmModalTheme}
-        isOpen
-        onOpenChange={onOpenChange}
-      >
-        <ConfirmModal.Dialog>
+      <ConfirmModal.Root isOpen onOpenChange={onOpenChange}>
+        <ConfirmModal.Dialog theme={ConfirmModalDialogTheme}>
           <button onClick={onConfirm}>Delete</button>
           <ConfirmModal.Close>Cancel</ConfirmModal.Close>
         </ConfirmModal.Dialog>
@@ -134,8 +144,11 @@ describe('ConfirmModal', () => {
 
   it('should close itself with isDefaultOpen', async () => {
     render(
-      <ConfirmModal.Root theme={ConfirmModalTheme} isDefaultOpen>
-        <ConfirmModal.Dialog aria-label="Window" />
+      <ConfirmModal.Root isDefaultOpen>
+        <ConfirmModal.Dialog
+          theme={ConfirmModalDialogTheme}
+          aria-label="Window"
+        />
       </ConfirmModal.Root>
     );
 

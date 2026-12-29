@@ -1,20 +1,84 @@
-import { Title, Meta } from '@storybook/blocks';
+import { Title, Meta, Canvas } from '@storybook/blocks';
 import * as SuccessModalStories from './SuccessModal.stories';
 import { ThemeVisualization } from '@storybook-utils/components';
-import { SuccessModalTheme } from '..';
+import {
+  SuccessModalDialogTheme,
+  SuccessModalHeaderTheme,
+  SuccessModalCloseCrossButtonTheme,
+  SuccessModalContentTheme,
+  SuccessModalHeaderTitleTheme,
+  SuccessModalDescriptionTheme,
+  SuccessModalFooterTheme,
+  SuccessModalFooterActionsTheme,
+} from '..';
 import { i18n } from '@i18n';
 
 <Meta title="Modals/SuccessModal/Themes" of={SuccessModalStories} />
 
 <Title>{i18n.t('Themes')}</Title>
 
-## SuccessModalTheme
+<Canvas of={SuccessModalStories.Default} />
+
+## SuccessModalDialogTheme
 
 ```jsx
-import { SuccessModalTheme } from '@kommo-crm/crm-react-ui-kit/SuccessModal';
+import { SuccessModalDialogTheme } from '@kommo-crm/crm-react-ui-kit/SuccessModal';
 ```
 
-<ThemeVisualization
-  theme={SuccessModalTheme}
-  of={SuccessModalStories.SuccessModalThemed}
-/>
+<ThemeVisualization theme={SuccessModalDialogTheme} />
+
+## SuccessModalHeaderTheme
+
+```jsx
+import { SuccessModalHeaderTheme } from '@kommo-crm/crm-react-ui-kit/SuccessModal';
+```
+
+<ThemeVisualization theme={SuccessModalHeaderTheme} />
+
+## SuccessModalCloseCrossButtonTheme
+
+```jsx
+import { SuccessModalCloseCrossButtonTheme } from '@kommo-crm/crm-react-ui-kit/SuccessModal';
+```
+
+<ThemeVisualization theme={SuccessModalCloseCrossButtonTheme} />
+
+## SuccessModalContentTheme
+
+```jsx
+import { SuccessModalContentTheme } from '@kommo-crm/crm-react-ui-kit/SuccessModal';
+```
+
+<ThemeVisualization theme={SuccessModalContentTheme} />
+
+## SuccessModalHeaderTitleTheme
+
+```jsx
+import { SuccessModalHeaderTitleTheme } from '@kommo-crm/crm-react-ui-kit/SuccessModal';
+```
+
+<ThemeVisualization theme={SuccessModalHeaderTitleTheme} />
+
+## SuccessModalDescriptionTheme
+
+```jsx
+import { SuccessModalDescriptionTheme } from '@kommo-crm/crm-react-ui-kit/SuccessModal';
+```
+
+<ThemeVisualization theme={SuccessModalDescriptionTheme} />
+
+## SuccessModalFooterTheme
+
+```jsx
+import { SuccessModalFooterTheme } from '@kommo-crm/crm-react-ui-kit/SuccessModal';
+```
+
+<ThemeVisualization theme={SuccessModalFooterTheme} />
+
+## SuccessModalFooterActionsTheme
+
+```jsx
+import { SuccessModalFooterActionsTheme } from '@kommo-crm/crm-react-ui-kit/SuccessModal';
+```
+
+<ThemeVisualization theme={SuccessModalFooterActionsTheme} />

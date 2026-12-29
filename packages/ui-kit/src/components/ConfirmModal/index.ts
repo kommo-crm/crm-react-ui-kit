@@ -1,6 +1,20 @@
 export { ConfirmModal } from './ConfirmModal';
-export { ConfirmModalTheme } from './ConfirmModal.themes';
-export { type ModalThemeType } from '@ui-kit/components/Modal';
+export {
+  ConfirmModalCloseCrossButtonTheme,
+  ConfirmModalDescriptionTheme,
+  ConfirmModalDialogTheme,
+  ConfirmModalFooterTheme,
+  ConfirmModalFooterActionsTheme,
+  ConfirmModalHeaderTheme,
+  ConfirmModalHeaderTitleTheme,
+  type ConfirmModalCloseCrossButtonThemeType,
+  type ConfirmModalDescriptionThemeType,
+  type ConfirmModalDialogThemeType,
+  type ConfirmModalFooterThemeType,
+  type ConfirmModalFooterActionsThemeType,
+  type ConfirmModalHeaderThemeType,
+  type ConfirmModalHeaderTitleThemeType,
+} from './ConfirmModal.themes';
 export { type ConfirmModalRootProps } from './ConfirmModal.props';
 export { showConfirmModal, type ShowConfirmModalOptions } from './lib';
 export {

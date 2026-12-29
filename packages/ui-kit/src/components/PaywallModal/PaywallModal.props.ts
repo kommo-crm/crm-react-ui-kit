@@ -1,14 +1,8 @@
-import { type BaseModalCloseProps } from '@ui-kit/components/BaseModal';
-import { type CoreModalRootProps } from '@ui-kit/components/CoreModal';
+import {
+  type BaseModalCloseProps,
+  type BaseModalRootProps,
+} from '@ui-kit/components/BaseModal';
 
-import { type PaywallModalThemeType } from './PaywallModal.themes';
-
-export type PaywallModalRootProps = CoreModalRootProps & {
-  /**
-   * `PaywallModalSmallTheme` for a text, `PaywallModalLargeTheme` for a window
-   * with `Content` and `AsideContent`.
-   */
-  theme: PaywallModalThemeType;
-};
+export type PaywallModalRootProps = BaseModalRootProps;
 
 export type PaywallModalCloseProps = BaseModalCloseProps;

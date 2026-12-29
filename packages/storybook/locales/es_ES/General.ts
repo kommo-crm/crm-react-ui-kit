@@ -384,6 +384,8 @@ export default {
   'Modal description': 'El responsable recibirá una notificación.',
   'Task text': 'Texto de la tarea',
   'Dropdowns in a window': 'Listas desplegables en una ventana',
+  'modal-dialog-theme':
+    'Tema de la ventana: su tamaño, fondo, márgenes internos, capa de fondo y barra de desplazamiento.',
   'Dropdowns in a window text':
     'Escape o un clic fuera cierra solo lo que está encima.',
   'Import contacts': 'Importar contactos',

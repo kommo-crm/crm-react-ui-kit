@@ -6,21 +6,28 @@ import '@testing-library/jest-dom';
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 import '@ui-kit/tests/unit/resizeObserver';
 
-import { AlertModal, AlertModalTheme } from '..';
+import {
+  AlertModal,
+  AlertModalCloseCrossButtonTheme,
+  AlertModalDescriptionTheme,
+  AlertModalDialogTheme,
+  AlertModalFooterActionsTheme,
+  AlertModalFooterTheme,
+  AlertModalHeaderTheme,
+  AlertModalHeaderTitleTheme,
+} from '..';
 
 const RootWrapper = ({ children }: { children: ReactNode }) => (
-  <AlertModal.Root
-    theme={AlertModalTheme}
-    isOpen
-    onOpenChange={() => undefined}
-  >
+  <AlertModal.Root isOpen onOpenChange={() => undefined}>
     {children}
   </AlertModal.Root>
 );
 
 const DialogWrapper = ({ children }: { children: ReactNode }) => (
   <RootWrapper>
-    <AlertModal.Dialog>{children}</AlertModal.Dialog>
+    <AlertModal.Dialog theme={AlertModalDialogTheme}>
+      {children}
+    </AlertModal.Dialog>
   </RootWrapper>
 );
 
@@ -28,49 +35,49 @@ describe('AlertModal', () => {
   itFollowsComponentContract({
     component: AlertModal.Dialog,
     displayName: 'AlertModal.Dialog',
-    props: {},
+    props: { theme: AlertModalDialogTheme },
     wrapper: RootWrapper,
   });
 
   itFollowsComponentContract({
     component: AlertModal.Header,
     displayName: 'AlertModal.Header',
-    props: {},
+    props: { theme: AlertModalHeaderTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: AlertModal.HeaderTitle,
     displayName: 'AlertModal.HeaderTitle',
-    props: {},
+    props: { theme: AlertModalHeaderTitleTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: AlertModal.CloseCrossButton,
     displayName: 'AlertModal.CloseCrossButton',
-    props: { 'aria-label': 'Close' },
+    props: { 'theme': AlertModalCloseCrossButtonTheme, 'aria-label': 'Close' },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: AlertModal.Description,
     displayName: 'AlertModal.Description',
-    props: {},
+    props: { theme: AlertModalDescriptionTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: AlertModal.Footer,
     displayName: 'AlertModal.Footer',
-    props: {},
+    props: { theme: AlertModalFooterTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: AlertModal.FooterActions,
     displayName: 'AlertModal.FooterActions',
-    props: {},
+    props: { theme: AlertModalFooterActionsTheme },
     wrapper: DialogWrapper,
   });
 
@@ -84,8 +91,12 @@ describe('AlertModal', () => {
   it('should be an alertdialog with a description', () => {
     render(
       <DialogWrapper>
-        <AlertModal.HeaderTitle>Title</AlertModal.HeaderTitle>
-        <AlertModal.Description>Description</AlertModal.Description>
+        <AlertModal.HeaderTitle theme={AlertModalHeaderTitleTheme}>
+          Title
+        </AlertModal.HeaderTitle>
+        <AlertModal.Description theme={AlertModalDescriptionTheme}>
+          Description
+        </AlertModal.Description>
       </DialogWrapper>
     );
 
@@ -97,7 +108,7 @@ describe('AlertModal', () => {
   it('should let the consumer change the role', () => {
     render(
       <RootWrapper>
-        <AlertModal.Dialog role="dialog" />
+        <AlertModal.Dialog theme={AlertModalDialogTheme} role="dialog" />
       </RootWrapper>
     );
 
@@ -106,8 +117,8 @@ describe('AlertModal', () => {
 
   it('should close itself with isDefaultOpen', async () => {
     render(
-      <AlertModal.Root theme={AlertModalTheme} isDefaultOpen>
-        <AlertModal.Dialog aria-label="Window" />
+      <AlertModal.Root isDefaultOpen>
+        <AlertModal.Dialog theme={AlertModalDialogTheme} aria-label="Window" />
       </AlertModal.Root>
     );
 

@@ -1,0 +1,9 @@
+.footer {
+  flex-shrink: var(--crm-ui-kit-side-modal-footer-flex-shrink);
+  padding: var(--crm-ui-kit-side-modal-footer-padding);
+  background: var(--crm-ui-kit-side-modal-footer-background);
+  border-color: var(--crm-ui-kit-side-modal-footer-border-color);
+  border-style: var(--crm-ui-kit-side-modal-footer-border-style);
+  border-width: var(--crm-ui-kit-side-modal-footer-border-width);
+  border-radius: var(--crm-ui-kit-side-modal-footer-border-radius);
+}

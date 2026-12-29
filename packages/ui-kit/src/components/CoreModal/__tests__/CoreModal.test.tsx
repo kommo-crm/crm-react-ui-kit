@@ -440,10 +440,12 @@ describe('CoreModal', () => {
 
   describe('exit animation', () => {
     const mockExitAnimation = (node: HTMLElement, endTime = 300) => {
-      let finish: () => void = () => undefined;
+      let resolveFinished: () => void = () => undefined;
+      let rejectFinished: () => void = () => undefined;
 
-      const finished = new Promise<void>((resolve) => {
-        finish = resolve;
+      const finished = new Promise<void>((resolve, reject) => {
+        resolveFinished = resolve;
+        rejectFinished = reject;
       });
 
       node.getAnimations = () =>
@@ -451,13 +453,16 @@ describe('CoreModal', () => {
           { finished, effect: { getComputedTiming: () => ({ endTime }) } },
         ] as unknown as Animation[];
 
-      return () => act(async () => finish());
+      return {
+        finish: () => act(async () => resolveFinished()),
+        cancel: () => act(async () => rejectFinished()),
+      };
     };
 
     it('should stay mounted until the animation ends', async () => {
       const { user } = await renderAndWait(<Page isOpen />);
 
-      const finish = mockExitAnimation(getOverlay());
+      const { finish } = mockExitAnimation(getOverlay());
 
       await user.click(getButton('Close'));
 
@@ -475,7 +480,7 @@ describe('CoreModal', () => {
 
       await user.click(getButton('Open'));
 
-      const finish = mockExitAnimation(getOverlay());
+      const { finish } = mockExitAnimation(getOverlay());
 
       await user.click(getButton('Close'));
       await waitFor(() => expect(getButton('Open')).toHaveFocus());
@@ -492,6 +497,19 @@ describe('CoreModal', () => {
       await user.click(getButton('Close'));
 
       expect(getOverlay()).toHaveAttribute('data-state', 'closed');
+    });
+
+    it('should not stay mounted when the animation is cancelled', async () => {
+      const { user } = await renderAndWait(<Page isOpen />);
+
+      const { cancel } = mockExitAnimation(getOverlay());
+
+      await user.click(getButton('Close'));
+      expect(getOverlay()).toHaveAttribute('data-state', 'closed');
+
+      await cancel();
+
+      expect(screen.queryByTestId(OVERLAY_TEST_ID)).not.toBeInTheDocument();
     });
 
     it('should not wait for an endless animation', async () => {

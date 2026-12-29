@@ -26,26 +26,33 @@ import {
 } from '@kommo-crm/crm-react-ui-kit/Button';
 import {
   ConfirmModal,
-  ConfirmModalTheme,
+  ConfirmModalCloseCrossButtonTheme,
+  ConfirmModalDescriptionTheme,
+  ConfirmModalDialogTheme,
+  ConfirmModalFooterActionsTheme,
+  ConfirmModalFooterTheme,
+  ConfirmModalHeaderTheme,
+  ConfirmModalHeaderTitleTheme,
 } from '@kommo-crm/crm-react-ui-kit/ConfirmModal';
 
-<ConfirmModal.Root
-  theme={ConfirmModalTheme}
-  isOpen={isOpen}
-  onOpenChange={setIsOpen}
->
-  <ConfirmModal.Dialog>
-    <ConfirmModal.Header>
-      <ConfirmModal.HeaderTitle>Delete the pipeline?</ConfirmModal.HeaderTitle>
-      <ConfirmModal.CloseCrossButton aria-label="Close" />
+<ConfirmModal.Root isOpen={isOpen} onOpenChange={setIsOpen}>
+  <ConfirmModal.Dialog theme={ConfirmModalDialogTheme}>
+    <ConfirmModal.Header theme={ConfirmModalHeaderTheme}>
+      <ConfirmModal.HeaderTitle theme={ConfirmModalHeaderTitleTheme}>
+        Delete the pipeline?
+      </ConfirmModal.HeaderTitle>
+      <ConfirmModal.CloseCrossButton
+        theme={ConfirmModalCloseCrossButtonTheme}
+        aria-label="Close"
+      />
     </ConfirmModal.Header>
 
-    <ConfirmModal.Description>
+    <ConfirmModal.Description theme={ConfirmModalDescriptionTheme}>
       All 24 leads will move to the archive.
     </ConfirmModal.Description>
 
-    <ConfirmModal.Footer>
-      <ConfirmModal.FooterActions>
+    <ConfirmModal.Footer theme={ConfirmModalFooterTheme}>
+      <ConfirmModal.FooterActions theme={ConfirmModalFooterActionsTheme}>
         <Button
           theme={ButtonDangerPrimaryTheme}
           isLoading={isDeleting}

@@ -9,7 +9,16 @@ import {
 import { LONG_TEXT, LONG_WORD } from '@ui-kit/tests/e2e/constants';
 import { ModalStage } from '@ui-kit/tests/e2e/ModalStage';
 
-import { AlertModal, AlertModalTheme } from '..';
+import {
+  AlertModal,
+  AlertModalCloseCrossButtonTheme,
+  AlertModalDescriptionTheme,
+  AlertModalDialogTheme,
+  AlertModalFooterActionsTheme,
+  AlertModalFooterTheme,
+  AlertModalHeaderTheme,
+  AlertModalHeaderTitleTheme,
+} from '..';
 
 export interface AlertModalTestProps {
   text?: 'short' | 'several lines' | 'long word';
@@ -35,25 +44,24 @@ export const AlertModalPlaygroundItem = ({
   >
     {({ text = 'short' }) => (
       <ModalStage>
-        <AlertModal.Root
-          theme={AlertModalTheme}
-          isOpen
-          onOpenChange={() => undefined}
-        >
-          <AlertModal.Dialog>
-            <AlertModal.Header>
-              <AlertModal.HeaderTitle>
+        <AlertModal.Root isOpen onOpenChange={() => undefined}>
+          <AlertModal.Dialog theme={AlertModalDialogTheme}>
+            <AlertModal.Header theme={AlertModalHeaderTheme}>
+              <AlertModal.HeaderTitle theme={AlertModalHeaderTitleTheme}>
                 {TEXTS[text].title}
               </AlertModal.HeaderTitle>
-              <AlertModal.CloseCrossButton aria-label="Close" />
+              <AlertModal.CloseCrossButton
+                theme={AlertModalCloseCrossButtonTheme}
+                aria-label="Close"
+              />
             </AlertModal.Header>
 
-            <AlertModal.Description>
+            <AlertModal.Description theme={AlertModalDescriptionTheme}>
               {TEXTS[text].description}
             </AlertModal.Description>
 
-            <AlertModal.Footer>
-              <AlertModal.FooterActions>
+            <AlertModal.Footer theme={AlertModalFooterTheme}>
+              <AlertModal.FooterActions theme={AlertModalFooterActionsTheme}>
                 <AlertModal.Close asChild>
                   <Button theme={ButtonPrimaryTheme}>Got it</Button>
                 </AlertModal.Close>

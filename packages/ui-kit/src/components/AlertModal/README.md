@@ -22,26 +22,33 @@ AlertModal.Root
 import { Button, ButtonPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Button';
 import {
   AlertModal,
-  AlertModalTheme,
+  AlertModalCloseCrossButtonTheme,
+  AlertModalDescriptionTheme,
+  AlertModalDialogTheme,
+  AlertModalFooterActionsTheme,
+  AlertModalFooterTheme,
+  AlertModalHeaderTheme,
+  AlertModalHeaderTitleTheme,
 } from '@kommo-crm/crm-react-ui-kit/AlertModal';
 
-<AlertModal.Root
-  theme={AlertModalTheme}
-  isOpen={isOpen}
-  onOpenChange={setIsOpen}
->
-  <AlertModal.Dialog>
-    <AlertModal.Header>
-      <AlertModal.HeaderTitle>The new menu is on</AlertModal.HeaderTitle>
-      <AlertModal.CloseCrossButton aria-label="Close" />
+<AlertModal.Root isOpen={isOpen} onOpenChange={setIsOpen}>
+  <AlertModal.Dialog theme={AlertModalDialogTheme}>
+    <AlertModal.Header theme={AlertModalHeaderTheme}>
+      <AlertModal.HeaderTitle theme={AlertModalHeaderTitleTheme}>
+        The new menu is on
+      </AlertModal.HeaderTitle>
+      <AlertModal.CloseCrossButton
+        theme={AlertModalCloseCrossButtonTheme}
+        aria-label="Close"
+      />
     </AlertModal.Header>
 
-    <AlertModal.Description>
+    <AlertModal.Description theme={AlertModalDescriptionTheme}>
       You can switch back to the classic menu at any time.
     </AlertModal.Description>
 
-    <AlertModal.Footer>
-      <AlertModal.FooterActions>
+    <AlertModal.Footer theme={AlertModalFooterTheme}>
+      <AlertModal.FooterActions theme={AlertModalFooterActionsTheme}>
         <AlertModal.Close asChild>
           <Button theme={ButtonPrimaryTheme}>Got it</Button>
         </AlertModal.Close>

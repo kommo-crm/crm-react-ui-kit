@@ -1,0 +1,18 @@
+.subheading {
+  margin-top: var(--crm-ui-kit-modal-subheading-spacing);
+  font-weight: var(--crm-ui-kit-modal-subheading-font-weight);
+  font-size: var(--crm-ui-kit-modal-subheading-font-size);
+  font-family: var(--crm-ui-kit-modal-subheading-font);
+  line-height: var(--crm-ui-kit-modal-subheading-line-height);
+  color: var(--crm-ui-kit-modal-subheading-color);
+  text-align: var(--crm-ui-kit-modal-subheading-text-align);
+}
+
+.subheading_under_actions {
+  margin-top: var(--crm-ui-kit-modal-subheading-under-actions-spacing);
+}
+
+/* A missing optional part leaves no gap. */
+.subheading:first-child {
+  margin-top: var(--crm-ui-kit-modal-subheading-first-child-spacing);
+}

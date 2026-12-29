@@ -10,7 +10,7 @@ import {
 } from '@ui-kit/components/Button';
 
 import {
-  ConfirmModalTheme,
+  ConfirmModalDialogTheme,
   showConfirmModal,
   type ShowConfirmModalOptions,
 } from '..';
@@ -173,13 +173,16 @@ describe('showConfirmModal', () => {
     expect(queryModal()).not.toBeInTheDocument();
   });
 
-  it('should put its own theme on the modal', async () => {
+  it('should put its own theme on the dialog', async () => {
     const { modal } = show({
-      theme: { ...ConfirmModalTheme, '--crm-ui-kit-modal-width': '777px' },
+      dialogTheme: {
+        ...ConfirmModalDialogTheme,
+        '--crm-ui-kit-base-modal-dialog-width': '777px',
+      },
     });
 
     expect(getModal().closest('[data-crm-ui-kit-modal-overlay]')).toHaveStyle({
-      '--crm-ui-kit-modal-width': '777px',
+      '--crm-ui-kit-base-modal-dialog-width': '777px',
     });
 
     act(() => modal.close());

@@ -20,24 +20,28 @@ ErrorModal.Root
 import { Button, ButtonNeutralTheme } from '@kommo-crm/crm-react-ui-kit/Button';
 import {
   ErrorModal,
-  ErrorModalTheme,
+  ErrorModalCloseCrossButtonTheme,
+  ErrorModalDialogTheme,
+  ErrorModalFooterActionsTheme,
+  ErrorModalFooterTheme,
+  ErrorModalHeaderTheme,
+  ErrorModalHeaderTitleTheme,
 } from '@kommo-crm/crm-react-ui-kit/ErrorModal';
 
-<ErrorModal.Root
-  theme={ErrorModalTheme}
-  isOpen={isOpen}
-  onOpenChange={setIsOpen}
->
-  <ErrorModal.Dialog>
-    <ErrorModal.Header>
-      <ErrorModal.HeaderTitle>
+<ErrorModal.Root isOpen={isOpen} onOpenChange={setIsOpen}>
+  <ErrorModal.Dialog theme={ErrorModalDialogTheme}>
+    <ErrorModal.Header theme={ErrorModalHeaderTheme}>
+      <ErrorModal.HeaderTitle theme={ErrorModalHeaderTitleTheme}>
         Oops! Something went wrong
       </ErrorModal.HeaderTitle>
-      <ErrorModal.CloseCrossButton aria-label="Close" />
+      <ErrorModal.CloseCrossButton
+        theme={ErrorModalCloseCrossButtonTheme}
+        aria-label="Close"
+      />
     </ErrorModal.Header>
 
-    <ErrorModal.Footer>
-      <ErrorModal.FooterActions>
+    <ErrorModal.Footer theme={ErrorModalFooterTheme}>
+      <ErrorModal.FooterActions theme={ErrorModalFooterActionsTheme}>
         <Button theme={ButtonNeutralTheme} onClick={handleRetry}>
           Try again
         </Button>
@@ -67,4 +71,4 @@ It opens above the other windows and lives in its own React root. The contexts o
 ## Why it works this way
 
 - **The role is `alertdialog`.** A screen reader reads the error right away.
-- **The title has the same room on both sides.** Next to the cross it would otherwise look shifted from the centre.
+- **The title has the same room on both sides**, set in `ErrorModalHeaderTheme`. Next to the cross it would otherwise look shifted from the centre.

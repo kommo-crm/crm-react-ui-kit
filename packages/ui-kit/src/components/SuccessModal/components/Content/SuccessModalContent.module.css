@@ -1,0 +1,7 @@
+.icon {
+  display: var(--crm-ui-kit-success-modal-content-icon-display);
+  width: var(--crm-ui-kit-success-modal-content-icon-width);
+  height: var(--crm-ui-kit-success-modal-content-icon-height);
+  margin: var(--crm-ui-kit-success-modal-content-icon-margin);
+  color: var(--crm-ui-kit-success-modal-content-icon-color);
+}

@@ -36,7 +36,7 @@ const Root = (props: CoreModalRootProps) => {
   const [titleId, setTitleId] = useState<string>();
   const [descriptionId, setDescriptionId] = useState<string>();
 
-  const isPresent = usePresence(isOpen, () => [overlayNode, dialogRef.current]);
+  const isPresent = usePresence(isOpen, overlayNode, dialogRef);
 
   const handleCloseRequest = (reason: ModalChangeReason) => {
     if (!isControlled) {

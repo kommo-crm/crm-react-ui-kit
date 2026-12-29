@@ -1,9 +1,3 @@
-import { type CoreModalRootProps } from '@ui-kit/components/CoreModal';
-import { type ModalThemeType } from '@ui-kit/components/Modal';
+import { type ModalRootProps } from '@ui-kit/components/Modal';
 
-export type ConfirmModalRootProps = CoreModalRootProps & {
-  /**
-   * Object with CSS theme properties.
-   */
-  theme: ModalThemeType;
-};
+export type ConfirmModalRootProps = ModalRootProps;

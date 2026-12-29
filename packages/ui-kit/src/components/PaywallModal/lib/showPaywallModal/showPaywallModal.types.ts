@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 
-import { type PaywallModalThemeType } from '../../PaywallModal.themes';
+import { type PaywallModalDialogThemeType } from '../../components/Dialog';
 
 export interface ShowPaywallModalOptions {
   /**
@@ -33,8 +33,8 @@ export interface ShowPaywallModalOptions {
    */
   onCancel?: () => void;
   /**
-   * Colours and sizes of the modal.
-   * @default PaywallModalSmallTheme
+   * Theme of `Dialog`: the overlay and the window.
+   * @default PaywallModalDialogSmallTheme
    */
-  theme?: PaywallModalThemeType;
+  dialogTheme?: PaywallModalDialogThemeType;
 }

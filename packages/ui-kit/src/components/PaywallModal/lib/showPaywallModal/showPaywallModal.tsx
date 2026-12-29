@@ -10,7 +10,13 @@ import { hasContent } from '@ui-kit/lib/react/hasContent';
 import { openModal, type OpenedModal } from '@ui-kit/lib/react/openModal';
 
 import { PaywallModal } from '../../PaywallModal';
-import { PaywallModalSmallTheme } from '../../PaywallModal.themes';
+import { PaywallModalDescriptionTheme } from '../../components/Description';
+import { PaywallModalDialogSmallTheme } from '../../components/Dialog';
+import { PaywallModalFooterActionsTheme } from '../../components/FooterActions';
+import { PaywallModalFooterTheme } from '../../components/Footer';
+import { PaywallModalHeaderTheme } from '../../components/Header';
+import { PaywallModalHeaderTitleTheme } from '../../components/HeaderTitle';
+import { PaywallModalRibbonTheme } from '../../components/Ribbon';
 
 import { type ShowPaywallModalOptions } from './showPaywallModal.types';
 
@@ -27,7 +33,7 @@ export const showPaywallModal = (
     description,
     acceptText,
     cancelText,
-    theme = PaywallModalSmallTheme,
+    dialogTheme = PaywallModalDialogSmallTheme,
     onAccept,
     onCancel,
   } = options;
@@ -44,24 +50,29 @@ export const showPaywallModal = (
     };
 
     return (
-      <PaywallModal.Root
-        theme={theme}
-        isOpen={isOpen}
-        onOpenChange={() => onClose()}
-      >
-        <PaywallModal.Dialog ref={dialogRef}>
-          {ribbonLabel ? <PaywallModal.Ribbon label={ribbonLabel} /> : null}
+      <PaywallModal.Root isOpen={isOpen} onOpenChange={() => onClose()}>
+        <PaywallModal.Dialog theme={dialogTheme} ref={dialogRef}>
+          {ribbonLabel ? (
+            <PaywallModal.Ribbon
+              theme={PaywallModalRibbonTheme}
+              label={ribbonLabel}
+            />
+          ) : null}
 
-          <PaywallModal.Header>
-            <PaywallModal.HeaderTitle>{title}</PaywallModal.HeaderTitle>
+          <PaywallModal.Header theme={PaywallModalHeaderTheme}>
+            <PaywallModal.HeaderTitle theme={PaywallModalHeaderTitleTheme}>
+              {title}
+            </PaywallModal.HeaderTitle>
           </PaywallModal.Header>
 
           {hasContent(description) ? (
-            <PaywallModal.Description>{description}</PaywallModal.Description>
+            <PaywallModal.Description theme={PaywallModalDescriptionTheme}>
+              {description}
+            </PaywallModal.Description>
           ) : null}
 
-          <PaywallModal.Footer>
-            <PaywallModal.FooterActions>
+          <PaywallModal.Footer theme={PaywallModalFooterTheme}>
+            <PaywallModal.FooterActions theme={PaywallModalFooterActionsTheme}>
               <Button theme={ButtonPrimaryTheme} onClick={handleAcceptClick}>
                 {acceptText}
               </Button>

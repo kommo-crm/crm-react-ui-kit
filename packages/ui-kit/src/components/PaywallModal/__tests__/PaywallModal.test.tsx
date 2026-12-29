@@ -6,21 +6,30 @@ import '@testing-library/jest-dom';
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 import '@ui-kit/tests/unit/resizeObserver';
 
-import { PaywallModal, PaywallModalLargeTheme } from '..';
+import {
+  PaywallModal,
+  PaywallModalAsideContentTheme,
+  PaywallModalContentTheme,
+  PaywallModalDescriptionTheme,
+  PaywallModalDialogLargeTheme,
+  PaywallModalFooterActionsTheme,
+  PaywallModalFooterTheme,
+  PaywallModalHeaderTheme,
+  PaywallModalHeaderTitleTheme,
+  PaywallModalRibbonTheme,
+} from '..';
 
 const RootWrapper = ({ children }: { children: ReactNode }) => (
-  <PaywallModal.Root
-    theme={PaywallModalLargeTheme}
-    isOpen
-    onOpenChange={() => undefined}
-  >
+  <PaywallModal.Root isOpen onOpenChange={() => undefined}>
     {children}
   </PaywallModal.Root>
 );
 
 const DialogWrapper = ({ children }: { children: ReactNode }) => (
   <RootWrapper>
-    <PaywallModal.Dialog>{children}</PaywallModal.Dialog>
+    <PaywallModal.Dialog theme={PaywallModalDialogLargeTheme}>
+      {children}
+    </PaywallModal.Dialog>
   </RootWrapper>
 );
 
@@ -28,63 +37,63 @@ describe('PaywallModal', () => {
   itFollowsComponentContract({
     component: PaywallModal.Dialog,
     displayName: 'PaywallModal.Dialog',
-    props: {},
+    props: { theme: PaywallModalDialogLargeTheme },
     wrapper: RootWrapper,
   });
 
   itFollowsComponentContract({
     component: PaywallModal.Ribbon,
     displayName: 'PaywallModal.Ribbon',
-    props: { label: 'Pro' },
+    props: { theme: PaywallModalRibbonTheme, label: 'Pro' },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: PaywallModal.Header,
     displayName: 'PaywallModal.Header',
-    props: {},
+    props: { theme: PaywallModalHeaderTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: PaywallModal.HeaderTitle,
     displayName: 'PaywallModal.HeaderTitle',
-    props: {},
+    props: { theme: PaywallModalHeaderTitleTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: PaywallModal.Description,
     displayName: 'PaywallModal.Description',
-    props: {},
+    props: { theme: PaywallModalDescriptionTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: PaywallModal.Content,
     displayName: 'PaywallModal.Content',
-    props: {},
+    props: { theme: PaywallModalContentTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: PaywallModal.AsideContent,
     displayName: 'PaywallModal.AsideContent',
-    props: {},
+    props: { theme: PaywallModalAsideContentTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: PaywallModal.Footer,
     displayName: 'PaywallModal.Footer',
-    props: {},
+    props: { theme: PaywallModalFooterTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: PaywallModal.FooterActions,
     displayName: 'PaywallModal.FooterActions',
-    props: {},
+    props: { theme: PaywallModalFooterActionsTheme },
     wrapper: DialogWrapper,
   });
 
@@ -98,7 +107,10 @@ describe('PaywallModal', () => {
   it('should leave room for the ribbon only while it stands above the header', () => {
     const { rerender } = render(
       <DialogWrapper>
-        <PaywallModal.Header data-testid="header" />
+        <PaywallModal.Header
+          theme={PaywallModalHeaderTheme}
+          data-testid="header"
+        />
       </DialogWrapper>
     );
 
@@ -106,8 +118,11 @@ describe('PaywallModal', () => {
 
     rerender(
       <DialogWrapper>
-        <PaywallModal.Ribbon label="Pro plan" />
-        <PaywallModal.Header data-testid="header" />
+        <PaywallModal.Ribbon theme={PaywallModalRibbonTheme} label="Pro plan" />
+        <PaywallModal.Header
+          theme={PaywallModalHeaderTheme}
+          data-testid="header"
+        />
       </DialogWrapper>
     );
 
@@ -115,9 +130,12 @@ describe('PaywallModal', () => {
 
     rerender(
       <DialogWrapper>
-        <PaywallModal.Ribbon label="Pro plan" />
-        <PaywallModal.Header data-testid="header" />
-        <PaywallModal.AsideContent />
+        <PaywallModal.Ribbon theme={PaywallModalRibbonTheme} label="Pro plan" />
+        <PaywallModal.Header
+          theme={PaywallModalHeaderTheme}
+          data-testid="header"
+        />
+        <PaywallModal.AsideContent theme={PaywallModalAsideContentTheme} />
       </DialogWrapper>
     );
 
@@ -126,8 +144,11 @@ describe('PaywallModal', () => {
 
   it('should close itself with isDefaultOpen', async () => {
     render(
-      <PaywallModal.Root theme={PaywallModalLargeTheme} isDefaultOpen>
-        <PaywallModal.Dialog aria-label="Window" />
+      <PaywallModal.Root isDefaultOpen>
+        <PaywallModal.Dialog
+          theme={PaywallModalDialogLargeTheme}
+          aria-label="Window"
+        />
       </PaywallModal.Root>
     );
 

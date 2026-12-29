@@ -2,12 +2,12 @@ import { CoreModal } from '@ui-kit/components/CoreModal';
 
 import { createPartAlias } from '@ui-kit/lib/react';
 
-import { DISPLAY_NAME } from './BaseModal.context';
-
 import { CloseCrossButton } from './components/CloseCrossButton';
 import { Dialog } from './components/Dialog';
 import { Root } from './components/Root';
 import { Suspense } from './components/Suspense';
+
+const DISPLAY_NAME = 'BaseModal';
 
 export const BaseModal = {
   Root,

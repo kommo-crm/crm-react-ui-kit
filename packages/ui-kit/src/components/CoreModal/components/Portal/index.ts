@@ -1,2 +1,2 @@
-export { Portal } from './Portal';
+export { Portal } from './CoreModalPortal';
 export { type CoreModalPortalProps } from './Portal.props';

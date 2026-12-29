@@ -1,17 +1,48 @@
 export { SideModal } from './SideModal';
-export { SideModalTheme, type SideModalThemeType } from './SideModal.themes';
 export {
   type SideModalCloseProps,
   type SideModalRootProps,
 } from './SideModal.props';
-export { type SideModalCloseCrossButtonProps } from './components/CloseCrossButton';
-export { type SideModalContentProps } from './components/Content';
-export { type SideModalDialogProps } from './components/Dialog';
-export { type SideModalFooterProps } from './components/Footer';
-export { type SideModalFooterActionsProps } from './components/FooterActions';
-export { type SideModalHeaderProps } from './components/Header';
-export { type SideModalHeaderActionsProps } from './components/HeaderActions';
-export { type SideModalHeaderTitleProps } from './components/HeaderTitle';
+export {
+  SideModalCloseCrossButtonTheme,
+  type SideModalCloseCrossButtonProps,
+  type SideModalCloseCrossButtonThemeType,
+} from './components/CloseCrossButton';
+export {
+  SideModalContentTheme,
+  type SideModalContentProps,
+  type SideModalContentThemeType,
+} from './components/Content';
+export {
+  SideModalDialogTheme,
+  type SideModalDialogProps,
+  type SideModalDialogThemeType,
+} from './components/Dialog';
+export {
+  SideModalFooterTheme,
+  type SideModalFooterProps,
+  type SideModalFooterThemeType,
+} from './components/Footer';
+export {
+  SideModalFooterActionsTheme,
+  type SideModalFooterActionsProps,
+  type SideModalFooterActionsThemeType,
+} from './components/FooterActions';
+export {
+  SideModalHeaderTheme,
+  type SideModalHeaderProps,
+  type SideModalHeaderThemeType,
+} from './components/Header';
+export {
+  SideModalHeaderActionsTheme,
+  type SideModalHeaderActionsProps,
+  type SideModalHeaderActionsThemeType,
+} from './components/HeaderActions';
+export {
+  SideModalHeaderTitleTheme,
+  type SideModalHeaderTitleProps,
+  type SideModalHeaderTitleThemeType,
+} from './components/HeaderTitle';
 export {
   type ModalChangeDetails,
   type ModalChangeReason,

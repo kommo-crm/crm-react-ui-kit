@@ -5,7 +5,7 @@ A standard window: title, text, content and buttons. State, closing, focus and s
 ## Anatomy
 
 ```text
-Modal.Root                    state and theme, no DOM node
+Modal.Root                    state, no DOM node
 └── Modal.Dialog              window
     ├── Modal.Header          row: the title and the buttons
     │   ├── Modal.HeaderTitle     name of the window, h2
@@ -29,21 +29,35 @@ import {
   ButtonPrimaryTheme,
   ButtonSecondaryTheme,
 } from '@kommo-crm/crm-react-ui-kit/Button';
-import { Modal, ModalMediumTheme } from '@kommo-crm/crm-react-ui-kit/Modal';
+import {
+  Modal,
+  ModalCloseCrossButtonTheme,
+  ModalContentTheme,
+  ModalDialogMediumTheme,
+  ModalFooterActionsTheme,
+  ModalFooterTheme,
+  ModalHeaderTheme,
+  ModalHeaderTitleTheme,
+} from '@kommo-crm/crm-react-ui-kit/Modal';
 
-<Modal.Root theme={ModalMediumTheme} isOpen={isOpen} onOpenChange={setIsOpen}>
-  <Modal.Dialog>
-    <Modal.Header>
-      <Modal.HeaderTitle>New task</Modal.HeaderTitle>
-      <Modal.CloseCrossButton aria-label="Close" />
+<Modal.Root isOpen={isOpen} onOpenChange={setIsOpen}>
+  <Modal.Dialog theme={ModalDialogMediumTheme}>
+    <Modal.Header theme={ModalHeaderTheme}>
+      <Modal.HeaderTitle theme={ModalHeaderTitleTheme}>
+        New task
+      </Modal.HeaderTitle>
+      <Modal.CloseCrossButton
+        theme={ModalCloseCrossButtonTheme}
+        aria-label="Close"
+      />
     </Modal.Header>
 
-    <Modal.Content>
+    <Modal.Content theme={ModalContentTheme}>
       <TaskForm />
     </Modal.Content>
 
-    <Modal.Footer>
-      <Modal.FooterActions>
+    <Modal.Footer theme={ModalFooterTheme}>
+      <Modal.FooterActions theme={ModalFooterActionsTheme}>
         <Button theme={ButtonPrimaryTheme} onClick={handleSave}>
           Save
         </Button>
@@ -62,30 +76,54 @@ The window, whose data or code is loading, is opened at once: see [Loading](../B
 
 In the header the buttons stand on the right with the main one last, in the footer on the left with the main one first. Buttons that don't fit into a row go to the next line.
 
+## Theming
+
+Every part with styles has a `theme` of its own, named after it: `ModalHeaderTheme` for `Modal.Header`. `Root` and `Close` have no styles and no theme. The theme of `Dialog` is for the overlay, the window, the scrollbar and the spinner, and for the text inside of `Content`.
+
+The themes cover all the styles of the window: colors, borders, spacing, text, states, animation and layout. A missing key makes its property invalid, so a theme of your own starts with a spread of the ready one.
+
+To change one part, give a theme of your own to this part only:
+
+```tsx
+import {
+  ModalHeaderTitleTheme,
+  type ModalHeaderTitleThemeType,
+} from '@kommo-crm/crm-react-ui-kit/Modal';
+
+const LargeTitleTheme: ModalHeaderTitleThemeType = {
+  ...ModalHeaderTitleTheme,
+  '--crm-ui-kit-modal-header-title-font-size': '24px',
+};
+```
+
+A theme object has to be a constant: a new object on every render creates a new class.
+
 ## Sizes
 
-| Theme              | Width   |
-| ------------------ | ------- |
-| `ModalSmallTheme`  | `500px` |
-| `ModalMediumTheme` | `760px` |
-| `ModalLargeTheme`  | `960px` |
+The size of the window is the theme of `Dialog`:
+
+| Theme                    | Width   |
+| ------------------------ | ------- |
+| `ModalDialogSmallTheme`  | `500px` |
+| `ModalDialogMediumTheme` | `760px` |
+| `ModalDialogLargeTheme`  | `960px` |
 
 For another width make a theme of your own:
 
 ```tsx
 import {
-  ModalSmallTheme,
-  type ModalThemeType,
+  ModalDialogSmallTheme,
+  type ModalDialogThemeType,
 } from '@kommo-crm/crm-react-ui-kit/Modal';
 
-const RuleModalTheme: ModalThemeType = {
-  ...ModalSmallTheme,
-  '--crm-ui-kit-modal-width': '696px',
+const RuleModalTheme: ModalDialogThemeType = {
+  ...ModalDialogSmallTheme,
+  '--crm-ui-kit-base-modal-dialog-width': '696px',
 };
 ```
 
 ## Why it works this way
 
-- **Themes of `BaseModal` don't fit `Modal`.** `Modal` has its own set of keys, and `Root` passes them down to `BaseModal`. The consumer sets one theme and doesn't need to know what the window is made of.
+- **`Dialog` and `CloseCrossButton` have keys of `BaseModal`.** These parts are the parts of `BaseModal`, so they take its themes: `--crm-ui-kit-base-modal-dialog-width`. The theme of `Dialog` adds only the font of the text to them.
 - **The parts know about their neighbours.** `CloseCrossButton` and `HeaderActions` report themselves to `Root`: the title leaves room for the cross, and `Subheading` stands further from the buttons. The classes appear before the first paint.
 - **`CloseCrossButton` stands out of the row.** It is positioned in the corner of the window, so a long title doesn't move it.

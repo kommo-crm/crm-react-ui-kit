@@ -1,13 +1,13 @@
 import { type ControlledCoreModalRootProps } from '@ui-kit/components/CoreModal';
 
-import { type BaseModalThemeType } from '../../BaseModal.themes';
+import { type BaseModalDialogThemeType } from '../Dialog';
 
 export interface BaseModalSuspenseProps {
   /**
-   * The same theme as of the window inside. Only the keys of the overlay and
-   * `z-index` are used.
+   * The same theme as of `Dialog` of the window inside. Only the keys of the
+   * overlay and `z-index` are used.
    */
-  'theme': BaseModalThemeType;
+  'theme': BaseModalDialogThemeType;
   /**
    * The same state as of the window inside. The children are not rendered
    * until the first opening, so the code of the window is not requested.

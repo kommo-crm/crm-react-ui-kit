@@ -1,1 +1,0 @@
-export { getContainerTheme } from './getContainerTheme';

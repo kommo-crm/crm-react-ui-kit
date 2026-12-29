@@ -6,21 +6,29 @@ import '@testing-library/jest-dom';
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 import '@ui-kit/tests/unit/resizeObserver';
 
-import { SuccessModal, SuccessModalTheme } from '..';
+import {
+  SuccessModal,
+  SuccessModalCloseCrossButtonTheme,
+  SuccessModalContentTheme,
+  SuccessModalDescriptionTheme,
+  SuccessModalDialogTheme,
+  SuccessModalFooterActionsTheme,
+  SuccessModalFooterTheme,
+  SuccessModalHeaderTheme,
+  SuccessModalHeaderTitleTheme,
+} from '..';
 
 const RootWrapper = ({ children }: { children: ReactNode }) => (
-  <SuccessModal.Root
-    theme={SuccessModalTheme}
-    isOpen
-    onOpenChange={() => undefined}
-  >
+  <SuccessModal.Root isOpen onOpenChange={() => undefined}>
     {children}
   </SuccessModal.Root>
 );
 
 const DialogWrapper = ({ children }: { children: ReactNode }) => (
   <RootWrapper>
-    <SuccessModal.Dialog>{children}</SuccessModal.Dialog>
+    <SuccessModal.Dialog theme={SuccessModalDialogTheme}>
+      {children}
+    </SuccessModal.Dialog>
   </RootWrapper>
 );
 
@@ -28,64 +36,72 @@ describe('SuccessModal', () => {
   itFollowsComponentContract({
     component: SuccessModal.Dialog,
     displayName: 'SuccessModal.Dialog',
-    props: {},
+    props: { theme: SuccessModalDialogTheme },
     wrapper: RootWrapper,
   });
 
   itFollowsComponentContract({
     component: SuccessModal.Header,
     displayName: 'SuccessModal.Header',
-    props: {},
+    props: { theme: SuccessModalHeaderTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: SuccessModal.HeaderTitle,
     displayName: 'SuccessModal.HeaderTitle',
-    props: {},
+    props: { theme: SuccessModalHeaderTitleTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: SuccessModal.CloseCrossButton,
     displayName: 'SuccessModal.CloseCrossButton',
-    props: { 'aria-label': 'Close' },
+    props: {
+      'theme': SuccessModalCloseCrossButtonTheme,
+      'aria-label': 'Close',
+    },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: SuccessModal.Description,
     displayName: 'SuccessModal.Description',
-    props: {},
+    props: { theme: SuccessModalDescriptionTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: SuccessModal.Content,
     displayName: 'SuccessModal.Content',
-    props: {},
+    props: { theme: SuccessModalContentTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: SuccessModal.Footer,
     displayName: 'SuccessModal.Footer',
-    props: {},
+    props: { theme: SuccessModalFooterTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: SuccessModal.FooterActions,
     displayName: 'SuccessModal.FooterActions',
-    props: {},
+    props: { theme: SuccessModalFooterActionsTheme },
     wrapper: DialogWrapper,
   });
 
   it('should hide the check mark from a screen reader', () => {
     render(
       <DialogWrapper>
-        <SuccessModal.Content data-testid="content">
-          <SuccessModal.HeaderTitle>Title</SuccessModal.HeaderTitle>
+        <SuccessModal.Content
+          theme={SuccessModalContentTheme}
+          data-testid="content"
+        >
+          <SuccessModal.HeaderTitle theme={SuccessModalHeaderTitleTheme}>
+            Title
+          </SuccessModal.HeaderTitle>
         </SuccessModal.Content>
       </DialogWrapper>
     );
@@ -98,8 +114,11 @@ describe('SuccessModal', () => {
 
   it('should close itself with isDefaultOpen', async () => {
     render(
-      <SuccessModal.Root theme={SuccessModalTheme} isDefaultOpen>
-        <SuccessModal.Dialog aria-label="Window" />
+      <SuccessModal.Root isDefaultOpen>
+        <SuccessModal.Dialog
+          theme={SuccessModalDialogTheme}
+          aria-label="Window"
+        />
       </SuccessModal.Root>
     );
 

@@ -5,7 +5,7 @@ A panel at the right edge of the screen, as high as the screen. State, closing a
 ## Anatomy
 
 ```text
-SideModal.Root                    state and theme, no DOM node
+SideModal.Root                    state, no DOM node
 └── SideModal.Dialog              portal, overlay and panel
     ├── SideModal.CloseCrossButton    cross to the left of the panel, optional
     ├── SideModal.Header              optional
@@ -27,23 +27,34 @@ import {
 } from '@kommo-crm/crm-react-ui-kit/Button';
 import {
   SideModal,
-  SideModalTheme,
+  SideModalCloseCrossButtonTheme,
+  SideModalContentTheme,
+  SideModalDialogTheme,
+  SideModalFooterActionsTheme,
+  SideModalFooterTheme,
+  SideModalHeaderTheme,
+  SideModalHeaderTitleTheme,
 } from '@kommo-crm/crm-react-ui-kit/SideModal';
 
-<SideModal.Root theme={SideModalTheme} isOpen={isOpen} onOpenChange={setIsOpen}>
-  <SideModal.Dialog>
-    <SideModal.CloseCrossButton aria-label="Close" />
+<SideModal.Root isOpen={isOpen} onOpenChange={setIsOpen}>
+  <SideModal.Dialog theme={SideModalDialogTheme}>
+    <SideModal.CloseCrossButton
+      theme={SideModalCloseCrossButtonTheme}
+      aria-label="Close"
+    />
 
-    <SideModal.Header>
-      <SideModal.HeaderTitle>Scheduling</SideModal.HeaderTitle>
+    <SideModal.Header theme={SideModalHeaderTheme}>
+      <SideModal.HeaderTitle theme={SideModalHeaderTitleTheme}>
+        Scheduling
+      </SideModal.HeaderTitle>
     </SideModal.Header>
 
-    <SideModal.Content>
+    <SideModal.Content theme={SideModalContentTheme}>
       <SchedulingForm />
     </SideModal.Content>
 
-    <SideModal.Footer>
-      <SideModal.FooterActions>
+    <SideModal.Footer theme={SideModalFooterTheme}>
+      <SideModal.FooterActions theme={SideModalFooterActionsTheme}>
         <Button theme={ButtonPrimaryTheme} onClick={handleSave}>
           Save
         </Button>
@@ -68,15 +79,17 @@ Everything in `Header` besides the title and the actions takes a row of its own 
   defaultValue="availability"
   style={{ display: 'contents' }}
 >
-  <SideModal.Header>
-    <SideModal.HeaderTitle>Alex Green</SideModal.HeaderTitle>
+  <SideModal.Header theme={SideModalHeaderTheme}>
+    <SideModal.HeaderTitle theme={SideModalHeaderTitleTheme}>
+      Alex Green
+    </SideModal.HeaderTitle>
     <Tabs.List>
       <Tabs.Trigger value="availability">Availability</Tabs.Trigger>
       <Tabs.Trigger value="profile">Booking profile</Tabs.Trigger>
     </Tabs.List>
   </SideModal.Header>
 
-  <SideModal.Content>
+  <SideModal.Content theme={SideModalContentTheme}>
     <Tabs.Content value="availability">
       <Availability />
     </Tabs.Content>
@@ -99,15 +112,16 @@ The panel opens at once. While the data is loading, put a loader into `Content`:
 
 ## Theming
 
-The theme class stands on the overlay. Keys start with `--crm-ui-kit-side-modal-`.
+Every part with styles has a `theme` of its own, named after it: `SideModalHeaderTheme` for `SideModal.Header`. The theme of `Dialog` is for the overlay and the panel, the theme of `Content` also for the scrollbar. The keys of a part have its name: `--crm-ui-kit-side-modal-dialog-width`, `--crm-ui-kit-side-modal-header-padding`.
 
-- `overlay-left` moves the overlay away from the left edge of the screen, as in `BaseModal`.
-- `header-spacing` is the distance from the title to the tabs, or to the edge of the header without them.
-- `background-color` is for the panel and the header, `content-background-color` for the content.
+- `dialog-overlay-left` moves the overlay away from the left edge of the screen, as in `BaseModal`.
+- `dialog-with-close-cross-button-max-width` and `dialog-closed-transform` leave room for the cross. Change them together with `close-cross-button-size`.
+- `header-title-margin` and `header-actions-margin` set the distance to the tabs, or to the edge of the header without them. Change them together.
+- `dialog-background` is for the panel and the header, `content-background` for the content.
 
 With `prefers-reduced-motion` the panel appears without moving.
 
 ## Why it works this way
 
 - **On a narrow screen the panel shrinks and the cross stays.** `CloseCrossButton` reports itself to `Root`, and the panel leaves room for it. Without the cross the panel takes the whole width.
-- **The overlay has `overflow: clip`.** With `hidden` a field with `autoFocus` scrolls the overlay to the panel that is still outside of the screen, and the animation breaks.
+- **The overlay has `overflow: clip` where the browser supports it.** With `hidden` a field with `autoFocus` scrolls the overlay to the panel that is still outside of the screen, and the animation breaks.

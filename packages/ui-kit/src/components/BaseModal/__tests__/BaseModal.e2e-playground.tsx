@@ -9,7 +9,11 @@ import {
 import { LONG_TEXT, LONG_WORD } from '@ui-kit/tests/e2e/constants';
 import { ModalStage } from '@ui-kit/tests/e2e/ModalStage';
 
-import { BaseModal, BaseModalTheme } from '..';
+import {
+  BaseModal,
+  BaseModalCloseCrossButtonTheme,
+  BaseModalDialogTheme,
+} from '..';
 
 export interface BaseModalTestProps {
   content: 'text' | 'long word' | 'higher than screen';
@@ -52,14 +56,17 @@ export const BaseModalPlaygroundItem = ({
   >
     {({ content, isLoading, hasCloseCrossButton }) => (
       <ModalStage>
-        <BaseModal.Root
-          theme={BaseModalTheme}
-          isOpen
-          onOpenChange={() => undefined}
-        >
-          <BaseModal.Dialog isLoading={isLoading} aria-label="Example">
+        <BaseModal.Root isOpen onOpenChange={() => undefined}>
+          <BaseModal.Dialog
+            theme={BaseModalDialogTheme}
+            isLoading={isLoading}
+            aria-label="Example"
+          >
             {hasCloseCrossButton && (
-              <BaseModal.CloseCrossButton aria-label="Close" />
+              <BaseModal.CloseCrossButton
+                theme={BaseModalCloseCrossButtonTheme}
+                aria-label="Close"
+              />
             )}
             <Content content={content} />
           </BaseModal.Dialog>

@@ -11,19 +11,30 @@ import { Button, ButtonPrimaryTheme } from '@ui-kit/components/Button';
 
 import {
   AlertModal,
-  AlertModalTheme,
+  AlertModalCloseCrossButtonTheme,
+  AlertModalDescriptionTheme,
+  AlertModalDialogTheme,
+  AlertModalFooterActionsTheme,
+  AlertModalFooterTheme,
+  AlertModalHeaderTheme,
+  AlertModalHeaderTitleTheme,
   type AlertModalRootProps,
   showAlertModal,
 } from '..';
 
-const themeMap = {
-  AlertModalTheme,
-};
-
 const USAGE = `
 import { useState } from 'react';
 import { Button, ButtonPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Button';
-import { AlertModal, AlertModalTheme } from '@kommo-crm/crm-react-ui-kit/AlertModal';
+import {
+  AlertModal,
+  AlertModalCloseCrossButtonTheme,
+  AlertModalDescriptionTheme,
+  AlertModalDialogTheme,
+  AlertModalFooterActionsTheme,
+  AlertModalFooterTheme,
+  AlertModalHeaderTheme,
+  AlertModalHeaderTitleTheme,
+} from '@kommo-crm/crm-react-ui-kit/AlertModal';
 
 function App() {
   const [isOpen, setIsOpen] = useState(false);
@@ -34,23 +45,24 @@ function App() {
         ${i18n.t('Open window')}
       </Button>
 
-      <AlertModal.Root
-        theme={AlertModalTheme}
-        isOpen={isOpen}
-        onOpenChange={setIsOpen}
-      >
-        <AlertModal.Dialog>
-          <AlertModal.Header>
-            <AlertModal.HeaderTitle>${i18n.t('The new menu is on')}</AlertModal.HeaderTitle>
-            <AlertModal.CloseCrossButton aria-label="${i18n.t('Close')}" />
+      <AlertModal.Root isOpen={isOpen} onOpenChange={setIsOpen}>
+        <AlertModal.Dialog theme={AlertModalDialogTheme}>
+          <AlertModal.Header theme={AlertModalHeaderTheme}>
+            <AlertModal.HeaderTitle theme={AlertModalHeaderTitleTheme}>
+              ${i18n.t('The new menu is on')}
+            </AlertModal.HeaderTitle>
+            <AlertModal.CloseCrossButton
+              theme={AlertModalCloseCrossButtonTheme}
+              aria-label="${i18n.t('Close')}"
+            />
           </AlertModal.Header>
 
-          <AlertModal.Description>
+          <AlertModal.Description theme={AlertModalDescriptionTheme}>
             ${i18n.t('The new menu text')}
           </AlertModal.Description>
 
-          <AlertModal.Footer>
-            <AlertModal.FooterActions>
+          <AlertModal.Footer theme={AlertModalFooterTheme}>
+            <AlertModal.FooterActions theme={AlertModalFooterActionsTheme}>
               <AlertModal.Close asChild>
                 <Button theme={ButtonPrimaryTheme}>${i18n.t('Got it')}</Button>
               </AlertModal.Close>
@@ -86,20 +98,23 @@ function App() {
 `;
 
 const DIALOG = (
-  <AlertModal.Dialog>
-    <AlertModal.Header>
-      <AlertModal.HeaderTitle>
+  <AlertModal.Dialog theme={AlertModalDialogTheme}>
+    <AlertModal.Header theme={AlertModalHeaderTheme}>
+      <AlertModal.HeaderTitle theme={AlertModalHeaderTitleTheme}>
         {i18n.t('The new menu is on')}
       </AlertModal.HeaderTitle>
-      <AlertModal.CloseCrossButton aria-label={i18n.t('Close')} />
+      <AlertModal.CloseCrossButton
+        theme={AlertModalCloseCrossButtonTheme}
+        aria-label={i18n.t('Close')}
+      />
     </AlertModal.Header>
 
-    <AlertModal.Description>
+    <AlertModal.Description theme={AlertModalDescriptionTheme}>
       {i18n.t('The new menu text')}
     </AlertModal.Description>
 
-    <AlertModal.Footer>
-      <AlertModal.FooterActions>
+    <AlertModal.Footer theme={AlertModalFooterTheme}>
+      <AlertModal.FooterActions theme={AlertModalFooterActionsTheme}>
         <AlertModal.Close asChild>
           <Button theme={ButtonPrimaryTheme}>{i18n.t('Got it')}</Button>
         </AlertModal.Close>
@@ -145,14 +160,8 @@ const meta = {
   argTypes: {
     isOpen: { control: 'boolean' },
     children: { table: { disable: true } },
-    theme: {
-      control: 'select',
-      options: Object.keys(themeMap),
-      mapping: themeMap,
-    },
   },
   args: {
-    theme: AlertModalTheme,
     isOpen: false,
     onOpenChange: action('onOpenChange'),
     children: DIALOG,
@@ -187,9 +196,4 @@ export const Method: Story = {
       showAlertModal
     </Button>
   ),
-};
-
-export const AlertModalThemed: Story = {
-  tags: ['!dev'],
-  args: { theme: AlertModalTheme },
 };

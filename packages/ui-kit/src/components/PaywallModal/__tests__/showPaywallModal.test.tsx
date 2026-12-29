@@ -5,7 +5,7 @@ import '@testing-library/jest-dom';
 import '@ui-kit/tests/unit/resizeObserver';
 
 import {
-  PaywallModalSmallTheme,
+  PaywallModalDialogSmallTheme,
   showPaywallModal,
   type ShowPaywallModalOptions,
 } from '..';
@@ -110,16 +110,16 @@ describe('showPaywallModal', () => {
     await fullModal;
   });
 
-  it('should put its own theme on the modal', async () => {
+  it('should put its own theme on the dialog', async () => {
     const { modal } = show({
-      theme: {
-        ...PaywallModalSmallTheme,
-        '--crm-ui-kit-paywall-modal-width': '777px',
+      dialogTheme: {
+        ...PaywallModalDialogSmallTheme,
+        '--crm-ui-kit-base-modal-dialog-width': '777px',
       },
     });
 
     expect(getModal().closest('[data-crm-ui-kit-modal-overlay]')).toHaveStyle({
-      '--crm-ui-kit-paywall-modal-width': '777px',
+      '--crm-ui-kit-base-modal-dialog-width': '777px',
     });
 
     act(() => modal.close());

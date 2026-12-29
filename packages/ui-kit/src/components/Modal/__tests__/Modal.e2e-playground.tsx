@@ -15,10 +15,19 @@ import { ModalStage } from '@ui-kit/tests/e2e/ModalStage';
 
 import {
   Modal,
-  ModalLargeTheme,
-  ModalMediumTheme,
-  ModalSmallTheme,
-  type ModalThemeType,
+  ModalCloseCrossButtonTheme,
+  ModalContentTheme,
+  ModalDescriptionTheme,
+  ModalDialogLargeTheme,
+  ModalDialogMediumTheme,
+  ModalDialogSmallTheme,
+  ModalFooterActionsTheme,
+  ModalFooterTheme,
+  ModalHeaderActionsTheme,
+  ModalHeaderTheme,
+  ModalHeaderTitleTheme,
+  ModalSubheadingTheme,
+  type ModalDialogThemeType,
 } from '..';
 
 export interface ModalTestProps {
@@ -48,7 +57,7 @@ const FILL_STYLE = {
 };
 
 const ModalTestItem = (props: {
-  theme: ModalThemeType;
+  theme: ModalDialogThemeType;
   testProps: ModalTestProps;
 }) => {
   const { theme, testProps } = props;
@@ -64,40 +73,49 @@ const ModalTestItem = (props: {
 
   return (
     <ModalStage>
-      <Modal.Root theme={theme} isOpen onOpenChange={() => undefined}>
-        <Modal.Dialog aria-label="Example">
-          <Modal.Header>
+      <Modal.Root isOpen onOpenChange={() => undefined}>
+        <Modal.Dialog theme={theme} aria-label="Example">
+          <Modal.Header theme={ModalHeaderTheme}>
             {title !== 'none' && (
-              <Modal.HeaderTitle>{TITLES[title]}</Modal.HeaderTitle>
+              <Modal.HeaderTitle theme={ModalHeaderTitleTheme}>
+                {TITLES[title]}
+              </Modal.HeaderTitle>
             )}
             {hasHeaderActions && (
-              <Modal.HeaderActions>
+              <Modal.HeaderActions theme={ModalHeaderActionsTheme}>
                 {CANCEL}
                 {SAVE}
               </Modal.HeaderActions>
             )}
             {hasCloseCrossButton && (
-              <Modal.CloseCrossButton aria-label="Close" />
+              <Modal.CloseCrossButton
+                theme={ModalCloseCrossButtonTheme}
+                aria-label="Close"
+              />
             )}
           </Modal.Header>
 
-          {hasSubheading && <Modal.Subheading>Lead #24817</Modal.Subheading>}
+          {hasSubheading && (
+            <Modal.Subheading theme={ModalSubheadingTheme}>
+              Lead #24817
+            </Modal.Subheading>
+          )}
 
           {hasDescription && (
-            <Modal.Description>
+            <Modal.Description theme={ModalDescriptionTheme}>
               The assignee will get a notification.
             </Modal.Description>
           )}
 
           {content !== 'none' && (
-            <Modal.Content>
+            <Modal.Content theme={ModalContentTheme}>
               {content === 'block' ? <div style={FILL_STYLE} /> : LONG_WORD}
             </Modal.Content>
           )}
 
           {hasFooter && (
-            <Modal.Footer>
-              <Modal.FooterActions>
+            <Modal.Footer theme={ModalFooterTheme}>
+              <Modal.FooterActions theme={ModalFooterActionsTheme}>
                 {SAVE}
                 {CANCEL}
               </Modal.FooterActions>
@@ -114,7 +132,7 @@ export const ModalSmallPlaygroundItem = ({
   props,
 }: ComponentPlaygroundProps<ModalTestProps>) => (
   <ComponentPlayground<ModalTestProps> appearance={appearance} props={props}>
-    {(p) => <ModalTestItem theme={ModalSmallTheme} testProps={p} />}
+    {(p) => <ModalTestItem theme={ModalDialogSmallTheme} testProps={p} />}
   </ComponentPlayground>
 );
 
@@ -123,7 +141,7 @@ export const ModalMediumPlaygroundItem = ({
   props,
 }: ComponentPlaygroundProps<ModalTestProps>) => (
   <ComponentPlayground<ModalTestProps> appearance={appearance} props={props}>
-    {(p) => <ModalTestItem theme={ModalMediumTheme} testProps={p} />}
+    {(p) => <ModalTestItem theme={ModalDialogMediumTheme} testProps={p} />}
   </ComponentPlayground>
 );
 
@@ -132,6 +150,6 @@ export const ModalLargePlaygroundItem = ({
   props,
 }: ComponentPlaygroundProps<ModalTestProps>) => (
   <ComponentPlayground<ModalTestProps> appearance={appearance} props={props}>
-    {(p) => <ModalTestItem theme={ModalLargeTheme} testProps={p} />}
+    {(p) => <ModalTestItem theme={ModalDialogLargeTheme} testProps={p} />}
   </ComponentPlayground>
 );

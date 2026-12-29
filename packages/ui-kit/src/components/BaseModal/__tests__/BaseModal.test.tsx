@@ -6,7 +6,11 @@ import '@testing-library/jest-dom';
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 import '@ui-kit/tests/unit/resizeObserver';
 
-import { BaseModal, BaseModalTheme } from '..';
+import {
+  BaseModal,
+  BaseModalCloseCrossButtonTheme,
+  BaseModalDialogTheme,
+} from '..';
 
 interface RootWrapperProps {
   isOpen?: boolean;
@@ -14,11 +18,7 @@ interface RootWrapperProps {
 }
 
 const RootWrapper = ({ isOpen = true, children }: RootWrapperProps) => (
-  <BaseModal.Root
-    theme={BaseModalTheme}
-    isOpen={isOpen}
-    onOpenChange={() => undefined}
-  >
+  <BaseModal.Root isOpen={isOpen} onOpenChange={() => undefined}>
     {children}
   </BaseModal.Root>
 );
@@ -45,7 +45,7 @@ describe('BaseModal', () => {
   itFollowsComponentContract({
     component: BaseModal.Dialog,
     displayName: 'BaseModal.Dialog',
-    props: {},
+    props: { theme: BaseModalDialogTheme },
     wrapper: RootWrapper,
   });
 
@@ -66,7 +66,7 @@ describe('BaseModal', () => {
   itFollowsComponentContract({
     component: BaseModal.CloseCrossButton,
     displayName: 'BaseModal.CloseCrossButton',
-    props: { 'aria-label': 'Close' },
+    props: { 'theme': BaseModalCloseCrossButtonTheme, 'aria-label': 'Close' },
     wrapper: RootWrapper,
   });
 
@@ -75,8 +75,8 @@ describe('BaseModal', () => {
     const user = userEvent.setup();
 
     render(
-      <BaseModal.Root theme={BaseModalTheme} isOpen onOpenChange={onOpenChange}>
-        <BaseModal.Dialog>
+      <BaseModal.Root isOpen onOpenChange={onOpenChange}>
+        <BaseModal.Dialog theme={BaseModalDialogTheme}>
           <BaseModal.Title>Title</BaseModal.Title>
           <BaseModal.Close>Close</BaseModal.Close>
         </BaseModal.Dialog>
@@ -95,9 +95,12 @@ describe('BaseModal', () => {
     const user = userEvent.setup();
 
     render(
-      <BaseModal.Root theme={BaseModalTheme} isOpen onOpenChange={onOpenChange}>
-        <BaseModal.Dialog aria-label="Window">
-          <BaseModal.CloseCrossButton aria-label="Close" />
+      <BaseModal.Root isOpen onOpenChange={onOpenChange}>
+        <BaseModal.Dialog theme={BaseModalDialogTheme} aria-label="Window">
+          <BaseModal.CloseCrossButton
+            theme={BaseModalCloseCrossButtonTheme}
+            aria-label="Close"
+          />
         </BaseModal.Dialog>
       </BaseModal.Root>
     );
@@ -110,7 +113,7 @@ describe('BaseModal', () => {
   it('should put the theme on the overlay', () => {
     render(
       <RootWrapper>
-        <BaseModal.Dialog />
+        <BaseModal.Dialog theme={BaseModalDialogTheme} />
       </RootWrapper>
     );
 
@@ -120,10 +123,21 @@ describe('BaseModal', () => {
     expect(overlay).toContainElement(screen.getByRole('dialog'));
   });
 
+  it('should explain that a part is used outside of the root', () => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation();
+
+    expect(() =>
+      render(<BaseModal.Dialog theme={BaseModalDialogTheme} />)
+    ).toThrow('BaseModal.Dialog');
+
+    consoleError.mockRestore();
+  });
+
   describe('isLoading', () => {
     const renderDialog = (isLoading: boolean, isOpen = true) => (
       <RootWrapper isOpen={isOpen}>
         <BaseModal.Dialog
+          theme={BaseModalDialogTheme}
           aria-label="Template"
           className="window"
           isLoading={isLoading}
@@ -192,8 +206,8 @@ describe('BaseModal', () => {
 
   it('should close itself with isDefaultOpen', async () => {
     render(
-      <BaseModal.Root theme={BaseModalTheme} isDefaultOpen>
-        <BaseModal.Dialog aria-label="Window" />
+      <BaseModal.Root isDefaultOpen>
+        <BaseModal.Dialog theme={BaseModalDialogTheme} aria-label="Window" />
       </BaseModal.Root>
     );
 

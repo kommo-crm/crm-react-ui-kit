@@ -1,20 +1,66 @@
-import { Title, Meta } from '@storybook/blocks';
+import { Title, Meta, Canvas } from '@storybook/blocks';
 import * as ErrorModalStories from './ErrorModal.stories';
 import { ThemeVisualization } from '@storybook-utils/components';
-import { ErrorModalTheme } from '..';
+import {
+  ErrorModalDialogTheme,
+  ErrorModalHeaderTheme,
+  ErrorModalHeaderTitleTheme,
+  ErrorModalCloseCrossButtonTheme,
+  ErrorModalFooterTheme,
+  ErrorModalFooterActionsTheme,
+} from '..';
 import { i18n } from '@i18n';
 
 <Meta title="Modals/ErrorModal/Themes" of={ErrorModalStories} />
 
 <Title>{i18n.t('Themes')}</Title>
 
-## ErrorModalTheme
+<Canvas of={ErrorModalStories.Default} />
+
+## ErrorModalDialogTheme
 
 ```jsx
-import { ErrorModalTheme } from '@kommo-crm/crm-react-ui-kit/ErrorModal';
+import { ErrorModalDialogTheme } from '@kommo-crm/crm-react-ui-kit/ErrorModal';
 ```
 
-<ThemeVisualization
-  theme={ErrorModalTheme}
-  of={ErrorModalStories.ErrorModalThemed}
-/>
+<ThemeVisualization theme={ErrorModalDialogTheme} />
+
+## ErrorModalHeaderTheme
+
+```jsx
+import { ErrorModalHeaderTheme } from '@kommo-crm/crm-react-ui-kit/ErrorModal';
+```
+
+<ThemeVisualization theme={ErrorModalHeaderTheme} />
+
+## ErrorModalHeaderTitleTheme
+
+```jsx
+import { ErrorModalHeaderTitleTheme } from '@kommo-crm/crm-react-ui-kit/ErrorModal';
+```
+
+<ThemeVisualization theme={ErrorModalHeaderTitleTheme} />
+
+## ErrorModalCloseCrossButtonTheme
+
+```jsx
+import { ErrorModalCloseCrossButtonTheme } from '@kommo-crm/crm-react-ui-kit/ErrorModal';
+```
+
+<ThemeVisualization theme={ErrorModalCloseCrossButtonTheme} />
+
+## ErrorModalFooterTheme
+
+```jsx
+import { ErrorModalFooterTheme } from '@kommo-crm/crm-react-ui-kit/ErrorModal';
+```
+
+<ThemeVisualization theme={ErrorModalFooterTheme} />
+
+## ErrorModalFooterActionsTheme
+
+```jsx
+import { ErrorModalFooterActionsTheme } from '@kommo-crm/crm-react-ui-kit/ErrorModal';
+```
+
+<ThemeVisualization theme={ErrorModalFooterActionsTheme} />

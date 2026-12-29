@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from 'react';
+import { type RefObject, useLayoutEffect, useState } from 'react';
 
 /**
  * Returns a promise that resolves when the animations of the nodes are over, or
@@ -10,7 +10,10 @@ const waitForAnimations = (nodes: (HTMLElement | null)[]) => {
     /**
      * The method is missing in jsdom.
      */
-    .flatMap((node) => node?.getAnimations?.() ?? [])
+    .reduce<Animation[]>(
+      (result, node) => result.concat(node?.getAnimations?.() ?? []),
+      []
+    )
     /**
      * An endless animation would keep the modal mounted forever.
      */
@@ -26,7 +29,9 @@ const waitForAnimations = (nodes: (HTMLElement | null)[]) => {
    * `finished` is rejected when the animation is cancelled, for example by
    * `display: none`.
    */
-  return Promise.allSettled(animations.map(({ finished }) => finished));
+  return Promise.all(
+    animations.map(({ finished }) => finished.catch(() => undefined))
+  );
 };
 
 /**
@@ -34,7 +39,8 @@ const waitForAnimations = (nodes: (HTMLElement | null)[]) => {
  */
 export const usePresence = (
   isOpen: boolean,
-  getNodes: () => (HTMLElement | null)[]
+  overlayNode: HTMLElement | null,
+  dialogRef: RefObject<HTMLElement>
 ) => {
   const [isMounted, setIsMounted] = useState(isOpen);
 
@@ -53,7 +59,7 @@ export const usePresence = (
       }
     };
 
-    const exit = waitForAnimations(getNodes());
+    const exit = waitForAnimations([overlayNode, dialogRef.current]);
 
     if (exit) {
       void exit.then(unmount);
@@ -64,7 +70,7 @@ export const usePresence = (
     return () => {
       isActual = false;
     };
-  }, [isOpen]);
+  }, [isOpen, overlayNode, dialogRef]);
 
   return isOpen || isMounted;
 };

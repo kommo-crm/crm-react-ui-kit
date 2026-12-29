@@ -9,7 +9,17 @@ import {
 import { LONG_TEXT, LONG_WORD } from '@ui-kit/tests/e2e/constants';
 import { ModalStage } from '@ui-kit/tests/e2e/ModalStage';
 
-import { SuccessModal, SuccessModalTheme } from '..';
+import {
+  SuccessModal,
+  SuccessModalCloseCrossButtonTheme,
+  SuccessModalContentTheme,
+  SuccessModalDescriptionTheme,
+  SuccessModalDialogTheme,
+  SuccessModalFooterActionsTheme,
+  SuccessModalFooterTheme,
+  SuccessModalHeaderTheme,
+  SuccessModalHeaderTitleTheme,
+} from '..';
 
 export interface SuccessModalTestProps {
   title?: 'short' | 'several lines' | 'long word';
@@ -34,30 +44,31 @@ export const SuccessModalPlaygroundItem = ({
   >
     {({ title = 'short', hasDescription = true, hasFooter = true }) => (
       <ModalStage>
-        <SuccessModal.Root
-          theme={SuccessModalTheme}
-          isOpen
-          onOpenChange={() => undefined}
-        >
-          <SuccessModal.Dialog>
-            <SuccessModal.Header>
-              <SuccessModal.CloseCrossButton aria-label="Close" />
+        <SuccessModal.Root isOpen onOpenChange={() => undefined}>
+          <SuccessModal.Dialog theme={SuccessModalDialogTheme}>
+            <SuccessModal.Header theme={SuccessModalHeaderTheme}>
+              <SuccessModal.CloseCrossButton
+                theme={SuccessModalCloseCrossButtonTheme}
+                aria-label="Close"
+              />
             </SuccessModal.Header>
 
-            <SuccessModal.Content>
-              <SuccessModal.HeaderTitle>
+            <SuccessModal.Content theme={SuccessModalContentTheme}>
+              <SuccessModal.HeaderTitle theme={SuccessModalHeaderTitleTheme}>
                 {TITLES[title]}
               </SuccessModal.HeaderTitle>
               {hasDescription && (
-                <SuccessModal.Description>
+                <SuccessModal.Description theme={SuccessModalDescriptionTheme}>
                   The bot will start in a minute.
                 </SuccessModal.Description>
               )}
             </SuccessModal.Content>
 
             {hasFooter && (
-              <SuccessModal.Footer>
-                <SuccessModal.FooterActions>
+              <SuccessModal.Footer theme={SuccessModalFooterTheme}>
+                <SuccessModal.FooterActions
+                  theme={SuccessModalFooterActionsTheme}
+                >
                   <Button theme={ButtonNeutralTheme}>Go to Salesbot</Button>
                 </SuccessModal.FooterActions>
               </SuccessModal.Footer>

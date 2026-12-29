@@ -9,7 +9,15 @@ import {
 import { LONG_TEXT, LONG_WORD } from '@ui-kit/tests/e2e/constants';
 import { ModalStage } from '@ui-kit/tests/e2e/ModalStage';
 
-import { ErrorModal, ErrorModalTheme } from '..';
+import {
+  ErrorModal,
+  ErrorModalCloseCrossButtonTheme,
+  ErrorModalDialogTheme,
+  ErrorModalFooterActionsTheme,
+  ErrorModalFooterTheme,
+  ErrorModalHeaderTheme,
+  ErrorModalHeaderTitleTheme,
+} from '..';
 
 export interface ErrorModalTestProps {
   title?: 'short' | 'several lines' | 'long word';
@@ -33,20 +41,21 @@ export const ErrorModalPlaygroundItem = ({
   >
     {({ title = 'short', hasFooter = true }) => (
       <ModalStage>
-        <ErrorModal.Root
-          theme={ErrorModalTheme}
-          isOpen
-          onOpenChange={() => undefined}
-        >
-          <ErrorModal.Dialog>
-            <ErrorModal.Header>
-              <ErrorModal.HeaderTitle>{TITLES[title]}</ErrorModal.HeaderTitle>
-              <ErrorModal.CloseCrossButton aria-label="Close" />
+        <ErrorModal.Root isOpen onOpenChange={() => undefined}>
+          <ErrorModal.Dialog theme={ErrorModalDialogTheme}>
+            <ErrorModal.Header theme={ErrorModalHeaderTheme}>
+              <ErrorModal.HeaderTitle theme={ErrorModalHeaderTitleTheme}>
+                {TITLES[title]}
+              </ErrorModal.HeaderTitle>
+              <ErrorModal.CloseCrossButton
+                theme={ErrorModalCloseCrossButtonTheme}
+                aria-label="Close"
+              />
             </ErrorModal.Header>
 
             {hasFooter && (
-              <ErrorModal.Footer>
-                <ErrorModal.FooterActions>
+              <ErrorModal.Footer theme={ErrorModalFooterTheme}>
+                <ErrorModal.FooterActions theme={ErrorModalFooterActionsTheme}>
                   <Button theme={ButtonNeutralTheme}>Try again</Button>
                 </ErrorModal.FooterActions>
               </ErrorModal.Footer>

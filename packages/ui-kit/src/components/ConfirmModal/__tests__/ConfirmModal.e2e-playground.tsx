@@ -13,7 +13,16 @@ import {
 import { LONG_TEXT, LONG_WORD } from '@ui-kit/tests/e2e/constants';
 import { ModalStage } from '@ui-kit/tests/e2e/ModalStage';
 
-import { ConfirmModal, ConfirmModalTheme } from '..';
+import {
+  ConfirmModal,
+  ConfirmModalCloseCrossButtonTheme,
+  ConfirmModalDescriptionTheme,
+  ConfirmModalDialogTheme,
+  ConfirmModalFooterActionsTheme,
+  ConfirmModalFooterTheme,
+  ConfirmModalHeaderTheme,
+  ConfirmModalHeaderTitleTheme,
+} from '..';
 
 export interface ConfirmModalTestProps {
   text?: 'short' | 'several lines' | 'long word';
@@ -39,25 +48,26 @@ export const ConfirmModalPlaygroundItem = ({
   >
     {({ text = 'short' }) => (
       <ModalStage>
-        <ConfirmModal.Root
-          theme={ConfirmModalTheme}
-          isOpen
-          onOpenChange={() => undefined}
-        >
-          <ConfirmModal.Dialog>
-            <ConfirmModal.Header>
-              <ConfirmModal.HeaderTitle>
+        <ConfirmModal.Root isOpen onOpenChange={() => undefined}>
+          <ConfirmModal.Dialog theme={ConfirmModalDialogTheme}>
+            <ConfirmModal.Header theme={ConfirmModalHeaderTheme}>
+              <ConfirmModal.HeaderTitle theme={ConfirmModalHeaderTitleTheme}>
                 {TEXTS[text].title}
               </ConfirmModal.HeaderTitle>
-              <ConfirmModal.CloseCrossButton aria-label="Close" />
+              <ConfirmModal.CloseCrossButton
+                theme={ConfirmModalCloseCrossButtonTheme}
+                aria-label="Close"
+              />
             </ConfirmModal.Header>
 
-            <ConfirmModal.Description>
+            <ConfirmModal.Description theme={ConfirmModalDescriptionTheme}>
               {TEXTS[text].description}
             </ConfirmModal.Description>
 
-            <ConfirmModal.Footer>
-              <ConfirmModal.FooterActions>
+            <ConfirmModal.Footer theme={ConfirmModalFooterTheme}>
+              <ConfirmModal.FooterActions
+                theme={ConfirmModalFooterActionsTheme}
+              >
                 <Button theme={ButtonDangerPrimaryTheme}>Delete</Button>
                 <ConfirmModal.Close asChild>
                   <Button theme={ButtonSecondaryTheme}>Cancel</Button>

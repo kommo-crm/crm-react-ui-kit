@@ -15,14 +15,17 @@ import {
 
 import {
   SuccessModal,
-  SuccessModalTheme,
+  SuccessModalCloseCrossButtonTheme,
+  SuccessModalContentTheme,
+  SuccessModalDescriptionTheme,
+  SuccessModalDialogTheme,
+  SuccessModalFooterActionsTheme,
+  SuccessModalFooterTheme,
+  SuccessModalHeaderTheme,
+  SuccessModalHeaderTitleTheme,
   type SuccessModalRootProps,
   showSuccessModal,
 } from '..';
-
-const themeMap = {
-  SuccessModalTheme,
-};
 
 const USAGE = `
 import { useState } from 'react';
@@ -31,7 +34,17 @@ import {
   ButtonNeutralTheme,
   ButtonPrimaryTheme,
 } from '@kommo-crm/crm-react-ui-kit/Button';
-import { SuccessModal, SuccessModalTheme } from '@kommo-crm/crm-react-ui-kit/SuccessModal';
+import {
+  SuccessModal,
+  SuccessModalCloseCrossButtonTheme,
+  SuccessModalContentTheme,
+  SuccessModalDescriptionTheme,
+  SuccessModalDialogTheme,
+  SuccessModalFooterActionsTheme,
+  SuccessModalFooterTheme,
+  SuccessModalHeaderTheme,
+  SuccessModalHeaderTitleTheme,
+} from '@kommo-crm/crm-react-ui-kit/SuccessModal';
 
 function App() {
   const [isOpen, setIsOpen] = useState(false);
@@ -42,27 +55,26 @@ function App() {
         ${i18n.t('Open window')}
       </Button>
 
-      <SuccessModal.Root
-        theme={SuccessModalTheme}
-        isOpen={isOpen}
-        onOpenChange={setIsOpen}
-      >
-        <SuccessModal.Dialog>
-          <SuccessModal.Header>
-            <SuccessModal.CloseCrossButton aria-label="${i18n.t('Close')}" />
+      <SuccessModal.Root isOpen={isOpen} onOpenChange={setIsOpen}>
+        <SuccessModal.Dialog theme={SuccessModalDialogTheme}>
+          <SuccessModal.Header theme={SuccessModalHeaderTheme}>
+            <SuccessModal.CloseCrossButton
+              theme={SuccessModalCloseCrossButtonTheme}
+              aria-label="${i18n.t('Close')}"
+            />
           </SuccessModal.Header>
 
-          <SuccessModal.Content>
-            <SuccessModal.HeaderTitle>
+          <SuccessModal.Content theme={SuccessModalContentTheme}>
+            <SuccessModal.HeaderTitle theme={SuccessModalHeaderTitleTheme}>
               ${i18n.t('Successfully submitted')}
             </SuccessModal.HeaderTitle>
-            <SuccessModal.Description>
+            <SuccessModal.Description theme={SuccessModalDescriptionTheme}>
               ${i18n.t('Successfully submitted text')}
             </SuccessModal.Description>
           </SuccessModal.Content>
 
-          <SuccessModal.Footer>
-            <SuccessModal.FooterActions>
+          <SuccessModal.Footer theme={SuccessModalFooterTheme}>
+            <SuccessModal.FooterActions theme={SuccessModalFooterActionsTheme}>
               <Button theme={ButtonNeutralTheme}>${i18n.t('Go to Salesbot')}</Button>
             </SuccessModal.FooterActions>
           </SuccessModal.Footer>
@@ -95,22 +107,25 @@ function App() {
 `;
 
 const DIALOG = (
-  <SuccessModal.Dialog>
-    <SuccessModal.Header>
-      <SuccessModal.CloseCrossButton aria-label={i18n.t('Close')} />
+  <SuccessModal.Dialog theme={SuccessModalDialogTheme}>
+    <SuccessModal.Header theme={SuccessModalHeaderTheme}>
+      <SuccessModal.CloseCrossButton
+        theme={SuccessModalCloseCrossButtonTheme}
+        aria-label={i18n.t('Close')}
+      />
     </SuccessModal.Header>
 
-    <SuccessModal.Content>
-      <SuccessModal.HeaderTitle>
+    <SuccessModal.Content theme={SuccessModalContentTheme}>
+      <SuccessModal.HeaderTitle theme={SuccessModalHeaderTitleTheme}>
         {i18n.t('Successfully submitted')}
       </SuccessModal.HeaderTitle>
-      <SuccessModal.Description>
+      <SuccessModal.Description theme={SuccessModalDescriptionTheme}>
         {i18n.t('Successfully submitted text')}
       </SuccessModal.Description>
     </SuccessModal.Content>
 
-    <SuccessModal.Footer>
-      <SuccessModal.FooterActions>
+    <SuccessModal.Footer theme={SuccessModalFooterTheme}>
+      <SuccessModal.FooterActions theme={SuccessModalFooterActionsTheme}>
         <Button theme={ButtonNeutralTheme}>{i18n.t('Go to Salesbot')}</Button>
       </SuccessModal.FooterActions>
     </SuccessModal.Footer>
@@ -154,14 +169,8 @@ const meta = {
   argTypes: {
     isOpen: { control: 'boolean' },
     children: { table: { disable: true } },
-    theme: {
-      control: 'select',
-      options: Object.keys(themeMap),
-      mapping: themeMap,
-    },
   },
   args: {
-    theme: SuccessModalTheme,
     isOpen: false,
     onOpenChange: action('onOpenChange'),
     children: DIALOG,
@@ -195,9 +204,4 @@ export const Method: Story = {
       showSuccessModal
     </Button>
   ),
-};
-
-export const SuccessModalThemed: Story = {
-  tags: ['!dev'],
-  args: { theme: SuccessModalTheme },
 };

@@ -12,7 +12,7 @@ PaywallModal.Root
     │   └── PaywallModal.HeaderTitle
     ├── PaywallModal.Description  optional
     ├── PaywallModal.Content      optional
-    ├── PaywallModal.AsideContent media in the right half, optional
+    ├── PaywallModal.AsideContent media on the right, optional
     └── PaywallModal.Footer       stands at the bottom of the window
         └── PaywallModal.FooterActions
             └── PaywallModal.Close
@@ -28,31 +28,36 @@ import {
 } from '@kommo-crm/crm-react-ui-kit/Button';
 import {
   PaywallModal,
-  PaywallModalLargeTheme,
+  PaywallModalAsideContentTheme,
+  PaywallModalDescriptionTheme,
+  PaywallModalDialogLargeTheme,
+  PaywallModalFooterActionsTheme,
+  PaywallModalFooterTheme,
+  PaywallModalHeaderTheme,
+  PaywallModalHeaderTitleTheme,
+  PaywallModalRibbonTheme,
 } from '@kommo-crm/crm-react-ui-kit/PaywallModal';
 
-<PaywallModal.Root
-  theme={PaywallModalLargeTheme}
-  isOpen={isOpen}
-  onOpenChange={setIsOpen}
->
-  <PaywallModal.Dialog>
-    <PaywallModal.Ribbon label="Pro plan" />
+<PaywallModal.Root isOpen={isOpen} onOpenChange={setIsOpen}>
+  <PaywallModal.Dialog theme={PaywallModalDialogLargeTheme}>
+    <PaywallModal.Ribbon theme={PaywallModalRibbonTheme} label="Pro plan" />
 
-    <PaywallModal.Header>
-      <PaywallModal.HeaderTitle>Limit reached</PaywallModal.HeaderTitle>
+    <PaywallModal.Header theme={PaywallModalHeaderTheme}>
+      <PaywallModal.HeaderTitle theme={PaywallModalHeaderTitleTheme}>
+        Limit reached
+      </PaywallModal.HeaderTitle>
     </PaywallModal.Header>
 
-    <PaywallModal.Description>
+    <PaywallModal.Description theme={PaywallModalDescriptionTheme}>
       You are using 2 of 2 available connections.
     </PaywallModal.Description>
 
-    <PaywallModal.AsideContent>
+    <PaywallModal.AsideContent theme={PaywallModalAsideContentTheme}>
       <video src={videoUrl} autoPlay loop muted />
     </PaywallModal.AsideContent>
 
-    <PaywallModal.Footer>
-      <PaywallModal.FooterActions>
+    <PaywallModal.Footer theme={PaywallModalFooterTheme}>
+      <PaywallModal.FooterActions theme={PaywallModalFooterActionsTheme}>
         <Button theme={ButtonPrimaryTheme}>Go to billing</Button>
         <PaywallModal.Close asChild>
           <Button theme={ButtonSecondaryTheme}>Close</Button>
@@ -63,7 +68,7 @@ import {
 </PaywallModal.Root>;
 ```
 
-`PaywallModalSmallTheme` is for a text, `PaywallModalLargeTheme` for a window with `Content` and `AsideContent`.
+Every part with styles has a `theme` of its own. For `Dialog` take `PaywallModalDialogSmallTheme` with a text, `PaywallModalDialogLargeTheme` with `Content` and `AsideContent`. The media takes half of the window. For another share change two keys: `aside-content-width` in the theme of `AsideContent` and `dialog-body-with-aside-content-padding` in the theme of `Dialog`.
 
 ## Without JSX
 
@@ -90,5 +95,6 @@ It opens above the other windows and lives in its own React root. The contexts o
 ## Why it works this way
 
 - **There is no cross.** The ribbon takes its corner, so `PaywallModal.Close` in the footer is the only visible way to close the window. Don't leave it out.
-- **It has its own theme, not the one of `Modal`.** The two windows only look alike: other text sizes, a minimum height, a ribbon instead of the cross. A change of one must not move the other.
+- **It has its own themes, not the ones of `Modal`.** The two windows only look alike: other text sizes, a minimum height, a ribbon instead of the cross. A change of one must not move the other.
+- **The padding of the window is `dialog-body-padding`.** `Dialog` puts its children into a body: there the room for the media is counted from the width of the window. The padding of `BaseModal` is `0`.
 - **`Header` leaves room for the ribbon.** Without the ribbon, or when it stands above the media, the title takes the whole width.

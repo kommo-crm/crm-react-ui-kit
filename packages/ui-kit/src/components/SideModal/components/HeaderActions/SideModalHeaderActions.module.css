@@ -1,0 +1,17 @@
+/*
+ * `Button` has a margin of its own after another one: `.button + .button`. The
+ * selector is deliberately stronger than that one: the distance between the
+ * buttons is set only by `gap`.
+ */
+.header_actions.header_actions > *:not(:first-child) {
+  margin-left: var(--crm-ui-kit-side-modal-header-actions-item-margin-left);
+}
+
+.header_actions {
+  display: var(--crm-ui-kit-side-modal-header-actions-display);
+  flex-wrap: var(--crm-ui-kit-side-modal-header-actions-flex-wrap);
+  align-items: var(--crm-ui-kit-side-modal-header-actions-align-items);
+  grid-column: var(--crm-ui-kit-side-modal-header-actions-grid-column);
+  gap: var(--crm-ui-kit-side-modal-header-actions-spacing);
+  margin: var(--crm-ui-kit-side-modal-header-actions-margin);
+}

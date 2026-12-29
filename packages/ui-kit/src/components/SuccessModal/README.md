@@ -24,30 +24,36 @@ SuccessModal.Root
 import { Button, ButtonNeutralTheme } from '@kommo-crm/crm-react-ui-kit/Button';
 import {
   SuccessModal,
-  SuccessModalTheme,
+  SuccessModalCloseCrossButtonTheme,
+  SuccessModalContentTheme,
+  SuccessModalDescriptionTheme,
+  SuccessModalDialogTheme,
+  SuccessModalFooterActionsTheme,
+  SuccessModalFooterTheme,
+  SuccessModalHeaderTheme,
+  SuccessModalHeaderTitleTheme,
 } from '@kommo-crm/crm-react-ui-kit/SuccessModal';
 
-<SuccessModal.Root
-  theme={SuccessModalTheme}
-  isOpen={isOpen}
-  onOpenChange={setIsOpen}
->
-  <SuccessModal.Dialog>
-    <SuccessModal.Header>
-      <SuccessModal.CloseCrossButton aria-label="Close" />
+<SuccessModal.Root isOpen={isOpen} onOpenChange={setIsOpen}>
+  <SuccessModal.Dialog theme={SuccessModalDialogTheme}>
+    <SuccessModal.Header theme={SuccessModalHeaderTheme}>
+      <SuccessModal.CloseCrossButton
+        theme={SuccessModalCloseCrossButtonTheme}
+        aria-label="Close"
+      />
     </SuccessModal.Header>
 
-    <SuccessModal.Content>
-      <SuccessModal.HeaderTitle>
+    <SuccessModal.Content theme={SuccessModalContentTheme}>
+      <SuccessModal.HeaderTitle theme={SuccessModalHeaderTitleTheme}>
         Successfully submitted
       </SuccessModal.HeaderTitle>
-      <SuccessModal.Description>
+      <SuccessModal.Description theme={SuccessModalDescriptionTheme}>
         The bot will start in a minute.
       </SuccessModal.Description>
     </SuccessModal.Content>
 
-    <SuccessModal.Footer>
-      <SuccessModal.FooterActions>
+    <SuccessModal.Footer theme={SuccessModalFooterTheme}>
+      <SuccessModal.FooterActions theme={SuccessModalFooterActionsTheme}>
         <Button theme={ButtonNeutralTheme}>Go to Salesbot</Button>
       </SuccessModal.FooterActions>
     </SuccessModal.Footer>

@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 
-import { type ModalThemeType } from '@ui-kit/components/Modal';
+import { type AlertModalDialogThemeType } from '../../AlertModal.themes';
 
 export interface ShowAlertModalOptions {
   /**
@@ -20,8 +20,8 @@ export interface ShowAlertModalOptions {
    */
   closeLabel: string;
   /**
-   * Colours and sizes of the modal.
-   * @default AlertModalTheme
+   * Theme of `Dialog`: the overlay and the window.
+   * @default AlertModalDialogTheme
    */
-  theme?: ModalThemeType;
+  dialogTheme?: AlertModalDialogThemeType;
 }

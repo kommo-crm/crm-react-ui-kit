@@ -5,17 +5,27 @@ import '@testing-library/jest-dom';
 
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
-import { SideModal, SideModalTheme } from '..';
+import {
+  SideModal,
+  SideModalCloseCrossButtonTheme,
+  SideModalContentTheme,
+  SideModalDialogTheme,
+  SideModalFooterActionsTheme,
+  SideModalFooterTheme,
+  SideModalHeaderActionsTheme,
+  SideModalHeaderTheme,
+  SideModalHeaderTitleTheme,
+} from '..';
 
 const RootWrapper = ({ children }: { children: ReactNode }) => (
-  <SideModal.Root theme={SideModalTheme} isOpen onOpenChange={() => undefined}>
+  <SideModal.Root isOpen onOpenChange={() => undefined}>
     {children}
   </SideModal.Root>
 );
 
 const DialogWrapper = ({ children }: { children: ReactNode }) => (
   <RootWrapper>
-    <SideModal.Dialog>{children}</SideModal.Dialog>
+    <SideModal.Dialog theme={SideModalDialogTheme}>{children}</SideModal.Dialog>
   </RootWrapper>
 );
 
@@ -42,56 +52,56 @@ describe('SideModal', () => {
   itFollowsComponentContract({
     component: SideModal.Dialog,
     displayName: 'SideModal.Dialog',
-    props: {},
+    props: { theme: SideModalDialogTheme },
     wrapper: RootWrapper,
   });
 
   itFollowsComponentContract({
     component: SideModal.CloseCrossButton,
     displayName: 'SideModal.CloseCrossButton',
-    props: { 'aria-label': 'Close' },
+    props: { 'theme': SideModalCloseCrossButtonTheme, 'aria-label': 'Close' },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: SideModal.Header,
     displayName: 'SideModal.Header',
-    props: {},
+    props: { theme: SideModalHeaderTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: SideModal.HeaderTitle,
     displayName: 'SideModal.HeaderTitle',
-    props: {},
+    props: { theme: SideModalHeaderTitleTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: SideModal.HeaderActions,
     displayName: 'SideModal.HeaderActions',
-    props: {},
+    props: { theme: SideModalHeaderActionsTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: SideModal.Content,
     displayName: 'SideModal.Content',
-    props: {},
+    props: { theme: SideModalContentTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: SideModal.Footer,
     displayName: 'SideModal.Footer',
-    props: {},
+    props: { theme: SideModalFooterTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
     component: SideModal.FooterActions,
     displayName: 'SideModal.FooterActions',
-    props: {},
+    props: { theme: SideModalFooterActionsTheme },
     wrapper: DialogWrapper,
   });
 
@@ -107,11 +117,16 @@ describe('SideModal', () => {
     const user = userEvent.setup();
 
     render(
-      <SideModal.Root theme={SideModalTheme} isOpen onOpenChange={onOpenChange}>
-        <SideModal.Dialog>
-          <SideModal.CloseCrossButton aria-label="Close" />
-          <SideModal.Header>
-            <SideModal.HeaderTitle>Title</SideModal.HeaderTitle>
+      <SideModal.Root isOpen onOpenChange={onOpenChange}>
+        <SideModal.Dialog theme={SideModalDialogTheme}>
+          <SideModal.CloseCrossButton
+            theme={SideModalCloseCrossButtonTheme}
+            aria-label="Close"
+          />
+          <SideModal.Header theme={SideModalHeaderTheme}>
+            <SideModal.HeaderTitle theme={SideModalHeaderTitleTheme}>
+              Title
+            </SideModal.HeaderTitle>
           </SideModal.Header>
         </SideModal.Dialog>
       </SideModal.Root>
@@ -127,12 +142,19 @@ describe('SideModal', () => {
   it('should scroll the content only', () => {
     render(
       <DialogWrapper>
-        <SideModal.CloseCrossButton aria-label="Close" />
-        <SideModal.Header>
-          <SideModal.HeaderTitle>Title</SideModal.HeaderTitle>
+        <SideModal.CloseCrossButton
+          theme={SideModalCloseCrossButtonTheme}
+          aria-label="Close"
+        />
+        <SideModal.Header theme={SideModalHeaderTheme}>
+          <SideModal.HeaderTitle theme={SideModalHeaderTitleTheme}>
+            Title
+          </SideModal.HeaderTitle>
         </SideModal.Header>
-        <SideModal.Content>text</SideModal.Content>
-        <SideModal.Footer>footer</SideModal.Footer>
+        <SideModal.Content theme={SideModalContentTheme}>
+          text
+        </SideModal.Content>
+        <SideModal.Footer theme={SideModalFooterTheme}>footer</SideModal.Footer>
       </DialogWrapper>
     );
 
@@ -146,7 +168,10 @@ describe('SideModal', () => {
 
     rerender(
       <DialogWrapper>
-        <SideModal.CloseCrossButton aria-label="Close" />
+        <SideModal.CloseCrossButton
+          theme={SideModalCloseCrossButtonTheme}
+          aria-label="Close"
+        />
       </DialogWrapper>
     );
 
@@ -159,8 +184,8 @@ describe('SideModal', () => {
 
   it('should close itself with isDefaultOpen', async () => {
     render(
-      <SideModal.Root theme={SideModalTheme} isDefaultOpen>
-        <SideModal.Dialog aria-label="Window" />
+      <SideModal.Root isDefaultOpen>
+        <SideModal.Dialog theme={SideModalDialogTheme} aria-label="Window" />
       </SideModal.Root>
     );
 

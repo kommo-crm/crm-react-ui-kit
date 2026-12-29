@@ -1,10 +1,3 @@
-import { type CoreModalRootProps } from '@ui-kit/components/CoreModal';
+import { type ModalRootProps } from '@ui-kit/components/Modal';
 
-import { type SuccessModalThemeType } from './SuccessModal.themes';
-
-export type SuccessModalRootProps = CoreModalRootProps & {
-  /**
-   * Object with CSS theme properties.
-   */
-  theme: SuccessModalThemeType;
-};
+export type SuccessModalRootProps = ModalRootProps;

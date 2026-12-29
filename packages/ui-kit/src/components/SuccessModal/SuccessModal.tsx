@@ -1,19 +1,12 @@
-import React, { forwardRef } from 'react';
-import cx from 'classnames';
+import React from 'react';
 
-import SuccessCheckIcon from '@ui-kit/icons/successCheck.svg';
-
-import {
-  Modal,
-  type ModalContentProps,
-  type ModalFooterActionsProps,
-} from '@ui-kit/components/Modal';
+import { Modal } from '@ui-kit/components/Modal';
 
 import { createPartAlias } from '@ui-kit/lib/react';
 
 import { type SuccessModalRootProps } from './SuccessModal.props';
 
-import s from './SuccessModal.module.css';
+import { Content } from './components/Content';
 
 const DISPLAY_NAME = 'SuccessModal';
 
@@ -22,35 +15,6 @@ const Root = (props: SuccessModalRootProps) => {
 };
 
 Root.displayName = `${DISPLAY_NAME}.Root`;
-
-const Content = forwardRef<HTMLDivElement, ModalContentProps>((props, ref) => {
-  const { className, children, ...rest } = props;
-
-  return (
-    <Modal.Content {...rest} ref={ref} className={cx(s.content, className)}>
-      <SuccessCheckIcon className={s.icon} aria-hidden />
-      {children}
-    </Modal.Content>
-  );
-});
-
-Content.displayName = `${DISPLAY_NAME}.Content`;
-
-const FooterActions = forwardRef<HTMLDivElement, ModalFooterActionsProps>(
-  (props, ref) => {
-    const { className, ...rest } = props;
-
-    return (
-      <Modal.FooterActions
-        {...rest}
-        ref={ref}
-        className={cx(s.footer_actions, className)}
-      />
-    );
-  }
-);
-
-FooterActions.displayName = `${DISPLAY_NAME}.FooterActions`;
 
 /**
  * Tells that an action is done.
@@ -73,5 +37,8 @@ export const SuccessModal = {
   ),
   Content,
   Footer: createPartAlias(Modal.Footer, `${DISPLAY_NAME}.Footer`),
-  FooterActions,
+  FooterActions: createPartAlias(
+    Modal.FooterActions,
+    `${DISPLAY_NAME}.FooterActions`
+  ),
 };
