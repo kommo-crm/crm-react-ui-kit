@@ -23,6 +23,7 @@ import { SelectItem } from '../../Select.types';
 import { isOption } from '../../utils/isOption';
 
 import { Content } from '../Content';
+import { ItemSlotContext } from '../Item/Item.context';
 
 import { ListProps } from './List.props';
 import { ListPortal } from './ListPortal';
@@ -60,6 +61,20 @@ const ItemList = forwardRef<L, ListProps>((props, ref) => {
 
     return { items: itemsChildren, itemsMap: map };
   }, [children]);
+
+  const options = useMemo(
+    () =>
+      React.Children.toArray(children).map((child, index) =>
+        React.isValidElement(child) ? (
+          <ItemSlotContext.Provider key={child.key} value={{ index, id: null }}>
+            {child}
+          </ItemSlotContext.Provider>
+        ) : (
+          child
+        )
+      ),
+    [children]
+  );
 
   const popupRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -130,7 +145,7 @@ const ItemList = forwardRef<L, ListProps>((props, ref) => {
         onSelect={handleItemSelect}
         hoveredIndex={value ? itemsMap[value.value] : hoveredIndex}
       >
-        {children}
+        {options}
       </BaseList>
     </ListPortal>
   );
