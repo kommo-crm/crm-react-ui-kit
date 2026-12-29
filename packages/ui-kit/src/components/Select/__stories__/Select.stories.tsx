@@ -478,7 +478,11 @@ export const getSelectPropsDocs = () =>
         '(item: SelectItem) => void',
         'Called with the selected item.',
       ],
-      ['isOpen', 'boolean', 'Controls whether the dropdown is open.'],
+      [
+        'isOpen',
+        'boolean',
+        'Whether the dropdown is open, in controlled mode. `onOpenChange` tells when to change it.',
+      ],
       [
         'isDefaultOpen',
         'boolean',
@@ -488,7 +492,7 @@ export const getSelectPropsDocs = () =>
       [
         'onOpenChange',
         '(open: boolean) => void',
-        'Called when an uncontrolled dropdown opens or is dismissed.',
+        'Called when the dropdown asks to open or to close: a click on the button, a selection, the keys, a click outside, the focus leaving a list with a search field or other parts. With `isOpen` the dropdown changes only when the parent passes a new value.',
       ],
       ['isDisabled', 'boolean', 'Disables the Select.', 'false'],
       [

@@ -73,19 +73,24 @@ export const Select = forwardRef<D, SelectProps>((props, ref) => {
 
   const handleOpen = useCallback(
     (open: boolean) => {
-      if (!isDisabled && !isOpenControlled) {
-        setIsOpened(open);
-
-        if (open) {
-          keepOutsideFocus.current = false;
-        }
-
-        onOpenChange(open);
-
-        return true;
+      /**
+       * A list opened before the Select got disabled still closes.
+       */
+      if (isDisabled && open) {
+        return false;
       }
 
-      return false;
+      if (open) {
+        keepOutsideFocus.current = false;
+      }
+
+      if (!isOpenControlled) {
+        setIsOpened(open);
+      }
+
+      onOpenChange(open);
+
+      return true;
     },
     [isDisabled, isOpenControlled, onOpenChange]
   );
@@ -97,9 +102,9 @@ export const Select = forwardRef<D, SelectProps>((props, ref) => {
       }
 
       onChange(item);
-      setIsOpened(false);
+      handleOpen(false);
     },
-    [isControlled, onChange]
+    [handleOpen, isControlled, onChange]
   );
 
   const handleHoveredIndexChange = useCallback((index: number) => {

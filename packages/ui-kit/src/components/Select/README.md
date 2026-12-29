@@ -1,5 +1,19 @@
 # Select
 
+## Open state
+
+The Select stores whether the list is open. To store it in the parent, pass `isOpen` and change it in `onOpenChange`:
+
+```tsx
+const [isOpen, setIsOpen] = useState(false);
+
+<Select theme={SelectRootTheme} isOpen={isOpen} onOpenChange={setIsOpen}>
+  {/* the button and the list */}
+</Select>;
+```
+
+`onOpenChange` is called in both modes, once for each action that asks to open or to close the list: a click on the button, a selection, Escape, a click outside. A list with `Select.Options` also closes when the focus leaves it. On a selection `onChange` is called first. With `isOpen` the list stays as it is until the parent passes a new value.
+
 ## Search
 
 Place `Select.Search` above `Select.Options` inside `Select.List`. In a plain list, put `Select.Item` directly inside `Select.List`.

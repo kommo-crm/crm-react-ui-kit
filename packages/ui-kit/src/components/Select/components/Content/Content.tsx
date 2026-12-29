@@ -38,6 +38,17 @@ import s from './SelectContent.module.css';
 
 type D = HTMLDivElement;
 
+interface Press {
+  /**
+   * Flag, the press started inside the box.
+   */
+  isInside: boolean;
+  /**
+   * Flag, the press has already asked to close the list.
+   */
+  hasAskedToClose: boolean;
+}
+
 /**
  * Selector of the input of `Select.Search` in the list box.
  */
@@ -195,10 +206,12 @@ export const Content = (props: ContentProps) => {
   }, [isOpened, isLoading, isError, isSearchable, container]);
 
   /**
-   * Flag, the latest press started inside the box. A text selection dragged
-   * out of the field ends with a click on an element outside the box.
+   * Press that has not ended with a click yet; null – there is none. A text
+   * selection dragged out of the field ends with a click on an element outside
+   * the box. A press on another control takes the focus from the box before
+   * its click: both ask to close the list, and only the first one is reported.
    */
-  const pressStartedInside = useRef(false);
+  const pressRef = useRef<Press | null>(null);
 
   useEffect(() => {
     if (!isOpened) {
@@ -208,30 +221,33 @@ export const Content = (props: ContentProps) => {
     const handlePointerDown = (event: Event) => {
       const box = boxRef.current;
 
-      pressStartedInside.current =
-        box !== null && event.composedPath().includes(box);
+      pressRef.current = {
+        isInside: box !== null && event.composedPath().includes(box),
+        hasAskedToClose: false,
+      };
     };
 
     document.addEventListener('pointerdown', handlePointerDown, true);
 
     return () => {
       document.removeEventListener('pointerdown', handlePointerDown, true);
-      pressStartedInside.current = false;
+      pressRef.current = null;
     };
   }, [isOpened]);
 
   const closeOnOutsideClick = (event: MouseEvent) => {
-    const isDragOut = pressStartedInside.current && event.detail !== 0;
-
     /**
      * A click ends the press. A click without a press, e.g. `element.click()`,
      * has `detail` 0 and does not belong to the previous press.
      */
-    pressStartedInside.current = false;
+    const press = event.detail === 0 ? null : pressRef.current;
+
+    pressRef.current = null;
 
     if (
       boxRef.current &&
-      !isDragOut &&
+      !press?.isInside &&
+      !press?.hasAskedToClose &&
       !insideClicks.has(event) &&
       !event.composedPath().includes(boxRef.current) &&
       !(
@@ -239,6 +255,10 @@ export const Content = (props: ContentProps) => {
         buttonRef.current?.contains(event.target)
       )
     ) {
+      if (press) {
+        press.hasAskedToClose = true;
+      }
+
       onOpen(false);
     }
   };
@@ -368,6 +388,7 @@ export const Content = (props: ContentProps) => {
                 onFocusCapture={(event) => {
                   focusedPart.current = event.target;
                   tabbing.current = false;
+                  keepOutsideFocus.current = false;
                 }}
                 onClickCapture={(event) => {
                   insideClicks.add(event.nativeEvent);
@@ -376,6 +397,7 @@ export const Content = (props: ContentProps) => {
                   const next = event.relatedTarget;
                   const box = event.currentTarget;
                   const from = event.target;
+                  const press = tabbing.current ? null : pressRef.current;
 
                   if (
                     !event.defaultPrevented &&
@@ -393,7 +415,12 @@ export const Content = (props: ContentProps) => {
                         boxRef.current === box &&
                         focusedPart.current === from
                       ) {
-                        keepOutsideFocus.current = onOpen(false);
+                        keepOutsideFocus.current =
+                          press?.hasAskedToClose || onOpen(false);
+
+                        if (press) {
+                          press.hasAskedToClose = true;
+                        }
                       }
                     });
                   }

@@ -71,7 +71,10 @@ export type SelectProps = {
    */
   onChange?: (item: SelectItem) => void;
   /**
-   * A callback that works out when opening/closing a select.
+   * Called when the list asks to open or to close: a click on the button,
+   * a selection, the keys, a click outside, the focus leaving a list with
+   * a search field or other parts. It is called in both modes; with `isOpen`
+   * the list changes only when the parent passes a new value.
    */
   onOpenChange?: (open: boolean) => void;
   /**
@@ -83,7 +86,8 @@ export type SelectProps = {
    */
   children?: React.ReactNode;
   /**
-   * Flag whether the list is open.
+   * Flag whether the list is open, when it is stored by the parent:
+   * `onOpenChange` tells when to change it.
    */
   isOpen?: boolean;
   /**
