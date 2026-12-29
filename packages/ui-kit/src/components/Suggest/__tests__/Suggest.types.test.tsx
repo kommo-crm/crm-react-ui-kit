@@ -10,10 +10,15 @@ import { TextareaLightTheme } from '@ui-kit/components/TextArea';
 
 import {
   Suggest,
+  SuggestEmptyTheme,
+  SuggestErrorTheme,
   type SuggestFieldProps,
+  SuggestFieldTheme,
+  SuggestGroupTitleTheme,
   type SuggestInputProps,
   type SuggestItemProps,
-  SuggestPrimaryTheme,
+  SuggestItemTheme,
+  SuggestListTheme,
   type SuggestProps,
 } from '..';
 
@@ -25,7 +30,7 @@ import '@testing-library/jest-dom';
  */
 const checkType: <Type>(value?: Type) => void = () => undefined;
 
-const root = { theme: SuggestPrimaryTheme, children: null };
+const root = { children: null };
 const onSearch = () => undefined;
 
 checkType<SuggestProps>(root);
@@ -33,8 +38,10 @@ checkType<SuggestProps>(root);
 checkType<SuggestProps>({ ...root, inputValue: 'Nova' });
 // @ts-expect-error the search belongs to Suggest.Field
 checkType<SuggestProps>({ ...root, filter: null });
+// @ts-expect-error the root draws nothing
+checkType<SuggestProps>({ ...root, theme: SuggestListTheme });
 
-const search = { children: <input /> };
+const search = { theme: SuggestFieldTheme, children: <input /> };
 
 checkType<SuggestFieldProps>(search);
 checkType<SuggestFieldProps>({ ...search, onSearch, filter: null });
@@ -42,7 +49,9 @@ checkType<SuggestFieldProps>({ ...search, onSearch, filter: () => () => true });
 // @ts-expect-error onSearch needs filter
 checkType<SuggestFieldProps>({ ...search, onSearch });
 // @ts-expect-error the field is one element
-checkType<SuggestFieldProps>({ children: 'Company' });
+checkType<SuggestFieldProps>({ ...search, children: 'Company' });
+// @ts-expect-error the completion needs a theme
+checkType<SuggestFieldProps>({ children: <input /> });
 
 const field = { 'theme': InputLightTheme, 'data-id': 'field' };
 const inline = { theme: InlineInputPrimaryTheme };
@@ -63,22 +72,28 @@ checkType(
     <Suggest.TextArea {...area} isReadOnly rows={3} />
     {/* @ts-expect-error the text belongs to Suggest.Field */}
     <Suggest.TextArea {...area} onChange={onSearch} />
-    {/* @ts-expect-error the theme belongs to Suggest */}
-    <Suggest.List theme={SuggestPrimaryTheme}>{[]}</Suggest.List>
-    {/* @ts-expect-error the theme belongs to Suggest */}
-    <Suggest.Group theme={SuggestPrimaryTheme}>{[]}</Suggest.Group>
+    {/* @ts-expect-error the panel needs a theme */}
+    <Suggest.List>{[]}</Suggest.List>
+    {/* @ts-expect-error the group draws nothing */}
+    <Suggest.Group theme={SuggestListTheme}>{[]}</Suggest.Group>
     {/* @ts-expect-error the list sets the id */}
-    <Suggest.Item {...option} id="nova" />
+    <Suggest.Item theme={SuggestItemTheme} {...option} id="nova" />
     {/* @ts-expect-error the list sets the role */}
-    <Suggest.Item {...option} role="menuitem" />
+    <Suggest.Item theme={SuggestItemTheme} {...option} role="menuitem" />
     {/* @ts-expect-error the group has no role of its own */}
     <Suggest.Group role="group">{[]}</Suggest.Group>
     {/* @ts-expect-error the title has no role of its own */}
-    <Suggest.GroupTitle role="heading">Clients</Suggest.GroupTitle>
+    <Suggest.GroupTitle theme={SuggestGroupTitleTheme} role="heading">
+      Clients
+    </Suggest.GroupTitle>
     {/* @ts-expect-error the row is a status */}
-    <Suggest.Empty role="note">Nothing found</Suggest.Empty>
+    <Suggest.Empty theme={SuggestEmptyTheme} role="note">
+      Nothing found
+    </Suggest.Empty>
     {/* @ts-expect-error the row is an alert */}
-    <Suggest.Error role="note">Failed</Suggest.Error>
+    <Suggest.Error theme={SuggestErrorTheme} role="note">
+      Failed
+    </Suggest.Error>
   </>
 );
 
@@ -97,8 +112,8 @@ describe('Suggest types', () => {
     const optionRef = React.createRef<HTMLLIElement>();
 
     render(
-      <Suggest theme={SuggestPrimaryTheme}>
-        <Suggest.Field>
+      <Suggest>
+        <Suggest.Field theme={SuggestFieldTheme}>
           <Suggest.Input
             {...field}
             ref={inputRef}
@@ -109,8 +124,14 @@ describe('Suggest types', () => {
             aria-label="Company"
           />
         </Suggest.Field>
-        <Suggest.List>
-          <Suggest.Item {...option} ref={optionRef} title="Tooltip" lang="en" />
+        <Suggest.List theme={SuggestListTheme}>
+          <Suggest.Item
+            {...option}
+            ref={optionRef}
+            theme={SuggestItemTheme}
+            title="Tooltip"
+            lang="en"
+          />
         </Suggest.List>
       </Suggest>
     );

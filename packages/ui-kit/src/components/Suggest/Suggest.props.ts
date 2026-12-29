@@ -1,6 +1,5 @@
 import { type ReactNode } from 'react';
 
-import { type SuggestThemeType } from './Suggest.themes';
 import { type SuggestItem } from './Suggest.types';
 
 /**
@@ -9,11 +8,6 @@ import { type SuggestItem } from './Suggest.types';
  * the mode of each one is chosen on mount.
  */
 export interface SuggestProps {
-  /**
-   * Theme of the list and of the completion in the field. The field has
-   * a theme of its own.
-   */
-  theme: SuggestThemeType;
   /**
    * Selected option, `null` when nothing is selected. The field shows its text.
    */

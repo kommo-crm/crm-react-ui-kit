@@ -1,6 +1,8 @@
 import '@ui-kit/tests/unit/resizeObserver';
 
 import React, {
+  createElement,
+  type ElementType,
   type ReactElement,
   type ReactNode,
   StrictMode,
@@ -43,28 +45,36 @@ import {
 
 import {
   Suggest,
+  SuggestEmptyTheme,
+  SuggestErrorTheme,
   type SuggestFieldProps,
+  SuggestFieldTheme,
   type SuggestFilter,
+  SuggestGroupTitleTheme,
   type SuggestItem,
-  SuggestPrimaryTheme,
+  SuggestItemTheme,
+  SuggestListTheme,
+  SuggestLoadingMoreTheme,
   type SuggestProps,
 } from '..';
 
 import '@testing-library/jest-dom';
 
 const RootWrapper = ({ children }: { children: ReactNode }) => (
-  <Suggest theme={SuggestPrimaryTheme}>{children}</Suggest>
+  <Suggest>{children}</Suggest>
 );
 
 const FieldWrapper = ({ children }: { children: ReactNode }) => (
   <RootWrapper>
-    <Suggest.Field>{children as ReactElement}</Suggest.Field>
+    <Suggest.Field theme={SuggestFieldTheme}>
+      {children as ReactElement}
+    </Suggest.Field>
   </RootWrapper>
 );
 
 const OpenWrapper = ({ children }: { children: ReactNode }) => (
-  <Suggest theme={SuggestPrimaryTheme} isDefaultOpen>
-    <Suggest.Field>
+  <Suggest isDefaultOpen>
+    <Suggest.Field theme={SuggestFieldTheme}>
       <Suggest.Input theme={InputLightTheme} aria-label="Company" />
     </Suggest.Field>
     {children}
@@ -73,7 +83,7 @@ const OpenWrapper = ({ children }: { children: ReactNode }) => (
 
 const OpenListWrapper = ({ children }: { children: ReactNode }) => (
   <OpenWrapper>
-    <Suggest.List>{children}</Suggest.List>
+    <Suggest.List theme={SuggestListTheme}>{children}</Suggest.List>
   </OpenWrapper>
 );
 
@@ -81,7 +91,7 @@ const OpenGroupWrapper = ({ children }: { children: ReactNode }) => (
   <OpenListWrapper>
     <Suggest.Group>
       {children}
-      <Suggest.Item item={NOVA} />
+      <Suggest.Item item={NOVA} theme={SuggestItemTheme} />
     </Suggest.Group>
   </OpenListWrapper>
 );
@@ -89,9 +99,19 @@ const OpenGroupWrapper = ({ children }: { children: ReactNode }) => (
 const OpenItemsWrapper = ({ children }: { children: ReactNode }) => (
   <OpenListWrapper>
     {children}
-    <Suggest.Item item={NOVA} />
+    <Suggest.Item item={NOVA} theme={SuggestItemTheme} />
   </OpenListWrapper>
 );
+
+/**
+ * Styles of the theme classes that an element has itself.
+ */
+const getThemeStyles = (element: HTMLElement) =>
+  [...document.head.querySelectorAll('style')]
+    .map(({ textContent }) => textContent ?? '')
+    .filter((styles) =>
+      [...element.classList].some((name) => styles.startsWith(`.${name} `))
+    );
 
 describe('Suggest', () => {
   it('should be defined', () => {
@@ -134,14 +154,17 @@ describe('Suggest', () => {
   itFollowsComponentContract({
     component: Suggest.Field,
     displayName: 'Suggest.Field',
-    props: { children: <input aria-label="Company" /> },
+    props: {
+      theme: SuggestFieldTheme,
+      children: <input aria-label="Company" />,
+    },
     wrapper: RootWrapper,
   });
 
   itFollowsComponentContract({
     component: Suggest.List,
     displayName: 'Suggest.List',
-    props: { children: renderItems(ITEMS) },
+    props: { theme: SuggestListTheme, children: renderItems(ITEMS) },
     wrapper: OpenWrapper,
   });
 
@@ -150,7 +173,9 @@ describe('Suggest', () => {
     displayName: 'Suggest.Group',
     props: {
       children: [
-        <Suggest.GroupTitle key="title">Clients</Suggest.GroupTitle>,
+        <Suggest.GroupTitle key="title" theme={SuggestGroupTitleTheme}>
+          Clients
+        </Suggest.GroupTitle>,
         ...renderItems(ITEMS),
       ],
     },
@@ -160,37 +185,97 @@ describe('Suggest', () => {
   itFollowsComponentContract({
     component: Suggest.GroupTitle,
     displayName: 'Suggest.GroupTitle',
-    props: { children: 'Clients' },
+    props: { theme: SuggestGroupTitleTheme, children: 'Clients' },
     wrapper: OpenGroupWrapper,
   });
 
   itFollowsComponentContract({
     component: Suggest.LoadingMore,
     displayName: 'Suggest.LoadingMore',
-    props: {},
+    props: { theme: SuggestLoadingMoreTheme },
     wrapper: OpenItemsWrapper,
   });
 
   itFollowsComponentContract({
     component: Suggest.Item,
     displayName: 'Suggest.Item',
-    props: { item: NOVA },
+    props: { theme: SuggestItemTheme, item: NOVA },
     wrapper: OpenListWrapper,
   });
 
   itFollowsComponentContract({
     component: Suggest.Empty,
     displayName: 'Suggest.Empty',
-    props: { children: 'Nothing found' },
+    props: { theme: SuggestEmptyTheme, children: 'Nothing found' },
     wrapper: OpenListWrapper,
   });
 
   itFollowsComponentContract({
     component: Suggest.Error,
     displayName: 'Suggest.Error',
-    props: { children: 'Failed' },
+    props: { theme: SuggestErrorTheme, children: 'Failed' },
     wrapper: OpenListWrapper,
   });
+
+  it.each([
+    {
+      part: Suggest.Field,
+      theme: SuggestFieldTheme,
+      props: { children: <input aria-label="Company" /> },
+      wrapper: RootWrapper,
+    },
+    {
+      part: Suggest.List,
+      theme: SuggestListTheme,
+      props: { children: renderItems(ITEMS) },
+      wrapper: OpenWrapper,
+    },
+    {
+      part: Suggest.GroupTitle,
+      theme: SuggestGroupTitleTheme,
+      props: { children: 'Clients' },
+      wrapper: OpenGroupWrapper,
+    },
+    {
+      part: Suggest.Item,
+      theme: SuggestItemTheme,
+      props: { item: NOVA },
+      wrapper: OpenListWrapper,
+    },
+    {
+      part: Suggest.LoadingMore,
+      theme: SuggestLoadingMoreTheme,
+      props: {},
+      wrapper: OpenItemsWrapper,
+    },
+    {
+      part: Suggest.Empty,
+      theme: SuggestEmptyTheme,
+      props: { children: 'Nothing found' },
+      wrapper: OpenListWrapper,
+    },
+    {
+      part: Suggest.Error,
+      theme: SuggestErrorTheme,
+      props: { children: 'Failed' },
+      wrapper: OpenListWrapper,
+    },
+  ])(
+    'should set the theme of $part.displayName on its element',
+    ({ part, theme, props, wrapper }) => {
+      const partProps = { ...props, theme, 'data-testid': 'part' };
+
+      render(createElement(part as ElementType, partProps), { wrapper });
+
+      expect(getThemeStyles(screen.getByTestId('part'))).toEqual([
+        expect.stringContaining(
+          Object.entries(theme)
+            .map(([name, value]) => `${name}: ${value};`)
+            .join('\n  ')
+        ),
+      ]);
+    }
+  );
 });
 
 describe('Suggest parts outside their parents', () => {
@@ -209,9 +294,9 @@ describe('Suggest parts outside their parents', () => {
   });
 
   it('should name the option and the group outside the list', () => {
-    expect(() => render(<Suggest.Item item={NOVA} />)).toThrow(
-      '`Suggest.Item` must be a direct child of `Suggest.List`'
-    );
+    expect(() =>
+      render(<Suggest.Item item={NOVA} theme={SuggestItemTheme} />)
+    ).toThrow('`Suggest.Item` must be a direct child of `Suggest.List`');
     expect(() => render(<Suggest.Group>{[]}</Suggest.Group>)).toThrow(
       '`Suggest.Group` must be a direct child of `Suggest.List`'
     );
@@ -656,7 +741,9 @@ describe('Suggest Escape and clicks outside', () => {
     renderSuggest({
       children: (
         <Suggest.Group>
-          <Suggest.GroupTitle>Clients</Suggest.GroupTitle>
+          <Suggest.GroupTitle theme={SuggestGroupTitleTheme}>
+            Clients
+          </Suggest.GroupTitle>
           {renderItems(ITEMS)}
         </Suggest.Group>
       ),
@@ -740,19 +827,17 @@ describe('Suggest Escape and clicks outside', () => {
 
       render(
         <div tabIndex={-1}>
-          <Suggest
-            theme={SuggestPrimaryTheme}
-            defaultValue={NOVA}
-            onChange={onChange}
-          >
-            <Suggest.Field>
+          <Suggest defaultValue={NOVA} onChange={onChange}>
+            <Suggest.Field theme={SuggestFieldTheme}>
               <Field
                 theme={theme as never}
                 aria-label="Company"
                 after={<i>icon</i>}
               />
             </Suggest.Field>
-            <Suggest.List>{renderItems(ITEMS)}</Suggest.List>
+            <Suggest.List theme={SuggestListTheme}>
+              {renderItems(ITEMS)}
+            </Suggest.List>
           </Suggest>
         </div>
       );
@@ -789,6 +874,7 @@ describe('Suggest Escape and clicks outside', () => {
               </span>
             ),
           }}
+          theme={SuggestItemTheme}
         />
       ),
     });
@@ -895,6 +981,7 @@ describe('Suggest Escape and clicks outside', () => {
     renderSuggest({
       children: (
         <Suggest.Item
+          theme={SuggestItemTheme}
           item={{
             value: 1,
             title: 'Nova',
@@ -948,6 +1035,7 @@ describe('Suggest Escape and clicks outside', () => {
         ...renderItems([NORTHWIND]),
         <Suggest.Item
           key="nova"
+          theme={SuggestItemTheme}
           item={NOVA}
           onClick={onClick}
           onMouseMove={onMouseMove}
@@ -977,7 +1065,7 @@ describe('Suggest Escape and clicks outside', () => {
     renderSuggest({
       list,
       children: (
-        <Suggest.Error>
+        <Suggest.Error theme={SuggestErrorTheme}>
           Failed <button type="button">Try again</button>
         </Suggest.Error>
       ),
@@ -1001,7 +1089,7 @@ describe('Suggest Escape and clicks outside', () => {
   it('should take the focus to any control of a state row', async () => {
     renderSuggest({
       children: (
-        <Suggest.Error>
+        <Suggest.Error theme={SuggestErrorTheme}>
           Failed{' '}
           <span role="button" tabIndex={0}>
             Try again
@@ -1025,6 +1113,7 @@ describe('Suggest Escape and clicks outside', () => {
             title: 'Nova',
             option: <button type="button">Pick Nova</button>,
           }}
+          theme={SuggestItemTheme}
         />
       ),
     });
@@ -1244,7 +1333,9 @@ describe('Suggest search', () => {
     update({
       children: [
         ...renderItems(ITEMS),
-        <Suggest.Empty key="empty">Nothing found</Suggest.Empty>,
+        <Suggest.Empty key="empty" theme={SuggestEmptyTheme}>
+          Nothing found
+        </Suggest.Empty>,
       ],
     });
 
@@ -1261,11 +1352,15 @@ describe('Suggest search', () => {
     renderSuggest({
       children: [
         <Suggest.Group key="a">
-          <Suggest.GroupTitle>Clients</Suggest.GroupTitle>
+          <Suggest.GroupTitle theme={SuggestGroupTitleTheme}>
+            Clients
+          </Suggest.GroupTitle>
           {renderItems([NORTHWIND, BLUE_HARBOR])}
         </Suggest.Group>,
         <Suggest.Group key="b">
-          <Suggest.GroupTitle>Partners</Suggest.GroupTitle>
+          <Suggest.GroupTitle theme={SuggestGroupTitleTheme}>
+            Partners
+          </Suggest.GroupTitle>
           {renderItems([NOVA])}
         </Suggest.Group>,
       ],
@@ -1563,9 +1658,12 @@ describe('Suggest options from a server', () => {
         field={{ 'data-query': query } as TreeProps['field']}
       >
         {answer && (
-          <Suggest.Item item={{ value: answer, option: `${answer} found` }} />
+          <Suggest.Item
+            item={{ value: answer, option: `${answer} found` }}
+            theme={SuggestItemTheme}
+          />
         )}
-        <Suggest.Empty>Nothing found</Suggest.Empty>
+        <Suggest.Empty theme={SuggestEmptyTheme}>Nothing found</Suggest.Empty>
       </Tree>
     );
   };
@@ -1735,7 +1833,9 @@ describe('Suggest options from a server', () => {
   it('should hide the previous error while the next answer is loading', async () => {
     const children = [
       ...renderItems(ITEMS),
-      <Suggest.Error key="error">Failed</Suggest.Error>,
+      <Suggest.Error key="error" theme={SuggestErrorTheme}>
+        Failed
+      </Suggest.Error>,
     ];
     const { update } = renderSuggest({ children });
 
@@ -1906,7 +2006,7 @@ describe('Suggest failed request', () => {
         <Tree root={{ isLoading: status === 'loading' }}>
           {status === 'ready' && renderItems(ITEMS)}
           {status === 'error' && (
-            <Suggest.Error>
+            <Suggest.Error theme={SuggestErrorTheme}>
               Failed.{' '}
               <button
                 type="button"
@@ -1919,7 +2019,7 @@ describe('Suggest failed request', () => {
               </button>
             </Suggest.Error>
           )}
-          <Suggest.Empty>Nothing found</Suggest.Empty>
+          <Suggest.Empty theme={SuggestEmptyTheme}>Nothing found</Suggest.Empty>
         </Tree>
         <button type="button">Next</button>
       </>
@@ -1930,8 +2030,12 @@ describe('Suggest failed request', () => {
     renderSuggest({
       children: [
         ...renderItems(ITEMS),
-        <Suggest.Empty key="empty">Nothing found</Suggest.Empty>,
-        <Suggest.Error key="error">Failed</Suggest.Error>,
+        <Suggest.Empty key="empty" theme={SuggestEmptyTheme}>
+          Nothing found
+        </Suggest.Empty>,
+        <Suggest.Error key="error" theme={SuggestErrorTheme}>
+          Failed
+        </Suggest.Error>,
       ],
     });
 
@@ -1995,7 +2099,7 @@ describe('Suggest failed request', () => {
         onBlur: (event) => event.preventDefault(),
       },
       children: (
-        <Suggest.Error>
+        <Suggest.Error theme={SuggestErrorTheme}>
           <button type="button">Try again</button>
         </Suggest.Error>
       ),
@@ -2013,7 +2117,7 @@ describe('Suggest failed request', () => {
   it('should go through several controls of the row with Tab', async () => {
     renderSuggest({
       children: (
-        <Suggest.Error>
+        <Suggest.Error theme={SuggestErrorTheme}>
           <button type="button" disabled>
             Wait
           </button>
@@ -2086,8 +2190,8 @@ it.each([0, ''])(
   'should leave the text of the field in place with an empty icon %p',
   (after) => {
     render(
-      <Suggest theme={SuggestPrimaryTheme}>
-        <Suggest.Field>
+      <Suggest>
+        <Suggest.Field theme={SuggestFieldTheme}>
           <Suggest.Input
             theme={InputLightTheme}
             aria-label="Company"
@@ -2137,14 +2241,16 @@ describe('Suggest width of the list', () => {
 
   it('should follow the icon when the frame has a fixed width', async () => {
     const renderTree = (isLoading: boolean) => (
-      <Suggest theme={SuggestPrimaryTheme} isLoading={isLoading}>
-        <Suggest.Field>
+      <Suggest isLoading={isLoading}>
+        <Suggest.Field theme={SuggestFieldTheme}>
           <Suggest.InlineInput
             theme={InlineInputPrimaryTheme}
             aria-label="Company"
           />
         </Suggest.Field>
-        <Suggest.List data-testid="panel">{renderItems(ITEMS)}</Suggest.List>
+        <Suggest.List theme={SuggestListTheme} data-testid="panel">
+          {renderItems(ITEMS)}
+        </Suggest.List>
       </Suggest>
     );
     let end = 325;
@@ -2182,15 +2288,17 @@ describe('Suggest width of the list', () => {
     'should include %s that InlineInput shows after its frame',
     async (_name, after) => {
       render(
-        <Suggest theme={SuggestPrimaryTheme}>
-          <Suggest.Field>
+        <Suggest>
+          <Suggest.Field theme={SuggestFieldTheme}>
             <Suggest.InlineInput
               theme={InlineInputPrimaryTheme}
               aria-label="Company"
               after={after}
             />
           </Suggest.Field>
-          <Suggest.List data-testid="panel">{renderItems(ITEMS)}</Suggest.List>
+          <Suggest.List theme={SuggestListTheme} data-testid="panel">
+            {renderItems(ITEMS)}
+          </Suggest.List>
         </Suggest>
       );
       mockWidth(getField().parentElement, 275);
@@ -2232,8 +2340,12 @@ describe('Suggest controlled mode', () => {
     renderSuggest({
       root: { value: NOVA },
       children: [
-        <Suggest.Item key="a" item={NOVA} />,
-        <Suggest.Item key="b" item={{ ...NOVA, option: 'Copy' }} />,
+        <Suggest.Item key="a" item={NOVA} theme={SuggestItemTheme} />,
+        <Suggest.Item
+          key="b"
+          item={{ ...NOVA, option: 'Copy' }}
+          theme={SuggestItemTheme}
+        />,
       ],
     });
 
@@ -2249,11 +2361,15 @@ describe('Suggest controlled mode', () => {
   it('should not select an option of a list that is gone', async () => {
     const onChange = jest.fn();
     const getTree = (hasList: boolean) => (
-      <Suggest theme={SuggestPrimaryTheme} onChange={onChange}>
-        <Suggest.Field>
+      <Suggest onChange={onChange}>
+        <Suggest.Field theme={SuggestFieldTheme}>
           <Suggest.Input theme={InputLightTheme} aria-label="Company" />
         </Suggest.Field>
-        {hasList && <Suggest.List>{renderItems(ITEMS)}</Suggest.List>}
+        {hasList && (
+          <Suggest.List theme={SuggestListTheme}>
+            {renderItems(ITEMS)}
+          </Suggest.List>
+        )}
       </Suggest>
     );
     const { rerender } = render(getTree(true));
@@ -2295,13 +2411,15 @@ describe('Suggest controlled mode', () => {
 
   it('should close when the field is gone', async () => {
     const getTree = (hasField: boolean) => (
-      <Suggest theme={SuggestPrimaryTheme}>
+      <Suggest>
         {hasField && (
-          <Suggest.Field>
+          <Suggest.Field theme={SuggestFieldTheme}>
             <Suggest.Input theme={InputLightTheme} aria-label="Company" />
           </Suggest.Field>
         )}
-        <Suggest.List>{renderItems(ITEMS)}</Suggest.List>
+        <Suggest.List theme={SuggestListTheme}>
+          {renderItems(ITEMS)}
+        </Suggest.List>
       </Suggest>
     );
     const { rerender } = render(getTree(true));
@@ -2459,12 +2577,12 @@ describe('Suggest creating an option', () => {
     };
 
     return (
-      <Suggest
-        theme={SuggestPrimaryTheme}
-        value={value}
-        onChange={handleChange}
-      >
-        <Suggest.Field value={text} onChange={handleTextChange}>
+      <Suggest value={value} onChange={handleChange}>
+        <Suggest.Field
+          theme={SuggestFieldTheme}
+          value={text}
+          onChange={handleTextChange}
+        >
           <Suggest.Input
             ref={fieldRef}
             theme={InputLightTheme}
@@ -2472,7 +2590,7 @@ describe('Suggest creating an option', () => {
             isDisabled={isCreating}
           />
         </Suggest.Field>
-        <Suggest.List>
+        <Suggest.List theme={SuggestListTheme}>
           {renderItems([BLUE_HARBOR])}
           <Suggest.Item
             item={{
@@ -2480,8 +2598,11 @@ describe('Suggest creating an option', () => {
               option: `Create new lead ${text}`,
               title: text,
             }}
+            theme={SuggestItemTheme}
           />
-          <Suggest.Empty>Lead not found</Suggest.Empty>
+          <Suggest.Empty theme={SuggestEmptyTheme}>
+            Lead not found
+          </Suggest.Empty>
         </Suggest.List>
       </Suggest>
     );
@@ -2625,12 +2746,12 @@ describe('Suggest from two copies of the kit', () => {
     render(
       <>
         {copies.map((Copy, index) => (
-          <Copy key={index} theme={SuggestPrimaryTheme}>
-            <Copy.Field>
+          <Copy key={index}>
+            <Copy.Field theme={SuggestFieldTheme}>
               <Copy.Input theme={InputLightTheme} aria-label="Company" />
             </Copy.Field>
-            <Copy.List>
-              <Copy.Item item={NOVA} />
+            <Copy.List theme={SuggestListTheme}>
+              <Copy.Item item={NOVA} theme={SuggestItemTheme} />
             </Copy.List>
           </Copy>
         ))}
@@ -2667,7 +2788,9 @@ describe('Suggest.Group', () => {
     renderSuggest({
       children: GROUPS.map(({ title, items }) => (
         <Suggest.Group key={title} {...props}>
-          <Suggest.GroupTitle>{title}</Suggest.GroupTitle>
+          <Suggest.GroupTitle theme={SuggestGroupTitleTheme}>
+            {title}
+          </Suggest.GroupTitle>
           {renderItems(items)}
         </Suggest.Group>
       )),
@@ -2739,7 +2862,9 @@ describe('Suggest.Group', () => {
   it('should follow a new stickyTitles while the list is open', async () => {
     const children = GROUPS.map(({ title, items }) => (
       <Suggest.Group key={title}>
-        <Suggest.GroupTitle>{title}</Suggest.GroupTitle>
+        <Suggest.GroupTitle theme={SuggestGroupTitleTheme}>
+          {title}
+        </Suggest.GroupTitle>
         {renderItems(items)}
       </Suggest.Group>
     ));

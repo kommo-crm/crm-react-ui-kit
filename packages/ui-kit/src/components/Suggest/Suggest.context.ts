@@ -104,10 +104,6 @@ export const EMPTY_FIELD: SuggestFieldState = {
 
 export interface SuggestContextProps {
   /**
-   * Class of the theme, for the list and the completion.
-   */
-  themeClassName: string;
-  /**
    * Selected option; null – nothing is selected.
    */
   selected: SuggestItem | null;

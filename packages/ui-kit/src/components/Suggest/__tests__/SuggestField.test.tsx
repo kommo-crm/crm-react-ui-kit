@@ -1,5 +1,8 @@
 import '@ui-kit/tests/unit/resizeObserver';
 
+import { readFileSync } from 'fs';
+import { join } from 'path';
+
 import React, {
   type ComponentPropsWithoutRef,
   forwardRef,
@@ -34,9 +37,11 @@ import {
 
 import {
   Suggest,
+  SuggestEmptyTheme,
   type SuggestFieldProps,
+  SuggestFieldTheme,
   type SuggestItem,
-  SuggestPrimaryTheme,
+  SuggestListTheme,
   type SuggestProps,
 } from '..';
 
@@ -69,18 +74,19 @@ const renderField = (
   const onOpenChange = jest.fn();
   const getTree = (child: ReactElement, next: RenderOptions) => (
     <>
-      <Suggest
-        theme={SuggestPrimaryTheme}
-        onChange={onChange}
-        onOpenChange={onOpenChange}
-        {...next.root}
-      >
+      <Suggest onChange={onChange} onOpenChange={onOpenChange} {...next.root}>
         <Suggest.Field
-          {...({ onChange: onTextChange, ...next.search } as SuggestFieldProps)}
+          {...({
+            theme: SuggestFieldTheme,
+            onChange: onTextChange,
+            ...next.search,
+          } as SuggestFieldProps)}
         >
           {child}
         </Suggest.Field>
-        <Suggest.List data-testid="panel">{renderItems(ITEMS)}</Suggest.List>
+        <Suggest.List theme={SuggestListTheme} data-testid="panel">
+          {renderItems(ITEMS)}
+        </Suggest.List>
       </Suggest>
       <button type="button">Next</button>
     </>
@@ -166,11 +172,17 @@ describe('Suggest.Field', () => {
     const handleChange = (next: string) => setText(next);
 
     return (
-      <Suggest theme={SuggestPrimaryTheme}>
-        <Suggest.Field value={text} onChange={handleChange}>
+      <Suggest>
+        <Suggest.Field
+          theme={SuggestFieldTheme}
+          value={text}
+          onChange={handleChange}
+        >
           {children}
         </Suggest.Field>
-        <Suggest.List>{renderItems(ITEMS)}</Suggest.List>
+        <Suggest.List theme={SuggestListTheme}>
+          {renderItems(ITEMS)}
+        </Suggest.List>
       </Suggest>
     );
   };
@@ -179,8 +191,10 @@ describe('Suggest.Field', () => {
     ['controlled', <Controlled key="0">{INPUT}</Controlled>],
     [
       'uncontrolled',
-      <Suggest key="1" theme={SuggestPrimaryTheme}>
-        <Suggest.Field defaultValue="Nva">{INPUT}</Suggest.Field>
+      <Suggest key="1">
+        <Suggest.Field theme={SuggestFieldTheme} defaultValue="Nva">
+          {INPUT}
+        </Suggest.Field>
       </Suggest>,
     ],
   ])(
@@ -207,11 +221,9 @@ describe('Suggest.Field', () => {
       const handleChange = (next: string) => setText(next);
 
       return (
-        <Suggest
-          theme={SuggestPrimaryTheme}
-          defaultValue={{ value: 1, option: 'Nova' }}
-        >
+        <Suggest defaultValue={{ value: 1, option: 'Nova' }}>
           <Suggest.Field
+            theme={SuggestFieldTheme}
             value={text}
             onChange={handleChange}
             filter={null}
@@ -219,7 +231,9 @@ describe('Suggest.Field', () => {
           >
             {INPUT}
           </Suggest.Field>
-          <Suggest.List>{renderItems(ITEMS)}</Suggest.List>
+          <Suggest.List theme={SuggestListTheme}>
+            {renderItems(ITEMS)}
+          </Suggest.List>
         </Suggest>
       );
     };
@@ -280,8 +294,13 @@ describe('Suggest.Field', () => {
     const fieldRef = React.createRef<HTMLInputElement>();
 
     render(
-      <Suggest theme={SuggestPrimaryTheme}>
-        <Suggest.Field ref={ref} className="custom" data-testid="field">
+      <Suggest>
+        <Suggest.Field
+          ref={ref}
+          theme={SuggestFieldTheme}
+          className="custom"
+          data-testid="field"
+        >
           <input ref={fieldRef} aria-label="Company" />
         </Suggest.Field>
       </Suggest>
@@ -354,9 +373,9 @@ describe('Suggest.Field with an element that does not fit', () => {
     ['Suggest.InlineInput', FIELDS[1][1]],
     ['Suggest.TextArea', FIELDS[2][1]],
   ])('should name %s outside Suggest.Field', (name, field) => {
-    expect(() =>
-      render(<Suggest theme={SuggestPrimaryTheme}>{field}</Suggest>)
-    ).toThrow(`\`${name}\` must be used within \`Suggest.Field\``);
+    expect(() => render(<Suggest>{field}</Suggest>)).toThrow(
+      `\`${name}\` must be used within \`Suggest.Field\``
+    );
   });
 });
 
@@ -469,12 +488,8 @@ describe('Suggest.Field that cannot be changed', () => {
 
       return (
         <fieldset disabled={kind === 'fieldset' && isLocked}>
-          <Suggest
-            theme={SuggestPrimaryTheme}
-            defaultValue={NORTHWIND}
-            onChange={onChange}
-          >
-            <Suggest.Field>
+          <Suggest defaultValue={NORTHWIND} onChange={onChange}>
+            <Suggest.Field theme={SuggestFieldTheme}>
               <Suggest.Input
                 ref={fieldRef}
                 theme={InputLightTheme}
@@ -483,7 +498,7 @@ describe('Suggest.Field that cannot be changed', () => {
                 isReadonly={kind === 'readOnly' && isLocked}
               />
             </Suggest.Field>
-            <Suggest.List data-testid="panel">
+            <Suggest.List theme={SuggestListTheme} data-testid="panel">
               {renderItems(ITEMS)}
             </Suggest.List>
           </Suggest>
@@ -536,9 +551,11 @@ describe('Suggest.Field that cannot be changed', () => {
   it('should follow the fieldset around it', async () => {
     const getTree = (isDisabled: boolean) => (
       <fieldset disabled={isDisabled}>
-        <Suggest theme={SuggestPrimaryTheme}>
-          <Suggest.Field>{INPUT}</Suggest.Field>
-          <Suggest.List data-testid="panel">{renderItems(ITEMS)}</Suggest.List>
+        <Suggest>
+          <Suggest.Field theme={SuggestFieldTheme}>{INPUT}</Suggest.Field>
+          <Suggest.List theme={SuggestListTheme} data-testid="panel">
+            {renderItems(ITEMS)}
+          </Suggest.List>
         </Suggest>
       </fieldset>
     );
@@ -559,9 +576,9 @@ describe('Suggest.Field that cannot be changed', () => {
 
       render(
         <fieldset data-testid="fieldset">
-          <Suggest theme={SuggestPrimaryTheme} onOpenChange={onOpenChange}>
-            <Suggest.Field>{INPUT}</Suggest.Field>
-            <Suggest.List data-testid="panel">
+          <Suggest onOpenChange={onOpenChange}>
+            <Suggest.Field theme={SuggestFieldTheme}>{INPUT}</Suggest.Field>
+            <Suggest.List theme={SuggestListTheme} data-testid="panel">
               {renderItems(ITEMS)}
             </Suggest.List>
           </Suggest>
@@ -880,11 +897,11 @@ describe('Suggest.Field keys of a textarea', () => {
 
   it('should leave the keys to the text while a row is in place of the options', async () => {
     render(
-      <Suggest theme={SuggestPrimaryTheme} defaultValue={NORTHWIND}>
-        <Suggest.Field>{TEXTAREA}</Suggest.Field>
-        <Suggest.List>
+      <Suggest defaultValue={NORTHWIND}>
+        <Suggest.Field theme={SuggestFieldTheme}>{TEXTAREA}</Suggest.Field>
+        <Suggest.List theme={SuggestListTheme}>
           {renderItems(ITEMS)}
-          <Suggest.Empty>Nothing found</Suggest.Empty>
+          <Suggest.Empty theme={SuggestEmptyTheme}>Nothing found</Suggest.Empty>
         </Suggest.List>
       </Suggest>
     );
@@ -914,34 +931,36 @@ describe('Suggest.Field keys of a textarea', () => {
 });
 
 describe('Suggest.TextArea', () => {
-  it('should keep the place of the spinner free with a theme of its own', () => {
-    const items: SuggestItem[] = [];
-    const theme = {
-      ...SuggestPrimaryTheme,
-      '--crm-ui-kit-suggest-spinner-spacing': '12px',
-    };
+  /**
+   * jsdom does not compute `calc()` with variables, so the declaration is read
+   * from the rule that matches the field.
+   */
+  it('should always keep the place of the spinner free', () => {
+    const styles = document.createElement('style');
 
-    render(
-      <Suggest theme={theme}>
-        <Suggest.Field>
-          <Suggest.TextArea
-            theme={TextareaLightTheme}
-            aria-label="Company"
-            className="custom"
-          />
-        </Suggest.Field>
-        <Suggest.List>{renderItems(items)}</Suggest.List>
-      </Suggest>
+    styles.textContent = readFileSync(
+      join(__dirname, '../components/TextArea/SuggestTextArea.module.css'),
+      'utf8'
+    );
+    document.head.append(styles);
+    renderField(
+      <Suggest.TextArea theme={TextareaLightTheme} aria-label="Company" />
     );
 
-    const wrapper = getNative().closest('.custom');
+    const paddings = [...(styles.sheet?.cssRules ?? [])]
+      .filter(
+        (rule): rule is CSSStyleRule =>
+          'selectorText' in rule &&
+          getNative().matches(String(rule.selectorText))
+      )
+      .map(({ style }) => style.getPropertyValue('padding-right'))
+      .filter(Boolean)
+      .map((padding) => padding.replace(/\s+/g, ' '));
 
-    expect(wrapper).toHaveClass('textarea');
-    expect(
-      wrapper &&
-        getComputedStyle(wrapper).getPropertyValue(
-          '--crm-ui-kit-suggest-spinner-spacing'
-        )
-    ).toBe('12px');
+    styles.remove();
+
+    expect(paddings).toEqual([
+      'calc( var(--crm-ui-kit-textarea-padding-horizontal) + 20px + 8px )',
+    ]);
   });
 });

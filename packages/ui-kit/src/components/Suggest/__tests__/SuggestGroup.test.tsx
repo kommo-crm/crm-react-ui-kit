@@ -16,7 +16,13 @@ import {
   renderSuggest,
 } from '@ui-kit/tests/unit/suggestTree';
 
-import { Suggest, type SuggestListProps, SuggestPrimaryTheme } from '..';
+import {
+  Suggest,
+  SuggestFieldTheme,
+  SuggestGroupTitleTheme,
+  type SuggestListProps,
+  SuggestListTheme,
+} from '..';
 
 import '@testing-library/jest-dom';
 
@@ -38,7 +44,10 @@ const renderGroup = async (
 describe('Suggest.GroupTitle', () => {
   it('should set its color and show a string whole in the tooltip', async () => {
     await renderGroup(
-      <Suggest.GroupTitle backgroundColor="rgb(255, 204, 102)">
+      <Suggest.GroupTitle
+        theme={SuggestGroupTitleTheme}
+        backgroundColor="rgb(255, 204, 102)"
+      >
         Clients
       </Suggest.GroupTitle>
     );
@@ -50,7 +59,7 @@ describe('Suggest.GroupTitle', () => {
 
   it('should name the group with elements and leave their tooltip to the consumer', async () => {
     await renderGroup(
-      <Suggest.GroupTitle data-testid="title">
+      <Suggest.GroupTitle theme={SuggestGroupTitleTheme} data-testid="title">
         <b>Clients</b> 12
       </Suggest.GroupTitle>
     );
@@ -61,7 +70,9 @@ describe('Suggest.GroupTitle', () => {
 
   it('should name the group by an id of the consumer', async () => {
     await renderGroup(
-      <Suggest.GroupTitle id="clients">Clients</Suggest.GroupTitle>
+      <Suggest.GroupTitle theme={SuggestGroupTitleTheme} id="clients">
+        Clients
+      </Suggest.GroupTitle>
     );
 
     expect(screen.getByRole('group')).toHaveAttribute(
@@ -72,7 +83,12 @@ describe('Suggest.GroupTitle', () => {
 
   it.each([
     ['without a title', null],
-    ['with a title', <Suggest.GroupTitle key="0">Clients</Suggest.GroupTitle>],
+    [
+      'with a title',
+      <Suggest.GroupTitle key="0" theme={SuggestGroupTitleTheme}>
+        Clients
+      </Suggest.GroupTitle>,
+    ],
   ])('should name the options after aria-label, %s', async (_, title) => {
     await renderGroup(title, { 'aria-label': 'Partners' });
 
@@ -81,9 +97,14 @@ describe('Suggest.GroupTitle', () => {
   });
 
   it('should name the options after aria-labelledby of the consumer', async () => {
-    await renderGroup(<Suggest.GroupTitle>Clients</Suggest.GroupTitle>, {
-      'aria-labelledby': 'heading',
-    });
+    await renderGroup(
+      <Suggest.GroupTitle theme={SuggestGroupTitleTheme}>
+        Clients
+      </Suggest.GroupTitle>,
+      {
+        'aria-labelledby': 'heading',
+      }
+    );
 
     expect(screen.getByRole('group')).toHaveAttribute(
       'aria-labelledby',
@@ -95,7 +116,11 @@ describe('Suggest.GroupTitle', () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
 
     expect(() =>
-      render(<Suggest.GroupTitle>Clients</Suggest.GroupTitle>)
+      render(
+        <Suggest.GroupTitle theme={SuggestGroupTitleTheme}>
+          Clients
+        </Suggest.GroupTitle>
+      )
     ).toThrow('`Suggest.GroupTitle` must be a direct child of `Suggest.Group`');
     jest.restoreAllMocks();
   });
@@ -143,20 +168,24 @@ describe('Suggest.Group with and without a title', () => {
     stickyTitles: SuggestListProps['stickyTitles']
   ) => {
     render(
-      <Suggest theme={SuggestPrimaryTheme}>
-        <Suggest.Field>
+      <Suggest>
+        <Suggest.Field theme={SuggestFieldTheme}>
           <input aria-label="Company" />
         </Suggest.Field>
-        <Suggest.List stickyTitles={stickyTitles}>
+        <Suggest.List theme={SuggestListTheme} stickyTitles={stickyTitles}>
           <Suggest.Group aria-label="Recent">
             {renderItems([NORTHWIND, BLUE_HARBOR])}
           </Suggest.Group>
           <Suggest.Group>
-            <Suggest.GroupTitle>Clients</Suggest.GroupTitle>
+            <Suggest.GroupTitle theme={SuggestGroupTitleTheme}>
+              Clients
+            </Suggest.GroupTitle>
             {renderItems([NOVA])}
           </Suggest.Group>
           <Suggest.Group>
-            <Suggest.GroupTitle>Partners</Suggest.GroupTitle>
+            <Suggest.GroupTitle theme={SuggestGroupTitleTheme}>
+              Partners
+            </Suggest.GroupTitle>
             {renderItems([HARBOR])}
           </Suggest.Group>
         </Suggest.List>

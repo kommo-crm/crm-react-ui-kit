@@ -4,7 +4,6 @@ import React, {
   useLayoutEffect,
   useRef,
 } from 'react';
-import cx from 'classnames';
 
 import { useLatestCallback } from '../../hooks/useLatestCallback';
 
@@ -19,10 +18,6 @@ interface CompletionProps {
    * Element of `Suggest.Field`, which the completion is placed in.
    */
   rootRef: RefObject<HTMLElement>;
-  /**
-   * Class of the theme of `Suggest`.
-   */
-  themeClassName: string;
   /**
    * Text of the field.
    */
@@ -103,8 +98,7 @@ const isTextAtStart = ({ textAlign, direction }: CSSStyleDeclaration) =>
  * has no place for it, so it lies over the field with the same box and font.
  */
 export const Completion = (props: CompletionProps) => {
-  const { native, rootRef, themeClassName, text, completion, onFitChange } =
-    props;
+  const { native, rootRef, text, completion, onFitChange } = props;
 
   const ref = useRef<HTMLSpanElement>(null);
 
@@ -149,11 +143,7 @@ export const Completion = (props: CompletionProps) => {
   }, [native, place]);
 
   return (
-    <span
-      ref={ref}
-      aria-hidden="true"
-      className={cx(s.completion, themeClassName)}
-    >
+    <span ref={ref} aria-hidden="true" className={s.completion}>
       {/**
        * The browser sets the baseline of an input as in the field: each one
        * rounds the center in its own way. The letter is never visible: without

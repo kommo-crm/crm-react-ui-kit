@@ -1,5 +1,7 @@
 import { type ComponentPropsWithoutRef, type ReactNode } from 'react';
 
+import { type SuggestGroupTitleThemeType } from './GroupTitle.themes';
+
 /**
  * Props of the title of a group, a direct child of `Suggest.Group`. A click
  * on it scrolls the list to the group; `stickyTitles` of `Suggest.List` pins it.
@@ -7,6 +9,11 @@ import { type ComponentPropsWithoutRef, type ReactNode } from 'react';
  */
 export interface GroupTitleProps
   extends Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'role'> {
+  /**
+   * Theme of the title. With `stickyTitles="stack"` all titles of a list need
+   * the same height: the place of a title is counted from its own one.
+   */
+  theme: SuggestGroupTitleThemeType;
   /**
    * Background color of the title. Any CSS color, the same in both
    * appearances. Defaults to the color of the theme.

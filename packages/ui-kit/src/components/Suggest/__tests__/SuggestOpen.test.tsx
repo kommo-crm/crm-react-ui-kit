@@ -18,7 +18,7 @@ import {
   type TreeProps,
 } from '@ui-kit/tests/unit/suggestTree';
 
-import { Suggest } from '..';
+import { Suggest, SuggestEmptyTheme } from '..';
 
 import '@testing-library/jest-dom';
 
@@ -282,7 +282,9 @@ describe('Suggest closing of a list in the controlled mode', () => {
         <>
           <Tree root={{ isOpen }} search={{ defaultValue: 'nova' }}>
             {renderItems(ITEMS)}
-            <Suggest.Empty>Nothing found</Suggest.Empty>
+            <Suggest.Empty theme={SuggestEmptyTheme}>
+              Nothing found
+            </Suggest.Empty>
           </Tree>
           <button type="button" onClick={() => setIsOpen((is) => !is)}>
             Toggle

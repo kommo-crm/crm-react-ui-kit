@@ -16,7 +16,13 @@ import {
   type TreeProps,
 } from '@ui-kit/tests/unit/suggestTree';
 
-import { Suggest, type SuggestItem } from '..';
+import {
+  Suggest,
+  SuggestEmptyTheme,
+  SuggestErrorTheme,
+  type SuggestItem,
+  SuggestLoadingMoreTheme,
+} from '..';
 
 import '@testing-library/jest-dom';
 
@@ -106,7 +112,10 @@ describe('Suggest.List onLoadMore', () => {
     [
       'Suggest.LoadingMore',
       {
-        children: [...renderItems(ITEMS), <Suggest.LoadingMore key="more" />],
+        children: [
+          ...renderItems(ITEMS),
+          <Suggest.LoadingMore key="more" theme={SuggestLoadingMoreTheme} />,
+        ],
       },
     ],
     [
@@ -114,11 +123,20 @@ describe('Suggest.List onLoadMore', () => {
       {
         children: [
           ...renderItems(ITEMS),
-          <Suggest.Error key="error">Failed</Suggest.Error>,
+          <Suggest.Error key="error" theme={SuggestErrorTheme}>
+            Failed
+          </Suggest.Error>,
         ],
       },
     ],
-    ['no options', { children: <Suggest.Empty>Nothing found</Suggest.Empty> }],
+    [
+      'no options',
+      {
+        children: (
+          <Suggest.Empty theme={SuggestEmptyTheme}>Nothing found</Suggest.Empty>
+        ),
+      },
+    ],
   ])('should wait for a list without %s', async (_, props) => {
     const { onLoadMore, update } = renderMore(props);
 
@@ -269,7 +287,10 @@ describe('Suggest.List and a new portion', () => {
 describe('Suggest.LoadingMore', () => {
   it('should stand after the options and show a spinner', async () => {
     renderSuggest({
-      children: [<Suggest.LoadingMore key="more" />, ...renderItems(ITEMS)],
+      children: [
+        <Suggest.LoadingMore key="more" theme={SuggestLoadingMoreTheme} />,
+        ...renderItems(ITEMS),
+      ],
     });
     await userEvent.click(getField());
 
@@ -286,7 +307,9 @@ describe('Suggest.LoadingMore', () => {
     renderSuggest({
       children: [
         ...renderItems(ITEMS),
-        <Suggest.LoadingMore key="more">Loading</Suggest.LoadingMore>,
+        <Suggest.LoadingMore key="more" theme={SuggestLoadingMoreTheme}>
+          Loading
+        </Suggest.LoadingMore>,
       ],
     });
     await userEvent.click(getField());
@@ -297,7 +320,11 @@ describe('Suggest.LoadingMore', () => {
 
   it('should not show without options', async () => {
     renderSuggest({
-      children: <Suggest.LoadingMore>Loading</Suggest.LoadingMore>,
+      children: (
+        <Suggest.LoadingMore theme={SuggestLoadingMoreTheme}>
+          Loading
+        </Suggest.LoadingMore>
+      ),
     });
     await act(async () => getField().focus());
 

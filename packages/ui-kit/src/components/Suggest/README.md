@@ -38,7 +38,9 @@ A text field with a list of suggestions. The user types, the list shows the opti
 ```typescript
 import {
   Suggest,
-  SuggestPrimaryTheme,
+  SuggestFieldTheme,
+  SuggestItemTheme,
+  SuggestListTheme,
 } from '@kommo-crm/crm-react-ui-kit/Suggest';
 ```
 
@@ -49,8 +51,11 @@ import { useState } from 'react';
 import { InputLightTheme } from '@kommo-crm/crm-react-ui-kit/Input';
 import {
   Suggest,
+  SuggestEmptyTheme,
+  SuggestFieldTheme,
   type SuggestItem,
-  SuggestPrimaryTheme,
+  SuggestItemTheme,
+  SuggestListTheme,
 } from '@kommo-crm/crm-react-ui-kit/Suggest';
 
 const companies: SuggestItem[] = [
@@ -62,15 +67,15 @@ function CompanyField() {
   const [company, setCompany] = useState<SuggestItem | null>(null);
 
   return (
-    <Suggest theme={SuggestPrimaryTheme} value={company} onChange={setCompany}>
-      <Suggest.Field>
+    <Suggest value={company} onChange={setCompany}>
+      <Suggest.Field theme={SuggestFieldTheme}>
         <Suggest.Input theme={InputLightTheme} aria-label="Company" />
       </Suggest.Field>
-      <Suggest.List>
+      <Suggest.List theme={SuggestListTheme}>
         {companies.map((item) => (
-          <Suggest.Item key={item.value} item={item} />
+          <Suggest.Item key={item.value} item={item} theme={SuggestItemTheme} />
         ))}
-        <Suggest.Empty>Nothing found</Suggest.Empty>
+        <Suggest.Empty theme={SuggestEmptyTheme}>Nothing found</Suggest.Empty>
       </Suggest.List>
     </Suggest>
   );
@@ -83,7 +88,6 @@ function CompanyField() {
 
 | Prop            | Type                                  | Default | Description                                                                                                   |
 | --------------- | ------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------- |
-| `theme`         | `SuggestThemeType`                    | —       | **Required.** Theme of the list and of the completion. The field has a theme of its own                       |
 | `value`         | `SuggestItem \| null`                 | —       | Selected option in controlled mode                                                                            |
 | `defaultValue`  | `SuggestItem \| null`                 | `null`  | Initially selected option in uncontrolled mode                                                                |
 | `onChange`      | `(item: SuggestItem \| null) => void` | —       | Called with the selected option, and with `null` when the user edits the text of a selected option and leaves |
@@ -99,6 +103,7 @@ function CompanyField() {
 | Prop                    | Type                      | Default                     | Description                                                                                                                    |
 | ----------------------- | ------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `children`              | `ReactElement`            | —                           | **Required.** One field                                                                                                        |
+| `theme`                 | `SuggestFieldThemeType`   | —                           | **Required.** Theme of the completion. The field inside has a theme of its own                                                 |
 | `value`                 | `string`                  | —                           | Text of the field in controlled mode                                                                                           |
 | `defaultValue`          | `string`                  | text of the selected option | Initial text in uncontrolled mode                                                                                              |
 | `onChange`              | `(text: string) => void`  | —                           | Called when `Suggest` changes the text: typing, selecting, Escape, a refused `null`. Not called for a new `value` of `Suggest` |
@@ -121,7 +126,7 @@ While the options load, a spinner takes the place of `after`. `Suggest.TextArea`
 `Suggest.Field` takes an `input`, a `textarea` or a component that passes `ref`, `value`, `onChange` with the native event and the rest of the props to one of them:
 
 ```tsx
-<Suggest.Field>
+<Suggest.Field theme={SuggestFieldTheme}>
   <input aria-label="Company" />
 </Suggest.Field>
 ```
@@ -135,40 +140,43 @@ While the options load, a spinner takes the place of `after`. `Suggest.TextArea`
 
 ### [Suggest.List](./components/List/SuggestList.tsx)
 
-| Prop                 | Type                  | Default  | Description                                                             |
-| -------------------- | --------------------- | -------- | ----------------------------------------------------------------------- |
-| `isHighlightEnabled` | `boolean`             | `false`  | Marks the part of an option that matches the query                      |
-| `onLoadMore`         | `() => void`          | —        | Called on scrolling to the end of the options, to load the next portion |
-| `stickyTitles`       | `'single' \| 'stack'` | `single` | Titles of the groups that stay in view while the list scrolls           |
+| Prop                 | Type                   | Default  | Description                                                                 |
+| -------------------- | ---------------------- | -------- | --------------------------------------------------------------------------- |
+| `theme`              | `SuggestListThemeType` | —        | **Required.** Theme of the panel. The parts inside have themes of their own |
+| `isHighlightEnabled` | `boolean`              | `false`  | Marks the part of an option that matches the query                          |
+| `onLoadMore`         | `() => void`           | —        | Called on scrolling to the end of the options, to load the next portion     |
+| `stickyTitles`       | `'single' \| 'stack'`  | `single` | Titles of the groups that stay in view while the list scrolls               |
 
 The list renders at the end of the page, below the field, or above it when there is no place below. The side is chosen once per opening. When there is no place on both sides, the page or the nearest scrolled parent scrolls to show the list, and the field stays in view.
 
 ### [Suggest.Group](./components/Group/SuggestGroup.tsx)
 
-Holds `Suggest.GroupTitle` and the options. The rest of the props go to the `li`, `aria-label` and `aria-labelledby` — to the `ul` of the options. Give an `aria-label` to a group without a title.
+Holds `Suggest.GroupTitle` and the options, and has no theme. The rest of the props go to the `li`, `aria-label` and `aria-labelledby` — to the `ul` of the options. Give an `aria-label` to a group without a title.
 
 ### [Suggest.GroupTitle](./components/GroupTitle/SuggestGroupTitle.tsx)
 
-| Prop              | Type        | Default            | Description                                                                                                        |
-| ----------------- | ----------- | ------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `children`        | `ReactNode` | —                  | **Required.** Name of the group, one line. A string shows in full in the native tooltip; for elements pass `title` |
-| `backgroundColor` | `string`    | color of the theme | Background of the title, any CSS color                                                                             |
+| Prop              | Type                         | Default            | Description                                                                                                        |
+| ----------------- | ---------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `children`        | `ReactNode`                  | —                  | **Required.** Name of the group, one line. A string shows in full in the native tooltip; for elements pass `title` |
+| `theme`           | `SuggestGroupTitleThemeType` | —                  | **Required.** Theme of the title                                                                                   |
+| `backgroundColor` | `string`                     | color of the theme | Background of the title, any CSS color                                                                             |
 
 ### [Suggest.Item](./components/Item/SuggestItem.tsx)
 
-| Prop   | Type          | Default | Description                                |
-| ------ | ------------- | ------- | ------------------------------------------ |
-| `item` | `SuggestItem` | —       | **Required.** Value and text of the option |
+| Prop    | Type                   | Default | Description                                                          |
+| ------- | ---------------------- | ------- | -------------------------------------------------------------------- |
+| `item`  | `SuggestItem`          | —       | **Required.** Value and text of the option                           |
+| `theme` | `SuggestItemThemeType` | —       | **Required.** Theme of the option and of the marked part of its text |
 
 Takes the attributes of `li` without `id`, `role` and `aria-selected`. Keep the same `item` objects between renders, e.g. outside the component or with `useMemo`: an option with a new object renders again on each letter.
 
 ### [Suggest.LoadingMore](./components/LoadingMore/SuggestLoadingMore.tsx)
 
-Row with the spinner of the kit, or with `children` in its place. It stands after the options wherever it is among the children of the list, and does not show without options.
+Row with the spinner of the kit, or with `children` in its place. It stands after the options wherever it is among the children of the list, and does not show without options. Requires `theme` of `SuggestLoadingMoreThemeType`.
 
-### [Suggest.Empty](./components/Empty/Empty.tsx) and [Suggest.Error](./components/Error/Error.tsx)
+### [Suggest.Empty](./components/Empty/SuggestEmpty.tsx) and [Suggest.Error](./components/Error/SuggestError.tsx)
 
-Rows with a text of the consumer. `Suggest.Empty` shows by itself when no option matches; without it such a list is closed. Render `Suggest.Error` only after a failed request: it hides the options and `Suggest.Empty`.
+Rows with a text of the consumer. `Suggest.Empty` shows by itself when no option matches; without it such a list is closed. Render `Suggest.Error` only after a failed request: it hides the options and `Suggest.Empty`. Both require `theme`: `SuggestEmptyThemeType` and `SuggestErrorThemeType`.
 
 ## Text That Is Not Selected
 
@@ -185,13 +193,9 @@ Without `filter` every word of the query has to be found inside its own word of 
 Options from a server:
 
 ```tsx
-<Suggest
-  theme={SuggestPrimaryTheme}
-  value={company}
-  onChange={setCompany}
-  isLoading={isLoading}
->
+<Suggest value={company} onChange={setCompany} isLoading={isLoading}>
   <Suggest.Field
+    theme={SuggestFieldTheme}
     filter={null}
     minQueryLength={3}
     onSearch={loadCompanies}
@@ -199,19 +203,19 @@ Options from a server:
   >
     <Suggest.Input theme={InputLightTheme} aria-label="Company" />
   </Suggest.Field>
-  <Suggest.List>
+  <Suggest.List theme={SuggestListTheme}>
     {companies.map((item) => (
-      <Suggest.Item key={item.value} item={item} />
+      <Suggest.Item key={item.value} item={item} theme={SuggestItemTheme} />
     ))}
     {isFailed && (
-      <Suggest.Error>
+      <Suggest.Error theme={SuggestErrorTheme}>
         Couldn't load the options.{' '}
         <Link theme={LinkPrimaryTheme} href="#" onClick={retry}>
           Try again
         </Link>
       </Suggest.Error>
     )}
-    <Suggest.Empty>Nothing found</Suggest.Empty>
+    <Suggest.Empty theme={SuggestEmptyTheme}>Nothing found</Suggest.Empty>
   </Suggest.List>
 </Suggest>
 ```
@@ -224,11 +228,14 @@ Options from a server:
 ## Loading in Portions
 
 ```tsx
-<Suggest.List onLoadMore={hasNext ? loadNext : undefined}>
+<Suggest.List
+  theme={SuggestListTheme}
+  onLoadMore={hasNext ? loadNext : undefined}
+>
   {companies.map((item) => (
-    <Suggest.Item key={item.value} item={item} />
+    <Suggest.Item key={item.value} item={item} theme={SuggestItemTheme} />
   ))}
-  {isNextLoading && <Suggest.LoadingMore />}
+  {isNextLoading && <Suggest.LoadingMore theme={SuggestLoadingMoreTheme} />}
 </Suggest.List>
 ```
 
@@ -247,12 +254,14 @@ The list opens on focus, a click, typing and, in a single-line field, on the arr
 ## Groups of Options
 
 ```tsx
-<Suggest.List stickyTitles="single">
+<Suggest.List theme={SuggestListTheme} stickyTitles="single">
   {groups.map(({ title, items }) => (
     <Suggest.Group key={title}>
-      <Suggest.GroupTitle>{title}</Suggest.GroupTitle>
+      <Suggest.GroupTitle theme={SuggestGroupTitleTheme}>
+        {title}
+      </Suggest.GroupTitle>
       {items.map((item) => (
-        <Suggest.Item key={item.value} item={item} />
+        <Suggest.Item key={item.value} item={item} theme={SuggestItemTheme} />
       ))}
     </Suggest.Group>
   ))}
@@ -305,56 +314,109 @@ The value, the opening and the text of `Suggest.Field` are controlled independen
 
 ## Theming
 
-The theme class is applied to the list, the completion and `Suggest.TextArea`. The theme object must be a stable reference: a module-level constant or a `useMemo` result.
+Every part with a look of its own requires a `theme` and sets its class on its own element. `Suggest` and `Suggest.Group` have no theme. The theme object must be a stable reference: a module-level constant or a `useMemo` result.
 
 ```tsx
 import {
-  SuggestPrimaryTheme,
-  type SuggestThemeType,
+  SuggestListTheme,
+  type SuggestListThemeType,
 } from '@kommo-crm/crm-react-ui-kit/Suggest';
 
-const LowSuggestTheme: SuggestThemeType = {
-  ...SuggestPrimaryTheme,
+const LowSuggestListTheme: SuggestListThemeType = {
+  ...SuggestListTheme,
   '--crm-ui-kit-suggest-list-max-height': '180px',
 };
 ```
 
-### Tokens
+`Suggest.Input`, `Suggest.InlineInput` and `Suggest.TextArea` take the themes of `Input`, `InlineInput` and `TextArea`.
 
-| Token                                                  | Default                                         | Applies to                                                     |
-| ------------------------------------------------------ | ----------------------------------------------- | -------------------------------------------------------------- |
-| `--crm-ui-kit-suggest-autocomplete-color`              | `var(--crm-ui-kit-palette-placeholder-primary)` | Completion in the field                                        |
-| `--crm-ui-kit-suggest-spinner-spacing`                 | `8px`                                           | Spacing between the text and the spinner in `Suggest.TextArea` |
-| `--crm-ui-kit-suggest-list-spacing`                    | `2px`                                           | Spacing between the field and `List`                           |
-| `--crm-ui-kit-suggest-list-max-height`                 | `298px`                                         | Scrolled part of `List`, without the border                    |
-| `--crm-ui-kit-suggest-list-border-width`               | `1px`                                           | `List`                                                         |
-| `--crm-ui-kit-suggest-list-border-color`               | `var(--crm-ui-kit-palette-border-default)`      | `List`                                                         |
-| `--crm-ui-kit-suggest-list-border-radius`              | `4px`                                           | `List`                                                         |
-| `--crm-ui-kit-suggest-list-background-color`           | `var(--crm-ui-kit-palette-background-primary)`  | `List`                                                         |
-| `--crm-ui-kit-suggest-list-box-shadow`                 | `0 14px 24px 1px rgba(0, 0, 0, 0.1)`            | `List`                                                         |
-| `--crm-ui-kit-suggest-list-z-index`                    | `1000`                                          | `List`                                                         |
-| `--crm-ui-kit-suggest-item-padding`                    | `8px 10px`                                      | `Item`                                                         |
-| `--crm-ui-kit-suggest-item-font`                       | `PT Sans`                                       | `Item`, `LoadingMore`, `Empty` and `Error`                     |
-| `--crm-ui-kit-suggest-item-font-size`                  | `var(--crm-ui-kit-base-font-size)`              | `Item`, `LoadingMore`, `Empty` and `Error`                     |
-| `--crm-ui-kit-suggest-item-line-height`                | `20px`                                          | `Item`, `LoadingMore`, `Empty` and `Error`                     |
-| `--crm-ui-kit-suggest-item-font-weight`                | `400`                                           | `Item`, `LoadingMore`, `Empty` and `Error`                     |
-| `--crm-ui-kit-suggest-item-color`                      | `var(--crm-ui-kit-palette-text-primary)`        | `Item`, `Empty`                                                |
-| `--crm-ui-kit-suggest-item-hover-background-color`     | `var(--crm-ui-kit-palette-background-default)`  | Highlighted `Item`                                             |
-| `--crm-ui-kit-suggest-highlight-color`                 | `var(--crm-ui-kit-color-onyx)`                  | Text of a match in `Item`                                      |
-| `--crm-ui-kit-suggest-highlight-background-color`      | `var(--crm-ui-kit-color-primrose)`              | Background of a match in `Item`                                |
-| `--crm-ui-kit-suggest-group-title-height`              | `36px`                                          | `GroupTitle`                                                   |
-| `--crm-ui-kit-suggest-group-title-padding`             | `0 10px`                                        | `GroupTitle`                                                   |
-| `--crm-ui-kit-suggest-group-title-font`                | `PT Sans Caption`                               | `GroupTitle`                                                   |
-| `--crm-ui-kit-suggest-group-title-font-size`           | `12px`                                          | `GroupTitle`                                                   |
-| `--crm-ui-kit-suggest-group-title-line-height`         | `15px`                                          | `GroupTitle`                                                   |
-| `--crm-ui-kit-suggest-group-title-font-weight`         | `700`                                           | `GroupTitle`                                                   |
-| `--crm-ui-kit-suggest-group-title-letter-spacing`      | `1px`                                           | `GroupTitle`                                                   |
-| `--crm-ui-kit-suggest-group-title-color`               | `var(--crm-ui-kit-color-onyx)`                  | `GroupTitle`                                                   |
-| `--crm-ui-kit-suggest-group-title-background-color`    | `var(--crm-ui-kit-color-pale-cornflower-blue)`  | `GroupTitle`                                                   |
-| `--crm-ui-kit-suggest-group-title-hover-overlay-color` | `var(--crm-ui-kit-color-platinum-translucent)`  | Layer over `GroupTitle` on hover                               |
-| `--crm-ui-kit-suggest-status-min-height`               | `36px`                                          | Minimum height of `LoadingMore`, `Empty` and `Error`           |
-| `--crm-ui-kit-suggest-status-padding`                  | `0 10px`                                        | `LoadingMore`, `Empty` and `Error`                             |
-| `--crm-ui-kit-suggest-status-error-color`              | `var(--crm-ui-kit-palette-select-error-color)`  | Text of `Error`                                                |
+### SuggestFieldTheme
+
+| Token                                           | Default                                         | What it sets            |
+| ----------------------------------------------- | ----------------------------------------------- | ----------------------- |
+| `--crm-ui-kit-suggest-field-autocomplete-color` | `var(--crm-ui-kit-palette-placeholder-primary)` | Completion in the field |
+
+### SuggestListTheme
+
+| Token                                        | Default                                        | What it sets                                   |
+| -------------------------------------------- | ---------------------------------------------- | ---------------------------------------------- |
+| `--crm-ui-kit-suggest-list-offset`           | `2px`                                          | Spacing between the field and the panel        |
+| `--crm-ui-kit-suggest-list-max-height`       | `298px`                                        | Scrolled part of the panel, without the border |
+| `--crm-ui-kit-suggest-list-border-width`     | `1px`                                          | Border width                                   |
+| `--crm-ui-kit-suggest-list-border-color`     | `var(--crm-ui-kit-palette-border-default)`     | Border color                                   |
+| `--crm-ui-kit-suggest-list-border-radius`    | `4px`                                          | Border radius                                  |
+| `--crm-ui-kit-suggest-list-background-color` | `var(--crm-ui-kit-palette-background-primary)` | Background                                     |
+| `--crm-ui-kit-suggest-list-box-shadow`       | `0 14px 24px 1px rgba(0, 0, 0, 0.1)`           | Shadow                                         |
+| `--crm-ui-kit-suggest-list-z-index`          | `1000`                                         | Layer of the panel                             |
+
+### SuggestGroupTitleTheme
+
+With `stickyTitles="stack"` give the same height to all titles of a list: the place of a title is counted from its own height.
+
+| Token                                                  | Default                                        | What it sets                  |
+| ------------------------------------------------------ | ---------------------------------------------- | ----------------------------- |
+| `--crm-ui-kit-suggest-group-title-height`              | `36px`                                         | Height                        |
+| `--crm-ui-kit-suggest-group-title-padding`             | `0 10px`                                       | Padding                       |
+| `--crm-ui-kit-suggest-group-title-font`                | `PT Sans Caption`                              | Font family                   |
+| `--crm-ui-kit-suggest-group-title-font-size`           | `12px`                                         | Font size                     |
+| `--crm-ui-kit-suggest-group-title-line-height`         | `15px`                                         | Line height                   |
+| `--crm-ui-kit-suggest-group-title-font-weight`         | `700`                                          | Font weight                   |
+| `--crm-ui-kit-suggest-group-title-letter-spacing`      | `1px`                                          | Letter spacing                |
+| `--crm-ui-kit-suggest-group-title-color`               | `var(--crm-ui-kit-color-onyx)`                 | Text color                    |
+| `--crm-ui-kit-suggest-group-title-background-color`    | `var(--crm-ui-kit-color-pale-cornflower-blue)` | Background                    |
+| `--crm-ui-kit-suggest-group-title-hover-overlay-color` | `var(--crm-ui-kit-color-platinum-translucent)` | Layer over the title on hover |
+
+### SuggestItemTheme
+
+| Token                                                  | Default                                        | What it sets                         |
+| ------------------------------------------------------ | ---------------------------------------------- | ------------------------------------ |
+| `--crm-ui-kit-suggest-item-padding`                    | `8px 10px`                                     | Padding                              |
+| `--crm-ui-kit-suggest-item-font`                       | `PT Sans`                                      | Font family                          |
+| `--crm-ui-kit-suggest-item-font-size`                  | `var(--crm-ui-kit-base-font-size)`             | Font size                            |
+| `--crm-ui-kit-suggest-item-line-height`                | `20px`                                         | Line height                          |
+| `--crm-ui-kit-suggest-item-font-weight`                | `400`                                          | Font weight                          |
+| `--crm-ui-kit-suggest-item-color`                      | `var(--crm-ui-kit-palette-text-primary)`       | Text color                           |
+| `--crm-ui-kit-suggest-item-hover-background-color`     | `var(--crm-ui-kit-palette-background-default)` | Background of the highlighted option |
+| `--crm-ui-kit-suggest-item-highlight-color`            | `var(--crm-ui-kit-color-onyx)`                 | Text of a match                      |
+| `--crm-ui-kit-suggest-item-highlight-background-color` | `var(--crm-ui-kit-color-primrose)`             | Background of a match                |
+
+### SuggestLoadingMoreTheme
+
+The font and the color are for `children` in place of the spinner.
+
+| Token                                           | Default                                  | What it sets   |
+| ----------------------------------------------- | ---------------------------------------- | -------------- |
+| `--crm-ui-kit-suggest-loading-more-min-height`  | `36px`                                   | Minimum height |
+| `--crm-ui-kit-suggest-loading-more-padding`     | `0 10px`                                 | Padding        |
+| `--crm-ui-kit-suggest-loading-more-font`        | `PT Sans`                                | Font family    |
+| `--crm-ui-kit-suggest-loading-more-font-size`   | `var(--crm-ui-kit-base-font-size)`       | Font size      |
+| `--crm-ui-kit-suggest-loading-more-line-height` | `20px`                                   | Line height    |
+| `--crm-ui-kit-suggest-loading-more-font-weight` | `400`                                    | Font weight    |
+| `--crm-ui-kit-suggest-loading-more-color`       | `var(--crm-ui-kit-palette-text-primary)` | Text color     |
+
+### SuggestEmptyTheme
+
+| Token                                    | Default                                  | What it sets   |
+| ---------------------------------------- | ---------------------------------------- | -------------- |
+| `--crm-ui-kit-suggest-empty-min-height`  | `36px`                                   | Minimum height |
+| `--crm-ui-kit-suggest-empty-padding`     | `0 10px`                                 | Padding        |
+| `--crm-ui-kit-suggest-empty-font`        | `PT Sans`                                | Font family    |
+| `--crm-ui-kit-suggest-empty-font-size`   | `var(--crm-ui-kit-base-font-size)`       | Font size      |
+| `--crm-ui-kit-suggest-empty-line-height` | `20px`                                   | Line height    |
+| `--crm-ui-kit-suggest-empty-font-weight` | `400`                                    | Font weight    |
+| `--crm-ui-kit-suggest-empty-color`       | `var(--crm-ui-kit-palette-text-primary)` | Text color     |
+
+### SuggestErrorTheme
+
+| Token                                    | Default                                        | What it sets   |
+| ---------------------------------------- | ---------------------------------------------- | -------------- |
+| `--crm-ui-kit-suggest-error-min-height`  | `36px`                                         | Minimum height |
+| `--crm-ui-kit-suggest-error-padding`     | `0 10px`                                       | Padding        |
+| `--crm-ui-kit-suggest-error-font`        | `PT Sans`                                      | Font family    |
+| `--crm-ui-kit-suggest-error-font-size`   | `var(--crm-ui-kit-base-font-size)`             | Font size      |
+| `--crm-ui-kit-suggest-error-line-height` | `20px`                                         | Line height    |
+| `--crm-ui-kit-suggest-error-font-weight` | `400`                                          | Font weight    |
+| `--crm-ui-kit-suggest-error-color`       | `var(--crm-ui-kit-palette-select-error-color)` | Text color     |
 
 ## Keyboard Navigation
 
