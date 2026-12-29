@@ -13,6 +13,7 @@ paths:
 
 ## Props
 
+- In a compound component, put a prop on the part that uses it. The root takes a prop only when the root itself or several parts need it: the text of a field belongs to the field, and a loading state that changes both the field and the list belongs to the root.
 - Extend the attributes of the element that is really rendered, through `React.ComponentPropsWithoutRef`.
 - Make a prop type as narrow as what the component supports at runtime. A closed set of values is a string-literal union or an internal `const enum`, and a `switch` over it ends with a `never` check: `value satisfies never`.
 - Support every value the type allows, such as `0`, a negative number, an empty string, an empty array or `null`.
