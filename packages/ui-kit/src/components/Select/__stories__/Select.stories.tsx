@@ -31,7 +31,7 @@ import { SelectProps } from '../Select.props';
 
 import {
   SelectArrowTheme,
-  SelectGroupTheme,
+  SelectGroupTitleTheme,
   SelectSearchTheme,
   SelectStatusTheme,
   type StringSelectItem,
@@ -320,7 +320,7 @@ import {
   Select,
   SelectArrowTheme,
   SelectButtonLightTheme,
-  SelectGroupTheme,
+  SelectGroupTitleTheme,
   type SelectItem,
   SelectItemTheme,
   SelectListTheme,
@@ -369,7 +369,10 @@ function App() {
         </Select.Search>
         <Select.Options>
           {groups.map(({ title, items }) => (
-            <Select.Group key={title} theme={SelectGroupTheme} title={title}>
+            <Select.Group key={title}>
+              <Select.GroupTitle theme={SelectGroupTitleTheme}>
+                {title}
+              </Select.GroupTitle>
               {items.map((item) => (
                 <Select.Item
                   key={item.value}
@@ -478,7 +481,11 @@ export const getSelectPropsDocs = () =>
         '(item: SelectItem) => void',
         'Called with the selected item.',
       ],
-      ['isOpen', 'boolean', 'Controls whether the dropdown is open.'],
+      [
+        'isOpen',
+        'boolean',
+        'Whether the dropdown is open, in controlled mode. `onOpenChange` tells when to change it.',
+      ],
       [
         'isDefaultOpen',
         'boolean',
@@ -488,7 +495,7 @@ export const getSelectPropsDocs = () =>
       [
         'onOpenChange',
         '(open: boolean) => void',
-        'Called when an uncontrolled dropdown opens or is dismissed.',
+        'Called when the dropdown asks to open or to close: a click on the button, a selection, the keys, a click outside, the focus leaving a list with a search field or other parts. With `isOpen` the dropdown changes only when the parent passes a new value.',
       ],
       ['isDisabled', 'boolean', 'Disables the Select.', 'false'],
       [
@@ -635,25 +642,41 @@ export const getSelectPropsDocs = () =>
     ]),
     propsTable('`Select.Group`', [
       [
-        'theme',
-        'SelectGroupThemeType',
-        'Theme for the group title. Use `SelectGroupTheme`.',
+        'children',
+        'ReactNode',
+        'An optional `Select.GroupTitle` and the options of the group. A group without a shown option is not rendered.',
         'required',
       ],
       [
-        'title',
+        'aria-label',
         'string',
-        'Name of the group. A click on it scrolls the list to the group. A long name ends with an ellipsis and shows in full in the native tooltip.',
+        'Name of the group for a screen reader. Pass it when the group has no title.',
+        'text of `Select.GroupTitle`',
+      ],
+      className,
+      ['ref', 'Ref<HTMLLIElement>', 'Ref to the rendered DOM element.'],
+    ]),
+    propsTable('`Select.GroupTitle`', [
+      [
+        'theme',
+        'SelectGroupTitleThemeType',
+        'Theme for the group title. Use `SelectGroupTitleTheme`.',
         'required',
       ],
       [
         'children',
         'ReactNode',
-        'Options of the group. A group without a shown option is not rendered.',
+        'Name of the group, with an icon, a counter or a badge if needed. A click on it scrolls the list to the group. A long text ends with an ellipsis.',
         'required',
       ],
+      [
+        'title',
+        'string',
+        'Native tooltip. With elements in `children`, pass the full text.',
+        '`children` when they are a string',
+      ],
       className,
-      ['ref', 'Ref<HTMLLIElement>', 'Ref to the rendered DOM element.'],
+      ['ref', 'Ref<HTMLDivElement>', 'Ref to the rendered DOM element.'],
     ]),
     propsTable('`Select.Item`', [
       [
@@ -1290,6 +1313,10 @@ interface GroupsExampleProps
    */
   firstTitle?: string;
   /**
+   * Flag, the titles have an icon and the number of the options.
+   */
+  hasTitleBadges?: boolean;
+  /**
    * Width of the button in px.
    */
   width?: number;
@@ -1305,6 +1332,7 @@ const GroupsExample = ({
   hasSearch = true,
   hasOptionBefore = false,
   firstTitle,
+  hasTitleBadges = false,
   width = 300,
   language,
   ...rootProps
@@ -1338,11 +1366,25 @@ const GroupsExample = ({
               />
             )}
             {groups.map(({ title, items }, index) => (
-              <Select.Group
-                key={title}
-                theme={SelectGroupTheme}
-                title={index === 0 && firstTitle ? firstTitle : title}
-              >
+              <Select.Group key={title}>
+                {hasTitleBadges ? (
+                  <Select.GroupTitle
+                    theme={SelectGroupTitleTheme}
+                    title={title}
+                  >
+                    <span
+                      style={{ display: 'flex', alignItems: 'center', gap: 8 }}
+                    >
+                      <SettingsIcon width={20} height={20} />
+                      {title}
+                      <Badge theme={BadgeSafetyTheme}>{items.length}</Badge>
+                    </span>
+                  </Select.GroupTitle>
+                ) : (
+                  <Select.GroupTitle theme={SelectGroupTitleTheme}>
+                    {index === 0 && firstTitle ? firstTitle : title}
+                  </Select.GroupTitle>
+                )}
                 {items.map((item) => (
                   <Select.Item
                     key={item.value}
@@ -1392,6 +1434,10 @@ export const GroupsWithoutSearch: SelectStory = {
 
 export const OptionBeforeGroups: SelectStory = {
   render: (props) => <GroupsExample {...props} hasOptionBefore />,
+};
+
+export const GroupTitlesWithBadges: SelectStory = {
+  render: (props) => <GroupsExample {...props} hasTitleBadges />,
 };
 
 export const LongGroupTitles: StoryObj<{ language: 'es_ES' | 'pt_PT' }> = {

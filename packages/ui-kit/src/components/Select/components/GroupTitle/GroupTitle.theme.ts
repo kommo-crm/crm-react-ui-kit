@@ -1,4 +1,4 @@
-type SelectGroupThemeKey =
+type SelectGroupTitleThemeKey =
   | '--crm-ui-kit-select-group-title-height'
   | '--crm-ui-kit-select-group-title-padding'
   | '--crm-ui-kit-select-group-title-font'
@@ -8,11 +8,11 @@ type SelectGroupThemeKey =
   | '--crm-ui-kit-select-group-title-color'
   | '--crm-ui-kit-select-group-title-background-color';
 
-export type SelectGroupThemeType = {
-  [K in SelectGroupThemeKey]: string;
+export type SelectGroupTitleThemeType = {
+  [K in SelectGroupTitleThemeKey]: string;
 };
 
-export const SelectGroupTheme: SelectGroupThemeType = {
+export const SelectGroupTitleTheme: SelectGroupTitleThemeType = {
   '--crm-ui-kit-select-group-title-height': '36px',
   '--crm-ui-kit-select-group-title-padding': '0px 12px 0px 22px',
   '--crm-ui-kit-select-group-title-font': 'PT Sans',

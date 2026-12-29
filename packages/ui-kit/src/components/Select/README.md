@@ -1,5 +1,19 @@
 # Select
 
+## Open state
+
+The Select stores whether the list is open. To store it in the parent, pass `isOpen` and change it in `onOpenChange`:
+
+```tsx
+const [isOpen, setIsOpen] = useState(false);
+
+<Select theme={SelectRootTheme} isOpen={isOpen} onOpenChange={setIsOpen}>
+  {/* the button and the list */}
+</Select>;
+```
+
+`onOpenChange` is called in both modes, once for each action that asks to open or to close the list: a click on the button, a selection, Escape, a click outside. A list with `Select.Options` also closes when the focus leaves it. On a selection `onChange` is called first. With `isOpen` the list stays as it is until the parent passes a new value.
+
 ## Search
 
 Place `Select.Search` above `Select.Options` inside `Select.List`. In a plain list, put `Select.Item` directly inside `Select.List`.
@@ -64,7 +78,7 @@ Place `Select.EmptyValueItem` directly inside `Select.Options` to offer a select
 
 ## Groups of options
 
-Wrap options in `Select.Group` to show them under a title. A click on a title scrolls the list to its group. `stickyTitles` of `Select.Options` sets the titles that stay in view while the list scrolls:
+Wrap options in `Select.Group` and add `Select.GroupTitle` to show them under a title. A click on a title scrolls the list to its group. `stickyTitles` of `Select.Options` sets the titles that stay in view while the list scrolls:
 
 - `single`, the default: only the title of the current group, at the top. The next title pushes it out.
 - `stack`: all titles. The passed ones collect at the top, the next ones wait at the bottom. They take the place of the options, so use `single` for a list with many groups: with the default height and a search field, one option fits between six titles and none between seven.
@@ -72,7 +86,10 @@ Wrap options in `Select.Group` to show them under a title. A click on a title sc
 ```tsx
 <Select.Options>
   {groups.map(({ id, title, items }) => (
-    <Select.Group key={id} theme={SelectGroupTheme} title={title}>
+    <Select.Group key={id}>
+      <Select.GroupTitle theme={SelectGroupTitleTheme}>
+        {title}
+      </Select.GroupTitle>
       {items.map((item) => (
         <Select.Item key={item.value} item={item} theme={SelectItemTheme} />
       ))}
@@ -82,10 +99,13 @@ Wrap options in `Select.Group` to show them under a title. A click on a title sc
 ```
 
 - `Select.Group` is a direct child of `Select.Options`, and the options are direct children of the group. A wrapper component around an option takes the prop `item`; without it, or in a fragment, the option is not recognized. A group that is not a direct child throws an error.
+- `Select.GroupTitle` is a direct child of `Select.Group`, one for a group, and stands above the options wherever the group has it. Anywhere else it throws an error.
+- A title takes one line. A string is cut with an ellipsis and shows in full in the native tooltip. With an icon, a counter or a badge inside, pass the full text to `title`, and set the spacing and the shrinking of the elements yourself.
+- A group can go without a title: give it a name for a screen reader with `aria-label`. In a stack it takes no place among the titles.
 - The other children of a group follow its options and are hidden together with the group. `Select.LoadingMore` goes after the groups, directly inside `Select.Options`.
 - Each `value` is unique in the whole list, not only in its group. Titles can repeat.
 - The search looks through the options, not through the titles. A group without a found option is hidden.
 - Options outside the groups go before the first group, for example `Select.EmptyValueItem`.
 - All groups of a list use the same `--crm-ui-kit-select-group-title-height`: the places of the titles in a stack are counted from it.
 - In Chrome before 65 and Safari before 11.1 a stack keeps only the title of the current group in view, as `single` does: these browsers have no `display: contents`.
-- To keep the list in place on a click on a title, call `event.preventDefault()` in `onClick` of the group.
+- To keep the list in place on a click on a title, call `event.preventDefault()` in `onClick` of the title or of the group.

@@ -47,7 +47,9 @@ export const Item = forwardRef<L, ItemProps>((props, ref) => {
 
   const inContent = useContext(ContentPresenceContext);
   const slot = useContext(ItemSlotContext);
-  const index = inContent ? (slot?.index ?? indexProp) : indexProp;
+  const index = inContent
+    ? (slot?.index ?? indexProp)
+    : (indexProp ?? slot?.index);
   const optionId = inContent ? (slot?.id ?? null) : null;
 
   const handleClick = useCallback(

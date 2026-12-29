@@ -202,6 +202,34 @@ describe('Select', () => {
     });
   });
 
+  it('should highlight options without an index by their position', () => {
+    render(
+      <Select theme={SelectRootTheme} isDefaultOpen>
+        <Select.Button theme={SelectButtonLightTheme}>Button</Select.Button>
+        <Select.List theme={SelectListTheme}>
+          {defaultItems.map((item) => (
+            <Select.Item theme={SelectItemTheme} key={item.value} item={item} />
+          ))}
+        </Select.List>
+      </Select>
+    );
+
+    const list = screen.getByRole('list');
+    const getHighlighted = () =>
+      screen
+        .getAllByRole('listitem')
+        .filter((option) => option.classList.contains('hovered'))
+        .map((option) => option.title);
+
+    fireEvent.keyDown(list, { code: 'ArrowDown' });
+
+    expect(getHighlighted()).toEqual(['Option 1']);
+
+    fireEvent.keyDown(list, { code: 'ArrowDown' });
+
+    expect(getHighlighted()).toEqual(['Option 2']);
+  });
+
   it('should does not open the dropdown list when disabled', () => {
     renderSelect({ isDisabled: true });
 

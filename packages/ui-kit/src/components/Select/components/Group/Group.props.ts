@@ -1,33 +1,27 @@
 import { type ComponentPropsWithoutRef, type ReactNode } from 'react';
 
-import { type SelectGroupThemeType } from './Group.theme';
-
 /**
  * Props of a group of options, a direct child of `Select.Options`. `ref`,
  * `className` and the rest of the props go to the `li` around the title
- * and the options. In a stack of titles the `li` has no box of its own
- * (`display: contents`).
+ * and the options, `aria-label` goes to the `ul` with the options. In a stack
+ * of titles the `li` has no box of its own (`display: contents`).
  */
 export interface SelectGroupProps
-  extends Omit<ComponentPropsWithoutRef<'li'>, 'title' | 'children'> {
+  extends Omit<ComponentPropsWithoutRef<'li'>, 'children'> {
   /**
-   * Theme of the group title.
+   * Title and options of the group. The title is a direct child
+   * `Select.GroupTitle`; a group can go without it. A direct child with
+   * the prop `item` is an option, as in `Select.Options`. The other children
+   * follow the options. A group without a shown option is not rendered.
    */
-  theme: SelectGroupThemeType;
+  'children': ReactNode;
   /**
-   * Name of the group. A click on it scrolls the list to the group; `stickyTitles`
-   * of `Select.Options` pins it. One line, a longer name ends with an ellipsis
-   * and shows in full in the native tooltip.
+   * Name of the group for a screen reader. It defaults to the text
+   * of `Select.GroupTitle`: pass it when the group has no title.
    */
-  title: string;
-  /**
-   * Options of the group. A direct child with the prop `item` is an option,
-   * as in `Select.Options`. The other children follow the options. A group
-   * without a shown option is not rendered.
-   */
-  children: ReactNode;
+  'aria-label'?: string;
   /**
    * Custom CSS class of the `li`.
    */
-  className?: string;
+  'className'?: string;
 }

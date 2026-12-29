@@ -23,6 +23,7 @@ import { SelectItem } from '../../Select.types';
 import { isOption } from '../../utils/isOption';
 
 import { Content } from '../Content';
+import { ItemSlotContext } from '../Item/Item.context';
 
 import { ListProps } from './List.props';
 import { ListPortal } from './ListPortal';
@@ -61,14 +62,57 @@ const ItemList = forwardRef<L, ListProps>((props, ref) => {
     return { items: itemsChildren, itemsMap: map };
   }, [children]);
 
+  const options = useMemo(
+    () =>
+      React.Children.toArray(children).map((child, index) =>
+        React.isValidElement(child) ? (
+          <ItemSlotContext.Provider key={child.key} value={{ index, id: null }}>
+            {child}
+          </ItemSlotContext.Provider>
+        ) : (
+          child
+        )
+      ),
+    [children]
+  );
+
   const popupRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
-  const handleOutsideClick = useCallback(() => {
-    if (isOpened) {
+  /**
+   * The button toggles the list itself. The path of the event, unlike
+   * `contains`, keeps an option that its own click has removed.
+   */
+  const closeOnOutsideClick = (event: MouseEvent) => {
+    if (
+      popupRef.current &&
+      !event.composedPath().includes(popupRef.current) &&
+      !(
+        event.target instanceof Node &&
+        buttonRef.current?.contains(event.target)
+      )
+    ) {
       onOpen(false);
     }
-  }, [isOpened]);
+  };
+
+  const outsideClickRef = useRef(closeOnOutsideClick);
+
+  outsideClickRef.current = closeOnOutsideClick;
+
+  /**
+   * The handler changes only when the list opens or closes: a new handler
+   * moves the list to the top of the stack of `useOnOutsideClick`, above
+   * a nested open list.
+   */
+  const handleOutsideClick = useCallback(
+    (event: MouseEvent) => {
+      if (isOpened) {
+        outsideClickRef.current(event);
+      }
+    },
+    [isOpened]
+  );
 
   useOnOutsideClick({
     ref: popupRef,
@@ -79,11 +123,17 @@ const ItemList = forwardRef<L, ListProps>((props, ref) => {
     onHoveredIndexChange(index);
   };
 
+  /**
+   * Enter without a highlighted option asks to open the list, which
+   * is open already: the Select is told only of a change.
+   */
   const handleListToggle = useCallback(
     (toggle: boolean) => {
-      onOpen(toggle);
+      if (toggle !== isOpened) {
+        onOpen(toggle);
+      }
     },
-    [onOpen]
+    [onOpen, isOpened]
   );
 
   const handleItemSelect = useCallback(
@@ -130,7 +180,7 @@ const ItemList = forwardRef<L, ListProps>((props, ref) => {
         onSelect={handleItemSelect}
         hoveredIndex={value ? itemsMap[value.value] : hoveredIndex}
       >
-        {children}
+        {options}
       </BaseList>
     </ListPortal>
   );
