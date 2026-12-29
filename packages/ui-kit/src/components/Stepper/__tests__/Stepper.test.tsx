@@ -7,12 +7,13 @@ import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponen
 
 import { Stepper } from '../Stepper';
 import { StepperPrimaryTheme as theme } from '../Stepper.themes';
+import { StepperItemTheme as itemTheme } from '../components/Item';
 
 const ids = ['a', 'b', 'c', 'd'];
 
 const items = (list = ids) =>
   list.map((id) => (
-    <Stepper.Item key={id} value={id}>
+    <Stepper.Item key={id} value={id} theme={itemTheme}>
       {id.toUpperCase()}
     </Stepper.Item>
   ));
@@ -44,12 +45,29 @@ describe('Stepper', () => {
   itFollowsComponentContract({
     component: Stepper.Item,
     displayName: 'Stepper.Item',
-    props: { value: 'a', children: 'A' },
+    props: { theme: itemTheme, value: 'a', children: 'A' },
     wrapper: ({ children }) => (
       <Stepper theme={theme} value="a">
         {children}
       </Stepper>
     ),
+  });
+
+  it('gives each part its own theme', () => {
+    render(
+      <Stepper theme={theme} value="a">
+        {items(['a'])}
+      </Stepper>
+    );
+
+    const list = getComputedStyle(screen.getByRole('list'));
+    const item = getComputedStyle(screen.getByRole('listitem'));
+
+    expect(list.getPropertyValue('--crm-ui-kit-stepper-spacing')).toBe('12px');
+    expect(list.getPropertyValue('--crm-ui-kit-stepper-item-font')).toBe('');
+    expect(item.getPropertyValue('--crm-ui-kit-stepper-item-font')).toBe(
+      'PT Sans'
+    );
   });
 
   describe('controlled', () => {
@@ -260,7 +278,9 @@ describe('Stepper', () => {
       render(
         <Stepper theme={theme} value="b">
           {false}
-          <Stepper.Item value="a">A</Stepper.Item>
+          <Stepper.Item value="a" theme={itemTheme}>
+            A
+          </Stepper.Item>
           <>
             {items(['b'])}
             <Fragment>{items(['c'])}</Fragment>
@@ -281,12 +301,16 @@ describe('Stepper', () => {
       render(
         <Stepper theme={theme} defaultValue="c" onChange={onChange}>
           <Wrapper>
-            <Stepper.Item value="a">A</Stepper.Item>
+            <Stepper.Item value="a" theme={itemTheme}>
+              A
+            </Stepper.Item>
           </Wrapper>
           <Wrapper>
             <Wrapper>{items(['b'])}</Wrapper>
           </Wrapper>
-          <Stepper.Item value="c">C</Stepper.Item>
+          <Stepper.Item value="c" theme={itemTheme}>
+            C
+          </Stepper.Item>
         </Stepper>
       );
 
@@ -299,7 +323,11 @@ describe('Stepper', () => {
     });
 
     it('throws for an item that another component renders', () => {
-      const Wrapped = () => <Stepper.Item value="a">A</Stepper.Item>;
+      const Wrapped = () => (
+        <Stepper.Item value="a" theme={itemTheme}>
+          A
+        </Stepper.Item>
+      );
 
       jest.spyOn(console, 'error').mockImplementation(() => undefined);
       expect(() =>
@@ -318,7 +346,7 @@ describe('Stepper', () => {
       render(
         <Stepper theme={theme} value="0">
           {values.map((value) => (
-            <Stepper.Item key={value} value={value}>
+            <Stepper.Item key={value} value={value} theme={itemTheme}>
               Label
             </Stepper.Item>
           ))}

@@ -8,6 +8,7 @@ import { i18n } from '@i18n';
 
 import { Stepper } from '../Stepper';
 import { StepperPrimaryTheme } from '../Stepper.themes';
+import { StepperItemTheme } from '../components/Item';
 import type { ControlledStepperProps } from '../Stepper.props';
 
 const themeMap = { StepperPrimaryTheme };
@@ -27,7 +28,7 @@ const visitedValues = ['general', 'team', 'settings'];
 
 const USAGE = `
 import { useState } from 'react';
-import { Stepper, StepperPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Stepper';
+import { Stepper, StepperItemTheme, StepperPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Stepper';
 
 const visitedValues = ['general', 'team', 'settings'];
 
@@ -37,10 +38,18 @@ function App() {
     <Stepper aria-label="${i18n.t('Setup steps')}"
       theme={StepperPrimaryTheme} value={step}
       visitedValues={visitedValues} onChange={setStep}>
-      <Stepper.Item value="general">${i18n.t('General')}</Stepper.Item>
-      <Stepper.Item value="team">${i18n.t('Team')}</Stepper.Item>
-      <Stepper.Item value="settings">${i18n.t('Settings')}</Stepper.Item>
-      <Stepper.Item value="automation">${i18n.t('Automation')}</Stepper.Item>
+      <Stepper.Item value="general" theme={StepperItemTheme}>
+        ${i18n.t('General')}
+      </Stepper.Item>
+      <Stepper.Item value="team" theme={StepperItemTheme}>
+        ${i18n.t('Team')}
+      </Stepper.Item>
+      <Stepper.Item value="settings" theme={StepperItemTheme}>
+        ${i18n.t('Settings')}
+      </Stepper.Item>
+      <Stepper.Item value="automation" theme={StepperItemTheme}>
+        ${i18n.t('Automation')}
+      </Stepper.Item>
     </Stepper>
   );
 }
@@ -93,7 +102,7 @@ const meta = {
         }
       >
         {items.map(({ value, label }) => (
-          <Stepper.Item key={value} value={value}>
+          <Stepper.Item key={value} value={value} theme={StepperItemTheme}>
             {label}
           </Stepper.Item>
         ))}

@@ -7,6 +7,7 @@ import {
 
 import { Stepper } from '../Stepper';
 import { StepperPrimaryTheme } from '../Stepper.themes';
+import { StepperItemTheme } from '../components/Item';
 
 type Example = 'states' | 'long' | 'static' | 'formatted' | 'heavy';
 
@@ -85,7 +86,11 @@ export const StepperPlaygroundItem = ({
               onChange={onChange}
             >
               {titles.map((title, index) => (
-                <Stepper.Item key={index} value={String(index)}>
+                <Stepper.Item
+                  key={index}
+                  value={String(index)}
+                  theme={StepperItemTheme}
+                >
                   {example === 'formatted' ? (
                     <>
                       <strong>{title}</strong>
