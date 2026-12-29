@@ -15,7 +15,7 @@ Every part of a compound component with a look of its own takes its own required
 - **One part, one theme.** A part sets the theme class on its own element and reads only the variables of its own theme, not of the root or a neighbour. It then looks the same in a portal and outside it.
 - **No look, no theme.** A root that renders no element, or a part without a themed value, has no `theme`.
 - **Internal parts.** What the kit draws and the consumer does not render, such as a check mark, takes its variables from the theme of the part that draws it.
-- **State of the root.** When a state of the root changes a part, the variable is in the theme of the part that changes: `card-disabled-title-color` is in `CardTitleTheme`.
+- **State of the root.** When a state of the root changes a part, the variable is in the theme of the part that changes: `card-title-disabled-color` is in `CardTitleTheme`.
 - **Another kit component as a part.** The part takes the theme type of that component. When one theme fits the part, export it under the name of yours: `SelectListTheme` for `Select.List`. When the consumer picks among the themes of a public component, they import them from it: `InputLightTheme` for `Suggest.Input`.
 - **Parts with the same look** share a theme: `Select.Empty` and `Select.Error` take `SelectStatusTheme`.
 
@@ -42,11 +42,11 @@ A theme variable is named `--crm-ui-kit-<component>-<part>-<state>-<property>`. 
 | `card-title-check-mark-size`          | The check mark that the kit draws in the title                               |
 | `card-hover-border-color`             | The card under the pointer                                                   |
 | `card-title-hover-color`              | The title under the pointer                                                  |
-| `card-disabled-title-color`           | The title of a disabled card                                                 |
+| `card-title-disabled-color`           | The title of a disabled card                                                 |
 | `card-dark-color`, `card-light-color` | The dark and the light text: the card picks one by the background brightness |
 
 - **Part**: a part of the component, not the content a consumer may put there. `card-title-spacing`, not `card-title-badge-spacing`. A detail that the kit draws inside a part follows the name of the part: `card-title-check-mark-size`, not `card-check-mark-size`. The name then shows the theme that has the variable.
-- **State**: the name of its prop or pseudo-class, right after the element that has the state.
+- **State**: the name of its prop or pseudo-class, after the part or the detail whose look changes, even when the state belongs to the root: `card-title-disabled-color`, not `card-disabled-title-color`.
 - **Variant**: when the component itself picks one of several values, the name of the variant takes the place of the state.
 - **Property**: the full name of the CSS property. `background-color`, not `background`, and `padding-left`, not `padding-x`. Four short names are allowed: `size` for an equal width and height, `spacing` for the distance between parts, `offset` for a shift from an edge, and `font` for the font family.
 
