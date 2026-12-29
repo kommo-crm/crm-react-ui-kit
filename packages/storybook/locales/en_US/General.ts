@@ -151,6 +151,7 @@ export default {
   'Groups Without Search': 'Groups Without Search',
   'Option Before Groups': 'Option Before Groups',
   'Long Group Titles': 'Long Group Titles',
+  'Group Titles With Badges': 'Group Titles With Badges',
 
   /**
    * Switcher

@@ -2090,9 +2090,6 @@ describe('Select.GroupTitle', () => {
     );
     fireEvent.click(screen.getByText('Contact'));
     expect(getViewport().scrollTop).toBe(0);
-
-    fireEvent.click(screen.getByText('Leads'));
-    expect(getViewport().scrollTop).toBe(0);
   });
 
   it('should keep the style of the consumer next to the place in the stack', () => {

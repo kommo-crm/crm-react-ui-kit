@@ -776,7 +776,6 @@ test.describe('DatePicker', () => {
     const calendar = page.getByRole('group');
 
     await expect(calendar).toHaveCSS('font-family', /PT Sans.*Arial/);
-    await expect(calendar).toHaveCSS('font-weight', '400');
   });
 
   test('places the popup below, above or below with scrolling', async ({

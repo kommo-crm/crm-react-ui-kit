@@ -16,8 +16,10 @@ export interface SelectGroupProps
    */
   'children': ReactNode;
   /**
-   * Name of the group for a screen reader. It defaults to the text
-   * of `Select.GroupTitle`: pass it when the group has no title.
+   * Name of the group for a screen reader. Pass it when the group has
+   * no title.
+   *
+   * @default the text of `Select.GroupTitle`
    */
   'aria-label'?: string;
   /**

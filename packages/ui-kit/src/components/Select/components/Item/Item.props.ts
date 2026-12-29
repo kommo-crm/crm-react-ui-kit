@@ -11,9 +11,10 @@ export interface ItemProps extends HTMLAttributes<HTMLLIElement> {
    */
   item: SelectItem;
   /**
-   * Position of the option for the highlight. By default the kit takes it from
-   * the order of the options. Used only directly inside `Select.List`:
-   * `Select.Options` always counts the shown options itself.
+   * Position of the option for the highlight. Used only directly inside
+   * `Select.List`: `Select.Options` always counts the shown options itself.
+   *
+   * @default the place among the children of `Select.List`
    */
   index?: number;
   /**
