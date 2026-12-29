@@ -26,6 +26,7 @@ type CheckboxesDropdownThemeKey =
   | '--crm-ui-kit-checkboxes-dropdown-list-border-radius'
   | '--crm-ui-kit-checkboxes-dropdown-list-border-color'
   | '--crm-ui-kit-checkboxes-dropdown-list-background-color'
+  | '--crm-ui-kit-checkboxes-dropdown-list-z-index'
   | '--crm-ui-kit-checkboxes-dropdown-item-min-height'
   | '--crm-ui-kit-checkboxes-dropdown-item-padding'
   | '--crm-ui-kit-checkboxes-dropdown-item-spacing'
@@ -76,6 +77,7 @@ export const CheckboxesDropdownPrimaryTheme: CheckboxesDropdownThemeType = {
     'var(--crm-ui-kit-palette-border-default)',
   '--crm-ui-kit-checkboxes-dropdown-list-background-color':
     'var(--crm-ui-kit-palette-background-primary)',
+  '--crm-ui-kit-checkboxes-dropdown-list-z-index': '1000',
   '--crm-ui-kit-checkboxes-dropdown-item-min-height': '36px',
   '--crm-ui-kit-checkboxes-dropdown-item-padding': '8px',
   '--crm-ui-kit-checkboxes-dropdown-item-spacing': '8px',

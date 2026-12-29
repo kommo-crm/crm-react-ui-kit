@@ -13,6 +13,7 @@ import { noop } from '@ui-kit/utils';
 
 import { useCheckboxesDropdownContext } from '../../CheckboxesDropdown.context';
 
+import { ButtonLoadingContext } from '../Button';
 import {
   type CheckboxProps,
   RowCheckbox,
@@ -28,8 +29,10 @@ const DISPLAY_NAME = 'CheckboxesDropdown.CheckboxSelectAll';
 export const CheckboxSelectAll = forwardRef<El, CheckboxProps>((props, ref) => {
   const { className, ...rest } = props;
 
-  const { selection, onToggleAll, isDisabled, isLoading } =
+  const { selection, onToggleAll, isDisabled } =
     useCheckboxesDropdownContext(DISPLAY_NAME);
+
+  const isLoading = useContext(ButtonLoadingContext);
 
   const rowState = useContext(RowCheckboxContext);
 

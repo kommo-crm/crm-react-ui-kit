@@ -44,10 +44,6 @@ export interface CheckboxesDropdownContextProps {
    */
   isDisabled: boolean;
   /**
-   * Flag, whether the options load.
-   */
-  isLoading: boolean;
-  /**
    * Flag, whether the value did not pass validation.
    */
   isInvalid: boolean;
