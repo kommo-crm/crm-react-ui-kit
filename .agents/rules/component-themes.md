@@ -21,7 +21,7 @@ Every part of a compound component with a look of its own takes its own required
 
 The theme of the root is `<Component>PrimaryTheme`. The theme of a part is `<Component><Part>Theme`, with the type `<Component><Part>ThemeType`, in `components/<Part>/<Part>.themes.ts`. The package exports both.
 
-`Tabs`, `ForkGroup` and `ContextMenu` are released with one theme for all parts. They keep it, and their new parts read the variables from it.
+`Tabs` and `ContextMenu` are released with one theme for all parts. They keep it, and their new parts read the variables from it.
 
 ## Values
 

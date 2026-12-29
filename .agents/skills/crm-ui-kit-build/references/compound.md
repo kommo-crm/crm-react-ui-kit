@@ -1,6 +1,6 @@
 # Code of a compound component
 
-The contract already has the parts, the files and the names. This page is about the code. The sample of the parts is `K/ForkGroup`, but it is released with one theme on the root: take the themes from `K/Accordion` and `K/Select`. `K/DatePicker` adds a context and a popup. The file names in `ForkGroup` are older than the rule: take them from the contract.
+The contract already has the parts, the files and the names. This page is about the code. The sample of the parts is `K/ForkGroup`. Take the themes from `K/Accordion` and `K/Select`. `K/DatePicker` adds a context and a popup. The file names in `ForkGroup` are older than the rule: take them from the contract.
 
 ## Root
 
