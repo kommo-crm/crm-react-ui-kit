@@ -1,11 +1,17 @@
 import type React from 'react';
 
+import { type ColorPillThemeType } from '@ui-kit/components/ColorPill';
+
 /**
  * `ref`, `className`, `style` and the rest attributes go to the root `<span>`
  * of ColorPill.
  */
 export interface StageProps
   extends Omit<React.ComponentPropsWithoutRef<'span'>, 'color'> {
+  /**
+   * Object with CSS properties of the theme, the same type as in ColorPill.
+   */
+  theme: ColorPillThemeType;
   /**
    * Color of the stage, any CSS color, such as the stage color from the data.
    * The text is light on a dark color and dark on the rest, including

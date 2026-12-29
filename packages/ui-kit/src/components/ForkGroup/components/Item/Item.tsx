@@ -1,6 +1,8 @@
 import React, { forwardRef, useState } from 'react';
 import cx from 'classnames';
 
+import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
+
 import type { ItemProps } from './Item.props';
 
 import s from './ForkGroupItem.module.css';
@@ -8,6 +10,7 @@ import s from './ForkGroupItem.module.css';
 export const Item = forwardRef<HTMLButtonElement, ItemProps>(
   (
     {
+      theme,
       className,
       isDisabled = false,
       type = 'button',
@@ -18,6 +21,8 @@ export const Item = forwardRef<HTMLButtonElement, ItemProps>(
     },
     ref
   ) => {
+    const themeClassName = useThemeClassName(theme);
+
     /**
      * Touch browsers may delay :active until release. Track contact for the
      * visual feedback while keeping activation and scrolling native.
@@ -41,7 +46,12 @@ export const Item = forwardRef<HTMLButtonElement, ItemProps>(
           {...rest}
           type={type}
           disabled={isDisabled}
-          className={cx(s.item, isTouched && s.touched, className)}
+          className={cx(
+            s.item,
+            isTouched && s.touched,
+            themeClassName,
+            className
+          )}
           ref={ref}
           onTouchStart={(event) => {
             onTouchStart?.(event);

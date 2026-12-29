@@ -1,0 +1,98 @@
+.item {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+/*
+ * The `display` above replaces the browser style of the `hidden` attribute.
+ */
+.item[hidden] {
+  display: none;
+}
+
+.indicator,
+.label {
+  font-family: var(--crm-ui-kit-stepper-item-font), Arial, sans-serif;
+  font-style: normal;
+  letter-spacing: 0;
+  word-spacing: 0;
+  text-transform: none;
+}
+
+.indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--crm-ui-kit-stepper-item-indicator-size);
+  height: var(--crm-ui-kit-stepper-item-indicator-size);
+  margin-inline-end: var(--crm-ui-kit-stepper-item-indicator-spacing);
+  border-radius: var(--crm-ui-kit-stepper-item-indicator-border-radius);
+  background-color: var(--crm-ui-kit-stepper-item-indicator-background-color);
+  color: var(--crm-ui-kit-stepper-item-indicator-color);
+  font-size: var(--crm-ui-kit-stepper-item-indicator-font-size);
+  line-height: var(--crm-ui-kit-stepper-item-indicator-line-height);
+  font-weight: var(--crm-ui-kit-stepper-item-indicator-font-weight);
+}
+
+.completed {
+  background-color: transparent;
+}
+
+.check {
+  width: var(--crm-ui-kit-stepper-item-check-size);
+  height: var(--crm-ui-kit-stepper-item-check-size);
+  color: var(--crm-ui-kit-stepper-item-check-color);
+}
+
+.separator {
+  flex: none;
+  width: var(--crm-ui-kit-stepper-item-separator-size);
+  height: var(--crm-ui-kit-stepper-item-separator-size);
+  margin-inline-end: var(--crm-ui-kit-stepper-item-separator-spacing);
+  color: var(--crm-ui-kit-stepper-item-separator-color);
+}
+
+.label {
+  min-width: 0;
+  white-space: nowrap;
+  font-size: var(--crm-ui-kit-stepper-item-label-font-size);
+  line-height: var(--crm-ui-kit-stepper-item-label-line-height);
+  font-weight: var(--crm-ui-kit-stepper-item-label-font-weight);
+  color: var(--crm-ui-kit-stepper-item-label-color);
+}
+
+.label * {
+  letter-spacing: inherit;
+}
+
+.unvisited {
+  color: var(--crm-ui-kit-stepper-item-unvisited-label-color);
+}
+
+.button {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+
+  &:focus-visible {
+    outline: var(--crm-ui-kit-stepper-item-label-focus-visible-outline-width)
+      var(--crm-ui-kit-stepper-item-label-focus-visible-outline-style)
+      var(--crm-ui-kit-stepper-item-label-focus-visible-outline-color);
+    outline-offset: var(
+      --crm-ui-kit-stepper-item-label-focus-visible-outline-offset
+    );
+    border-radius: var(
+      --crm-ui-kit-stepper-item-label-focus-visible-border-radius
+    );
+  }
+}
+
+.available {
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-skip-ink: none;
+}

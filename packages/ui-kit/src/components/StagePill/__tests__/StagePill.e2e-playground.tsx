@@ -5,7 +5,13 @@ import {
   type ComponentPlaygroundProps,
 } from '@ui-kit/tests/e2e/ComponentPlayground';
 
-import { StagePill, StagePillPrimaryTheme, type StagePillProps } from '..';
+import {
+  StagePill,
+  StagePillPipelineTheme,
+  StagePillPrimaryTheme,
+  StagePillStageTheme,
+  type StagePillProps,
+} from '..';
 
 export interface StagePillPlaygroundProps
   extends Partial<Omit<StagePillProps, 'theme' | 'children'>> {
@@ -13,6 +19,10 @@ export interface StagePillPlaygroundProps
    * Name of the pipeline.
    */
   pipeline?: string;
+  /**
+   * Style of `StagePill.Pipeline`.
+   */
+  pipelineStyle?: React.CSSProperties;
   /**
    * Name of the stage.
    */
@@ -89,13 +99,18 @@ const OVERFLOW_CASES: StagePillPlaygroundProps[] = [
 
 const renderStagePill = ({
   pipeline = 'Pipeline name',
+  pipelineStyle,
   stage = 'Stage name',
   stageColor = '#98cbff',
   ...props
 }: StagePillPlaygroundProps) => (
   <StagePill {...props} theme={StagePillPrimaryTheme} data-testid="stage-pill">
-    <StagePill.Pipeline>{pipeline}</StagePill.Pipeline>
-    <StagePill.Stage backgroundColor={stageColor}>{stage}</StagePill.Stage>
+    <StagePill.Pipeline theme={StagePillPipelineTheme} style={pipelineStyle}>
+      {pipeline}
+    </StagePill.Pipeline>
+    <StagePill.Stage theme={StagePillStageTheme} backgroundColor={stageColor}>
+      {stage}
+    </StagePill.Stage>
   </StagePill>
 );
 
