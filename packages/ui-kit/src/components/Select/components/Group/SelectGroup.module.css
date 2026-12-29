@@ -3,10 +3,8 @@
  * a box of its own. A browser without `display: contents` pins only the title
  * of the current group.
  */
-@supports (display: contents) {
-  .group_stack {
-    display: contents;
-  }
+.group_stack {
+  display: contents;
 }
 
 /**
