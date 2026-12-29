@@ -6,6 +6,18 @@ export {
   type SearchFilterProps,
 } from './Search.props';
 
-export { type IconProps as SearchIconProps } from './components/Icon';
-export { type InputProps as SearchInputProps } from './components/Input';
-export { type ClearProps as SearchClearProps } from './components/Clear';
+export {
+  SearchIconTheme,
+  type SearchIconThemeType,
+  type IconProps as SearchIconProps,
+} from './components/Icon';
+export {
+  SearchInputTheme,
+  type SearchInputThemeType,
+  type InputProps as SearchInputProps,
+} from './components/Input';
+export {
+  SearchClearTheme,
+  type SearchClearThemeType,
+  type ClearProps as SearchClearProps,
+} from './components/Clear';

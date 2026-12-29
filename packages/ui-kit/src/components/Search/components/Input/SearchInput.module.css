@@ -9,17 +9,17 @@
   outline: none;
   background: none;
 
-  font-family: var(--crm-ui-kit-search-font), Arial, sans-serif;
-  font-size: var(--crm-ui-kit-search-font-size);
-  font-weight: var(--crm-ui-kit-search-font-weight);
-  line-height: var(--crm-ui-kit-search-line-height);
+  font-family: var(--crm-ui-kit-search-input-font), Arial, sans-serif;
+  font-size: var(--crm-ui-kit-search-input-font-size);
+  font-weight: var(--crm-ui-kit-search-input-font-weight);
+  line-height: var(--crm-ui-kit-search-input-line-height);
 
-  color: var(--crm-ui-kit-search-color);
-  caret-color: var(--crm-ui-kit-search-color);
+  color: var(--crm-ui-kit-search-input-color);
+  caret-color: var(--crm-ui-kit-search-input-color);
 }
 
 .search_input::placeholder {
   opacity: 1;
 
-  color: var(--crm-ui-kit-search-placeholder-color);
+  color: var(--crm-ui-kit-search-input-placeholder-color);
 }
