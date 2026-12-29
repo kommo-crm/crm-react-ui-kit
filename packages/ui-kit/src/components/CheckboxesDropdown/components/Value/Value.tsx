@@ -8,6 +8,8 @@ import React, {
 } from 'react';
 import cx from 'classnames';
 
+import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
+
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
 import { mergeRefs } from '@ui-kit/lib/utils';
 
@@ -16,6 +18,7 @@ import { useCheckboxesDropdownContext } from '../../CheckboxesDropdown.context';
 import { createValueDescriber } from '../../utils/createValueDescriber';
 
 import { type ValueProps } from './Value.props';
+import { type CheckboxesDropdownValueThemeType } from './Value.themes';
 
 import s from './CheckboxesDropdownValue.module.css';
 
@@ -27,6 +30,7 @@ const DEFAULT_MAX_VISIBLE_VALUES = 5;
 
 export const Value = forwardRef<El, ValueProps>((props, ref) => {
   const {
+    theme,
     labels,
     maxVisibleValues = DEFAULT_MAX_VISIBLE_VALUES,
     className,
@@ -44,6 +48,9 @@ export const Value = forwardRef<El, ValueProps>((props, ref) => {
     buttonRef,
     keepOutsideFocus,
   } = useCheckboxesDropdownContext(DISPLAY_NAME);
+
+  const themeClassName =
+    useThemeClassName<CheckboxesDropdownValueThemeType>(theme);
 
   const refs = useMemo(() => mergeRefs(buttonRef, ref), [buttonRef, ref]);
 
@@ -107,7 +114,7 @@ export const Value = forwardRef<El, ValueProps>((props, ref) => {
       type="button"
       {...rest}
       ref={refs}
-      className={cx(s.value, className)}
+      className={cx(s.value, themeClassName, className)}
       disabled={isDisabled}
       aria-haspopup="listbox"
       aria-expanded={isOpened}

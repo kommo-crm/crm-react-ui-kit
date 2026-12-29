@@ -1,5 +1,46 @@
+/**
+ * The end padding keeps the text of the row off the scroll bar, which lies
+ * over the rows.
+ */
 .select_all {
-  --crm-ui-kit-checkboxes-dropdown-row-color: var(
-    --crm-ui-kit-checkboxes-dropdown-select-all-item-color
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--crm-ui-kit-checkboxes-dropdown-select-all-item-min-height);
+  padding: var(--crm-ui-kit-checkboxes-dropdown-select-all-item-padding);
+  padding-inline-end: var(
+    --crm-ui-kit-checkboxes-dropdown-select-all-item-padding-inline-end
+  );
+
+  color: var(--crm-ui-kit-checkboxes-dropdown-select-all-item-color);
+  font-size: var(--crm-ui-kit-checkboxes-dropdown-select-all-item-font-size);
+  line-height: var(
+    --crm-ui-kit-checkboxes-dropdown-select-all-item-line-height
+  );
+
+  background-color: var(
+    --crm-ui-kit-checkboxes-dropdown-select-all-item-background-color
+  );
+  list-style-type: none;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(
+        --crm-ui-kit-checkboxes-dropdown-select-all-item-hover-background-color
+      );
+    }
+  }
+}
+
+.hovered {
+  background-color: var(
+    --crm-ui-kit-checkboxes-dropdown-select-all-item-hover-background-color
+  );
+}
+
+.checkbox {
+  margin-inline-end: var(
+    --crm-ui-kit-checkboxes-dropdown-select-all-item-spacing
   );
 }

@@ -1,7 +1,21 @@
-import { Title, Meta } from '@storybook/blocks';
+import { Title, Meta, Canvas } from '@storybook/blocks';
 import * as CheckboxesDropdownStories from './CheckboxesDropdown.stories';
 import { ThemeVisualization } from '@storybook-utils/components';
-import { CheckboxesDropdownPrimaryTheme } from '..';
+import {
+  CheckboxesDropdownButtonTheme,
+  CheckboxesDropdownValueTheme,
+  CheckboxesDropdownArrowTheme,
+  CheckboxesDropdownListTheme,
+  CheckboxesDropdownSearchTheme,
+  CheckboxesDropdownSearchIconTheme,
+  CheckboxesDropdownSearchInputTheme,
+  CheckboxesDropdownSearchClearTheme,
+  CheckboxesDropdownSelectAllItemTheme,
+  CheckboxesDropdownItemTheme,
+  CheckboxesDropdownIconTheme,
+  CheckboxesDropdownEmptyTheme,
+  CheckboxesDropdownLoadingMoreTheme,
+} from '..';
 import { i18n } from '@i18n';
 
 <Meta
@@ -11,13 +25,120 @@ import { i18n } from '@i18n';
 
 <Title>{i18n.t('Themes')}</Title>
 
-## CheckboxesDropdownPrimaryTheme
+<Canvas of={CheckboxesDropdownStories.Default} />
+
+## CheckboxesDropdownButtonTheme
 
 ```jsx
-import { CheckboxesDropdownPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/CheckboxesDropdown';
+import { CheckboxesDropdownButtonTheme } from '@kommo-crm/crm-react-ui-kit/CheckboxesDropdown';
+```
+
+<ThemeVisualization theme={CheckboxesDropdownButtonTheme} />
+
+## CheckboxesDropdownValueTheme
+
+```jsx
+import { CheckboxesDropdownValueTheme } from '@kommo-crm/crm-react-ui-kit/CheckboxesDropdown';
 ```
 
 <ThemeVisualization
-  theme={CheckboxesDropdownPrimaryTheme}
-  of={CheckboxesDropdownStories.CheckboxesDropdownPrimary}
+  theme={CheckboxesDropdownValueTheme}
+  of={CheckboxesDropdownStories.Uncontrolled}
+/>
+
+## CheckboxesDropdownArrowTheme
+
+```jsx
+import { CheckboxesDropdownArrowTheme } from '@kommo-crm/crm-react-ui-kit/CheckboxesDropdown';
+```
+
+<ThemeVisualization
+  theme={CheckboxesDropdownArrowTheme}
+  of={CheckboxesDropdownStories.Loading}
+/>
+
+## CheckboxesDropdownListTheme
+
+```jsx
+import { CheckboxesDropdownListTheme } from '@kommo-crm/crm-react-ui-kit/CheckboxesDropdown';
+```
+
+<ThemeVisualization theme={CheckboxesDropdownListTheme} />
+
+## CheckboxesDropdownSearchTheme
+
+```jsx
+import { CheckboxesDropdownSearchTheme } from '@kommo-crm/crm-react-ui-kit/CheckboxesDropdown';
+```
+
+<ThemeVisualization theme={CheckboxesDropdownSearchTheme} />
+
+## CheckboxesDropdownSearchIconTheme
+
+```jsx
+import { CheckboxesDropdownSearchIconTheme } from '@kommo-crm/crm-react-ui-kit/CheckboxesDropdown';
+```
+
+<ThemeVisualization theme={CheckboxesDropdownSearchIconTheme} />
+
+## CheckboxesDropdownSearchInputTheme
+
+```jsx
+import { CheckboxesDropdownSearchInputTheme } from '@kommo-crm/crm-react-ui-kit/CheckboxesDropdown';
+```
+
+<ThemeVisualization theme={CheckboxesDropdownSearchInputTheme} />
+
+## CheckboxesDropdownSearchClearTheme
+
+```jsx
+import { CheckboxesDropdownSearchClearTheme } from '@kommo-crm/crm-react-ui-kit/CheckboxesDropdown';
+```
+
+<ThemeVisualization theme={CheckboxesDropdownSearchClearTheme} />
+
+## CheckboxesDropdownSelectAllItemTheme
+
+```jsx
+import { CheckboxesDropdownSelectAllItemTheme } from '@kommo-crm/crm-react-ui-kit/CheckboxesDropdown';
+```
+
+<ThemeVisualization theme={CheckboxesDropdownSelectAllItemTheme} />
+
+## CheckboxesDropdownItemTheme
+
+```jsx
+import { CheckboxesDropdownItemTheme } from '@kommo-crm/crm-react-ui-kit/CheckboxesDropdown';
+```
+
+<ThemeVisualization theme={CheckboxesDropdownItemTheme} />
+
+## CheckboxesDropdownIconTheme
+
+```jsx
+import { CheckboxesDropdownIconTheme } from '@kommo-crm/crm-react-ui-kit/CheckboxesDropdown';
+```
+
+<ThemeVisualization
+  theme={CheckboxesDropdownIconTheme}
+  of={CheckboxesDropdownStories.WithIcons}
+/>
+
+## CheckboxesDropdownEmptyTheme
+
+```jsx
+import { CheckboxesDropdownEmptyTheme } from '@kommo-crm/crm-react-ui-kit/CheckboxesDropdown';
+```
+
+<ThemeVisualization theme={CheckboxesDropdownEmptyTheme} />
+
+## CheckboxesDropdownLoadingMoreTheme
+
+```jsx
+import { CheckboxesDropdownLoadingMoreTheme } from '@kommo-crm/crm-react-ui-kit/CheckboxesDropdown';
+```
+
+<ThemeVisualization
+  theme={CheckboxesDropdownLoadingMoreTheme}
+  of={CheckboxesDropdownStories.LoadMore}
 />

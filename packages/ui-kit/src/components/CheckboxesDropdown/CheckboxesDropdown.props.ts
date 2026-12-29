@@ -2,8 +2,6 @@ import type React from 'react';
 
 import { type SelectItem } from '@ui-kit/components/Select/Select.types';
 
-import { type CheckboxesDropdownThemeType } from './CheckboxesDropdown.themes';
-
 /**
  * Props of the root. `ref`, `className` and the rest of the props go
  * to the root `div`.
@@ -13,10 +11,6 @@ export interface CheckboxesDropdownProps
     React.ComponentPropsWithoutRef<'div'>,
     'onChange' | 'defaultValue' | 'children'
   > {
-  /**
-   * Object with CSS theme properties of the dropdown and its parts.
-   */
-  theme: CheckboxesDropdownThemeType;
   /**
    * Selected options in the order the user selected them, when they are
    * stored by the parent (controlled mode). A selected value that is not

@@ -61,10 +61,6 @@ export interface CheckboxesDropdownContextProps {
    * so closing the list does not move it back to the button.
    */
   keepOutsideFocus: MutableRefObject<boolean>;
-  /**
-   * Class of the theme for the list rendered into another container.
-   */
-  themeClassName: string;
 }
 
 export const [CheckboxesDropdownProvider, useCheckboxesDropdownContext] =

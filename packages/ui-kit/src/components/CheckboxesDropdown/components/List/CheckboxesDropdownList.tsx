@@ -3,9 +3,6 @@ import cx from 'classnames';
 
 import { Content } from '@ui-kit/components/Select/components/Content';
 
-import { useCheckboxesDropdownContext } from '../../CheckboxesDropdown.context';
-import { CheckboxesDropdownListTheme } from '../../CheckboxesDropdown.themes';
-
 import { type ListProps } from './List.props';
 
 import s from './CheckboxesDropdownList.module.css';
@@ -13,9 +10,7 @@ import s from './CheckboxesDropdownList.module.css';
 const DISPLAY_NAME = 'CheckboxesDropdown.List';
 
 export const List = (props: ListProps) => {
-  const { children, container, className } = props;
-
-  const { themeClassName } = useCheckboxesDropdownContext(DISPLAY_NAME);
+  const { theme, children, container, className } = props;
 
   /**
    * The Select panel draws the parts while it is open, and with a search
@@ -26,9 +21,9 @@ export const List = (props: ListProps) => {
    */
   return (
     <Content
-      theme={CheckboxesDropdownListTheme}
+      theme={theme}
       container={container}
-      className={cx(s.list, themeClassName, className)}
+      className={cx(s.list, className)}
       optionsRef={null}
     >
       {children}
