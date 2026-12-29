@@ -23,8 +23,9 @@ interface FieldBaseProps
    */
   value?: string;
   /**
-   * Initial text of the uncontrolled field. Defaults to the text of
-   * the selected option.
+   * Initial text of the uncontrolled field.
+   *
+   * @default the text of the selected option
    */
   defaultValue?: string;
   /**

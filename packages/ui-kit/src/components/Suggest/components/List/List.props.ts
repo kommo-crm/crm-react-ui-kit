@@ -30,7 +30,10 @@ export interface ListProps extends ComponentPropsWithoutRef<'div'> {
    */
   isHighlightEnabled?: boolean;
   /**
-   * Called on scrolling to the end of the options, to load the next portion.
+   * Called on scrolling to the end of the options, to load the next portion
+   * from a server. The server searches too: pass `filter={null}` to
+   * `Suggest.Field`. Without a match among the loaded options there is nothing
+   * to scroll, and the next portion is not asked for.
    * Called again after the number of options changes, and not while
    * `Suggest.LoadingMore` is mounted or the options of a query are loading.
    * A list that fits without a scroll is at its end at once.

@@ -11,4 +11,5 @@
   font-weight: var(--crm-ui-kit-suggest-loading-more-font-weight);
   line-height: var(--crm-ui-kit-suggest-loading-more-line-height);
   color: var(--crm-ui-kit-suggest-loading-more-color);
+  word-break: break-word;
 }

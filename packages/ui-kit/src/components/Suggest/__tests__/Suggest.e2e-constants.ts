@@ -14,6 +14,11 @@ export const NEXT_TEST_ID = 'suggest-next';
  */
 export const ANSWER_EVENT = 'suggest-answer';
 
+/**
+ * Time that a portion of options takes, in ms.
+ */
+export const PORTION_DELAY = 100;
+
 export const LONG_TEXTS = [
   'Nombre completo del contacto vinculado al cliente potencial',
   'Donaudampfschifffahrtselektrizitätenhauptbetriebswerk',

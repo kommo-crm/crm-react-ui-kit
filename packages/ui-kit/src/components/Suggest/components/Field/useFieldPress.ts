@@ -15,9 +15,9 @@ interface FieldPressOptions {
    */
   isEnabled: boolean;
   /**
-   * Native element of the field.
+   * Native element of the field; null – it is not known.
    */
-  inputRef: RefObject<SuggestFieldElement>;
+  native: SuggestFieldElement | null;
   /**
    * Element that holds the field, its icons and its error.
    */
@@ -26,6 +26,10 @@ interface FieldPressOptions {
    * Flag, the last press belongs to the list.
    */
   isListPressRef: MutableRefObject<boolean>;
+  /**
+   * Callback on each press of the mouse or of a key, before its handlers.
+   */
+  onPress: () => void;
   /**
    * Callback on a click outside the field and the list, before the handlers
    * of the page.
@@ -39,25 +43,32 @@ interface FieldPressOptions {
  * where it has started.
  */
 export const useFieldPress = (options: FieldPressOptions) => {
-  const { isEnabled, inputRef, rootRef, isListPressRef, onClickOutside } =
-    options;
+  const {
+    isEnabled,
+    native,
+    rootRef,
+    isListPressRef,
+    onPress,
+    onClickOutside,
+  } = options;
 
   const isPressInsideRef = useRef(false);
+  const handlePress = useLatestCallback(onPress);
   const handleClickOutside = useLatestCallback(onClickOutside);
 
   useEffect(() => {
-    const input = inputRef.current;
     const root = rootRef.current;
 
-    if (!isEnabled || !input || !root) {
+    if (!isEnabled || !native || !root) {
       return undefined;
     }
 
-    const doc = input.ownerDocument;
+    const doc = native.ownerDocument;
 
     const handlePointerDown = (event: Event) => {
       isPressInsideRef.current = event.composedPath().includes(root);
       isListPressRef.current = false;
+      handlePress();
     };
 
     /**
@@ -73,7 +84,7 @@ export const useFieldPress = (options: FieldPressOptions) => {
      * it would end the edit.
      */
     const handleMouseDown = (event: Event) => {
-      if (doc.activeElement === input && !findControl(event.target, root)) {
+      if (doc.activeElement === native && !findControl(event.target, root)) {
         event.preventDefault();
       }
     };
@@ -94,15 +105,24 @@ export const useFieldPress = (options: FieldPressOptions) => {
     };
 
     doc.addEventListener('pointerdown', handlePointerDown, true);
+    doc.addEventListener('keydown', handlePress, true);
     root.addEventListener('focusin', handleFocusIn);
     root.addEventListener('mousedown', handleMouseDown);
     doc.addEventListener('click', handleClick, true);
 
     return () => {
       doc.removeEventListener('pointerdown', handlePointerDown, true);
+      doc.removeEventListener('keydown', handlePress, true);
       root.removeEventListener('focusin', handleFocusIn);
       root.removeEventListener('mousedown', handleMouseDown);
       doc.removeEventListener('click', handleClick, true);
     };
-  }, [isEnabled, inputRef, rootRef, isListPressRef, handleClickOutside]);
+  }, [
+    isEnabled,
+    native,
+    rootRef,
+    isListPressRef,
+    handlePress,
+    handleClickOutside,
+  ]);
 };

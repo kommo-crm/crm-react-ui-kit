@@ -28,6 +28,7 @@ import {
   LIST_TEST_ID,
   LONG_TEXTS,
   NEXT_TEST_ID,
+  PORTION_DELAY,
   type SuggestTestProps,
   VALUE_TEST_ID,
 } from './Suggest.e2e-constants';
@@ -94,8 +95,6 @@ const OWN_FIELD_STYLE = {
 const PORTION = 20;
 
 const LAST_COUNT = 60;
-
-const PORTION_DELAY = 100;
 
 const renderField = (props: SuggestTestProps) => {
   const { field = 'input', isDisabled, isInvalid, isErrorAtRight } = props;
@@ -279,7 +278,9 @@ const SuggestExample = (props: SuggestTestProps) => {
             />
           )}
           {(isLoadingMore || isPortionLoading) && (
-            <Suggest.LoadingMore theme={SuggestLoadingMoreTheme} />
+            <Suggest.LoadingMore theme={SuggestLoadingMoreTheme}>
+              {hasLongText ? LONG_TEXTS[1] : undefined}
+            </Suggest.LoadingMore>
           )}
           {state === 'error' && (
             <Suggest.Error theme={SuggestErrorTheme}>

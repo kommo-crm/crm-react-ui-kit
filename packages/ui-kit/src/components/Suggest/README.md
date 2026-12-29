@@ -228,6 +228,14 @@ Options from a server:
 ## Loading in Portions
 
 ```tsx
+<Suggest.Field
+  theme={SuggestFieldTheme}
+  filter={null}
+  onSearch={search}
+  searchDelay={300}
+>
+  <Suggest.Input theme={InputLightTheme} aria-label="Company" />
+</Suggest.Field>
 <Suggest.List
   theme={SuggestListTheme}
   onLoadMore={hasNext ? loadNext : undefined}
@@ -239,6 +247,7 @@ Options from a server:
 </Suggest.List>
 ```
 
+- Portions are for a search on a server, with `filter={null}`. A filter in the browser checks only the loaded options: without a match among them the next portion is not asked for.
 - `onLoadMore` is called once for each number of options, when the end of the list is in view. A list that fits without a scroll is at its end at once. A new query and a new opening start the count again.
 - It is not called while `Suggest.LoadingMore` or `Suggest.Error` is there, or the options of a query are loading. Use `isLoading` for the options of a new query only.
 - The scroll and the highlighted option stay in place, even when a portion adds options before them.

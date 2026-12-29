@@ -139,12 +139,34 @@ export const useFieldSearch = (
     isFocusReturnRef.current = false;
   });
 
-  const open = useLatestCallback(() => {
-    resumeQuery();
-    changeOpen(true);
+  /**
+   * State that the current press has asked for; null – none. One press gives
+   * several events, such as `focus` and `click`: with `isOpen` that has not
+   * changed each of them would call `onOpenChange`.
+   */
+  const askedOpenRef = useRef<boolean | null>(null);
+
+  const startPress = useLatestCallback(() => {
+    askedOpenRef.current = null;
   });
 
-  const close = useLatestCallback(() => changeOpen(false));
+  useLayoutEffect(() => {
+    askedOpenRef.current = null;
+  }, [isOpen]);
+
+  const askOpen = (isNextOpen: boolean) => {
+    if (askedOpenRef.current !== isNextOpen) {
+      askedOpenRef.current = isNextOpen;
+      changeOpen(isNextOpen);
+    }
+  };
+
+  const open = useLatestCallback(() => {
+    resumeQuery();
+    askOpen(true);
+  });
+
+  const close = useLatestCallback(() => askOpen(false));
 
   /**
    * A line break in a closed list does not open it: the next Enter would
@@ -156,7 +178,11 @@ export const useFieldSearch = (
     typeText(nextText, isSearch);
 
     if (isSearch) {
-      changeOpen(true);
+      /**
+       * A paste from the menu changes the text without a press.
+       */
+      startPress();
+      askOpen(true);
     }
   });
 
@@ -165,7 +191,7 @@ export const useFieldSearch = (
 
     if (item && !isWaiting) {
       selectItem(item);
-      changeOpen(false);
+      askOpen(false);
     }
   });
 
@@ -178,14 +204,14 @@ export const useFieldSearch = (
       restoreText();
     }
 
-    changeOpen(false);
+    askOpen(false);
   });
 
   const settle = useLatestCallback(settleText);
 
   const leave = useLatestCallback(() => {
     settleText();
-    changeOpen(false);
+    askOpen(false);
   });
 
   const sendPending = useLatestCallback(
@@ -203,6 +229,7 @@ export const useFieldSearch = (
     isShown,
     isFocusReturnRef,
     returnFocus,
+    startPress,
     open,
     close,
     type,

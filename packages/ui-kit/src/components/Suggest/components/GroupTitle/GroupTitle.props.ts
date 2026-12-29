@@ -16,7 +16,9 @@ export interface GroupTitleProps
   theme: SuggestGroupTitleThemeType;
   /**
    * Background color of the title. Any CSS color, the same in both
-   * appearances. Defaults to the color of the theme.
+   * appearances.
+   *
+   * @default the color of the theme
    */
   backgroundColor?: string;
   /**

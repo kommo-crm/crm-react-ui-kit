@@ -93,7 +93,7 @@ export const SuggestField = forwardRef<D, FieldProps>((props, ref) => {
       searchDelay,
       filter,
       onSearch,
-    } as FieldProps,
+    },
     { isEditable, checkEditable, isMultiline }
   );
 
@@ -177,9 +177,10 @@ export const SuggestField = forwardRef<D, FieldProps>((props, ref) => {
    */
   useFieldPress({
     isEnabled: isEditable,
-    inputRef,
+    native,
     rootRef,
     isListPressRef,
+    onPress: search.startPress,
     onClickOutside: () => {
       if (isOpen || native?.ownerDocument.activeElement === native) {
         leave();

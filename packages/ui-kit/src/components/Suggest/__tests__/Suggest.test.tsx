@@ -852,6 +852,18 @@ describe('Suggest Escape and clicks outside', () => {
     }
   );
 
+  it('should go on with the edit on a press on the icon of a replaced field', () => {
+    const { update } = renderSuggest({ field: { key: 'a' } });
+
+    update({ field: { key: 'b', after: <i>icon</i> } });
+    act(() => getField().focus());
+
+    /**
+     * `fireEvent` returns false for a prevented event.
+     */
+    expect(fireEvent.mouseDown(screen.getByText('icon'))).toBe(false);
+  });
+
   it('should close on Tab before the browser looks for the next control', async () => {
     renderSuggest();
 

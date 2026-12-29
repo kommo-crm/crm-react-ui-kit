@@ -14,6 +14,7 @@ import {
   LIST_TEST_ID,
   LONG_TEXTS,
   NEXT_TEST_ID,
+  PORTION_DELAY,
   type SuggestTestProps,
   VALUE_TEST_ID,
 } from './Suggest.e2e-constants';
@@ -1080,6 +1081,31 @@ test.describe('Suggest Behaviour', () => {
     await expect(getField(page)).toHaveValue('Contos');
   });
 
+  test('a long word in Suggest.LoadingMore stays inside the list', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    test.skip(
+      appearance !== Appearance.DEFAULT,
+      'The appearance changes only colors, which this check does not read'
+    );
+    await mount(
+      <SuggestPlaygroundItem
+        appearance={appearance}
+        props={{ width: 200, isLoadingMore: true, hasLongText: true }}
+      />
+    );
+    await getField(page).click();
+    await expect(getList(page).getByText(LONG_TEXTS[1])).toHaveCount(2);
+
+    expect(
+      await getViewport(page).evaluate(
+        (viewport) => viewport.scrollWidth - viewport.clientWidth
+      )
+    ).toBe(0);
+  });
+
   test('a portion at the end of the list keeps the scroll and the highlight', async ({
     mount,
     page,
@@ -1110,7 +1136,11 @@ test.describe('Suggest Behaviour', () => {
     await expect(page.getByRole('option')).toHaveCount(40);
     expect(await getActive()).toBe('Option 20');
     expect((await getBox(getOption(page, 'Option 20'))).y).toBeCloseTo(y, 0);
-    await waitForFrames(page);
+
+    /**
+     * An extra portion would come after the same pause.
+     */
+    await page.waitForTimeout(PORTION_DELAY * 3);
     await expect(page.getByRole('option')).toHaveCount(40);
   });
 

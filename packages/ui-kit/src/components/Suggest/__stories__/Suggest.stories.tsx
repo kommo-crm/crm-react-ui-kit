@@ -169,7 +169,12 @@ const OWN_FIELD_USAGE = `
 
 const LOAD_MORE_USAGE = `
 <Suggest value={value} onChange={setValue}>
-  <Suggest.Field theme={SuggestFieldTheme}>
+  <Suggest.Field
+    theme={SuggestFieldTheme}
+    filter={null}
+    onSearch={search}
+    searchDelay={300}
+  >
     <Suggest.Input theme={InputLightTheme} aria-label="${i18n.t('Company')}" />
   </Suggest.Field>
   <Suggest.List
@@ -496,10 +501,31 @@ const PORTION = 15;
 const PORTIONS_COUNT = 4;
 
 const LoadMoreSuggest = (props: SuggestProps) => {
+  const [query, setQuery] = useState('');
   const [count, setCount] = useState(PORTION);
   const [isNextLoading, setIsNextLoading] = useState(false);
 
-  const hasNext = count < PORTION * PORTIONS_COUNT;
+  /**
+   * Stands for the server: it searches among all options, not only the loaded
+   * ones.
+   */
+  const found = useMemo(
+    () =>
+      Array.from({ length: PORTION * PORTIONS_COUNT }, (_, index) => ({
+        value: index + 1,
+        option: `${i18n.t('Company')} ${index + 1}`,
+      })).filter(({ option }) =>
+        option.toLowerCase().includes(query.toLowerCase())
+      ),
+    [query]
+  );
+
+  const hasNext = count < found.length;
+
+  const handleSearch = (nextQuery: string) => {
+    setQuery(nextQuery);
+    setCount(PORTION);
+  };
 
   const handleLoadMore = () => {
     if (!hasNext) {
@@ -513,20 +539,18 @@ const LoadMoreSuggest = (props: SuggestProps) => {
     }, SERVER_DELAY);
   };
 
-  const items = useMemo(
-    () =>
-      Array.from({ length: count }, (_, index) => ({
-        value: index + 1,
-        option: `${i18n.t('Company')} ${index + 1}`,
-      })),
-    [count]
-  );
-
   return (
     <ControlledSuggest {...props}>
-      <Suggest.Field theme={SuggestFieldTheme}>{COMPANY_INPUT}</Suggest.Field>
+      <Suggest.Field
+        theme={SuggestFieldTheme}
+        filter={null}
+        onSearch={handleSearch}
+        searchDelay={300}
+      >
+        {COMPANY_INPUT}
+      </Suggest.Field>
       <Suggest.List theme={SuggestListTheme} onLoadMore={handleLoadMore}>
-        {renderItems(items)}
+        {renderItems(found.slice(0, count))}
         {isNextLoading && (
           <Suggest.LoadingMore theme={SuggestLoadingMoreTheme} />
         )}

@@ -83,6 +83,29 @@ describe('Suggest onOpenChange', () => {
     }
   );
 
+  it.each<[string, boolean, () => unknown]>([
+    ['a click on the field', false, () => userEvent.click(getField())],
+    ['a click outside', true, () => userEvent.click(document.body)],
+    ['Tab', true, () => userEvent.tab()],
+  ])(
+    'should ask the parent once on %s when `isOpen` stays the same',
+    async (_, isOpen, action) => {
+      const { onOpenChange } = renderOpen({ root: { isOpen } });
+
+      if (isOpen) {
+        act(() => getField().focus());
+      }
+
+      await action();
+      expect(onOpenChange.mock.calls).toEqual([[!isOpen]]);
+
+      act(() => getField().focus());
+      onOpenChange.mockClear();
+      await action();
+      expect(onOpenChange.mock.calls).toEqual([[!isOpen]]);
+    }
+  );
+
   it('should be silent while an open list has nothing to show', async () => {
     const { onOpenChange } = renderOpen({ search: { minQueryLength: 2 } });
 
@@ -300,5 +323,8 @@ describe('Suggest closing of a list in the controlled mode', () => {
 
     fireEvent.click(screen.getByText('Toggle'), { detail: 0 });
     expect(queryPanel()).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('Toggle'), { detail: 0 });
+    expect(getOptions()).toEqual(['Nova Logistics']);
   });
 });

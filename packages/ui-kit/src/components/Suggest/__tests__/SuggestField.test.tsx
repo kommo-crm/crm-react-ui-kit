@@ -244,7 +244,7 @@ describe('Suggest.Field', () => {
     expect(onSearch.mock.calls).toEqual([['Novax']]);
   });
 
-  it('should run the handlers of the field before its own ones', async () => {
+  it('should run the handlers of the field, onChange before its own one', async () => {
     const handlers = {
       onChange: jest.fn(),
       onFocus: jest.fn(),
