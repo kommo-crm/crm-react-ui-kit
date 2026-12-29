@@ -46,6 +46,7 @@ A theme variable is named `--crm-ui-kit-<component>-<part>-<state>-<property>`. 
 | `card-dark-color`, `card-light-color` | The dark and the light text: the card picks one by the background brightness |
 
 - **Part**: a part of the component, not the content a consumer may put there. `card-title-spacing`, not `card-title-badge-spacing`. A detail that the kit draws inside a part follows the name of the part: `card-title-check-mark-size`, not `card-check-mark-size`. The name then shows the theme that has the variable.
+- **Similar parts**: each theme names its variables after its own part. `card-footer-color` in `CardFooterTheme`, not `card-header-color` with another value.
 - **State**: the name of its prop or pseudo-class, after the part or the detail whose look changes, even when the state belongs to the root: `card-title-disabled-color`, not `card-disabled-title-color`.
 - **Variant**: when the component itself picks one of several values, the name of the variant takes the place of the state.
 - **Property**: the full name of the CSS property. `background-color`, not `background`, and `padding-left`, not `padding-x`. Four short names are allowed: `size` for an equal width and height, `spacing` for the distance between parts, `offset` for a shift from an edge, and `font` for the font family.
