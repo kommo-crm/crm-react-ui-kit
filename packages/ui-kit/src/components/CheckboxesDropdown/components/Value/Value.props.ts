@@ -2,6 +2,8 @@ import type React from 'react';
 
 import { type ValueLabels } from '../../utils/createValueDescriber';
 
+import { type CheckboxesDropdownValueThemeType } from './Value.themes';
+
 /**
  * Props of the value. `ref`, `className` and the rest of the props go
  * to the native `button` that opens the list; its click area covers
@@ -9,6 +11,11 @@ import { type ValueLabels } from '../../utils/createValueDescriber';
  */
 export interface ValueProps
   extends Omit<React.ComponentPropsWithoutRef<'button'>, 'children'> {
+  /**
+   * Theme of the text and of the focus line over the border
+   * of `CheckboxesDropdown.Button`.
+   */
+  theme: CheckboxesDropdownValueThemeType;
   /**
    * Texts of the value: `none` with no option selected, `all` with every
    * option of a complete list selected, `more` after the shown options.

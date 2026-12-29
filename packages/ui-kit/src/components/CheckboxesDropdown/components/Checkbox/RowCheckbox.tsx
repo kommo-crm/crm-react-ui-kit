@@ -33,13 +33,13 @@ export const RowCheckbox = forwardRef<
   CheckboxProps & { state: RowCheckboxState }
 >((props, ref) => {
   const { state, className, ...rest } = props;
-  const { isChecked, isIndeterminate } = state;
+  const { isChecked, isIndeterminate, className: stateClassName } = state;
 
   return (
     <KitCheckbox
       {...rest}
       ref={ref}
-      className={cx(s.row_checkbox, className)}
+      className={cx(s.row_checkbox, stateClassName, className)}
       isChecked={isChecked}
       checkedStyle={isIndeterminate ? 'indeterminate' : 'mark'}
       onChange={handleChange}

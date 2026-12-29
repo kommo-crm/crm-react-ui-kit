@@ -7,8 +7,6 @@ import React, {
 } from 'react';
 import cx from 'classnames';
 
-import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
-
 import { noop } from '@ui-kit/utils';
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
 
@@ -23,7 +21,6 @@ import { getSelection } from './utils/getSelection';
 import { SELECT_ALL_VALUE } from './utils/selectAllItem';
 
 import { type CheckboxesDropdownProps } from './CheckboxesDropdown.props';
-import { type CheckboxesDropdownThemeType } from './CheckboxesDropdown.themes';
 import {
   CheckboxesDropdownProvider,
   DISPLAY_NAME,
@@ -81,7 +78,6 @@ const isToggleKey = (event: React.KeyboardEvent) => {
 const CheckboxesDropdownRoot = forwardRef<El, CheckboxesDropdownProps>(
   (props, ref) => {
     const {
-      theme,
       value: valueProp,
       defaultValue = NO_VALUE,
       onChange = noop,
@@ -98,9 +94,6 @@ const CheckboxesDropdownRoot = forwardRef<El, CheckboxesDropdownProps>(
 
     const isControlled = 'value' in props;
     const isOpenControlled = 'isOpen' in props;
-
-    const themeClassName =
-      useThemeClassName<CheckboxesDropdownThemeType>(theme);
 
     const [ownValue, setOwnValue] = useState(defaultValue);
     const [ownIsOpen, setOwnIsOpen] = useState(isDefaultOpen);
@@ -273,7 +266,6 @@ const CheckboxesDropdownRoot = forwardRef<El, CheckboxesDropdownProps>(
           buttonRef={buttonRef}
           borderRef={borderRef}
           keepOutsideFocus={keepOutsideFocus}
-          themeClassName={themeClassName}
         >
           {/**
            * Relies on the private presence context of the Select panel, as the
@@ -285,7 +277,7 @@ const CheckboxesDropdownRoot = forwardRef<El, CheckboxesDropdownProps>(
             <div
               {...rest}
               ref={ref}
-              className={cx(s.checkboxes_dropdown, themeClassName, className)}
+              className={cx(s.checkboxes_dropdown, className)}
               onKeyDownCapture={handleKeyDownCapture}
             >
               {children}
