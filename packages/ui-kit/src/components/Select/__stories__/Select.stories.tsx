@@ -1273,7 +1273,9 @@ export const LongTexts: StoryObj<{
       state={state}
       language={language}
       width={150}
-      initialQuery={i18n.t('Long currency query', { lng: language })}
+      initialQuery={i18n.t('Currency used for international transfers', {
+        lng: language,
+      })}
     />
   ),
 };
@@ -1451,7 +1453,9 @@ export const LongGroupTitles: StoryObj<{ language: 'es_ES' | 'pt_PT' }> = {
       key={language}
       language={language}
       width={150}
-      firstTitle={i18n.t('Long group title', { lng: language })}
+      firstTitle={i18n.t('Fields of the contact linked to the lead', {
+        lng: language,
+      })}
     />
   ),
 };

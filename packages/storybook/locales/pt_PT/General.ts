@@ -1,34 +1,4 @@
 export default {
-  'Choose a travel date': 'Selecionar uma data de viagem',
-  'datepicker-trigger-as-child':
-    'Usa um único filho que recebe o foco e encaminha as props e a ref. Por predefinição, o acionador é apresentado como um botão.',
-  'datepicker-button-children':
-    'Conteúdo do campo, normalmente `DatePicker.Icon` e `DatePicker.Value`.',
-  'datepicker-icon-children':
-    'Ícone apresentado em vez do ícone de calendário.',
-  'datepicker-value-children': 'Texto apresentado em vez da seleção formatada.',
-  'datepicker-value-format':
-    'Formato de apresentação da data selecionada e de ambas as datas de um intervalo. Os valores da seleção mantêm o formato YYYY-MM-DD.',
-  'datepicker-content-label': 'Nome acessível da caixa de diálogo.',
-  'datepicker-content-children':
-    'Conteúdo da caixa de diálogo, normalmente `DatePicker.Calendar`.',
-  'datepicker-calendar-labels':
-    'Textos do calendário: nomes dos meses a partir de janeiro, nomes curtos dos dias a partir de domingo e nomes das duas setas do mês. Obrigatório.',
-  'datepicker-calendar-week-start':
-    'Primeiro dia da semana, de 0 para domingo a 6 para sábado.',
-  'datepicker-calendar-caption':
-    'Apresenta o mês e o ano ou apenas o mês. O nome acessível da grelha inclui o ano em ambos os formatos.',
-  'datepicker-calendar-default-visible-date':
-    'Dia em que o calendário abre enquanto nada está selecionado, no formato YYYY-MM-DD. Define o mês visível e o dia que recebe o foco, sem o selecionar. A janela pop-up lê-o em cada abertura.',
-  'datepicker-calendar-on-visible-month-change':
-    'Indica o mês visível no formato YYYY-MM. É chamada quando o calendário é montado, numa janela pop-up em cada abertura, e sempre que é apresentado outro mês.',
-  'Today': 'Hoje',
-  'Date range': 'Intervalo de datas',
-  'Travel calendar': 'Calendário da viagem',
-  'Reschedule meeting': 'Reagendar a reunião',
-  'Choose a meeting date': 'Escolha a data da reunião',
-  'Date format': 'Formato da data',
-  'Travel date': 'Data da viagem',
   /**
    * Used in sidebar
    */
@@ -143,6 +113,44 @@ export default {
   'With Placeholder': 'Com placeholder',
   'Option': 'Opção',
   'Select an option': 'Selecione uma opção',
+  'Search': 'Pesquisar',
+  'Bot': 'Bot',
+  'Currency': 'Moeda',
+  "Couldn't load data.": 'Não foi possível carregar os dados.',
+  'No bot selected': 'Nenhum bot selecionado',
+  'No options found': 'Nenhuma opção encontrada',
+  'Try again': 'Tentar novamente',
+  'Currency used for international transfers':
+    'Moeda utilizada para transferências internacionais',
+  'Leads': 'Leads',
+  'Date': 'Data',
+  'Stage': 'Etapa',
+  'Source': 'Fonte',
+  'Contact': 'Contato',
+  'Contact name': 'Nome do contato',
+  'Phone': 'Telefone',
+  'Email': 'E-mail',
+  'Company': 'Empresa',
+  'Company name': 'Nome da empresa',
+  'Website': 'Site',
+  'Address': 'Endereço',
+  'Products': 'Produtos',
+  'Product name': 'Nome do produto',
+  'Price': 'Preço',
+  'Quantity': 'Quantidade',
+  'Customers': 'Clientes',
+  'Next purchase': 'Próxima compra',
+  'Purchase amount': 'Valor da compra',
+  'Field': 'Campo',
+  'No field selected': 'Nenhum campo selecionado',
+  'Fields of the contact linked to the lead':
+    'Campos do contato vinculado ao lead',
+  'Groups': 'Grupos',
+  'Sticky Group Titles': 'Títulos de grupo fixos',
+  'Stacked Group Titles': 'Títulos de grupo empilhados',
+  'Groups Without Search': 'Grupos sem pesquisa',
+  'Option Before Groups': 'Opção antes dos grupos',
+  'Long Group Titles': 'Títulos de grupo longos',
 
   /**
    * Switcher
@@ -244,43 +252,6 @@ export default {
   'Tabs automation content':
     'Gatilhos e bots que movem leads e criam tarefas automaticamente.',
 
-  'Search': 'Pesquisar',
-  'Bot': 'Bot',
-  'Currency': 'Moeda',
-  "Couldn't load data.": 'Não foi possível carregar os dados.',
-  'No bot selected': 'Nenhum bot selecionado',
-  'No options found': 'Nenhuma opção encontrada',
-  'Try again': 'Tentar novamente',
-  'Long currency query': 'Moeda utilizada para transferências internacionais',
-  'Leads': 'Leads',
-  'Date': 'Data',
-  'Stage': 'Etapa',
-  'Source': 'Fonte',
-  'Contact': 'Contato',
-  'Contact name': 'Nome do contato',
-  'Phone': 'Telefone',
-  'Email': 'E-mail',
-  'Company': 'Empresa',
-  'Company name': 'Nome da empresa',
-  'Website': 'Site',
-  'Address': 'Endereço',
-  'Products': 'Produtos',
-  'Product name': 'Nome do produto',
-  'Price': 'Preço',
-  'Quantity': 'Quantidade',
-  'Customers': 'Clientes',
-  'Next purchase': 'Próxima compra',
-  'Purchase amount': 'Valor da compra',
-  'Field': 'Campo',
-  'No field selected': 'Nenhum campo selecionado',
-  'Long group title': 'Campos do contato vinculado ao lead',
-  'Groups': 'Grupos',
-  'Sticky Group Titles': 'Títulos de grupo fixos',
-  'Stacked Group Titles': 'Títulos de grupo empilhados',
-  'Groups Without Search': 'Grupos sem pesquisa',
-  'Option Before Groups': 'Opção antes dos grupos',
-  'Long Group Titles': 'Títulos de grupo longos',
-
   /**
    * StagePill
    */
@@ -365,13 +336,48 @@ export default {
    * Suggest
    */
   'Create company': 'Criar empresa',
-  'Failed to load options': 'Não foi possível carregar as opções.',
+  "Couldn't load the options.": 'Não foi possível carregar as opções.',
   'With Inline Input': 'Com campo em linha',
   'With Text Area': 'Com área de texto',
   'Own Field': 'Campo próprio',
   'Autocomplete And Highlight': 'Preenchimento automático e destaque',
   'Server Search': 'Pesquisa no servidor',
   'Create Option': 'Criar opção',
+
+  /**
+   * DatePicker
+   */
+  'Choose a travel date': 'Selecionar uma data de viagem',
+  'Uses one focusable child that forwards its props and ref. By default, the trigger renders a button.':
+    'Usa um único filho que recebe o foco e encaminha as props e a ref. Por predefinição, o acionador é apresentado como um botão.',
+  'Content of the field, typically `DatePicker.Icon` and `DatePicker.Value`.':
+    'Conteúdo do campo, normalmente `DatePicker.Icon` e `DatePicker.Value`.',
+  'Icon to show instead of the calendar icon.':
+    'Ícone apresentado em vez do ícone de calendário.',
+  'Text to show instead of the formatted selection.':
+    'Texto apresentado em vez da seleção formatada.',
+  'Display format for the selected date and both endpoints of a range. Selection values stay in YYYY-MM-DD format.':
+    'Formato de apresentação da data selecionada e de ambas as datas de um intervalo. Os valores da seleção mantêm o formato YYYY-MM-DD.',
+  'Accessible name of the dialog.': 'Nome acessível da caixa de diálogo.',
+  'Dialog content, typically `DatePicker.Calendar`.':
+    'Conteúdo da caixa de diálogo, normalmente `DatePicker.Calendar`.',
+  'Texts of the calendar: month names from January, short weekday names from Sunday and the names of the two month arrows. Required.':
+    'Textos do calendário: nomes dos meses a partir de janeiro, nomes curtos dos dias a partir de domingo e nomes das duas setas do mês. Obrigatório.',
+  'First weekday, from 0 for Sunday to 6 for Saturday.':
+    'Primeiro dia da semana, de 0 para domingo a 6 para sábado.',
+  'Shows the month and year or just the month. The accessible name of the grid includes the year in both formats.':
+    'Apresenta o mês e o ano ou apenas o mês. O nome acessível da grelha inclui o ano em ambos os formatos.',
+  'Day to open on while nothing is selected, in YYYY-MM-DD format. Sets the visible month and the day that takes focus, without selecting it. A popup reads it on every opening.':
+    'Dia em que o calendário abre enquanto nada está selecionado, no formato YYYY-MM-DD. Define o mês visível e o dia que recebe o foco, sem o selecionar. A janela pop-up lê-o em cada abertura.',
+  'Reports the month on screen in YYYY-MM format. Runs when the calendar mounts, for a popup on every opening, and whenever another month is shown.':
+    'Indica o mês visível no formato YYYY-MM. É chamada quando o calendário é montado, numa janela pop-up em cada abertura, e sempre que é apresentado outro mês.',
+  'Today': 'Hoje',
+  'Date range': 'Intervalo de datas',
+  'Travel calendar': 'Calendário da viagem',
+  'Reschedule meeting': 'Reagendar a reunião',
+  'Choose a meeting date': 'Escolha a data da reunião',
+  'Date format': 'Formato da data',
+  'Travel date': 'Data da viagem',
 
   /**
    * ColorPicker
