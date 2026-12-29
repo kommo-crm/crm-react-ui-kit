@@ -1,4 +1,5 @@
 export const ForkGroupItemTheme = {
+  '--crm-ui-kit-fork-group-item-spacing': '4px',
   '--crm-ui-kit-fork-group-item-padding': '16px',
   '--crm-ui-kit-fork-group-item-border-radius':
     'var(--crm-ui-kit-border-radius-default)',

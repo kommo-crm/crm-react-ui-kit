@@ -4,10 +4,9 @@
 }
 
 /**
- * Tells Description that a Title stands before it: only then Description has
- * a space above. A selector with the classes of both parts does not work here:
- * it would win over a class of the consumer.
+ * Icon takes two rows. Without a Description the second one is empty, and the
+ * gap before it would add a space under a long Title.
  */
-.title ~ * {
-  --crm-ui-kit-fork-group-has-title: 1;
+.title:last-child {
+  grid-row: span 2;
 }

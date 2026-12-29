@@ -1,6 +1,7 @@
 .item {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
+  row-gap: var(--crm-ui-kit-fork-group-item-spacing);
   align-content: start;
   align-items: start;
   box-sizing: border-box;

@@ -38,10 +38,10 @@ Put the parts of a card in the order Icon, Title, Description.
 Each part takes its own required `theme` and reads only the variables of that theme:
 
 - `ForkGroupPrimaryTheme` sets the space between the cards
-- `ForkGroupItemTheme` sets the card: its padding, border, background, text color, font and keyboard outline
+- `ForkGroupItemTheme` sets the card: the space between the title and the description, the padding, border, background, text color, font and keyboard outline
 - `ForkGroupIconTheme` sets the size of the icon field and the space after it
 - `ForkGroupTitleTheme` sets the font weight of the title
-- `ForkGroupDescriptionTheme` sets the font weight of the description and the space between it and the title
+- `ForkGroupDescriptionTheme` sets the font weight of the description
 
 Title and Description take the text color, the font and its size from Item.
 
@@ -60,5 +60,5 @@ Tab and Shift+Tab move between enabled buttons. Enter and Space activate the foc
 
 - `isDisabled` sets the native `disabled` attribute: an unavailable action leaves the Tab order and ignores clicks, and a disabled `fieldset` disables the cards the same way.
 - Touch feedback is tracked per card in JS: the highlight stays while any finger rests on the card and clears on the last `touchend` or `touchcancel`.
-- Description has a space above only after a Title, so a card without a Title or a Description keeps no empty space.
+- Item sets the space between Title and Description, so a card with only one of them keeps no empty space.
 - The border on hover and press uses its own palette key, `--crm-ui-kit-palette-fork-group-hover-border-color`, so the dark theme follows the mockup without changing shared colours.
