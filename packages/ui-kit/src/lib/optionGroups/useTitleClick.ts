@@ -31,9 +31,9 @@ interface UseTitleClickParams {
    */
   viewportRef: RefObject<HTMLElement>;
   /**
-   * Puts the title of a group at its place on top of the list.
+   * Puts the title at an index at its place on top of the list.
    */
-  scrollToGroup: (group: number) => void;
+  scrollToTitle: (titleIndex: number) => void;
 }
 
 const getClickPoint = (event: MouseEvent): ClickPoint => ({
@@ -64,7 +64,7 @@ const isRepeated = (previous: ClickPoint, event: MouseEvent) => {
  */
 export const useTitleClick = ({
   viewportRef,
-  scrollToGroup,
+  scrollToTitle,
 }: UseTitleClickParams) => {
   /**
    * Last click of the series that has scrolled the list; null – no click has.
@@ -72,16 +72,16 @@ export const useTitleClick = ({
   const scrollClickRef = useRef<ClickPoint | null>(null);
 
   const handleTitleClick = useCallback(
-    (event: MouseEvent, group: number) => {
+    (event: MouseEvent, titleIndex: number) => {
       const scrollTop = viewportRef.current?.scrollTop;
 
-      scrollToGroup(group);
+      scrollToTitle(titleIndex);
 
       if (viewportRef.current?.scrollTop !== scrollTop) {
         scrollClickRef.current = getClickPoint(event);
       }
     },
-    [viewportRef, scrollToGroup]
+    [viewportRef, scrollToTitle]
   );
 
   /**

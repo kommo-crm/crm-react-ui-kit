@@ -24,8 +24,15 @@ export const SelectGroup = forwardRef<HTMLLIElement, SelectGroupProps>(
       );
     }
 
-    const { index, title, options, isListbox, stickyTitles, onTitleClick } =
-      slot;
+    const {
+      title,
+      titleIndex,
+      titlesCount,
+      options,
+      isListbox,
+      stickyTitles,
+      onTitleClick,
+    } = slot;
 
     const titleId = title?.props.id ?? generatedTitleId;
 
@@ -40,7 +47,7 @@ export const SelectGroup = forwardRef<HTMLLIElement, SelectGroupProps>(
         !event.defaultPrevented &&
         titleRef.current?.contains(event.target as Node)
       ) {
-        onTitleClick(event, index);
+        onTitleClick(event, titleIndex);
       }
     };
 
@@ -69,28 +76,18 @@ export const SelectGroup = forwardRef<HTMLLIElement, SelectGroupProps>(
             className
           )}
         >
-          {title ? (
+          {title && (
             <GroupTitleSlotContext.Provider
               value={{
                 id: titleId,
                 titleRef,
-                index: slot.titleIndex,
-                count: slot.titlesCount,
+                index: titleIndex,
+                count: titlesCount,
                 stickyTitles,
               }}
             >
               {title}
             </GroupTitleSlotContext.Provider>
-          ) : (
-            /**
-             * `useGroupTitles` takes the first child of a group for its title
-             * and measures the height of the titles by the first group.
-             */
-            <div
-              aria-hidden
-              className={s.no_title}
-              style={{ height: slot.titleHeight }}
-            />
           )}
           <ul
             {...nameProps}

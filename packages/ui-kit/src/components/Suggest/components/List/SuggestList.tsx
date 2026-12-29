@@ -15,7 +15,11 @@ import { ScrollArea } from '@ui-kit/components/ScrollArea';
 import { type OptionElement } from '@ui-kit/components/Select/utils/isOption';
 
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
-import { type IndexedOption, useTitleClick } from '@ui-kit/lib/optionGroups';
+import {
+  type IndexedOption,
+  useGroupTitles,
+  useTitleClick,
+} from '@ui-kit/lib/optionGroups';
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { EMPTY_LIST, useSuggestContext } from '../../Suggest.context';
@@ -31,7 +35,6 @@ import { SuggestScrollAreaTheme } from './List.theme';
 import { OptionSlot } from './OptionSlot';
 import { useFrameWidth } from './useFrameWidth';
 import { useListHighlight } from './useListHighlight';
-import { useListScroll } from './useListScroll';
 import { useLoadMore } from './useLoadMore';
 
 import s from './SuggestList.module.css';
@@ -133,17 +136,16 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
    */
   useLayoutEffect(() => () => setList(EMPTY_LIST), [setList]);
 
-  const { scrollToTitle, scrollToOption } = useListScroll({
+  const { scrollToTitle, scrollToOption } = useGroupTitles({
     viewportRef,
-    optionsRef,
-    listId,
+    listRef: optionsRef,
     entries,
     titlesCount,
     stickyTitles,
   });
 
   const { handleTitleClick, handleMouseDownCapture, handleClickCapture } =
-    useTitleClick({ viewportRef, scrollToGroup: scrollToTitle });
+    useTitleClick({ viewportRef, scrollToTitle });
 
   useLayoutEffect(() => {
     scrollToOptionRef.current = isShown ? scrollToOption : null;

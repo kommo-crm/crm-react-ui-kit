@@ -11,10 +11,6 @@ import { type SelectGroupTitleProps } from '../GroupTitle';
 
 export interface GroupSlot {
   /**
-   * Position of the group among the shown groups.
-   */
-  index: number;
-  /**
    * Title of the group; null – the group has none.
    */
   title: ReactElement<SelectGroupTitleProps> | null;
@@ -26,10 +22,6 @@ export interface GroupSlot {
    * Number of the shown titles.
    */
   titlesCount: number;
-  /**
-   * CSS height of the titles of the list; undefined – the list has none.
-   */
-  titleHeight: string | undefined;
   /**
    * Shown options of the group.
    */
@@ -47,9 +39,9 @@ export interface GroupSlot {
    */
   stickyTitles: StickyTitles;
   /**
-   * Scrolls the list to the group at an index on a click on its title.
+   * Scrolls the list to the title at an index on a click on it.
    */
-  onTitleClick: (event: MouseEvent, index: number) => void;
+  onTitleClick: (event: MouseEvent, titleIndex: number) => void;
 }
 
 /**

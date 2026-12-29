@@ -7,15 +7,6 @@
   display: contents;
 }
 
-/**
- * Has the height of a title and takes no place in the list.
- */
-.no_title {
-  position: absolute;
-
-  visibility: hidden;
-}
-
 .options {
   padding: 0;
   margin: 0;

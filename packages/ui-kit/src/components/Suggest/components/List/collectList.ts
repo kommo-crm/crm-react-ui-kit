@@ -8,10 +8,7 @@ import {
   type OptionElement,
 } from '@ui-kit/components/Select/utils/isOption';
 
-import {
-  collectOptionGroups,
-  type OptionGroupsEntry,
-} from '@ui-kit/lib/optionGroups';
+import { collectOptionGroups } from '@ui-kit/lib/optionGroups';
 
 import { type SuggestItem } from '../../Suggest.types';
 
@@ -23,23 +20,10 @@ import { SuggestLoadingMore } from '../LoadingMore';
 
 type GroupElement = ReactElement<GroupProps>;
 
-export type ListEntry = OptionGroupsEntry<OptionElement, GroupElement> & {
-  /**
-   * Title of a group; null – the entry is an option or a group without a title.
-   */
-  title: ReactElement<GroupTitleProps> | null;
-  /**
-   * Number of the titles above the options of the entry, its own one included.
-   */
-  titlesAbove: number;
-};
-
 const isGroup = (child: ReactNode): child is GroupElement =>
   isValidElement(child) && child.type === SuggestGroup;
 
-const isGroupTitle = (
-  child: ReactNode
-): child is ReactElement<GroupTitleProps> =>
+const isTitle = (child: ReactNode): child is ReactElement<GroupTitleProps> =>
   isValidElement(child) && child.type === SuggestGroupTitle;
 
 /**
@@ -52,32 +36,16 @@ export const collectList = (
 ) => {
   let totalCount = 0;
 
-  const {
-    entries: collected,
-    options,
-    rest,
-  } = collectOptionGroups({
+  const { entries, options, rest, titlesCount } = collectOptionGroups({
     children,
     isOption,
     isGroup,
+    isTitle,
     isShown: (option: OptionElement) => {
       totalCount += 1;
 
       return !matches || matches(option.props.item);
     },
-  });
-
-  let titlesCount = 0;
-
-  const entries = collected.map((entry): ListEntry => {
-    const title =
-      (entry.type === 'group' && entry.rest.find(isGroupTitle)) || null;
-
-    if (title) {
-      titlesCount += 1;
-    }
-
-    return { ...entry, title, titlesAbove: titlesCount };
   });
 
   const findRow = (part: unknown) =>
