@@ -19,7 +19,7 @@ Every part of a compound component with a look of its own takes its own required
 - **Another kit component as a part.** The part takes the theme type of that component. When one theme fits the part, export it under the name of yours: `SelectListTheme` for `Select.List`. When the consumer picks among the themes of a public component, they import them from it: `InputLightTheme` for `Suggest.Input`.
 - **Parts with the same look** still have a theme each: `SelectEmptyTheme` and `SelectErrorTheme`. The consumer can then change one part and leave the other.
 
-The theme of the root is `<Component>PrimaryTheme`. The theme of a part is `<Component><Part>Theme`, with the type `<Component><Part>ThemeType`, in `components/<Part>/<Part>.themes.ts`. The package exports both.
+The theme of the root is `<Component>PrimaryTheme`; released names such as `AccordionTheme` stay. The theme of a part is `<Component><Part>Theme`, with the type `<Component><Part>ThemeType`, in `components/<Part>/<Part>.themes.ts`. The package exports both.
 
 `Tabs` and `ContextMenu` are released with one theme for all parts. They keep it, and their new parts read the variables from it.
 

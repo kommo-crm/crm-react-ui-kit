@@ -213,6 +213,24 @@ export const SavingPicker = ({
 };
 
 /**
+ * Renders the calendar directly in the root, without a popup.
+ */
+export const InlinePicker = ({
+  appearance,
+}: Pick<PlaygroundProps, 'appearance'>) => (
+  <ComponentPlayground appearance={appearance} props={{}}>
+    {() => (
+      <DatePicker defaultValue="2026-10-06">
+        <DatePicker.Calendar
+          theme={DatePickerCalendarTheme}
+          labels={englishLabels}
+        />
+      </DatePicker>
+    )}
+  </ComponentPlayground>
+);
+
+/**
  * Puts a picker with no room for the calendar on either side into a block that
  * clips it, into a scrollable block lower than the calendar, into a fixed layer
  * over a scrollable page, or onto the page itself.

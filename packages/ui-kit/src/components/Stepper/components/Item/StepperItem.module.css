@@ -68,7 +68,7 @@
 }
 
 .unvisited {
-  color: var(--crm-ui-kit-stepper-item-unvisited-label-color);
+  color: var(--crm-ui-kit-stepper-item-label-unvisited-color);
 }
 
 .button {

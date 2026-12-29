@@ -1,6 +1,6 @@
 type StepperItemThemeKey =
   | '--crm-ui-kit-stepper-item-label-color'
-  | '--crm-ui-kit-stepper-item-unvisited-label-color'
+  | '--crm-ui-kit-stepper-item-label-unvisited-color'
   | '--crm-ui-kit-stepper-item-indicator-color'
   | '--crm-ui-kit-stepper-item-indicator-background-color'
   | '--crm-ui-kit-stepper-item-check-color'
@@ -29,7 +29,7 @@ export type StepperItemThemeType = Record<StepperItemThemeKey, string>;
 export const StepperItemTheme: StepperItemThemeType = {
   '--crm-ui-kit-stepper-item-label-color':
     'var(--crm-ui-kit-palette-text-primary)',
-  '--crm-ui-kit-stepper-item-unvisited-label-color':
+  '--crm-ui-kit-stepper-item-label-unvisited-color':
     'var(--crm-ui-kit-palette-text-secondary-light)',
   '--crm-ui-kit-stepper-item-indicator-color':
     'var(--crm-ui-kit-palette-text-primary)',

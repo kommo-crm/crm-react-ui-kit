@@ -11,6 +11,7 @@ import {
   ContentPicker,
   CrampedPicker,
   DatePickerPlayground,
+  InlinePicker,
   FormPicker,
   LayeredPicker,
   SavingPicker,
@@ -766,6 +767,18 @@ test.describe('DatePicker', () => {
     }
   });
 
+  test('the calendar has the font of its theme outside a popup', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(<InlinePicker appearance={appearance} />);
+    const calendar = page.getByRole('group');
+
+    await expect(calendar).toHaveCSS('font-family', /PT Sans.*Arial/);
+    await expect(calendar).toHaveCSS('font-weight', '400');
+  });
+
   test('places the popup below, above or below with scrolling', async ({
     mount,
     page,
@@ -910,7 +923,10 @@ test.describe('DatePicker', () => {
     /**
      * The middle of the line, whose height the trigger takes from the browser.
      */
-    expect(iconY).toBeCloseTo(((await icon.boundingBox())!.height - 11) / 2, 0);
+    const { height: lineHeight } = (await icon.boundingBox())!;
+
+    expect(lineHeight).toBeGreaterThan(11);
+    expect(iconY).toBeCloseTo((lineHeight - 11) / 2, 0);
     expect(await offsetIn(field, field)).toEqual([0, 0, 239, 35]);
     expect(await offsetIn(value, field)).toEqual([29, 8, 200, 20]);
     expect(
