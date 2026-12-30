@@ -1,2 +1,3 @@
-export { Arrow } from './Arrow';
+export { Arrow } from './TooltipArrow';
+export { TooltipArrowTheme, type TooltipArrowThemeType } from './Arrow.themes';
 export { type TooltipArrowProps } from './Arrow.props';

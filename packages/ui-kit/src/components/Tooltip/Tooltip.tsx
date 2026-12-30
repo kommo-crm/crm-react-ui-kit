@@ -4,10 +4,7 @@ import {
   Root as RadixTooltipRoot,
 } from '@radix-ui/react-tooltip';
 
-import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
-
 import { type TooltipRootProps } from './Tooltip.props';
-import { type TooltipThemeType } from './Tooltip.themes';
 import { DISPLAY_NAME, TooltipRootProvider } from './Tooltip.context';
 
 import { Trigger } from './components/Trigger';
@@ -19,24 +16,32 @@ const TooltipRoot = (props: TooltipRootProps) => {
   const {
     children,
     isOpen,
-    isDefaultOpen,
+    isDefaultOpen = false,
     onOpenChange,
     isDisabled = false,
-    theme,
-    ...rest
   } = props;
 
-  const [innerOpen, setInnerOpen] = useState(isDefaultOpen ?? false);
+  const isControlled = isOpen !== undefined;
 
-  const themeClassName = useThemeClassName<TooltipThemeType>(theme);
+  const [innerOpen, setInnerOpen] = useState(isDefaultOpen && !isDisabled);
 
   const open = isOpen ?? (!isDisabled && innerOpen);
 
+  /**
+   * Without the reset the tooltip would open by itself once `isDisabled` is
+   * removed.
+   */
   useEffect(() => {
-    if (isDisabled) {
-      setInnerOpen(false);
+    if (!isDisabled || !innerOpen) {
+      return;
     }
-  }, [isDisabled]);
+
+    setInnerOpen(false);
+
+    if (!isControlled) {
+      onOpenChange?.(false);
+    }
+  }, [isDisabled, innerOpen, isControlled, onOpenChange]);
 
   const handleOpenChange = useCallback(
     (next: boolean) => {
@@ -44,13 +49,13 @@ const TooltipRoot = (props: TooltipRootProps) => {
         return;
       }
 
-      if (isOpen === undefined) {
+      if (!isControlled) {
         setInnerOpen(next);
       }
 
       onOpenChange?.(next);
     },
-    [isDisabled, isOpen, onOpenChange]
+    [isDisabled, isControlled, onOpenChange]
   );
 
   const isContentPointerDownRef = useRef(false);
@@ -61,14 +66,13 @@ const TooltipRoot = (props: TooltipRootProps) => {
      */
     <RadixTooltipProvider delayDuration={0}>
       <TooltipRootProvider
-        themeClassName={themeClassName}
         isOpen={open}
         isDisabled={isDisabled}
-        isControlled={isOpen !== undefined}
+        isControlled={isControlled}
         onOpenChange={handleOpenChange}
         isContentPointerDownRef={isContentPointerDownRef}
       >
-        <RadixTooltipRoot {...rest} open={open} onOpenChange={handleOpenChange}>
+        <RadixTooltipRoot open={open} onOpenChange={handleOpenChange}>
           {children}
         </RadixTooltipRoot>
       </TooltipRootProvider>

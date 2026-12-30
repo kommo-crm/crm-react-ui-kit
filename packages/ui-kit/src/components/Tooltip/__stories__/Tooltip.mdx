@@ -1,6 +1,7 @@
-import { Title, Meta, Canvas, Controls } from '@storybook/blocks';
+import { ArgTypes, Title, Meta, Canvas, Controls } from '@storybook/blocks';
 import { CodeBlock } from '@storybook-utils/components';
 import * as TooltipStories from './Tooltip.stories';
+import { Tooltip } from '..';
 import { i18n } from '@i18n';
 import ReactMarkdown from 'react-markdown';
 
@@ -16,4 +17,22 @@ import ReactMarkdown from 'react-markdown';
 
 <ReactMarkdown>{'## ' + i18n.t('Props')}</ReactMarkdown>
 
-<Controls />
+### Tooltip.Root
+
+<Controls exclude={['side']} />
+
+### Tooltip.Trigger
+
+<ArgTypes of={Tooltip.Trigger} />
+
+### Tooltip.Portal
+
+<ArgTypes of={Tooltip.Portal} />
+
+### Tooltip.Content
+
+<ArgTypes of={Tooltip.Content} />
+
+### Tooltip.Arrow
+
+<ArgTypes of={Tooltip.Arrow} />

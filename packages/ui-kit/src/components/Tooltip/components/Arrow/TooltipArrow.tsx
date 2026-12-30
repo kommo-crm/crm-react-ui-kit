@@ -3,16 +3,19 @@ import { Arrow as RadixTooltipArrow } from '@radix-ui/react-tooltip';
 import cx from 'classnames';
 
 import { Arrow as ArrowPrimitive } from '@ui-kit/components/Arrow';
+import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 
 import type { TooltipArrowProps } from './Arrow.props';
 
-import s from './Arrow.module.css';
+import s from './TooltipArrow.module.css';
 
 const DISPLAY_NAME = 'Tooltip.Arrow';
 
 export const Arrow = forwardRef<SVGSVGElement, TooltipArrowProps>(
   (props, ref) => {
-    const { className, borderClassName, ...rest } = props;
+    const { theme, className, borderClassName, ...rest } = props;
+
+    const themeClassName = useThemeClassName(theme);
 
     return (
       <ArrowPrimitive
@@ -20,8 +23,8 @@ export const Arrow = forwardRef<SVGSVGElement, TooltipArrowProps>(
         as={RadixTooltipArrow}
         width={12}
         height={5}
-        className={cx(s.arrow, className)}
-        borderClassName={cx(s.arrow_border, borderClassName)}
+        className={cx(s.arrow, themeClassName, className)}
+        borderClassName={cx(s.arrow_border, themeClassName, borderClassName)}
         {...rest}
       />
     );

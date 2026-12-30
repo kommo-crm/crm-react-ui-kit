@@ -1,48 +1,34 @@
-import type { ComponentPropsWithoutRef, MutableRefObject } from 'react';
-import type { Root as RadixTooltipRoot } from '@radix-ui/react-tooltip';
+import type { MutableRefObject, ReactNode } from 'react';
 
-import type { TooltipThemeType } from './Tooltip.themes';
-
-type RadixRootProps = ComponentPropsWithoutRef<typeof RadixTooltipRoot>;
-
-export type TooltipRootProps = Omit<
-  RadixRootProps,
-  | 'open'
-  | 'defaultOpen'
-  | 'onOpenChange'
-  | 'delayDuration'
-  | 'disableHoverableContent'
-> & {
+export interface TooltipRootProps {
   /**
-   * Called when the open state changes.
+   * `Tooltip.Trigger` and `Tooltip.Portal`.
    */
-  onOpenChange?: RadixRootProps['onOpenChange'];
+  children?: ReactNode;
   /**
-   * Controlled open state. The tooltip is controlled when it is not `undefined`.
+   * Controlled open state.
    */
-  isOpen?: RadixRootProps['open'];
+  isOpen?: boolean;
   /**
    * Initial open state in uncontrolled mode.
+   *
+   * @default false
    */
-  isDefaultOpen?: RadixRootProps['defaultOpen'];
+  isDefaultOpen?: boolean;
   /**
-   * Ignores open requests from interaction and closes an open uncontrolled
-   * tooltip. Does not block a controlled `isOpen`.
+   * Called when the tooltip opens or closes, also when `isDisabled` closes it.
+   */
+  onOpenChange?: (isOpen: boolean) => void;
+  /**
+   * Keeps the tooltip closed and closes an open one. Does not block
+   * a controlled `isOpen`.
    *
    * @default false
    */
   isDisabled?: boolean;
-  /**
-   * Object with CSS theme properties.
-   */
-  theme: TooltipThemeType;
-};
+}
 
 export type TooltipRootContextProps = {
-  /**
-   * Class name holding the CSS custom properties of the theme.
-   */
-  themeClassName: string;
   /**
    * Current open state of the tooltip.
    */
@@ -58,7 +44,7 @@ export type TooltipRootContextProps = {
   /**
    * Requests the tooltip to open or close.
    */
-  onOpenChange: NonNullable<RadixRootProps['onOpenChange']>;
+  onOpenChange: (isOpen: boolean) => void;
   /**
    * Set while a pointer is pressed on the content, so the trigger losing focus
    * to it does not close the tooltip.

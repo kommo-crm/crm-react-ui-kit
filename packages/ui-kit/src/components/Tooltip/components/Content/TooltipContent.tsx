@@ -2,20 +2,30 @@ import React, { forwardRef, useEffect } from 'react';
 import { Content as RadixTooltipContent } from '@radix-ui/react-tooltip';
 import cx from 'classnames';
 
+import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
+
 import { useTooltipRootContext } from '../../Tooltip.context';
 
 import type { TooltipContentProps } from './Content.props';
 
-import s from './Content.module.css';
+import s from './TooltipContent.module.css';
 
 const DISPLAY_NAME = 'Tooltip.Content';
 
 export const Content = forwardRef<HTMLDivElement, TooltipContentProps>(
   (props, ref) => {
-    const { children, className, onPointerDownCapture, ...rest } = props;
+    const {
+      theme,
+      side = 'top',
+      children,
+      className,
+      onPointerDownCapture,
+      ...rest
+    } = props;
 
-    const { themeClassName, isContentPointerDownRef } =
-      useTooltipRootContext(DISPLAY_NAME);
+    const themeClassName = useThemeClassName(theme);
+
+    const { isContentPointerDownRef } = useTooltipRootContext(DISPLAY_NAME);
 
     useEffect(
       () => () => {
@@ -28,7 +38,7 @@ export const Content = forwardRef<HTMLDivElement, TooltipContentProps>(
       <RadixTooltipContent
         {...rest}
         ref={ref}
-        side="top"
+        side={side}
         align="center"
         sideOffset={2}
         avoidCollisions

@@ -1,17 +1,14 @@
-import type { ComponentPropsWithoutRef } from 'react';
-import type { Portal as RadixTooltipPortal } from '@radix-ui/react-tooltip';
+import type { ReactNode } from 'react';
 
-type RadixPortalProps = ComponentPropsWithoutRef<typeof RadixTooltipPortal>;
-
-export type TooltipPortalProps = Omit<RadixPortalProps, 'forceMount'> & {
+export interface TooltipPortalProps {
   /**
    * `Tooltip.Content`.
    */
-  children?: RadixPortalProps['children'];
+  children?: ReactNode;
   /**
-   * DOM node the content is mounted into.
+   * Element the tooltip is mounted into.
    *
    * @default document.body
    */
-  container?: RadixPortalProps['container'];
-};
+  container?: HTMLElement | null;
+}
