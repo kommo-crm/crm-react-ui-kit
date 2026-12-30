@@ -173,6 +173,13 @@ export const CALLOUT_CONTENT = {
     </Text>
   ),
   plainText: 'Short text',
+  largeText: (
+    <div style={{ fontSize: 24 }}>
+      Short
+      <br />
+      text
+    </div>
+  ),
   longSpanish: (
     <Text theme={TextPrimaryTheme} size="l">
       Las conversaciones de este canal ahora llegan a la bandeja de entrada
@@ -184,7 +191,10 @@ export const CALLOUT_CONTENT = {
 
 export type CalloutContentName = keyof typeof CALLOUT_CONTENT;
 
-export type CalloutCaseTestProps = Pick<CalloutProps, 'isIconAvailable'> & {
+export type CalloutCaseTestProps = Pick<
+  CalloutProps,
+  'isIconAvailable' | 'style'
+> & {
   /**
    * Name of the theme: a theme holds a component, which `mount` cannot pass.
    */

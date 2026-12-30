@@ -503,6 +503,49 @@ test.describe('Callout Measurements', () => {
     });
   }
 
+  test('plain text takes the font size and the line height of the root', async ({
+    mount,
+    appearance,
+  }) => {
+    const component = await mount(
+      <CalloutCasePlaygroundItem
+        appearance={appearance}
+        props={{
+          themeName: 'CalloutInfoTheme',
+          content: 'plainText',
+          style: { fontSize: 13, lineHeight: '18px' },
+        }}
+      />
+    );
+    const content = component.getByTestId('callout').locator(':scope > div');
+
+    await expect(content).toHaveCSS('font-size', '13px');
+    await expect(content).toHaveCSS('line-height', '18px');
+  });
+
+  test('lines of a large text do not overlap', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    const component = await withFonts(
+      page,
+      mount(
+        <CalloutCasePlaygroundItem
+          appearance={appearance}
+          props={{ themeName: 'CalloutInfoTheme', content: 'largeText' }}
+        />
+      )
+    );
+    const content = component.getByTestId('callout').locator(':scope > div');
+    const { height } = (await content.boundingBox())!;
+
+    /**
+     * Two lines of 24px.
+     */
+    expect(height).toBeGreaterThanOrEqual(48);
+  });
+
   test('close icon size and horizontal position', async ({
     mount,
     page,

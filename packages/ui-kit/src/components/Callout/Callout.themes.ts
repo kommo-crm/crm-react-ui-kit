@@ -46,7 +46,11 @@ const CalloutBaseValues: Omit<
     'var(--crm-ui-kit-border-radius-default)',
   '--crm-ui-kit-callout-font': '"PT Sans", Arial, sans-serif',
   '--crm-ui-kit-callout-font-size': 'var(--crm-ui-kit-base-font-size)',
-  '--crm-ui-kit-callout-line-height': '20px',
+  /**
+   * 20px for the text of 15px. In pixels the lines of a larger text would
+   * overlap.
+   */
+  '--crm-ui-kit-callout-line-height': '1.3334',
   '--crm-ui-kit-callout-icon-color': 'var(--crm-ui-kit-palette-text-primary)',
   '--crm-ui-kit-callout-close-icon-color': CLOSE_ICON_DEFAULT_COLOR,
 };
