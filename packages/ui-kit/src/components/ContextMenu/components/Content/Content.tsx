@@ -9,7 +9,7 @@ import cx from 'classnames';
 
 import { useSpring, animated, easings } from '@react-spring/web';
 
-import { usePageLayer } from '@ui-kit/hooks/usePageLayer';
+import { usePageLayer } from '@kommo-crm/page-layers/react';
 
 import { mergeRefs } from '@ui-kit/lib/utils';
 

@@ -54,6 +54,14 @@ export const addSibling = (options: SiblingOptions): SiblingHandle => {
 };
 
 /**
+ * Tells whether a connected component is opened from the same place. The one
+ * that is about to replace it can appear without an animation.
+ */
+export const hasSiblings = (opener: Element | null): boolean => {
+  return getSiblings(findParent(opener)).length > 0;
+};
+
+/**
  * Has to be called before open. Calls `onReady` at once if no sibling holds
  * its place, otherwise when the place is free. Returns the function that
  * cancels the wait.

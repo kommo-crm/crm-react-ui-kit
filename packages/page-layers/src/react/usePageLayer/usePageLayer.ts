@@ -1,17 +1,18 @@
 import { useLayoutEffect, useRef } from 'react';
 
-import { addLayer } from '@kommo-crm/page-layers/LayerStack';
+import { addLayer } from '../../LayerStack/index.js';
 
-import { type UsePageLayerOptions } from './usePageLayer.types';
+import { type PageLayerOptions } from './usePageLayer.types.js';
 
 /**
- * Puts an opened popup into the layer stack of the page, so a modal below
+ * Puts an opened popup into the layer stack of the page, so a window below
  * doesn't react to the Escape and the clicks that belong to the popup and
  * doesn't take the focus from it.
  *
- * The popup keeps its own closing logic.
+ * The popup closes itself: a hook that also closes it is
+ * `useDismissableLayer`.
  */
-export const usePageLayer = (options: UsePageLayerOptions) => {
+export const usePageLayer = (options: PageLayerOptions): void => {
   const { ref, isOpen } = options;
 
   const registeredElementRef = useRef<HTMLElement | null>(null);

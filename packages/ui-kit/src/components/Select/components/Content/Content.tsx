@@ -10,9 +10,9 @@ import React, {
   useState,
 } from 'react';
 import cx from 'classnames';
+import { usePageLayer } from '@kommo-crm/page-layers/react';
 import { useOnOutsideClick } from '@kommo-crm/react-hooks';
 
-import { usePageLayer } from '@ui-kit/hooks/usePageLayer';
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
 import { isTouchableDevice } from '@ui-kit/lib/utils';

@@ -6,12 +6,12 @@ Several builds of the kit, several React roots and code without React may live o
 
 The package has four mechanisms. Each of them is turned on separately:
 
-| Mechanism                                                | Without React | With React               |
-| -------------------------------------------------------- | ------------- | ------------------------ |
-| Layers: Escape and an outside click go to the top one    | `/LayerStack` | `useDismissableLayer`    |
-| Lock of the page scroll                                  | `/ScrollLock` | `lockScroll()` in effect |
-| Focus trap                                               | no            | `useFocusScope`          |
-| Siblings: opening one component closes the other at once | `/Siblings`   | `useSiblingClose`        |
+| Mechanism                                                | Without React | With React                            |
+| -------------------------------------------------------- | ------------- | ------------------------------------- |
+| Layers: Escape and an outside click go to the top one    | `/LayerStack` | `useDismissableLayer`, `usePageLayer` |
+| Lock of the page scroll                                  | `/ScrollLock` | `lockScroll()` in effect              |
+| Focus trap                                               | no            | `useFocusScope`                       |
+| Siblings: opening one component closes the other at once | `/Siblings`   | `useSiblingClose`                     |
 
 The hooks are in `/react`.
 
@@ -45,7 +45,7 @@ import { addSibling } from '@kommo-crm/page-layers/Siblings';
 
 const sibling = addSibling({
   opener: button,
-  onSiblingOpen: closePopup,
+  onSiblingOpen: () => closePopup(),
 });
 
 const closePopup = () => {
@@ -72,6 +72,12 @@ A menu that opens on hover needs two more things. While the cursor is on its way
 sibling.setHeld(true);
 
 const cancelWait = waitForSiblings(otherButton, openOtherMenu);
+```
+
+The replaced component disappears at once, so the new one has to appear without an animation too. Ask before opening it whether there is anything to replace:
+
+```ts
+const isAnimated = !hasSiblings(button);
 ```
 
 ## Scroll lock
@@ -108,6 +114,14 @@ return createPortal(
 ```
 
 Keep the element mounted while its exit animation plays, and pass `isOpen: false` from the start of it. The layer below gets the keys and the focus at once. Without React call `layer.remove()` at the start of the animation.
+
+A popup that already handles Escape, an outside click and the focus by itself only has to take a place in the stack. Then what lies below doesn't react while the popup is open:
+
+```tsx
+import { usePageLayer } from '@kommo-crm/page-layers/react';
+
+usePageLayer({ ref: popupRef, isOpen });
+```
 
 ## Rules
 

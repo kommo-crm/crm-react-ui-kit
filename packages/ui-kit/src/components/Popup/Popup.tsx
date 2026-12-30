@@ -1,8 +1,9 @@
 import React, { type KeyboardEvent, forwardRef, useMemo, useRef } from 'react';
 import { flushSync } from 'react-dom';
 
+import { usePageLayer } from '@kommo-crm/page-layers/react';
+
 import { Portal } from '@ui-kit/components/Portal';
-import { usePageLayer } from '@ui-kit/hooks/usePageLayer';
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
 import { mergeRefs } from '@ui-kit/lib/utils';
 

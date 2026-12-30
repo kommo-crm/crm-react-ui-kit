@@ -148,6 +148,29 @@ describe('Siblings', () => {
     });
   });
 
+  describe('hasSiblings', () => {
+    it('should see a component opened from the same place by another copy', () => {
+      const place = openLayer();
+
+      expect(app.hasSiblings(createElement(place))).toBe(false);
+
+      const menu = open(kit, place);
+
+      expect(app.hasSiblings(createElement(place))).toBe(true);
+      expect(app.hasSiblings(createElement())).toBe(false);
+
+      menu.remove();
+
+      expect(app.hasSiblings(createElement(place))).toBe(false);
+    });
+
+    it('should count a component without the opener as opened from the page', () => {
+      open(kit);
+
+      expect(kit.hasSiblings(null)).toBe(true);
+    });
+  });
+
   describe('waitForSiblings', () => {
     it('should not wait for a sibling that does not hold its place', () => {
       open(kit);

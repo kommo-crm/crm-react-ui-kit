@@ -1,12 +1,11 @@
 import React, { StrictMode, useRef } from 'react';
 import { render, screen } from '@testing-library/react';
 
-import { addLayer, getLayers } from '@kommo-crm/page-layers/LayerStack';
+import { addLayer, getLayers } from '../../../LayerStack';
 
-import { usePageLayer } from '..';
-import { type UsePageLayerOptions } from '../usePageLayer.types';
+import { usePageLayer, type PageLayerOptions } from '..';
 
-interface PopupProps extends Omit<UsePageLayerOptions, 'ref'> {
+interface PopupProps extends Omit<PageLayerOptions, 'ref'> {
   elementKey?: string;
 }
 

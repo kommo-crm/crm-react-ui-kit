@@ -7,6 +7,7 @@ export {
   useFocusScope,
   type FocusScopeOptions,
 } from './useFocusScope/index.js';
+export { usePageLayer, type PageLayerOptions } from './usePageLayer/index.js';
 export {
   useSiblingClose,
   type SiblingCloseOptions,
