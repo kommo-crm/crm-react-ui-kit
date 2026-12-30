@@ -15,170 +15,13 @@ import postCssModules from 'eslint-plugin-postcss-modules';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import jest from 'eslint-plugin-jest';
 
+import customPlugin from './eslint/plugins/custom/index.mjs';
+
 /**
  * Severity of a rule that older code breaks: a warning until that code is fixed.
  * `yarn lint` runs ESLint with `--quiet`, so a warning does not fail it.
  */
 const WARN_UNTIL_FIXED = 'warn';
-
-/**
- * Tool directives and build annotations depend on their original comment syntax.
- * The `@uikit-v2` marker stays out of JSDoc, which is published in the prop docs.
- */
-const commentDirectives = [
-  /^(?:eslint(?:$|\s|-disable\b|-enable\b|-env\b)|(?:globals?|exported)\s)/,
-  /^@ts-(?:check|nocheck|expect-error|ignore)\b/,
-  /^(?:(?:istanbul|c8|v8)\s+ignore\b|prettier-ignore\b)/,
-  /^\/\s*<(?:reference|amd-module|amd-dependency)\b/,
-  /^[#@]\s*source(?:Mapping)?URL=/,
-  /^(?:[#@]__(?:PURE|NO_SIDE_EFFECTS)__|webpack[A-Z]\w*\s*:|@vite-ignore\b)/,
-  /^@(?:license|preserve)\b/,
-  /^@uikit-v2 Issue: #\d+\s*$/,
-];
-
-/**
- * Class and object methods, constructors, getters and setters.
- */
-const isMethod = (node) =>
-  node.parent.value === node &&
-  (node.parent.type === 'MethodDefinition' ||
-    node.parent.method ||
-    node.parent.kind === 'get' ||
-    node.parent.kind === 'set');
-
-/**
- * Implementation of a function that has overload signatures next to it.
- */
-const isOverloaded = (node) => {
-  const statement = node.parent.type.startsWith('Export') ? node.parent : node;
-  const siblings = statement.parent.body;
-
-  return (
-    node.type === 'FunctionDeclaration' &&
-    Array.isArray(siblings) &&
-    siblings.some((sibling) => {
-      const declaration = sibling.declaration ?? sibling;
-
-      return (
-        declaration.type === 'TSDeclareFunction' &&
-        declaration.id?.name === node.id?.name
-      );
-    })
-  );
-};
-
-/**
- * Attributes whose text a person sees or a screen reader reads.
- */
-const textAttributes = new Set([
-  'alt',
-  'aria-description',
-  'aria-label',
-  'aria-placeholder',
-  'aria-roledescription',
-  'aria-valuetext',
-  'placeholder',
-  'title',
-]);
-
-const hasWord = (text) => /\p{L}{2}/u.test(text);
-
-/**
- * Texts that an expression can give as its value. The condition of a ternary
- * is not one of them: `typeof children === 'string'` compares a string.
- */
-const getBuiltInTexts = (node) => {
-  switch (node?.type) {
-    case 'Literal':
-      return typeof node.value === 'string' && hasWord(node.value)
-        ? [node]
-        : [];
-    case 'TemplateLiteral':
-      return node.quasis.some((quasi) => hasWord(quasi.value.cooked))
-        ? [node]
-        : node.expressions.flatMap(getBuiltInTexts);
-    case 'BinaryExpression':
-      return node.operator === '+'
-        ? [...getBuiltInTexts(node.left), ...getBuiltInTexts(node.right)]
-        : [];
-    case 'TSAsExpression':
-    case 'TSSatisfiesExpression':
-    case 'JSXExpressionContainer':
-      return getBuiltInTexts(node.expression);
-    case 'ConditionalExpression':
-      return [
-        ...getBuiltInTexts(node.consequent),
-        ...getBuiltInTexts(node.alternate),
-      ];
-    case 'LogicalExpression':
-      return [...getBuiltInTexts(node.left), ...getBuiltInTexts(node.right)];
-    default:
-      return [];
-  }
-};
-
-const mentionsV2Marker = (comment) => comment.value.includes('@uikit-v2');
-
-/**
- * Text of a comment without its delimiters, line by line.
- */
-const getCommentLines = ([comment, ...rest]) => {
-  const lines =
-    comment.type === 'Line'
-      ? [comment, ...rest].map(({ value }) => value.replace(/^\s/, ''))
-      : comment.value.split('\n').map((line) => line.replace(/^\s*\*?\s?/, ''));
-
-  return lines
-    .join('\n')
-    .replace(/^\s*\n|\s+$/g, '')
-    .split('\n');
-};
-
-/**
- * Rewrites a comment that stands on its own lines. A comment next to code needs
- * a new place, and one next to the `@uikit-v2` marker can be a part of it, so
- * the author moves both.
- */
-const fixToJsdocBlock = (sourceCode, group) => {
-  const first = group[0];
-  const last = group.at(-1);
-  const firstLine = sourceCode.lines[first.loc.start.line - 1];
-  const before = firstLine.slice(0, first.loc.start.column).trim();
-  const after = sourceCode.lines[last.loc.end.line - 1]
-    .slice(last.loc.end.column)
-    .trim();
-  const isAlone = !before && !after;
-  const isJsxComment = before === '{' && after === '}';
-  const isNextToMarker = sourceCode
-    .getAllComments()
-    .some(
-      (comment) =>
-        mentionsV2Marker(comment) &&
-        comment.loc.end.line >= first.loc.start.line - 1 &&
-        comment.loc.start.line <= last.loc.end.line + 1
-    );
-  const lines = getCommentLines(group);
-  const text = lines.join('\n');
-
-  if (
-    (!isAlone && !isJsxComment) ||
-    isNextToMarker ||
-    !text ||
-    text.includes('*/')
-  ) {
-    return null;
-  }
-
-  const indent = firstLine.match(/^\s*/)[0];
-  const block = [
-    '/**',
-    ...lines.map((line) => `${indent} * ${line}`.trimEnd()),
-    `${indent} */`,
-  ].join('\n');
-
-  return (fixer) =>
-    fixer.replaceTextRange([first.range[0], last.range[1]], block);
-};
 
 /**
  * @type {import{"eslint"}.Linter.FlatConfig[]}
@@ -198,6 +41,7 @@ export default tseslint.config(
       'import': importPlugin,
       'react-hooks': hooksPlugin,
       'postcss-modules': postCssModules,
+      'custom': customPlugin,
     },
   },
   {
@@ -816,73 +660,12 @@ export default tseslint.config(
   },
   {
     files: ['packages/ui-kit/src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
-    plugins: {
-      'ui-kit': {
-        rules: {
-          'arrow-functions': {
-            meta: {
-              type: 'suggestion',
-              schema: [],
-              messages: { useArrow: 'Use an arrow function.' },
-            },
-            create: (context) => ({
-              'FunctionDeclaration, FunctionExpression': (node) => {
-                if (node.generator || isMethod(node) || isOverloaded(node)) {
-                  return;
-                }
-
-                context.report({ node, messageId: 'useArrow' });
-              },
-            }),
-          },
-          'no-built-in-text': {
-            meta: {
-              type: 'problem',
-              schema: [],
-              messages: {
-                takeFromConsumer:
-                  'The kit has no translations: take this text from the consumer, usually through `labels`.',
-              },
-            },
-            create: (context) => {
-              const report = (value) => {
-                for (const node of getBuiltInTexts(value)) {
-                  context.report({ node, messageId: 'takeFromConsumer' });
-                }
-              };
-
-              return {
-                'JSXAttribute': (node) => {
-                  if (textAttributes.has(node.name.name)) {
-                    report(node.value);
-                  }
-                },
-                'ObjectPattern > Property > AssignmentPattern': (node) => {
-                  const { key, computed } = node.parent;
-
-                  if (!computed && textAttributes.has(key.value ?? key.name)) {
-                    report(node.right);
-                  }
-                },
-                'JSXText': (node) => {
-                  if (hasWord(node.value)) {
-                    context.report({ node, messageId: 'takeFromConsumer' });
-                  }
-                },
-                ':matches(JSXElement[openingElement.name.name!="style"], JSXFragment) > JSXExpressionContainer':
-                  report,
-              };
-            },
-          },
-        },
-      },
-    },
-    rules: { 'ui-kit/arrow-functions': 'error' },
+    rules: { 'custom/arrow-functions': 'error' },
   },
   {
     files: ['packages/ui-kit/src/**/*.tsx'],
     ignores: ['**/__tests__/**', '**/__stories__/**', '**/src/tests/**'],
-    rules: { 'ui-kit/no-built-in-text': 'error' },
+    rules: { 'custom/no-built-in-text': 'error' },
   },
   {
     files: ['packages/ui-kit/src/components/**/*.props.ts'],
@@ -898,99 +681,8 @@ export default tseslint.config(
   },
   {
     files: ['**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}'],
-    plugins: {
-      'ui-kit-comments': {
-        rules: {
-          'jsdoc-block': {
-            meta: {
-              type: 'layout',
-              fixable: 'code',
-              schema: [],
-              messages: {
-                useBlock: 'Use a multi-line JSDoc comment.',
-                markerFormat:
-                  'Write the marker as `// @uikit-v2 Issue: #N`: JSDoc is published in the prop docs.',
-              },
-            },
-            create: (context) => ({
-              Program: () => {
-                const groups = [];
-
-                for (const comment of context.sourceCode.getAllComments()) {
-                  if (comment.type !== 'Line' && comment.type !== 'Block') {
-                    continue;
-                  }
-
-                  if (
-                    comment.type === 'Block' &&
-                    /^\s*\*\s*@uikit-v2\b/m.test(comment.value)
-                  ) {
-                    context.report({
-                      loc: comment.loc,
-                      messageId: 'markerFormat',
-                    });
-                    continue;
-                  }
-
-                  if (
-                    comment.type === 'Block' &&
-                    comment.value.startsWith('*') &&
-                    comment.loc.start.line !== comment.loc.end.line
-                  ) {
-                    continue;
-                  }
-
-                  const value = comment.value.trimStart();
-
-                  if (
-                    (comment.type === 'Block' &&
-                      comment.value.startsWith('!')) ||
-                    commentDirectives.some((directive) => directive.test(value))
-                  ) {
-                    continue;
-                  }
-
-                  if (/^@uikit-v2\b/.test(value)) {
-                    context.report({
-                      loc: comment.loc,
-                      messageId: 'markerFormat',
-                    });
-                    continue;
-                  }
-
-                  const group = groups.at(-1);
-                  const previous = group?.at(-1);
-
-                  if (
-                    previous?.type === 'Line' &&
-                    comment.type === 'Line' &&
-                    previous.loc.start.line === comment.loc.start.line - 1 &&
-                    previous.loc.start.column === comment.loc.start.column
-                  ) {
-                    group.push(comment);
-                  } else {
-                    groups.push([comment]);
-                  }
-                }
-
-                for (const group of groups) {
-                  context.report({
-                    loc: {
-                      start: group[0].loc.start,
-                      end: group.at(-1).loc.end,
-                    },
-                    messageId: 'useBlock',
-                    fix: fixToJsdocBlock(context.sourceCode, group),
-                  });
-                }
-              },
-            }),
-          },
-        },
-      },
-    },
     rules: {
-      'ui-kit-comments/jsdoc-block': 'error',
+      'custom/jsdoc-block': 'error',
       'jsdoc/multiline-blocks': [
         'error',
         { noSingleLineBlocks: true, singleLineTags: [] },
