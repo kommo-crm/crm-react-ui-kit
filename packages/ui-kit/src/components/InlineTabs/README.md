@@ -272,35 +272,43 @@ The theme object must be a stable reference (a module-level constant or a `useMe
 
 ### Tokens
 
-| Token                                                                | Applies to                                                           |
-| -------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `--crm-ui-kit-inline-tabs-list-background-color`                     | List                                                                 |
-| `--crm-ui-kit-inline-tabs-list-height`                               | List                                                                 |
-| `--crm-ui-kit-inline-tabs-list-slider-height`                        | Slider                                                               |
-| `--crm-ui-kit-inline-tabs-list-slider-background-color`              | Slider                                                               |
-| `--crm-ui-kit-inline-tabs-tab-color`                                 | Tab in the panel and in the menu                                     |
-| `--crm-ui-kit-inline-tabs-tab-hover-color`                           | Tab under the pointer, menu item under the pointer or with the focus |
-| `--crm-ui-kit-inline-tabs-tab-selected-color`                        | Selected tab in the panel                                            |
-| `--crm-ui-kit-inline-tabs-tab-padding`                               | Tab in the panel                                                     |
-| `--crm-ui-kit-inline-tabs-tab-font-size`                             | Tab in the panel                                                     |
-| `--crm-ui-kit-inline-tabs-tab-font-weight`                           | Tab in the panel and in the menu                                     |
-| `--crm-ui-kit-inline-tabs-tab-line-height`                           | Tab in the panel                                                     |
-| `--crm-ui-kit-inline-tabs-tab-counter-spacing`                       | Distance before the badge of a tab                                   |
-| `--crm-ui-kit-inline-tabs-tab-menu-padding`                          | Tab in the menu                                                      |
-| `--crm-ui-kit-inline-tabs-tab-menu-selected-color`                   | Selected tab in the menu                                             |
-| `--crm-ui-kit-inline-tabs-tab-label-max-width`                       | Width of the label reserved in the layout                            |
-| `--crm-ui-kit-inline-tabs-tab-menu-icon-size`                        | `TabMenuIcon`                                                        |
-| `--crm-ui-kit-inline-tabs-tab-menu-icon-spacing`                     | Distance after `TabMenuIcon`                                         |
-| `--crm-ui-kit-inline-tabs-overflow-button-color`                     | Icon of the button                                                   |
-| `--crm-ui-kit-inline-tabs-overflow-button-hover-color`               | Button under the pointer                                             |
-| `--crm-ui-kit-inline-tabs-overflow-button-selected-color`            | Button while a hidden tab is selected and the menu is closed         |
-| `--crm-ui-kit-inline-tabs-overflow-button-min-width`                 | Button                                                               |
-| `--crm-ui-kit-inline-tabs-overflow-button-padding`                   | Button                                                               |
-| `--crm-ui-kit-inline-tabs-overflow-button-counter-spacing`           | Distance before the badge of the button                              |
-| `--crm-ui-kit-inline-tabs-overflow-button-menu-background-color`     | Menu and its items                                                   |
-| `--crm-ui-kit-inline-tabs-overflow-button-menu-max-width`            | Menu                                                                 |
-| `--crm-ui-kit-inline-tabs-overflow-button-menu-item-height`          | Menu item                                                            |
-| `--crm-ui-kit-inline-tabs-overflow-button-menu-item-separator-color` | Line between the menu items                                          |
+| Token                                                                   | Applies to                                                           |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `--crm-ui-kit-inline-tabs-list-background-color`                        | List                                                                 |
+| `--crm-ui-kit-inline-tabs-list-height`                                  | List                                                                 |
+| `--crm-ui-kit-inline-tabs-list-slider-height`                           | Slider                                                               |
+| `--crm-ui-kit-inline-tabs-list-slider-background-color`                 | Slider                                                               |
+| `--crm-ui-kit-inline-tabs-tab-color`                                    | Tab in the panel and in the menu                                     |
+| `--crm-ui-kit-inline-tabs-tab-hover-color`                              | Tab under the pointer, menu item under the pointer or with the focus |
+| `--crm-ui-kit-inline-tabs-tab-selected-color`                           | Selected tab in the panel                                            |
+| `--crm-ui-kit-inline-tabs-tab-focus-visible-outline-color`              | Frame of a tab with the keyboard focus                               |
+| `--crm-ui-kit-inline-tabs-tab-focus-visible-outline-width`              | Frame of a tab with the keyboard focus                               |
+| `--crm-ui-kit-inline-tabs-tab-focus-visible-outline-style`              | Frame of a tab with the keyboard focus                               |
+| `--crm-ui-kit-inline-tabs-tab-focus-visible-outline-offset`             | Frame of a tab with the keyboard focus                               |
+| `--crm-ui-kit-inline-tabs-tab-padding`                                  | Tab in the panel                                                     |
+| `--crm-ui-kit-inline-tabs-tab-font-size`                                | Tab in the panel                                                     |
+| `--crm-ui-kit-inline-tabs-tab-font-weight`                              | Tab in the panel and in the menu                                     |
+| `--crm-ui-kit-inline-tabs-tab-line-height`                              | Tab in the panel                                                     |
+| `--crm-ui-kit-inline-tabs-tab-counter-spacing`                          | Distance before the badge of a tab                                   |
+| `--crm-ui-kit-inline-tabs-tab-menu-padding`                             | Tab in the menu                                                      |
+| `--crm-ui-kit-inline-tabs-tab-menu-selected-color`                      | Selected tab in the menu                                             |
+| `--crm-ui-kit-inline-tabs-tab-label-max-width`                          | Width of the label reserved in the layout                            |
+| `--crm-ui-kit-inline-tabs-tab-menu-icon-size`                           | `TabMenuIcon`                                                        |
+| `--crm-ui-kit-inline-tabs-tab-menu-icon-spacing`                        | Distance after `TabMenuIcon`                                         |
+| `--crm-ui-kit-inline-tabs-overflow-button-color`                        | Icon of the button                                                   |
+| `--crm-ui-kit-inline-tabs-overflow-button-hover-color`                  | Button under the pointer                                             |
+| `--crm-ui-kit-inline-tabs-overflow-button-selected-color`               | Button while a hidden tab is selected and the menu is closed         |
+| `--crm-ui-kit-inline-tabs-overflow-button-focus-visible-outline-color`  | Frame of the button with the keyboard focus                          |
+| `--crm-ui-kit-inline-tabs-overflow-button-focus-visible-outline-width`  | Frame of the button with the keyboard focus                          |
+| `--crm-ui-kit-inline-tabs-overflow-button-focus-visible-outline-style`  | Frame of the button with the keyboard focus                          |
+| `--crm-ui-kit-inline-tabs-overflow-button-focus-visible-outline-offset` | Frame of the button with the keyboard focus                          |
+| `--crm-ui-kit-inline-tabs-overflow-button-min-width`                    | Button                                                               |
+| `--crm-ui-kit-inline-tabs-overflow-button-padding`                      | Button                                                               |
+| `--crm-ui-kit-inline-tabs-overflow-button-counter-spacing`              | Distance before the badge of the button                              |
+| `--crm-ui-kit-inline-tabs-overflow-button-menu-background-color`        | Menu and its items                                                   |
+| `--crm-ui-kit-inline-tabs-overflow-button-menu-max-width`               | Menu                                                                 |
+| `--crm-ui-kit-inline-tabs-overflow-button-menu-item-height`             | Menu item                                                            |
+| `--crm-ui-kit-inline-tabs-overflow-button-menu-item-separator-color`    | Line between the menu items                                          |
 
 ## Keyboard Navigation
 
@@ -324,7 +332,7 @@ The theme object must be a stable reference (a module-level constant or a `useMe
 - **The children of a tab are rendered three times.** The panel grows the tabs by CSS and gives a hidden tab no size, so their natural widths come from invisible copies, and the menu is in a portal. One element cannot be in several places, hence the limits on the children of a tab
 - **The colors of a tab are on the element around the one with `className`.** The inner element inherits them, so a single class on `InlineTabs.Tab` overrides the color in every state, in the panel and in the menu
 - **A missing overflow button is an error even while all tabs fit.** Otherwise the mistake would show only on a narrow screen
-- **The browser draws the focus ring.** The list cuts it off at the top and at the bottom
+- **The focus frame is inside the tab and the overflow button.** The list clips everything that goes beyond it, so the `outline-offset` of the themes is negative
 
 ## Notes
 

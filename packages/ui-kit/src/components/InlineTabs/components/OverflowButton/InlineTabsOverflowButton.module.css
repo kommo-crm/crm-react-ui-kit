@@ -26,6 +26,21 @@
   color: var(--crm-ui-kit-inline-tabs-overflow-button-selected-color);
 }
 
+.overflowButton:focus-visible {
+  outline-color: var(
+    --crm-ui-kit-inline-tabs-overflow-button-focus-visible-outline-color
+  );
+  outline-width: var(
+    --crm-ui-kit-inline-tabs-overflow-button-focus-visible-outline-width
+  );
+  outline-style: var(
+    --crm-ui-kit-inline-tabs-overflow-button-focus-visible-outline-style
+  );
+  outline-offset: var(
+    --crm-ui-kit-inline-tabs-overflow-button-focus-visible-outline-offset
+  );
+}
+
 .icon {
   display: block;
   flex-shrink: 0;

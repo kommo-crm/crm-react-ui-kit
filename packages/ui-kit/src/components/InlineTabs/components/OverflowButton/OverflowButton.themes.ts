@@ -2,6 +2,10 @@ type InlineTabsOverflowButtonThemeKey =
   | '--crm-ui-kit-inline-tabs-overflow-button-color'
   | '--crm-ui-kit-inline-tabs-overflow-button-hover-color'
   | '--crm-ui-kit-inline-tabs-overflow-button-selected-color'
+  | '--crm-ui-kit-inline-tabs-overflow-button-focus-visible-outline-color'
+  | '--crm-ui-kit-inline-tabs-overflow-button-focus-visible-outline-width'
+  | '--crm-ui-kit-inline-tabs-overflow-button-focus-visible-outline-style'
+  | '--crm-ui-kit-inline-tabs-overflow-button-focus-visible-outline-offset'
   | '--crm-ui-kit-inline-tabs-overflow-button-min-width'
   | '--crm-ui-kit-inline-tabs-overflow-button-padding'
   | '--crm-ui-kit-inline-tabs-overflow-button-counter-spacing'
@@ -22,6 +26,14 @@ export const InlineTabsOverflowButtonPrimaryTheme: InlineTabsOverflowButtonTheme
       'var(--crm-ui-kit-palette-inline-tabs-primary-hover-color)',
     '--crm-ui-kit-inline-tabs-overflow-button-selected-color':
       'var(--crm-ui-kit-palette-inline-tabs-primary-selected-color)',
+    '--crm-ui-kit-inline-tabs-overflow-button-focus-visible-outline-color':
+      'var(--crm-ui-kit-palette-focus-visible-color)',
+    '--crm-ui-kit-inline-tabs-overflow-button-focus-visible-outline-width':
+      'var(--crm-ui-kit-palette-focus-visible-outline-width)',
+    '--crm-ui-kit-inline-tabs-overflow-button-focus-visible-outline-style':
+      'var(--crm-ui-kit-palette-focus-visible-outline-style)',
+    '--crm-ui-kit-inline-tabs-overflow-button-focus-visible-outline-offset':
+      'calc(-1 * var(--crm-ui-kit-palette-focus-visible-outline-width))',
     '--crm-ui-kit-inline-tabs-overflow-button-min-width': '32px',
     '--crm-ui-kit-inline-tabs-overflow-button-padding': '0 8px 8px',
     '--crm-ui-kit-inline-tabs-overflow-button-counter-spacing': '4px',
@@ -41,6 +53,14 @@ export const InlineTabsOverflowButtonSecondaryTheme: InlineTabsOverflowButtonThe
       'var(--crm-ui-kit-palette-inline-tabs-secondary-hover-color)',
     '--crm-ui-kit-inline-tabs-overflow-button-selected-color':
       'var(--crm-ui-kit-palette-inline-tabs-secondary-selected-color)',
+    '--crm-ui-kit-inline-tabs-overflow-button-focus-visible-outline-color':
+      'var(--crm-ui-kit-palette-focus-visible-color)',
+    '--crm-ui-kit-inline-tabs-overflow-button-focus-visible-outline-width':
+      'var(--crm-ui-kit-palette-focus-visible-outline-width)',
+    '--crm-ui-kit-inline-tabs-overflow-button-focus-visible-outline-style':
+      'var(--crm-ui-kit-palette-focus-visible-outline-style)',
+    '--crm-ui-kit-inline-tabs-overflow-button-focus-visible-outline-offset':
+      'calc(-1 * var(--crm-ui-kit-palette-focus-visible-outline-width))',
     '--crm-ui-kit-inline-tabs-overflow-button-min-width': '32px',
     '--crm-ui-kit-inline-tabs-overflow-button-padding': '0 8px 8px',
     '--crm-ui-kit-inline-tabs-overflow-button-counter-spacing': '4px',

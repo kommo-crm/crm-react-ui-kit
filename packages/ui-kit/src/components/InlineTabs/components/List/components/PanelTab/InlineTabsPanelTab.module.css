@@ -35,3 +35,12 @@
 .tab[data-state='active'] {
   color: var(--crm-ui-kit-inline-tabs-tab-selected-color);
 }
+
+.tab:focus-visible {
+  outline-color: var(--crm-ui-kit-inline-tabs-tab-focus-visible-outline-color);
+  outline-width: var(--crm-ui-kit-inline-tabs-tab-focus-visible-outline-width);
+  outline-style: var(--crm-ui-kit-inline-tabs-tab-focus-visible-outline-style);
+  outline-offset: var(
+    --crm-ui-kit-inline-tabs-tab-focus-visible-outline-offset
+  );
+}

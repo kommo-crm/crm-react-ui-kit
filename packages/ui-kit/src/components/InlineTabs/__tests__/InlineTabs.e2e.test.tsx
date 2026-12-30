@@ -144,6 +144,11 @@ const DARK_GRAY = 'rgb(98, 117, 125)';
 const OWN_COLOR = 'rgb(1, 2, 3)';
 
 /**
+ * Focus frame of the kit, the same in both themes and appearances.
+ */
+const FOCUS_OUTLINE = 'rgb(0, 87, 169) solid 2px';
+
+/**
  * Colors of the parts by the theme and the appearance.
  */
 const COLORS = {
@@ -357,8 +362,15 @@ test.describe('InlineTabs states', () => {
     expect(await getColor(getInner(getItem('Reports')))).toBe(OWN_COLOR);
   });
 
-  for (const target of ['tab', 'overflow button'] as const) {
-    test(`Keyboard focus on the ${target}`, async ({
+  for (const [theme, target] of [
+    ['Secondary', 'tab'],
+    ['Secondary', 'overflow button'],
+    ['Primary', 'tab'],
+    ['Primary', 'overflow button'],
+  ] as const) {
+    const suffix = theme === 'Primary' ? ' in the primary theme' : '';
+
+    test(`Keyboard focus on the ${target}${suffix}`, async ({
       mount,
       page,
       appearance,
@@ -370,7 +382,7 @@ test.describe('InlineTabs states', () => {
       await mount(
         <InlineTabsStatesPlaygroundItem
           appearance={appearance}
-          props={{ theme: 'Secondary', width: WIDTH.TWO, value: 'main' }}
+          props={{ theme, width: WIDTH.TWO, value: 'main' }}
         />
       );
 
@@ -387,7 +399,8 @@ test.describe('InlineTabs states', () => {
       const focused = target === 'tab' ? getTab('Main') : button;
 
       await expect(focused).toBeFocused();
-      await expect(focused).toHaveCSS('outline-style', 'auto');
+      await expect(focused).toHaveCSS('outline', FOCUS_OUTLINE);
+      await expect(focused).toHaveCSS('outline-offset', '-2px');
       await expectScreenshotClippedToContent();
     });
   }

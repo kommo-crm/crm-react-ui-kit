@@ -2,6 +2,10 @@ type InlineTabsTabThemeKey =
   | '--crm-ui-kit-inline-tabs-tab-color'
   | '--crm-ui-kit-inline-tabs-tab-hover-color'
   | '--crm-ui-kit-inline-tabs-tab-selected-color'
+  | '--crm-ui-kit-inline-tabs-tab-focus-visible-outline-color'
+  | '--crm-ui-kit-inline-tabs-tab-focus-visible-outline-width'
+  | '--crm-ui-kit-inline-tabs-tab-focus-visible-outline-style'
+  | '--crm-ui-kit-inline-tabs-tab-focus-visible-outline-offset'
   | '--crm-ui-kit-inline-tabs-tab-padding'
   | '--crm-ui-kit-inline-tabs-tab-font-size'
   | '--crm-ui-kit-inline-tabs-tab-font-weight'
@@ -21,6 +25,14 @@ export const InlineTabsTabPrimaryTheme: InlineTabsTabThemeType = {
     'var(--crm-ui-kit-palette-inline-tabs-primary-hover-color)',
   '--crm-ui-kit-inline-tabs-tab-selected-color':
     'var(--crm-ui-kit-palette-inline-tabs-primary-selected-color)',
+  '--crm-ui-kit-inline-tabs-tab-focus-visible-outline-color':
+    'var(--crm-ui-kit-palette-focus-visible-color)',
+  '--crm-ui-kit-inline-tabs-tab-focus-visible-outline-width':
+    'var(--crm-ui-kit-palette-focus-visible-outline-width)',
+  '--crm-ui-kit-inline-tabs-tab-focus-visible-outline-style':
+    'var(--crm-ui-kit-palette-focus-visible-outline-style)',
+  '--crm-ui-kit-inline-tabs-tab-focus-visible-outline-offset':
+    'calc(-1 * var(--crm-ui-kit-palette-focus-visible-outline-width))',
   '--crm-ui-kit-inline-tabs-tab-padding': '0 8px 8px',
   '--crm-ui-kit-inline-tabs-tab-font-size': 'var(--crm-ui-kit-base-font-size)',
   '--crm-ui-kit-inline-tabs-tab-font-weight': '700',
@@ -38,6 +50,14 @@ export const InlineTabsTabSecondaryTheme: InlineTabsTabThemeType = {
     'var(--crm-ui-kit-palette-inline-tabs-secondary-hover-color)',
   '--crm-ui-kit-inline-tabs-tab-selected-color':
     'var(--crm-ui-kit-palette-inline-tabs-secondary-selected-color)',
+  '--crm-ui-kit-inline-tabs-tab-focus-visible-outline-color':
+    'var(--crm-ui-kit-palette-focus-visible-color)',
+  '--crm-ui-kit-inline-tabs-tab-focus-visible-outline-width':
+    'var(--crm-ui-kit-palette-focus-visible-outline-width)',
+  '--crm-ui-kit-inline-tabs-tab-focus-visible-outline-style':
+    'var(--crm-ui-kit-palette-focus-visible-outline-style)',
+  '--crm-ui-kit-inline-tabs-tab-focus-visible-outline-offset':
+    'calc(-1 * var(--crm-ui-kit-palette-focus-visible-outline-width))',
   '--crm-ui-kit-inline-tabs-tab-padding': '0 8px 8px',
   '--crm-ui-kit-inline-tabs-tab-font-size': 'var(--crm-ui-kit-base-font-size)',
   '--crm-ui-kit-inline-tabs-tab-font-weight': '700',
