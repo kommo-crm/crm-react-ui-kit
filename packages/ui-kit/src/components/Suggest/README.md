@@ -356,7 +356,7 @@ const LowSuggestListTheme: SuggestListThemeType = {
 | `--crm-ui-kit-suggest-list-border-radius`    | `4px`                                          | Border radius                                  |
 | `--crm-ui-kit-suggest-list-background-color` | `var(--crm-ui-kit-palette-background-primary)` | Background                                     |
 | `--crm-ui-kit-suggest-list-box-shadow`       | `0 14px 24px 1px rgba(0, 0, 0, 0.1)`           | Shadow                                         |
-| `--crm-ui-kit-suggest-list-z-index`          | `1000`                                         | Layer of the panel                             |
+| `--crm-ui-kit-suggest-list-z-index`          | `1000`                                         | Layer of the panel, not lower than the window  |
 
 ### SuggestGroupTitleTheme
 

@@ -245,22 +245,22 @@ The focus line lies over the border of `Button`: with another border width or ra
 
 The type is `CheckboxesDropdownListThemeType`, the theme type of the kit `DropdownList`. The width and the largest height count the border of the same theme, so the panel with the border is as wide as `Button` and not higher than 300px.
 
-| Token                                | Default                                                 | What it sets                                              |
-| ------------------------------------ | ------------------------------------------------------- | --------------------------------------------------------- |
-| `--crm-ui-kit-list-top`              | `0px`                                                   | Shift from the top of the root                            |
-| `--crm-ui-kit-list-left`             | `0px`                                                   | Shift from the left of the root                           |
-| `--crm-ui-kit-list-width`            | `calc(100% - 2 * var(--crm-ui-kit-list-border-width))`  | Width without the border                                  |
-| `--crm-ui-kit-list-max-height`       | `calc(300px - 2 * var(--crm-ui-kit-list-border-width))` | Largest height without the border                         |
-| `--crm-ui-kit-list-padding-right`    | `0px`                                                   | Padding on the right                                      |
-| `--crm-ui-kit-list-margin-right`     | `0px`                                                   | Margin on the right                                       |
-| `--crm-ui-kit-list-border-width`     | `1px`                                                   | Border width                                              |
-| `--crm-ui-kit-list-border-style`     | `solid`                                                 | Border style                                              |
-| `--crm-ui-kit-list-border-color`     | `var(--crm-ui-kit-palette-border-default)`              | Border color                                              |
-| `--crm-ui-kit-list-border-radius`    | `var(--crm-ui-kit-border-radius-default)`               | Border radius                                             |
-| `--crm-ui-kit-list-background-color` | `var(--crm-ui-kit-palette-background-primary)`          | Background                                                |
-| `--crm-ui-kit-list-color`            | `var(--crm-ui-kit-palette-text-primary)`                | Text color of `Empty` and of own content outside the rows |
-| `--crm-ui-kit-list-outline`          | `none`                                                  | Outline                                                   |
-| `--crm-ui-kit-list-z-index`          | `1000`                                                  | Layer of the panel                                        |
+| Token                                | Default                                                 | What it sets                                               |
+| ------------------------------------ | ------------------------------------------------------- | ---------------------------------------------------------- |
+| `--crm-ui-kit-list-top`              | `0px`                                                   | Shift from the top of the root                             |
+| `--crm-ui-kit-list-left`             | `0px`                                                   | Shift from the left of the root                            |
+| `--crm-ui-kit-list-width`            | `calc(100% - 2 * var(--crm-ui-kit-list-border-width))`  | Width without the border                                   |
+| `--crm-ui-kit-list-max-height`       | `calc(300px - 2 * var(--crm-ui-kit-list-border-width))` | Largest height without the border                          |
+| `--crm-ui-kit-list-padding-right`    | `0px`                                                   | Padding on the right                                       |
+| `--crm-ui-kit-list-margin-right`     | `0px`                                                   | Margin on the right                                        |
+| `--crm-ui-kit-list-border-width`     | `1px`                                                   | Border width                                               |
+| `--crm-ui-kit-list-border-style`     | `solid`                                                 | Border style                                               |
+| `--crm-ui-kit-list-border-color`     | `var(--crm-ui-kit-palette-border-default)`              | Border color                                               |
+| `--crm-ui-kit-list-border-radius`    | `var(--crm-ui-kit-border-radius-default)`               | Border radius                                              |
+| `--crm-ui-kit-list-background-color` | `var(--crm-ui-kit-palette-background-primary)`          | Background                                                 |
+| `--crm-ui-kit-list-color`            | `var(--crm-ui-kit-palette-text-primary)`                | Text color of `Empty` and of own content outside the rows  |
+| `--crm-ui-kit-list-outline`          | `none`                                                  | Outline                                                    |
+| `--crm-ui-kit-list-z-index`          | `1000`                                                  | Layer of the panel, not lower than the layer of its button |
 
 ### CheckboxesDropdownItemTheme
 

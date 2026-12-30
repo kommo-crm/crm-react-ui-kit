@@ -9,6 +9,7 @@ import { mergeRefs } from '@ui-kit/lib/utils';
 
 import type { PopupProps } from './Popup.props';
 import { useOutsideClose } from './useOutsideClose';
+import { usePopupLayer } from './usePopupLayer';
 import { usePopupPosition } from './usePopupPosition';
 
 const Panel = forwardRef<
@@ -40,6 +41,8 @@ const Panel = forwardRef<
     () => mergeRefs<HTMLDivElement>(surface, refs.setFloating, ref),
     [refs.setFloating, ref]
   );
+
+  const raisedZIndex = usePopupLayer(anchor, surface);
 
   const markInsideClick = useOutsideClose(surface, anchor, () =>
     onRequestClose('outside')
@@ -96,7 +99,13 @@ const Panel = forwardRef<
       container={anchor.ownerDocument.body}
       ref={panelRef}
       data-side={actualSide}
-      style={{ ...style, position: strategy, left: x, top: y }}
+      style={{
+        ...style,
+        position: strategy,
+        left: x,
+        top: y,
+        zIndex: raisedZIndex ?? style?.zIndex,
+      }}
       onKeyDown={handleKeyDown}
       onClickCapture={(event) => {
         markInsideClick(event);

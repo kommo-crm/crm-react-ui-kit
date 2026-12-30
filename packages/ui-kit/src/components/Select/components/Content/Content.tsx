@@ -17,7 +17,7 @@ import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
 import { isTouchableDevice } from '@ui-kit/lib/utils';
 
-import { useListPosition } from '../../hooks';
+import { useListLayer, useListPosition } from '../../hooks';
 import { useSelectContext } from '../../Select.context';
 import { LIST_DISPLAY_NAME } from '../../Select.parts';
 import { isComposingKey } from '../../utils/isComposingKey';
@@ -164,6 +164,8 @@ export const Content = (props: ContentProps) => {
 
     focusDefaultPart(box, listRef.current);
   }, []);
+
+  useListLayer({ isOpened, popupRef: boxRef, buttonRef, container });
 
   useListPosition({
     isOpened,

@@ -15,7 +15,7 @@ import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { noop } from '@ui-kit/utils';
 
-import { useListPosition } from '../../hooks';
+import { useListLayer, useListPosition } from '../../hooks';
 import { useSelectContext } from '../../Select.context';
 import { LIST_DISPLAY_NAME } from '../../Select.parts';
 
@@ -149,6 +149,8 @@ const ItemList = forwardRef<L, ListProps>((props, ref) => {
   const focusList = useCallback(() => {
     listRef.current?.focus({ preventScroll: true });
   }, []);
+
+  useListLayer({ isOpened, popupRef, buttonRef, container });
 
   useListPosition({
     isOpened,
