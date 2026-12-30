@@ -35,3 +35,37 @@
 .disabled {
   opacity: var(--crm-ui-kit-checkboxes-dropdown-button-disabled-opacity);
 }
+
+/**
+ * The outer edge lies on the outer edge of the button, whatever the widths
+ * of the two borders are.
+ */
+.focus_border {
+  display: none;
+  position: absolute;
+  top: calc(-1 * var(--crm-ui-kit-checkboxes-dropdown-button-border-width));
+  right: calc(-1 * var(--crm-ui-kit-checkboxes-dropdown-button-border-width));
+  bottom: calc(-1 * var(--crm-ui-kit-checkboxes-dropdown-button-border-width));
+  left: calc(-1 * var(--crm-ui-kit-checkboxes-dropdown-button-border-width));
+
+  border-width: var(
+    --crm-ui-kit-checkboxes-dropdown-button-focus-visible-border-width
+  );
+  border-style: solid;
+  border-color: var(
+    --crm-ui-kit-checkboxes-dropdown-button-focus-visible-border-color
+  );
+  border-radius: var(
+    --crm-ui-kit-checkboxes-dropdown-button-focus-visible-border-radius
+  );
+
+  pointer-events: none;
+}
+
+/**
+ * The attribute finds `CheckboxesDropdown.Value` among the siblings: without
+ * it the focus of the checkbox would colour the border too.
+ */
+[aria-haspopup='listbox']:focus-visible ~ .focus_border {
+  display: block;
+}

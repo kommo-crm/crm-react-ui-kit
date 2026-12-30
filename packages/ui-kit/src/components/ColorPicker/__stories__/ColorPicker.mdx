@@ -25,10 +25,14 @@ import {
   </ColorPicker.Trigger>
   <ColorPicker.Content
     theme={ColorPickerContentTheme}
+    aria-label="Accent color"
     side="bottom"
     align="center"
   >
-    <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+    <ColorPicker.Controls
+      theme={ColorPickerControlsTheme}
+      labels={{ input: 'Color code' }}
+    />
   </ColorPicker.Content>
 </ColorPicker>;
 ```
@@ -44,6 +48,7 @@ Renders a button. With `asChild`, it gives its behavior to its only child: a foc
 ### ColorPicker.Content
 
 `theme` is `ColorPickerContentTheme`.
+`aria-label` is required: it is the accessible name of the dialog.
 `side` prefers the top or bottom of the trigger. `align` defaults to center.
 Children can be any JSX: they stack in a column in the order they are written, with no space between them.
 The application sets the space between its content and Controls.
@@ -51,6 +56,7 @@ The application sets the space between its content and Controls.
 ### ColorPicker.Controls
 
 `theme` is `ColorPickerControlsTheme`.
+`labels` is required: `input` is the accessible name of the HEX field.
 Renders the color area, the HEX field and the hue slider; it takes no children.
 Drag the area to select saturation and brightness, and the slider to select hue.
 Enter or blur commits six hexadecimal digits typed in the HEX field, which also accepts a pasted hash

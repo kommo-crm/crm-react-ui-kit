@@ -162,7 +162,7 @@ test.describe('ColorPicker Keyboard Focus', () => {
       <ColorPickerPlaygroundItem appearance={appearance} props={{}} />
     );
 
-    const input = page.getByRole('textbox', { name: 'Hex color' });
+    const input = page.getByRole('textbox', { name: 'Color code' });
 
     await input.focus();
     await page.keyboard.press('Shift+Tab');
@@ -383,7 +383,7 @@ test.describe('ColorPicker Measurements', () => {
     expect(geometry.hexRadius).toEqual(['0px', '4px']);
     expect(geometry.border).toEqual(['0px', '1px', '1px', colors.border]);
 
-    const input = page.getByRole('textbox', { name: 'Hex color' });
+    const input = page.getByRole('textbox', { name: 'Color code' });
     const prefix = root
       .locator('[aria-hidden="true"]')
       .filter({ hasText: '#' });
@@ -422,7 +422,7 @@ test.describe('ColorPicker Measurements', () => {
       <ColorPickerInlinePlaygroundItem appearance={appearance} props={{}} />
     );
 
-    const input = page.getByRole('textbox', { name: 'Hex color' });
+    const input = page.getByRole('textbox', { name: 'Color code' });
 
     /**
      * Copies the rules of the Input classes to the end of the page,
@@ -700,7 +700,7 @@ test.describe('ColorPicker Touch', () => {
       type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel',
       touchPoints: Array<{ id: number; x: number; y: number }>
     ) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
-    const input = page.getByRole('textbox', { name: 'Hex color' });
+    const input = page.getByRole('textbox', { name: 'Color code' });
 
     await touch('touchStart', [{ id: 1, ...at(0.5, 0.5) }]);
     await touch('touchMove', [{ id: 1, ...at(1, 0) }]);
@@ -804,7 +804,7 @@ test.describe('ColorPicker Controlled Open', () => {
     await expect(dialog).toBeVisible();
     await expect(field).toBeFocused();
 
-    const hexBox = await box(page.getByRole('textbox', { name: 'Hex color' }));
+    const hexBox = await box(page.getByRole('textbox', { name: 'Color code' }));
 
     await field.click();
     await page.mouse.click(hexBox.x + 20, hexBox.y - 40);
@@ -833,7 +833,7 @@ test.describe('ColorPicker Pointer Focus', () => {
       <ColorPickerPlaygroundItem appearance={appearance} props={{}} />
     );
 
-    const input = page.getByRole('textbox', { name: 'Hex color' });
+    const input = page.getByRole('textbox', { name: 'Color code' });
 
     await blur(page);
     await input.click();
@@ -855,7 +855,7 @@ test.describe('ColorPicker Pointer Focus', () => {
     await blur(page);
     await settle(page);
 
-    const input = page.getByRole('textbox', { name: 'Hex color' });
+    const input = page.getByRole('textbox', { name: 'Color code' });
     const prefix = page
       .getByRole('dialog')
       .locator('[aria-hidden="true"]')

@@ -26,7 +26,10 @@ type El = HTMLUListElement;
  * to the `ul` with the rows inside the scrollable area. Without a search
  * field the `ul` is a focused listbox: name it with `aria-label`.
  */
-export type OptionsProps = Omit<OptionListProps, 'children'> & {
+export type OptionsProps = Omit<
+  OptionListProps,
+  'children' | 'stickyTitles'
+> & {
   /**
    * `CheckboxesDropdown.SelectAllItem`, then `CheckboxesDropdown.Item`
    * elements, then other content such as `CheckboxesDropdown.LoadingMore`.
@@ -123,6 +126,11 @@ export const Options = forwardRef<El, OptionsProps>((props, ref) => {
       <OptionList
         aria-activedescendant={activeDescendant}
         {...rest}
+        /**
+         * The dropdown has no groups: drops a value that gets past the types,
+         * e.g. from a spread object.
+         */
+        stickyTitles={undefined}
         ref={ref}
         className={cx(s.options, className)}
         aria-multiselectable

@@ -6,6 +6,9 @@ type CheckboxesDropdownButtonThemeKey =
   | '--crm-ui-kit-checkboxes-dropdown-button-border-radius'
   | '--crm-ui-kit-checkboxes-dropdown-button-border-color'
   | '--crm-ui-kit-checkboxes-dropdown-button-invalid-border-color'
+  | '--crm-ui-kit-checkboxes-dropdown-button-focus-visible-border-width'
+  | '--crm-ui-kit-checkboxes-dropdown-button-focus-visible-border-radius'
+  | '--crm-ui-kit-checkboxes-dropdown-button-focus-visible-border-color'
   | '--crm-ui-kit-checkboxes-dropdown-button-background-color'
   | '--crm-ui-kit-checkboxes-dropdown-button-hover-background-color'
   | '--crm-ui-kit-checkboxes-dropdown-button-disabled-opacity';
@@ -26,6 +29,12 @@ export const CheckboxesDropdownButtonTheme: CheckboxesDropdownButtonThemeType =
       'var(--crm-ui-kit-palette-border-default)',
     '--crm-ui-kit-checkboxes-dropdown-button-invalid-border-color':
       'var(--crm-ui-kit-palette-border-error)',
+    '--crm-ui-kit-checkboxes-dropdown-button-focus-visible-border-width':
+      'var(--crm-ui-kit-checkboxes-dropdown-button-border-width)',
+    '--crm-ui-kit-checkboxes-dropdown-button-focus-visible-border-radius':
+      'var(--crm-ui-kit-checkboxes-dropdown-button-border-radius)',
+    '--crm-ui-kit-checkboxes-dropdown-button-focus-visible-border-color':
+      'var(--crm-ui-kit-palette-focus-visible-color)',
     '--crm-ui-kit-checkboxes-dropdown-button-background-color':
       'var(--crm-ui-kit-palette-background-primary)',
     '--crm-ui-kit-checkboxes-dropdown-button-hover-background-color':

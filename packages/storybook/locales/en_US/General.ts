@@ -364,7 +364,8 @@ export default {
     'Text to show instead of the formatted selection.',
   'Display format for the selected date and both endpoints of a range. Selection values stay in YYYY-MM-DD format.':
     'Display format for the selected date and both endpoints of a range. Selection values stay in YYYY-MM-DD format.',
-  'Accessible name of the dialog.': 'Accessible name of the dialog.',
+  'Accessible name of the dialog. Required.':
+    'Accessible name of the dialog. Required.',
   'Dialog content, typically `DatePicker.Calendar`.':
     'Dialog content, typically `DatePicker.Calendar`.',
   'Texts of the calendar: month names from January, short weekday names from Sunday and the names of the two month arrows. Required.':
@@ -425,4 +426,5 @@ export default {
    * ColorPicker
    */
   'Accent color': 'Accent color',
+  'Color code': 'Color code',
 };

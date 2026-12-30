@@ -4,6 +4,7 @@ export type {
   ColorPickerTriggerProps,
   ColorPickerContentProps,
   ColorPickerControlsProps,
+  ColorPickerLabels,
   ColorPickerSide,
   ColorPickerAlign,
 } from './ColorPicker.props';

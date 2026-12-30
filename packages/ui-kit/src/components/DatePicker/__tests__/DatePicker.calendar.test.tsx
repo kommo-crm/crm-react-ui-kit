@@ -699,7 +699,7 @@ describe('DatePicker.Calendar', () => {
       const view = (date: string) => (
         <DatePicker onChange={onChange}>
           <DatePicker.Trigger>Open</DatePicker.Trigger>
-          <DatePicker.Content theme={DatePickerContentTheme}>
+          <DatePicker.Content aria-label="Dates" theme={DatePickerContentTheme}>
             <DatePicker.Calendar
               theme={DatePickerCalendarTheme}
               labels={englishLabels}
@@ -752,7 +752,7 @@ describe('DatePicker.Calendar', () => {
       render(
         <DatePicker>
           <DatePicker.Trigger>Open</DatePicker.Trigger>
-          <DatePicker.Content theme={DatePickerContentTheme}>
+          <DatePicker.Content aria-label="Dates" theme={DatePickerContentTheme}>
             <DatePicker.Calendar
               theme={DatePickerCalendarTheme}
               labels={englishLabels}

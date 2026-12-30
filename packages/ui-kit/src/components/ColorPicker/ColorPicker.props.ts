@@ -58,7 +58,7 @@ export type ColorPickerAlign = 'start' | 'center';
 /**
  * className, ref and native attributes target the popup surface,
  * which holds the arrow and the children. The surface has
- * `role="dialog"` and `aria-label="Color picker"` unless they are passed.
+ * `role="dialog"` unless another role is passed.
  * The children stack in a column with no space between them:
  * the application sets the space between its content and Controls.
  */
@@ -67,17 +67,28 @@ export interface ColorPickerContentProps
   /**
    * Theme of the part.
    */
-  theme: ColorPickerContentThemeType;
+  'theme': ColorPickerContentThemeType;
+  /**
+   * Accessible name of the dialog in the language of the application.
+   */
+  'aria-label': string;
   /**
    * Preferred side of the trigger.
    * @default 'bottom'
    */
-  side?: ColorPickerSide;
+  'side'?: ColorPickerSide;
   /**
    * Horizontal alignment relative to the trigger.
    * @default 'center'
    */
-  align?: ColorPickerAlign;
+  'align'?: ColorPickerAlign;
+}
+
+export interface ColorPickerLabels {
+  /**
+   * Accessible name of the text field of the color.
+   */
+  input: string;
 }
 
 /**
@@ -93,4 +104,8 @@ export interface ColorPickerControlsProps
    * Theme of the part.
    */
   theme: ColorPickerControlsThemeType;
+  /**
+   * Texts of the controls in the language of the application.
+   */
+  labels: ColorPickerLabels;
 }

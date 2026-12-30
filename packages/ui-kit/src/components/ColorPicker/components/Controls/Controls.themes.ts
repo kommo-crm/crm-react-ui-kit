@@ -6,29 +6,29 @@ type ColorPickerControlsThemeKey =
   | '--crm-ui-kit-color-picker-controls-range-border-radius'
   | '--crm-ui-kit-color-picker-controls-range-marker-size'
   | '--crm-ui-kit-color-picker-controls-range-marker-border-width'
-  | '--crm-ui-kit-color-picker-controls-hex-input-background-color'
-  | '--crm-ui-kit-color-picker-controls-hex-input-prefix-background-color'
-  | '--crm-ui-kit-color-picker-controls-hex-input-border-color'
-  | '--crm-ui-kit-color-picker-controls-hex-input-color'
-  | '--crm-ui-kit-color-picker-controls-hex-input-prefix-color'
-  | '--crm-ui-kit-color-picker-controls-hex-input-height'
-  | '--crm-ui-kit-color-picker-controls-hex-input-border-width'
-  | '--crm-ui-kit-color-picker-controls-hex-input-border-radius'
-  | '--crm-ui-kit-color-picker-controls-hex-input-prefix-width'
-  | '--crm-ui-kit-color-picker-controls-hex-input-padding-right'
-  | '--crm-ui-kit-color-picker-controls-hex-input-padding-left'
-  | '--crm-ui-kit-color-picker-controls-hex-input-prefix-font'
-  | '--crm-ui-kit-color-picker-controls-hex-input-prefix-font-size'
-  | '--crm-ui-kit-color-picker-controls-hex-input-prefix-font-weight'
-  | '--crm-ui-kit-color-picker-controls-hex-input-prefix-line-height'
-  | '--crm-ui-kit-color-picker-controls-hex-input-font'
-  | '--crm-ui-kit-color-picker-controls-hex-input-font-size'
-  | '--crm-ui-kit-color-picker-controls-hex-input-font-weight'
-  | '--crm-ui-kit-color-picker-controls-hex-input-line-height'
-  | '--crm-ui-kit-color-picker-controls-hex-input-focus-visible-outline-color'
-  | '--crm-ui-kit-color-picker-controls-hex-input-focus-visible-outline-style'
-  | '--crm-ui-kit-color-picker-controls-hex-input-focus-visible-outline-width'
-  | '--crm-ui-kit-color-picker-controls-hex-input-focus-visible-outline-offset'
+  | '--crm-ui-kit-color-picker-controls-input-background-color'
+  | '--crm-ui-kit-color-picker-controls-input-prefix-background-color'
+  | '--crm-ui-kit-color-picker-controls-input-border-color'
+  | '--crm-ui-kit-color-picker-controls-input-color'
+  | '--crm-ui-kit-color-picker-controls-input-prefix-color'
+  | '--crm-ui-kit-color-picker-controls-input-height'
+  | '--crm-ui-kit-color-picker-controls-input-border-width'
+  | '--crm-ui-kit-color-picker-controls-input-border-radius'
+  | '--crm-ui-kit-color-picker-controls-input-prefix-width'
+  | '--crm-ui-kit-color-picker-controls-input-padding-right'
+  | '--crm-ui-kit-color-picker-controls-input-padding-left'
+  | '--crm-ui-kit-color-picker-controls-input-prefix-font'
+  | '--crm-ui-kit-color-picker-controls-input-prefix-font-size'
+  | '--crm-ui-kit-color-picker-controls-input-prefix-font-weight'
+  | '--crm-ui-kit-color-picker-controls-input-prefix-line-height'
+  | '--crm-ui-kit-color-picker-controls-input-font'
+  | '--crm-ui-kit-color-picker-controls-input-font-size'
+  | '--crm-ui-kit-color-picker-controls-input-font-weight'
+  | '--crm-ui-kit-color-picker-controls-input-line-height'
+  | '--crm-ui-kit-color-picker-controls-input-focus-visible-outline-color'
+  | '--crm-ui-kit-color-picker-controls-input-focus-visible-outline-style'
+  | '--crm-ui-kit-color-picker-controls-input-focus-visible-outline-width'
+  | '--crm-ui-kit-color-picker-controls-input-focus-visible-outline-offset'
   | '--crm-ui-kit-color-picker-controls-hue-slider-marker-background-color'
   | '--crm-ui-kit-color-picker-controls-hue-slider-width'
   | '--crm-ui-kit-color-picker-controls-hue-slider-track-width'
@@ -53,39 +53,38 @@ export const ColorPickerControlsTheme: ColorPickerControlsThemeType = {
     'var(--crm-ui-kit-border-radius-default)',
   '--crm-ui-kit-color-picker-controls-range-marker-size': '13px',
   '--crm-ui-kit-color-picker-controls-range-marker-border-width': '1px',
-  '--crm-ui-kit-color-picker-controls-hex-input-background-color':
+  '--crm-ui-kit-color-picker-controls-input-background-color':
     'var(--crm-ui-kit-palette-background-secondary-100)',
-  '--crm-ui-kit-color-picker-controls-hex-input-prefix-background-color':
+  '--crm-ui-kit-color-picker-controls-input-prefix-background-color':
     'var(--crm-ui-kit-palette-background-secondary-500)',
-  '--crm-ui-kit-color-picker-controls-hex-input-border-color':
+  '--crm-ui-kit-color-picker-controls-input-border-color':
     'var(--crm-ui-kit-palette-border-primary)',
-  '--crm-ui-kit-color-picker-controls-hex-input-color':
+  '--crm-ui-kit-color-picker-controls-input-color':
     'var(--crm-ui-kit-palette-text-primary)',
-  '--crm-ui-kit-color-picker-controls-hex-input-prefix-color':
+  '--crm-ui-kit-color-picker-controls-input-prefix-color':
     'var(--crm-ui-kit-palette-text-secondary-dark)',
-  '--crm-ui-kit-color-picker-controls-hex-input-height': '36px',
-  '--crm-ui-kit-color-picker-controls-hex-input-border-width': '1px',
-  '--crm-ui-kit-color-picker-controls-hex-input-border-radius':
+  '--crm-ui-kit-color-picker-controls-input-height': '36px',
+  '--crm-ui-kit-color-picker-controls-input-border-width': '1px',
+  '--crm-ui-kit-color-picker-controls-input-border-radius':
     'var(--crm-ui-kit-border-radius-default)',
-  '--crm-ui-kit-color-picker-controls-hex-input-prefix-width': '40px',
-  '--crm-ui-kit-color-picker-controls-hex-input-padding-right': '8px',
-  '--crm-ui-kit-color-picker-controls-hex-input-padding-left': '8px',
-  '--crm-ui-kit-color-picker-controls-hex-input-prefix-font':
-    'Arial, sans-serif',
-  '--crm-ui-kit-color-picker-controls-hex-input-prefix-font-size': '22px',
-  '--crm-ui-kit-color-picker-controls-hex-input-prefix-font-weight': '700',
-  '--crm-ui-kit-color-picker-controls-hex-input-prefix-line-height': '35px',
-  '--crm-ui-kit-color-picker-controls-hex-input-font': '"PT Sans", sans-serif',
-  '--crm-ui-kit-color-picker-controls-hex-input-font-size': '15px',
-  '--crm-ui-kit-color-picker-controls-hex-input-font-weight': '400',
-  '--crm-ui-kit-color-picker-controls-hex-input-line-height': '20px',
-  '--crm-ui-kit-color-picker-controls-hex-input-focus-visible-outline-color':
+  '--crm-ui-kit-color-picker-controls-input-prefix-width': '40px',
+  '--crm-ui-kit-color-picker-controls-input-padding-right': '8px',
+  '--crm-ui-kit-color-picker-controls-input-padding-left': '8px',
+  '--crm-ui-kit-color-picker-controls-input-prefix-font': 'Arial, sans-serif',
+  '--crm-ui-kit-color-picker-controls-input-prefix-font-size': '22px',
+  '--crm-ui-kit-color-picker-controls-input-prefix-font-weight': '700',
+  '--crm-ui-kit-color-picker-controls-input-prefix-line-height': '35px',
+  '--crm-ui-kit-color-picker-controls-input-font': '"PT Sans", sans-serif',
+  '--crm-ui-kit-color-picker-controls-input-font-size': '15px',
+  '--crm-ui-kit-color-picker-controls-input-font-weight': '400',
+  '--crm-ui-kit-color-picker-controls-input-line-height': '20px',
+  '--crm-ui-kit-color-picker-controls-input-focus-visible-outline-color':
     'currentColor',
-  '--crm-ui-kit-color-picker-controls-hex-input-focus-visible-outline-style':
+  '--crm-ui-kit-color-picker-controls-input-focus-visible-outline-style':
     'var(--crm-ui-kit-palette-focus-visible-outline-style)',
-  '--crm-ui-kit-color-picker-controls-hex-input-focus-visible-outline-width':
+  '--crm-ui-kit-color-picker-controls-input-focus-visible-outline-width':
     'var(--crm-ui-kit-palette-focus-visible-outline-width)',
-  '--crm-ui-kit-color-picker-controls-hex-input-focus-visible-outline-offset':
+  '--crm-ui-kit-color-picker-controls-input-focus-visible-outline-offset':
     '-3px',
   '--crm-ui-kit-color-picker-controls-hue-slider-marker-background-color':
     'var(--crm-ui-kit-palette-text-secondary-dark)',
