@@ -1,7 +1,12 @@
 import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
-import { InlineTabs, InlineTabsPrimaryTheme } from '..';
+import {
+  InlineTabs,
+  InlineTabsListPrimaryTheme,
+  InlineTabsOverflowButtonPrimaryTheme,
+  InlineTabsTabPrimaryTheme,
+} from '..';
 
 import '@testing-library/jest-dom';
 
@@ -54,11 +59,21 @@ const originalResizeObserver = global.ResizeObserver;
 
 const renderTabs = (listStyle?: React.CSSProperties) =>
   render(
-    <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="main">
-      <InlineTabs.List style={listStyle}>
-        <InlineTabs.Tab value="main">Main</InlineTabs.Tab>
-        <InlineTabs.Tab value="media">Media</InlineTabs.Tab>
-        <InlineTabs.Tab value="setup">Setup</InlineTabs.Tab>
+    <InlineTabs defaultValue="main">
+      <InlineTabs.List theme={InlineTabsListPrimaryTheme} style={listStyle}>
+        <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="main">
+          Main
+        </InlineTabs.Tab>
+        <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="media">
+          Media
+        </InlineTabs.Tab>
+        <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="setup">
+          Setup
+        </InlineTabs.Tab>
+        <InlineTabs.OverflowButton
+          theme={InlineTabsOverflowButtonPrimaryTheme}
+          aria-label="More tabs"
+        />
       </InlineTabs.List>
     </InlineTabs>
   );

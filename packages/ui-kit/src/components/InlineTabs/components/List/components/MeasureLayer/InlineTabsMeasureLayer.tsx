@@ -4,8 +4,8 @@ import { ListPlacementProvider } from '../../List.context';
 
 import { type MeasureLayerProps } from './MeasureLayer.props';
 
-import s from './MeasureLayer.module.css';
-import tabStyles from '../PanelTab/PanelTab.module.css';
+import s from './InlineTabsMeasureLayer.module.css';
+import tabStyles from '../PanelTab/InlineTabsPanelTab.module.css';
 
 /**
  * Invisible plain copies of every tab, one child per tab, measured for the

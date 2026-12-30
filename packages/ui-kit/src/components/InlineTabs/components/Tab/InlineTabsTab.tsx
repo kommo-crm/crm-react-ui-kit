@@ -1,6 +1,7 @@
 import React, { forwardRef } from 'react';
 import cx from 'classnames';
 
+import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 import { omit } from '@ui-kit/utils';
 
 import { Counter } from '../Counter';
@@ -8,7 +9,7 @@ import { useListPlacementContext } from '../List/List.context';
 
 import { type TabProps } from './Tab.props';
 
-import s from './Tab.module.css';
+import s from './InlineTabsTab.module.css';
 
 const DISPLAY_NAME = 'InlineTabs.Tab';
 
@@ -22,7 +23,9 @@ const DISPLAY_NAME = 'InlineTabs.Tab';
  * enters the menu.
  */
 export const Tab = forwardRef<HTMLDivElement, TabProps>((props, ref) => {
-  const { className, counter, children, ...rest } = props;
+  const { theme, className, counter, children, ...rest } = props;
+
+  const themeClassName = useThemeClassName(theme);
 
   const { placement } = useListPlacementContext(DISPLAY_NAME);
 
@@ -43,12 +46,13 @@ export const Tab = forwardRef<HTMLDivElement, TabProps>((props, ref) => {
       className={cx(
         s.content,
         placement === 'menu' ? s.menu : s.panel,
+        themeClassName,
         className
       )}
       {...ownProps}
     >
       {children}
-      <Counter count={counter} />
+      <Counter count={counter} className={s.counter} />
     </div>
   );
 });

@@ -6,13 +6,11 @@ import { formatCounter } from '../../utils';
 
 import { type CounterProps } from './Counter.props';
 
-import s from './Counter.module.css';
-
 /**
  * Counter badge of a tab and of the overflow button.
  */
 export const Counter = (props: CounterProps) => {
-  const { count } = props;
+  const { count, className } = props;
 
   const text = formatCounter(count);
 
@@ -21,7 +19,7 @@ export const Counter = (props: CounterProps) => {
   }
 
   return (
-    <CounterBadge theme={CounterBadgePrimaryTheme} className={s.counter}>
+    <CounterBadge theme={CounterBadgePrimaryTheme} className={className}>
       {text}
     </CounterBadge>
   );

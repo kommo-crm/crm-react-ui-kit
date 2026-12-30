@@ -10,6 +10,8 @@
   min-width: 0;
   max-width: max-content;
   height: 100%;
+  color: var(--crm-ui-kit-inline-tabs-tab-color);
+  transition: color 0.2s;
 
   /**
    * `display: flex` above overrides the `hidden` attribute of the tabs moved
@@ -18,4 +20,18 @@
   &[hidden] {
     display: none;
   }
+}
+
+/**
+ * The colors are here and not on the element that gets `className`: it
+ * inherits them, so one class on it overrides the color in every state.
+ */
+@media (hover: hover) {
+  .tab:hover {
+    color: var(--crm-ui-kit-inline-tabs-tab-hover-color);
+  }
+}
+
+.tab[data-state='active'] {
+  color: var(--crm-ui-kit-inline-tabs-tab-selected-color);
 }

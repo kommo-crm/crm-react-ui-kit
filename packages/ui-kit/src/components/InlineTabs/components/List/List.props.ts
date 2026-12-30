@@ -1,20 +1,21 @@
 import type React from 'react';
-import type { TabsListProps as RadixTabsListProps } from '@radix-ui/react-tabs';
 
 import type { TabPlacement, TabProps } from '../Tab/Tab.props';
 
-export interface ListProps extends Omit<RadixTabsListProps, 'children'> {
+import type { InlineTabsListThemeType } from './List.themes';
+
+export interface ListProps extends React.ComponentPropsWithoutRef<'div'> {
   /**
-   * `InlineTabs.Tab` elements in display order. Tabs must be direct
-   * children; fragments, arrays and conditions are fine. Any other children
-   * are rendered as is in their place, and their width is not reserved in the
-   * layout. Values must be unique.
+   * Object with CSS theme properties.
+   */
+  theme: InlineTabsListThemeType;
+  /**
+   * `InlineTabs.Tab` elements and one required `InlineTabs.OverflowButton`.
+   * They must be direct children; fragments, arrays and conditions are fine.
+   * Other children are rendered in their place, but no width is reserved for
+   * them.
    */
   children?: React.ReactNode;
-  /**
-   * Accessible name of the overflow button.
-   */
-  overflowButtonAriaLabel?: string;
 }
 
 export interface ListPlacementContextProps {
@@ -34,9 +35,10 @@ export interface ListOverflowContextProps {
    */
   overflowRef: React.RefObject<HTMLButtonElement>;
   /**
-   * Accessible name of the overflow button.
+   * Whether the overflow button stands for the selected tab: that tab is
+   * hidden, and the menu that marks it is closed.
    */
-  overflowButtonAriaLabel?: ListProps['overflowButtonAriaLabel'];
+  isSelected: boolean;
   /**
    * Reports the open state of the overflow menu.
    */

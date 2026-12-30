@@ -1,11 +1,13 @@
 import React, { forwardRef } from 'react';
 import cx from 'classnames';
 
+import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
+
 import { useListPlacementContext } from '../List/List.context';
 
 import { type TabMenuIconProps } from './TabMenuIcon.props';
 
-import s from './TabMenuIcon.module.css';
+import s from './InlineTabsTabMenuIcon.module.css';
 
 const DISPLAY_NAME = 'InlineTabs.TabMenuIcon';
 
@@ -14,7 +16,9 @@ const DISPLAY_NAME = 'InlineTabs.TabMenuIcon';
  */
 export const TabMenuIcon = forwardRef<HTMLSpanElement, TabMenuIconProps>(
   (props, ref) => {
-    const { className, children, ...rest } = props;
+    const { theme, className, children, ...rest } = props;
+
+    const themeClassName = useThemeClassName(theme);
 
     const { placement } = useListPlacementContext(DISPLAY_NAME);
 
@@ -23,7 +27,11 @@ export const TabMenuIcon = forwardRef<HTMLSpanElement, TabMenuIconProps>(
     }
 
     return (
-      <span ref={ref} className={cx(s.tabMenuIcon, className)} {...rest}>
+      <span
+        ref={ref}
+        className={cx(s.tabMenuIcon, themeClassName, className)}
+        {...rest}
+      >
         {children}
       </span>
     );

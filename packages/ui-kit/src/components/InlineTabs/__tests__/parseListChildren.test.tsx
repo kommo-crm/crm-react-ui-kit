@@ -1,6 +1,10 @@
 import React from 'react';
 
-import { Tab } from '../components/Tab';
+import {
+  InlineTabsOverflowButtonPrimaryTheme,
+  OverflowButton,
+} from '../components/OverflowButton';
+import { InlineTabsTabPrimaryTheme, Tab } from '../components/Tab';
 import { parseListChildren } from '../components/List/utils';
 
 const getValues = (children: React.ReactNode) =>
@@ -15,27 +19,43 @@ describe('parseListChildren', () => {
   it('returns tabs in order with their props', () => {
     const { tabs } = parseListChildren(
       <>
-        <Tab value="a" title="A" data-amp-key="tab-a">
+        <Tab
+          theme={InlineTabsTabPrimaryTheme}
+          value="a"
+          title="A"
+          data-amp-key="tab-a"
+        >
           A
         </Tab>
-        <Tab value="b">B</Tab>
+        <Tab theme={InlineTabsTabPrimaryTheme} value="b">
+          B
+        </Tab>
       </>
     );
 
     expect(tabs.map((tab) => tab.props)).toEqual([
-      { 'value': 'a', 'title': 'A', 'data-amp-key': 'tab-a', 'children': 'A' },
-      { value: 'b', children: 'B' },
+      {
+        'theme': InlineTabsTabPrimaryTheme,
+        'value': 'a',
+        'title': 'A',
+        'data-amp-key': 'tab-a',
+        'children': 'A',
+      },
+      { theme: InlineTabsTabPrimaryTheme, value: 'b', children: 'B' },
     ]);
   });
 
   it('unwraps fragments and nested arrays', () => {
     expect(
       getValues([
-        <Tab key="a" value="a" />,
-        [<Tab key="b" value="b" />, [<Tab key="c" value="c" />]],
+        <Tab theme={InlineTabsTabPrimaryTheme} key="a" value="a" />,
+        [
+          <Tab theme={InlineTabsTabPrimaryTheme} key="b" value="b" />,
+          [<Tab theme={InlineTabsTabPrimaryTheme} key="c" value="c" />],
+        ],
         <React.Fragment key="d">
           <>
-            <Tab value="d" />
+            <Tab theme={InlineTabsTabPrimaryTheme} value="d" />
           </>
         </React.Fragment>,
       ])
@@ -50,19 +70,44 @@ describe('parseListChildren', () => {
           {null}
           text
           <span>span</span>
-          <Tab value="a" />
+          <Tab theme={InlineTabsTabPrimaryTheme} value="a" />
         </>
       )
     ).toEqual(['a']);
   });
 
+  it('takes overflow buttons out of the children to render', () => {
+    const Wrapped = () => (
+      <OverflowButton
+        theme={InlineTabsOverflowButtonPrimaryTheme}
+        aria-label="Wrapped"
+      />
+    );
+
+    const { overflowButtons, listChildren } = parseListChildren(
+      <>
+        <OverflowButton
+          theme={InlineTabsOverflowButtonPrimaryTheme}
+          aria-label="Direct"
+        />
+        <Tab theme={InlineTabsTabPrimaryTheme} value="a" />
+        <Wrapped />
+      </>
+    );
+
+    expect(overflowButtons.map((button) => button.props['aria-label'])).toEqual(
+      ['Direct']
+    );
+    expect(listChildren.map((child) => child.kind)).toEqual(['tab', 'other']);
+  });
+
   it('does not count a custom wrapper around Tab as a tab', () => {
-    const Wrapped = () => <Tab value="b" />;
+    const Wrapped = () => <Tab theme={InlineTabsTabPrimaryTheme} value="b" />;
 
     expect(
       getValues(
         <>
-          <Tab value="a" />
+          <Tab theme={InlineTabsTabPrimaryTheme} value="a" />
           <Wrapped />
         </>
       )
@@ -70,15 +115,15 @@ describe('parseListChildren', () => {
   });
 
   it('keeps children in markup order', () => {
-    const Wrapped = () => <Tab value="c" />;
+    const Wrapped = () => <Tab theme={InlineTabsTabPrimaryTheme} value="c" />;
     const span = <span>span</span>;
 
     const { tabs, listChildren } = parseListChildren(
       <>
         text
-        <Tab value="a" />
+        <Tab theme={InlineTabsTabPrimaryTheme} value="a" />
         {span}
-        <Tab value="b" />
+        <Tab theme={InlineTabsTabPrimaryTheme} value="b" />
         <Wrapped />
       </>
     );
@@ -96,8 +141,8 @@ describe('parseListChildren', () => {
     const getKeys = (isShown: boolean) =>
       getOtherKeys(
         <>
-          <Tab value="a" />
-          {isShown && <Tab value="b" />}
+          <Tab theme={InlineTabsTabPrimaryTheme} value="a" />
+          {isShown && <Tab theme={InlineTabsTabPrimaryTheme} value="b" />}
           <span>overflow</span>
         </>
       );

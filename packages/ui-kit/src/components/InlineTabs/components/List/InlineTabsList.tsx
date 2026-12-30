@@ -1,4 +1,5 @@
 import React, {
+  cloneElement,
   createRef,
   forwardRef,
   useCallback,
@@ -12,10 +13,10 @@ import React, {
 import { List as RadixTabsList } from '@radix-ui/react-tabs';
 import cx from 'classnames';
 
+import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { InlineTabsContext } from '../../InlineTabs.context';
-import { OverflowTab } from '../OverflowTab';
 
 import { useTabsLayout } from './hooks/useTabsLayout';
 import { useSlider } from './hooks/useSlider';
@@ -28,17 +29,30 @@ import { PanelTab } from './components/PanelTab';
 import { type ListProps } from './List.props';
 import { ListOverflowProvider } from './List.context';
 
-import s from './List.module.css';
+import s from './InlineTabsList.module.css';
 
 type El = HTMLDivElement;
 
+const DISPLAY_NAME = 'InlineTabs.List';
+
 export const List = forwardRef<El, ListProps>((props, ref) => {
-  const { className, children, overflowButtonAriaLabel, onKeyDown, ...rest } =
-    props;
+  const { theme, className, children, onKeyDown, ...rest } = props;
+
+  const themeClassName = useThemeClassName(theme);
 
   const { value } = useContext(InlineTabsContext);
 
-  const { tabs, listChildren } = parseListChildren(children);
+  const { tabs, overflowButtons, listChildren } = parseListChildren(children);
+
+  /**
+   * Checked even while all tabs fit: otherwise the mistake would show only on
+   * a narrow screen.
+   */
+  if (overflowButtons.length !== 1) {
+    throw new Error(
+      `\`InlineTabs.List\` needs exactly one \`InlineTabs.OverflowButton\` as a direct child, but got ${overflowButtons.length}`
+    );
+  }
 
   const listRef = useRef<El>(null);
   const measureRef = useRef<HTMLDivElement>(null);
@@ -181,50 +195,56 @@ export const List = forwardRef<El, ListProps>((props, ref) => {
     setIsMenuOpen(false);
   }
 
+  const isSelectedHidden = hiddenTabs.some((tab) => tab.props.value === value);
+
   const slider = useSlider({
     panelRef: listRef,
     selectedTabRef,
     overflowButtonRef: overflowRef,
     value,
-    isSelectedHidden: hiddenTabs.some((tab) => tab.props.value === value),
+    isSelectedHidden,
     isEnabled: isSettled,
   });
 
   return (
     <RadixTabsList
       ref={mergedRef}
-      className={cx(s.list, className)}
+      className={cx(s.list, themeClassName, className)}
       {...rest}
       onKeyDown={handleKeyDown}
     >
       <MeasureLayer ref={measureRef} tabs={tabs} tabRefs={measureTabRefs} />
 
+      {listChildren.map((child) => {
+        if (child.kind === 'tab') {
+          const { tab, tabIndex } = child;
+
+          return (
+            <PanelTab
+              key={`tab:${tab.props.value}:${menuGenerations[tab.props.value] ?? 0}`}
+              tab={tab}
+              width={tabWidths[tabIndex]}
+              isHidden={tabIndex >= visibleCount}
+              tabRef={tab.props.value === value ? setSelectedTab : undefined}
+            />
+          );
+        }
+
+        return <React.Fragment key={child.key}>{child.node}</React.Fragment>;
+      })}
+
       <ListOverflowProvider
         hiddenTabs={hiddenTabs}
         overflowRef={overflowRef}
-        overflowButtonAriaLabel={overflowButtonAriaLabel}
+        isSelected={isSelectedHidden && !isMenuOpen}
         onOpenChange={handleMenuOpen}
         onMenuItemUnmount={handleMenuItemUnmount}
       >
-        {listChildren.map((child) => {
-          if (child.kind === 'tab') {
-            const { tab, tabIndex } = child;
-
-            return (
-              <PanelTab
-                key={`tab:${tab.props.value}:${menuGenerations[tab.props.value] ?? 0}`}
-                tab={tab}
-                width={tabWidths[tabIndex]}
-                isHidden={tabIndex >= visibleCount}
-                tabRef={tab.props.value === value ? setSelectedTab : undefined}
-              />
-            );
-          }
-
-          return <React.Fragment key={child.key}>{child.node}</React.Fragment>;
-        })}
-
-        <OverflowTab />
+        {/**
+         * The own key depends on the place among the children: with it, a
+         * moved button would remount and lose focus.
+         */}
+        {cloneElement(overflowButtons[0], { key: 'overflow-button' })}
       </ListOverflowProvider>
 
       {slider && !isMenuOpen && (
@@ -240,4 +260,4 @@ export const List = forwardRef<El, ListProps>((props, ref) => {
   );
 });
 
-List.displayName = 'InlineTabs.List';
+List.displayName = DISPLAY_NAME;

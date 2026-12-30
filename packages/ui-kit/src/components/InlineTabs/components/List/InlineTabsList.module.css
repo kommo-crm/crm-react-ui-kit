@@ -3,16 +3,16 @@
   display: flex;
   align-items: flex-end;
   flex-shrink: 0;
-  height: var(--crm-ui-kit-inline-tabs-height);
+  height: var(--crm-ui-kit-inline-tabs-list-height);
   overflow: hidden;
-  background: var(--crm-ui-kit-inline-tabs-background);
+  background-color: var(--crm-ui-kit-inline-tabs-list-background-color);
 }
 
 .slider {
   position: absolute;
   bottom: 0;
-  height: var(--crm-ui-kit-inline-tabs-slider-height);
-  background: var(--crm-ui-kit-inline-tabs-slider-color);
+  height: var(--crm-ui-kit-inline-tabs-list-slider-height);
+  background-color: var(--crm-ui-kit-inline-tabs-list-slider-background-color);
   pointer-events: none;
 
   &[data-animated] {

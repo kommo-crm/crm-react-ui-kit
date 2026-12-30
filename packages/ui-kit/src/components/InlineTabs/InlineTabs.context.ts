@@ -2,11 +2,6 @@ import { createContext } from 'react';
 
 export interface InlineTabsContextValue {
   /**
-   * Class name with the theme variables, needed by parts rendered outside the
-   * root DOM tree (the overflow menu).
-   */
-  themeClassName: string;
-  /**
    * Selected value in both controlled and uncontrolled modes.
    */
   value: string | undefined;
@@ -17,7 +12,6 @@ export interface InlineTabsContextValue {
 }
 
 export const InlineTabsContext = createContext<InlineTabsContextValue>({
-  themeClassName: '',
   value: undefined,
   select: () => undefined,
 });

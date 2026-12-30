@@ -1,6 +1,8 @@
-import React, { useContext, useRef } from 'react';
+import React, { forwardRef, useContext, useMemo, useRef } from 'react';
 import cx from 'classnames';
 
+import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
+import { mergeRefs } from '@ui-kit/lib/utils';
 import MoreIcon from '@ui-kit/icons/more.svg';
 
 import { ContextMenu } from '../../../ContextMenu';
@@ -14,25 +16,38 @@ import { formatCounter } from '../../utils';
 
 import { MenuItem } from './components';
 
-import { InlineTabsMenuTheme } from './OverflowTab.themes';
+import { type OverflowButtonProps } from './OverflowButton.props';
+import { OverflowMenuTheme } from './menu.themes';
 
-import s from './OverflowTab.module.css';
+import s from './InlineTabsOverflowButton.module.css';
 
-const DISPLAY_NAME = 'InlineTabs.OverflowTab';
+const DISPLAY_NAME = 'InlineTabs.OverflowButton';
 
 /**
- * Overflow button with the menu of the hidden tabs; rendered by the list
- * after its children, only while some tabs are hidden.
+ * Button with the menu of the hidden tabs. The list renders it after the
+ * other children; it is in the DOM only while some tabs are hidden.
  */
-export const OverflowTab = () => {
+export const OverflowButton = forwardRef<
+  HTMLButtonElement,
+  OverflowButtonProps
+>((props, ref) => {
+  const { theme, className, 'aria-label': ariaLabel, ...rest } = props;
+
+  const themeClassName = useThemeClassName(theme);
+
   const {
     hiddenTabs,
     overflowRef,
-    overflowButtonAriaLabel,
+    isSelected,
     onOpenChange,
     onMenuItemUnmount,
   } = useListOverflowContext(DISPLAY_NAME);
-  const { themeClassName, value, select } = useContext(InlineTabsContext);
+  const { value, select } = useContext(InlineTabsContext);
+
+  const mergedRef = useMemo(
+    () => mergeRefs(overflowRef, ref),
+    [overflowRef, ref]
+  );
 
   const contentRef = useRef<HTMLDivElement>(null);
   const wasFocusInsideRef = useRef(false);
@@ -79,35 +94,37 @@ export const OverflowTab = () => {
     wasFocusInsideRef.current = false;
   };
 
+  /**
+   * A tab with a negative counter has no badge, so it adds nothing.
+   */
   const hiddenCount = hiddenTabs.reduce(
-    (sum, tab) => sum + (tab.props.counter ?? 0),
+    (sum, tab) => sum + Math.max(tab.props.counter ?? 0, 0),
     0
   );
 
   const hiddenCountText = formatCounter(hiddenCount);
 
-  /**
-   * `aria-label` replaces the button content, so the counter text is added to
-   * the name.
-   */
-  const ariaLabel =
-    overflowButtonAriaLabel && hiddenCountText
-      ? `${overflowButtonAriaLabel} ${hiddenCountText}`
-      : overflowButtonAriaLabel;
-
   return (
     <ContextMenu.Root
-      theme={InlineTabsMenuTheme}
+      theme={OverflowMenuTheme}
       mode="hover"
       onOpen={handleOpen}
     >
       <ContextMenu.Trigger
-        ref={overflowRef}
-        className={s.overflowTab}
-        aria-label={ariaLabel}
+        {...rest}
+        ref={mergedRef}
+        className={cx(s.overflowButton, themeClassName, className)}
+        /**
+         * The name replaces the content of the button, so the number of the
+         * badge is added to it.
+         */
+        aria-label={
+          hiddenCountText ? `${ariaLabel} ${hiddenCountText}` : ariaLabel
+        }
+        data-selected={isSelected ? '' : undefined}
       >
         <MoreIcon className={s.icon} aria-hidden />
-        <Counter count={hiddenCount} />
+        <Counter count={hiddenCount} className={s.counter} />
       </ContextMenu.Trigger>
 
       <ContextMenu.Portal>
@@ -132,6 +149,6 @@ export const OverflowTab = () => {
       </ContextMenu.Portal>
     </ContextMenu.Root>
   );
-};
+});
 
-OverflowTab.displayName = DISPLAY_NAME;
+OverflowButton.displayName = DISPLAY_NAME;

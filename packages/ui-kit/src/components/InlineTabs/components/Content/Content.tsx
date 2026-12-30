@@ -5,6 +5,8 @@ import { type ContentProps } from './Content.props';
 
 type El = HTMLDivElement;
 
+const DISPLAY_NAME = 'InlineTabs.Content';
+
 export const Content = forwardRef<El, ContentProps>((props, ref) => {
   const { children, ...rest } = props;
 
@@ -15,4 +17,4 @@ export const Content = forwardRef<El, ContentProps>((props, ref) => {
   );
 });
 
-Content.displayName = 'InlineTabs.Content';
+Content.displayName = DISPLAY_NAME;

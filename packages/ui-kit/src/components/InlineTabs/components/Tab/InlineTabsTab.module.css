@@ -1,0 +1,27 @@
+.content {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 100%;
+  font-family: inherit;
+  font-weight: var(--crm-ui-kit-inline-tabs-tab-font-weight);
+}
+
+.panel {
+  padding: var(--crm-ui-kit-inline-tabs-tab-padding);
+  font-size: var(--crm-ui-kit-base-font-size);
+  line-height: var(--crm-ui-kit-inline-tabs-tab-line-height);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.menu {
+  padding: var(--crm-ui-kit-inline-tabs-tab-menu-padding);
+}
+
+.counter {
+  flex-shrink: 0;
+  margin-left: var(--crm-ui-kit-inline-tabs-tab-counter-spacing);
+}

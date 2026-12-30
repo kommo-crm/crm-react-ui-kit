@@ -1,5 +1,6 @@
 import type React from 'react';
 
+import type { OverflowButtonProps } from '../../../OverflowButton/OverflowButton.props';
 import type { TabProps } from '../../../Tab/Tab.props';
 
 /**
@@ -50,7 +51,7 @@ export interface FlatChild {
 }
 
 /**
- * List children split into tabs and the render order.
+ * List children split into tabs, overflow buttons and the render order.
  */
 export interface ParsedListChildren {
   /**
@@ -58,7 +59,11 @@ export interface ParsedListChildren {
    */
   tabs: React.ReactElement<TabProps>[];
   /**
-   * All children to render, in markup order.
+   * `InlineTabs.OverflowButton` elements; the list needs exactly one.
+   */
+  overflowButtons: React.ReactElement<OverflowButtonProps>[];
+  /**
+   * The rest of the children and the tabs, in markup order.
    */
   listChildren: ListChild[];
 }
