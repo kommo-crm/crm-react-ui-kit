@@ -8,7 +8,7 @@ import { type CheckboxesDropdownButtonThemeType } from './Button.themes';
  */
 export interface ButtonProps extends React.ComponentPropsWithoutRef<'div'> {
   /**
-   * Theme of the border, its focus color, the background and the spacing
+   * Theme of the border, the focus border, the background and the spacing
    * between the parts.
    */
   theme: CheckboxesDropdownButtonThemeType;

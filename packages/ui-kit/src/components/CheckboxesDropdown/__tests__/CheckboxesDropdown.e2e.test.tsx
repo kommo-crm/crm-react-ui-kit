@@ -524,7 +524,7 @@ test.describe('CheckboxesDropdown Geometry', () => {
     );
   });
 
-  test('the focus border follows the width and the radius of the button theme', async ({
+  test('the focus border follows the width and the radius of the button border', async ({
     mount,
     page,
     appearance,
@@ -543,6 +543,30 @@ test.describe('CheckboxesDropdown Geometry', () => {
 
     await expect(focusBorder).toHaveCSS('border-top-width', '3px');
     await expect(focusBorder).toHaveCSS('border-top-left-radius', '18px');
+    expect(await focusBorder.evaluate(bounds)).toEqual(
+      await getControl(page).evaluate(bounds)
+    );
+  });
+
+  test('the focus border takes its own width and radius in a theme without a border', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <CheckboxesDropdownPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'customFocusBorder' }}
+      />
+    );
+
+    await page.getByRole('checkbox', { name: 'Select all' }).focus();
+    await page.keyboard.press('Tab');
+
+    const focusBorder = getFocusBorder(page);
+
+    await expect(focusBorder).toHaveCSS('border-top-width', '2px');
+    await expect(focusBorder).toHaveCSS('border-top-left-radius', '10px');
     expect(await focusBorder.evaluate(bounds)).toEqual(
       await getControl(page).evaluate(bounds)
     );

@@ -77,6 +77,16 @@ const customBorderTheme = {
   '--crm-ui-kit-checkboxes-dropdown-button-border-radius': '18px',
 };
 
+/**
+ * Theme without a border, with a focus border of its own.
+ */
+const customFocusBorderTheme = {
+  ...CheckboxesDropdownButtonTheme,
+  '--crm-ui-kit-checkboxes-dropdown-button-border-width': '0px',
+  '--crm-ui-kit-checkboxes-dropdown-button-focus-visible-border-width': '2px',
+  '--crm-ui-kit-checkboxes-dropdown-button-focus-visible-border-radius': '10px',
+};
+
 interface TestDropdownProps {
   /**
    * Theme of the border.
@@ -370,6 +380,8 @@ const renderScenario = (scenario: CheckboxesDropdownScenario) => {
       );
     case 'customBorder':
       return <TestDropdown buttonTheme={customBorderTheme} />;
+    case 'customFocusBorder':
+      return <TestDropdown buttonTheme={customFocusBorderTheme} />;
     default:
       scenario satisfies never;
 

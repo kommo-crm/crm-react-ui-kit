@@ -37,8 +37,8 @@
 }
 
 /**
- * Lies exactly over the border of the button, so it follows the width
- * and the radius of that border.
+ * The outer edge lies on the outer edge of the button, whatever the widths
+ * of the two borders are.
  */
 .focus_border {
   display: none;
@@ -48,12 +48,16 @@
   bottom: calc(-1 * var(--crm-ui-kit-checkboxes-dropdown-button-border-width));
   left: calc(-1 * var(--crm-ui-kit-checkboxes-dropdown-button-border-width));
 
-  border-width: var(--crm-ui-kit-checkboxes-dropdown-button-border-width);
+  border-width: var(
+    --crm-ui-kit-checkboxes-dropdown-button-focus-visible-border-width
+  );
   border-style: solid;
   border-color: var(
     --crm-ui-kit-checkboxes-dropdown-button-focus-visible-border-color
   );
-  border-radius: var(--crm-ui-kit-checkboxes-dropdown-button-border-radius);
+  border-radius: var(
+    --crm-ui-kit-checkboxes-dropdown-button-focus-visible-border-radius
+  );
 
   pointer-events: none;
 }
