@@ -1,9 +1,15 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 
+import { ColorPillPrimaryTheme } from '@ui-kit/components/ColorPill';
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
-import { StagePill, StagePillPrimaryTheme } from '..';
+import {
+  StagePill,
+  StagePillPipelineTheme,
+  StagePillPrimaryTheme,
+  StagePillStageTheme,
+} from '..';
 
 import '@testing-library/jest-dom';
 
@@ -24,10 +30,19 @@ const renderStagePill = ({
 } = {}) => {
   render(
     <StagePill theme={StagePillPrimaryTheme} data-testid="root">
-      <StagePill.Pipeline data-testid="pipeline" {...pipeline}>
+      <StagePill.Pipeline
+        theme={StagePillPipelineTheme}
+        data-testid="pipeline"
+        {...pipeline}
+      >
         {pipeline.children ?? PIPELINE}
       </StagePill.Pipeline>
-      <StagePill.Stage data-testid="stage" backgroundColor={COLOR} {...stage}>
+      <StagePill.Stage
+        theme={StagePillStageTheme}
+        data-testid="stage"
+        backgroundColor={COLOR}
+        {...stage}
+      >
         {stage.children ?? STAGE}
       </StagePill.Stage>
     </StagePill>
@@ -49,15 +64,33 @@ describe('StagePill', () => {
   itFollowsComponentContract({
     component: StagePill.Pipeline,
     displayName: 'StagePill.Pipeline',
-    props: { children: PIPELINE },
+    props: { theme: StagePillPipelineTheme, children: PIPELINE },
     wrapper,
   });
 
   itFollowsComponentContract({
     component: StagePill.Stage,
     displayName: 'StagePill.Stage',
-    props: { backgroundColor: COLOR, children: STAGE },
+    props: {
+      theme: StagePillStageTheme,
+      backgroundColor: COLOR,
+      children: STAGE,
+    },
     wrapper,
+  });
+
+  it('should give each part its own theme', () => {
+    const { pipeline, stage } = renderStagePill({
+      stage: { theme: ColorPillPrimaryTheme },
+    });
+    const getValue = (element: HTMLElement, name: string) =>
+      getComputedStyle(element).getPropertyValue(`--crm-ui-kit-${name}`);
+    const root = screen.getByTestId('root');
+
+    expect(getValue(root, 'stage-pill-height')).toBe('24px');
+    expect(getValue(root, 'stage-pill-pipeline-font')).toBe('');
+    expect(getValue(pipeline, 'stage-pill-pipeline-font')).toBe('PT Sans');
+    expect(getValue(stage, 'color-pill-height')).toBe('24px');
   });
 
   it('should not be interactive', () => {

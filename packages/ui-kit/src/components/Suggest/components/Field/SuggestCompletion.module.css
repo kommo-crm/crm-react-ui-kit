@@ -1,5 +1,6 @@
 /**
- * Lies over the input: its background is not transparent.
+ * Lies over the field, whose background is not transparent. The widths of
+ * the border and the padding come from the field.
  */
 .completion {
   position: absolute;
@@ -11,7 +12,9 @@
   overflow: hidden;
   box-sizing: border-box;
 
-  color: var(--crm-ui-kit-suggest-autocomplete-color);
+  border: 0 solid transparent;
+
+  color: var(--crm-ui-kit-suggest-field-autocomplete-color);
   white-space: pre;
 
   pointer-events: none;

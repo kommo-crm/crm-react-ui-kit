@@ -1,16 +1,27 @@
-import { createContext, type MouseEvent, type ReactNode } from 'react';
+import {
+  createContext,
+  type MouseEvent,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 
 import { type StickyTitles } from '@ui-kit/lib/optionGroups';
 
+import { type GroupTitleProps } from '../GroupTitle';
+
 export interface GroupSlot {
   /**
-   * Position of the group among the shown groups.
+   * Title of the group; null – the group has none.
    */
-  index: number;
+  title: ReactElement<GroupTitleProps> | null;
   /**
-   * Number of the shown groups.
+   * Position of the title among the shown titles.
    */
-  groupsCount: number;
+  titleIndex: number;
+  /**
+   * Number of the shown titles.
+   */
+  titlesCount: number;
   /**
    * Titles that stay in view while the list scrolls.
    */
@@ -20,9 +31,9 @@ export interface GroupSlot {
    */
   options: ReactNode;
   /**
-   * Scrolls the list to the group at an index on a click on its title.
+   * Scrolls the list to the title at an index on a click on it.
    */
-  onTitleClick: (event: MouseEvent, index: number) => void;
+  onTitleClick: (event: MouseEvent, titleIndex: number) => void;
 }
 
 /**

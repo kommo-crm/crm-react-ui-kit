@@ -9,11 +9,9 @@ import { SelectStatusContext } from '../Content/Content.context';
 
 import { useContentPart } from '../Content/hooks/useContentPart/useContentPart';
 
-import { type SelectStatusThemeType } from '../Status';
-
 import { SelectErrorProps } from './Error.props';
 
-import rowStyles from '../Status/SelectStatusRow.module.css';
+import { type SelectErrorThemeType } from './Error.theme';
 
 import s from './SelectError.module.css';
 
@@ -29,7 +27,7 @@ export const SelectError = forwardRef<HTMLDivElement, SelectErrorProps>(
 
     const { isLoading } = useContext(SelectStatusContext);
 
-    const themeClassName = useThemeClassName<SelectStatusThemeType>(theme);
+    const themeClassName = useThemeClassName<SelectErrorThemeType>(theme);
 
     useLayoutEffect(() => registerStatus('error'), [registerStatus]);
 
@@ -40,7 +38,7 @@ export const SelectError = forwardRef<HTMLDivElement, SelectErrorProps>(
     return (
       <div
         ref={ref}
-        className={cx(rowStyles.row, s.error, themeClassName, className)}
+        className={cx(s.error, themeClassName, className)}
         {...rest}
         role="alert"
       >

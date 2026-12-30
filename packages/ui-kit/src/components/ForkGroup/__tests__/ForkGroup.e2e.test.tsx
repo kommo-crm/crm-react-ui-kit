@@ -6,6 +6,7 @@ import { Platform } from '@ui-kit/lib/platform';
 import { Appearance } from '@ui-kit/lib/appearance';
 
 import {
+  DescriptionOnlyPlayground,
   ForkGroupPlayground,
   TitleOnlyPlayground,
 } from './ForkGroup.e2e-playground';
@@ -187,6 +188,40 @@ test.describe('ForkGroup optional content', () => {
       )
     ).toBe(true);
     await expectScreenshotClippedToContent();
+  });
+
+  test('uses only the description height when the title is omitted', async ({
+    page,
+    mount,
+    appearance,
+  }) => {
+    test.skip(
+      appearance !== Appearance.DEFAULT,
+      'The appearance changes only colors, which this check does not read'
+    );
+    await mount(<DescriptionOnlyPlayground appearance={appearance} />);
+
+    /**
+     * One line of 20px and two paddings of 16px.
+     */
+    await expect(page.getByRole('button')).toHaveCSS('height', '52px');
+  });
+
+  test('adds no space under a long description next to the icon', async ({
+    page,
+    mount,
+    appearance,
+  }) => {
+    test.skip(
+      appearance !== Appearance.DEFAULT,
+      'The appearance changes only colors, which this check does not read'
+    );
+    await mount(<DescriptionOnlyPlayground appearance={appearance} hasIcon />);
+
+    /**
+     * Three lines of 20px and two paddings of 16px.
+     */
+    await expect(page.getByRole('button')).toHaveCSS('height', '92px');
   });
 });
 

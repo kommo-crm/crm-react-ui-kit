@@ -21,15 +21,19 @@ import {
   Select,
   SelectEmptyValueItemTheme,
   type SelectFilter,
-  SelectGroupTheme,
+  type SelectGroupProps,
+  type SelectGroupTitleProps,
+  SelectGroupTitleTheme,
   SelectItemTheme,
   SelectListTheme,
   SelectRootTheme,
   SelectSearchTheme,
-  SelectStatusTheme,
   type SelectItem,
   type SelectProps,
   type SelectStickyTitles,
+  SelectSearchInputTheme,
+  SelectEmptyTheme,
+  SelectErrorTheme,
 } from '..';
 
 interface TestGroup {
@@ -58,7 +62,10 @@ const createItem = (option: string): SelectItem => ({ value: option, option });
 
 const renderGroups = (groups = GROUPS) =>
   groups.map(({ id, title, options }) => (
-    <Select.Group key={id} theme={SelectGroupTheme} title={title}>
+    <Select.Group key={id}>
+      <Select.GroupTitle theme={SelectGroupTitleTheme}>
+        {title}
+      </Select.GroupTitle>
       {options.map((option) => (
         <Select.Item
           key={option}
@@ -135,14 +142,17 @@ const GroupedSelect = ({
           theme={SelectSearchTheme}
           {...getSearchProps({ onSearch, searchDelay, filter })}
         >
-          <Select.SearchInput aria-label="Search" />
+          <Select.SearchInput
+            theme={SelectSearchInputTheme}
+            aria-label="Search"
+          />
         </Select.Search>
       )}
       {states}
       <Select.Options stickyTitles={stickyTitles} onLoadMore={onLoadMore}>
         {options}
       </Select.Options>
-      <Select.Empty theme={SelectStatusTheme}>No options found</Select.Empty>
+      <Select.Empty theme={SelectEmptyTheme}>No options found</Select.Empty>
     </Select.List>
   </Select>
 );
@@ -243,14 +253,12 @@ describe('Select.Group', () => {
     component: Select.Group,
     displayName: 'Select.Group',
     props: {
-      theme: SelectGroupTheme,
-      title: 'Leads',
       children: (
         <Select.Item theme={SelectItemTheme} item={createItem('Date')} />
       ),
     },
     wrapper: ({ children }: { children: ReactNode }) => (
-      <GroupedSelect options={children} />
+      <GroupedSelect options={children} stickyTitles="stack" />
     ),
   });
 
@@ -698,7 +706,10 @@ describe('Select.Group', () => {
       <GroupedSelect
         options={[
           ...renderGroups(GROUPS.slice(0, 1)),
-          <Select.Group key="contact" theme={SelectGroupTheme} title="Contact">
+          <Select.Group key="contact">
+            <Select.GroupTitle theme={SelectGroupTitleTheme}>
+              Contact
+            </Select.GroupTitle>
             <Select.Item theme={SelectItemTheme} item={createItem('Phone')} />
             <span>Hint</span>
           </Select.Group>,
@@ -745,12 +756,10 @@ describe('Select.Group', () => {
       <GroupedSelect
         options={[
           ...renderGroups(GROUPS.slice(0, 1)),
-          <Select.Group
-            key="contact"
-            theme={SelectGroupTheme}
-            title="Contact"
-            onClick={onClick}
-          >
+          <Select.Group key="contact" onClick={onClick}>
+            <Select.GroupTitle theme={SelectGroupTitleTheme}>
+              Contact
+            </Select.GroupTitle>
             <Select.Item theme={SelectItemTheme} item={createItem('Phone')} />
           </Select.Group>,
         ]}
@@ -940,7 +949,7 @@ describe('Select.Group', () => {
     ['loading', <Select.Loading key="loading" isLoading />],
     [
       'error',
-      <Select.Error key="error" theme={SelectStatusTheme}>
+      <Select.Error key="error" theme={SelectErrorTheme}>
         Error
       </Select.Error>,
     ],
@@ -1659,7 +1668,10 @@ describe('Select.Group', () => {
       <GroupedSelect
         onChange={onChange}
         options={
-          <Select.Group theme={SelectGroupTheme} title="Leads">
+          <Select.Group>
+            <Select.GroupTitle theme={SelectGroupTitleTheme}>
+              Leads
+            </Select.GroupTitle>
             <Wrapper item={createItem('Date')} />
             <Wrapper item={createItem('Stage')} />
           </Select.Group>
@@ -1674,7 +1686,10 @@ describe('Select.Group', () => {
     render(
       <GroupedSelect
         options={
-          <Select.Group theme={SelectGroupTheme} title="Leads">
+          <Select.Group>
+            <Select.GroupTitle theme={SelectGroupTitleTheme}>
+              Leads
+            </Select.GroupTitle>
             <span>Footer of the group</span>
             <Select.Item theme={SelectItemTheme} item={createItem('Date')} />
           </Select.Group>
@@ -1731,7 +1746,10 @@ describe('Select.Group', () => {
       ['a fragment', <React.Fragment key="fragment">{group}</React.Fragment>],
       [
         'another group',
-        <Select.Group key="outer" theme={SelectGroupTheme} title="Outer">
+        <Select.Group key="outer">
+          <Select.GroupTitle theme={SelectGroupTitleTheme}>
+            Outer
+          </Select.GroupTitle>
           <Select.Item theme={SelectItemTheme} item={createItem('Date')} />
           {group}
         </Select.Group>,
@@ -1895,5 +1913,352 @@ describe('Select.Group', () => {
     });
     await user.keyboard('{ArrowDown}');
     expect(getHighlighted()).toBe('Budget');
+  });
+});
+
+describe('Select.GroupTitle', () => {
+  const renderTitledGroup = (
+    title: ReactNode,
+    props: Partial<SelectGroupTitleProps> = {},
+    groupProps: Partial<SelectGroupProps> = {}
+  ) => (
+    <Select.Group key="titled" {...groupProps}>
+      <Select.GroupTitle theme={SelectGroupTitleTheme} {...props}>
+        {title}
+      </Select.GroupTitle>
+      <Select.Item theme={SelectItemTheme} item={createItem('Phone')} />
+      <Select.Item theme={SelectItemTheme} item={createItem('Email')} />
+    </Select.Group>
+  );
+
+  const renderPlainGroup = (
+    key: string,
+    options: string[],
+    props: Partial<SelectGroupProps> = {}
+  ) => (
+    <Select.Group key={key} aria-label={key} {...props}>
+      {options.map((option) => (
+        <Select.Item
+          key={option}
+          theme={SelectItemTheme}
+          item={createItem(option)}
+        />
+      ))}
+    </Select.Group>
+  );
+
+  itFollowsComponentContract({
+    component: Select.GroupTitle,
+    displayName: 'Select.GroupTitle',
+    props: { theme: SelectGroupTitleTheme, children: 'Leads' },
+    wrapper: ({ children }: { children: ReactNode }) => {
+      const title = React.Children.only(children) as React.ReactElement;
+
+      return (
+        <GroupedSelect
+          options={
+            <Select.Group>
+              <Select.Item theme={SelectItemTheme} item={createItem('Date')} />
+              {title}
+            </Select.Group>
+          }
+        />
+      );
+    },
+  });
+
+  it.each(['single', 'stack'] as const)(
+    'should stand before the options wherever the group has it: %s',
+    (stickyTitles) => {
+      render(
+        <GroupedSelect
+          stickyTitles={stickyTitles}
+          options={
+            <Select.Group>
+              <span>Footer</span>
+              <Select.Item theme={SelectItemTheme} item={createItem('Date')} />
+              <Select.GroupTitle theme={SelectGroupTitleTheme}>
+                Leads
+              </Select.GroupTitle>
+            </Select.Group>
+          }
+        />
+      );
+
+      expect(
+        screen.getByRole('group', { name: 'Leads' }).parentElement
+      ).toHaveTextContent(/^LeadsDateFooter$/);
+      expect(screen.getAllByText('Leads')).toHaveLength(1);
+    }
+  );
+
+  it('should show a string in the native tooltip unless the consumer sets another one', () => {
+    const { rerender } = render(
+      <GroupedSelect options={renderTitledGroup('Contact')} />
+    );
+    const getTitle = () => screen.getByText('Contact').closest('div');
+
+    expect(getTitle()).toHaveAttribute('title', 'Contact');
+
+    rerender(
+      <GroupedSelect
+        options={renderTitledGroup('Contact', { title: 'Main contact' })}
+      />
+    );
+    expect(getTitle()).toHaveAttribute('title', 'Main contact');
+  });
+
+  it('should leave the tooltip of a title with elements to the consumer', () => {
+    const content = (
+      <>
+        <span>Contact</span>
+        <span>2</span>
+      </>
+    );
+
+    const { rerender } = render(
+      <GroupedSelect options={renderTitledGroup(content)} />
+    );
+    const getTitle = () => screen.getByText('Contact').closest('div');
+
+    expect(getTitle()).not.toHaveAttribute('title');
+    expect(screen.getByRole('group', { name: 'Contact 2' })).toBeVisible();
+
+    rerender(
+      <GroupedSelect
+        options={renderTitledGroup(content, { title: 'Contact, 2 fields' })}
+      />
+    );
+    expect(getTitle()).toHaveAttribute('title', 'Contact, 2 fields');
+  });
+
+  it('should name the group by the id that the consumer sets', () => {
+    render(
+      <GroupedSelect
+        options={renderTitledGroup('Contact', { id: 'contact-title' })}
+      />
+    );
+
+    expect(screen.getByText('Contact').closest('div')).toHaveAttribute(
+      'id',
+      'contact-title'
+    );
+    expect(screen.getByRole('group', { name: 'Contact' })).toHaveAttribute(
+      'aria-labelledby',
+      'contact-title'
+    );
+  });
+
+  it('should scroll on a click on an element of the title and call the handlers of the consumer', async () => {
+    const onClick = jest.fn();
+    const onMouseDown = jest.fn();
+    const user = userEvent.setup();
+
+    mockLayout();
+    render(
+      <GroupedSelect
+        options={[
+          ...renderGroups(GROUPS.slice(0, 1)),
+          renderTitledGroup(<b>Contact</b>, {
+            title: 'Contact',
+            onClick,
+            onMouseDown,
+          }),
+        ]}
+      />
+    );
+    await waitFor(() => expect(screen.getByRole('combobox')).toHaveFocus());
+    await user.click(screen.getByText('Contact'));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onMouseDown).toHaveBeenCalledTimes(1);
+    expect(getViewport().scrollTop).toBe(4 * ROW_HEIGHT);
+    expect(screen.getByRole('combobox')).toHaveFocus();
+  });
+
+  it('should not scroll when the consumer prevents the click on the title', () => {
+    mockLayout();
+    render(
+      <GroupedSelect
+        options={[
+          ...renderGroups(GROUPS.slice(0, 1)),
+          renderTitledGroup('Contact', {
+            onClick: (event) => event.preventDefault(),
+          }),
+        ]}
+      />
+    );
+    fireEvent.click(screen.getByText('Contact'));
+    expect(getViewport().scrollTop).toBe(0);
+  });
+
+  it('should keep the style of the consumer next to the place in the stack', () => {
+    render(
+      <GroupedSelect
+        stickyTitles="stack"
+        options={renderTitledGroup('Contact', { style: { color: 'red' } })}
+      />
+    );
+
+    expect(screen.getByText('Contact').closest('div')).toHaveStyle({
+      color: 'red',
+    });
+    expect(getStackPlaces()).toEqual([['0', '1']]);
+  });
+
+  describe('a group without it', () => {
+    it.each([
+      ['group', true],
+      ['list', false],
+    ])(
+      'should be a %s with the name from aria-label (search: %s)',
+      (role, hasSearch) => {
+        render(
+          <GroupedSelect
+            hasSearch={hasSearch}
+            options={renderPlainGroup('Recent', ['Date'])}
+          />
+        );
+
+        const group = screen.getByRole(role, { name: 'Recent' });
+
+        expect(group.tagName).toBe('UL');
+        expect(group).not.toHaveAttribute('aria-labelledby');
+        expect(group.parentElement).not.toHaveAttribute('aria-label');
+        expect(group).toHaveTextContent(/^Date$/);
+      }
+    );
+
+    it('should take the name from aria-label with a title too', () => {
+      render(
+        <GroupedSelect
+          options={renderTitledGroup(
+            <svg />,
+            {},
+            { 'aria-label': 'Main contact' }
+          )}
+        />
+      );
+
+      expect(
+        screen.getByRole('group', { name: 'Main contact' })
+      ).toBeInTheDocument();
+    });
+
+    it('should let the arrows and Enter through its options', async () => {
+      const onChange = jest.fn();
+      const user = userEvent.setup();
+
+      mockLayout();
+      render(
+        <GroupedSelect
+          onChange={onChange}
+          options={[
+            renderPlainGroup('Recent', ['Date', 'Stage']),
+            renderTitledGroup('Contact'),
+          ]}
+        />
+      );
+      await waitFor(() => expect(screen.getByRole('combobox')).toHaveFocus());
+
+      for (const name of ['Date', 'Stage', 'Phone', 'Email', 'Date']) {
+        await user.keyboard('{ArrowDown}');
+        expect(getHighlighted()).toBe(name);
+      }
+
+      await user.keyboard('{Enter}');
+      expect(onChange.mock.calls).toEqual([[createItem('Date')]]);
+    });
+
+    it('should scroll to the highlighted option', async () => {
+      const options = Array.from({ length: 30 }, (_, index) => `${index + 1}`);
+      const user = userEvent.setup();
+
+      mockLayout();
+      render(<GroupedSelect options={renderPlainGroup('Recent', options)} />);
+      await waitFor(() => expect(screen.getByRole('combobox')).toHaveFocus());
+      await user.keyboard('{ArrowUp}');
+
+      expect(getHighlighted()).toBe('30');
+      expect(getViewport().scrollTop).toBeGreaterThan(20 * ROW_HEIGHT);
+    });
+
+    it('should take no place in the stack', () => {
+      render(
+        <GroupedSelect
+          stickyTitles="stack"
+          options={[
+            renderPlainGroup('Recent', ['City']),
+            ...renderGroups(GROUPS.slice(0, 1)),
+            renderPlainGroup('Other', ['Street']),
+            renderTitledGroup('Contact'),
+          ]}
+        />
+      );
+
+      expect(getStackPlaces()).toEqual([
+        ['0', '2'],
+        ['1', '2'],
+      ]);
+    });
+
+    it.each([
+      ['single', 0],
+      ['stack', 1],
+    ] as const)(
+      'should not change the place of a clicked title after it: %s',
+      (stickyTitles, pinnedAbove) => {
+        const options = ['City', 'Street', 'Index'];
+
+        mockLayout();
+        render(
+          <GroupedSelect
+            stickyTitles={stickyTitles}
+            options={[
+              renderPlainGroup('Recent', options),
+              ...renderGroups(GROUPS.slice(0, 1)),
+              renderTitledGroup('Contact'),
+            ]}
+          />
+        );
+        fireEvent.click(screen.getByText('Contact'));
+
+        /**
+         * The title of the group stands in row 7: after three options,
+         * the title of `Leads` and its three options.
+         */
+        expect(getViewport().scrollTop).toBe((7 - pinnedAbove) * ROW_HEIGHT);
+      }
+    );
+  });
+
+  describe('outside its place', () => {
+    const renderTitle = (name: string) => (
+      <Select.GroupTitle key={name} theme={SelectGroupTitleTheme}>
+        {name}
+      </Select.GroupTitle>
+    );
+
+    const renderGroup = (titles: ReactNode) => (
+      <Select.Group>
+        {titles}
+        <Select.Item theme={SelectItemTheme} item={createItem('Date')} />
+      </Select.Group>
+    );
+
+    it.each([
+      ['next to the groups', renderTitle('Leads')],
+      ['in a fragment', renderGroup(<>{renderTitle('Leads')}</>)],
+      [
+        'after another title of the group',
+        renderGroup([renderTitle('Leads'), renderTitle('Contact')]),
+      ],
+    ])('should throw %s', (_place, options) => {
+      jest.spyOn(console, 'error').mockImplementation();
+
+      expect(() => render(<GroupedSelect options={options} />)).toThrow(
+        '`Select.GroupTitle` must be the only title among the direct children of `Select.Group`'
+      );
+    });
   });
 });

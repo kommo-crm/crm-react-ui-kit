@@ -14,7 +14,7 @@ interface PillOwnProps {
   /**
    * Value to show. It stays on one line and is trimmed with an ellipsis when
    * it does not fit. When it is text, the browser tooltip always shows it in
-   * full.
+   * full: `title` replaces the tooltip, an empty `title` removes it.
    */
   children?: React.ReactNode;
   /**
@@ -36,12 +36,6 @@ interface PillOwnProps {
    * The borders of Focus and Invalid are drawn over it.
    */
   borderColor?: string;
-  /**
-   * Browser tooltip. An empty string removes it.
-   *
-   * @default the text of `children`; none when `children` is empty or has elements
-   */
-  title?: string;
   /**
    * Shows that the value did not pass validation.
    *

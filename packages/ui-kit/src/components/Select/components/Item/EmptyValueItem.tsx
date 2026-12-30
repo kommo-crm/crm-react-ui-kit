@@ -1,10 +1,22 @@
 import React, { forwardRef } from 'react';
-import cx from 'classnames';
 
-import { Item } from './Item';
+import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
+
+import { type SelectEmptyValueItemThemeType } from './EmptyValueItem.theme';
+
 import { type EmptyValueItemProps } from './Item.props';
 
+import { ItemRow } from './ItemRow';
+
 import s from './EmptyValueItem.module.css';
+
+const DISPLAY_NAME = 'Select.EmptyValueItem';
+
+const ROW_STYLES = {
+  row: s.empty_value_item,
+  selected: s.selected,
+  hovered: s.hovered,
+};
 
 /**
  * Selectable empty value with grey text. Select.Options omits this direct
@@ -13,12 +25,21 @@ import s from './EmptyValueItem.module.css';
  */
 export const EmptyValueItem = forwardRef<HTMLLIElement, EmptyValueItemProps>(
   (props, ref) => {
-    const { className, ...rest } = props;
+    const { theme, ...rest } = props;
+
+    const themeClassName =
+      useThemeClassName<SelectEmptyValueItemThemeType>(theme);
 
     return (
-      <Item {...rest} ref={ref} className={cx(s.empty_value_item, className)} />
+      <ItemRow
+        {...rest}
+        ref={ref}
+        partName={DISPLAY_NAME}
+        themeClassName={themeClassName}
+        styles={ROW_STYLES}
+      />
     );
   }
 );
 
-EmptyValueItem.displayName = 'Select.EmptyValueItem';
+EmptyValueItem.displayName = DISPLAY_NAME;

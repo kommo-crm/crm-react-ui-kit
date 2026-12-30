@@ -1,12 +1,15 @@
 import React, { forwardRef, type MouseEvent } from 'react';
 import cx from 'classnames';
 
+import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
+
 import CrossIcon from '@ui-kit/icons/cross.svg';
 
 import { useSearchContext } from '../../Search.context';
 import { SEARCH_DISPLAY_NAMES } from '../../Search.constants';
 
 import { type ClearProps } from './Clear.props';
+import { type SearchClearThemeType } from './Clear.themes';
 
 import s from './SearchClear.module.css';
 
@@ -15,7 +18,9 @@ type El = HTMLButtonElement;
 const DISPLAY_NAME = SEARCH_DISPLAY_NAMES.clear;
 
 export const Clear = forwardRef<El, ClearProps>((props, ref) => {
-  const { className, children, onClick, onMouseDown, ...rest } = props;
+  const { className, theme, children, onClick, onMouseDown, ...rest } = props;
+
+  const themeClassName = useThemeClassName<SearchClearThemeType>(theme);
 
   const { query, changeQuery, inputRef } = useSearchContext(DISPLAY_NAME);
 
@@ -49,7 +54,7 @@ export const Clear = forwardRef<El, ClearProps>((props, ref) => {
   return (
     <button
       ref={ref}
-      className={cx(s.search_clear, className)}
+      className={cx(s.search_clear, themeClassName, className)}
       {...rest}
       type="button"
       tabIndex={-1}

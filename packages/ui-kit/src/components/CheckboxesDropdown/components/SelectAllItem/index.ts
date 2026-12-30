@@ -5,3 +5,7 @@ export {
   type SelectAllOptionProps,
   type SelectAllOptionLabels,
 } from './SelectAllOption.props';
+export {
+  CheckboxesDropdownSelectAllItemTheme,
+  type CheckboxesDropdownSelectAllItemThemeType,
+} from './SelectAllItem.themes';

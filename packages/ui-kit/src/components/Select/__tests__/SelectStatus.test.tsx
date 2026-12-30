@@ -15,9 +15,13 @@ import {
   Select,
   SelectItemTheme,
   SelectEmptyValueItemTheme,
+  SelectGroupTitleTheme,
   SelectListTheme,
-  SelectStatusTheme,
   SelectSearchTheme,
+  SelectSearchInputTheme,
+  SelectEmptyTheme,
+  SelectErrorTheme,
+  SelectLoadingMoreTheme,
 } from '..';
 
 import { type SelectItem } from '../Select.types';
@@ -55,7 +59,10 @@ const renderItems = (items = CURRENCIES) => {
 
 const renderField = () => (
   <Select.Search theme={SelectSearchTheme}>
-    <Select.SearchInput aria-label="Search currency" />
+    <Select.SearchInput
+      theme={SelectSearchInputTheme}
+      aria-label="Search currency"
+    />
   </Select.Search>
 );
 
@@ -134,14 +141,14 @@ const InViewport = (props: { children: ReactNode }) => {
 };
 
 const ERROR = (
-  <Select.Error theme={SelectStatusTheme}>
+  <Select.Error theme={SelectErrorTheme}>
     <span>Couldn&apos;t load data.</span>
     <a href="#retry">Try again</a>
   </Select.Error>
 );
 
 const EMPTY = (
-  <Select.Empty theme={SelectStatusTheme}>No options found</Select.Empty>
+  <Select.Empty theme={SelectEmptyTheme}>No options found</Select.Empty>
 );
 
 const queryOptions = () => screen.queryByRole('list');
@@ -149,6 +156,19 @@ const queryOptions = () => screen.queryByRole('list');
 const getSpinner = (element: HTMLElement) => {
   return element.querySelector('.spinner');
 };
+
+/**
+ * Text of the style that a theme class sets on the element.
+ */
+const getThemeStyles = (element: HTMLElement) =>
+  Array.from(document.head.querySelectorAll('style'))
+    .map((style) => style.textContent ?? '')
+    .filter((content) =>
+      Array.from(element.classList).some((className) =>
+        content.startsWith(`.${className} {`)
+      )
+    )
+    .join('');
 
 describe('Select state parts', () => {
   itFollowsComponentContract({
@@ -161,22 +181,107 @@ describe('Select state parts', () => {
   itFollowsComponentContract({
     component: Select.Error,
     displayName: 'Select.Error',
-    props: { theme: SelectStatusTheme, children: 'Error' },
+    props: { theme: SelectErrorTheme, children: 'Error' },
     wrapper: InList,
   });
 
   itFollowsComponentContract({
     component: Select.Empty,
     displayName: 'Select.Empty',
-    props: { theme: SelectStatusTheme, children: 'No options found' },
+    props: { theme: SelectEmptyTheme, children: 'No options found' },
     wrapper: InList,
+  });
+
+  itFollowsComponentContract({
+    component: Select.Item,
+    displayName: 'Select.Item',
+    props: { theme: SelectItemTheme, item: CURRENCIES[0] },
+    wrapper: InViewport,
   });
 
   itFollowsComponentContract({
     component: Select.LoadingMore,
     displayName: 'Select.LoadingMore',
-    props: { theme: SelectStatusTheme },
+    props: { theme: SelectLoadingMoreTheme },
     wrapper: InViewport,
+  });
+
+  it.each([
+    [
+      'Select.Empty',
+      InList,
+      <Select.Empty
+        key="part"
+        data-testid="part"
+        theme={{
+          ...SelectEmptyTheme,
+          '--crm-ui-kit-select-empty-height': '1px',
+        }}
+      >
+        No options found
+      </Select.Empty>,
+      '--crm-ui-kit-select-empty-height: 1px;',
+    ],
+    [
+      'Select.Error',
+      InList,
+      <Select.Error
+        key="part"
+        data-testid="part"
+        theme={{
+          ...SelectErrorTheme,
+          '--crm-ui-kit-select-error-height': '1px',
+        }}
+      >
+        Error
+      </Select.Error>,
+      '--crm-ui-kit-select-error-height: 1px;',
+    ],
+    [
+      'Select.LoadingMore',
+      InViewport,
+      <Select.LoadingMore
+        key="part"
+        data-testid="part"
+        theme={{
+          ...SelectLoadingMoreTheme,
+          '--crm-ui-kit-select-loading-more-height': '1px',
+        }}
+      />,
+      '--crm-ui-kit-select-loading-more-height: 1px;',
+    ],
+    [
+      'Select.Item',
+      InViewport,
+      <Select.Item
+        key="part"
+        data-testid="part"
+        item={CURRENCIES[0]}
+        theme={{ ...SelectItemTheme, '--crm-ui-kit-select-item-margin': '1px' }}
+      />,
+      '--crm-ui-kit-select-item-margin: 1px;',
+    ],
+    [
+      'Select.GroupTitle',
+      InViewport,
+      <Select.Group key="part">
+        <Select.GroupTitle
+          data-testid="part"
+          theme={{
+            ...SelectGroupTitleTheme,
+            '--crm-ui-kit-select-group-title-height': '1px',
+          }}
+        >
+          Currencies
+        </Select.GroupTitle>
+        {renderItems()}
+      </Select.Group>,
+      '--crm-ui-kit-select-group-title-height: 1px;',
+    ],
+  ])('should set the theme of %s on its element', (_, wrapper, part, style) => {
+    render(part, { wrapper });
+
+    expect(getThemeStyles(screen.getByTestId('part'))).toContain(style);
   });
 
   it.each([
@@ -185,7 +290,7 @@ describe('Select state parts', () => {
     ['Select.Empty', EMPTY, 'Select.List'],
     [
       'Select.LoadingMore',
-      <Select.LoadingMore key="part" theme={SelectStatusTheme} />,
+      <Select.LoadingMore key="part" theme={SelectLoadingMoreTheme} />,
       'Select.Options',
     ],
   ])(
@@ -216,12 +321,15 @@ describe('Select state parts', () => {
     ['Select.Empty', EMPTY],
     [
       'Select.LoadingMore',
-      <Select.LoadingMore key="part" theme={SelectStatusTheme} />,
+      <Select.LoadingMore key="part" theme={SelectLoadingMoreTheme} />,
     ],
     [
       'Select.Search',
       <Select.Search key="part" theme={SelectSearchTheme}>
-        <Select.SearchInput aria-label="Inner search" />
+        <Select.SearchInput
+          theme={SelectSearchInputTheme}
+          aria-label="Inner search"
+        />
       </Select.Search>,
     ],
   ])(
@@ -335,7 +443,10 @@ describe('Select.Loading', () => {
             filter={null}
             onSearch={onSearch}
           >
-            <Select.SearchInput aria-label="Search currency" />
+            <Select.SearchInput
+              theme={SelectSearchInputTheme}
+              aria-label="Search currency"
+            />
           </Select.Search>
         }
         loading={<Select.Loading isLoading />}
@@ -366,7 +477,10 @@ describe('Select.Loading', () => {
       <StatusSelect
         search={
           <Select.Search theme={SelectSearchTheme} filter={null}>
-            <Select.SearchInput aria-label="Search currency" />
+            <Select.SearchInput
+              theme={SelectSearchInputTheme}
+              aria-label="Search currency"
+            />
           </Select.Search>
         }
         loading={<Select.Loading isLoading={isLoading} />}
@@ -412,7 +526,7 @@ describe('Select.Error', () => {
       <StatusSelect
         error={[
           ERROR,
-          <Select.Error key="second" theme={SelectStatusTheme}>
+          <Select.Error key="second" theme={SelectErrorTheme}>
             Second
           </Select.Error>,
         ]}
@@ -454,7 +568,7 @@ describe('Select.Empty', () => {
     const region = screen.getByRole('status');
 
     expect(region).toBeEmptyDOMElement();
-    expect(region).not.toHaveClass('row');
+    expect(region).not.toHaveClass('empty');
   });
 
   it('should show its row in the same region when no option is found', async () => {
@@ -468,7 +582,7 @@ describe('Select.Empty', () => {
 
     expect(screen.getByRole('status')).toBe(region);
     expect(region).toHaveTextContent('No options found');
-    expect(region).toHaveClass('row');
+    expect(region).toHaveClass('empty');
   });
 
   it('should not show its row before the options report their number', () => {
@@ -493,7 +607,7 @@ describe('Select.Empty', () => {
       />
     );
 
-    expect(rows).not.toContain('row');
+    expect(rows).not.toContain('empty');
   });
 
   it('should show its row for a list without options', () => {
@@ -520,7 +634,7 @@ describe('Select.LoadingMore', () => {
           ...renderItems(),
           <Select.LoadingMore
             key="more"
-            theme={SelectStatusTheme}
+            theme={SelectLoadingMoreTheme}
             data-testid="more"
           />,
         ]}
@@ -540,7 +654,7 @@ describe('Select.LoadingMore', () => {
           ...renderItems(),
           <Select.LoadingMore
             key="more"
-            theme={SelectStatusTheme}
+            theme={SelectLoadingMoreTheme}
             data-testid="more"
           >
             Loading more
@@ -667,7 +781,7 @@ describe('Select.Options onLoadMore', () => {
   it('should not be called while Select.LoadingMore is mounted', () => {
     const onLoadMore = jest.fn();
     const loadingMore = (
-      <Select.LoadingMore key="more" theme={SelectStatusTheme} />
+      <Select.LoadingMore key="more" theme={SelectLoadingMoreTheme} />
     );
 
     const { rerender } = render(
@@ -720,7 +834,10 @@ describe('Select.Options onLoadMore', () => {
     const onLoadMore = jest.fn();
     const renderSearch = (query: string) => (
       <Select.Search theme={SelectSearchTheme} filter={null} value={query}>
-        <Select.SearchInput aria-label="Search" />
+        <Select.SearchInput
+          theme={SelectSearchInputTheme}
+          aria-label="Search"
+        />
       </Select.Search>
     );
 
@@ -777,7 +894,10 @@ describe('Select.Options onLoadMore', () => {
                 searchDelay={300}
                 onSearch={() => setIsLoading(true)}
               >
-                <Select.SearchInput aria-label="Search" />
+                <Select.SearchInput
+                  theme={SelectSearchInputTheme}
+                  aria-label="Search"
+                />
               </Select.Search>
             }
             loading={<Select.Loading isLoading={isLoading} />}

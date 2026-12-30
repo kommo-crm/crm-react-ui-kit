@@ -1,5 +1,12 @@
 import type { ComponentPropsWithoutRef } from 'react';
 
+import type {
+  DatePickerLabels,
+  DatePickerWeekStart,
+} from '../../DatePicker.props';
+
+import type { DatePickerCalendarThemeType } from './Calendar.themes';
+
 /**
  * className, ref and native attributes target the calendar box, which holds
  * the caption and the day grid. The grid handles its keys before `onKeyDown`:
@@ -9,6 +16,19 @@ export type DatePickerCalendarProps = Omit<
   ComponentPropsWithoutRef<'div'>,
   'children'
 > & {
+  /**
+   * Theme of the part.
+   */
+  theme: DatePickerCalendarThemeType;
+  /**
+   * Texts of the calendar in the language of the application.
+   */
+  labels: DatePickerLabels;
+  /**
+   * First weekday, starting at zero for Sunday.
+   * @default 1
+   */
+  weekStart?: DatePickerWeekStart;
   /**
    * Controls whether the visible month caption includes its year.
    * @default 'month-year'

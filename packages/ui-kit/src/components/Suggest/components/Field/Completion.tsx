@@ -1,17 +1,27 @@
-import React, { useEffect, useLayoutEffect, useRef } from 'react';
-import { createPortal } from 'react-dom';
-import cx from 'classnames';
+import React, {
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+} from 'react';
 
 import { useLatestCallback } from '../../hooks/useLatestCallback';
-import { useSuggestContext } from '../../Suggest.context';
 
 import s from './SuggestCompletion.module.css';
 
 interface CompletionProps {
   /**
-   * Display name of the field, for the error of the context.
+   * Native element of the field.
    */
-  fieldName: string;
+  native: HTMLElement;
+  /**
+   * Element of `Suggest.Field`, which the completion is placed in.
+   */
+  rootRef: RefObject<HTMLElement>;
+  /**
+   * Text of the field.
+   */
+  text: string;
   /**
    * Rest of the highlighted option after the text of the field.
    */
@@ -33,8 +43,15 @@ const COPIED_STYLES = [
   'letterSpacing',
   'lineHeight',
   'textTransform',
-  'paddingLeft',
+  'direction',
+  'paddingTop',
   'paddingRight',
+  'paddingBottom',
+  'paddingLeft',
+  'borderTopWidth',
+  'borderRightWidth',
+  'borderBottomWidth',
+  'borderLeftWidth',
 ] as const;
 
 /**
@@ -44,22 +61,44 @@ const COPIED_STYLES = [
 const STRUT_STYLE = {
   width: 0,
   minWidth: 0,
-  height: 'inherit',
+  height: '100%',
   padding: 0,
   margin: 0,
   border: 'none',
 } as const;
 
 /**
- * Shows the rest of the highlighted option after the typed text. `Input` has
- * no place for it, so it goes into the frame of the field through a portal and
- * takes the box and the font of the input.
+ * Returns the place of an element inside the root. The rectangles of the
+ * browser do not fit here: they change with a `transform` of the page.
+ */
+const getOffset = (element: HTMLElement, root: HTMLElement | null) => {
+  let { offsetLeft: left, offsetTop: top } = element;
+  let parent = element.offsetParent;
+
+  while (parent instanceof HTMLElement && parent !== root) {
+    left += parent.offsetLeft + parent.clientLeft;
+    top += parent.offsetTop + parent.clientTop;
+    parent = parent.offsetParent;
+  }
+
+  return { left, top };
+};
+
+/**
+ * Checks that the text of the field begins at the start of the line: only there
+ * the completion gets right after it.
+ */
+const isTextAtStart = ({ textAlign, direction }: CSSStyleDeclaration) =>
+  !['center', 'end', direction === 'rtl' ? 'left' : 'right'].includes(
+    textAlign
+  );
+
+/**
+ * Shows the rest of the highlighted option after the typed text. A native field
+ * has no place for it, so it lies over the field with the same box and font.
  */
 export const Completion = (props: CompletionProps) => {
-  const { fieldName, completion, onFitChange } = props;
-
-  const { text, frame, inputRef, themeClassName } =
-    useSuggestContext(fieldName);
+  const { native, rootRef, text, completion, onFitChange } = props;
 
   const ref = useRef<HTMLSpanElement>(null);
 
@@ -69,57 +108,42 @@ export const Completion = (props: CompletionProps) => {
    */
   const place = useLatestCallback(() => {
     const node = ref.current;
-    const input = inputRef.current;
 
-    if (!node || !input) {
+    if (!node) {
       return;
     }
 
-    const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = input;
-    const styles = getComputedStyle(input);
+    const { left, top } = getOffset(native, rootRef.current);
+    const styles = getComputedStyle(native);
     const copied = COPIED_STYLES.map((name) => [name, styles[name]] as const);
 
     copied.forEach(([name, value]) => {
       node.style[name] = value;
     });
 
-    node.style.left = `${offsetLeft}px`;
-    node.style.top = `${offsetTop}px`;
-    node.style.width = `${offsetWidth}px`;
-    node.style.height = `${offsetHeight}px`;
+    node.style.left = `${left}px`;
+    node.style.top = `${top}px`;
+    node.style.width = `${native.offsetWidth}px`;
+    node.style.height = `${native.offsetHeight}px`;
 
-    const isFit = node.scrollWidth <= node.clientWidth;
+    const isFit = isTextAtStart(styles) && node.scrollWidth <= node.clientWidth;
 
     node.style.visibility = isFit ? 'visible' : 'hidden';
     onFitChange(isFit);
   });
 
-  useLayoutEffect(place, [place, frame, text, completion]);
+  useLayoutEffect(place, [place, native, text, completion]);
 
   useEffect(() => {
-    const input = inputRef.current;
-
-    if (!input) {
-      return undefined;
-    }
-
     const observer = new ResizeObserver(place);
 
-    observer.observe(input);
+    observer.observe(native);
 
     return () => observer.disconnect();
-  }, [inputRef, place]);
+  }, [native, place]);
 
-  if (!frame) {
-    return null;
-  }
-
-  return createPortal(
-    <span
-      ref={ref}
-      aria-hidden="true"
-      className={cx(s.completion, themeClassName)}
-    >
+  return (
+    <span ref={ref} aria-hidden="true" className={s.completion}>
       {/**
        * The browser sets the baseline of an input as in the field: each one
        * rounds the center in its own way. The letter is never visible: without
@@ -137,7 +161,6 @@ export const Completion = (props: CompletionProps) => {
         <span className={s.typed}>{text}</span>
         {completion}
       </span>
-    </span>,
-    frame
+    </span>
   );
 };

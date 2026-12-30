@@ -1,11 +1,13 @@
 import React, { type RefObject, useEffect, useRef, useState } from 'react';
 import { useOnOutsideClick } from '@kommo-crm/react-hooks';
 
+import { type SuggestFieldElement } from '../../Suggest.types';
+
 interface GuardProps {
   /**
-   * Native input of the field.
+   * Native element of the field.
    */
-  inputRef: RefObject<HTMLInputElement>;
+  inputRef: RefObject<SuggestFieldElement>;
 }
 
 interface OutsideClickGuardProps extends GuardProps {
@@ -27,9 +29,9 @@ const Guard = ({ inputRef }: GuardProps) => {
   /**
    * A guard that lives for less than a timer stays in the stack for good, and
    * only an empty ref is skipped there. We fill it after the layout effects:
-   * `Input` sets `inputRef` again on each render.
+   * the field sets `inputRef` again on each render.
    */
-  const ref = useRef<HTMLInputElement | null>(null);
+  const ref = useRef<SuggestFieldElement | null>(null);
 
   useEffect(() => {
     ref.current = inputRef.current;

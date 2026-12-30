@@ -13,6 +13,7 @@ import {
   SelectItemTheme,
   SelectListTheme,
   SelectRootTheme,
+  SelectSearchInputTheme,
   SelectSearchTheme,
 } from '..';
 
@@ -27,7 +28,10 @@ const LISTS: { name: string; children: ReactNode }[] = [
     children: (
       <>
         <Select.Search theme={SelectSearchTheme}>
-          <Select.SearchInput aria-label="Query" />
+          <Select.SearchInput
+            theme={SelectSearchInputTheme}
+            aria-label="Query"
+          />
         </Select.Search>
         <Select.Options>{OPTION}</Select.Options>
       </>

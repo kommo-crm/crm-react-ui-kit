@@ -1,8 +1,4 @@
 export { ColorPicker } from './ColorPicker';
-export {
-  ColorPickerPrimaryTheme,
-  type ColorPickerThemeType,
-} from './ColorPicker.themes';
 export type {
   ColorPickerProps,
   ColorPickerTriggerProps,
@@ -11,3 +7,11 @@ export type {
   ColorPickerSide,
   ColorPickerAlign,
 } from './ColorPicker.props';
+export {
+  ColorPickerContentTheme,
+  type ColorPickerContentThemeType,
+} from './components/Content/Content.themes';
+export {
+  ColorPickerControlsTheme,
+  type ColorPickerControlsThemeType,
+} from './components/Controls/Controls.themes';

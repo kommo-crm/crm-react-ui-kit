@@ -3,6 +3,7 @@ import {
   type ScrollAreaThemeType,
 } from '@ui-kit/components/ScrollArea';
 
+// @uikit-v2 Issue: #165
 type DropdownListThemeKey =
   | '--crm-ui-kit-list-top'
   | '--crm-ui-kit-list-max-height'

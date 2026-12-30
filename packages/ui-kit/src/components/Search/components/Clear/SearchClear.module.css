@@ -4,8 +4,8 @@
   align-items: center;
   justify-content: center;
 
-  width: var(--crm-ui-kit-search-icon-size);
-  height: var(--crm-ui-kit-search-icon-size);
+  width: var(--crm-ui-kit-search-clear-size);
+  height: var(--crm-ui-kit-search-clear-size);
   margin: 0;
   padding: 0;
 

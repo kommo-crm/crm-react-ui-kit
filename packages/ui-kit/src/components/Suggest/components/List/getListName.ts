@@ -1,3 +1,5 @@
+import { type SuggestFieldElement } from '../../Suggest.types';
+
 type ListName =
   | { 'aria-labelledby': string }
   | { 'aria-label': string }
@@ -20,7 +22,7 @@ const getLabelText = (label: HTMLLabelElement) => {
 /**
  * Returns the accessible name of the list: the one of the field.
  */
-export const getListName = (input: HTMLInputElement | null): ListName => {
+export const getListName = (input: SuggestFieldElement | null): ListName => {
   const labelledBy = input?.getAttribute('aria-labelledby');
 
   if (labelledBy) {
@@ -28,7 +30,7 @@ export const getListName = (input: HTMLInputElement | null): ListName => {
   }
 
   /**
-   * The order in which the browser looks for the name of an input.
+   * The order in which the browser looks for the name of a field.
    */
   const name =
     input?.getAttribute('aria-label') ||

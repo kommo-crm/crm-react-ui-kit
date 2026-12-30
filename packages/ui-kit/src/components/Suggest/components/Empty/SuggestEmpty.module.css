@@ -1,0 +1,21 @@
+.empty {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--crm-ui-kit-suggest-empty-min-height);
+  padding: var(--crm-ui-kit-suggest-empty-padding);
+
+  font-family: var(--crm-ui-kit-suggest-empty-font);
+  font-size: var(--crm-ui-kit-suggest-empty-font-size);
+  font-weight: var(--crm-ui-kit-suggest-empty-font-weight);
+  line-height: var(--crm-ui-kit-suggest-empty-line-height);
+  color: var(--crm-ui-kit-suggest-empty-color);
+}
+
+.text {
+  min-width: 0;
+
+  font: inherit;
+  color: inherit;
+  word-break: break-word;
+}

@@ -11,16 +11,21 @@ import type { ColorPickerTriggerProps } from '../../ColorPicker.props';
 
 import s from '../../ColorPicker.styles';
 
-export const Trigger = forwardRef<HTMLElement, ColorPickerTriggerProps>(
-  ({ children, onClick, onKeyDown, className, ...rest }, ref) => {
+export const Trigger = forwardRef<HTMLButtonElement, ColorPickerTriggerProps>(
+  ({ asChild, onClick, onKeyDown, className, ...rest }, ref) => {
     const { setAnchor, open, requestOpen, panelId } = usePickerPopup(
       'ColorPicker.Trigger'
     );
+    const Component = asChild ? Slot : 'button';
 
     return (
-      <Slot
+      <Component
         {...rest}
-        ref={mergeRefs<HTMLElement>(setAnchor, ref)}
+        /**
+         * A child can be a field, which keeps its own type.
+         */
+        type={asChild ? undefined : 'button'}
+        ref={mergeRefs<HTMLButtonElement>(setAnchor, ref)}
         className={cx(s.trigger, className)}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -67,9 +72,7 @@ export const Trigger = forwardRef<HTMLElement, ColorPickerTriggerProps>(
 
           requestOpen(!open);
         }}
-      >
-        {children}
-      </Slot>
+      />
     );
   }
 );

@@ -11,16 +11,23 @@ import { Button, ButtonPrimaryTheme } from '@ui-kit/components/Button';
 import { CheckboxLightTheme } from '@ui-kit/components/Checkbox';
 import {
   CheckboxesDropdown,
-  CheckboxesDropdownPrimaryTheme,
+  CheckboxesDropdownButtonTheme,
+  CheckboxesDropdownItemTheme,
+  CheckboxesDropdownListTheme,
+  CheckboxesDropdownValueTheme,
 } from '@ui-kit/components/CheckboxesDropdown';
 import {
   ColorPicker,
-  ColorPickerPrimaryTheme,
+  ColorPickerContentTheme,
+  ColorPickerControlsTheme,
 } from '@ui-kit/components/ColorPicker';
 import { ContextMenu } from '@ui-kit/components/ContextMenu';
 import {
   DatePicker,
-  DatePickerPrimaryTheme,
+  DatePickerButtonTheme,
+  DatePickerCalendarTheme,
+  DatePickerContentTheme,
+  DatePickerIconTheme,
 } from '@ui-kit/components/DatePicker';
 import { InputLightTheme } from '@ui-kit/components/Input';
 import { Modal, ModalDialogSmallTheme } from '@ui-kit/components/Modal';
@@ -32,6 +39,7 @@ import {
   SelectItemTheme,
   SelectListTheme,
   SelectRootTheme,
+  SelectSearchInputTheme,
   SelectSearchTheme,
 } from '@ui-kit/components/Select';
 import {
@@ -39,7 +47,12 @@ import {
   SideModalContentTheme,
   SideModalDialogTheme,
 } from '@ui-kit/components/SideModal';
-import { Suggest, SuggestPrimaryTheme } from '@ui-kit/components/Suggest';
+import {
+  Suggest,
+  SuggestFieldTheme,
+  SuggestItemTheme,
+  SuggestListTheme,
+} from '@ui-kit/components/Suggest';
 
 import '@ui-kit/stylesheets/theme.css';
 
@@ -254,49 +267,59 @@ const DATE_LABELS = {
 
 const PICKERS = {
   'DatePicker': (
-    <DatePicker theme={DatePickerPrimaryTheme} labels={DATE_LABELS}>
+    <DatePicker>
       <DatePicker.Trigger asChild>
-        <DatePicker.Button aria-label="Picker">
-          <DatePicker.Icon />
+        <DatePicker.Button theme={DatePickerButtonTheme} aria-label="Picker">
+          <DatePicker.Icon theme={DatePickerIconTheme} />
         </DatePicker.Button>
       </DatePicker.Trigger>
-      <DatePicker.Content data-testid="popup" style={{ zIndex: 1100 }}>
-        <DatePicker.Calendar />
+      <DatePicker.Content theme={DatePickerContentTheme} data-testid="popup">
+        <DatePicker.Calendar
+          theme={DatePickerCalendarTheme}
+          labels={DATE_LABELS}
+        />
       </DatePicker.Content>
     </DatePicker>
   ),
   'ColorPicker': (
-    <ColorPicker theme={ColorPickerPrimaryTheme} defaultValue="#404dd4">
-      <ColorPicker.Trigger>
+    <ColorPicker defaultValue="#404dd4">
+      <ColorPicker.Trigger asChild>
         <Button theme={ButtonPrimaryTheme}>Picker</Button>
       </ColorPicker.Trigger>
-      <ColorPicker.Content data-testid="popup">
-        <ColorPicker.Controls />
+      <ColorPicker.Content theme={ColorPickerContentTheme} data-testid="popup">
+        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
       </ColorPicker.Content>
     </ColorPicker>
   ),
   'Suggest': (
-    <Suggest theme={SuggestPrimaryTheme}>
-      <Suggest.Input theme={InputLightTheme} aria-label="Picker" />
-      <Suggest.List data-testid="popup">
+    <Suggest>
+      <Suggest.Field theme={SuggestFieldTheme}>
+        <Suggest.Input theme={InputLightTheme} aria-label="Picker" />
+      </Suggest.Field>
+      <Suggest.List theme={SuggestListTheme} data-testid="popup">
         {SELECT_ITEMS.map((item) => (
-          <Suggest.Item key={item.value} item={item} />
+          <Suggest.Item key={item.value} theme={SuggestItemTheme} item={item} />
         ))}
       </Suggest.List>
     </Suggest>
   ),
   'CheckboxesDropdown': (
-    <CheckboxesDropdown theme={CheckboxesDropdownPrimaryTheme}>
-      <CheckboxesDropdown.Button>
+    <CheckboxesDropdown>
+      <CheckboxesDropdown.Button theme={CheckboxesDropdownButtonTheme}>
         <CheckboxesDropdown.Value
+          theme={CheckboxesDropdownValueTheme}
           aria-label="Picker"
           labels={{ none: 'None', all: 'All', more: (count) => `+${count}` }}
         />
       </CheckboxesDropdown.Button>
-      <CheckboxesDropdown.List>
+      <CheckboxesDropdown.List theme={CheckboxesDropdownListTheme}>
         <CheckboxesDropdown.Options data-testid="popup">
           {SELECT_ITEMS.map((item) => (
-            <CheckboxesDropdown.Item key={item.value} item={item}>
+            <CheckboxesDropdown.Item
+              key={item.value}
+              theme={CheckboxesDropdownItemTheme}
+              item={item}
+            >
               <CheckboxesDropdown.Checkbox theme={CheckboxLightTheme} />
               <CheckboxesDropdown.Option>
                 {item.option}
@@ -312,7 +335,10 @@ const PICKERS = {
       <Select.Button theme={SelectButtonLightTheme}>Picker</Select.Button>
       <Select.List theme={SelectListTheme}>
         <Select.Search theme={SelectSearchTheme}>
-          <Select.SearchInput aria-label="Search" />
+          <Select.SearchInput
+            theme={SelectSearchInputTheme}
+            aria-label="Search"
+          />
         </Select.Search>
         <Select.Options data-testid="popup">
           {SELECT_ITEMS.map((item) => (

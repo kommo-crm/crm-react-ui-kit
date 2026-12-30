@@ -1,67 +1,57 @@
 import React, {
+  type FocusEvent,
   forwardRef,
   type KeyboardEvent,
-  type FocusEvent,
-  isValidElement,
   type MouseEvent,
   type PointerEvent,
-  type ReactElement,
-  type ReactNode,
   useLayoutEffect,
   useMemo,
   useRef,
 } from 'react';
 import cx from 'classnames';
 
+import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
+
 import { Popup, type PopupCloseReason } from '@ui-kit/components/Popup';
 import { ScrollArea } from '@ui-kit/components/ScrollArea';
-/**
- * An option is recognized the way `Select` does it: by the prop `item`.
- */
-import {
-  isOption,
-  type OptionElement,
-} from '@ui-kit/components/Select/utils/isOption';
+import { type OptionElement } from '@ui-kit/components/Select/utils/isOption';
+
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
 import {
-  collectOptionGroups,
   type IndexedOption,
   useGroupTitles,
   useTitleClick,
 } from '@ui-kit/lib/optionGroups';
 import { mergeRefs } from '@ui-kit/lib/utils';
 
-import { useLatestCallback } from '../../hooks/useLatestCallback';
 import { EMPTY_LIST, useSuggestContext } from '../../Suggest.context';
 import { LIST_DISPLAY_NAME } from '../../Suggest.parts';
 import { findControl, getTabStops } from '../../utils/controls';
 
-import { SuggestEmpty } from '../Empty';
-import { SuggestError } from '../Error';
-import { type GroupProps, GroupSlotContext, SuggestGroup } from '../Group';
+import { GroupSlotContext } from '../Group';
 
+import { collectList } from './collectList';
 import { getListName } from './getListName';
 import { type ListProps } from './List.props';
-import { SuggestScrollAreaTheme } from './List.theme';
+import {
+  type SuggestListThemeType,
+  SuggestScrollAreaTheme,
+} from './List.themes';
 import { OptionSlot } from './OptionSlot';
 import { useFrameWidth } from './useFrameWidth';
+import { useListHighlight } from './useListHighlight';
+import { useLoadMore } from './useLoadMore';
 
 import s from './SuggestList.module.css';
 
 type D = HTMLDivElement;
 
-const isGroup = (child: ReactNode): child is ReactElement<GroupProps> =>
-  isValidElement(child) && child.type === SuggestGroup;
-
-const isEmptyRow = (child: ReactNode) =>
-  isValidElement(child) && child.type === SuggestEmpty;
-
-const isErrorRow = (child: ReactNode) =>
-  isValidElement(child) && child.type === SuggestError;
-
 export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
   const {
+    theme,
     children,
+    isHighlightEnabled = false,
+    onLoadMore,
     stickyTitles = 'single',
     className,
     style,
@@ -73,31 +63,35 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
     ...rest
   } = props;
 
+  const themeClassName = useThemeClassName<SuggestListThemeType>(theme);
+
   const {
-    themeClassName,
     selected,
-    query,
-    filter,
-    isWaiting,
-    isOpen,
-    isShown,
-    isHighlightEnabled,
     activeIndex,
+    setActiveIndex,
     list,
+    setList,
+    field,
+    latestFieldRef,
     listId,
     inputRef,
     panelRef,
-    frame,
-    after,
     isListPressRef,
     scrollToOptionRef,
-    setList,
-    setActiveIndex,
-    returnFocus,
+  } = useSuggestContext(LIST_DISPLAY_NAME);
+
+  const {
+    query,
+    filter,
+    isOpen,
+    isShown,
+    frame,
+    after,
     select,
     cancel,
     leave,
-  } = useSuggestContext(LIST_DISPLAY_NAME);
+    returnFocus,
+  } = field;
 
   const viewportRef = useRef<D>(null);
   const optionsRef = useRef<HTMLUListElement>(null);
@@ -122,59 +116,43 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
   const {
     entries,
     items,
-    groupsCount,
-    rest: rows,
-  } = useMemo(() => {
-    const collected = collectOptionGroups({
-      children: shownChildren,
-      isOption,
-      isGroup,
-      isShown: (option: OptionElement) =>
-        !matches || matches(option.props.item),
-    });
+    totalCount,
+    titlesCount,
+    emptyRow,
+    errorRow,
+    loadingMoreRow,
+  } = useMemo(
+    () => collectList(shownChildren, matches),
+    [shownChildren, matches]
+  );
 
-    return {
-      ...collected,
-      items: collected.options.map((option) => option.props.item),
-      groupsCount: collected.entries.filter(({ type }) => type === 'group')
-        .length,
-    };
-  }, [shownChildren, matches]);
-
-  const hasEmpty = rows.some(isEmptyRow);
-  const hasError = rows.some(isErrorRow);
+  const hasEmpty = emptyRow !== null;
+  const hasError = errorRow !== null;
 
   /**
    * The consumer passes new children on each render: the root renders again
    * only when the options change. They are compared by reference: the consumer
    * can keep data of its own in an item.
    */
-  useLayoutEffect(() => {
-    const isSame =
-      list.hasEmpty === hasEmpty &&
-      list.hasError === hasError &&
-      list.items.length === items.length &&
-      list.items.every((item, index) => item === items[index]);
-
-    if (!isSame) {
-      setList({ items, hasEmpty, hasError });
-    }
-  }, [list, items, hasEmpty, hasError, setList]);
+  const isChanged =
+    list.items.length !== items.length ||
+    list.items.some((item, index) => item !== items[index]);
 
   /**
    * The keys of the field select the options of this list only.
    */
   useLayoutEffect(() => () => setList(EMPTY_LIST), [setList]);
 
-  const { scrollToGroup, scrollToOption } = useGroupTitles({
+  const { scrollToTitle, scrollToOption } = useGroupTitles({
     viewportRef,
     listRef: optionsRef,
     entries,
+    titlesCount,
     stickyTitles,
   });
 
   const { handleTitleClick, handleMouseDownCapture, handleClickCapture } =
-    useTitleClick({ viewportRef, scrollToGroup });
+    useTitleClick({ viewportRef, scrollToTitle });
 
   useLayoutEffect(() => {
     scrollToOptionRef.current = isShown ? scrollToOption : null;
@@ -191,27 +169,47 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
    */
   const selectedIndex = items.findIndex(({ value }) => value === selectedValue);
 
-  const resetHighlight = useLatestCallback(() => {
-    const index = query ? 0 : Math.max(selectedIndex, 0);
-
-    setActiveIndex(index);
-
-    if (index > 0) {
-      scrollToOption(index);
-    } else if (viewportRef.current) {
-      viewportRef.current.scrollTop = 0;
-    }
+  const { expectPortion } = useListHighlight({
+    viewportRef,
+    items,
+    isChanged,
+    selectedIndex,
+    scrollToOption,
   });
 
   /**
-   * A new query and the answer to it highlight the first option, the list
-   * that opens with all options – the selected one.
+   * A list with the state of the previous query renders once more: its options
+   * would close an open list for that render.
    */
   useLayoutEffect(() => {
-    if (isShown) {
-      resetHighlight();
+    const isSame =
+      !isChanged && list.hasEmpty === hasEmpty && list.hasError === hasError;
+
+    if (!isSame && latestFieldRef.current === field) {
+      setList({ items, hasEmpty, hasError });
     }
-  }, [isShown, query, isWaiting, resetHighlight]);
+  }, [
+    list,
+    items,
+    isChanged,
+    hasEmpty,
+    hasError,
+    field,
+    latestFieldRef,
+    setList,
+  ]);
+
+  const handleScroll = useLoadMore({
+    viewportRef,
+    isEnabled: items.length > 0 && !hasError && !loadingMoreRow,
+    count: totalCount,
+    onLoadMore:
+      onLoadMore &&
+      (() => {
+        expectPortion();
+        onLoadMore();
+      }),
+  });
 
   /**
    * The row with the focused link is gone, e.g. after a click on the link
@@ -362,6 +360,7 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
       className={s.scroll_area}
       onMouseDownCapture={handleMouseDownCapture}
       onClickCapture={handleClickCapture}
+      onScroll={handleScroll}
     >
       <ul
         ref={optionsRef}
@@ -377,8 +376,9 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
             <GroupSlotContext.Provider
               key={entry.group.key}
               value={{
-                index: entry.index,
-                groupsCount,
+                title: entry.title,
+                titleIndex: entry.titlesAbove - 1,
+                titlesCount,
                 stickyTitles,
                 options: entry.options.map(renderOption),
                 onTitleClick: handleTitleClick,
@@ -389,15 +389,16 @@ export const SuggestList = forwardRef<D, ListProps>((props, ref) => {
           )
         )}
       </ul>
+      {loadingMoreRow}
     </ScrollArea>
   );
 
   const renderContent = () => {
     if (hasError) {
-      return rows.find(isErrorRow);
+      return errorRow;
     }
 
-    return items.length > 0 ? renderOptions() : rows.find(isEmptyRow);
+    return items.length > 0 ? renderOptions() : emptyRow;
   };
 
   /**

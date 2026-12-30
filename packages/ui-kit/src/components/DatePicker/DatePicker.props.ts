@@ -1,9 +1,6 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 
-import type { DatePickerPrimaryTheme } from './DatePicker.themes';
 import type { usePickerPopup } from './usePickerPopup';
-
-export type DatePickerThemeType = typeof DatePickerPrimaryTheme;
 
 export type DatePickerWeekStart = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -63,19 +60,6 @@ export type DatePickerProps = Omit<
   ComponentPropsWithoutRef<'div'>,
   'onChange' | 'defaultValue' | 'children'
 > & {
-  /**
-   * Theme inherited by all parts.
-   */
-  theme: DatePickerThemeType;
-  /**
-   * Texts of the calendar in the language of the application.
-   */
-  labels: DatePickerLabels;
-  /**
-   * First weekday, starting at zero for Sunday.
-   * @default 1
-   */
-  weekStart?: DatePickerWeekStart;
   /**
    * Earliest selectable day, inclusive, in YYYY-MM-DD format. No day can be
    * selected when the date is impossible or later than `maxDate`.
@@ -142,18 +126,11 @@ export interface RangeDraft {
 }
 
 export interface PickerState
-  extends Pick<
-    DatePickerProps,
-    'labels' | 'minDate' | 'maxDate' | 'maxRangeDays'
-  > {
+  extends Pick<DatePickerProps, 'minDate' | 'maxDate' | 'maxRangeDays'> {
   /**
    * Popup visibility, trigger and focus management shared by the parts.
    */
   popup: ReturnType<typeof usePickerPopup>;
-  /**
-   * Theme class applied to the root and portaled popup.
-   */
-  themeClass: string;
   /**
    * Whether the calendar selects a range of days.
    */
@@ -174,8 +151,4 @@ export interface PickerState
    * Applies the selection and reports it to the consumer.
    */
   commit: (value: string | DatePickerRange) => void;
-  /**
-   * Resolved first weekday, from zero for Sunday to six for Saturday.
-   */
-  weekStart: DatePickerWeekStart;
 }

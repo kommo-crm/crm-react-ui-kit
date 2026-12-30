@@ -27,11 +27,11 @@ Card              article: border, padding, hover
 └─ check mark     drawn by the kit when the card is selected
 ```
 
-| Part          | Inside               | How many      | Receives `className`, `ref` and the rest | Takes from the root     |
-| ------------- | -------------------- | ------------- | ---------------------------------------- | ----------------------- |
-| `Card`        | The parts, any order | -             | `article`                                | -                       |
-| `Card.Title`  | Text                 | One, required | `h3`                                     | The theme               |
-| `Card.Action` | Text                 | None or one   | `button`                                 | The theme, `isSelected` |
+| Part          | Inside               | How many      | Receives `className`, `ref` and the rest | Takes from the root | Theme              |
+| ------------- | -------------------- | ------------- | ---------------------------------------- | ------------------- | ------------------ |
+| `Card`        | The parts, any order | -             | `article`                                | -                   | `CardPrimaryTheme` |
+| `Card.Title`  | Text                 | One, required | `h3`                                     | -                   | `CardTitleTheme`   |
+| `Card.Action` | Text                 | None or one   | `button`                                 | `isSelected`        | `CardActionTheme`  |
 
 The folders of the parts and the files outside the standard set:
 
@@ -43,7 +43,7 @@ Card/
    └─ Action/
 ```
 
-Public names: `Card`, `CardPrimaryTheme`, `CardThemeType`, `CardProps`, `CardTitleProps`, `CardActionProps`.
+Public names: `Card`, `CardPrimaryTheme`, `CardThemeType`, `CardProps`, `CardTitleTheme`, `CardTitleThemeType`, `CardTitleProps`, `CardActionTheme`, `CardActionThemeType`, `CardActionProps`.
 
 ## Props
 
@@ -51,8 +51,10 @@ First, an example the consumer would write:
 
 ```tsx
 <Card theme={CardPrimaryTheme} isSelected={isSelected}>
-  <Card.Title>Monthly report</Card.Title>
-  <Card.Action onClick={open}>Open</Card.Action>
+  <Card.Title theme={CardTitleTheme}>Monthly report</Card.Title>
+  <Card.Action theme={CardActionTheme} onClick={open}>
+    Open
+  </Card.Action>
 </Card>
 ```
 
@@ -77,16 +79,19 @@ Below the interface, say what the type does not show, such as what an empty valu
 
 ## Themes and variables
 
-The names of the themes, then a table. In "Source", here and in "States", write the name of the layer as a link that opens this layer in the design. In Figma it is "Copy link to selection":
+A table for each theme, the root first. In "Source", here and in "States", write the name of the layer as a link that opens this layer in the design. In Figma it is "Copy link to selection":
 
 ```md
 [Card / Hover](https://www.figma.com/design/<file key>/<file name>?node-id=12-350)
 ```
 
-| Variable                        | `CardPrimaryTheme`                       | Source                   |
-| ------------------------------- | ---------------------------------------- | ------------------------ |
-| `--crm-ui-kit-card-padding`     | `16px`                                   | Link to `Card / Default` |
-| `--crm-ui-kit-card-title-color` | `var(--crm-ui-kit-palette-text-primary)` | Link to `Card / Title`   |
+| Variable                    | `CardPrimaryTheme` | Source                   |
+| --------------------------- | ------------------ | ------------------------ |
+| `--crm-ui-kit-card-padding` | `16px`             | Link to `Card / Default` |
+
+| Variable                        | `CardTitleTheme`                         | Source                 |
+| ------------------------------- | ---------------------------------------- | ---------------------- |
+| `--crm-ui-kit-card-title-color` | `var(--crm-ui-kit-palette-text-primary)` | Link to `Card / Title` |
 
 New palette variables go into a second table, with the default and the alternative value.
 

@@ -1,6 +1,8 @@
 import React, { forwardRef } from 'react';
 import cx from 'classnames';
 
+import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
+
 import { useDatePicker } from '../../DatePicker.context';
 
 import CalendarIcon from './CalendarIcon.svg';
@@ -12,17 +14,23 @@ const DISPLAY_NAME = 'DatePicker.Icon';
 
 export const Icon = forwardRef<HTMLSpanElement, DatePickerIconProps>(
   (
-    { children = <CalendarIcon focusable="false" />, className, ...props },
+    {
+      children = <CalendarIcon focusable="false" />,
+      theme,
+      className,
+      ...props
+    },
     ref
   ) => {
     const { value } = useDatePicker(DISPLAY_NAME);
+    const themeClassName = useThemeClassName(theme);
 
     return (
       <span
         aria-hidden="true"
         {...props}
         ref={ref}
-        className={cx(s.icon, !value && s.empty, className)}
+        className={cx(s.icon, !value && s.empty, themeClassName, className)}
       >
         {children}
       </span>

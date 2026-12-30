@@ -47,6 +47,7 @@ import {
 
 import { SelectGroup, type SelectGroupProps } from '../Group';
 import { GroupSlotContext } from '../Group/Group.context';
+import { SelectGroupTitle, type SelectGroupTitleProps } from '../GroupTitle';
 
 import { EmptyValueItem } from '../Item';
 import { ItemSlotContext } from '../Item/Item.context';
@@ -60,6 +61,11 @@ type L = HTMLUListElement;
 
 const isGroup = (child: ReactNode): child is ReactElement<SelectGroupProps> =>
   React.isValidElement(child) && child.type === SelectGroup;
+
+const isTitle = (
+  child: ReactNode
+): child is ReactElement<SelectGroupTitleProps> =>
+  React.isValidElement(child) && child.type === SelectGroupTitle;
 
 export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   const {
@@ -141,6 +147,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     entries,
     rest: restChildren,
     hasGroups,
+    titlesCount,
     items,
     itemsMap,
     loadCount,
@@ -149,6 +156,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
       children,
       isOption,
       isGroup,
+      isTitle,
       isShown: (option: OptionElement) =>
         !isHidden &&
         !(hasQuery && option.type === EmptyValueItem) &&
@@ -174,15 +182,16 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
     };
   }, [children, hasQuery, isHidden, matches]);
 
-  const { scrollToGroup, scrollToOption } = useGroupTitles({
+  const { scrollToTitle, scrollToOption } = useGroupTitles({
     viewportRef,
     listRef,
     entries,
+    titlesCount,
     stickyTitles,
   });
 
   const { handleTitleClick, handleMouseDownCapture, handleClickCapture } =
-    useTitleClick({ viewportRef, scrollToGroup });
+    useTitleClick({ viewportRef, scrollToTitle });
 
   const handleHoveredIndexChange = (index: number) => {
     if (hasGroups) {
@@ -621,8 +630,6 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
   });
 
   const optionElements = useMemo(() => {
-    const groupsCount = entries.filter(({ type }) => type === 'group').length;
-
     const renderOption = ({ option, index }: IndexedOption<OptionElement>) => (
       <ItemSlotContext.Provider
         key={option.key}
@@ -639,11 +646,12 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
         <GroupSlotContext.Provider
           key={entry.group.key}
           value={{
-            index: entry.index,
+            title: entry.title,
+            titleIndex: entry.titlesAbove - 1,
+            titlesCount,
             options: entry.options.map(renderOption),
             rest: entry.rest,
             isListbox,
-            groupsCount,
             stickyTitles,
             onTitleClick: handleTitleClick,
           }}
@@ -652,7 +660,7 @@ export const OptionList = forwardRef<L, OptionListProps>((props, ref) => {
         </GroupSlotContext.Provider>
       )
     );
-  }, [entries, isListbox, listId, stickyTitles, handleTitleClick]);
+  }, [entries, titlesCount, isListbox, listId, stickyTitles, handleTitleClick]);
 
   /**
    * A press on the scrollbar or on the empty part of the scroll area keeps the

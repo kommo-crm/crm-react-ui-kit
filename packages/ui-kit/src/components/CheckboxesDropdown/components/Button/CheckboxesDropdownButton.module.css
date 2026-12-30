@@ -28,10 +28,10 @@
 
 .invalid {
   border-color: var(
-    --crm-ui-kit-checkboxes-dropdown-invalid-button-border-color
+    --crm-ui-kit-checkboxes-dropdown-button-invalid-border-color
   );
 }
 
 .disabled {
-  opacity: var(--crm-ui-kit-checkboxes-dropdown-disabled-button-opacity);
+  opacity: var(--crm-ui-kit-checkboxes-dropdown-button-disabled-opacity);
 }

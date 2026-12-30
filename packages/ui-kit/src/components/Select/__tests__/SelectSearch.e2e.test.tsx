@@ -657,6 +657,8 @@ test.describe('Select Search Design', () => {
     await expect(usual).toHaveCSS('color', colors.text);
     await expect(empty).toHaveAttribute('aria-selected', 'true');
     await expect(empty).toHaveCSS('background-image', /^url\("data:image\/svg/);
+    await expect(empty).toHaveCSS('background-position', '8px 14px');
+    await expect(empty).toHaveCSS('background-repeat', 'no-repeat');
     await expect(empty).toHaveCSS('background-color', colors.selected);
 
     for (const property of ['padding', 'font-size', 'font-weight', 'height']) {

@@ -9,7 +9,7 @@ paths:
 # Package surface
 
 - The newest component comes first in `exports`, in `typesVersions` and in the `./assets` exports.
-- `index.ts` exports the component, its props type, its theme type and its themes.
+- `index.ts` exports the component, its props type, its theme type and its themes, and the same for each part.
 - Before submitting a public component, pack the built UI kit and use the tarball in a separate consumer project. Type-check the public props and theme imports, then build the consumer with the component and its public stylesheet imported by their package paths.
 - The package version changes in a release, not in a component pull request.
 - A compound component has a `README.md` with its anatomy and the reasons behind non-obvious decisions.

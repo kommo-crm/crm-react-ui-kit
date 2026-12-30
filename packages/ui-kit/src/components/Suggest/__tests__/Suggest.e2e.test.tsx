@@ -14,6 +14,7 @@ import {
   LIST_TEST_ID,
   LONG_TEXTS,
   NEXT_TEST_ID,
+  PORTION_DELAY,
   type SuggestTestProps,
   VALUE_TEST_ID,
 } from './Suggest.e2e-constants';
@@ -26,7 +27,8 @@ import {
 
 test.beforeEach(({ page }) => loadFonts(page));
 
-const getField = (page: Page) => page.getByRole('combobox');
+const getField = (page: Page) =>
+  page.locator(':is(input, textarea)[aria-label="Company"]');
 
 const getList = (page: Page) => page.getByTestId(LIST_TEST_ID);
 
@@ -126,6 +128,29 @@ const SNAPSHOT_CASES: Record<string, SnapshotCase> = {
   },
   'row that creates': { props: { canCreate: true }, text: 'zzz' },
   'long title': { props: { hasLongText: true, hasGroups: true, width: 200 } },
+  'error at the right': { props: { isInvalid: true, isErrorAtRight: true } },
+  'hidden placeholder': { props: { isPlaceholderHidden: true } },
+  'text area': { props: { field: 'area' } },
+  'text area with an error': { props: { field: 'area', isInvalid: true } },
+  'text area while loading': {
+    props: { field: 'area', state: 'loading', text: LONG_TEXTS.join(' ') },
+    isClosed: true,
+  },
+  'own field with a completion': {
+    props: { field: 'own', isAutocompleteEnabled: true },
+    text: 'no',
+  },
+  'next portion': {
+    props: { isLoadingMore: true },
+    keys: ['ArrowUp'],
+  },
+  'groups without a title': {
+    props: { hasGroups: true, untitledGroups: [0] },
+  },
+  'stacked titles and a group without a title': {
+    props: { hasGroups: true, untitledGroups: [0], stickyTitles: 'stack' },
+    keys: ['ArrowUp'],
+  },
 };
 
 test.describe('Suggest', () => {
@@ -396,48 +421,58 @@ test.describe('Suggest Behaviour', () => {
     await expect.poll(getGap).toBe(2);
   });
 
-  test('the arrows show every option of the groups', async ({
-    mount,
-    page,
-    appearance,
-  }) => {
-    await mount(
-      <SuggestPlaygroundItem
-        appearance={appearance}
-        props={{ hasGroups: true }}
-      />
-    );
-    await getField(page).click();
+  for (const [name, props] of [
+    ['of the groups', {}],
+    ['with a group without a title', { untitledGroups: [0] }],
+    ['between the titles of a stack', { stickyTitles: 'stack' }],
+    [
+      'of a stack with groups without a title',
+      { stickyTitles: 'stack', untitledGroups: [0, 2] },
+    ],
+  ] as const) {
+    test(`the arrows show every option ${name}`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await mount(
+        <SuggestPlaygroundItem
+          appearance={appearance}
+          props={{ ...props, hasGroups: true }}
+        />
+      );
+      await getField(page).click();
 
-    const getActive = () =>
-      getField(page).getAttribute('aria-activedescendant');
+      const getActive = () =>
+        getField(page).getAttribute('aria-activedescendant');
 
-    const isActiveVisible = () =>
-      getField(page).evaluate((field) => {
-        const id = field.getAttribute('aria-activedescendant') ?? '';
-        const option = document.getElementById(id);
+      const isActiveVisible = () =>
+        getField(page).evaluate((field) => {
+          const id = field.getAttribute('aria-activedescendant') ?? '';
+          const option = document.getElementById(id);
 
-        if (!option) {
-          return 'no highlight';
+          if (!option) {
+            return 'no highlight';
+          }
+
+          const { left, top, bottom } = option.getBoundingClientRect();
+
+          return [top + 1, bottom - 1].every((y) =>
+            option.contains(document.elementFromPoint(left + 30, y))
+          );
+        });
+
+      for (const key of ['ArrowDown', 'ArrowUp']) {
+        for (let step = 0; step < 11; step += 1) {
+          const previous = await getActive();
+
+          await page.keyboard.press(key);
+          await expect.poll(getActive).not.toBe(previous);
+          await expect.poll(isActiveVisible).toBe(true);
         }
-
-        const { left, top, bottom } = option.getBoundingClientRect();
-
-        return [top + 1, bottom - 1].every((y) =>
-          option.contains(document.elementFromPoint(left + 30, y))
-        );
-      });
-
-    for (const key of ['ArrowDown', 'ArrowUp']) {
-      for (let step = 0; step < 11; step += 1) {
-        const previous = await getActive();
-
-        await page.keyboard.press(key);
-        await expect.poll(getActive).not.toBe(previous);
-        await expect.poll(isActiveVisible).toBe(true);
       }
-    }
-  });
+    });
+  }
 
   for (const hasGroups of [false, true]) {
     test(`a narrow list does not scroll sideways${hasGroups ? ', groups' : ''}`, async ({
@@ -817,11 +852,325 @@ test.describe('Suggest Behaviour', () => {
     await expect(getField(page)).toHaveValue('Contoso');
   });
 
+  for (const [name, props] of [
+    ['Suggest.Input with an error below', { isInvalid: true }],
+    [
+      'Suggest.Input with an error at the right',
+      { isInvalid: true, isErrorAtRight: true },
+    ],
+    ['Suggest.TextArea', { field: 'area' }],
+    ['Suggest.TextArea with an error', { field: 'area', isInvalid: true }],
+  ] as const) {
+    test(`the list stands under the frame of ${name}`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await mount(
+        <SuggestPlaygroundItem appearance={appearance} props={props} />
+      );
+      await getField(page).click();
+
+      const frame = await getBox(getFrame(page));
+      const list = await getBox(getList(page));
+
+      expect(list.x).toBeCloseTo(frame.x, 0);
+      expect(list.width).toBeCloseTo(frame.width, 0);
+      expect(list.y - frame.y - frame.height).toBeCloseTo(2, 0);
+    });
+  }
+
+  for (const field of ['own', 'plain input'] as const) {
+    test(`the list stands under the native element of the field: ${field}`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await mount(
+        <SuggestPlaygroundItem appearance={appearance} props={{ field }} />
+      );
+      await getField(page).click();
+
+      const native = await getBox(getField(page));
+      const list = await getBox(getList(page));
+
+      expect(native.width).toBeLessThan(300);
+      expect(list.x).toBeCloseTo(native.x, 0);
+      expect(list.width).toBeCloseTo(native.width, 0);
+      expect(list.y - native.y - native.height).toBeCloseTo(2, 0);
+
+      await page.keyboard.type('nova');
+      await getOption(page, 'Nova Logistics').click();
+      await expect(getField(page)).toHaveValue('Nova Logistics');
+      await expect(getField(page)).toBeFocused();
+    });
+  }
+
+  test('the field takes the rest of a row with a button', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SuggestPlaygroundItem
+        appearance={appearance}
+        props={{ hasButton: true }}
+      />
+    );
+
+    const frame = await getBox(getFrame(page));
+    const button = await getBox(page.getByRole('button', { name: 'Add' }));
+
+    expect(frame.width + button.width).toBeCloseTo(300, 0);
+  });
+
+  test('typing in the middle of the text keeps the caret', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SuggestPlaygroundItem appearance={appearance} props={{ text: 'Nva' }} />
+    );
+    await getField(page).focus();
+    await getField(page).evaluate((input: HTMLInputElement) =>
+      input.setSelectionRange(1, 1)
+    );
+    await page.keyboard.type('o');
+    await page.keyboard.type('o');
+
+    await expect(getField(page)).toHaveValue('Noova');
+  });
+
+  test('a list that is open at the start does not take the focus', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SuggestPlaygroundItem
+        appearance={appearance}
+        props={{ isDefaultOpen: true }}
+      />
+    );
+    await expect(getList(page)).toBeVisible();
+    await expect(getField(page)).not.toBeFocused();
+
+    const { x, y } = await getBox(getList(page));
+
+    await page.mouse.click(x - 5, y);
+    await expect(getList(page)).toHaveCount(0);
+  });
+
+  for (const [name, props] of [
+    ['a fixed height', {}],
+    ['a height of the text', { isAutosized: true }],
+    ['a scrollbar', { isAutosized: true, maxHeight: 60 }],
+  ] as const) {
+    test(`the spinner of Suggest.TextArea moves no text, ${name}`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      const text = `${LONG_TEXTS.join(' ')} ${LONG_TEXTS.join(' ')}`;
+      const caseProps = { ...props, field: 'area', text, width: 220 } as const;
+      const component = await mount(
+        <SuggestPlaygroundItem appearance={appearance} props={caseProps} />
+      );
+
+      const getText = () =>
+        getField(page).evaluate((area: HTMLTextAreaElement) => ({
+          height: area.offsetHeight,
+          scrollHeight: area.scrollHeight,
+          end:
+            area.getBoundingClientRect().left +
+            area.clientWidth -
+            parseFloat(getComputedStyle(area).paddingRight),
+        }));
+
+      const before = await getText();
+
+      await component.update(
+        <SuggestPlaygroundItem
+          appearance={appearance}
+          props={{ ...caseProps, state: 'loading' }}
+        />
+      );
+
+      const spinner = getFrame(page).locator('[class*="spinner"]').first();
+
+      await expect(spinner).toBeVisible();
+      expect(await getText()).toEqual(before);
+      expect((await getBox(spinner)).x).toBeGreaterThanOrEqual(before.end);
+    });
+  }
+
+  test('the list follows a textarea that grows', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SuggestPlaygroundItem
+        appearance={appearance}
+        props={{ field: 'area', isAutosized: true }}
+      />
+    );
+    await getField(page).click();
+
+    const getGap = async () => {
+      const frame = await getBox(getFrame(page));
+      const list = await getBox(getList(page));
+
+      return Math.round(list.y - frame.y - frame.height);
+    };
+
+    const { height } = await getBox(getFrame(page));
+
+    for (let line = 0; line < 4; line += 1) {
+      await page.keyboard.press('Shift+Enter');
+    }
+
+    await expect
+      .poll(async () => (await getBox(getFrame(page))).height)
+      .toBeGreaterThan(height);
+    await expect.poll(getGap).toBe(2);
+  });
+
+  test('Enter in a textarea selects in an open list and breaks lines in a closed one', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SuggestPlaygroundItem
+        appearance={appearance}
+        props={{ field: 'area' }}
+      />
+    );
+    await getField(page).click();
+    await expect(getList(page)).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(getField(page)).toHaveValue('Blue Harbor');
+
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    await expect(getField(page)).toHaveValue('Blue Harbor\n\n');
+    await expect(getList(page)).toHaveCount(0);
+  });
+
+  test('Escape in a textarea closes the list and keeps the text', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SuggestPlaygroundItem
+        appearance={appearance}
+        props={{ field: 'area', value: 'Contoso' }}
+      />
+    );
+    await getField(page).click();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Backspace');
+    await expect(getList(page)).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(getList(page)).toHaveCount(0);
+    await expect(getField(page)).toHaveValue('Contos');
+  });
+
+  test('a long word in Suggest.LoadingMore stays inside the list', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    test.skip(
+      appearance !== Appearance.DEFAULT,
+      'The appearance changes only colors, which this check does not read'
+    );
+    await mount(
+      <SuggestPlaygroundItem
+        appearance={appearance}
+        props={{ width: 200, isLoadingMore: true, hasLongText: true }}
+      />
+    );
+    await getField(page).click();
+    await expect(getList(page).getByText(LONG_TEXTS[1])).toHaveCount(2);
+
+    expect(
+      await getViewport(page).evaluate(
+        (viewport) => viewport.scrollWidth - viewport.clientWidth
+      )
+    ).toBe(0);
+  });
+
+  test('a portion at the end of the list keeps the scroll and the highlight', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SuggestPlaygroundItem
+        appearance={appearance}
+        props={{ hasPortions: true }}
+      />
+    );
+    await getField(page).click();
+    await expect(page.getByRole('option')).toHaveCount(20);
+    await page.keyboard.press('ArrowUp');
+
+    const getActive = () =>
+      getField(page).evaluate(
+        (field) =>
+          document.getElementById(
+            field.getAttribute('aria-activedescendant') ?? ''
+          )?.textContent
+      );
+
+    await expect.poll(getActive).toBe('Option 20');
+
+    const { y } = await getBox(getOption(page, 'Option 20'));
+
+    await expect(page.getByRole('option')).toHaveCount(40);
+    expect(await getActive()).toBe('Option 20');
+    expect((await getBox(getOption(page, 'Option 20'))).y).toBeCloseTo(y, 0);
+
+    /**
+     * An extra portion would come after the same pause.
+     */
+    await page.waitForTimeout(PORTION_DELAY * 3);
+    await expect(page.getByRole('option')).toHaveCount(40);
+  });
+
+  test('a text in the center of the field is not completed', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <SuggestPlaygroundItem
+        appearance={appearance}
+        props={{ field: 'own centered', isAutocompleteEnabled: true }}
+      />
+    );
+    await getField(page).click();
+    await page.keyboard.type('no');
+
+    await expect(page.locator('span[aria-hidden="true"]')).toHaveCSS(
+      'visibility',
+      'hidden'
+    );
+  });
+
   for (const [field, text] of [
     ['input', 'Nor'],
     ['input', ''],
     ['inline', 'Nor'],
     ['inline', ''],
+    ['own', 'Nor'],
+    ['own', ''],
   ] as const) {
     test(`the completion of ${field} continues the text: "${text}"`, async ({
       mount,
@@ -841,7 +1190,17 @@ test.describe('Suggest Behaviour', () => {
       const getClip = async () => {
         const { x, y, height } = await getBox(getField(page));
 
-        return { x, y: y + 2, width: 160, height: height - 4 };
+        /**
+         * The border of the own field has the color of the text.
+         */
+        const inset = field === 'own' ? 4 : 2;
+
+        return {
+          x: field === 'own' ? x + inset : x,
+          y: y + inset,
+          width: 190,
+          height: height - inset * 2,
+        };
       };
 
       /**

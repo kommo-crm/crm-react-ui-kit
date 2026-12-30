@@ -15,17 +15,25 @@ import {
 import { CheckboxLightTheme } from '@ui-kit/components/Checkbox';
 import {
   CheckboxesDropdown,
-  CheckboxesDropdownPrimaryTheme,
+  CheckboxesDropdownArrowTheme,
+  CheckboxesDropdownButtonTheme,
+  CheckboxesDropdownItemTheme,
+  CheckboxesDropdownListTheme,
+  CheckboxesDropdownValueTheme,
 } from '@ui-kit/components/CheckboxesDropdown';
 import {
   ColorPicker,
-  ColorPickerPrimaryTheme,
+  ColorPickerContentTheme,
+  ColorPickerControlsTheme,
 } from '@ui-kit/components/ColorPicker';
 import { showConfirmModal } from '@ui-kit/components/ConfirmModal';
 import { ContextMenu } from '@ui-kit/components/ContextMenu';
 import {
   DatePicker,
-  DatePickerPrimaryTheme,
+  DatePickerButtonTheme,
+  DatePickerCalendarTheme,
+  DatePickerContentTheme,
+  DatePickerIconTheme,
 } from '@ui-kit/components/DatePicker';
 import { englishLabels } from '@ui-kit/components/DatePicker/__stories__/DatePicker.labels';
 import { Input, InputLightTheme } from '@ui-kit/components/Input';
@@ -33,14 +41,23 @@ import {
   Select,
   SelectArrowTheme,
   SelectButtonLightTheme,
+  SelectEmptyTheme,
   type SelectItem,
   SelectItemTheme,
   SelectListTheme,
   SelectRootTheme,
+  SelectSearchClearTheme,
+  SelectSearchIconTheme,
+  SelectSearchInputTheme,
   SelectSearchTheme,
-  SelectStatusTheme,
 } from '@ui-kit/components/Select';
-import { Suggest, SuggestPrimaryTheme } from '@ui-kit/components/Suggest';
+import {
+  Suggest,
+  SuggestEmptyTheme,
+  SuggestFieldTheme,
+  SuggestItemTheme,
+  SuggestListTheme,
+} from '@ui-kit/components/Suggest';
 import {
   Text,
   TextInheritColorTheme,
@@ -324,15 +341,16 @@ const SELECT_WITH_SEARCH = (
     {SELECT_BUTTON}
     <Select.List theme={SelectListTheme}>
       <Select.Search theme={SelectSearchTheme}>
-        <Select.SearchIcon />
+        <Select.SearchIcon theme={SelectSearchIconTheme} />
         <Select.SearchInput
+          theme={SelectSearchInputTheme}
           aria-label={i18n.t('Search')}
           placeholder={i18n.t('Search')}
         />
-        <Select.SearchClear />
+        <Select.SearchClear theme={SelectSearchClearTheme} />
       </Select.Search>
       <Select.Options>{SELECT_ITEMS}</Select.Options>
-      <Select.Empty theme={SelectStatusTheme}>
+      <Select.Empty theme={SelectEmptyTheme}>
         {i18n.t('No options found')}
       </Select.Empty>
     </Select.List>
@@ -340,13 +358,14 @@ const SELECT_WITH_SEARCH = (
 );
 
 const CHECKBOXES_DROPDOWN = (
-  <CheckboxesDropdown theme={CheckboxesDropdownPrimaryTheme}>
-    <CheckboxesDropdown.Button>
+  <CheckboxesDropdown>
+    <CheckboxesDropdown.Button theme={CheckboxesDropdownButtonTheme}>
       <CheckboxesDropdown.CheckboxSelectAll
         theme={CheckboxLightTheme}
         aria-label={i18n.t('Select all')}
       />
       <CheckboxesDropdown.Value
+        theme={CheckboxesDropdownValueTheme}
         aria-label={i18n.t('Cities')}
         labels={{
           none: i18n.t('None selected'),
@@ -354,12 +373,16 @@ const CHECKBOXES_DROPDOWN = (
           more: (count) => `+${count} ${i18n.t('options')}`,
         }}
       />
-      <CheckboxesDropdown.Arrow />
+      <CheckboxesDropdown.Arrow theme={CheckboxesDropdownArrowTheme} />
     </CheckboxesDropdown.Button>
-    <CheckboxesDropdown.List>
+    <CheckboxesDropdown.List theme={CheckboxesDropdownListTheme}>
       <CheckboxesDropdown.Options aria-label={i18n.t('Cities')}>
         {CITIES.map((item) => (
-          <CheckboxesDropdown.Item key={item.value} item={item}>
+          <CheckboxesDropdown.Item
+            key={item.value}
+            theme={CheckboxesDropdownItemTheme}
+            item={item}
+          >
             <CheckboxesDropdown.Checkbox theme={CheckboxLightTheme} />
             <CheckboxesDropdown.Option>{item.option}</CheckboxesDropdown.Option>
           </CheckboxesDropdown.Item>
@@ -370,56 +393,61 @@ const CHECKBOXES_DROPDOWN = (
 );
 
 const SUGGEST = (
-  <Suggest theme={SuggestPrimaryTheme}>
-    <Suggest.Input
-      theme={InputLightTheme}
-      aria-label={i18n.t('Cities')}
-      placeholder={i18n.t('Cities')}
-    />
-    <Suggest.List>
+  <Suggest>
+    <Suggest.Field theme={SuggestFieldTheme}>
+      <Suggest.Input
+        theme={InputLightTheme}
+        aria-label={i18n.t('Cities')}
+        placeholder={i18n.t('Cities')}
+      />
+    </Suggest.Field>
+    <Suggest.List theme={SuggestListTheme}>
       {CITIES.map(({ value, option }) => (
-        <Suggest.Item key={value} item={{ value, option: String(option) }} />
+        <Suggest.Item
+          key={value}
+          theme={SuggestItemTheme}
+          item={{ value, option: String(option) }}
+        />
       ))}
-      <Suggest.Empty>{i18n.t('No options found')}</Suggest.Empty>
+      <Suggest.Empty theme={SuggestEmptyTheme}>
+        {i18n.t('No options found')}
+      </Suggest.Empty>
     </Suggest.List>
   </Suggest>
 );
 
-/**
- * The calendar has no `z-index` of its own: this one is above the window.
- */
-const DATE_PICKER_CONTENT_STYLE = { zIndex: 1100 };
-
 const DATE_PICKER = (
-  <DatePicker
-    theme={DatePickerPrimaryTheme}
-    labels={englishLabels}
-    defaultValue="2026-12-28"
-  >
+  <DatePicker defaultValue="2026-12-28">
     <DatePicker.Trigger asChild>
-      <DatePicker.Button aria-label={i18n.t('Date')}>
-        <DatePicker.Icon />
+      <DatePicker.Button
+        theme={DatePickerButtonTheme}
+        aria-label={i18n.t('Date')}
+      >
+        <DatePicker.Icon theme={DatePickerIconTheme} />
         <DatePicker.Value />
       </DatePicker.Button>
     </DatePicker.Trigger>
     <DatePicker.Content
+      theme={DatePickerContentTheme}
       aria-label={i18n.t('Date')}
-      style={DATE_PICKER_CONTENT_STYLE}
     >
-      <DatePicker.Calendar />
+      <DatePicker.Calendar
+        theme={DatePickerCalendarTheme}
+        labels={englishLabels}
+      />
     </DatePicker.Content>
   </DatePicker>
 );
 
 const COLOR_PICKER = (
-  <ColorPicker theme={ColorPickerPrimaryTheme} defaultValue="#404dd4">
-    <ColorPicker.Trigger>
+  <ColorPicker defaultValue="#404dd4">
+    <ColorPicker.Trigger asChild>
       <Button type="button" theme={ButtonSecondaryTheme}>
         {i18n.t('Accent color')}
       </Button>
     </ColorPicker.Trigger>
-    <ColorPicker.Content>
-      <ColorPicker.Controls />
+    <ColorPicker.Content theme={ColorPickerContentTheme}>
+      <ColorPicker.Controls theme={ColorPickerControlsTheme} />
     </ColorPicker.Content>
   </ColorPicker>
 );

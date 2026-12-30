@@ -80,9 +80,19 @@ test.describe('Stepper', () => {
       />
     );
     const list = content.locator('ol');
-    const lastItem = list.locator('li').last();
+    const items = list.locator('li');
+    const lastItem = items.last();
 
     await expect(lastItem).toBeVisible();
+    await items.nth(1).evaluate((element) => {
+      element.setAttribute('hidden', '');
+    });
+    const [previous, next] = await Promise.all([
+      items.first().boundingBox(),
+      items.nth(2).boundingBox(),
+    ]);
+
+    expect(next!.x - previous!.x - previous!.width).toBeCloseTo(12, 1);
     await lastItem.evaluate((element) => element.setAttribute('hidden', ''));
     await expect(lastItem).toBeHidden();
     await expect(list).toBeVisible();
@@ -121,15 +131,17 @@ test.describe('Stepper', () => {
       'letter-spacing',
       /^(normal|0px)$/
     );
+
     /**
-     * The test page sets PT Sans for every element, so the theme gets another
-     * font here.
+     * The test page sets PT Sans for every element, so the theme of the steps
+     * gets another font here.
      */
-    await content
-      .getByRole('list')
-      .evaluate((list) =>
-        list.style.setProperty('--crm-ui-kit-stepper-font', 'Courier')
+    for (const item of await content.getByRole('listitem').all()) {
+      await item.evaluate((element) =>
+        element.style.setProperty('--crm-ui-kit-stepper-item-font', 'Courier')
       );
+    }
+
     await expect(currentItem.locator('span[aria-hidden]')).toHaveCSS(
       'font-family',
       /^Courier/

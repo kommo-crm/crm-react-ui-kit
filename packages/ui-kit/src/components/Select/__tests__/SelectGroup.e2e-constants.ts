@@ -55,9 +55,12 @@ export interface SelectGroupTestProps {
    */
   state?: 'loading' | 'error';
   /**
-   * `long` – the first two titles do not fit into the list.
+   * `long` – the first two titles do not fit into the list;
+   * `badge` – the first two titles have an icon and a badge, the second one
+   * does not fit into the list;
+   * `untitled` – the first and the third groups have no title.
    */
-  titles?: 'long';
+  titles?: 'long' | 'badge' | 'untitled';
   /**
    * Width of the button in px.
    */

@@ -441,7 +441,7 @@ test.describe('StagePill Measurements', () => {
     await mount(
       <StagePillPlaygroundItem
         appearance={appearance}
-        props={{ style: FONT_STYLE }}
+        props={{ pipelineStyle: FONT_STYLE }}
       />
     );
 

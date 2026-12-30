@@ -1,18 +1,33 @@
-import { createContext, type MouseEvent, type ReactNode } from 'react';
+import {
+  createContext,
+  type MouseEvent,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 
 import { type StickyTitles } from '@ui-kit/lib/optionGroups';
 
+import { type SelectGroupTitleProps } from '../GroupTitle';
+
 export interface GroupSlot {
   /**
-   * Position of the group among the shown groups.
+   * Title of the group; null – the group has none.
    */
-  index: number;
+  title: ReactElement<SelectGroupTitleProps> | null;
+  /**
+   * Position of the title among the shown titles.
+   */
+  titleIndex: number;
+  /**
+   * Number of the shown titles.
+   */
+  titlesCount: number;
   /**
    * Shown options of the group.
    */
   options: ReactNode;
   /**
-   * Children of the group that are not options.
+   * Children of the group that are neither options nor its title.
    */
   rest: ReactNode;
   /**
@@ -20,17 +35,13 @@ export interface GroupSlot {
    */
   isListbox: boolean;
   /**
-   * Number of the shown groups.
-   */
-  groupsCount: number;
-  /**
    * Titles that stay in view while the list scrolls.
    */
   stickyTitles: StickyTitles;
   /**
-   * Scrolls the list to the group at an index on a click on its title.
+   * Scrolls the list to the title at an index on a click on it.
    */
-  onTitleClick: (event: MouseEvent, index: number) => void;
+  onTitleClick: (event: MouseEvent, titleIndex: number) => void;
 }
 
 /**
