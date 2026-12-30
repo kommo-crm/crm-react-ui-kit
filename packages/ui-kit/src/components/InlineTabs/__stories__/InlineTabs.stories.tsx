@@ -13,21 +13,44 @@ import SettingsIcon from '@ui-kit/icons/settings.svg';
 
 import {
   InlineTabs,
-  InlineTabsPrimaryTheme,
-  InlineTabsSecondaryTheme,
+  InlineTabsListPrimaryTheme,
+  InlineTabsListSecondaryTheme,
+  InlineTabsOverflowButtonPrimaryTheme,
+  InlineTabsOverflowButtonSecondaryTheme,
+  InlineTabsTabLabelTheme,
+  InlineTabsTabMenuIconTheme,
+  InlineTabsTabPrimaryTheme,
+  InlineTabsTabSecondaryTheme,
   type InlineTabsProps,
 } from '..';
 
-const themeMap = {
-  InlineTabsPrimaryTheme,
-  InlineTabsSecondaryTheme,
+/**
+ * Themes of the parts that have a primary and a secondary look.
+ */
+const THEMES = {
+  Primary: {
+    list: InlineTabsListPrimaryTheme,
+    tab: InlineTabsTabPrimaryTheme,
+    overflowButton: InlineTabsOverflowButtonPrimaryTheme,
+  },
+  Secondary: {
+    list: InlineTabsListSecondaryTheme,
+    tab: InlineTabsTabSecondaryTheme,
+    overflowButton: InlineTabsOverflowButtonSecondaryTheme,
+  },
 };
+
+type ThemeName = keyof typeof THEMES;
 
 const USAGE = `
 import { useState } from 'react';
 import {
   InlineTabs,
-  InlineTabsPrimaryTheme,
+  InlineTabsListPrimaryTheme,
+  InlineTabsOverflowButtonPrimaryTheme,
+  InlineTabsTabLabelTheme,
+  InlineTabsTabMenuIconTheme,
+  InlineTabsTabPrimaryTheme,
 } from '@kommo-crm/crm-react-ui-kit/InlineTabs';
 
 function CardTabs({ counts, onSettingsOpen }) {
@@ -44,27 +67,51 @@ function CardTabs({ counts, onSettingsOpen }) {
   };
 
   return (
-    <InlineTabs.Root
-      theme={InlineTabsPrimaryTheme}
-      value={tab}
-      onChange={handleChange}
-    >
-      <InlineTabs.List overflowButtonAriaLabel="More tabs">
-        <InlineTabs.Tab value="general" counter={counts.general}>
-          <InlineTabs.TabLabel>${i18n.t('General')}</InlineTabs.TabLabel>
+    <InlineTabs.Root value={tab} onChange={handleChange}>
+      <InlineTabs.List
+        theme={InlineTabsListPrimaryTheme}
+        aria-label="${i18n.t('Sections')}"
+      >
+        <InlineTabs.Tab
+          theme={InlineTabsTabPrimaryTheme}
+          value="general"
+          counter={counts.general}
+        >
+          <InlineTabs.TabLabel theme={InlineTabsTabLabelTheme}>
+            ${i18n.t('General')}
+          </InlineTabs.TabLabel>
         </InlineTabs.Tab>
-        <InlineTabs.Tab value="team" counter={counts.team}>
-          <InlineTabs.TabLabel>${i18n.t('Team')}</InlineTabs.TabLabel>
+        <InlineTabs.Tab
+          theme={InlineTabsTabPrimaryTheme}
+          value="team"
+          counter={counts.team}
+        >
+          <InlineTabs.TabLabel theme={InlineTabsTabLabelTheme}>
+            ${i18n.t('Team')}
+          </InlineTabs.TabLabel>
         </InlineTabs.Tab>
-        <InlineTabs.Tab value="automation" counter={counts.automation}>
-          <InlineTabs.TabLabel>${i18n.t('Automation')}</InlineTabs.TabLabel>
+        <InlineTabs.Tab
+          theme={InlineTabsTabPrimaryTheme}
+          value="automation"
+          counter={counts.automation}
+        >
+          <InlineTabs.TabLabel theme={InlineTabsTabLabelTheme}>
+            ${i18n.t('Automation')}
+          </InlineTabs.TabLabel>
         </InlineTabs.Tab>
-        <InlineTabs.Tab value="settings">
-          <InlineTabs.TabMenuIcon>
+        <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="settings">
+          <InlineTabs.TabMenuIcon theme={InlineTabsTabMenuIconTheme}>
             <SettingsIcon />
           </InlineTabs.TabMenuIcon>
-          <InlineTabs.TabLabel>${i18n.t('Settings')}</InlineTabs.TabLabel>
+          <InlineTabs.TabLabel theme={InlineTabsTabLabelTheme}>
+            ${i18n.t('Settings')}
+          </InlineTabs.TabLabel>
         </InlineTabs.Tab>
+
+        <InlineTabs.OverflowButton
+          theme={InlineTabsOverflowButtonPrimaryTheme}
+          aria-label="${i18n.t('More tabs')}"
+        />
       </InlineTabs.List>
 
       <InlineTabs.Content value="general">
@@ -134,36 +181,48 @@ const meta = {
   },
   component: InlineTabs,
   argTypes: {
-    theme: {
-      control: 'select',
-      options: Object.keys(themeMap),
-      mapping: themeMap,
-    },
     children: { control: false },
-    asChild: { control: false },
   },
   args: {
-    theme: InlineTabsPrimaryTheme,
     onChange: action('onChange'),
   },
-  render: (props) => (
-    <ResizableFrame>
-      <InlineTabs.Root {...props} defaultValue="general">
-        <InlineTabs.List overflowButtonAriaLabel="More tabs">
-          {TABS.map(({ value, label }) => (
-            <InlineTabs.Tab key={value} value={value}>
-              <InlineTabs.TabLabel>{i18n.t(label)}</InlineTabs.TabLabel>
-            </InlineTabs.Tab>
-          ))}
-        </InlineTabs.List>
-
-        {TABS.map(renderContent)}
-      </InlineTabs.Root>
-    </ResizableFrame>
-  ),
 } satisfies Meta<typeof InlineTabs>;
 
 export default meta;
+
+/**
+ * Uncontrolled tabs without counters in the themes with the given name.
+ */
+const renderThemed = (theme: ThemeName) => {
+  const themes = THEMES[theme];
+
+  const ThemedTabs = (props: InlineTabsProps) => {
+    return (
+      <ResizableFrame>
+        <InlineTabs.Root {...props} defaultValue="general">
+          <InlineTabs.List theme={themes.list} aria-label={i18n.t('Sections')}>
+            {TABS.map(({ value, label }) => (
+              <InlineTabs.Tab key={value} theme={themes.tab} value={value}>
+                <InlineTabs.TabLabel theme={InlineTabsTabLabelTheme}>
+                  {i18n.t(label)}
+                </InlineTabs.TabLabel>
+              </InlineTabs.Tab>
+            ))}
+
+            <InlineTabs.OverflowButton
+              theme={themes.overflowButton}
+              aria-label={i18n.t('More tabs')}
+            />
+          </InlineTabs.List>
+
+          {TABS.map(renderContent)}
+        </InlineTabs.Root>
+      </ResizableFrame>
+    );
+  };
+
+  return ThemedTabs;
+};
 
 type Story = StoryObj<typeof meta>;
 
@@ -179,6 +238,10 @@ interface CounterTab {
 }
 
 type DefaultArgs = InlineTabsProps & {
+  /**
+   * Look of the parts that have two themes.
+   */
+  theme: ThemeName;
   /**
    * Tabs by their values, with labels and counters; edit them to check any
    * label and number.
@@ -200,6 +263,7 @@ const SETTINGS_STORY_ID = 'components-inlinetabs--themes';
 export const Default: StoryObj<DefaultArgs> = {
   args: {
     value: 'general',
+    theme: 'Primary',
     tabs: Object.fromEntries(
       TABS.map(({ value, label }, index) => [
         value,
@@ -208,15 +272,18 @@ export const Default: StoryObj<DefaultArgs> = {
     ),
   },
   argTypes: {
+    theme: { control: 'select', options: Object.keys(THEMES) },
     tabs: { control: 'object' },
   },
   parameters: {
     docs: {
-      controls: { exclude: ['tabs'] },
+      controls: { exclude: ['theme', 'tabs'] },
     },
   },
-  render: ({ tabs, ...props }) => {
+  render: ({ theme, tabs, ...props }) => {
     const [, setArgs] = useArgs();
+
+    const themes = THEMES[theme];
 
     /**
      * The settings tab acts as a button: it opens another page and the
@@ -237,18 +304,32 @@ export const Default: StoryObj<DefaultArgs> = {
     return (
       <ResizableFrame>
         <InlineTabs.Root {...props} onChange={handleChange}>
-          <InlineTabs.List overflowButtonAriaLabel="More tabs">
+          <InlineTabs.List theme={themes.list} aria-label={i18n.t('Sections')}>
             {Object.entries(tabs).map(([value, { label, counter }]) => (
-              <InlineTabs.Tab key={value} value={value} counter={counter}>
-                <InlineTabs.TabLabel>{label}</InlineTabs.TabLabel>
+              <InlineTabs.Tab
+                key={value}
+                theme={themes.tab}
+                value={value}
+                counter={counter}
+              >
+                <InlineTabs.TabLabel theme={InlineTabsTabLabelTheme}>
+                  {label}
+                </InlineTabs.TabLabel>
               </InlineTabs.Tab>
             ))}
-            <InlineTabs.Tab value="settings">
-              <InlineTabs.TabMenuIcon>
+            <InlineTabs.Tab theme={themes.tab} value="settings">
+              <InlineTabs.TabMenuIcon theme={InlineTabsTabMenuIconTheme}>
                 <SettingsIcon />
               </InlineTabs.TabMenuIcon>
-              <InlineTabs.TabLabel>{i18n.t('Settings')}</InlineTabs.TabLabel>
+              <InlineTabs.TabLabel theme={InlineTabsTabLabelTheme}>
+                {i18n.t('Settings')}
+              </InlineTabs.TabLabel>
             </InlineTabs.Tab>
+
+            <InlineTabs.OverflowButton
+              theme={themes.overflowButton}
+              aria-label={i18n.t('More tabs')}
+            />
           </InlineTabs.List>
 
           {TABS.map(renderContent)}
@@ -260,10 +341,10 @@ export const Default: StoryObj<DefaultArgs> = {
 
 export const InlineTabsPrimary: Story = {
   tags: ['!dev'],
-  args: { theme: InlineTabsPrimaryTheme },
+  render: renderThemed('Primary'),
 };
 
 export const InlineTabsSecondary: Story = {
   tags: ['!dev'],
-  args: { theme: InlineTabsSecondaryTheme },
+  render: renderThemed('Secondary'),
 };
