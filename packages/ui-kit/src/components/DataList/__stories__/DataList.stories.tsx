@@ -17,6 +17,7 @@ import {
 import { Switcher, SwitcherPrimaryTheme } from '@ui-kit/components/Switcher';
 import { Checkbox, CheckboxLightTheme } from '@ui-kit/components/Checkbox';
 import { Badge, BadgeInfoTheme } from '@ui-kit/components/Badge';
+import { Label, LabelTheme } from '@ui-kit/components/Label';
 
 import {
   DataList,
@@ -48,6 +49,7 @@ import {
   CheckboxLightTheme,
 } from '@kommo-crm/crm-react-ui-kit/Checkbox';
 import { Badge, BadgeInfoTheme } from '@kommo-crm/crm-react-ui-kit/Badge';
+import { Label, LabelTheme } from '@kommo-crm/crm-react-ui-kit/Label';
 import {
   DataList,
   DataListHintTheme,
@@ -93,7 +95,7 @@ function App() {
       </DataList.Item>
       <DataList.Item theme={DataListItemTheme}>
         <DataList.Term theme={DataListTermTheme}>
-          <label htmlFor="name">${i18n.t('Name')}</label>
+          <Label theme={LabelTheme} htmlFor="name">${i18n.t('Name')}</Label>
         </DataList.Term>
         <DataList.Value>
           <InlineInput
@@ -105,9 +107,9 @@ function App() {
       </DataList.Item>
       <DataList.Item theme={DataListItemTheme}>
         <DataList.Term theme={DataListTermTheme}>
-          <label htmlFor="notifications">
+          <Label theme={LabelTheme} htmlFor="notifications">
             ${i18n.t('Enable notifications')}
-          </label>
+          </Label>
         </DataList.Term>
         <DataList.Value>
           <Switcher
@@ -122,7 +124,7 @@ function App() {
       </DataList.Item>
       <DataList.Item theme={DataListItemTheme}>
         <DataList.Term theme={DataListTermTheme}>
-          <label htmlFor="check">${i18n.t('Check')}</label>
+          <Label theme={LabelTheme} htmlFor="check">${i18n.t('Check')}</Label>
         </DataList.Term>
         <DataList.Value>
           <Checkbox id="check" theme={CheckboxLightTheme} />
@@ -143,6 +145,9 @@ function App() {
 
 const LONG_ADDRESS =
   'Avenida da Liberdade 110, second floor, 1250-096 Lisbon, Portugal';
+
+const LONG_HINT =
+  'Printed on invoices and delivery notes. Check the floor and the postal code before you save the address.';
 
 const LONG_EMAIL = 'christopher.montgomery.accounting.department@example.com';
 
@@ -229,7 +234,9 @@ const List = (listProps: ListProps) => {
           </DataList.Item>
           <DataList.Item theme={DataListItemTheme} isDisabled={isDisabled}>
             <DataList.Term theme={DataListTermTheme}>
-              <label htmlFor={nameId}>{i18n.t('Name')}</label>
+              <Label theme={LabelTheme} htmlFor={nameId}>
+                {i18n.t('Name')}
+              </Label>
             </DataList.Term>
             <DataList.Value>
               <InlineInput
@@ -242,9 +249,9 @@ const List = (listProps: ListProps) => {
           </DataList.Item>
           <DataList.Item theme={DataListItemTheme} isDisabled={isDisabled}>
             <DataList.Term theme={DataListTermTheme}>
-              <label htmlFor={notificationsId}>
+              <Label theme={LabelTheme} htmlFor={notificationsId}>
                 {i18n.t('Enable notifications')}
-              </label>
+              </Label>
             </DataList.Term>
             <DataList.Value>
               <Switcher
@@ -260,7 +267,9 @@ const List = (listProps: ListProps) => {
           </DataList.Item>
           <DataList.Item theme={DataListItemTheme} isDisabled={isDisabled}>
             <DataList.Term theme={DataListTermTheme}>
-              <label htmlFor={checkId}>{i18n.t('Check')}</label>
+              <Label theme={LabelTheme} htmlFor={checkId}>
+                {i18n.t('Check')}
+              </Label>
             </DataList.Term>
             <DataList.Value>
               <Checkbox
@@ -342,6 +351,9 @@ export const LongContent: Story = {
                 {i18n.t(LONG_ADDRESS)}
               </Text>
             </DataList.Value>
+            <DataList.Hint theme={DataListHintTheme}>
+              {i18n.t(LONG_HINT)}
+            </DataList.Hint>
           </DataList.Item>
           <DataList.Item theme={DataListItemTheme}>
             <DataList.Term theme={DataListTermTheme}>

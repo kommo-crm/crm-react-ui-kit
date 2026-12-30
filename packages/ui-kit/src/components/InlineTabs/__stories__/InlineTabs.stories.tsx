@@ -1,8 +1,7 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { action } from '@storybook/addon-actions';
-import { addons, useArgs } from '@storybook/preview-api';
-import { SELECT_STORY } from 'storybook/internal/core-events';
+import { useArgs } from '@storybook/preview-api';
 
 import { CanvasCentered } from '@storybook-utils/constants';
 
@@ -54,21 +53,11 @@ import {
 } from '@kommo-crm/crm-react-ui-kit/InlineTabs';
 import { Text, TextPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Text';
 
-function CardTabs({ counts, onSettingsOpen }) {
+function CardTabs({ counts }) {
   const [tab, setTab] = useState('general');
 
-  const handleChange = (value) => {
-    if (value === 'settings') {
-      onSettingsOpen();
-
-      return;
-    }
-
-    setTab(value);
-  };
-
   return (
-    <InlineTabs.Root value={tab} onChange={handleChange}>
+    <InlineTabs.Root value={tab} onChange={setTab}>
       <InlineTabs.List
         theme={InlineTabsListPrimaryTheme}
         aria-label="${i18n.t('Sections')}"
@@ -132,6 +121,12 @@ function CardTabs({ counts, onSettingsOpen }) {
           ${i18n.t('Tabs automation content')}
         </Text>
       </InlineTabs.Content>
+
+      <InlineTabs.Content value="settings" style={{ paddingTop: '16px' }}>
+        <Text theme={TextPrimaryTheme} size="l">
+          ${i18n.t('Access rights and integrations of the workspace.')}
+        </Text>
+      </InlineTabs.Content>
     </InlineTabs.Root>
   );
 }
@@ -151,7 +146,19 @@ const TABS = [
   },
 ] as const;
 
-const renderContent = ({ value, content }: (typeof TABS)[number]) => (
+/**
+ * Tab with an icon, which is visible only in the overflow menu.
+ */
+const SETTINGS_TAB = {
+  value: 'settings',
+  label: 'Settings',
+  content: 'Access rights and integrations of the workspace.',
+} as const;
+
+const renderContent = ({
+  value,
+  content,
+}: (typeof TABS)[number] | typeof SETTINGS_TAB) => (
   <InlineTabs.Content key={value} value={value} style={{ paddingTop: '16px' }}>
     <Text theme={TextPrimaryTheme} size="l">
       {i18n.t(content)}
@@ -163,10 +170,16 @@ const renderContent = ({ value, content }: (typeof TABS)[number]) => (
  * Every story is resizable, so the overflow menu can be checked in any of
  * them.
  */
-const ResizableFrame = ({ children }: { children: React.ReactNode }) => (
+const ResizableFrame = ({
+  children,
+  width = 320,
+}: {
+  children: React.ReactNode;
+  width?: number;
+}) => (
   <div
     style={{
-      width: '320px',
+      width,
       minWidth: '120px',
       maxWidth: '100%',
       resize: 'horizontal',
@@ -198,14 +211,15 @@ const meta = {
 export default meta;
 
 /**
- * Uncontrolled tabs without counters in the themes with the given name.
+ * Uncontrolled tabs without counters in the themes with the given name. A width
+ * smaller than the tabs shows the overflow button.
  */
-const renderThemed = (theme: ThemeName) => {
+const renderThemed = (theme: ThemeName, width?: number) => {
   const themes = THEMES[theme];
 
   const ThemedTabs = (props: InlineTabsProps) => {
     return (
-      <ResizableFrame>
+      <ResizableFrame width={width}>
         <InlineTabs.Root {...props} defaultValue="general">
           <InlineTabs.List theme={themes.list} aria-label={i18n.t('Sections')}>
             {TABS.map(({ value, label }) => (
@@ -215,6 +229,14 @@ const renderThemed = (theme: ThemeName) => {
                 </InlineTabs.TabLabel>
               </InlineTabs.Tab>
             ))}
+            <InlineTabs.Tab theme={themes.tab} value={SETTINGS_TAB.value}>
+              <InlineTabs.TabMenuIcon theme={InlineTabsTabMenuIconTheme}>
+                <SettingsIcon />
+              </InlineTabs.TabMenuIcon>
+              <InlineTabs.TabLabel theme={InlineTabsTabLabelTheme}>
+                {i18n.t(SETTINGS_TAB.label)}
+              </InlineTabs.TabLabel>
+            </InlineTabs.Tab>
 
             <InlineTabs.OverflowButton
               theme={themes.overflowButton}
@@ -222,7 +244,7 @@ const renderThemed = (theme: ThemeName) => {
             />
           </InlineTabs.List>
 
-          {TABS.map(renderContent)}
+          {[...TABS, SETTINGS_TAB].map(renderContent)}
         </InlineTabs.Root>
       </ResizableFrame>
     );
@@ -262,11 +284,6 @@ type DefaultArgs = InlineTabsProps & {
  */
 const COUNTERS = [150, 42, 7];
 
-/**
- * Docs page the settings tab leads to.
- */
-const SETTINGS_STORY_ID = 'components-inlinetabs--themes';
-
 export const Default: StoryObj<DefaultArgs> = {
   args: {
     value: 'general',
@@ -292,19 +309,8 @@ export const Default: StoryObj<DefaultArgs> = {
 
     const themes = THEMES[theme];
 
-    /**
-     * The settings tab acts as a button: it opens another page and the
-     * selection stays.
-     */
     const handleChange = (nextValue: string) => {
       props.onChange?.(nextValue);
-
-      if (nextValue === 'settings') {
-        addons.getChannel().emit(SELECT_STORY, { storyId: SETTINGS_STORY_ID });
-
-        return;
-      }
-
       setArgs({ value: nextValue });
     };
 
@@ -324,12 +330,12 @@ export const Default: StoryObj<DefaultArgs> = {
                 </InlineTabs.TabLabel>
               </InlineTabs.Tab>
             ))}
-            <InlineTabs.Tab theme={themes.tab} value="settings">
+            <InlineTabs.Tab theme={themes.tab} value={SETTINGS_TAB.value}>
               <InlineTabs.TabMenuIcon theme={InlineTabsTabMenuIconTheme}>
                 <SettingsIcon />
               </InlineTabs.TabMenuIcon>
               <InlineTabs.TabLabel theme={InlineTabsTabLabelTheme}>
-                {i18n.t('Settings')}
+                {i18n.t(SETTINGS_TAB.label)}
               </InlineTabs.TabLabel>
             </InlineTabs.Tab>
 
@@ -339,7 +345,7 @@ export const Default: StoryObj<DefaultArgs> = {
             />
           </InlineTabs.List>
 
-          {TABS.map(renderContent)}
+          {[...TABS, SETTINGS_TAB].map(renderContent)}
         </InlineTabs.Root>
       </ResizableFrame>
     );
@@ -354,4 +360,19 @@ export const InlineTabsPrimary: Story = {
 export const InlineTabsSecondary: Story = {
   tags: ['!dev'],
   render: renderThemed('Secondary'),
+};
+
+/**
+ * Width that leaves only the first tab next to the overflow button.
+ */
+const NARROW_WIDTH = 120;
+
+export const InlineTabsOverflowPrimary: Story = {
+  tags: ['!dev'],
+  render: renderThemed('Primary', NARROW_WIDTH),
+};
+
+export const InlineTabsOverflowSecondary: Story = {
+  tags: ['!dev'],
+  render: renderThemed('Secondary', NARROW_WIDTH),
 };

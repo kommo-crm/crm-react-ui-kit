@@ -9,6 +9,7 @@ import {
   DataListItemTheme,
   DataListTermTheme,
 } from '@kommo-crm/crm-react-ui-kit/DataList';
+import { Label, LabelTheme } from '@kommo-crm/crm-react-ui-kit/Label';
 import {
   Switcher,
   SwitcherPrimaryTheme,
@@ -26,7 +27,9 @@ import { Text, TextPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Text';
   </DataList.Item>
   <DataList.Item theme={DataListItemTheme}>
     <DataList.Term theme={DataListTermTheme}>
-      <label htmlFor="notifications">Enable notifications</label>
+      <Label theme={LabelTheme} htmlFor="notifications">
+        Enable notifications
+      </Label>
     </DataList.Term>
     <DataList.Value>
       <Switcher
@@ -149,7 +152,7 @@ const CompactTermTheme: DataListTermThemeType = {
 
 ## Accessibility
 
-The tags `dt` and `dd` connect the term with its value and its hint. They do not name a control inside the value: put a `label` into the term, as in the first example, and connect the hint with `aria-describedby`.
+The tags `dt` and `dd` connect the term with its value and its hint. They do not name a control inside the value: put a `Label` into the term, as in the first example, and connect the hint with `aria-describedby`.
 
 `isDisabled` changes only the look. Disable the control inside `DataList.Value` with its own prop.
 

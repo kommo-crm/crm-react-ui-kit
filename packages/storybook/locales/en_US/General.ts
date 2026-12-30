@@ -438,6 +438,10 @@ export default {
   /**
    * DataList
    */
+  'Printed on invoices and delivery notes. Check the floor and the postal code before you save the address.':
+    'Printed on invoices and delivery notes. Check the floor and the postal code before you save the address.',
+  'Access rights and integrations of the workspace.':
+    'Access rights and integrations of the workspace.',
   'Avenida da Liberdade 110, second floor, 1250-096 Lisbon, Portugal':
     'Avenida da Liberdade 110, second floor, 1250-096 Lisbon, Portugal',
 
