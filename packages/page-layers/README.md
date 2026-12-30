@@ -4,7 +4,7 @@ Shared layers and scroll lock for everything that opens above the page: windows,
 
 Several builds of the kit, several React roots and code without React may live on one page. The state is kept on `globalThis`, so all of them see the same order: Escape, an outside click and the focus go only to the top layer.
 
-The package has four mechanisms. Each of them is turned on separately:
+The package has five mechanisms. Each of them is turned on separately:
 
 | Mechanism                                                | Without React | With React                            |
 | -------------------------------------------------------- | ------------- | ------------------------------------- |
@@ -12,6 +12,7 @@ The package has four mechanisms. Each of them is turned on separately:
 | Lock of the page scroll                                  | `/ScrollLock` | `lockScroll()` in effect              |
 | Focus trap                                               | no            | `useFocusScope`                       |
 | Siblings: opening one component closes the other at once | `/Siblings`   | `useSiblingClose`                     |
+| Change of the page: windows close themselves             | `/PageChange` | `subscribeToPageChange()` in effect   |
 
 The hooks are in `/react`.
 
@@ -78,6 +79,26 @@ The replaced component disappears at once, so the new one has to appear without 
 
 ```ts
 const isAnimated = !hasSiblings(button);
+```
+
+A sibling closed less than 300 ms ago counts too. A tooltip closes as soon as the cursor leaves its button, and the cursor gets to the next button a moment later: without this the menu there would appear with an animation when the cursor moves slowly.
+
+## Change of the page
+
+An application that changes its pages without a reload tells about it once, and every open window of the kit closes itself. The event reaches all copies of the package, so the windows of a widget with a kit of its own close too:
+
+```ts
+import { emitPageChange } from '@kommo-crm/page-layers/PageChange';
+
+router.on('change', () => emitPageChange());
+```
+
+A component that is not from the kit subscribes to the same event:
+
+```ts
+import { subscribeToPageChange } from '@kommo-crm/page-layers/PageChange';
+
+const unsubscribe = subscribeToPageChange(closePopup);
 ```
 
 ## Scroll lock

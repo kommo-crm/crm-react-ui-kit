@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
+
+import { useSiblingClose } from '@kommo-crm/page-layers/react';
 
 import '@ui-kit/stylesheets/theme.css';
 
@@ -33,5 +35,50 @@ export const ContextMenuSwitchPlayground = (props: {
         </ContextMenu.Portal>
       </ContextMenu.Root>
     ))}
+  </div>
+);
+
+/**
+ * Closes as soon as the cursor leaves the button, the way tooltips do.
+ */
+const TooltipButton = () => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  const handleClose = () => setIsOpen(false);
+
+  useSiblingClose({ isOpen, openerRef: buttonRef, onSiblingOpen: handleClose });
+
+  return (
+    <button
+      ref={buttonRef}
+      onMouseEnter={() => setIsOpen(true)}
+      onMouseLeave={handleClose}
+    >
+      Tooltip
+      {isOpen ? <span role="tooltip"> text</span> : null}
+    </button>
+  );
+};
+
+/**
+ * A button with a tooltip and a menu, with a gap between them.
+ */
+export const ContextMenuAfterTooltipPlayground = () => (
+  <div style={{ display: 'flex', gap: 40, padding: 100 }}>
+    <TooltipButton />
+
+    <ContextMenu.Root
+      theme={ContextMenuPrimaryTheme}
+      mode={ContextMenuMode.HOVER}
+    >
+      <ContextMenu.Trigger>Menu</ContextMenu.Trigger>
+      <ContextMenu.Portal>
+        <ContextMenu.Content direction="right-down" aria-label="Menu">
+          <ContextMenu.Item>Menu item</ContextMenu.Item>
+        </ContextMenu.Content>
+      </ContextMenu.Portal>
+    </ContextMenu.Root>
   </div>
 );

@@ -2632,8 +2632,17 @@ describe('ContextMenu', () => {
       return [...opacities].filter(Boolean);
     };
 
+    /**
+     * For a moment after its closing a menu still counts as being replaced.
+     */
+    const waitForReplaceDelay = () => {
+      return act(() => new Promise((resolve) => setTimeout(resolve, 350)));
+    };
+
     it('Should appear with an animation only when no menu is open', async () => {
       const user = userEvent.setup();
+
+      await waitForReplaceDelay();
 
       await renderTwoContextMenus({
         firstMenuMode: ContextMenuMode.HOVER,
@@ -2659,6 +2668,8 @@ describe('ContextMenu', () => {
           screen.queryByTestId('SecondMenuContent')
         ).not.toBeInTheDocument();
       });
+
+      await waitForReplaceDelay();
 
       expect((await openByHover('FirstMenu')).length).toBeGreaterThan(2);
     });
@@ -2721,6 +2732,8 @@ describe('ContextMenu', () => {
       async (_, Wrapper) => {
         const user = userEvent.setup();
 
+        await waitForReplaceDelay();
+
         render(
           <Wrapper>
             <SharedStatePage mode={ContextMenuMode.HOVER} />
@@ -2742,6 +2755,8 @@ describe('ContextMenu', () => {
         await user.click(
           screen.getByRole('button', { name: 'None', hidden: true })
         );
+
+        await waitForReplaceDelay();
 
         expect((await openByProp('Second')).length).toBeGreaterThan(2);
       }

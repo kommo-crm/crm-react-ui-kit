@@ -7,7 +7,10 @@ import { test } from '@crm-react-ui-kit-e2e/test';
 import { Appearance } from '@ui-kit/lib/appearance';
 import { Platform } from '@ui-kit/lib/platform';
 
-import { ContextMenuSwitchPlayground } from './ContextMenuSwitch.e2e-playground';
+import {
+  ContextMenuAfterTooltipPlayground,
+  ContextMenuSwitchPlayground,
+} from './ContextMenuSwitch.e2e-playground';
 
 test.skip(
   ({ platform, appearance }) =>
@@ -97,3 +100,32 @@ for (const [title, isRepositioningDisabled] of [
     ]);
   });
 }
+
+test('ContextMenu: should appear at once after a tooltip that has closed on the way to the menu', async ({
+  mount,
+  page,
+}) => {
+  await mount(<ContextMenuAfterTooltipPlayground />);
+  await recordFrames(page);
+
+  const tooltipButton = page.getByRole('button', { name: 'Tooltip' });
+
+  await tooltipButton.hover();
+  await expect(page.getByRole('tooltip')).toBeVisible();
+
+  /**
+   * The cursor stops between the buttons.
+   */
+  const { x, y } = (await page
+    .getByText('Menu', { exact: true })
+    .boundingBox())!;
+
+  await page.mouse.move(x - 20, y + 5);
+  await expect(page.getByRole('tooltip')).toBeHidden();
+  await openMenu(page, 'Menu');
+
+  const frames = await page.evaluate(() => window.menuFrames);
+  const [firstFrame] = frames.filter((menus) => menus.length > 0);
+
+  expect(firstFrame).toEqual([expect.stringMatching(/^Menu 1 /)]);
+});
