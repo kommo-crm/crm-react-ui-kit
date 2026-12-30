@@ -440,4 +440,10 @@ export default {
    */
   'Avenida da Liberdade 110, second floor, 1250-096 Lisbon, Portugal':
     'Avenida da Liberdade 110, second floor, 1250-096 Lisbon, Portugal',
+
+  /**
+   * InlineTabs
+   */
+  'More tabs': 'More tabs',
+  'Sections': 'Sections',
 };
