@@ -210,49 +210,6 @@ const meta = {
 
 export default meta;
 
-/**
- * Uncontrolled tabs without counters in the themes with the given name. A width
- * smaller than the tabs shows the overflow button.
- */
-const renderThemed = (theme: ThemeName, width?: number) => {
-  const themes = THEMES[theme];
-
-  const ThemedTabs = (props: InlineTabsProps) => {
-    return (
-      <ResizableFrame width={width}>
-        <InlineTabs.Root {...props} defaultValue="general">
-          <InlineTabs.List theme={themes.list} aria-label={i18n.t('Sections')}>
-            {TABS.map(({ value, label }) => (
-              <InlineTabs.Tab key={value} theme={themes.tab} value={value}>
-                <InlineTabs.TabLabel theme={InlineTabsTabLabelTheme}>
-                  {i18n.t(label)}
-                </InlineTabs.TabLabel>
-              </InlineTabs.Tab>
-            ))}
-            <InlineTabs.Tab theme={themes.tab} value={SETTINGS_TAB.value}>
-              <InlineTabs.TabMenuIcon theme={InlineTabsTabMenuIconTheme}>
-                <SettingsIcon />
-              </InlineTabs.TabMenuIcon>
-              <InlineTabs.TabLabel theme={InlineTabsTabLabelTheme}>
-                {i18n.t(SETTINGS_TAB.label)}
-              </InlineTabs.TabLabel>
-            </InlineTabs.Tab>
-
-            <InlineTabs.OverflowButton
-              theme={themes.overflowButton}
-              aria-label={i18n.t('More tabs')}
-            />
-          </InlineTabs.List>
-
-          {[...TABS, SETTINGS_TAB].map(renderContent)}
-        </InlineTabs.Root>
-      </ResizableFrame>
-    );
-  };
-
-  return ThemedTabs;
-};
-
 type Story = StoryObj<typeof meta>;
 
 interface CounterTab {
@@ -266,7 +223,7 @@ interface CounterTab {
   counter?: number;
 }
 
-type DefaultArgs = InlineTabsProps & {
+type StoryTabsArgs = InlineTabsProps & {
   /**
    * Look of the parts that have two themes.
    */
@@ -278,22 +235,75 @@ type DefaultArgs = InlineTabsProps & {
   tabs: Record<string, CounterTab>;
 };
 
+const StoryTabs = ({
+  theme,
+  tabs,
+  width,
+  ...rootProps
+}: StoryTabsArgs & {
+  /**
+   * Width of the frame; smaller than the tabs, it shows the overflow button.
+   */
+  width?: number;
+}) => {
+  const themes = THEMES[theme];
+
+  return (
+    <ResizableFrame width={width}>
+      <InlineTabs.Root {...rootProps}>
+        <InlineTabs.List theme={themes.list} aria-label={i18n.t('Sections')}>
+          {Object.entries(tabs).map(([value, { label, counter }]) => (
+            <InlineTabs.Tab
+              key={value}
+              theme={themes.tab}
+              value={value}
+              counter={counter}
+            >
+              <InlineTabs.TabLabel theme={InlineTabsTabLabelTheme}>
+                {label}
+              </InlineTabs.TabLabel>
+            </InlineTabs.Tab>
+          ))}
+          <InlineTabs.Tab theme={themes.tab} value={SETTINGS_TAB.value}>
+            <InlineTabs.TabMenuIcon theme={InlineTabsTabMenuIconTheme}>
+              <SettingsIcon />
+            </InlineTabs.TabMenuIcon>
+            <InlineTabs.TabLabel theme={InlineTabsTabLabelTheme}>
+              {i18n.t(SETTINGS_TAB.label)}
+            </InlineTabs.TabLabel>
+          </InlineTabs.Tab>
+
+          <InlineTabs.OverflowButton
+            theme={themes.overflowButton}
+            aria-label={i18n.t('More tabs')}
+          />
+        </InlineTabs.List>
+
+        {[...TABS, SETTINGS_TAB].map(renderContent)}
+      </InlineTabs.Root>
+    </ResizableFrame>
+  );
+};
+
+const getStoryTabs = (counters: number[] = []): Record<string, CounterTab> =>
+  Object.fromEntries(
+    TABS.map(({ value, label }, index) => [
+      value,
+      { label: i18n.t(label), counter: counters[index] },
+    ])
+  );
+
 /**
  * Descending counters show every look of the badge: `99+`, two digits and
  * one digit.
  */
 const COUNTERS = [150, 42, 7];
 
-export const Default: StoryObj<DefaultArgs> = {
+export const Default: StoryObj<StoryTabsArgs> = {
   args: {
     value: 'general',
     theme: 'Primary',
-    tabs: Object.fromEntries(
-      TABS.map(({ value, label }, index) => [
-        value,
-        { label: i18n.t(label), counter: COUNTERS[index] },
-      ])
-    ),
+    tabs: getStoryTabs(COUNTERS),
   },
   argTypes: {
     theme: { control: 'select', options: Object.keys(THEMES) },
@@ -304,52 +314,33 @@ export const Default: StoryObj<DefaultArgs> = {
       controls: { exclude: ['theme', 'tabs'] },
     },
   },
-  render: ({ theme, tabs, ...props }) => {
+  render: (props) => {
     const [, setArgs] = useArgs();
-
-    const themes = THEMES[theme];
 
     const handleChange = (nextValue: string) => {
       props.onChange?.(nextValue);
       setArgs({ value: nextValue });
     };
 
-    return (
-      <ResizableFrame>
-        <InlineTabs.Root {...props} onChange={handleChange}>
-          <InlineTabs.List theme={themes.list} aria-label={i18n.t('Sections')}>
-            {Object.entries(tabs).map(([value, { label, counter }]) => (
-              <InlineTabs.Tab
-                key={value}
-                theme={themes.tab}
-                value={value}
-                counter={counter}
-              >
-                <InlineTabs.TabLabel theme={InlineTabsTabLabelTheme}>
-                  {label}
-                </InlineTabs.TabLabel>
-              </InlineTabs.Tab>
-            ))}
-            <InlineTabs.Tab theme={themes.tab} value={SETTINGS_TAB.value}>
-              <InlineTabs.TabMenuIcon theme={InlineTabsTabMenuIconTheme}>
-                <SettingsIcon />
-              </InlineTabs.TabMenuIcon>
-              <InlineTabs.TabLabel theme={InlineTabsTabLabelTheme}>
-                {i18n.t(SETTINGS_TAB.label)}
-              </InlineTabs.TabLabel>
-            </InlineTabs.Tab>
-
-            <InlineTabs.OverflowButton
-              theme={themes.overflowButton}
-              aria-label={i18n.t('More tabs')}
-            />
-          </InlineTabs.List>
-
-          {[...TABS, SETTINGS_TAB].map(renderContent)}
-        </InlineTabs.Root>
-      </ResizableFrame>
-    );
+    return <StoryTabs {...props} onChange={handleChange} />;
   },
+};
+
+/**
+ * Uncontrolled tabs without counters in the themes with the given name.
+ */
+const renderThemed = (theme: ThemeName, width?: number) => {
+  const ThemedTabs = (props: InlineTabsProps) => (
+    <StoryTabs
+      {...props}
+      defaultValue="general"
+      theme={theme}
+      tabs={getStoryTabs()}
+      width={width}
+    />
+  );
+
+  return ThemedTabs;
 };
 
 export const InlineTabsPrimary: Story = {

@@ -440,14 +440,14 @@ export default {
    */
   'Printed on invoices and delivery notes. Check the floor and the postal code before you save the address.':
     'É impressa nas faturas e guias de remessa. Verifique o andar e o código postal antes de guardar a morada.',
-  'Access rights and integrations of the workspace.':
-    'Direitos de acesso e integrações do espaço de trabalho.',
   'Avenida da Liberdade 110, second floor, 1250-096 Lisbon, Portugal':
     'Avenida da Liberdade 110, segundo andar, 1250-096 Lisboa, Portugal',
 
   /**
    * InlineTabs
    */
+  'Access rights and integrations of the workspace.':
+    'Direitos de acesso e integrações do espaço de trabalho.',
   'More tabs': 'Mais abas',
   'Sections': 'Seções',
 };
