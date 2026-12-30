@@ -15,6 +15,7 @@ import {
   CheckboxesDropdown,
   CheckboxesDropdownArrowTheme,
   CheckboxesDropdownButtonTheme,
+  type CheckboxesDropdownButtonThemeType,
   CheckboxesDropdownEmptyTheme,
   CheckboxesDropdownIconTheme,
   CheckboxesDropdownItemTheme,
@@ -67,7 +68,20 @@ const SELECT_ALL_LABELS = {
   selectNone: 'Select none',
 };
 
+/**
+ * Theme with a border of another width and radius.
+ */
+const customBorderTheme = {
+  ...CheckboxesDropdownButtonTheme,
+  '--crm-ui-kit-checkboxes-dropdown-button-border-width': '3px',
+  '--crm-ui-kit-checkboxes-dropdown-button-border-radius': '18px',
+};
+
 interface TestDropdownProps {
+  /**
+   * Theme of the border.
+   */
+  buttonTheme?: CheckboxesDropdownButtonThemeType;
   /**
    * Options of the list.
    */
@@ -124,6 +138,7 @@ interface TestDropdownProps {
 
 const TestDropdown = (props: TestDropdownProps) => {
   const {
+    buttonTheme = CheckboxesDropdownButtonTheme,
     items = CITIES,
     defaultValue = [],
     isOpen = false,
@@ -154,10 +169,7 @@ const TestDropdown = (props: TestDropdownProps) => {
         isInvalid={isInvalid}
         isDisabled={isDisabled}
       >
-        <CheckboxesDropdown.Button
-          theme={CheckboxesDropdownButtonTheme}
-          isLoading={isLoading}
-        >
+        <CheckboxesDropdown.Button theme={buttonTheme} isLoading={isLoading}>
           <CheckboxesDropdown.CheckboxSelectAll
             theme={CheckboxLightTheme}
             aria-label="Select all"
@@ -356,6 +368,8 @@ const renderScenario = (scenario: CheckboxesDropdownScenario) => {
           states={<CheckboxesDropdown.Loading isLoading />}
         />
       );
+    case 'customBorder':
+      return <TestDropdown buttonTheme={customBorderTheme} />;
     default:
       scenario satisfies never;
 

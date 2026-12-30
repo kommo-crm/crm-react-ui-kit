@@ -32,7 +32,8 @@ export type CheckboxesDropdownScenario =
   | 'customOption'
   | 'loadingMore'
   | 'narrowOpened'
-  | 'openedLoading';
+  | 'openedLoading'
+  | 'customBorder';
 
 export interface CheckboxesDropdownTestProps {
   /**

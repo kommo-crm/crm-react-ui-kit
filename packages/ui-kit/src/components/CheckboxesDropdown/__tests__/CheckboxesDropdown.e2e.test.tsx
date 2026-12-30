@@ -76,6 +76,9 @@ const getControl = (page: Page) =>
 const getButton = (page: Page) =>
   page.locator(`.${DROPDOWN_CLASS_NAME} button`).first();
 
+const getFocusBorder = (page: Page) =>
+  getControl(page).locator('> span').last();
+
 const getPanel = (page: Page) => page.locator(`.${LIST_CLASS_NAME}`);
 
 /**
@@ -149,13 +152,7 @@ test.describe('CheckboxesDropdown', () => {
     await page.keyboard.press('Tab');
     await expect(getButton(page)).toBeFocused();
 
-    const outline = await getButton(page).evaluate((node) => {
-      const after = getComputedStyle(node, '::after');
-
-      return { content: after.content, borderStyle: after.borderTopStyle };
-    });
-
-    expect(outline).toEqual({ content: '""', borderStyle: 'solid' });
+    await expect(getFocusBorder(page)).toBeVisible();
     await expectScreenshotClippedToContent();
   });
 });
@@ -517,13 +514,38 @@ test.describe('CheckboxesDropdown Geometry', () => {
     );
 
     await page.getByRole('checkbox', { name: 'Select all' }).focus();
+    await expect(getFocusBorder(page)).toBeHidden();
     await page.keyboard.press('Tab');
 
-    expect(
-      await getButton(page).evaluate(
-        (node) => getComputedStyle(node, '::after').borderTopColor
-      )
-    ).toBe(FOCUS_COLOR);
+    await expect(getFocusBorder(page)).toBeVisible();
+    await expect(getFocusBorder(page)).toHaveCSS(
+      'border-top-color',
+      FOCUS_COLOR
+    );
+  });
+
+  test('the focus border follows the width and the radius of the button theme', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <CheckboxesDropdownPlaygroundItem
+        appearance={appearance}
+        props={{ scenario: 'customBorder' }}
+      />
+    );
+
+    await page.getByRole('checkbox', { name: 'Select all' }).focus();
+    await page.keyboard.press('Tab');
+
+    const focusBorder = getFocusBorder(page);
+
+    await expect(focusBorder).toHaveCSS('border-top-width', '3px');
+    await expect(focusBorder).toHaveCSS('border-top-left-radius', '18px');
+    expect(await focusBorder.evaluate(bounds)).toEqual(
+      await getControl(page).evaluate(bounds)
+    );
   });
 
   test('a mouse click on the box of the control selects every option', async ({

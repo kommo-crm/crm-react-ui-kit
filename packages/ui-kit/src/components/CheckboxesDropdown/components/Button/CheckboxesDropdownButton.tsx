@@ -42,6 +42,7 @@ export const Button = forwardRef<El, ButtonProps>((props, ref) => {
       <ButtonLoadingContext.Provider value={isLoading}>
         {children}
       </ButtonLoadingContext.Provider>
+      <span className={s.focus_border} />
     </div>
   );
 });

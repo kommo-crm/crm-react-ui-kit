@@ -12,8 +12,7 @@ import { type CheckboxesDropdownValueThemeType } from './Value.themes';
 export interface ValueProps
   extends Omit<React.ComponentPropsWithoutRef<'button'>, 'children'> {
   /**
-   * Theme of the text and of the focus line over the border
-   * of `CheckboxesDropdown.Button`.
+   * Theme of the text.
    */
   theme: CheckboxesDropdownValueThemeType;
   /**
