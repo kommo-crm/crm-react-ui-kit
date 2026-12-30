@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 import {
   ComponentPlayground,
@@ -6,12 +6,34 @@ import {
 } from '@ui-kit/tests/e2e/ComponentPlayground';
 import SettingsIcon from '@ui-kit/icons/settings.svg';
 
+import { BaseModal, BaseModalDialogTheme } from '@ui-kit/components/BaseModal';
+
 import {
   InlineTabs,
-  InlineTabsPrimaryTheme,
-  InlineTabsSecondaryTheme,
-  type InlineTabsThemeType,
+  InlineTabsListPrimaryTheme,
+  InlineTabsListSecondaryTheme,
+  InlineTabsOverflowButtonPrimaryTheme,
+  InlineTabsOverflowButtonSecondaryTheme,
+  InlineTabsTabLabelTheme,
+  InlineTabsTabMenuIconTheme,
+  InlineTabsTabPrimaryTheme,
+  InlineTabsTabSecondaryTheme,
 } from '..';
+
+const THEMES = {
+  Primary: {
+    list: InlineTabsListPrimaryTheme,
+    tab: InlineTabsTabPrimaryTheme,
+    overflowButton: InlineTabsOverflowButtonPrimaryTheme,
+  },
+  Secondary: {
+    list: InlineTabsListSecondaryTheme,
+    tab: InlineTabsTabSecondaryTheme,
+    overflowButton: InlineTabsOverflowButtonSecondaryTheme,
+  },
+};
+
+type ThemeName = keyof typeof THEMES;
 
 /**
  * Fixed panel widths keep the overflow split deterministic across browsers.
@@ -41,7 +63,8 @@ export interface InlineTabsTestProps {
 const InlineTabsScenario = ({
   scenario,
   theme,
-}: InlineTabsTestProps & { theme: InlineTabsThemeType }) => {
+}: InlineTabsTestProps & { theme: ThemeName }) => {
+  const themes = THEMES[theme];
   const isCounters = scenario === 'counters';
   const isTruncated = scenario === 'truncated';
 
@@ -78,28 +101,47 @@ const InlineTabsScenario = ({
         minHeight: scenario === 'menuOpen' ? 200 : undefined,
       }}
     >
-      <InlineTabs.Root theme={theme} defaultValue={defaultValue}>
-        <InlineTabs.List>
-          <InlineTabs.Tab value="main">
-            <InlineTabs.TabLabel>
+      <InlineTabs.Root defaultValue={defaultValue}>
+        <InlineTabs.List theme={themes.list}>
+          <InlineTabs.Tab theme={themes.tab} value="main">
+            <InlineTabs.TabLabel theme={InlineTabsTabLabelTheme}>
               {isTruncated ? 'Main information' : 'Main'}
             </InlineTabs.TabLabel>
           </InlineTabs.Tab>
           <InlineTabs.Tab
+            theme={themes.tab}
             value="products"
             counter={isCounters ? 12 : undefined}
           >
-            <InlineTabs.TabLabel>Products</InlineTabs.TabLabel>
+            <InlineTabs.TabLabel theme={InlineTabsTabLabelTheme}>
+              Products
+            </InlineTabs.TabLabel>
           </InlineTabs.Tab>
-          <InlineTabs.Tab value="media" counter={isCounters ? 120 : undefined}>
-            <InlineTabs.TabLabel>Media</InlineTabs.TabLabel>
+          <InlineTabs.Tab
+            theme={themes.tab}
+            value="media"
+            counter={isCounters ? 120 : undefined}
+          >
+            <InlineTabs.TabLabel theme={InlineTabsTabLabelTheme}>
+              Media
+            </InlineTabs.TabLabel>
           </InlineTabs.Tab>
-          <InlineTabs.Tab value="reports" counter={isCounters ? 3 : undefined}>
-            <InlineTabs.TabMenuIcon>
+          <InlineTabs.Tab
+            theme={themes.tab}
+            value="reports"
+            counter={isCounters ? 3 : undefined}
+          >
+            <InlineTabs.TabMenuIcon theme={InlineTabsTabMenuIconTheme}>
               <SettingsIcon />
             </InlineTabs.TabMenuIcon>
-            <InlineTabs.TabLabel>Reports</InlineTabs.TabLabel>
+            <InlineTabs.TabLabel theme={InlineTabsTabLabelTheme}>
+              Reports
+            </InlineTabs.TabLabel>
           </InlineTabs.Tab>
+          <InlineTabs.OverflowButton
+            theme={themes.overflowButton}
+            aria-label="More tabs"
+          />
         </InlineTabs.List>
       </InlineTabs.Root>
     </div>
@@ -114,7 +156,7 @@ export const InlineTabsPrimaryPlaygroundItem = ({
     appearance={appearance}
     props={props}
   >
-    {(p) => <InlineTabsScenario {...p} theme={InlineTabsPrimaryTheme} />}
+    {(p) => <InlineTabsScenario {...p} theme="Primary" />}
   </ComponentPlayground>
 );
 
@@ -126,7 +168,7 @@ export const InlineTabsSecondaryPlaygroundItem = ({
     appearance={appearance}
     props={props}
   >
-    {(p) => <InlineTabsScenario {...p} theme={InlineTabsSecondaryTheme} />}
+    {(p) => <InlineTabsScenario {...p} theme="Secondary" />}
   </ComponentPlayground>
 );
 
@@ -147,19 +189,132 @@ export const InlineTabsFocusPlaygroundItem = ({
   >
     {(p) => (
       <div style={{ width: PANEL_WIDTH.WIDE }}>
-        <InlineTabs.Root
-          theme={InlineTabsPrimaryTheme}
-          defaultValue={p.tabs[0]}
-        >
-          <InlineTabs.List>
+        <InlineTabs.Root defaultValue={p.tabs[0]}>
+          <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
             {p.tabs.map((tab) => (
-              <InlineTabs.Tab key={tab} value={tab}>
-                <InlineTabs.TabLabel>{tab}</InlineTabs.TabLabel>
+              <InlineTabs.Tab
+                key={tab}
+                theme={InlineTabsTabPrimaryTheme}
+                value={tab}
+              >
+                <InlineTabs.TabLabel theme={InlineTabsTabLabelTheme}>
+                  {tab}
+                </InlineTabs.TabLabel>
               </InlineTabs.Tab>
             ))}
+            <InlineTabs.OverflowButton
+              theme={InlineTabsOverflowButtonPrimaryTheme}
+              aria-label="More tabs"
+            />
           </InlineTabs.List>
         </InlineTabs.Root>
       </div>
     )}
+  </ComponentPlayground>
+);
+
+export interface InlineTabsStatesTestProps {
+  theme: ThemeName;
+  /**
+   * Width of the list, px. The four tabs need about 260.
+   */
+  width: number;
+  value: 'main' | 'products' | 'media' | 'reports';
+  /**
+   * The parent ignores the selection, so the selected tab stays the same.
+   */
+  isFixed?: boolean;
+  /**
+   * Puts a class with its own color on every tab.
+   */
+  hasOwnColor?: boolean;
+  /**
+   * Renders the tabs in a modal window.
+   */
+  isInModal?: boolean;
+  /**
+   * Leaves room for the open menu in the screenshot.
+   */
+  height?: number;
+}
+
+const STATES_TABS = [
+  { value: 'main', label: 'Main' },
+  { value: 'products', label: 'Products' },
+  { value: 'media', label: 'Media' },
+  { value: 'reports', label: 'Reports' },
+];
+
+const InlineTabsStates = ({
+  theme,
+  width,
+  value: initialValue,
+  isFixed,
+  hasOwnColor,
+  isInModal,
+  height,
+}: InlineTabsStatesTestProps) => {
+  const themes = THEMES[theme];
+
+  const [value, setValue] = useState<string>(initialValue);
+  const [clickCount, setClickCount] = useState(0);
+
+  const handleChange = (nextValue: string) => {
+    if (!isFixed) {
+      setValue(nextValue);
+    }
+  };
+
+  const tabs = (
+    <div style={{ width, height }}>
+      {hasOwnColor && <style>{'.own-color { color: rgb(1, 2, 3); }'}</style>}
+
+      <InlineTabs.Root value={value} onChange={handleChange}>
+        <InlineTabs.List theme={themes.list} aria-label="Sections">
+          {STATES_TABS.map((tab) => (
+            <InlineTabs.Tab
+              key={tab.value}
+              theme={themes.tab}
+              value={tab.value}
+              className={hasOwnColor ? 'own-color' : undefined}
+            >
+              <InlineTabs.TabLabel theme={InlineTabsTabLabelTheme}>
+                {tab.label}
+              </InlineTabs.TabLabel>
+            </InlineTabs.Tab>
+          ))}
+          <InlineTabs.OverflowButton
+            theme={themes.overflowButton}
+            aria-label="More tabs"
+            data-click-count={clickCount}
+            onClick={() => setClickCount((count) => count + 1)}
+          />
+        </InlineTabs.List>
+      </InlineTabs.Root>
+    </div>
+  );
+
+  if (!isInModal) {
+    return tabs;
+  }
+
+  return (
+    <BaseModal.Root isDefaultOpen>
+      <BaseModal.Dialog theme={BaseModalDialogTheme} aria-label="Window">
+        {tabs}
+      </BaseModal.Dialog>
+    </BaseModal.Root>
+  );
+};
+
+export const InlineTabsStatesPlaygroundItem = ({
+  appearance,
+  props,
+}: ComponentPlaygroundProps<InlineTabsStatesTestProps>) => (
+  <ComponentPlayground<InlineTabsStatesTestProps>
+    appearance={appearance}
+    props={props}
+  >
+    {(p) => <InlineTabsStates {...p} />}
   </ComponentPlayground>
 );

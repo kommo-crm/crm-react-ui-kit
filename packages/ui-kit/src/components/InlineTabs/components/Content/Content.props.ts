@@ -1,11 +1,10 @@
 import type React from 'react';
-import type { TabsContentProps as RadixTabsContentProps } from '@radix-ui/react-tabs';
 
-export interface ContentProps extends RadixTabsContentProps {
+export interface ContentProps extends React.ComponentPropsWithoutRef<'div'> {
   /**
-   * The value of the tab the panel belongs to.
+   * Value of the tab the panel belongs to.
    */
-  value: RadixTabsContentProps['value'];
+  value: string;
   /**
    * Content of the panel.
    */

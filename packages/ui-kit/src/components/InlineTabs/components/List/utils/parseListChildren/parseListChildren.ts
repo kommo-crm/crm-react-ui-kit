@@ -1,5 +1,7 @@
 import React from 'react';
 
+import { OverflowButton } from '../../../OverflowButton';
+import type { OverflowButtonProps } from '../../../OverflowButton/OverflowButton.props';
 import { Tab } from '../../../Tab';
 import type { TabProps } from '../../../Tab/Tab.props';
 
@@ -26,13 +28,17 @@ const flatten = (children: React.ReactNode, prefix = ''): FlatChild[] =>
   });
 
 /**
- * Only direct `Tab` elements count: a wrapper component is not rendered to
- * look inside, so it stays in place with any other child.
+ * Only direct `Tab` and `OverflowButton` elements count: a wrapper component
+ * is not rendered to look inside, so it stays in place with any other child.
  */
 export const parseListChildren = (
   children: React.ReactNode
 ): ParsedListChildren => {
-  const result: ParsedListChildren = { tabs: [], listChildren: [] };
+  const result: ParsedListChildren = {
+    tabs: [],
+    overflowButtons: [],
+    listChildren: [],
+  };
 
   flatten(children).forEach(({ node, key }) => {
     if (React.isValidElement<TabProps>(node) && node.type === Tab) {
@@ -42,6 +48,15 @@ export const parseListChildren = (
         tabIndex: result.tabs.length,
       });
       result.tabs.push(node);
+
+      return;
+    }
+
+    if (
+      React.isValidElement<OverflowButtonProps>(node) &&
+      node.type === OverflowButton
+    ) {
+      result.overflowButtons.push(node);
 
       return;
     }

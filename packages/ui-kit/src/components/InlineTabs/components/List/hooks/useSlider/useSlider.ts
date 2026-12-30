@@ -30,11 +30,10 @@ export const useSlider = (options: UseSliderOptions): SliderState | null => {
   useResizeObserver({ targets: [panelRef], onResize: rerender });
 
   /**
-   * Runs after every render without deps: the `…` button width changes with
-   * the badge, which no layout input reports. State is set only when the box
-   * actually moved, so a finished render never clears `animated` mid-transition.
+   * State is set only when the box actually moved, so a finished render never
+   * clears `animated` mid-transition.
    */
-  useLayoutEffect(() => {
+  const placeSlider = () => {
     if (!isEnabled) {
       return;
     }
@@ -70,6 +69,14 @@ export const useSlider = (options: UseSliderOptions): SliderState | null => {
         ? prev
         : { left, width, animated: isValueChanged }
     );
+  };
+
+  /**
+   * Runs after every render without deps: the `…` button width changes with
+   * the badge, which no layout input reports.
+   */
+  useLayoutEffect(() => {
+    placeSlider();
   });
 
   return slider;

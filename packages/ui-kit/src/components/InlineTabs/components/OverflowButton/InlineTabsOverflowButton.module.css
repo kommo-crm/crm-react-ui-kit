@@ -1,0 +1,42 @@
+.overflowButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: var(--crm-ui-kit-inline-tabs-overflow-button-min-width);
+  height: 100%;
+  margin: 0 0 0 auto;
+  padding: var(--crm-ui-kit-inline-tabs-overflow-button-padding);
+  border: none;
+  background: transparent;
+  color: var(--crm-ui-kit-inline-tabs-overflow-button-color);
+  font-family: inherit;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+@media (hover: hover) {
+  .overflowButton:hover {
+    color: var(--crm-ui-kit-inline-tabs-overflow-button-hover-color);
+  }
+}
+
+.overflowButton[data-selected] {
+  color: var(--crm-ui-kit-inline-tabs-overflow-button-selected-color);
+}
+
+.icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+.counter {
+  flex-shrink: 0;
+  margin-left: var(--crm-ui-kit-inline-tabs-overflow-button-counter-spacing);
+}
+
+.menu {
+  box-sizing: border-box;
+  max-width: var(--crm-ui-kit-inline-tabs-overflow-button-menu-max-width);
+}

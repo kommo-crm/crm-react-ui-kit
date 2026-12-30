@@ -11,5 +11,5 @@
  * it in the panel.
  */
 .measure {
-  max-width: var(--crm-ui-kit-inline-tabs-label-max-width);
+  max-width: var(--crm-ui-kit-inline-tabs-tab-label-max-width);
 }

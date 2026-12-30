@@ -1,9 +1,11 @@
 import type React from 'react';
 
+import type { InlineTabsTabMenuIconThemeType } from './TabMenuIcon.themes';
+
 export interface TabMenuIconProps
-  extends React.HTMLAttributes<HTMLSpanElement> {
+  extends React.ComponentPropsWithoutRef<'span'> {
   /**
-   * Icon.
+   * Object with CSS theme properties.
    */
-  children?: React.ReactNode;
+  theme: InlineTabsTabMenuIconThemeType;
 }

@@ -1,8 +1,10 @@
 import type React from 'react';
 
-export interface TabLabelProps extends React.HTMLAttributes<HTMLSpanElement> {
+import type { InlineTabsTabLabelThemeType } from './TabLabel.themes';
+
+export interface TabLabelProps extends React.ComponentPropsWithoutRef<'span'> {
   /**
-   * Label.
+   * Object with CSS theme properties.
    */
-  children?: React.ReactNode;
+  theme: InlineTabsTabLabelThemeType;
 }

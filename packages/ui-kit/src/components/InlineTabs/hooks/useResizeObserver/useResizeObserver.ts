@@ -55,19 +55,19 @@ export const useResizeObserver = (options: UseResizeObserverOptions) => {
   const observedRef = useRef<Element[]>([]);
 
   useEffect(() => {
-    if (typeof ResizeObserver === 'undefined') {
-      return subscribeToWindowResize(onResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(() => onResize());
+
+      observerRef.current = observer;
+
+      return () => {
+        observer.disconnect();
+        observerRef.current = null;
+        observedRef.current = [];
+      };
     }
 
-    const observer = new ResizeObserver(() => onResize());
-
-    observerRef.current = observer;
-
-    return () => {
-      observer.disconnect();
-      observerRef.current = null;
-      observedRef.current = [];
-    };
+    return subscribeToWindowResize(onResize);
   }, [onResize]);
 
   /**

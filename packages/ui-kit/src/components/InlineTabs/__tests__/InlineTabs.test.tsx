@@ -11,8 +11,11 @@ import userEvent from '@testing-library/user-event';
 
 import {
   InlineTabs,
-  InlineTabsPrimaryTheme,
-  InlineTabsSecondaryTheme,
+  InlineTabsListPrimaryTheme,
+  InlineTabsOverflowButtonPrimaryTheme,
+  InlineTabsTabLabelTheme,
+  InlineTabsTabMenuIconTheme,
+  InlineTabsTabPrimaryTheme,
   type InlineTabsProps,
 } from '..';
 
@@ -46,16 +49,21 @@ const renderInlineTabs = (props: Partial<InlineTabsProps> = {}) => {
   const handleChange = jest.fn();
 
   render(
-    <InlineTabs
-      theme={InlineTabsPrimaryTheme}
-      defaultValue="main"
-      onChange={handleChange}
-      {...props}
-    >
-      <InlineTabs.List>
-        <InlineTabs.Tab value="main">Main</InlineTabs.Tab>
-        <InlineTabs.Tab value="media">Media</InlineTabs.Tab>
-        <InlineTabs.Tab value="setup">Setup</InlineTabs.Tab>
+    <InlineTabs defaultValue="main" onChange={handleChange} {...props}>
+      <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+        <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="main">
+          Main
+        </InlineTabs.Tab>
+        <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="media">
+          Media
+        </InlineTabs.Tab>
+        <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="setup">
+          Setup
+        </InlineTabs.Tab>
+        <InlineTabs.OverflowButton
+          theme={InlineTabsOverflowButtonPrimaryTheme}
+          aria-label="More tabs"
+        />
       </InlineTabs.List>
 
       <InlineTabs.Content value="main">Main panel</InlineTabs.Content>
@@ -80,11 +88,21 @@ interface MountProbeProps {
 
 const renderOverflowTabs = (props: Partial<InlineTabsProps> = {}) =>
   render(
-    <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="main" {...props}>
-      <InlineTabs.List>
-        <InlineTabs.Tab value="main">Main</InlineTabs.Tab>
-        <InlineTabs.Tab value="media">Media</InlineTabs.Tab>
-        <InlineTabs.Tab value="setup">Setup</InlineTabs.Tab>
+    <InlineTabs defaultValue="main" {...props}>
+      <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+        <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="main">
+          Main
+        </InlineTabs.Tab>
+        <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="media">
+          Media
+        </InlineTabs.Tab>
+        <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="setup">
+          Setup
+        </InlineTabs.Tab>
+        <InlineTabs.OverflowButton
+          theme={InlineTabsOverflowButtonPrimaryTheme}
+          aria-label="More tabs"
+        />
       </InlineTabs.List>
     </InlineTabs>
   );
@@ -99,7 +117,6 @@ describe('InlineTabs', () => {
     expect(InlineTabs.Root).toBe(InlineTabs);
     expect(InlineTabs.List).toBeDefined();
     expect(InlineTabs.Content).toBeDefined();
-    expect(InlineTabsSecondaryTheme).toBeDefined();
   });
 
   it('should select a tab on click and call onChange once', async () => {
@@ -145,14 +162,24 @@ describe('InlineTabs', () => {
 
   it('should render the counter but not TabMenuIcon in the panel', () => {
     render(
-      <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="a">
-        <InlineTabs.List>
-          <InlineTabs.Tab value="a" counter={5}>
-            <InlineTabs.TabMenuIcon>
+      <InlineTabs defaultValue="a">
+        <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+          <InlineTabs.Tab
+            theme={InlineTabsTabPrimaryTheme}
+            value="a"
+            counter={5}
+          >
+            <InlineTabs.TabMenuIcon theme={InlineTabsTabMenuIconTheme}>
               <svg data-testid="icon" />
             </InlineTabs.TabMenuIcon>
-            <InlineTabs.TabLabel>A</InlineTabs.TabLabel>
+            <InlineTabs.TabLabel theme={InlineTabsTabLabelTheme}>
+              A
+            </InlineTabs.TabLabel>
           </InlineTabs.Tab>
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
         </InlineTabs.List>
       </InlineTabs>
     );
@@ -163,15 +190,29 @@ describe('InlineTabs', () => {
 
   it('should show 99+ above 99 and no counter at zero or without it', () => {
     render(
-      <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="a">
-        <InlineTabs.List>
-          <InlineTabs.Tab value="a" counter={150}>
+      <InlineTabs defaultValue="a">
+        <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+          <InlineTabs.Tab
+            theme={InlineTabsTabPrimaryTheme}
+            value="a"
+            counter={150}
+          >
             A
           </InlineTabs.Tab>
-          <InlineTabs.Tab value="b" counter={0}>
+          <InlineTabs.Tab
+            theme={InlineTabsTabPrimaryTheme}
+            value="b"
+            counter={0}
+          >
             B
           </InlineTabs.Tab>
-          <InlineTabs.Tab value="c">C</InlineTabs.Tab>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="c">
+            C
+          </InlineTabs.Tab>
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
         </InlineTabs.List>
       </InlineTabs>
     );
@@ -187,16 +228,28 @@ describe('InlineTabs', () => {
     mockLayout({ visibleCount: 0 });
 
     render(
-      <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="a">
-        <InlineTabs.List>
-          <InlineTabs.Tab value="a">
-            <InlineTabs.TabMenuIcon className="icon" data-testid="icon">
+      <InlineTabs defaultValue="a">
+        <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="a">
+            <InlineTabs.TabMenuIcon
+              theme={InlineTabsTabMenuIconTheme}
+              className="icon"
+              data-testid="icon"
+            >
               <svg />
             </InlineTabs.TabMenuIcon>
-            <InlineTabs.TabLabel className="label" data-testid="label">
+            <InlineTabs.TabLabel
+              theme={InlineTabsTabLabelTheme}
+              className="label"
+              data-testid="label"
+            >
               A
             </InlineTabs.TabLabel>
           </InlineTabs.Tab>
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
         </InlineTabs.List>
       </InlineTabs>
     );
@@ -215,13 +268,18 @@ describe('InlineTabs', () => {
     const { container } = render(
       <InlineTabs
         ref={ref}
-        theme={InlineTabsPrimaryTheme}
         className="custom"
         style={{ marginTop: 3 }}
         defaultValue="a"
       >
-        <InlineTabs.List>
-          <InlineTabs.Tab value="a">A</InlineTabs.Tab>
+        <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="a">
+            A
+          </InlineTabs.Tab>
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
         </InlineTabs.List>
       </InlineTabs>
     );
@@ -276,15 +334,27 @@ describe('InlineTabs', () => {
     mockLayout({ visibleCount: 1 });
 
     render(
-      <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="a">
-        <InlineTabs.List>
-          <InlineTabs.Tab value="a">A</InlineTabs.Tab>
-          <InlineTabs.Tab value="b" counter={3}>
-            <InlineTabs.TabMenuIcon>
+      <InlineTabs defaultValue="a">
+        <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="a">
+            A
+          </InlineTabs.Tab>
+          <InlineTabs.Tab
+            theme={InlineTabsTabPrimaryTheme}
+            value="b"
+            counter={3}
+          >
+            <InlineTabs.TabMenuIcon theme={InlineTabsTabMenuIconTheme}>
               <svg data-testid="menu-icon" />
             </InlineTabs.TabMenuIcon>
-            <InlineTabs.TabLabel>B</InlineTabs.TabLabel>
+            <InlineTabs.TabLabel theme={InlineTabsTabLabelTheme}>
+              B
+            </InlineTabs.TabLabel>
           </InlineTabs.Tab>
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
         </InlineTabs.List>
       </InlineTabs>
     );
@@ -309,18 +379,36 @@ describe('InlineTabs', () => {
     mockLayout({ visibleCount: 1 });
 
     render(
-      <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="main">
-        <InlineTabs.List>
-          <InlineTabs.Tab value="main" counter={100}>
+      <InlineTabs defaultValue="main">
+        <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+          <InlineTabs.Tab
+            theme={InlineTabsTabPrimaryTheme}
+            value="main"
+            counter={100}
+          >
             Main
           </InlineTabs.Tab>
-          <InlineTabs.Tab value="media" counter={7}>
+          <InlineTabs.Tab
+            theme={InlineTabsTabPrimaryTheme}
+            value="media"
+            counter={7}
+          >
             Media
           </InlineTabs.Tab>
-          <InlineTabs.Tab value="setup">Setup</InlineTabs.Tab>
-          <InlineTabs.Tab value="team" counter={5}>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="setup">
+            Setup
+          </InlineTabs.Tab>
+          <InlineTabs.Tab
+            theme={InlineTabsTabPrimaryTheme}
+            value="team"
+            counter={5}
+          >
             Team
           </InlineTabs.Tab>
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
         </InlineTabs.List>
       </InlineTabs>
     );
@@ -336,14 +424,22 @@ describe('InlineTabs', () => {
     expect(screen.getByRole('button').textContent).toBe('');
   });
 
-  it('should name the overflow button with overflowButtonAriaLabel', () => {
+  it('should name the overflow button with aria-label', () => {
     mockLayout({ visibleCount: 1 });
 
     render(
-      <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="main">
-        <InlineTabs.List overflowButtonAriaLabel="More tabs">
-          <InlineTabs.Tab value="main">Main</InlineTabs.Tab>
-          <InlineTabs.Tab value="media">Media</InlineTabs.Tab>
+      <InlineTabs defaultValue="main">
+        <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="main">
+            Main
+          </InlineTabs.Tab>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="media">
+            Media
+          </InlineTabs.Tab>
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
         </InlineTabs.List>
       </InlineTabs>
     );
@@ -353,19 +449,33 @@ describe('InlineTabs', () => {
     ).toBeInTheDocument();
   });
 
-  it('should add the hidden counter to the overflowButtonAriaLabel name', () => {
+  it('should add the hidden counter to the name of the overflow button', () => {
     mockLayout({ visibleCount: 1 });
 
     render(
-      <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="main">
-        <InlineTabs.List overflowButtonAriaLabel="More tabs">
-          <InlineTabs.Tab value="main">Main</InlineTabs.Tab>
-          <InlineTabs.Tab value="media" counter={5}>
+      <InlineTabs defaultValue="main">
+        <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="main">
+            Main
+          </InlineTabs.Tab>
+          <InlineTabs.Tab
+            theme={InlineTabsTabPrimaryTheme}
+            value="media"
+            counter={5}
+          >
             Media
           </InlineTabs.Tab>
-          <InlineTabs.Tab value="setup" counter={7}>
+          <InlineTabs.Tab
+            theme={InlineTabsTabPrimaryTheme}
+            value="setup"
+            counter={7}
+          >
             Setup
           </InlineTabs.Tab>
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
         </InlineTabs.List>
       </InlineTabs>
     );
@@ -385,11 +495,20 @@ describe('InlineTabs', () => {
 
   it('should set title and data attributes on the tab', () => {
     render(
-      <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="a">
-        <InlineTabs.List>
-          <InlineTabs.Tab value="a" title="Tab A" data-amp-key="tab-a">
+      <InlineTabs defaultValue="a">
+        <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+          <InlineTabs.Tab
+            theme={InlineTabsTabPrimaryTheme}
+            value="a"
+            title="Tab A"
+            data-amp-key="tab-a"
+          >
             A
           </InlineTabs.Tab>
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
         </InlineTabs.List>
       </InlineTabs>
     );
@@ -404,10 +523,21 @@ describe('InlineTabs', () => {
     );
 
     render(
-      <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="main">
-        <InlineTabs.List onKeyDown={onKeyDown}>
-          <InlineTabs.Tab value="main">Main</InlineTabs.Tab>
-          <InlineTabs.Tab value="media">Media</InlineTabs.Tab>
+      <InlineTabs defaultValue="main">
+        <InlineTabs.List
+          theme={InlineTabsListPrimaryTheme}
+          onKeyDown={onKeyDown}
+        >
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="main">
+            Main
+          </InlineTabs.Tab>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="media">
+            Media
+          </InlineTabs.Tab>
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
         </InlineTabs.List>
       </InlineTabs>
     );
@@ -423,14 +553,27 @@ describe('InlineTabs', () => {
     const handleClick = jest.fn();
 
     render(
-      <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="a">
-        <InlineTabs.List>
-          <InlineTabs.Tab value="a" className="custom-a" onClick={handleClick}>
+      <InlineTabs defaultValue="a">
+        <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+          <InlineTabs.Tab
+            theme={InlineTabsTabPrimaryTheme}
+            value="a"
+            className="custom-a"
+            onClick={handleClick}
+          >
             A
           </InlineTabs.Tab>
-          <InlineTabs.Tab value="b" className="custom-b">
+          <InlineTabs.Tab
+            theme={InlineTabsTabPrimaryTheme}
+            value="b"
+            className="custom-b"
+          >
             B
           </InlineTabs.Tab>
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
         </InlineTabs.List>
       </InlineTabs>
     );
@@ -449,14 +592,26 @@ describe('InlineTabs', () => {
     mockLayout({ visibleCount: 1 });
 
     render(
-      <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="a">
-        <InlineTabs.List>
-          <InlineTabs.Tab value="a" id="custom-a">
+      <InlineTabs defaultValue="a">
+        <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+          <InlineTabs.Tab
+            theme={InlineTabsTabPrimaryTheme}
+            value="a"
+            id="custom-a"
+          >
             A
           </InlineTabs.Tab>
-          <InlineTabs.Tab value="b" id="custom-b">
+          <InlineTabs.Tab
+            theme={InlineTabsTabPrimaryTheme}
+            value="b"
+            id="custom-b"
+          >
             B
           </InlineTabs.Tab>
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
         </InlineTabs.List>
       </InlineTabs>
     );
@@ -482,11 +637,19 @@ describe('InlineTabs', () => {
     };
 
     render(
-      <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="a">
-        <InlineTabs.List>
-          <InlineTabs.Tab value="a" {...customProps}>
+      <InlineTabs defaultValue="a">
+        <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+          <InlineTabs.Tab
+            theme={InlineTabsTabPrimaryTheme}
+            value="a"
+            {...customProps}
+          >
             A
           </InlineTabs.Tab>
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
         </InlineTabs.List>
         <InlineTabs.Content value="a">Panel A</InlineTabs.Content>
       </InlineTabs>
@@ -504,8 +667,14 @@ describe('InlineTabs', () => {
 
   it('should render an empty panel for no items', () => {
     render(
-      <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="a">
-        <InlineTabs.List>{null}</InlineTabs.List>
+      <InlineTabs defaultValue="a">
+        <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+          {null}
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
+        </InlineTabs.List>
       </InlineTabs>
     );
 
@@ -516,9 +685,15 @@ describe('InlineTabs', () => {
 
   it('should keep the measure layer hidden from assistive technologies', () => {
     const { container } = render(
-      <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="a">
-        <InlineTabs.List>
-          <InlineTabs.Tab value="a">A</InlineTabs.Tab>
+      <InlineTabs defaultValue="a">
+        <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="a">
+            A
+          </InlineTabs.Tab>
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
         </InlineTabs.List>
       </InlineTabs>
     );
@@ -531,9 +706,10 @@ describe('InlineTabs', () => {
 
   it('should pass only className and style of Tab to the measure copy', () => {
     const { container } = render(
-      <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="a">
-        <InlineTabs.List>
+      <InlineTabs defaultValue="a">
+        <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
           <InlineTabs.Tab
+            theme={InlineTabsTabPrimaryTheme}
             value="a"
             className="custom-a"
             style={{ letterSpacing: '1px' }}
@@ -542,6 +718,10 @@ describe('InlineTabs', () => {
           >
             A
           </InlineTabs.Tab>
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
         </InlineTabs.List>
       </InlineTabs>
     );
@@ -559,15 +739,29 @@ describe('InlineTabs', () => {
     const isMediaShown = true;
 
     render(
-      <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="main">
-        <InlineTabs.List>
-          <InlineTabs.Tab value="main">Main</InlineTabs.Tab>
-          {isMediaShown && <InlineTabs.Tab value="media">Media</InlineTabs.Tab>}
+      <InlineTabs defaultValue="main">
+        <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="main">
+            Main
+          </InlineTabs.Tab>
+          {isMediaShown && (
+            <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="media">
+              Media
+            </InlineTabs.Tab>
+          )}
           {['Setup', 'Reports'].map((label) => (
-            <InlineTabs.Tab key={label} value={label.toLowerCase()}>
+            <InlineTabs.Tab
+              theme={InlineTabsTabPrimaryTheme}
+              key={label}
+              value={label.toLowerCase()}
+            >
               {label}
             </InlineTabs.Tab>
           ))}
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
         </InlineTabs.List>
       </InlineTabs>
     );
@@ -584,11 +778,23 @@ describe('InlineTabs', () => {
     mockLayout({ visibleCount: 1 });
 
     const tree = (isSetupShown: boolean) => (
-      <InlineTabs theme={InlineTabsPrimaryTheme} value="setup">
-        <InlineTabs.List>
-          <InlineTabs.Tab value="main">Main</InlineTabs.Tab>
-          <InlineTabs.Tab value="media">Media</InlineTabs.Tab>
-          {isSetupShown && <InlineTabs.Tab value="setup">Setup</InlineTabs.Tab>}
+      <InlineTabs value="setup">
+        <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="main">
+            Main
+          </InlineTabs.Tab>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="media">
+            Media
+          </InlineTabs.Tab>
+          {isSetupShown && (
+            <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="setup">
+              Setup
+            </InlineTabs.Tab>
+          )}
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
         </InlineTabs.List>
       </InlineTabs>
     );
@@ -625,14 +831,22 @@ describe('InlineTabs', () => {
     };
 
     const tree = (values: string[]) => (
-      <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="main">
-        <InlineTabs.List>
+      <InlineTabs defaultValue="main">
+        <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
           {values.map((value) => (
-            <InlineTabs.Tab key={value} value={value}>
+            <InlineTabs.Tab
+              theme={InlineTabsTabPrimaryTheme}
+              key={value}
+              value={value}
+            >
               {LABELS[value]}
               <MountProbe value={value} />
             </InlineTabs.Tab>
           ))}
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
         </InlineTabs.List>
       </InlineTabs>
     );
@@ -657,12 +871,22 @@ describe('InlineTabs', () => {
     mockLayout({ visibleCount: 2 });
 
     render(
-      <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="main">
-        <InlineTabs.List>
-          <InlineTabs.Tab value="main">Main</InlineTabs.Tab>
-          <InlineTabs.Tab value="media">Media</InlineTabs.Tab>
-          <InlineTabs.Tab value="setup">Setup</InlineTabs.Tab>
+      <InlineTabs defaultValue="main">
+        <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="main">
+            Main
+          </InlineTabs.Tab>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="media">
+            Media
+          </InlineTabs.Tab>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="setup">
+            Setup
+          </InlineTabs.Tab>
           <span>After</span>
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
         </InlineTabs.List>
       </InlineTabs>
     );
@@ -676,12 +900,20 @@ describe('InlineTabs', () => {
 
   it('should render List children other than Tab in place', () => {
     render(
-      <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="main">
-        <InlineTabs.List>
+      <InlineTabs defaultValue="main">
+        <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
           <span>Before</span>
-          <InlineTabs.Tab value="main">Main</InlineTabs.Tab>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="main">
+            Main
+          </InlineTabs.Tab>
           <span>Between</span>
-          <InlineTabs.Tab value="setup">Setup</InlineTabs.Tab>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="setup">
+            Setup
+          </InlineTabs.Tab>
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
         </InlineTabs.List>
       </InlineTabs>
     );
@@ -709,11 +941,17 @@ describe('InlineTabs', () => {
     };
 
     const tree = (isLoading: boolean) => (
-      <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="main">
-        <InlineTabs.List>
-          <InlineTabs.Tab value="main">Main</InlineTabs.Tab>
+      <InlineTabs defaultValue="main">
+        <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="main">
+            Main
+          </InlineTabs.Tab>
           {isLoading && <span>Loading</span>}
           <Filter />
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
         </InlineTabs.List>
       </InlineTabs>
     );
@@ -743,11 +981,19 @@ describe('InlineTabs', () => {
 
   it('should render a tab without TabLabel', () => {
     render(
-      <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="icon">
-        <InlineTabs.List>
-          <InlineTabs.Tab value="icon" title="Icon">
+      <InlineTabs defaultValue="icon">
+        <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+          <InlineTabs.Tab
+            theme={InlineTabsTabPrimaryTheme}
+            value="icon"
+            title="Icon"
+          >
             <svg data-testid="tab-icon" />
           </InlineTabs.Tab>
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
         </InlineTabs.List>
       </InlineTabs>
     );
@@ -791,11 +1037,21 @@ describe('InlineTabs', () => {
     mockLayout({ visibleCount: 2 });
 
     const tree = () => (
-      <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="main">
-        <InlineTabs.List>
-          <InlineTabs.Tab value="main">Main</InlineTabs.Tab>
-          <InlineTabs.Tab value="media">Media</InlineTabs.Tab>
-          <InlineTabs.Tab value="setup">Setup</InlineTabs.Tab>
+      <InlineTabs defaultValue="main">
+        <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="main">
+            Main
+          </InlineTabs.Tab>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="media">
+            Media
+          </InlineTabs.Tab>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="setup">
+            Setup
+          </InlineTabs.Tab>
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
         </InlineTabs.List>
       </InlineTabs>
     );
@@ -817,9 +1073,19 @@ describe('InlineTabs', () => {
   it('should render the parts outside List without errors', () => {
     render(
       <>
-        <InlineTabs.Tab value="a" id="custom-a" counter={2}>
-          <InlineTabs.TabMenuIcon data-testid="icon" />
-          <InlineTabs.TabLabel>A</InlineTabs.TabLabel>
+        <InlineTabs.Tab
+          theme={InlineTabsTabPrimaryTheme}
+          value="a"
+          id="custom-a"
+          counter={2}
+        >
+          <InlineTabs.TabMenuIcon
+            theme={InlineTabsTabMenuIconTheme}
+            data-testid="icon"
+          />
+          <InlineTabs.TabLabel theme={InlineTabsTabLabelTheme}>
+            A
+          </InlineTabs.TabLabel>
         </InlineTabs.Tab>
       </>
     );
@@ -838,32 +1104,6 @@ describe('InlineTabs', () => {
       return screen.getAllByRole('menuitem');
     };
 
-    it('should add the theme class to the portaled menu content', async () => {
-      mockLayout({ visibleCount: 1 });
-
-      const { container } = render(
-        <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="main">
-          <InlineTabs.List>
-            <InlineTabs.Tab value="main">Main</InlineTabs.Tab>
-            <InlineTabs.Tab value="media">Media</InlineTabs.Tab>
-          </InlineTabs.List>
-        </InlineTabs>
-      );
-
-      const rootClassList = Array.from(
-        container.firstElementChild?.classList ?? []
-      ).filter((className) => !className.includes('inlineTabs'));
-
-      const [item] = await openMenu();
-      const content = item.closest('[data-menu-level]');
-
-      expect(rootClassList.length).toBeGreaterThan(0);
-      expect(container).not.toContainElement(content as HTMLElement);
-      rootClassList.forEach((className) => {
-        expect(content).toHaveClass(className);
-      });
-    });
-
     it('should expose the tab value on the menu item to the list handlers', async () => {
       mockLayout({ visibleCount: 1 });
 
@@ -872,10 +1112,21 @@ describe('InlineTabs', () => {
       );
 
       render(
-        <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="main">
-          <InlineTabs.List onKeyDown={onKeyDown}>
-            <InlineTabs.Tab value="main">Main</InlineTabs.Tab>
-            <InlineTabs.Tab value="media">Media</InlineTabs.Tab>
+        <InlineTabs defaultValue="main">
+          <InlineTabs.List
+            theme={InlineTabsListPrimaryTheme}
+            onKeyDown={onKeyDown}
+          >
+            <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="main">
+              Main
+            </InlineTabs.Tab>
+            <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="media">
+              Media
+            </InlineTabs.Tab>
+            <InlineTabs.OverflowButton
+              theme={InlineTabsOverflowButtonPrimaryTheme}
+              aria-label="More tabs"
+            />
           </InlineTabs.List>
         </InlineTabs>
       );
@@ -935,11 +1186,21 @@ describe('InlineTabs', () => {
 
     it('should move focus to the overflow button when the focused tab moves to the menu', () => {
       const renderTabs = () => (
-        <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="main">
-          <InlineTabs.List>
-            <InlineTabs.Tab value="main">Main</InlineTabs.Tab>
-            <InlineTabs.Tab value="media">Media</InlineTabs.Tab>
-            <InlineTabs.Tab value="setup">Setup</InlineTabs.Tab>
+        <InlineTabs defaultValue="main">
+          <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+            <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="main">
+              Main
+            </InlineTabs.Tab>
+            <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="media">
+              Media
+            </InlineTabs.Tab>
+            <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="setup">
+              Setup
+            </InlineTabs.Tab>
+            <InlineTabs.OverflowButton
+              theme={InlineTabsOverflowButtonPrimaryTheme}
+              aria-label="More tabs"
+            />
           </InlineTabs.List>
         </InlineTabs>
       );
@@ -958,11 +1219,19 @@ describe('InlineTabs', () => {
       mockLayout({ visibleCount: 1 });
 
       render(
-        <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="main">
-          <InlineTabs.List overflowButtonAriaLabel="More tabs">
-            <InlineTabs.Tab value="main">Main</InlineTabs.Tab>
-            <InlineTabs.Tab value="media">Media</InlineTabs.Tab>
+        <InlineTabs defaultValue="main">
+          <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+            <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="main">
+              Main
+            </InlineTabs.Tab>
+            <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="media">
+              Media
+            </InlineTabs.Tab>
             <button type="button">Filter</button>
+            <InlineTabs.OverflowButton
+              theme={InlineTabsOverflowButtonPrimaryTheme}
+              aria-label="More tabs"
+            />
           </InlineTabs.List>
         </InlineTabs>
       );
@@ -994,11 +1263,21 @@ describe('InlineTabs', () => {
 
     it('should move focus to the overflow button when a tab loses it before the button is attached', () => {
       const renderTabs = () => (
-        <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="main">
-          <InlineTabs.List>
-            <InlineTabs.Tab value="main">Main</InlineTabs.Tab>
-            <InlineTabs.Tab value="media">Media</InlineTabs.Tab>
-            <InlineTabs.Tab value="setup">Setup</InlineTabs.Tab>
+        <InlineTabs defaultValue="main">
+          <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+            <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="main">
+              Main
+            </InlineTabs.Tab>
+            <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="media">
+              Media
+            </InlineTabs.Tab>
+            <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="setup">
+              Setup
+            </InlineTabs.Tab>
+            <InlineTabs.OverflowButton
+              theme={InlineTabsOverflowButtonPrimaryTheme}
+              aria-label="More tabs"
+            />
           </InlineTabs.List>
         </InlineTabs>
       );
@@ -1024,10 +1303,18 @@ describe('InlineTabs', () => {
 
       render(
         <>
-          <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="main">
-            <InlineTabs.List>
-              <InlineTabs.Tab value="main">Main</InlineTabs.Tab>
-              <InlineTabs.Tab value="media">Media</InlineTabs.Tab>
+          <InlineTabs defaultValue="main">
+            <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+              <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="main">
+                Main
+              </InlineTabs.Tab>
+              <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="media">
+                Media
+              </InlineTabs.Tab>
+              <InlineTabs.OverflowButton
+                theme={InlineTabsOverflowButtonPrimaryTheme}
+                aria-label="More tabs"
+              />
             </InlineTabs.List>
           </InlineTabs>
           <input aria-label="Outside" />
@@ -1080,16 +1367,32 @@ describe('InlineTabs', () => {
 
       render(
         <>
-          <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="main">
-            <InlineTabs.List>
-              <InlineTabs.Tab value="main">Main</InlineTabs.Tab>
-              <InlineTabs.Tab value="media">Media</InlineTabs.Tab>
+          <InlineTabs defaultValue="main">
+            <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+              <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="main">
+                Main
+              </InlineTabs.Tab>
+              <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="media">
+                Media
+              </InlineTabs.Tab>
+              <InlineTabs.OverflowButton
+                theme={InlineTabsOverflowButtonPrimaryTheme}
+                aria-label="More tabs"
+              />
             </InlineTabs.List>
           </InlineTabs>
-          <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="news">
-            <InlineTabs.List>
-              <InlineTabs.Tab value="news">News</InlineTabs.Tab>
-              <InlineTabs.Tab value="archive">Archive</InlineTabs.Tab>
+          <InlineTabs defaultValue="news">
+            <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+              <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="news">
+                News
+              </InlineTabs.Tab>
+              <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="archive">
+                Archive
+              </InlineTabs.Tab>
+              <InlineTabs.OverflowButton
+                theme={InlineTabsOverflowButtonPrimaryTheme}
+                aria-label="More tabs"
+              />
             </InlineTabs.List>
           </InlineTabs>
         </>
@@ -1122,12 +1425,23 @@ describe('InlineTabs', () => {
       mockLayout({ visibleCount: 1 });
 
       render(
-        <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="a">
-          <InlineTabs.List>
-            <InlineTabs.Tab value="a">A</InlineTabs.Tab>
-            <InlineTabs.Tab value="b" title="Tab B" data-amp-key="tab-b">
+        <InlineTabs defaultValue="a">
+          <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+            <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="a">
+              A
+            </InlineTabs.Tab>
+            <InlineTabs.Tab
+              theme={InlineTabsTabPrimaryTheme}
+              value="b"
+              title="Tab B"
+              data-amp-key="tab-b"
+            >
               B
             </InlineTabs.Tab>
+            <InlineTabs.OverflowButton
+              theme={InlineTabsOverflowButtonPrimaryTheme}
+              aria-label="More tabs"
+            />
           </InlineTabs.List>
         </InlineTabs>
       );
@@ -1163,16 +1477,27 @@ describe('InlineTabs', () => {
       };
 
       const RefTabs = () => (
-        <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="main">
-          <InlineTabs.List>
-            <InlineTabs.Tab value="main">
+        <InlineTabs defaultValue="main">
+          <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+            <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="main">
               Main
               <MountProbe />
             </InlineTabs.Tab>
-            <InlineTabs.Tab ref={tabRef} value="team" counter={3}>
-              <InlineTabs.TabLabel>Team</InlineTabs.TabLabel>
+            <InlineTabs.Tab
+              theme={InlineTabsTabPrimaryTheme}
+              ref={tabRef}
+              value="team"
+              counter={3}
+            >
+              <InlineTabs.TabLabel theme={InlineTabsTabLabelTheme}>
+                Team
+              </InlineTabs.TabLabel>
               <div ref={dotRef} />
             </InlineTabs.Tab>
+            <InlineTabs.OverflowButton
+              theme={InlineTabsOverflowButtonPrimaryTheme}
+              aria-label="More tabs"
+            />
           </InlineTabs.List>
         </InlineTabs>
       );
@@ -1187,12 +1512,14 @@ describe('InlineTabs', () => {
         });
       };
 
-      const expectRefsOnPanelTab = () => {
+      const areRefsOnPanelTab = () => {
         const panelTab = getPanelTeamTab();
 
-        expect(tabRef.current).toBe(getTabContent(panelTab));
-        expect(dotRef.current).not.toBeNull();
-        expect(panelTab).toContainElement(dotRef.current);
+        return (
+          tabRef.current === getTabContent(panelTab) &&
+          dotRef.current !== null &&
+          panelTab.contains(dotRef.current)
+        );
       };
 
       beforeEach(() => {
@@ -1204,7 +1531,7 @@ describe('InlineTabs', () => {
 
         render(<RefTabs />);
 
-        expectRefsOnPanelTab();
+        expect(areRefsOnPanelTab()).toBe(true);
       });
 
       it('should attach the refs back to the panel tab after the menu closes', async () => {
@@ -1215,7 +1542,7 @@ describe('InlineTabs', () => {
         await openMenu();
         await closeMenu();
 
-        expectRefsOnPanelTab();
+        expect(areRefsOnPanelTab()).toBe(true);
       });
 
       it('should keep the refs on the panel tab when the tab leaves the menu', async () => {
@@ -1230,7 +1557,7 @@ describe('InlineTabs', () => {
         rerender(<RefTabs />);
 
         expect(getPanelTeamTab()).not.toHaveAttribute('hidden');
-        expectRefsOnPanelTab();
+        expect(areRefsOnPanelTab()).toBe(true);
       });
 
       it('should not remount the tabs that were not in the menu', async () => {
@@ -1335,10 +1662,18 @@ describe('InlineTabs', () => {
       mockLayout({ visibleCount: Infinity });
 
       const view = render(
-        <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="setup">
-          <InlineTabs.List>
-            <InlineTabs.Tab value="main">Main</InlineTabs.Tab>
-            <InlineTabs.Tab value="setup">Setup</InlineTabs.Tab>
+        <InlineTabs defaultValue="setup">
+          <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+            <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="main">
+              Main
+            </InlineTabs.Tab>
+            <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="setup">
+              Setup
+            </InlineTabs.Tab>
+            <InlineTabs.OverflowButton
+              theme={InlineTabsOverflowButtonPrimaryTheme}
+              aria-label="More tabs"
+            />
           </InlineTabs.List>
         </InlineTabs>
       );
@@ -1347,10 +1682,18 @@ describe('InlineTabs', () => {
 
       mockLayout({ visibleCount: 1 });
       view.rerender(
-        <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="setup">
-          <InlineTabs.List>
-            <InlineTabs.Tab value="main">Main</InlineTabs.Tab>
-            <InlineTabs.Tab value="setup">Setup</InlineTabs.Tab>
+        <InlineTabs defaultValue="setup">
+          <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+            <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="main">
+              Main
+            </InlineTabs.Tab>
+            <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="setup">
+              Setup
+            </InlineTabs.Tab>
+            <InlineTabs.OverflowButton
+              theme={InlineTabsOverflowButtonPrimaryTheme}
+              aria-label="More tabs"
+            />
           </InlineTabs.List>
         </InlineTabs>
       );
@@ -1389,11 +1732,21 @@ describe('InlineTabs', () => {
 
       mockLayout({ visibleCount: Infinity });
       rerender(
-        <InlineTabs theme={InlineTabsPrimaryTheme} defaultValue="main">
-          <InlineTabs.List>
-            <InlineTabs.Tab value="main">Main</InlineTabs.Tab>
-            <InlineTabs.Tab value="media">Media</InlineTabs.Tab>
-            <InlineTabs.Tab value="setup">Setup</InlineTabs.Tab>
+        <InlineTabs defaultValue="main">
+          <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+            <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="main">
+              Main
+            </InlineTabs.Tab>
+            <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="media">
+              Media
+            </InlineTabs.Tab>
+            <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="setup">
+              Setup
+            </InlineTabs.Tab>
+            <InlineTabs.OverflowButton
+              theme={InlineTabsOverflowButtonPrimaryTheme}
+              aria-label="More tabs"
+            />
           </InlineTabs.List>
         </InlineTabs>
       );

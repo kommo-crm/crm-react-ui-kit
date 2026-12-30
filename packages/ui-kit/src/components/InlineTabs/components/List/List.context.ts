@@ -8,15 +8,10 @@ import type {
 const DISPLAY_NAME = 'InlineTabs.List';
 
 /**
- * The defaults let the parts render outside the list without an error.
+ * The defaults let the parts of a tab render outside the list without an error.
  */
 export const [ListPlacementProvider, useListPlacementContext] =
   createComponentContext<ListPlacementContextProps>(DISPLAY_NAME, {});
 
 export const [ListOverflowProvider, useListOverflowContext] =
-  createComponentContext<ListOverflowContextProps>(DISPLAY_NAME, {
-    hiddenTabs: [],
-    overflowRef: { current: null },
-    onOpenChange: () => undefined,
-    onMenuItemUnmount: () => undefined,
-  });
+  createComponentContext<ListOverflowContextProps>(DISPLAY_NAME);

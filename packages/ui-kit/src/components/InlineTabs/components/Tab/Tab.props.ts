@@ -1,5 +1,6 @@
 import type React from 'react';
-import type { TabsTriggerProps as RadixTabsTriggerProps } from '@radix-ui/react-tabs';
+
+import type { InlineTabsTabThemeType } from './Tab.themes';
 
 /**
  * Where a tab is rendered.
@@ -22,15 +23,25 @@ type FocusAndKeyboardHandlers =
   | 'onKeyPress'
   | 'onKeyPressCapture';
 
+/**
+ * `ref`, `className` and the rest of the props go to the element inside the
+ * one with `role="tab"`.
+ */
 export interface TabProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, FocusAndKeyboardHandlers> {
+  extends Omit<
+    React.ComponentPropsWithoutRef<'div'>,
+    FocusAndKeyboardHandlers
+  > {
   /**
-   * The value of the tab. Values must be unique within the list.
+   * Object with CSS theme properties.
    */
-  value: RadixTabsTriggerProps['value'];
+  theme: InlineTabsTabThemeType;
   /**
-   * Number in the badge after the content; no badge without it or at zero,
-   * `99+` above 99.
+   * Value of the tab, unique within the list.
+   */
+  value: string;
+  /**
+   * Number in the badge. No badge at zero, `99+` above 99.
    */
   counter?: number;
 }

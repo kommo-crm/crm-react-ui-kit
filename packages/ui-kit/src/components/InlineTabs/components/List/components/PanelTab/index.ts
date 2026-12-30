@@ -1,2 +1,2 @@
-export { PanelTab } from './PanelTab';
+export { PanelTab } from './InlineTabsPanelTab';
 export { type PanelTabProps } from './PanelTab.props';
