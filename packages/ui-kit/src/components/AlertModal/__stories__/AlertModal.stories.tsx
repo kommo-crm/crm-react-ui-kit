@@ -247,7 +247,7 @@ export const Method: Story = {
     <Button
       theme={ButtonPrimaryTheme}
       onClick={() => {
-        void showModal(AlertModal, {
+        showModal(AlertModal, {
           title: i18n.t('The new menu is on'),
           description: i18n.t(
             'You can switch back to the classic menu at any time.'

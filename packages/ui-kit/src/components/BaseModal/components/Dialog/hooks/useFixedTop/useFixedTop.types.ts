@@ -8,3 +8,14 @@ export interface FixedTopOptions {
   contentRef: RefObject<HTMLElement>;
   isEnabled: boolean;
 }
+
+export interface FixedTopResult {
+  /**
+   * Distance from the top of the overlay to the window in pixels.
+   */
+  top: number | undefined;
+  /**
+   * Centers the window once more and remembers its new place.
+   */
+  center: () => void;
+}

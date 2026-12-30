@@ -3,6 +3,9 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
+import { emitPageChange } from '@kommo-crm/page-layers/PageChange';
+
+import { ErrorModal } from '@ui-kit/components/ErrorModal';
 import { createAnimation } from '@ui-kit/tests/unit/createAnimation';
 import '@ui-kit/tests/unit/resizeObserver';
 
@@ -10,6 +13,7 @@ import {
   BaseModal,
   BaseModalDialogTheme,
   showModal,
+  type OpenedModal,
   type ShowModalOptions,
   type ShownModalProps,
 } from '..';
@@ -37,15 +41,28 @@ const DealModal = (props: DealModalProps) => {
   );
 };
 
-const show = (props: Partial<DealModalProps> = {}) => {
-  let modal!: ReturnType<typeof showModal>;
+const show = (
+  props: Partial<DealModalProps> = {},
+  options?: ShowModalOptions
+) => {
+  const onClose = jest.fn();
+  let modal!: OpenedModal;
 
   act(() => {
-    modal = showModal(DealModal, { name: 'Deal', ...props });
+    modal = showModal(
+      DealModal,
+      { name: 'Deal', ...props },
+      { onClose, ...options }
+    );
   });
 
-  return { modal, user: userEvent.setup() };
+  return { modal, onClose, user: userEvent.setup() };
 };
+
+/**
+ * `onClose` is called a microtask later.
+ */
+const closeFromCode = (modal: OpenedModal) => act(async () => modal.close());
 
 const getButton = (name: string) => screen.getByRole('button', { name });
 const queryModal = () => screen.queryByRole('dialog');
@@ -58,49 +75,77 @@ describe('showModal', () => {
     Reflect.deleteProperty(Element.prototype, 'getAnimations');
   });
 
-  it('should resolve with true when the modal is accepted', async () => {
-    const { modal, user } = show();
+  it('should call onClose once when the modal is accepted', async () => {
+    const { modal, onClose, user } = show();
 
     expect(screen.getByRole('dialog', { name: 'Deal' })).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
 
     await user.click(getButton('Save'));
 
-    await expect(modal).resolves.toBe(true);
     expect(queryModal()).not.toBeInTheDocument();
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    await closeFromCode(modal);
+
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it.each([
     ['the button', () => userEvent.click(getButton('Cancel'))],
     ['Escape', () => userEvent.keyboard('{Escape}')],
-  ])('should resolve with false when closed by %s', async (_, close) => {
-    const { modal } = show();
+    ['a change of the page', () => act(async () => emitPageChange())],
+  ])('should call onClose when closed by %s', async (_, close) => {
+    const { onClose } = show();
 
     await close();
 
-    await expect(modal).resolves.toBe(false);
     expect(queryModal()).not.toBeInTheDocument();
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('should resolve with false when closed from the code', async () => {
-    const { modal } = show();
+  it('should call onClose when closed from the code', async () => {
+    const { modal, onClose } = show();
 
-    act(() => modal.close());
+    await closeFromCode(modal);
 
-    await expect(modal).resolves.toBe(false);
     expect(queryModal()).not.toBeInTheDocument();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('should call onClose after the callback of the button', async () => {
+    const calls: string[] = [];
+
+    act(() => {
+      showModal(
+        ErrorModal,
+        {
+          title: 'Error',
+          closeLabel: 'Close',
+          actionText: 'Try again',
+          onAction: () => calls.push('onAction'),
+        },
+        { onClose: () => calls.push('onClose') }
+      );
+    });
+
+    await userEvent.click(getButton('Try again'));
+
+    expect(calls).toEqual(['onAction', 'onClose']);
   });
 
   it('should not show the modal that is closed at once', async () => {
     const Modal = jest.fn(DealModal);
-    let modal!: ReturnType<typeof showModal>;
+    const onClose = jest.fn();
 
     await act(async () => {
-      modal = showModal(Modal, { name: 'Deal' });
-      modal.close();
+      showModal(Modal, { name: 'Deal' }, { onClose }).close();
     });
 
-    await expect(modal).resolves.toBe(false);
+    expect(onClose).toHaveBeenCalledTimes(1);
     expect(Modal).not.toHaveBeenCalled();
+
+    let modal!: OpenedModal;
 
     act(() => {
       modal = showModal(Modal, { name: 'Deal' });
@@ -108,19 +153,55 @@ describe('showModal', () => {
 
     expect(Modal).toHaveBeenCalled();
 
-    act(() => modal.close());
+    await closeFromCode(modal);
   });
 
-  it('should ignore close after the modal is closed', async () => {
-    const onUnmount = jest.fn();
-    const { modal, user } = show({ onUnmount });
+  describe('onCloseRequest', () => {
+    it.each([
+      ['the button', () => userEvent.click(getButton('Cancel'))],
+      ['Escape', () => userEvent.keyboard('{Escape}')],
+    ])('should ask before closing by %s', async (_, close) => {
+      const onUnmount = jest.fn();
+      const onCloseRequest = jest.fn(() => false);
+      const { onClose } = show({ onUnmount }, { onCloseRequest });
 
-    await user.click(getButton('Save'));
-    await waitFor(() => expect(onUnmount).toHaveBeenCalled());
+      await close();
 
-    act(() => modal.close());
+      expect(onCloseRequest).toHaveBeenCalledTimes(1);
+      expect(queryModal()).toBeInTheDocument();
+      expect(onUnmount).not.toHaveBeenCalled();
+      expect(onClose).not.toHaveBeenCalled();
 
-    await expect(modal).resolves.toBe(true);
+      onCloseRequest.mockReturnValue(true);
+      await close();
+
+      expect(onCloseRequest).toHaveBeenCalledTimes(2);
+      expect(queryModal()).not.toBeInTheDocument();
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      ['is accepted', () => userEvent.click(getButton('Save'))],
+      ['loses its page', () => act(async () => emitPageChange())],
+    ])('should not ask when the modal %s', async (_, close) => {
+      const onCloseRequest = jest.fn(() => false);
+
+      show({}, { onCloseRequest });
+      await close();
+
+      expect(onCloseRequest).not.toHaveBeenCalled();
+      expect(queryModal()).not.toBeInTheDocument();
+    });
+
+    it('should not ask when closed from the code', async () => {
+      const onCloseRequest = jest.fn(() => false);
+      const { modal } = show({}, { onCloseRequest });
+
+      await closeFromCode(modal);
+
+      expect(onCloseRequest).not.toHaveBeenCalled();
+      expect(queryModal()).not.toBeInTheDocument();
+    });
   });
 
   it('should take only false from the modal, with or without a reason', async () => {
@@ -139,10 +220,10 @@ describe('showModal', () => {
       </BaseModal.Root>
     );
 
-    let modal!: ReturnType<typeof showModal>;
+    const onClose = jest.fn();
 
     act(() => {
-      modal = showModal(OwnModal, {});
+      showModal(OwnModal, {}, { onClose });
     });
 
     await userEvent.click(getButton('Open'));
@@ -151,20 +232,21 @@ describe('showModal', () => {
 
     await userEvent.click(getButton('Close'));
 
-    await expect(modal).resolves.toBe(false);
+    expect(onClose).toHaveBeenCalledTimes(1);
     expect(queryModal()).not.toBeInTheDocument();
   });
 
   it('should open several modals', async () => {
-    const { modal: lower } = show({ name: 'Lower' });
-    const { modal: upper, user } = show({ name: 'Upper' });
+    const { onClose: onLowerClose } = show({ name: 'Lower' });
+    const { onClose: onUpperClose, user } = show({ name: 'Upper' });
 
     await user.keyboard('{Escape}');
-    await expect(upper).resolves.toBe(false);
+    expect(onUpperClose).toHaveBeenCalledTimes(1);
+    expect(onLowerClose).not.toHaveBeenCalled();
     expect(screen.getByRole('dialog', { name: 'Lower' })).toBeInTheDocument();
 
     await user.keyboard('{Escape}');
-    await expect(lower).resolves.toBe(false);
+    expect(onLowerClose).toHaveBeenCalledTimes(1);
     expect(queryModal()).not.toBeInTheDocument();
   });
 
@@ -174,10 +256,10 @@ describe('showModal', () => {
 
     Object.assign(Element.prototype, { getAnimations: () => [animation] });
 
-    const { modal } = show({ onUnmount });
+    const { modal, onClose } = show({ onUnmount });
 
-    act(() => modal.close());
-    await modal;
+    await closeFromCode(modal);
+    expect(onClose).toHaveBeenCalledTimes(1);
     await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
 
     expect(screen.getByText('Deal')).toBeInTheDocument();
@@ -200,7 +282,7 @@ describe('showModal', () => {
       return isOpen ? <p>Plain</p> : null;
     };
 
-    let modal!: ReturnType<typeof showModal>;
+    let modal!: OpenedModal;
 
     act(() => {
       modal = showModal(PlainModal, {});
@@ -208,8 +290,7 @@ describe('showModal', () => {
 
     expect(onUnmount).not.toHaveBeenCalled();
 
-    act(() => modal.close());
-    await modal;
+    await closeFromCode(modal);
 
     await waitFor(() => expect(onUnmount).toHaveBeenCalledTimes(1));
   });
@@ -229,7 +310,7 @@ describe('showModal', () => {
           )
       );
 
-      let modal!: ReturnType<typeof showModal>;
+      let modal!: OpenedModal;
 
       act(() => {
         modal = showModal(LazyModal, { name: 'Deal' }, options);
@@ -251,8 +332,7 @@ describe('showModal', () => {
         await screen.findByRole('dialog', { name: 'Deal' })
       ).not.toHaveAttribute('aria-busy');
 
-      act(() => modal.close());
-      await modal;
+      await closeFromCode(modal);
     });
 
     it('should put the theme on the overlay of the loader', async () => {
@@ -267,34 +347,50 @@ describe('showModal', () => {
         screen.getByRole('dialog').closest('[data-crm-ui-kit-modal-overlay]')
       ).toHaveStyle({ '--crm-ui-kit-base-modal-dialog-overlay-left': '64px' });
 
-      act(() => modal.close());
-      await modal;
+      await closeFromCode(modal);
     });
 
-    it('should resolve with false when closed while the code is loading', async () => {
-      const { modal, resolve } = showLazy();
+    it.each([
+      ['Escape', () => userEvent.keyboard('{Escape}')],
+      ['a change of the page', () => act(async () => emitPageChange())],
+    ])(
+      'should not open the modal after %s during loading',
+      async (_, close) => {
+        const onClose = jest.fn();
+        const { resolve } = showLazy({ onClose });
 
-      await userEvent.keyboard('{Escape}');
+        await close();
 
-      await expect(modal).resolves.toBe(false);
+        expect(queryModal()).not.toBeInTheDocument();
+        expect(onClose).toHaveBeenCalledTimes(1);
 
-      await act(async () => resolve());
+        await act(async () => resolve());
 
-      expect(queryModal()).not.toBeInTheDocument();
-    });
+        expect(queryModal()).not.toBeInTheDocument();
+      }
+    );
 
-    it('should close and reject when the code is not loaded', async () => {
+    it('should close and not hide the error when the code is not loaded', async () => {
       const consoleError = jest.spyOn(console, 'error').mockImplementation();
+      const onClose = jest.fn();
+      const onError = jest.fn((event: ErrorEvent) => event.preventDefault());
       const error = new Error('No connection');
-      const { modal, reject } = showLazy();
-      const onReject = jest.fn();
 
-      modal.catch(onReject);
+      window.addEventListener('error', onError);
+
+      const { reject } = showLazy({ onClose });
+
       await act(async () => reject(error));
-      await waitFor(() => expect(onReject).toHaveBeenCalledWith(error));
+      await waitFor(() => {
+        expect(onError).toHaveBeenCalledWith(
+          expect.objectContaining({ error })
+        );
+      });
 
+      expect(onClose).toHaveBeenCalledTimes(1);
       expect(queryModal()).not.toBeInTheDocument();
 
+      window.removeEventListener('error', onError);
       consoleError.mockRestore();
     });
   });
@@ -307,7 +403,6 @@ describe('showModal', () => {
 
     expect(screen.getByRole('dialog', { name: 'Deal' })).toBeInTheDocument();
 
-    act(() => modal.close());
-    await modal;
+    await closeFromCode(modal);
   });
 });

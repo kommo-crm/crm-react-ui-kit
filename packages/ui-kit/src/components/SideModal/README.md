@@ -110,7 +110,7 @@ The panel opens at once. While the data is loading, pass `isLoading` to `Dialog`
 
 Every part with styles has a `theme` of its own, named after it: `SideModalHeaderTheme` for `SideModal.Header`. The theme of `Dialog` is for the overlay, the panel and the spinner, the theme of `Content` also for the scrollbar. The keys of a part have its name: `--crm-ui-kit-side-modal-dialog-width`, `--crm-ui-kit-side-modal-header-padding`.
 
-- `dialog-overlay-left` and `dialog-overlay-right` move the overlay away from the edges of the screen, as in `BaseModal`.
+- `dialog-overlay-left`, `dialog-overlay-right` and `dialog-z-index` take their values from [the variables that the application sets once](../BaseModal/README.md#theming). Change these keys only for a panel that differs from the others.
 - `dialog-with-cross-close-button-max-width` and `dialog-closed-transform` leave room for the cross. Change them together with `cross-close-button-size`.
 - `title-margin` and `header-actions-margin` set the distance to the tabs, or to the edge of the header without them. Change them together.
 - `dialog-background` is for the panel and the header, `content-background` for the content.

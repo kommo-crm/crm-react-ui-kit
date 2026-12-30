@@ -14,9 +14,15 @@ export interface BaseModalSuspenseProps {
    */
   'isOpen': boolean;
   /**
-   * Called when the loading is interrupted by Escape or a click on the overlay.
+   * Called when the loading is interrupted by Escape, a click on the overlay or
+   * a change of the page.
    */
   'onOpenChange': ControlledCoreModalRootProps['onOpenChange'];
+  /**
+   * The same as of the window inside.
+   * @default true
+   */
+  'isCloseOnPageChangeEnabled'?: boolean;
   /**
    * Name of the window for a screen reader while its code is loading.
    */

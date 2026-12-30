@@ -14,6 +14,8 @@ import { Spinner, type SpinnerTheme } from '@ui-kit/components/Spinner';
 
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 
+import { BaseModalDialogProvider } from '../../BaseModal.context';
+
 import { type BaseModalDialogProps } from './Dialog.props';
 import { type BaseModalDialogThemeType } from './Dialog.themes';
 
@@ -80,7 +82,7 @@ const Window = forwardRef<El, WindowProps>((props, ref) => {
   const scrollAreaRef = useRef<El>(null);
   const contentRef = useRef<El>(null);
 
-  const fixedTop = useFixedTop({
+  const { top: fixedTop, center } = useFixedTop({
     scrollAreaRef,
     contentRef,
     isEnabled: !isAutoCentered && !isLoaderShown,
@@ -117,7 +119,11 @@ const Window = forwardRef<El, WindowProps>((props, ref) => {
             className={isLoaderShown ? s.loader : cx(s.dialog, className)}
             style={isLoaderShown ? undefined : style}
           >
-            {isLoaderShown ? null : children}
+            {isLoaderShown ? null : (
+              <BaseModalDialogProvider center={center}>
+                {children}
+              </BaseModalDialogProvider>
+            )}
           </CoreModal.Dialog>
         </div>
       </ScrollArea>

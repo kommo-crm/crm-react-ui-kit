@@ -266,7 +266,7 @@ export const Method: Story = {
     <Button
       theme={ButtonPrimaryTheme}
       onClick={() => {
-        void showModal(ConfirmModal, {
+        showModal(ConfirmModal, {
           title: i18n.t('Delete the pipeline?'),
           description: i18n.t('All 24 leads will move to the archive.'),
           acceptText: i18n.t('Delete'),

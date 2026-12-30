@@ -239,7 +239,7 @@ export const Method: Story = {
     <Button
       theme={ButtonPrimaryTheme}
       onClick={() => {
-        void showModal(ErrorModal, {
+        showModal(ErrorModal, {
           title: i18n.t('Oops! Something went wrong'),
           closeLabel: i18n.t('Close'),
           actionText: i18n.t('Try again'),

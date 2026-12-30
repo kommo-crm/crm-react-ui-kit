@@ -2,9 +2,28 @@ import React, { useState } from 'react';
 
 import '@ui-kit/stylesheets/theme.css';
 
-import { BaseModal, BaseModalDialogTheme } from '..';
+import { BaseModal, BaseModalDialogTheme, useModalCenter } from '..';
 
 const HEIGHTS = [100, 300, 2000];
+const CENTERED_HEIGHT = 200;
+
+interface CenterButtonProps {
+  onClick: () => void;
+}
+
+/**
+ * Changes the height of the window and centers it in one click.
+ */
+const CenterButton = ({ onClick }: CenterButtonProps) => {
+  const center = useModalCenter();
+
+  const handleClick = () => {
+    onClick();
+    center();
+  };
+
+  return <button onClick={handleClick}>Center</button>;
+};
 
 /**
  * The buttons change the height of the window.
@@ -41,6 +60,7 @@ export const AutoCenteredPlayground = (props: {
                 {`${nextHeight} px`}
               </button>
             ))}
+            <CenterButton onClick={() => setHeight(CENTERED_HEIGHT)} />
           </div>
         </BaseModal.Dialog>
       </BaseModal.Root>

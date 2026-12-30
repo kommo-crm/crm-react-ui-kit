@@ -49,8 +49,11 @@ import s from './Report.module.css';
 ```css
 .overlay {
   position: fixed;
-  inset: 0;
-  z-index: 1000;
+  top: 0;
+  right: var(--crm-ui-kit-modal-inset-right, 0px);
+  bottom: 0;
+  left: var(--crm-ui-kit-modal-inset-left, 0px);
+  z-index: var(--crm-ui-kit-modal-z-index, 1000);
   overflow-y: auto;
   overscroll-behavior: contain;
   background-color: var(--crm-ui-kit-palette-modal-overlay-background-color);
@@ -67,11 +70,11 @@ import s from './Report.module.css';
 
 - The page below doesn't scroll while the window is open, so a window higher than the screen needs `overflow` on the overlay or inside of the dialog.
 - `Dialog` itself gets the focus on opening, `outline: none` removes the frame around the whole window.
-- `z-index` of the other windows of the kit is `1000`. With the same value the window opened later lies above.
+- The variables are the same for all the windows, [the application sets them once](../BaseModal/README.md#theming). `CoreModal` has no styles, so read them in the CSS of your overlay. With the same `z-index` the window opened later lies above.
 
 The window needs a name: `CoreModal.Title`, or `aria-label` on `CoreModal.Dialog`.
 
-State, closing, focus and popups inside work as in [`BaseModal`](../BaseModal/README.md#state).
+State, closing, change of the page, focus and popups inside work as in [`BaseModal`](../BaseModal/README.md#state).
 
 ## Animation
 
@@ -100,5 +103,5 @@ The first time, such a window opens on the overlay of `BaseModal.Suspense`, and 
 ## Why it works this way
 
 - Only a controlled window can stay open after a request to close it, for example to ask about unsaved changes first. An uncontrolled one closes at once.
-- The overlay has the attribute `data-crm-ui-kit-modal-overlay`. The code of the page recognises the windows of the kit by it, so it is the same in all of them.
+- The overlay has the attribute `data-crm-ui-kit-modal-overlay`. The code of the page recognises the windows of the kit by it, so it is the same in all of them and changes only in a major version.
 - A closing window has `inert` on the overlay: clicks and keys go to what lies below.

@@ -6,7 +6,7 @@ import React, {
   useState,
 } from 'react';
 
-import { usePresence } from './hooks';
+import { useCloseOnPageChange, usePresence } from './hooks';
 
 import {
   type CoreModalRootProps,
@@ -27,6 +27,7 @@ const Root = (props: CoreModalRootProps) => {
   const {
     isOpen: isOpenProp,
     isDefaultOpen = false,
+    isCloseOnPageChangeEnabled = true,
     onOpenChange,
     children,
   } = props;
@@ -58,6 +59,11 @@ const Root = (props: CoreModalRootProps) => {
 
     onOpenChange?.(false, { reason });
   };
+
+  useCloseOnPageChange({
+    isEnabled: isOpen && isCloseOnPageChangeEnabled,
+    onCloseRequest: handleCloseRequest,
+  });
 
   return (
     <CoreModalProvider

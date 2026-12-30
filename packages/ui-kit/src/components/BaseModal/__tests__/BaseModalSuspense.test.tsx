@@ -9,6 +9,7 @@ import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
 import { getLayers } from '@kommo-crm/page-layers/LayerStack';
+import { emitPageChange } from '@kommo-crm/page-layers/PageChange';
 
 import '@ui-kit/tests/unit/resizeObserver';
 
@@ -435,6 +436,36 @@ describe('BaseModal.Suspense', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(getOpener()).toHaveFocus();
+  });
+
+  it('should ask to interrupt the loading on a change of the page unless it is turned off', () => {
+    const { LazyWindow } = createLazyWindow(Window);
+    const onOpenChange = jest.fn();
+
+    const renderLoader = (isCloseOnPageChangeEnabled?: boolean) => (
+      <BaseModal.Suspense
+        theme={BaseModalDialogTheme}
+        aria-label="Loading"
+        isOpen
+        onOpenChange={onOpenChange}
+        isCloseOnPageChangeEnabled={isCloseOnPageChangeEnabled}
+      >
+        <LazyWindow isOpen onOpenChange={onOpenChange} />
+      </BaseModal.Suspense>
+    );
+
+    const { rerender } = render(renderLoader(false));
+
+    act(() => emitPageChange());
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    rerender(renderLoader());
+    act(() => emitPageChange());
+
+    expect(onOpenChange.mock.calls).toEqual([
+      [false, { reason: 'page-change' }],
+    ]);
   });
 
   it('should open the loaded window again without the loader', async () => {

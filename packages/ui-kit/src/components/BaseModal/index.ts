@@ -15,6 +15,7 @@ export {
 } from './components/Dialog';
 export { type BaseModalRootProps } from './components/Root';
 export { type BaseModalSuspenseProps } from './components/Suspense';
+export { useModalCenter } from './hooks';
 export {
   showModal,
   type OpenedModal,

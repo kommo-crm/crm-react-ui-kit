@@ -1,0 +1,1 @@
+export { useCloseOnPageChange } from './useCloseOnPageChange';

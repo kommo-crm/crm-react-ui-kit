@@ -55,12 +55,15 @@ export type BaseModalDialogThemeType = {
 };
 
 export const BaseModalDialogTheme: BaseModalDialogThemeType = {
-  '--crm-ui-kit-base-modal-dialog-z-index': '1000',
+  '--crm-ui-kit-base-modal-dialog-z-index':
+    'var(--crm-ui-kit-modal-z-index, 1000)',
   '--crm-ui-kit-base-modal-dialog-overlay-position': 'fixed',
   '--crm-ui-kit-base-modal-dialog-overlay-top': '0',
-  '--crm-ui-kit-base-modal-dialog-overlay-right': '0',
+  '--crm-ui-kit-base-modal-dialog-overlay-right':
+    'var(--crm-ui-kit-modal-inset-right, 0px)',
   '--crm-ui-kit-base-modal-dialog-overlay-bottom': '0',
-  '--crm-ui-kit-base-modal-dialog-overlay-left': '0px',
+  '--crm-ui-kit-base-modal-dialog-overlay-left':
+    'var(--crm-ui-kit-modal-inset-left, 0px)',
   '--crm-ui-kit-base-modal-dialog-overlay-display': 'flex',
   '--crm-ui-kit-base-modal-dialog-overlay-align-items': 'center',
   '--crm-ui-kit-base-modal-dialog-overlay-background':

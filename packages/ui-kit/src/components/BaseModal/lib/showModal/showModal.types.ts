@@ -10,14 +10,11 @@ export interface ShownModalProps {
   onOpenChange: (isOpen: boolean, details: ModalChangeDetails) => void;
 }
 
-/**
- * Overlay with a spinner that is shown while the code of a window created with
- * `React.lazy` is loading.
- */
 export interface ShowModalOptions {
   /**
-   * The same theme as of `Dialog` of the window. Only the keys of the overlay,
-   * the spinner and `z-index` are used.
+   * The same theme as of `Dialog` of the window, for the overlay with a spinner
+   * that is shown while the code of a window created with `React.lazy` is
+   * loading. Only the keys of the overlay, the spinner and `z-index` are used.
    * @default BaseModalDialogTheme
    */
   'theme'?: BaseModalDialogThemeType;
@@ -25,16 +22,25 @@ export interface ShowModalOptions {
    * Name of the window for a screen reader while its code is loading.
    */
   'aria-label'?: string;
+  /**
+   * Called when the user closes the window with the cross, a button, Escape or
+   * a click on the overlay. With `false` the window stays open. The reasons
+   * `accept` and `page-change` and `close()` don't ask.
+   */
+  'onCloseRequest'?: () => boolean;
+  /**
+   * Called once when the window is closed, whatever has closed it, after the
+   * callbacks of the window itself. Doesn't wait for the exit animation.
+   */
+  'onClose'?: () => void;
 }
 
 /**
- * Settles when the window is closed, without waiting for the exit animation:
- * with `true` after the reason `accept` and with `false` after any other. If the
- * window can't be loaded or rendered, it is rejected with the error.
+ * Window opened by `showModal`.
  */
-export interface OpenedModal extends Promise<boolean> {
+export interface OpenedModal {
   /**
-   * Closes the window from the code. The promise gives `false`.
+   * Closes the window without asking `onCloseRequest`. Repeated calls do nothing.
    */
   close: () => void;
 }

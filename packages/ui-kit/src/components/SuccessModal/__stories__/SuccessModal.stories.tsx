@@ -258,7 +258,7 @@ export const Method: Story = {
     <Button
       theme={ButtonPrimaryTheme}
       onClick={() => {
-        void showModal(SuccessModal, {
+        showModal(SuccessModal, {
           title: i18n.t('Successfully submitted'),
           description: i18n.t('The bot will start in a minute.'),
           closeLabel: i18n.t('Close'),

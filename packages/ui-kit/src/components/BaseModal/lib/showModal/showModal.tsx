@@ -1,7 +1,10 @@
 import React, { type ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { type ModalChangeDetails } from '@ui-kit/components/CoreModal';
+import {
+  type ModalChangeDetails,
+  type ModalChangeReason,
+} from '@ui-kit/components/CoreModal';
 import { ModalPresenceContext } from '@ui-kit/components/CoreModal/CoreModal.presence';
 
 import { BaseModalDialogTheme } from '../../components/Dialog';
@@ -15,18 +18,14 @@ import {
 
 import { ShownModal } from './ShownModal';
 
-interface ShownModalHandlers {
-  onOpenChange: (isOpen: boolean, details?: ModalChangeDetails) => void;
-  onError: (error: unknown) => void;
-}
-
 /**
- * The window is closing, and the promise has already settled.
+ * Reasons that are not a wish of the user to leave the window: its action is
+ * done, or its page is gone.
  */
-const NO_HANDLERS: ShownModalHandlers = {
-  onOpenChange: () => undefined,
-  onError: () => undefined,
-};
+const REASONS_WITHOUT_REQUEST: (ModalChangeReason | undefined)[] = [
+  'accept',
+  'page-change',
+];
 
 /**
  * Opens a window without JSX: mounts it into a React root of its own and removes
@@ -41,8 +40,12 @@ export const showModal = <Props extends Partial<ShownModalProps>>(
   props: Omit<Props, keyof ShownModalProps>,
   options: ShowModalOptions = {}
 ): OpenedModal => {
-  const { theme = BaseModalDialogTheme, 'aria-label': ariaLabel = '' } =
-    options;
+  const {
+    theme = BaseModalDialogTheme,
+    'aria-label': ariaLabel = '',
+    onCloseRequest,
+    onClose,
+  } = options;
 
   /**
    * The window goes to `document.body` through a portal, so the container of
@@ -52,7 +55,6 @@ export const showModal = <Props extends Partial<ShownModalProps>>(
 
   let isOpen = true;
   let presentModals = 0;
-  let close: () => void = () => undefined;
 
   /**
    * React can't remove the root while it is applying the changes of the same
@@ -75,20 +77,53 @@ export const showModal = <Props extends Partial<ShownModalProps>>(
     },
   };
 
-  const render = ({ onOpenChange, onError }: ShownModalHandlers) => {
+  const render = (close: () => void) => {
+    const handleOpenChange = (
+      nextIsOpen: boolean,
+      details?: ModalChangeDetails
+    ) => {
+      if (nextIsOpen || !isOpen) {
+        return;
+      }
+
+      const isRequest = !REASONS_WITHOUT_REQUEST.includes(details?.reason);
+
+      if (isRequest && onCloseRequest?.() === false) {
+        return;
+      }
+
+      close();
+    };
+
+    const handleError = (error: unknown) => {
+      close();
+
+      /**
+       * The window has no parent that would catch the error, so it goes to the
+       * error monitoring of the page.
+       */
+      setTimeout(() => {
+        throw error;
+      });
+    };
+
     /**
      * TypeScript can't put a generic type together from its own parts.
      */
-    const modalProps = { ...props, isOpen, onOpenChange } as unknown as Props;
+    const modalProps = {
+      ...props,
+      isOpen,
+      onOpenChange: handleOpenChange,
+    } as unknown as Props;
 
     root.render(
-      <ShownModal isOpen={isOpen} onClosed={handleClosed} onError={onError}>
+      <ShownModal isOpen={isOpen} onClosed={handleClosed} onError={handleError}>
         <ModalPresenceContext.Provider value={presence}>
           <Suspense
             theme={theme}
             aria-label={ariaLabel}
             isOpen={isOpen}
-            onOpenChange={onOpenChange}
+            onOpenChange={handleOpenChange}
           >
             <Modal {...modalProps} />
           </Suspense>
@@ -97,29 +132,22 @@ export const showModal = <Props extends Partial<ShownModalProps>>(
     );
   };
 
-  const promise = new Promise<boolean>((resolve, reject) => {
-    const settle = (callback: () => void) => {
-      if (isOpen) {
-        isOpen = false;
-        render(NO_HANDLERS);
-        callback();
-      }
-    };
+  const close = () => {
+    if (!isOpen) {
+      return;
+    }
 
-    const handleOpenChange: ShownModalHandlers['onOpenChange'] = (
-      nextIsOpen,
-      details
-    ) => {
-      if (!nextIsOpen) {
-        settle(() => resolve(details?.reason === 'accept'));
-      }
-    };
+    isOpen = false;
+    render(close);
 
-    const handleError = (error: unknown) => settle(() => reject(error));
+    /**
+     * A ready window calls `onAction` and `onCancel` after it asks to close. They
+     * tell how it was closed, so `onClose` waits for them.
+     */
+    void Promise.resolve().then(onClose);
+  };
 
-    close = () => settle(() => resolve(false));
-    render({ onOpenChange: handleOpenChange, onError: handleError });
-  });
+  render(close);
 
-  return Object.assign(promise, { close });
+  return { close };
 };

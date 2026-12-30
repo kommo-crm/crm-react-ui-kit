@@ -47,6 +47,17 @@ const expectCentered = async (page: Page) => {
   }).toPass({ timeout: 2000 });
 };
 
+/**
+ * Gives the window the time to move if it is going to.
+ */
+const runFrames = (page: Page) => {
+  return page.evaluate(() => {
+    return new Promise((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(resolve));
+    });
+  });
+};
+
 test.beforeEach(({ page }) => page.setViewportSize(VIEWPORT));
 
 test('BaseModal: should keep the window in the center when its height changes', async ({
@@ -125,24 +136,38 @@ test('BaseModal: should scroll the window that grows below the page without isAu
   }).toPass({ timeout: 2000 });
 });
 
-test('BaseModal: should center the window again when the page is resized without isAutoCentered', async ({
+test('BaseModal: should center the window without isAutoCentered only by useModalCenter', async ({
   mount,
   page,
 }) => {
   await mount(<AutoCenteredPlayground isAutoCentered={false} />);
   await setHeight(page, 300);
 
-  const gaps = await getGaps(page);
-
-  expect(gaps.top - gaps.bottom).toBeGreaterThan(100);
-
-  await page.setViewportSize({ width: 900, height: 600 });
-  await expectCentered(page);
-
   const { y } = await getBox(page);
 
-  await setHeight(page, 100);
+  await page.setViewportSize({ width: 900, height: 600 });
+  await runFrames(page);
+
   expect((await getBox(page)).y).toBe(y);
+
+  await page.getByRole('button', { name: 'Center' }).click();
+  await expectCentered(page);
+
+  const centeredBox = await getBox(page);
+
+  expect(centeredBox.y).not.toBe(y);
+
+  await setHeight(page, 100);
+  expect((await getBox(page)).y).toBe(centeredBox.y);
+});
+
+test('BaseModal: should keep the window in the center when the page is resized', async ({
+  mount,
+  page,
+}) => {
+  await mount(<AutoCenteredPlayground />);
+  await page.setViewportSize({ width: 900, height: 600 });
+  await expectCentered(page);
 });
 
 test('BaseModal: should forget the old top edge while isAutoCentered is on', async ({

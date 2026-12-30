@@ -46,11 +46,12 @@ The same window opens without JSX by [`showModal()`](../BaseModal/README.md#with
 import { showModal } from '@kommo-crm/crm-react-ui-kit/BaseModal';
 import { ConfirmModal } from '@kommo-crm/crm-react-ui-kit/ConfirmModal';
 
-const isAccepted = await showModal(ConfirmModal, {
+showModal(ConfirmModal, {
   title: 'Delete the pipeline?',
   acceptText: 'Delete',
   cancelText: 'Cancel',
   closeLabel: 'Close',
+  onAccept: () => deletePipeline(id),
 });
 ```
 

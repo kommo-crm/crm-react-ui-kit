@@ -1,5 +1,5 @@
 import React, { cloneElement, type ReactElement, type ReactNode } from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, renderHook, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
@@ -11,6 +11,7 @@ import {
   BaseModal,
   BaseModalCrossCloseButtonTheme,
   BaseModalDialogTheme,
+  useModalCenter,
 } from '..';
 
 interface RootWrapperProps {
@@ -151,6 +152,16 @@ describe('BaseModal', () => {
     expect(screen.getByRole('dialog').parentElement).toHaveStyle({
       paddingTop: '0px',
     });
+  });
+
+  it('should explain that useModalCenter is used outside of the window', () => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation();
+
+    expect(() => renderHook(useModalCenter)).toThrow(
+      '`useModalCenter` must be used within `BaseModal.Dialog`'
+    );
+
+    consoleError.mockRestore();
   });
 
   it('should explain that a part is used outside of the root', () => {

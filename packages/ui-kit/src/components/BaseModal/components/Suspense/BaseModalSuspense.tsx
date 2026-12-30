@@ -18,6 +18,7 @@ export const Suspense = (props: BaseModalSuspenseProps) => {
     theme,
     isOpen,
     onOpenChange,
+    isCloseOnPageChangeEnabled,
     'aria-label': ariaLabel,
     children,
   } = props;
@@ -29,7 +30,11 @@ export const Suspense = (props: BaseModalSuspenseProps) => {
   }
 
   const loader = (
-    <Root isOpen={isOpen} onOpenChange={onOpenChange}>
+    <Root
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      isCloseOnPageChangeEnabled={isCloseOnPageChangeEnabled}
+    >
       <Dialog theme={theme} aria-label={ariaLabel} isLoading />
     </Root>
   );

@@ -283,7 +283,7 @@ export const Method: Story = {
     <Button
       theme={ButtonPrimaryTheme}
       onClick={() => {
-        void showModal(PaywallModal, {
+        showModal(PaywallModal, {
           ribbonText: i18n.t('Pro plan'),
           title: i18n.t('Limit reached'),
           description: i18n.t('You are using 2 of 2 available connections.'),

@@ -1,22 +1,23 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useCallback, useLayoutEffect, useState } from 'react';
 
 import { useCoreModalContext } from '@ui-kit/components/CoreModal/CoreModal.context';
 
-import { type FixedTopOptions } from './useFixedTop.types';
+import { type FixedTopOptions, type FixedTopResult } from './useFixedTop.types';
 
 const DISPLAY_NAME = 'BaseModal.Dialog';
 
 /**
- * Remembers where the centered window stands and returns the distance from the
- * top of the overlay to it. Returns `undefined` while the window has to be
- * centered by the styles: it is measured in this state.
+ * Remembers where the centered window stands. While `top` is `undefined`, the
+ * window has to be centered by the styles: it is measured in this state.
  */
-export const useFixedTop = (options: FixedTopOptions) => {
+export const useFixedTop = (options: FixedTopOptions): FixedTopResult => {
   const { scrollAreaRef, contentRef, isEnabled } = options;
 
   const { isOpen, overlayNode } = useCoreModalContext(DISPLAY_NAME);
 
   const [top, setTop] = useState<number>();
+
+  const center = useCallback(() => setTop(undefined), []);
 
   /**
    * A window that is opened again while it closes stays mounted. The effect goes
@@ -24,9 +25,9 @@ export const useFixedTop = (options: FixedTopOptions) => {
    */
   useLayoutEffect(() => {
     if (isOpen) {
-      setTop(undefined);
+      center();
     }
-  }, [isOpen]);
+  }, [isOpen, isEnabled, center]);
 
   useLayoutEffect(() => {
     if (
@@ -54,20 +55,5 @@ export const useFixedTop = (options: FixedTopOptions) => {
     setTop(offset + (parseFloat(paddingTop) || 0));
   }, [isEnabled, top, overlayNode, scrollAreaRef, contentRef]);
 
-  useEffect(() => {
-    if (!isEnabled) {
-      return;
-    }
-
-    const centerAgain = () => setTop(undefined);
-
-    window.addEventListener('resize', centerAgain);
-
-    return () => {
-      window.removeEventListener('resize', centerAgain);
-      centerAgain();
-    };
-  }, [isEnabled]);
-
-  return isEnabled ? top : undefined;
+  return { top: isEnabled ? top : undefined, center };
 };
