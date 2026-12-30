@@ -17,23 +17,24 @@ import { ModalStage } from '@ui-kit/tests/e2e/ModalStage';
 
 import {
   SideModal,
-  SideModalCloseCrossButtonTheme,
+  SideModalCrossCloseButtonTheme,
   SideModalContentTheme,
   SideModalDialogTheme,
   SideModalFooterActionsTheme,
   SideModalFooterTheme,
   SideModalHeaderActionsTheme,
   SideModalHeaderTheme,
-  SideModalHeaderTitleTheme,
+  SideModalTitleTheme,
 } from '..';
 
 export interface SideModalTestProps {
   content: 'short' | 'long word' | 'higher than screen';
-  hasCloseCrossButton?: boolean;
+  hasCrossCloseButton?: boolean;
   title?: 'none' | 'short' | 'several lines';
   hasHeaderActions?: boolean;
   hasTabs?: boolean;
   hasFooter?: boolean;
+  isLoading?: boolean;
   isScrolledToEnd?: boolean;
   stageWidth?: number;
 }
@@ -68,9 +69,9 @@ const Header = (props: SideModalTestProps) => {
 
   return (
     <SideModal.Header theme={SideModalHeaderTheme}>
-      <SideModal.HeaderTitle theme={SideModalHeaderTitleTheme}>
+      <SideModal.Title theme={SideModalTitleTheme}>
         {TITLES[title]}
-      </SideModal.HeaderTitle>
+      </SideModal.Title>
 
       {hasHeaderActions && (
         <SideModal.HeaderActions theme={SideModalHeaderActionsTheme}>
@@ -99,16 +100,21 @@ export const SideModalPlaygroundItem = ({
   >
     {({
       content,
-      hasCloseCrossButton = true,
+      hasCrossCloseButton = true,
       hasFooter = false,
+      isLoading,
       ...headerProps
     }) => (
       <ModalStage>
         <SideModal.Root isOpen onOpenChange={() => undefined}>
-          <SideModal.Dialog theme={SideModalDialogTheme} aria-label="Example">
-            {hasCloseCrossButton && (
-              <SideModal.CloseCrossButton
-                theme={SideModalCloseCrossButtonTheme}
+          <SideModal.Dialog
+            theme={SideModalDialogTheme}
+            isLoading={isLoading}
+            aria-label="Example"
+          >
+            {hasCrossCloseButton && (
+              <SideModal.CrossCloseButton
+                theme={SideModalCrossCloseButtonTheme}
                 aria-label="Close"
               />
             )}

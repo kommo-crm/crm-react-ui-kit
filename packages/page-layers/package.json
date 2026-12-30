@@ -24,6 +24,10 @@
       "types": "./dist/LayerStack/index.d.ts",
       "default": "./dist/LayerStack.js"
     },
+    "./PageChange": {
+      "types": "./dist/PageChange/index.d.ts",
+      "default": "./dist/PageChange.js"
+    },
     "./ScrollLock": {
       "types": "./dist/ScrollLock/index.d.ts",
       "default": "./dist/ScrollLock.js"
@@ -41,6 +45,9 @@
     "*": {
       "LayerStack": [
         "./dist/LayerStack/index.d.ts"
+      ],
+      "PageChange": [
+        "./dist/PageChange/index.d.ts"
       ],
       "ScrollLock": [
         "./dist/ScrollLock/index.d.ts"

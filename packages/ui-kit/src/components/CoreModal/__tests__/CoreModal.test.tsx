@@ -8,6 +8,9 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
+import { emitPageChange } from '@kommo-crm/page-layers/PageChange';
+
+import { createAnimation } from '@ui-kit/tests/unit/createAnimation';
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
 import { noop } from '@ui-kit/utils';
@@ -43,10 +46,20 @@ const renderPortal = (
 );
 
 const Example = (props: ExampleProps) => {
-  const { isOpen = true, onOpenChange = noop, dialogProps, children } = props;
+  const {
+    isOpen = true,
+    onOpenChange = noop,
+    isCloseOnPageChangeEnabled,
+    dialogProps,
+    children,
+  } = props;
 
   return (
-    <CoreModal.Root isOpen={isOpen} onOpenChange={onOpenChange}>
+    <CoreModal.Root
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      isCloseOnPageChangeEnabled={isCloseOnPageChangeEnabled}
+    >
       {renderPortal(dialogProps, children)}
     </CoreModal.Root>
   );
@@ -80,6 +93,8 @@ const renderAndWait = async (element: ReactElement) => {
 
   return { ...result, user: userEvent.setup() };
 };
+
+const changePage = () => act(() => emitPageChange());
 
 const getButton = (name: string) => screen.getByRole('button', { name });
 const queryDialog = () => screen.queryByRole('dialog');
@@ -241,6 +256,81 @@ describe('CoreModal', () => {
       await user.click(getButton('Close'));
 
       expect(onOpenChange).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('change of the page', () => {
+    it('should ask to close every open window', async () => {
+      const onOpenChange = jest.fn();
+      const onNestedOpenChange = jest.fn();
+
+      await renderAndWait(
+        <Example onOpenChange={onOpenChange}>
+          <Example onOpenChange={onNestedOpenChange} />
+        </Example>
+      );
+
+      changePage();
+
+      const request = [false, { reason: 'page-change' }];
+
+      expect(onOpenChange.mock.calls).toEqual([request]);
+      expect(onNestedOpenChange.mock.calls).toEqual([request]);
+    });
+
+    it('should not touch a closed window', async () => {
+      const onOpenChange = jest.fn();
+      const props = { onOpenChange };
+
+      const { rerender } = await renderAndWait(
+        <Example {...props} isOpen={false} />
+      );
+
+      changePage();
+
+      expect(onOpenChange).not.toHaveBeenCalled();
+
+      rerender(<Example {...props} />);
+      changePage();
+
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
+
+      rerender(<Example {...props} isOpen={false} />);
+      changePage();
+
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
+    });
+
+    it('should leave the window without isCloseOnPageChangeEnabled', async () => {
+      const onOpenChange = jest.fn();
+
+      const { rerender } = await renderAndWait(
+        <Example
+          onOpenChange={onOpenChange}
+          isCloseOnPageChangeEnabled={false}
+        />
+      );
+
+      changePage();
+
+      expect(onOpenChange).not.toHaveBeenCalled();
+
+      rerender(<Example onOpenChange={onOpenChange} />);
+      changePage();
+
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
+    });
+
+    it('should close an uncontrolled window', async () => {
+      await renderAndWait(
+        <CoreModal.Root isDefaultOpen>{renderPortal()}</CoreModal.Root>
+      );
+
+      expect(getDialog()).toBeInTheDocument();
+
+      changePage();
+
+      expect(queryDialog()).not.toBeInTheDocument();
     });
   });
 
@@ -440,22 +530,20 @@ describe('CoreModal', () => {
 
   describe('exit animation', () => {
     const mockExitAnimation = (node: HTMLElement, endTime = 300) => {
-      let resolveFinished: () => void = () => undefined;
-      let rejectFinished: () => void = () => undefined;
+      const animation = createAnimation(endTime);
 
-      const finished = new Promise<void>((resolve, reject) => {
-        resolveFinished = resolve;
-        rejectFinished = reject;
-      });
+      const send = (type: string) => {
+        return act(async () => {
+          animation.dispatchEvent(new Event(type));
+        });
+      };
 
-      node.getAnimations = () =>
-        [
-          { finished, effect: { getComputedTiming: () => ({ endTime }) } },
-        ] as unknown as Animation[];
+      node.getAnimations = () => [animation];
 
       return {
-        finish: () => act(async () => resolveFinished()),
-        cancel: () => act(async () => rejectFinished()),
+        animation,
+        finish: () => send('finish'),
+        cancel: () => send('cancel'),
       };
     };
 
@@ -516,6 +604,17 @@ describe('CoreModal', () => {
       const { user } = await renderAndWait(<Page isOpen />);
 
       mockExitAnimation(getOverlay(), Infinity);
+      await user.click(getButton('Close'));
+
+      expect(screen.queryByTestId(OVERLAY_TEST_ID)).not.toBeInTheDocument();
+    });
+
+    it('should not wait for an animation that is already over', async () => {
+      const { user } = await renderAndWait(<Page isOpen />);
+
+      const { animation } = mockExitAnimation(getOverlay());
+
+      Object.assign(animation, { playState: 'finished' });
       await user.click(getButton('Close'));
 
       expect(screen.queryByTestId(OVERLAY_TEST_ID)).not.toBeInTheDocument();

@@ -44,7 +44,7 @@ function Details({
 }
 ```
 
-The callback ref supplies the actual trigger element. Once `isOpen` is true and `anchor` exists, Popup portals a single div into `anchor.ownerDocument.body`. Its `ref`, children and div attributes reach that surface. The owner supplies its theme, dimensions, stacking style and any role or accessible name required by the interaction. It also handles keyboard opening and initial focus.
+The callback ref supplies the actual trigger element. Once `isOpen` is true and `anchor` exists, Popup portals a single div into `anchor.ownerDocument.body`. Its `ref`, children and div attributes reach that surface. On opening Popup reads the layer of the trigger, that is `z-index` of its outermost positioned ancestor, and rises to it when its own `z-index` is lower: a panel is never under the window it is opened from. The owner supplies its theme, dimensions, own `z-index` and any role or accessible name required by the interaction. It also handles keyboard opening and initial focus.
 
 | Prop               | Meaning                                                                                                                                                                                                                                              |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

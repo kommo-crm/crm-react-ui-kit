@@ -7,6 +7,7 @@ import { test } from '@crm-react-ui-kit-e2e/test';
 import { Appearance } from '@ui-kit/lib/appearance';
 import { Platform } from '@ui-kit/lib/platform';
 
+import { runAndStopAnimations } from '@ui-kit/tests/e2e/runAndStopAnimations';
 import { turnAnimationsOn } from '@ui-kit/tests/e2e/turnAnimationsOn';
 
 import {
@@ -41,37 +42,19 @@ const stopAnimationAt = (page: Page, selector: string, time: number) => {
   }, time);
 };
 
+/**
+ * A busy page starts the animation later than it shows the first frame.
+ */
+const stopAnimationBeforeStart = (page: Page, selector: string) => {
+  return stopAnimationAt(page, selector, -1);
+};
+
+const TRANSPARENT = 'rgba(0, 0, 0, 0)';
+
 const finishAnimation = (page: Page, selector: string) => {
   return page.locator(selector).evaluate((element) => {
     element.getAnimations().forEach((animation) => animation.finish());
   });
-};
-
-/**
- * Runs the action with the animations paused from their first frame. A handler
- * of `animationstart` is too late when the page is slow: the shorter animation
- * may be over by then.
- */
-const pressAndStopAnimations = async (
-  page: Page,
-  action: () => Promise<void>
-) => {
-  await page.addStyleTag({
-    content: '* { animation-play-state: paused !important; }',
-  });
-  await action();
-  await expect
-    .poll(() => {
-      return page.evaluate(() => {
-        const animations = document.getAnimations();
-
-        return (
-          animations.length > 0 &&
-          animations.every(({ playState }) => playState === 'paused')
-        );
-      });
-    })
-    .toBe(true);
 };
 
 const openWindow = (page: Page) => {
@@ -89,7 +72,7 @@ test.describe('SideModal animation', () => {
   test('should slide in from the right edge and back', async ({ page }) => {
     const { width } = page.viewportSize()!;
 
-    await pressAndStopAnimations(page, () => openWindow(page));
+    await runAndStopAnimations(page, () => openWindow(page));
 
     expect(await stopAnimationAt(page, OVERLAY, 0)).toBe(200);
     expect(await stopAnimationAt(page, DIALOG, 0)).toBe(300);
@@ -111,7 +94,7 @@ test.describe('SideModal animation', () => {
 
     expect(openX + panelWidth).toBe(width);
 
-    await pressAndStopAnimations(page, () => closeWindow(page));
+    await runAndStopAnimations(page, () => closeWindow(page));
 
     expect(await stopAnimationAt(page, OVERLAY, 0)).toBe(200);
     expect(await stopAnimationAt(page, DIALOG, 0)).toBe(300);
@@ -123,10 +106,42 @@ test.describe('SideModal animation', () => {
     );
   });
 
+  test('should not be seen before the animation starts', async ({ page }) => {
+    const { width } = page.viewportSize()!;
+
+    await runAndStopAnimations(page, () => openWindow(page));
+    await stopAnimationBeforeStart(page, OVERLAY);
+    await stopAnimationBeforeStart(page, DIALOG);
+
+    await expect(page.locator(OVERLAY)).toHaveCSS(
+      'background-color',
+      TRANSPARENT
+    );
+    expect((await getBox(page, DIALOG)).x).toBeGreaterThanOrEqual(width);
+  });
+
+  test('should not be seen again after the animation ends', async ({
+    page,
+  }) => {
+    const { width } = page.viewportSize()!;
+
+    await openWindow(page);
+    await expect(page.locator(DIALOG)).toBeVisible();
+    await runAndStopAnimations(page, () => closeWindow(page));
+    await stopAnimationAt(page, OVERLAY, 200);
+    await stopAnimationAt(page, DIALOG, 300);
+
+    await expect(page.locator(OVERLAY)).toHaveCSS(
+      'background-color',
+      TRANSPARENT
+    );
+    expect((await getBox(page, DIALOG)).x).toBeGreaterThanOrEqual(width);
+  });
+
   test('should stay mounted until the panel leaves', async ({ page }) => {
     await openWindow(page);
     await expect(page.locator(DIALOG)).toBeVisible();
-    await pressAndStopAnimations(page, () => closeWindow(page));
+    await runAndStopAnimations(page, () => closeWindow(page));
 
     await finishAnimation(page, OVERLAY);
     await page.waitForTimeout(100);
@@ -140,18 +155,74 @@ test.describe('SideModal animation', () => {
     const { width } = page.viewportSize()!;
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await pressAndStopAnimations(page, () => openWindow(page));
+    await runAndStopAnimations(page, () => openWindow(page));
 
     const { x, width: panelWidth } = await getBox(page, DIALOG);
 
     expect(x + panelWidth).toBe(width);
 
     await finishAnimation(page, OVERLAY);
-    await pressAndStopAnimations(page, () => closeWindow(page));
+    await runAndStopAnimations(page, () => closeWindow(page));
 
     await expect(page.locator(OVERLAY)).toBeAttached();
     await expect(page.locator(DIALOG)).toBeHidden();
   });
+});
+
+for (const [name, Playground] of [
+  ['Modal', ModalPlayground],
+  ['SideModal', SideModalPlayground],
+] as const) {
+  test(`${name} should leave nothing in memory after closing`, async ({
+    mount,
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'Only Chromium counts the nodes');
+
+    await mount(<Playground />);
+    await turnAnimationsOn(page);
+
+    const session = await page.context().newCDPSession(page);
+
+    const countNodes = async () => {
+      await session.send('HeapProfiler.collectGarbage');
+
+      return (await session.send('Memory.getDOMCounters')).nodes;
+    };
+
+    const openAndClose = async (times: number) => {
+      for (let i = 0; i < times; i++) {
+        await openWindow(page);
+        await expect(page.locator(DIALOG)).toBeVisible();
+        await closeWindow(page);
+        await expect(page.locator(OVERLAY)).not.toBeAttached();
+      }
+    };
+
+    await openAndClose(3);
+
+    const nodes = await countNodes();
+
+    await openAndClose(10);
+
+    expect(await countNodes()).toBeLessThan(nodes + 20);
+  });
+}
+
+test('Modal should not show its overlay before the animation starts', async ({
+  mount,
+  page,
+}) => {
+  await mount(<ModalPlayground />);
+  await turnAnimationsOn(page);
+  await runAndStopAnimations(page, () => openWindow(page));
+  await stopAnimationBeforeStart(page, OVERLAY);
+
+  await expect(page.locator(OVERLAY)).toHaveCSS(
+    'background-color',
+    TRANSPARENT
+  );
 });
 
 test('Modal should disappear at once and leave only the overlay fading', async ({
@@ -161,15 +232,32 @@ test('Modal should disappear at once and leave only the overlay fading', async (
   await mount(<ModalPlayground />);
   await turnAnimationsOn(page);
 
-  await pressAndStopAnimations(page, () => openWindow(page));
+  await runAndStopAnimations(page, () => openWindow(page));
   expect(await stopAnimationAt(page, OVERLAY, 0)).toBe(200);
   await expect(page.locator(DIALOG)).toBeVisible();
   await finishAnimation(page, OVERLAY);
 
-  await pressAndStopAnimations(page, () => closeWindow(page));
+  await runAndStopAnimations(page, () => closeWindow(page));
   expect(await stopAnimationAt(page, OVERLAY, 0)).toBe(200);
   await expect(page.locator(DIALOG)).toBeHidden();
 
   await finishAnimation(page, OVERLAY);
   await expect(page.locator(OVERLAY)).not.toBeAttached();
+});
+
+test('Modal should not show its overlay again after the animation ends', async ({
+  mount,
+  page,
+}) => {
+  await mount(<ModalPlayground />);
+  await turnAnimationsOn(page);
+  await openWindow(page);
+  await expect(page.locator(DIALOG)).toBeVisible();
+  await runAndStopAnimations(page, () => closeWindow(page));
+  await stopAnimationAt(page, OVERLAY, 200);
+
+  await expect(page.locator(OVERLAY)).toHaveCSS(
+    'background-color',
+    TRANSPARENT
+  );
 });

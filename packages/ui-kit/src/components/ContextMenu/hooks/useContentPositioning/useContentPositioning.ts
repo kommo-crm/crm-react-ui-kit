@@ -24,6 +24,7 @@ export const useContentPositioning = (
     disableRepositioning,
     children,
     isSubContent,
+    isReplacing = false,
   } = options;
 
   const [align, setAlign] = useState<'start' | 'end'>(
@@ -181,6 +182,18 @@ export const useContentPositioning = (
       measureAndAdjust();
     }, 0);
 
+    /**
+     * The menu before this one is already gone, so there is no frame to wait.
+     */
+    if (isReplacing) {
+      measureAndAdjust();
+      /**
+       * The offset is measured by the next effect of the same commit. With
+       * `disableRepositioning` it would skip a positioned content.
+       */
+      hasPositionedRef.current = false;
+    }
+
     if (
       !disableRepositioning &&
       contentRef.current &&
@@ -201,6 +214,7 @@ export const useContentPositioning = (
     triggerRef,
     contentRef,
     collisionBoundary,
+    isReplacing,
   ]);
 
   /**
@@ -291,6 +305,10 @@ export const useContentPositioning = (
       updateOffset();
     }, 0);
 
+    if (isReplacing) {
+      updateOffset();
+    }
+
     if (disableRepositioning) {
       return;
     }
@@ -312,6 +330,7 @@ export const useContentPositioning = (
     triggerRef,
     alignOffset,
     disableAutoPositioning,
+    isReplacing,
   ]);
 
   useLayoutEffect(() => {

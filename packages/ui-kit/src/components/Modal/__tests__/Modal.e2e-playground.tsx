@@ -15,7 +15,7 @@ import { ModalStage } from '@ui-kit/tests/e2e/ModalStage';
 
 import {
   Modal,
-  ModalCloseCrossButtonTheme,
+  ModalCrossCloseButtonTheme,
   ModalContentTheme,
   ModalDescriptionTheme,
   ModalDialogLargeTheme,
@@ -25,14 +25,14 @@ import {
   ModalFooterTheme,
   ModalHeaderActionsTheme,
   ModalHeaderTheme,
-  ModalHeaderTitleTheme,
+  ModalTitleTheme,
   ModalSubheadingTheme,
   type ModalDialogThemeType,
 } from '..';
 
 export interface ModalTestProps {
   title?: 'none' | 'short' | 'several lines' | 'long word';
-  hasCloseCrossButton?: boolean;
+  hasCrossCloseButton?: boolean;
   hasHeaderActions?: boolean;
   hasSubheading?: boolean;
   hasDescription?: boolean;
@@ -63,7 +63,7 @@ const ModalTestItem = (props: {
   const { theme, testProps } = props;
   const {
     title = 'short',
-    hasCloseCrossButton = false,
+    hasCrossCloseButton = false,
     hasHeaderActions = false,
     hasSubheading = false,
     hasDescription = false,
@@ -77,9 +77,7 @@ const ModalTestItem = (props: {
         <Modal.Dialog theme={theme} aria-label="Example">
           <Modal.Header theme={ModalHeaderTheme}>
             {title !== 'none' && (
-              <Modal.HeaderTitle theme={ModalHeaderTitleTheme}>
-                {TITLES[title]}
-              </Modal.HeaderTitle>
+              <Modal.Title theme={ModalTitleTheme}>{TITLES[title]}</Modal.Title>
             )}
             {hasHeaderActions && (
               <Modal.HeaderActions theme={ModalHeaderActionsTheme}>
@@ -87,9 +85,9 @@ const ModalTestItem = (props: {
                 {SAVE}
               </Modal.HeaderActions>
             )}
-            {hasCloseCrossButton && (
-              <Modal.CloseCrossButton
-                theme={ModalCloseCrossButtonTheme}
+            {hasCrossCloseButton && (
+              <Modal.CrossCloseButton
+                theme={ModalCrossCloseButtonTheme}
                 aria-label="Close"
               />
             )}

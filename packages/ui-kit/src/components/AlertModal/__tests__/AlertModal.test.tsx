@@ -8,14 +8,15 @@ import '@ui-kit/tests/unit/resizeObserver';
 
 import {
   AlertModal,
-  AlertModalCloseCrossButtonTheme,
+  AlertModalCrossCloseButtonTheme,
   AlertModalDescriptionTheme,
   AlertModalDialogTheme,
   AlertModalFooterActionsTheme,
   AlertModalFooterTheme,
   AlertModalHeaderTheme,
-  AlertModalHeaderTitleTheme,
+  AlertModalTitleTheme,
 } from '..';
+import { type AlertModalWindowProps } from '../AlertModal.props';
 
 const RootWrapper = ({ children }: { children: ReactNode }) => (
   <AlertModal.Root isOpen onOpenChange={() => undefined}>
@@ -47,16 +48,16 @@ describe('AlertModal', () => {
   });
 
   itFollowsComponentContract({
-    component: AlertModal.HeaderTitle,
-    displayName: 'AlertModal.HeaderTitle',
-    props: { theme: AlertModalHeaderTitleTheme },
+    component: AlertModal.Title,
+    displayName: 'AlertModal.Title',
+    props: { theme: AlertModalTitleTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
-    component: AlertModal.CloseCrossButton,
-    displayName: 'AlertModal.CloseCrossButton',
-    props: { 'theme': AlertModalCloseCrossButtonTheme, 'aria-label': 'Close' },
+    component: AlertModal.CrossCloseButton,
+    displayName: 'AlertModal.CrossCloseButton',
+    props: { 'theme': AlertModalCrossCloseButtonTheme, 'aria-label': 'Close' },
     wrapper: DialogWrapper,
   });
 
@@ -91,9 +92,7 @@ describe('AlertModal', () => {
   it('should be an alertdialog with a description', () => {
     render(
       <DialogWrapper>
-        <AlertModal.HeaderTitle theme={AlertModalHeaderTitleTheme}>
-          Title
-        </AlertModal.HeaderTitle>
+        <AlertModal.Title theme={AlertModalTitleTheme}>Title</AlertModal.Title>
         <AlertModal.Description theme={AlertModalDescriptionTheme}>
           Description
         </AlertModal.Description>
@@ -127,5 +126,81 @@ describe('AlertModal', () => {
     await userEvent.keyboard('{Escape}');
 
     expect(dialog).not.toBeInTheDocument();
+  });
+
+  describe('ready window', () => {
+    const renderModal = (props: Partial<AlertModalWindowProps> = {}) => {
+      const onOpenChange = jest.fn();
+
+      render(
+        <AlertModal
+          isOpen
+          onOpenChange={onOpenChange}
+          title="Title"
+          description="Text"
+          acceptText="Got it"
+          closeLabel="Close"
+          {...props}
+        />
+      );
+
+      return { onOpenChange, user: userEvent.setup() };
+    };
+
+    const getModal = () => screen.getByRole('alertdialog', { name: 'Title' });
+    const getButton = (name: string) => screen.getByRole('button', { name });
+
+    it('should render the description only with its text', () => {
+      renderModal({ description: undefined });
+
+      expect(getModal()).not.toHaveAttribute('aria-describedby');
+    });
+
+    it('should show a description of zero', () => {
+      renderModal({ description: 0 });
+
+      expect(getModal()).toHaveAccessibleDescription('0');
+    });
+
+    it.each([
+      ['the button', 'accept', () => userEvent.click(getButton('Got it'))],
+      ['Enter', 'accept', () => userEvent.keyboard('{Enter}')],
+      ['the cross', 'close', () => userEvent.click(getButton('Close'))],
+    ])('should ask to close it by %s', async (_, reason, close) => {
+      const { onOpenChange } = renderModal();
+
+      await close();
+
+      expect(onOpenChange.mock.calls).toEqual([[false, { reason }]]);
+    });
+
+    it('should put its own theme on the dialog', () => {
+      renderModal({
+        dialogTheme: {
+          ...AlertModalDialogTheme,
+          '--crm-ui-kit-base-modal-dialog-width': '777px',
+        },
+      });
+
+      expect(getModal().closest('[data-crm-ui-kit-modal-overlay]')).toHaveStyle(
+        { '--crm-ui-kit-base-modal-dialog-width': '777px' }
+      );
+    });
+
+    it('should close itself with isDefaultOpen', async () => {
+      render(
+        <AlertModal
+          isDefaultOpen
+          title="Title"
+          description="Text"
+          acceptText="Got it"
+          closeLabel="Close"
+        />
+      );
+
+      await userEvent.keyboard('{Escape}');
+
+      expect(screen.queryByText('Title')).not.toBeInTheDocument();
+    });
   });
 });

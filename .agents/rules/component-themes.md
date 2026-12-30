@@ -29,7 +29,8 @@ The theme of the root is `<Component>PrimaryTheme`; released names such as `Acco
 - Declare a color that differs between the default and the alternative appearance in both blocks of `theme.css`. A color declared only in `:root` is shared by both on purpose.
 - Choose a palette variable by the role of the element, not by a matching color. When several variables have the measured value, compare them in the alternative appearance too.
 - Give a distance the value that the design shows: `card-icon-spacing: 6px`. A negative value that corrects the `gap` of the parent means that the layout is wrong: when the distances between the parts differ, give each part its own margin.
-- Set the `z-index` of a popup with a variable in the theme of the popup part, `--crm-ui-kit-<component>-<part>-z-index`, `1000` by default: the consumer has to be able to raise it over a layer of the application.
+- Build a popup on `Popup`: on opening it rises to the layer of its trigger, so nobody has to know the `z-index` of the window around. A popup without `Popup` takes the layer from `getRaisedZIndex`, as `Select.List` does. Its own `z-index` is a variable in the theme of the popup part, `--crm-ui-kit-<component>-<part>-z-index`, `1000` by default. It is for a layer of the application that the trigger does not lie in.
+- Take the edges and the `z-index` of the overlay of a window from the variables of the page, through the keys of the theme: `'--crm-ui-kit-side-modal-dialog-z-index': 'var(--crm-ui-kit-modal-z-index, 1000)'`. The application sets `--crm-ui-kit-modal-inset-left`, `--crm-ui-kit-modal-inset-right` and `--crm-ui-kit-modal-z-index` once for all the windows.
 - Write values that the browsers in `.browserslistrc` support, such as `rgba(0, 0, 0, 0.1)` instead of `rgb(0 0 0 / 10%)`: neither the build nor Stylelint processes the values in a theme file.
 
 ## Names of variables

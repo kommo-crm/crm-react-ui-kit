@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { waitForSiblings } from '@kommo-crm/page-layers/Siblings';
+import { hasSiblings, waitForSiblings } from '@kommo-crm/page-layers/Siblings';
 import { useSiblingClose } from '@kommo-crm/page-layers/react';
 import { useIsTouchDevice, useIsAiming } from '@kommo-crm/react-hooks';
 
@@ -121,6 +121,21 @@ export const useContextMenu = (
   const onFocusOutsideCallbackRef = useRef(onFocusOutside);
   const onOpenCallbackRef = useRef(onOpen);
   const lastReportedOpenRef = useRef(isOpen);
+
+  const [previousIsOpen, setPreviousIsOpen] = useState(isOpen);
+
+  /**
+   * A menu that takes the place of an opened one appears without an animation.
+   * An effect would be too late: the menu closed in the same render is not among
+   * the opened ones by then.
+   */
+  if (isOpen !== previousIsOpen) {
+    setPreviousIsOpen(isOpen);
+
+    if (isOpen) {
+      setSkipAnimation(hasSiblings(triggerRef.current));
+    }
+  }
 
   /**
    * The ref is kept in sync on every render, so the callback called from
@@ -664,7 +679,15 @@ export const useContextMenu = (
    * Checks if focus restoration should be prevented.
    */
   const shouldPreventFocusRestore = () => {
-    return shouldPreventFocusRestoreRef.current;
+    /**
+     * The menu that has taken the place of this one holds the focus and would
+     * close without it.
+     */
+    const isFocusInMenu = Boolean(
+      document.activeElement?.closest('[role="menu"]')
+    );
+
+    return shouldPreventFocusRestoreRef.current || isFocusInMenu;
   };
 
   /**

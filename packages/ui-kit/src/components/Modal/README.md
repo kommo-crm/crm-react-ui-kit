@@ -5,18 +5,18 @@ A standard window: title, text, content and buttons. State, closing, focus and s
 ## Anatomy
 
 ```text
-Modal.Root                    state, no DOM node
-└── Modal.Dialog              window
-    ├── Modal.Header          row: the title and the buttons
-    │   ├── Modal.HeaderTitle     name of the window, h2
-    │   ├── Modal.HeaderActions   buttons, instead of the cross and the footer
-    │   └── Modal.CloseCrossButton  cross, closes the window
+Modal.Root                          state, no DOM node
+└── Modal.Dialog                    window
+    ├── Modal.Header                row: the title and the buttons
+    │   ├── Modal.Title             name of the window, h2
+    │   ├── Modal.HeaderActions     buttons, instead of the cross and the footer
+    │   └── Modal.CrossCloseButton  cross, closes the window
     ├── Modal.Subheading
-    ├── Modal.Description     text, also the description for a screen reader
-    ├── Modal.Content         anything
+    ├── Modal.Description           text, also the description for a screen reader
+    ├── Modal.Content               anything
     └── Modal.Footer
-        └── Modal.FooterActions   buttons, the main one first
-            └── Modal.Close       closes the window
+        └── Modal.FooterActions     buttons, the main one first
+            └── Modal.Close         closes the window
 ```
 
 Only `Root` and `Dialog` are required. A gap belongs to the part below it, so a missing part leaves no empty space.
@@ -31,23 +31,21 @@ import {
 } from '@kommo-crm/crm-react-ui-kit/Button';
 import {
   Modal,
-  ModalCloseCrossButtonTheme,
+  ModalCrossCloseButtonTheme,
   ModalContentTheme,
   ModalDialogMediumTheme,
   ModalFooterActionsTheme,
   ModalFooterTheme,
   ModalHeaderTheme,
-  ModalHeaderTitleTheme,
+  ModalTitleTheme,
 } from '@kommo-crm/crm-react-ui-kit/Modal';
 
 <Modal.Root isOpen={isOpen} onOpenChange={setIsOpen}>
   <Modal.Dialog theme={ModalDialogMediumTheme}>
     <Modal.Header theme={ModalHeaderTheme}>
-      <Modal.HeaderTitle theme={ModalHeaderTitleTheme}>
-        New task
-      </Modal.HeaderTitle>
-      <Modal.CloseCrossButton
-        theme={ModalCloseCrossButtonTheme}
+      <Modal.Title theme={ModalTitleTheme}>New task</Modal.Title>
+      <Modal.CrossCloseButton
+        theme={ModalCrossCloseButtonTheme}
         aria-label="Close"
       />
     </Modal.Header>
@@ -86,13 +84,13 @@ To change one part, give a theme of your own to this part only:
 
 ```tsx
 import {
-  ModalHeaderTitleTheme,
-  type ModalHeaderTitleThemeType,
+  ModalTitleTheme,
+  type ModalTitleThemeType,
 } from '@kommo-crm/crm-react-ui-kit/Modal';
 
-const LargeTitleTheme: ModalHeaderTitleThemeType = {
-  ...ModalHeaderTitleTheme,
-  '--crm-ui-kit-modal-header-title-font-size': '24px',
+const LargeTitleTheme: ModalTitleThemeType = {
+  ...ModalTitleTheme,
+  '--crm-ui-kit-modal-title-font-size': '24px',
 };
 ```
 
@@ -124,6 +122,6 @@ const RuleModalTheme: ModalDialogThemeType = {
 
 ## Why it works this way
 
-- **`Dialog` and `CloseCrossButton` have keys of `BaseModal`.** These parts are the parts of `BaseModal`, so they take its themes: `--crm-ui-kit-base-modal-dialog-width`. The theme of `Dialog` adds only the font of the text to them.
-- **The parts know about their neighbours.** `CloseCrossButton` and `HeaderActions` report themselves to `Root`: the title leaves room for the cross, and `Subheading` stands further from the buttons. The classes appear before the first paint.
-- **`CloseCrossButton` stands out of the row.** It is positioned in the corner of the window, so a long title doesn't move it.
+- **`Dialog` and `CrossCloseButton` have keys of `BaseModal`.** These parts are the parts of `BaseModal`, so they take its themes: `--crm-ui-kit-base-modal-dialog-width`. The theme of `Dialog` adds only the font of the text to them.
+- **The parts know about their neighbours.** `CrossCloseButton` and `HeaderActions` report themselves to `Root`: the title leaves room for the cross, and `Subheading` stands further from the buttons. The classes appear before the first paint.
+- **`CrossCloseButton` stands out of the row.** It is positioned in the corner of the window, so a long title doesn't move it.

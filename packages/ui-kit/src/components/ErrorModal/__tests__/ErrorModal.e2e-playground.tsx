@@ -1,7 +1,5 @@
 import React from 'react';
 
-import { Button, ButtonNeutralTheme } from '@ui-kit/components/Button';
-
 import {
   ComponentPlayground,
   ComponentPlaygroundProps,
@@ -9,18 +7,11 @@ import {
 import { LONG_TEXT, LONG_WORD } from '@ui-kit/tests/e2e/constants';
 import { ModalStage } from '@ui-kit/tests/e2e/ModalStage';
 
-import {
-  ErrorModal,
-  ErrorModalCloseCrossButtonTheme,
-  ErrorModalDialogTheme,
-  ErrorModalFooterActionsTheme,
-  ErrorModalFooterTheme,
-  ErrorModalHeaderTheme,
-  ErrorModalHeaderTitleTheme,
-} from '..';
+import { ErrorModal } from '..';
 
 export interface ErrorModalTestProps {
   title?: 'short' | 'several lines' | 'long word';
+  hasDescription?: boolean;
   hasFooter?: boolean;
   stageWidth?: number;
 }
@@ -39,29 +30,16 @@ export const ErrorModalPlaygroundItem = ({
     appearance={appearance}
     props={props}
   >
-    {({ title = 'short', hasFooter = true }) => (
+    {({ title = 'short', hasDescription = false, hasFooter = true }) => (
       <ModalStage>
-        <ErrorModal.Root isOpen onOpenChange={() => undefined}>
-          <ErrorModal.Dialog theme={ErrorModalDialogTheme}>
-            <ErrorModal.Header theme={ErrorModalHeaderTheme}>
-              <ErrorModal.HeaderTitle theme={ErrorModalHeaderTitleTheme}>
-                {TITLES[title]}
-              </ErrorModal.HeaderTitle>
-              <ErrorModal.CloseCrossButton
-                theme={ErrorModalCloseCrossButtonTheme}
-                aria-label="Close"
-              />
-            </ErrorModal.Header>
-
-            {hasFooter && (
-              <ErrorModal.Footer theme={ErrorModalFooterTheme}>
-                <ErrorModal.FooterActions theme={ErrorModalFooterActionsTheme}>
-                  <Button theme={ButtonNeutralTheme}>Try again</Button>
-                </ErrorModal.FooterActions>
-              </ErrorModal.Footer>
-            )}
-          </ErrorModal.Dialog>
-        </ErrorModal.Root>
+        <ErrorModal
+          isOpen
+          onOpenChange={() => undefined}
+          title={TITLES[title]}
+          description={hasDescription ? LONG_TEXT : undefined}
+          closeLabel="Close"
+          actionText={hasFooter ? 'Try again' : undefined}
+        />
       </ModalStage>
     )}
   </ComponentPlayground>

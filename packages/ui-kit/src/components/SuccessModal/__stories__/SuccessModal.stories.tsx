@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { action } from '@storybook/addon-actions';
 import { useArgs } from '@storybook/preview-api';
@@ -7,6 +7,7 @@ import { CanvasCentered } from '@storybook-utils/constants';
 
 import { i18n } from '@i18n';
 
+import { showModal } from '@ui-kit/components/BaseModal';
 import {
   Button,
   ButtonNeutralTheme,
@@ -15,19 +16,45 @@ import {
 
 import {
   SuccessModal,
-  SuccessModalCloseCrossButtonTheme,
+  SuccessModalCrossCloseButtonTheme,
   SuccessModalContentTheme,
   SuccessModalDescriptionTheme,
   SuccessModalDialogTheme,
   SuccessModalFooterActionsTheme,
   SuccessModalFooterTheme,
   SuccessModalHeaderTheme,
-  SuccessModalHeaderTitleTheme,
-  type SuccessModalRootProps,
-  showSuccessModal,
+  SuccessModalTitleTheme,
+  type SuccessModalProps,
 } from '..';
 
 const USAGE = `
+import { useState } from 'react';
+import { Button, ButtonPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Button';
+import { SuccessModal } from '@kommo-crm/crm-react-ui-kit/SuccessModal';
+
+function App() {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <>
+      <Button theme={ButtonPrimaryTheme} onClick={() => setIsOpen(true)}>
+        ${i18n.t('Open window')}
+      </Button>
+
+      <SuccessModal
+        isOpen={isOpen}
+        onOpenChange={setIsOpen}
+        title="${i18n.t('Successfully submitted')}"
+        description="${i18n.t('The bot will start in a minute.')}"
+        closeLabel="${i18n.t('Close')}"
+        actionText="${i18n.t('Go to Salesbot')}"
+      />
+    </>
+  );
+}
+`;
+
+const PARTS_USAGE = `
 import { useState } from 'react';
 import {
   Button,
@@ -36,14 +63,14 @@ import {
 } from '@kommo-crm/crm-react-ui-kit/Button';
 import {
   SuccessModal,
-  SuccessModalCloseCrossButtonTheme,
+  SuccessModalCrossCloseButtonTheme,
   SuccessModalContentTheme,
   SuccessModalDescriptionTheme,
   SuccessModalDialogTheme,
   SuccessModalFooterActionsTheme,
   SuccessModalFooterTheme,
   SuccessModalHeaderTheme,
-  SuccessModalHeaderTitleTheme,
+  SuccessModalTitleTheme,
 } from '@kommo-crm/crm-react-ui-kit/SuccessModal';
 
 function App() {
@@ -58,18 +85,18 @@ function App() {
       <SuccessModal.Root isOpen={isOpen} onOpenChange={setIsOpen}>
         <SuccessModal.Dialog theme={SuccessModalDialogTheme}>
           <SuccessModal.Header theme={SuccessModalHeaderTheme}>
-            <SuccessModal.CloseCrossButton
-              theme={SuccessModalCloseCrossButtonTheme}
+            <SuccessModal.CrossCloseButton
+              theme={SuccessModalCrossCloseButtonTheme}
               aria-label="${i18n.t('Close')}"
             />
           </SuccessModal.Header>
 
           <SuccessModal.Content theme={SuccessModalContentTheme}>
-            <SuccessModal.HeaderTitle theme={SuccessModalHeaderTitleTheme}>
+            <SuccessModal.Title theme={SuccessModalTitleTheme}>
               ${i18n.t('Successfully submitted')}
-            </SuccessModal.HeaderTitle>
+            </SuccessModal.Title>
             <SuccessModal.Description theme={SuccessModalDescriptionTheme}>
-              ${i18n.t('Successfully submitted text')}
+              ${i18n.t('The bot will start in a minute.')}
             </SuccessModal.Description>
           </SuccessModal.Content>
 
@@ -86,41 +113,43 @@ function App() {
 `;
 
 const METHOD_USAGE = `
+import { showModal } from '@kommo-crm/crm-react-ui-kit/BaseModal';
 import { Button, ButtonPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Button';
-import { showSuccessModal } from '@kommo-crm/crm-react-ui-kit/SuccessModal';
+import { SuccessModal } from '@kommo-crm/crm-react-ui-kit/SuccessModal';
 
 function App() {
   const handleClick = () => {
-    showSuccessModal({
+    showModal(SuccessModal, {
       title: '${i18n.t('Successfully submitted')}',
-      description: '${i18n.t('Successfully submitted text')}',
+      description: '${i18n.t('The bot will start in a minute.')}',
       closeLabel: '${i18n.t('Close')}',
+      actionText: '${i18n.t('Go to Salesbot')}',
     });
   };
 
   return (
     <Button theme={ButtonPrimaryTheme} onClick={handleClick}>
-      showSuccessModal
+      showModal
     </Button>
   );
 }
 `;
 
-const DIALOG = (
+const PARTS = (
   <SuccessModal.Dialog theme={SuccessModalDialogTheme}>
     <SuccessModal.Header theme={SuccessModalHeaderTheme}>
-      <SuccessModal.CloseCrossButton
-        theme={SuccessModalCloseCrossButtonTheme}
+      <SuccessModal.CrossCloseButton
+        theme={SuccessModalCrossCloseButtonTheme}
         aria-label={i18n.t('Close')}
       />
     </SuccessModal.Header>
 
     <SuccessModal.Content theme={SuccessModalContentTheme}>
-      <SuccessModal.HeaderTitle theme={SuccessModalHeaderTitleTheme}>
+      <SuccessModal.Title theme={SuccessModalTitleTheme}>
         {i18n.t('Successfully submitted')}
-      </SuccessModal.HeaderTitle>
+      </SuccessModal.Title>
       <SuccessModal.Description theme={SuccessModalDescriptionTheme}>
-        {i18n.t('Successfully submitted text')}
+        {i18n.t('The bot will start in a minute.')}
       </SuccessModal.Description>
     </SuccessModal.Content>
 
@@ -132,10 +161,10 @@ const DIALOG = (
   </SuccessModal.Dialog>
 );
 
-const renderSuccessModal = (props: SuccessModalRootProps) => {
+const renderSuccessModal = (props: SuccessModalProps) => {
   const [, setArgs] = useArgs();
 
-  const handleOpenChange: SuccessModalRootProps['onOpenChange'] = (
+  const handleOpenChange: SuccessModalProps['onOpenChange'] = (
     isOpen,
     details
   ) => {
@@ -152,7 +181,7 @@ const renderSuccessModal = (props: SuccessModalRootProps) => {
         {i18n.t('Open window')}
       </Button>
 
-      <SuccessModal.Root {...props} onOpenChange={handleOpenChange} />
+      <SuccessModal {...props} onOpenChange={handleOpenChange} />
     </>
   );
 };
@@ -165,18 +194,24 @@ const meta = {
       source: { code: USAGE, language: 'jsx' },
     },
   },
-  component: SuccessModal.Root,
+  component: SuccessModal,
   argTypes: {
     isOpen: { control: 'boolean' },
-    children: { table: { disable: true } },
+    title: { control: 'text' },
+    description: { control: 'text' },
+    dialogTheme: { control: false },
   },
   args: {
     isOpen: false,
     onOpenChange: action('onOpenChange'),
-    children: DIALOG,
+    title: i18n.t('Successfully submitted'),
+    description: i18n.t('The bot will start in a minute.'),
+    closeLabel: i18n.t('Close'),
+    actionText: i18n.t('Go to Salesbot'),
+    onAction: action('onAction'),
   },
   render: renderSuccessModal,
-} satisfies Meta<typeof SuccessModal.Root>;
+} satisfies Meta<typeof SuccessModal>;
 
 export default meta;
 
@@ -184,8 +219,37 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+const WindowOfParts = () => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const handleOpenChange = (nextIsOpen: boolean) => setIsOpen(nextIsOpen);
+
+  return (
+    <>
+      <Button theme={ButtonPrimaryTheme} onClick={() => setIsOpen(true)}>
+        {i18n.t('Open window')}
+      </Button>
+
+      <SuccessModal.Root isOpen={isOpen} onOpenChange={handleOpenChange}>
+        {PARTS}
+      </SuccessModal.Root>
+    </>
+  );
+};
+
+export const Parts: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      source: { code: PARTS_USAGE, language: 'jsx' },
+    },
+  },
+  render: () => <WindowOfParts />,
+};
+
 export const Method: Story = {
   parameters: {
+    controls: { disable: true },
     docs: {
       source: { code: METHOD_USAGE, language: 'jsx' },
     },
@@ -194,14 +258,15 @@ export const Method: Story = {
     <Button
       theme={ButtonPrimaryTheme}
       onClick={() => {
-        void showSuccessModal({
+        showModal(SuccessModal, {
           title: i18n.t('Successfully submitted'),
-          description: i18n.t('Successfully submitted text'),
+          description: i18n.t('The bot will start in a minute.'),
           closeLabel: i18n.t('Close'),
+          actionText: i18n.t('Go to Salesbot'),
         });
       }}
     >
-      showSuccessModal
+      showModal
     </Button>
   ),
 };

@@ -689,6 +689,30 @@ describe('CheckboxesDropdown', () => {
       expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
     });
 
+    it('should raise a panel in a container to the layer of the window with the button', () => {
+      render(
+        <div style={{ position: 'fixed', zIndex: 5000 }}>
+          <CheckboxesDropdown isOpen>
+            <CheckboxesDropdown.Button theme={CheckboxesDropdownButtonTheme}>
+              <CheckboxesDropdown.Value
+                theme={CheckboxesDropdownValueTheme}
+                aria-label="Cities"
+                labels={VALUE_LABELS}
+              />
+            </CheckboxesDropdown.Button>
+            <CheckboxesDropdown.List
+              theme={CheckboxesDropdownListTheme}
+              container={document.body}
+            >
+              Panel
+            </CheckboxesDropdown.List>
+          </CheckboxesDropdown>
+        </div>
+      );
+
+      expect(screen.getByText('Panel')).toHaveStyle({ zIndex: 5000 });
+    });
+
     it('should show a spinner in place of the arrow while loading', () => {
       const { container, rerender } = render(<Dropdown />);
 

@@ -1,15 +1,17 @@
 import React, { cloneElement, type ReactElement, type ReactNode } from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, renderHook, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
+import { createAnimation } from '@ui-kit/tests/unit/createAnimation';
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 import '@ui-kit/tests/unit/resizeObserver';
 
 import {
   BaseModal,
-  BaseModalCloseCrossButtonTheme,
+  BaseModalCrossCloseButtonTheme,
   BaseModalDialogTheme,
+  useModalCenter,
 } from '..';
 
 interface RootWrapperProps {
@@ -41,6 +43,15 @@ const getOverlay = () => {
   return document.querySelector('[data-crm-ui-kit-modal-overlay]');
 };
 
+/**
+ * Keeps the closed window mounted until the end of the test.
+ */
+const playAnimation = () => {
+  Object.assign(getOverlay() as Element, {
+    getAnimations: () => [createAnimation()],
+  });
+};
+
 describe('BaseModal', () => {
   itFollowsComponentContract({
     component: BaseModal.Dialog,
@@ -64,9 +75,9 @@ describe('BaseModal', () => {
   });
 
   itFollowsComponentContract({
-    component: BaseModal.CloseCrossButton,
-    displayName: 'BaseModal.CloseCrossButton',
-    props: { 'theme': BaseModalCloseCrossButtonTheme, 'aria-label': 'Close' },
+    component: BaseModal.CrossCloseButton,
+    displayName: 'BaseModal.CrossCloseButton',
+    props: { 'theme': BaseModalCrossCloseButtonTheme, 'aria-label': 'Close' },
     wrapper: RootWrapper,
   });
 
@@ -97,8 +108,8 @@ describe('BaseModal', () => {
     render(
       <BaseModal.Root isOpen onOpenChange={onOpenChange}>
         <BaseModal.Dialog theme={BaseModalDialogTheme} aria-label="Window">
-          <BaseModal.CloseCrossButton
-            theme={BaseModalCloseCrossButtonTheme}
+          <BaseModal.CrossCloseButton
+            theme={BaseModalCrossCloseButtonTheme}
             aria-label="Close"
           />
         </BaseModal.Dialog>
@@ -123,6 +134,36 @@ describe('BaseModal', () => {
     expect(overlay).toContainElement(screen.getByRole('dialog'));
   });
 
+  /**
+   * Consumers render the window in jsdom, where the styles are not loaded. An
+   * invalid padding would be reported to the console, which fails the test.
+   */
+  it('should keep its top edge without the styles', () => {
+    render(
+      <RootWrapper>
+        <BaseModal.Dialog
+          theme={BaseModalDialogTheme}
+          aria-label="Window"
+          isAutoCentered={false}
+        />
+      </RootWrapper>
+    );
+
+    expect(screen.getByRole('dialog').parentElement).toHaveStyle({
+      paddingTop: '0px',
+    });
+  });
+
+  it('should explain that useModalCenter is used outside of the window', () => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation();
+
+    expect(() => renderHook(useModalCenter)).toThrow(
+      '`useModalCenter` must be used within `BaseModal.Dialog`'
+    );
+
+    consoleError.mockRestore();
+  });
+
   it('should explain that a part is used outside of the root', () => {
     const consoleError = jest.spyOn(console, 'error').mockImplementation();
 
@@ -140,6 +181,7 @@ describe('BaseModal', () => {
           theme={BaseModalDialogTheme}
           aria-label="Template"
           className="window"
+          style={{ height: 300 }}
           isLoading={isLoading}
         >
           <BaseModal.Title>Welcome</BaseModal.Title>
@@ -156,6 +198,7 @@ describe('BaseModal', () => {
 
       expect(dialog).toHaveAttribute('aria-busy', 'true');
       expect(dialog).not.toHaveClass('window');
+      expect(dialog).not.toHaveStyle({ height: '300px' });
       expect(dialog).toHaveFocus();
       expect(screen.queryByLabelText('Name')).not.toBeInTheDocument();
     });
@@ -170,19 +213,27 @@ describe('BaseModal', () => {
 
       expect(dialog).toBe(loader);
       expect(dialog).toHaveClass('window');
+      expect(dialog).toHaveStyle({ height: '300px' });
       expect(dialog).not.toHaveAttribute('aria-busy');
       expect(screen.getByLabelText('Name')).toHaveFocus();
+    });
+
+    it('should hide the spinner without waiting for the overlay to fade out', () => {
+      const { rerender } = render(renderDialog(true));
+
+      expect(getOverlay()?.querySelector('.spinner')).toBeInTheDocument();
+
+      playAnimation();
+      rerender(renderDialog(true, false));
+
+      expect(getOverlay()).toHaveAttribute('data-state', 'closed');
+      expect(getOverlay()?.querySelector('.spinner')).not.toBeInTheDocument();
     });
 
     it('should not mount the content that is ready after the closing', () => {
       const { rerender } = render(renderDialog(true));
 
-      /**
-       * jsdom has no animations. This one plays until the end of the test.
-       */
-      Object.assign(getOverlay() as Element, {
-        getAnimations: () => [{ finished: new Promise(() => undefined) }],
-      });
+      playAnimation();
       rerender(renderDialog(true, false));
       rerender(renderDialog(false, false));
 

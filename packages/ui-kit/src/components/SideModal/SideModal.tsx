@@ -7,22 +7,22 @@ import { createPartAlias } from '@ui-kit/lib/react';
 import { type SideModalRootProps } from './SideModal.props';
 import { DISPLAY_NAME, SideModalProvider } from './SideModal.context';
 
-import { CloseCrossButton } from './components/CloseCrossButton';
 import { Content } from './components/Content';
+import { CrossCloseButton } from './components/CrossCloseButton';
 import { Dialog } from './components/Dialog';
 import { Footer } from './components/Footer';
 import { FooterActions } from './components/FooterActions';
 import { Header } from './components/Header';
 import { HeaderActions } from './components/HeaderActions';
-import { HeaderTitle } from './components/HeaderTitle';
+import { Title } from './components/Title';
 
 const Root = (props: SideModalRootProps) => {
-  const [hasCloseCrossButton, setHasCloseCrossButton] = useState<boolean>();
+  const [hasCrossCloseButton, setHasCrossCloseButton] = useState<boolean>();
 
   return (
     <SideModalProvider
-      hasCloseCrossButton={hasCloseCrossButton}
-      setHasCloseCrossButton={setHasCloseCrossButton}
+      hasCrossCloseButton={hasCrossCloseButton}
+      setHasCrossCloseButton={setHasCrossCloseButton}
     >
       <CoreModal.Root {...props} />
     </SideModalProvider>
@@ -34,9 +34,9 @@ Root.displayName = `${DISPLAY_NAME}.Root`;
 export const SideModal = {
   Root,
   Dialog,
-  CloseCrossButton,
+  CrossCloseButton,
   Header,
-  HeaderTitle,
+  Title,
   HeaderActions,
   Content,
   Footer,

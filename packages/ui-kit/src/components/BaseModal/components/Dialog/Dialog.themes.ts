@@ -14,6 +14,7 @@ type BaseModalDialogThemeKey =
   | '--crm-ui-kit-base-modal-dialog-overlay-closed-background-color'
   | '--crm-ui-kit-base-modal-dialog-overlay-animation-duration'
   | '--crm-ui-kit-base-modal-dialog-overlay-animation-timing-function'
+  | '--crm-ui-kit-base-modal-dialog-overlay-animation-fill-mode'
   | '--crm-ui-kit-base-modal-dialog-overlay-closed-animation-fill-mode'
   | '--crm-ui-kit-base-modal-dialog-scroll-area-flex'
   | '--crm-ui-kit-base-modal-dialog-scroll-area-min-width'
@@ -37,8 +38,6 @@ type BaseModalDialogThemeKey =
   | '--crm-ui-kit-base-modal-dialog-color'
   | '--crm-ui-kit-base-modal-dialog-outline'
   | '--crm-ui-kit-base-modal-dialog-overflow-wrap'
-  | '--crm-ui-kit-base-modal-dialog-loader-margin'
-  | '--crm-ui-kit-base-modal-dialog-loader-outline'
   | '--crm-ui-kit-base-modal-dialog-scrollbar-size'
   | '--crm-ui-kit-base-modal-dialog-scrollbar-offset'
   | '--crm-ui-kit-base-modal-dialog-scrollbar-track-background'
@@ -56,12 +55,15 @@ export type BaseModalDialogThemeType = {
 };
 
 export const BaseModalDialogTheme: BaseModalDialogThemeType = {
-  '--crm-ui-kit-base-modal-dialog-z-index': '1000',
+  '--crm-ui-kit-base-modal-dialog-z-index':
+    'var(--crm-ui-kit-modal-z-index, 1000)',
   '--crm-ui-kit-base-modal-dialog-overlay-position': 'fixed',
   '--crm-ui-kit-base-modal-dialog-overlay-top': '0',
-  '--crm-ui-kit-base-modal-dialog-overlay-right': '0',
+  '--crm-ui-kit-base-modal-dialog-overlay-right':
+    'var(--crm-ui-kit-modal-inset-right, 0px)',
   '--crm-ui-kit-base-modal-dialog-overlay-bottom': '0',
-  '--crm-ui-kit-base-modal-dialog-overlay-left': '0px',
+  '--crm-ui-kit-base-modal-dialog-overlay-left':
+    'var(--crm-ui-kit-modal-inset-left, 0px)',
   '--crm-ui-kit-base-modal-dialog-overlay-display': 'flex',
   '--crm-ui-kit-base-modal-dialog-overlay-align-items': 'center',
   '--crm-ui-kit-base-modal-dialog-overlay-background':
@@ -70,6 +72,7 @@ export const BaseModalDialogTheme: BaseModalDialogThemeType = {
     'transparent',
   '--crm-ui-kit-base-modal-dialog-overlay-animation-duration': '200ms',
   '--crm-ui-kit-base-modal-dialog-overlay-animation-timing-function': 'ease',
+  '--crm-ui-kit-base-modal-dialog-overlay-animation-fill-mode': 'backwards',
   '--crm-ui-kit-base-modal-dialog-overlay-closed-animation-fill-mode':
     'forwards',
   '--crm-ui-kit-base-modal-dialog-scroll-area-flex': '1',
@@ -99,8 +102,6 @@ export const BaseModalDialogTheme: BaseModalDialogThemeType = {
     'var(--crm-ui-kit-palette-text-primary)',
   '--crm-ui-kit-base-modal-dialog-outline': 'none',
   '--crm-ui-kit-base-modal-dialog-overflow-wrap': 'break-word',
-  '--crm-ui-kit-base-modal-dialog-loader-margin': 'auto',
-  '--crm-ui-kit-base-modal-dialog-loader-outline': 'none',
   '--crm-ui-kit-base-modal-dialog-scrollbar-size':
     ScrollAreaSurfaceTheme['--crm-ui-kit-scroll-area-scrollbar-size'],
   /**

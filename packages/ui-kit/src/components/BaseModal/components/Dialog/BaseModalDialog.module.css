@@ -27,7 +27,8 @@
   background: var(--crm-ui-kit-base-modal-dialog-overlay-background);
   animation: base-modal-overlay-show
     var(--crm-ui-kit-base-modal-dialog-overlay-animation-duration)
-    var(--crm-ui-kit-base-modal-dialog-overlay-animation-timing-function);
+    var(--crm-ui-kit-base-modal-dialog-overlay-animation-timing-function)
+    var(--crm-ui-kit-base-modal-dialog-overlay-animation-fill-mode);
 }
 
 .overlay[data-state='closed'] {
@@ -55,4 +56,27 @@
 .content {
   display: var(--crm-ui-kit-base-modal-dialog-scroll-area-content-display);
   padding: var(--crm-ui-kit-base-modal-dialog-scroll-area-content-padding);
+}
+
+.dialog {
+  position: var(--crm-ui-kit-base-modal-dialog-position);
+  box-sizing: var(--crm-ui-kit-base-modal-dialog-box-sizing);
+  width: var(--crm-ui-kit-base-modal-dialog-width);
+  min-width: var(--crm-ui-kit-base-modal-dialog-min-width);
+  max-width: var(--crm-ui-kit-base-modal-dialog-max-width);
+  margin: var(--crm-ui-kit-base-modal-dialog-margin);
+  padding: var(--crm-ui-kit-base-modal-dialog-padding);
+  color: var(--crm-ui-kit-base-modal-dialog-color);
+  background: var(--crm-ui-kit-base-modal-dialog-background);
+  border-color: var(--crm-ui-kit-base-modal-dialog-border-color);
+  border-style: var(--crm-ui-kit-base-modal-dialog-border-style);
+  border-width: var(--crm-ui-kit-base-modal-dialog-border-width);
+  border-radius: var(--crm-ui-kit-base-modal-dialog-border-radius);
+  box-shadow: var(--crm-ui-kit-base-modal-dialog-box-shadow);
+  outline: var(--crm-ui-kit-base-modal-dialog-outline);
+  overflow-wrap: var(--crm-ui-kit-base-modal-dialog-overflow-wrap);
+}
+
+.loader {
+  outline: var(--crm-ui-kit-base-modal-dialog-outline);
 }

@@ -5,6 +5,7 @@ import {
   SideModalContentTheme,
   SideModalDialogTheme,
 } from '@ui-kit/components/SideModal';
+import { Spinner, SpinnerPrimaryTheme } from '@ui-kit/components/Spinner';
 
 import '@ui-kit/stylesheets/theme.css';
 
@@ -16,6 +17,10 @@ declare global {
      * Delivers the code of the lazy window.
      */
     finishLoading: () => void;
+    /**
+     * Opens one more window above the others.
+     */
+    openCover: () => void;
   }
 }
 
@@ -30,6 +35,24 @@ const CenteredWindow = ({ isOpen, onOpenChange }: WindowProps) => (
       {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
       <input aria-label="Field" autoFocus />
     </BaseModal.Dialog>
+  </BaseModal.Root>
+);
+
+const SpinnerWindow = ({ isOpen, onOpenChange }: WindowProps) => (
+  <BaseModal.Root isOpen={isOpen} onOpenChange={onOpenChange}>
+    <BaseModal.Dialog theme={BaseModalDialogTheme} aria-label="Window">
+      <Spinner theme={SpinnerPrimaryTheme} />
+    </BaseModal.Dialog>
+  </BaseModal.Root>
+);
+
+const LoadingWindow = ({ isOpen, onOpenChange }: WindowProps) => (
+  <BaseModal.Root isOpen={isOpen} onOpenChange={onOpenChange}>
+    <BaseModal.Dialog
+      theme={BaseModalDialogTheme}
+      aria-label="Window"
+      isLoading
+    />
   </BaseModal.Root>
 );
 
@@ -55,6 +78,26 @@ const createLazyWindow = (component: typeof CenteredWindow) => {
 const LAZY_WINDOWS = {
   center: createLazyWindow(CenteredWindow),
   side: createLazyWindow(SideWindow),
+  loading: createLazyWindow(LoadingWindow),
+  spinner: createLazyWindow(SpinnerWindow),
+};
+
+/**
+ * Has a state of its own: the page doesn't render the loader again when the
+ * window above it opens.
+ */
+const Cover = () => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  window.openCover = () => setIsOpen(true);
+
+  const handleOpenChange = (nextIsOpen: boolean) => setIsOpen(nextIsOpen);
+
+  return (
+    <BaseModal.Root isOpen={isOpen} onOpenChange={handleOpenChange}>
+      <BaseModal.Dialog theme={BaseModalDialogTheme} aria-label="Cover" />
+    </BaseModal.Root>
+  );
 };
 
 export const SuspensePlayground = (props: {
@@ -78,6 +121,8 @@ export const SuspensePlayground = (props: {
       >
         <LazyWindow isOpen={isOpen} onOpenChange={handleOpenChange} />
       </BaseModal.Suspense>
+
+      <Cover />
     </>
   );
 };

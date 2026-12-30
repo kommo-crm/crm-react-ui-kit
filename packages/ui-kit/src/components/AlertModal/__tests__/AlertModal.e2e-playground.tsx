@@ -1,7 +1,5 @@
 import React from 'react';
 
-import { Button, ButtonPrimaryTheme } from '@ui-kit/components/Button';
-
 import {
   ComponentPlayground,
   ComponentPlaygroundProps,
@@ -9,16 +7,7 @@ import {
 import { LONG_TEXT, LONG_WORD } from '@ui-kit/tests/e2e/constants';
 import { ModalStage } from '@ui-kit/tests/e2e/ModalStage';
 
-import {
-  AlertModal,
-  AlertModalCloseCrossButtonTheme,
-  AlertModalDescriptionTheme,
-  AlertModalDialogTheme,
-  AlertModalFooterActionsTheme,
-  AlertModalFooterTheme,
-  AlertModalHeaderTheme,
-  AlertModalHeaderTitleTheme,
-} from '..';
+import { AlertModal } from '..';
 
 export interface AlertModalTestProps {
   text?: 'short' | 'several lines' | 'long word';
@@ -44,31 +33,14 @@ export const AlertModalPlaygroundItem = ({
   >
     {({ text = 'short' }) => (
       <ModalStage>
-        <AlertModal.Root isOpen onOpenChange={() => undefined}>
-          <AlertModal.Dialog theme={AlertModalDialogTheme}>
-            <AlertModal.Header theme={AlertModalHeaderTheme}>
-              <AlertModal.HeaderTitle theme={AlertModalHeaderTitleTheme}>
-                {TEXTS[text].title}
-              </AlertModal.HeaderTitle>
-              <AlertModal.CloseCrossButton
-                theme={AlertModalCloseCrossButtonTheme}
-                aria-label="Close"
-              />
-            </AlertModal.Header>
-
-            <AlertModal.Description theme={AlertModalDescriptionTheme}>
-              {TEXTS[text].description}
-            </AlertModal.Description>
-
-            <AlertModal.Footer theme={AlertModalFooterTheme}>
-              <AlertModal.FooterActions theme={AlertModalFooterActionsTheme}>
-                <AlertModal.Close asChild>
-                  <Button theme={ButtonPrimaryTheme}>Got it</Button>
-                </AlertModal.Close>
-              </AlertModal.FooterActions>
-            </AlertModal.Footer>
-          </AlertModal.Dialog>
-        </AlertModal.Root>
+        <AlertModal
+          isOpen
+          onOpenChange={() => undefined}
+          title={TEXTS[text].title}
+          description={TEXTS[text].description}
+          acceptText="Got it"
+          closeLabel="Close"
+        />
       </ModalStage>
     )}
   </ComponentPlayground>

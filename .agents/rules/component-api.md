@@ -59,6 +59,7 @@ paths:
 ## Structure and accessibility
 
 - Share state between the parts of a compound component through `createComponentContext`, and set `displayName` to `Root.Part`.
+- Name a part by its role, as Radix does: `Modal.Title`, `Modal.Close`, `Select.Item`. Put the name of the parent part in front only when the role alone does not tell whose part it is: buttons stand in the header and in the footer of a window, so they are `Modal.HeaderActions` and `Modal.FooterActions`. Released names stay.
 - When a part renders several nodes, say in the JSDoc of its props which one receives `className`, `ref` and the rest props. A form control puts `className` on its wrapper and the rest on the input.
 - Keep an overlay (menu, popup, modal, tooltip) working inside another overlay: an outside click and Escape close the topmost one only, and focus returns to its trigger.
 - Use native interactive elements, or give an element the role, name and keyboard behaviour of the matching WAI-ARIA pattern.

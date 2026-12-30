@@ -14,23 +14,23 @@ import {
 } from '@ui-kit/components/Button';
 import {
   Modal,
-  ModalCloseCrossButtonTheme,
+  ModalCrossCloseButtonTheme,
   ModalDescriptionTheme,
   ModalDialogSmallTheme,
   ModalHeaderTheme,
-  ModalHeaderTitleTheme,
+  ModalTitleTheme,
 } from '@ui-kit/components/Modal';
 import { Text, TextPrimaryTheme } from '@ui-kit/components/Text';
 
 import {
   SideModal,
-  SideModalCloseCrossButtonTheme,
+  SideModalCrossCloseButtonTheme,
   SideModalContentTheme,
   SideModalDialogTheme,
   SideModalFooterActionsTheme,
   SideModalFooterTheme,
   SideModalHeaderTheme,
-  SideModalHeaderTitleTheme,
+  SideModalTitleTheme,
   type SideModalRootProps,
 } from '..';
 
@@ -44,13 +44,13 @@ import {
 import { Text, TextPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Text';
 import {
   SideModal,
-  SideModalCloseCrossButtonTheme,
+  SideModalCrossCloseButtonTheme,
   SideModalContentTheme,
   SideModalDialogTheme,
   SideModalFooterActionsTheme,
   SideModalFooterTheme,
   SideModalHeaderTheme,
-  SideModalHeaderTitleTheme,
+  SideModalTitleTheme,
 } from '@kommo-crm/crm-react-ui-kit/SideModal';
 
 function App() {
@@ -64,20 +64,20 @@ function App() {
 
       <SideModal.Root isOpen={isOpen} onOpenChange={setIsOpen}>
         <SideModal.Dialog theme={SideModalDialogTheme}>
-          <SideModal.CloseCrossButton
-            theme={SideModalCloseCrossButtonTheme}
+          <SideModal.CrossCloseButton
+            theme={SideModalCrossCloseButtonTheme}
             aria-label="${i18n.t('Close')}"
           />
 
           <SideModal.Header theme={SideModalHeaderTheme}>
-            <SideModal.HeaderTitle theme={SideModalHeaderTitleTheme}>
+            <SideModal.Title theme={SideModalTitleTheme}>
               ${i18n.t('Scheduling')}
-            </SideModal.HeaderTitle>
+            </SideModal.Title>
           </SideModal.Header>
 
           <SideModal.Content theme={SideModalContentTheme}>
             <Text theme={TextPrimaryTheme} size="l">
-              ${i18n.t('Scheduling text')}
+              ${i18n.t('Clients choose a free time on the booking page, and the meeting appears in the calendar.')}
             </Text>
           </SideModal.Content>
 
@@ -98,20 +98,22 @@ function App() {
 
 const DIALOG = (
   <SideModal.Dialog theme={SideModalDialogTheme}>
-    <SideModal.CloseCrossButton
-      theme={SideModalCloseCrossButtonTheme}
+    <SideModal.CrossCloseButton
+      theme={SideModalCrossCloseButtonTheme}
       aria-label={i18n.t('Close')}
     />
 
     <SideModal.Header theme={SideModalHeaderTheme}>
-      <SideModal.HeaderTitle theme={SideModalHeaderTitleTheme}>
+      <SideModal.Title theme={SideModalTitleTheme}>
         {i18n.t('Scheduling')}
-      </SideModal.HeaderTitle>
+      </SideModal.Title>
     </SideModal.Header>
 
     <SideModal.Content theme={SideModalContentTheme}>
       <Text theme={TextPrimaryTheme} size="l">
-        {i18n.t('Scheduling text')}
+        {i18n.t(
+          'Clients choose a free time on the booking page, and the meeting appears in the calendar.'
+        )}
       </Text>
     </SideModal.Content>
 
@@ -187,8 +189,8 @@ export const LongContent: Story = {
         theme={SideModalDialogTheme}
         aria-label={i18n.t('Long text')}
       >
-        <SideModal.CloseCrossButton
-          theme={SideModalCloseCrossButtonTheme}
+        <SideModal.CrossCloseButton
+          theme={SideModalCrossCloseButtonTheme}
           aria-label={i18n.t('Close')}
         />
 
@@ -200,11 +202,25 @@ export const LongContent: Story = {
               size="l"
               style={{ display: 'block' }}
             >
-              {i18n.t('Scheduling text')}
+              {i18n.t(
+                'Clients choose a free time on the booking page, and the meeting appears in the calendar.'
+              )}
             </Text>
           ))}
         </SideModal.Content>
       </SideModal.Dialog>
+    ),
+  },
+};
+
+export const Loading: Story = {
+  args: {
+    children: (
+      <SideModal.Dialog
+        theme={SideModalDialogTheme}
+        aria-label={i18n.t('Scheduling')}
+        isLoading
+      />
     ),
   },
 };
@@ -223,17 +239,17 @@ const NestedWindow = () => {
       <Modal.Root isOpen={isOpen} onOpenChange={handleOpenChange}>
         <Modal.Dialog theme={ModalDialogSmallTheme}>
           <Modal.Header theme={ModalHeaderTheme}>
-            <Modal.HeaderTitle theme={ModalHeaderTitleTheme}>
+            <Modal.Title theme={ModalTitleTheme}>
               {i18n.t('New task')}
-            </Modal.HeaderTitle>
-            <Modal.CloseCrossButton
-              theme={ModalCloseCrossButtonTheme}
+            </Modal.Title>
+            <Modal.CrossCloseButton
+              theme={ModalCrossCloseButtonTheme}
               aria-label={i18n.t('Close')}
             />
           </Modal.Header>
 
           <Modal.Description theme={ModalDescriptionTheme}>
-            {i18n.t('Modal description')}
+            {i18n.t('The assignee will get a notification.')}
           </Modal.Description>
         </Modal.Dialog>
       </Modal.Root>
@@ -248,8 +264,8 @@ export const NestedModal: Story = {
         theme={SideModalDialogTheme}
         aria-label={i18n.t('Scheduling')}
       >
-        <SideModal.CloseCrossButton
-          theme={SideModalCloseCrossButtonTheme}
+        <SideModal.CrossCloseButton
+          theme={SideModalCrossCloseButtonTheme}
           aria-label={i18n.t('Close')}
         />
 

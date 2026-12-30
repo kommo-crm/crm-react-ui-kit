@@ -1,4 +1,12 @@
-export type ModalChangeReason = 'close' | 'escape' | 'overlay-click';
+/**
+ * `accept` is for the main button of a ready window, such as `ConfirmModal`.
+ */
+export type ModalChangeReason =
+  | 'accept'
+  | 'close'
+  | 'escape'
+  | 'overlay-click'
+  | 'page-change';
 
 export interface ModalChangeDetails {
   /**
@@ -7,7 +15,20 @@ export interface ModalChangeDetails {
   reason: ModalChangeReason;
 }
 
+/**
+ * Action of the main button of a ready window. While its promise is not settled,
+ * the button shows a loader. With `false` or an error the window stays open.
+ */
+export type AcceptAction = () => void | boolean | Promise<unknown>;
+
 interface CoreModalRootBaseProps {
+  /**
+   * Whether the modal asks to close it when the application goes to another
+   * page. The application tells about it with `emitPageChange()` from
+   * `@kommo-crm/page-layers/PageChange`.
+   * @default true
+   */
+  isCloseOnPageChangeEnabled?: boolean;
   /**
    * Parts of the modal.
    */
@@ -53,3 +74,10 @@ export interface UncontrolledCoreModalRootProps extends CoreModalRootBaseProps {
 export type CoreModalRootProps =
   | ControlledCoreModalRootProps
   | UncontrolledCoreModalRootProps;
+
+/**
+ * State of a ready window: it has parts of its own instead of the children.
+ */
+export type ReadyModalRootProps =
+  | Omit<ControlledCoreModalRootProps, 'children'>
+  | Omit<UncontrolledCoreModalRootProps, 'children'>;

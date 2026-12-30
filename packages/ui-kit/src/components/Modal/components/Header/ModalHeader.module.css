@@ -11,8 +11,8 @@
 }
 
 /* The button stands outside of the flow, so the header leaves room for it. */
-.header_with_close_cross_button {
+.header_with_cross_close_button {
   padding-right: var(
-    --crm-ui-kit-modal-header-with-close-cross-button-padding-right
+    --crm-ui-kit-modal-header-with-cross-close-button-padding-right
   );
 }

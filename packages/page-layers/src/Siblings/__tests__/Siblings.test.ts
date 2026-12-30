@@ -65,8 +65,14 @@ const wait = (copy: Copy, place?: HTMLElement) => {
 };
 
 describe('Siblings', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
   afterEach(() => {
     cleanups.splice(0).forEach((cleanup) => cleanup());
+    jest.runAllTimers();
+    jest.useRealTimers();
     document.body.innerHTML = '';
   });
 
@@ -145,6 +151,53 @@ describe('Siblings', () => {
       open(app);
 
       expect(first.onSiblingOpen).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('hasSiblings', () => {
+    it('should see a component opened from the same place by another copy', () => {
+      const place = openLayer();
+
+      expect(app.hasSiblings(createElement(place))).toBe(false);
+
+      const menu = open(kit, place);
+
+      expect(app.hasSiblings(createElement(place))).toBe(true);
+      expect(app.hasSiblings(createElement())).toBe(false);
+
+      menu.remove();
+      jest.runAllTimers();
+
+      expect(app.hasSiblings(createElement(place))).toBe(false);
+    });
+
+    it('should count a component that closed a moment ago in another copy', () => {
+      const place = openLayer();
+
+      open(kit, place).remove();
+      jest.advanceTimersByTime(200);
+
+      expect(app.hasSiblings(createElement(place))).toBe(true);
+      expect(app.hasSiblings(createElement())).toBe(false);
+
+      jest.advanceTimersByTime(200);
+
+      expect(app.hasSiblings(createElement(place))).toBe(false);
+    });
+
+    it('should not count the component itself when it opens again', () => {
+      const opener = createElement();
+
+      kit.addSibling({ opener, onSiblingOpen: jest.fn() }).remove();
+
+      expect(kit.hasSiblings(opener)).toBe(false);
+      expect(kit.hasSiblings(createElement())).toBe(true);
+    });
+
+    it('should count a component without the opener as opened from the page', () => {
+      open(kit);
+
+      expect(kit.hasSiblings(null)).toBe(true);
     });
   });
 

@@ -1,6 +1,6 @@
 export {
-  ModalCloseCrossButtonTheme as SuccessModalCloseCrossButtonTheme,
-  type ModalCloseCrossButtonThemeType as SuccessModalCloseCrossButtonThemeType,
+  ModalCrossCloseButtonTheme as SuccessModalCrossCloseButtonTheme,
+  type ModalCrossCloseButtonThemeType as SuccessModalCrossCloseButtonThemeType,
   ModalDialogSmallTheme as SuccessModalDialogTheme,
   type ModalDialogThemeType as SuccessModalDialogThemeType,
   ModalFooterTheme as SuccessModalFooterTheme,

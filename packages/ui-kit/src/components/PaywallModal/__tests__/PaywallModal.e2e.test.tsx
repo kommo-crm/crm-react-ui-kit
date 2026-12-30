@@ -21,6 +21,8 @@ test.skip(
 const smallCombinations = multiCartesian<PaywallModalTestProps>([
   { title: ['short', 'several lines'] },
   { title: ['long word'], stageWidth: [320] },
+  { hasRibbon: [false], hasCancel: [false] },
+  { isAccepting: [true] },
 ]);
 
 const largeCombinations = multiCartesian<PaywallModalTestProps>([
@@ -40,6 +42,11 @@ for (const props of smallCombinations) {
             props={props}
           />
         );
+
+        if (props.isAccepting) {
+          await page.getByRole('button', { name: 'Go to billing' }).click();
+        }
+
         await expectScreenshotClippedToContent();
       }
     );

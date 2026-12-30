@@ -9,7 +9,7 @@ import cx from 'classnames';
 
 import { useSpring, animated, easings } from '@react-spring/web';
 
-import { usePageLayer } from '@ui-kit/hooks/usePageLayer';
+import { usePageLayer } from '@kommo-crm/page-layers/react';
 
 import { mergeRefs } from '@ui-kit/lib/utils';
 
@@ -118,6 +118,7 @@ export const Content = forwardRef<El, ContentProps>((props, ref) => {
     collisionBoundary,
     children,
     disableRepositioning,
+    isReplacing: skipAnimation,
   });
 
   const { navigationContentRef } = useContextMenuRootContext(DISPLAY_NAME);
@@ -141,11 +142,11 @@ export const Content = forwardRef<El, ContentProps>((props, ref) => {
     };
   }, [onFocusOutside, setOnFocusOutside]);
 
+  const opacity =
+    isPositioned && (mode === ContextMenuMode.CLICK || isAnimatedOpen) ? 1 : 0;
+
   const springStyles = useSpring({
-    opacity:
-      isPositioned && (mode === ContextMenuMode.CLICK || isAnimatedOpen)
-        ? 1
-        : 0,
+    opacity,
     config:
       mode === ContextMenuMode.CLICK || skipAnimation
         ? { duration: 0 }
@@ -251,6 +252,10 @@ export const Content = forwardRef<El, ContentProps>((props, ref) => {
             zIndex: Number.MAX_SAFE_INTEGER - 10,
             position: 'fixed',
             ...springStyles,
+            /**
+             * Even without a duration the spring is a frame late.
+             */
+            ...(skipAnimation && { opacity }),
           }}
         >
           <RadixDropdownMenuContent

@@ -350,4 +350,44 @@ describe('Popup', () => {
       expect(onRequest.mock.calls).toEqual([['outside']]);
     });
   });
+
+  describe('layer', () => {
+    /**
+     * The trigger lies in a window with `z-index` and in a header inside of it.
+     */
+    const Page = (props: { windowZIndex?: number; ownZIndex?: number }) => {
+      const { windowZIndex, ownZIndex = 1000 } = props;
+
+      const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null);
+
+      return (
+        <div style={{ position: 'fixed', zIndex: windowZIndex }}>
+          <header style={{ position: 'relative', zIndex: 9000 }}>
+            <button ref={setTrigger}>Trigger</button>
+          </header>
+
+          <Popup
+            anchor={trigger}
+            isOpen
+            onRequestClose={() => undefined}
+            style={{ zIndex: ownZIndex }}
+          >
+            Panel
+          </Popup>
+        </div>
+      );
+    };
+
+    it('rises to the layer of the window with the trigger', () => {
+      render(<Page windowZIndex={5000} />);
+
+      expect(screen.getByText('Panel')).toHaveStyle({ zIndex: 5000 });
+    });
+
+    it('keeps its own layer when it is higher', () => {
+      render(<Page windowZIndex={5000} ownZIndex={6000} />);
+
+      expect(screen.getByText('Panel')).toHaveStyle({ zIndex: 6000 });
+    });
+  });
 });

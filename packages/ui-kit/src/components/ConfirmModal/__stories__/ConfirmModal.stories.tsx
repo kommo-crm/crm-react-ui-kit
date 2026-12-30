@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { action } from '@storybook/addon-actions';
 import { useArgs } from '@storybook/preview-api';
@@ -7,6 +7,7 @@ import { CanvasCentered } from '@storybook-utils/constants';
 
 import { i18n } from '@i18n';
 
+import { showModal } from '@ui-kit/components/BaseModal';
 import {
   Button,
   ButtonDangerPrimaryTheme,
@@ -16,18 +17,46 @@ import {
 
 import {
   ConfirmModal,
-  ConfirmModalCloseCrossButtonTheme,
+  ConfirmModalCrossCloseButtonTheme,
   ConfirmModalDescriptionTheme,
   ConfirmModalDialogTheme,
   ConfirmModalFooterActionsTheme,
   ConfirmModalFooterTheme,
   ConfirmModalHeaderTheme,
-  ConfirmModalHeaderTitleTheme,
-  type ConfirmModalRootProps,
-  showConfirmModal,
+  ConfirmModalTitleTheme,
+  type ConfirmModalProps,
 } from '..';
 
 const USAGE = `
+import { useState } from 'react';
+import { Button, ButtonPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Button';
+import { ConfirmModal } from '@kommo-crm/crm-react-ui-kit/ConfirmModal';
+
+function App() {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <>
+      <Button theme={ButtonPrimaryTheme} onClick={() => setIsOpen(true)}>
+        ${i18n.t('Open window')}
+      </Button>
+
+      <ConfirmModal
+        isOpen={isOpen}
+        onOpenChange={setIsOpen}
+        title="${i18n.t('Delete the pipeline?')}"
+        description="${i18n.t('All 24 leads will move to the archive.')}"
+        acceptText="${i18n.t('Delete')}"
+        cancelText="${i18n.t('Cancel')}"
+        closeLabel="${i18n.t('Close')}"
+        isDanger
+      />
+    </>
+  );
+}
+`;
+
+const PARTS_USAGE = `
 import { useState } from 'react';
 import {
   Button,
@@ -37,13 +66,13 @@ import {
 } from '@kommo-crm/crm-react-ui-kit/Button';
 import {
   ConfirmModal,
-  ConfirmModalCloseCrossButtonTheme,
+  ConfirmModalCrossCloseButtonTheme,
   ConfirmModalDescriptionTheme,
   ConfirmModalDialogTheme,
   ConfirmModalFooterActionsTheme,
   ConfirmModalFooterTheme,
   ConfirmModalHeaderTheme,
-  ConfirmModalHeaderTitleTheme,
+  ConfirmModalTitleTheme,
 } from '@kommo-crm/crm-react-ui-kit/ConfirmModal';
 
 function App() {
@@ -58,17 +87,17 @@ function App() {
       <ConfirmModal.Root isOpen={isOpen} onOpenChange={setIsOpen}>
         <ConfirmModal.Dialog theme={ConfirmModalDialogTheme}>
           <ConfirmModal.Header theme={ConfirmModalHeaderTheme}>
-            <ConfirmModal.HeaderTitle theme={ConfirmModalHeaderTitleTheme}>
+            <ConfirmModal.Title theme={ConfirmModalTitleTheme}>
               ${i18n.t('Delete the pipeline?')}
-            </ConfirmModal.HeaderTitle>
-            <ConfirmModal.CloseCrossButton
-              theme={ConfirmModalCloseCrossButtonTheme}
+            </ConfirmModal.Title>
+            <ConfirmModal.CrossCloseButton
+              theme={ConfirmModalCrossCloseButtonTheme}
               aria-label="${i18n.t('Close')}"
             />
           </ConfirmModal.Header>
 
           <ConfirmModal.Description theme={ConfirmModalDescriptionTheme}>
-            ${i18n.t('Delete the pipeline text')}
+            ${i18n.t('All 24 leads will move to the archive.')}
           </ConfirmModal.Description>
 
           <ConfirmModal.Footer theme={ConfirmModalFooterTheme}>
@@ -87,14 +116,15 @@ function App() {
 `;
 
 const METHOD_USAGE = `
+import { showModal } from '@kommo-crm/crm-react-ui-kit/BaseModal';
 import { Button, ButtonPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Button';
-import { showConfirmModal } from '@kommo-crm/crm-react-ui-kit/ConfirmModal';
+import { ConfirmModal } from '@kommo-crm/crm-react-ui-kit/ConfirmModal';
 
 function App() {
   const handleClick = () => {
-    showConfirmModal({
+    showModal(ConfirmModal, {
       title: '${i18n.t('Delete the pipeline?')}',
-      description: '${i18n.t('Delete the pipeline text')}',
+      description: '${i18n.t('All 24 leads will move to the archive.')}',
       acceptText: '${i18n.t('Delete')}',
       cancelText: '${i18n.t('Cancel')}',
       closeLabel: '${i18n.t('Close')}',
@@ -104,26 +134,26 @@ function App() {
 
   return (
     <Button theme={ButtonPrimaryTheme} onClick={handleClick}>
-      showConfirmModal
+      showModal
     </Button>
   );
 }
 `;
 
-const DIALOG = (
+const PARTS = (
   <ConfirmModal.Dialog theme={ConfirmModalDialogTheme}>
     <ConfirmModal.Header theme={ConfirmModalHeaderTheme}>
-      <ConfirmModal.HeaderTitle theme={ConfirmModalHeaderTitleTheme}>
+      <ConfirmModal.Title theme={ConfirmModalTitleTheme}>
         {i18n.t('Delete the pipeline?')}
-      </ConfirmModal.HeaderTitle>
-      <ConfirmModal.CloseCrossButton
-        theme={ConfirmModalCloseCrossButtonTheme}
+      </ConfirmModal.Title>
+      <ConfirmModal.CrossCloseButton
+        theme={ConfirmModalCrossCloseButtonTheme}
         aria-label={i18n.t('Close')}
       />
     </ConfirmModal.Header>
 
     <ConfirmModal.Description theme={ConfirmModalDescriptionTheme}>
-      {i18n.t('Delete the pipeline text')}
+      {i18n.t('All 24 leads will move to the archive.')}
     </ConfirmModal.Description>
 
     <ConfirmModal.Footer theme={ConfirmModalFooterTheme}>
@@ -137,10 +167,10 @@ const DIALOG = (
   </ConfirmModal.Dialog>
 );
 
-const renderConfirmModal = (props: ConfirmModalRootProps) => {
+const renderConfirmModal = (props: ConfirmModalProps) => {
   const [, setArgs] = useArgs();
 
-  const handleOpenChange: ConfirmModalRootProps['onOpenChange'] = (
+  const handleOpenChange: ConfirmModalProps['onOpenChange'] = (
     isOpen,
     details
   ) => {
@@ -157,7 +187,7 @@ const renderConfirmModal = (props: ConfirmModalRootProps) => {
         {i18n.t('Open window')}
       </Button>
 
-      <ConfirmModal.Root {...props} onOpenChange={handleOpenChange} />
+      <ConfirmModal {...props} onOpenChange={handleOpenChange} />
     </>
   );
 };
@@ -170,18 +200,26 @@ const meta = {
       source: { code: USAGE, language: 'jsx' },
     },
   },
-  component: ConfirmModal.Root,
+  component: ConfirmModal,
   argTypes: {
     isOpen: { control: 'boolean' },
-    children: { table: { disable: true } },
+    title: { control: 'text' },
+    description: { control: 'text' },
+    dialogTheme: { control: false },
   },
   args: {
     isOpen: false,
     onOpenChange: action('onOpenChange'),
-    children: DIALOG,
+    title: i18n.t('Delete the pipeline?'),
+    description: i18n.t('All 24 leads will move to the archive.'),
+    acceptText: i18n.t('Delete'),
+    cancelText: i18n.t('Cancel'),
+    closeLabel: i18n.t('Close'),
+    isDanger: true,
+    onAccept: action('onAccept'),
   },
   render: renderConfirmModal,
-} satisfies Meta<typeof ConfirmModal.Root>;
+} satisfies Meta<typeof ConfirmModal>;
 
 export default meta;
 
@@ -189,8 +227,37 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+const WindowOfParts = () => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const handleOpenChange = (nextIsOpen: boolean) => setIsOpen(nextIsOpen);
+
+  return (
+    <>
+      <Button theme={ButtonPrimaryTheme} onClick={() => setIsOpen(true)}>
+        {i18n.t('Open window')}
+      </Button>
+
+      <ConfirmModal.Root isOpen={isOpen} onOpenChange={handleOpenChange}>
+        {PARTS}
+      </ConfirmModal.Root>
+    </>
+  );
+};
+
+export const Parts: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      source: { code: PARTS_USAGE, language: 'jsx' },
+    },
+  },
+  render: () => <WindowOfParts />,
+};
+
 export const Method: Story = {
   parameters: {
+    controls: { disable: true },
     docs: {
       source: { code: METHOD_USAGE, language: 'jsx' },
     },
@@ -199,9 +266,9 @@ export const Method: Story = {
     <Button
       theme={ButtonPrimaryTheme}
       onClick={() => {
-        void showConfirmModal({
+        showModal(ConfirmModal, {
           title: i18n.t('Delete the pipeline?'),
-          description: i18n.t('Delete the pipeline text'),
+          description: i18n.t('All 24 leads will move to the archive.'),
           acceptText: i18n.t('Delete'),
           cancelText: i18n.t('Cancel'),
           closeLabel: i18n.t('Close'),
@@ -209,7 +276,7 @@ export const Method: Story = {
         });
       }}
     >
-      showConfirmModal
+      showModal
     </Button>
   ),
 };

@@ -13,6 +13,11 @@ export {
   type ModalContentThemeType,
 } from './components/Content';
 export {
+  ModalCrossCloseButtonTheme,
+  type ModalCrossCloseButtonProps,
+  type ModalCrossCloseButtonThemeType,
+} from './components/CrossCloseButton';
+export {
   ModalDescriptionTheme,
   type ModalDescriptionProps,
   type ModalDescriptionThemeType,
@@ -38,20 +43,15 @@ export {
   type ModalHeaderActionsThemeType,
 } from './components/HeaderActions';
 export {
-  ModalHeaderTitleTheme,
-  type ModalHeaderTitleProps,
-  type ModalHeaderTitleThemeType,
-} from './components/HeaderTitle';
-export {
-  ModalCloseCrossButtonTheme,
-  type ModalCloseCrossButtonProps,
-  type ModalCloseCrossButtonThemeType,
-} from './components/CloseCrossButton';
-export {
   ModalSubheadingTheme,
   type ModalSubheadingProps,
   type ModalSubheadingThemeType,
 } from './components/Subheading';
+export {
+  ModalTitleTheme,
+  type ModalTitleProps,
+  type ModalTitleThemeType,
+} from './components/Title';
 export {
   type ModalChangeDetails,
   type ModalChangeReason,

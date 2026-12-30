@@ -1,13 +1,20 @@
-import React, { useContext, useRef, useState } from 'react';
+import React, {
+  useContext,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
-import { usePresence } from './hooks';
+import { useCloseOnPageChange, usePresence } from './hooks';
 
 import {
   type CoreModalRootProps,
   type ModalChangeReason,
 } from './CoreModal.props';
 import { CoreModalProvider, DISPLAY_NAME } from './CoreModal.context';
-import { ModalLoaderContext } from './CoreModal.loader';
+import { ModalPresenceContext } from './CoreModal.presence';
+import { SharedOverlayContext } from './CoreModal.sharedOverlay';
 
 import { Close } from './components/Close';
 import { Description } from './components/Description';
@@ -20,6 +27,7 @@ const Root = (props: CoreModalRootProps) => {
   const {
     isOpen: isOpenProp,
     isDefaultOpen = false,
+    isCloseOnPageChangeEnabled = true,
     onOpenChange,
     children,
   } = props;
@@ -29,14 +37,20 @@ const Root = (props: CoreModalRootProps) => {
 
   const isOpen = isControlled ? Boolean(isOpenProp) : ownIsOpen;
 
+  const modalId = useId();
   const dialogRef = useRef<HTMLDivElement | null>(null);
-  const loaderShownAtRef = useContext(ModalLoaderContext);
+  const presence = useContext(ModalPresenceContext);
+  const sharedOverlay = useContext(SharedOverlayContext);
 
   const [overlayNode, setOverlayNode] = useState<HTMLDivElement | null>(null);
   const [titleId, setTitleId] = useState<string>();
   const [descriptionId, setDescriptionId] = useState<string>();
 
   const isPresent = usePresence(isOpen, overlayNode, dialogRef);
+
+  useLayoutEffect(() => {
+    return isPresent ? presence?.add() : undefined;
+  }, [isPresent, presence]);
 
   const handleCloseRequest = (reason: ModalChangeReason) => {
     if (!isControlled) {
@@ -46,12 +60,18 @@ const Root = (props: CoreModalRootProps) => {
     onOpenChange?.(false, { reason });
   };
 
+  useCloseOnPageChange({
+    isEnabled: isOpen && isCloseOnPageChangeEnabled,
+    onCloseRequest: handleCloseRequest,
+  });
+
   return (
     <CoreModalProvider
       isOpen={isOpen}
       isPresent={isPresent}
+      modalId={modalId}
       dialogRef={dialogRef}
-      loaderShownAtRef={loaderShownAtRef}
+      sharedOverlay={sharedOverlay}
       overlayNode={overlayNode}
       titleId={titleId}
       descriptionId={descriptionId}
@@ -60,9 +80,9 @@ const Root = (props: CoreModalRootProps) => {
       setDescriptionId={setDescriptionId}
       onCloseRequest={handleCloseRequest}
     >
-      <ModalLoaderContext.Provider value={null}>
+      <SharedOverlayContext.Provider value={null}>
         {children}
-      </ModalLoaderContext.Provider>
+      </SharedOverlayContext.Provider>
     </CoreModalProvider>
   );
 };

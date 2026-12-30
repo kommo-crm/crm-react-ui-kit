@@ -32,6 +32,7 @@ export interface SiblingEntry {
    * Layer the component was opened in, `null` for the page itself.
    */
   parent: HTMLElement | null;
+  opener?: Element | null;
   onSiblingOpen: () => void;
   isHeld?: boolean;
 }
@@ -41,4 +42,8 @@ export interface SiblingsState {
    * Opened components, one entry for every `addSibling()`.
    */
   siblings: Set<SiblingEntry>;
+  /**
+   * Components closed a moment ago, see `REPLACE_DELAY`.
+   */
+  closedSiblings?: Set<SiblingEntry>;
 }

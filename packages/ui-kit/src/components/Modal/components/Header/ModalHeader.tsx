@@ -19,7 +19,7 @@ export const Header = forwardRef<El, ModalHeaderProps>((props, ref) => {
 
   const themeClassName = useThemeClassName<ModalHeaderThemeType>(theme);
 
-  const { hasCloseCrossButton } = useModalContext(DISPLAY_NAME);
+  const { hasCrossCloseButton } = useModalContext(DISPLAY_NAME);
 
   return (
     <div
@@ -27,7 +27,7 @@ export const Header = forwardRef<El, ModalHeaderProps>((props, ref) => {
       ref={ref}
       className={cx(
         s.header,
-        { [s.header_with_close_cross_button]: hasCloseCrossButton },
+        { [s.header_with_cross_close_button]: hasCrossCloseButton },
         themeClassName,
         className
       )}

@@ -6,17 +6,16 @@ import React, {
   useRef,
 } from 'react';
 
+import { usePageLayer } from '@kommo-crm/page-layers/react';
 import { useOnOutsideClick } from '@kommo-crm/react-hooks';
 
 import { DropdownList as BaseList } from '@ui-kit/components/DropdownList';
-
-import { usePageLayer } from '@ui-kit/hooks/usePageLayer';
 
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { noop } from '@ui-kit/utils';
 
-import { useListPosition } from '../../hooks';
+import { useListLayer, useListPosition } from '../../hooks';
 import { useSelectContext } from '../../Select.context';
 import { LIST_DISPLAY_NAME } from '../../Select.parts';
 
@@ -150,6 +149,8 @@ const ItemList = forwardRef<L, ListProps>((props, ref) => {
   const focusList = useCallback(() => {
     listRef.current?.focus({ preventScroll: true });
   }, []);
+
+  useListLayer({ isOpened, popupRef, buttonRef, container });
 
   useListPosition({
     isOpened,

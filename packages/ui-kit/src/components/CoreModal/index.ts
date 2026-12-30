@@ -1,5 +1,6 @@
 export { CoreModal } from './CoreModal';
 export {
+  type AcceptAction,
   type ControlledCoreModalRootProps,
   type CoreModalRootProps,
   type ModalChangeDetails,

@@ -1,0 +1,75 @@
+type BaseModalCrossCloseButtonThemeKey =
+  | '--crm-ui-kit-base-modal-cross-close-button-size'
+  | '--crm-ui-kit-base-modal-cross-close-button-icon-size'
+  | '--crm-ui-kit-base-modal-cross-close-button-offset'
+  | '--crm-ui-kit-base-modal-cross-close-button-position'
+  | '--crm-ui-kit-base-modal-cross-close-button-z-index'
+  | '--crm-ui-kit-base-modal-cross-close-button-display'
+  | '--crm-ui-kit-base-modal-cross-close-button-align-items'
+  | '--crm-ui-kit-base-modal-cross-close-button-justify-content'
+  | '--crm-ui-kit-base-modal-cross-close-button-box-sizing'
+  | '--crm-ui-kit-base-modal-cross-close-button-icon-flex-shrink'
+  | '--crm-ui-kit-base-modal-cross-close-button-padding'
+  | '--crm-ui-kit-base-modal-cross-close-button-color'
+  | '--crm-ui-kit-base-modal-cross-close-button-background'
+  | '--crm-ui-kit-base-modal-cross-close-button-border-width'
+  | '--crm-ui-kit-base-modal-cross-close-button-border-style'
+  | '--crm-ui-kit-base-modal-cross-close-button-border-color'
+  | '--crm-ui-kit-base-modal-cross-close-button-border-radius'
+  | '--crm-ui-kit-base-modal-cross-close-button-cursor'
+  | '--crm-ui-kit-base-modal-cross-close-button-hover-color'
+  | '--crm-ui-kit-base-modal-cross-close-button-hover-background'
+  | '--crm-ui-kit-base-modal-cross-close-button-disabled-color'
+  | '--crm-ui-kit-base-modal-cross-close-button-disabled-background'
+  | '--crm-ui-kit-base-modal-cross-close-button-disabled-cursor'
+  | '--crm-ui-kit-base-modal-cross-close-button-focus-visible-outline-color'
+  | '--crm-ui-kit-base-modal-cross-close-button-focus-visible-outline-style'
+  | '--crm-ui-kit-base-modal-cross-close-button-focus-visible-outline-width'
+  | '--crm-ui-kit-base-modal-cross-close-button-focus-visible-outline-offset';
+
+export type BaseModalCrossCloseButtonThemeType = {
+  [K in BaseModalCrossCloseButtonThemeKey]: string;
+};
+
+export const BaseModalCrossCloseButtonTheme: BaseModalCrossCloseButtonThemeType =
+  {
+    '--crm-ui-kit-base-modal-cross-close-button-size': '24px',
+    '--crm-ui-kit-base-modal-cross-close-button-icon-size': '20px',
+    '--crm-ui-kit-base-modal-cross-close-button-offset': '18px',
+    '--crm-ui-kit-base-modal-cross-close-button-position': 'absolute',
+    /**
+     * Above the content, which comes later in the markup.
+     */
+    '--crm-ui-kit-base-modal-cross-close-button-z-index': '1',
+    '--crm-ui-kit-base-modal-cross-close-button-display': 'flex',
+    '--crm-ui-kit-base-modal-cross-close-button-align-items': 'center',
+    '--crm-ui-kit-base-modal-cross-close-button-justify-content': 'center',
+    '--crm-ui-kit-base-modal-cross-close-button-box-sizing': 'border-box',
+    '--crm-ui-kit-base-modal-cross-close-button-icon-flex-shrink': '0',
+    '--crm-ui-kit-base-modal-cross-close-button-padding': '0',
+    '--crm-ui-kit-base-modal-cross-close-button-color':
+      'var(--crm-ui-kit-palette-border-default)',
+    '--crm-ui-kit-base-modal-cross-close-button-background': 'transparent',
+    '--crm-ui-kit-base-modal-cross-close-button-border-width': '0',
+    '--crm-ui-kit-base-modal-cross-close-button-border-style': 'solid',
+    '--crm-ui-kit-base-modal-cross-close-button-border-color': 'transparent',
+    '--crm-ui-kit-base-modal-cross-close-button-border-radius': '0',
+    '--crm-ui-kit-base-modal-cross-close-button-cursor': 'pointer',
+    '--crm-ui-kit-base-modal-cross-close-button-hover-color':
+      'var(--crm-ui-kit-palette-border-default)',
+    '--crm-ui-kit-base-modal-cross-close-button-hover-background':
+      'transparent',
+    '--crm-ui-kit-base-modal-cross-close-button-disabled-color':
+      'var(--crm-ui-kit-palette-border-default)',
+    '--crm-ui-kit-base-modal-cross-close-button-disabled-background':
+      'transparent',
+    '--crm-ui-kit-base-modal-cross-close-button-disabled-cursor': 'default',
+    '--crm-ui-kit-base-modal-cross-close-button-focus-visible-outline-color':
+      'var(--crm-ui-kit-palette-focus-visible-color)',
+    '--crm-ui-kit-base-modal-cross-close-button-focus-visible-outline-style':
+      'var(--crm-ui-kit-palette-focus-visible-outline-style)',
+    '--crm-ui-kit-base-modal-cross-close-button-focus-visible-outline-width':
+      'var(--crm-ui-kit-palette-focus-visible-outline-width)',
+    '--crm-ui-kit-base-modal-cross-close-button-focus-visible-outline-offset':
+      'var(--crm-ui-kit-palette-focus-visible-outline-offset)',
+  };

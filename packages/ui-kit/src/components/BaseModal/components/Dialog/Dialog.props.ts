@@ -16,4 +16,12 @@ export interface BaseModalDialogProps extends CoreModalDialogProps {
    * @default false
    */
   isLoading?: boolean;
+  /**
+   * Keeps the window in the center when its height or the size of the page
+   * changes. With `false` the window is centered once, on opening. Then its top
+   * edge stays in place until the content calls the function from
+   * `useModalCenter()`.
+   * @default true
+   */
+  isAutoCentered?: boolean;
 }

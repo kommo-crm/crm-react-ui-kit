@@ -20,8 +20,9 @@ test.skip(
 );
 
 const combinations = multiCartesian<SideModalTestProps>([
-  { content: ['short'], hasCloseCrossButton: [true, false] },
+  { content: ['short'], hasCrossCloseButton: [true, false] },
   { content: ['short'], title: ['none'], hasFooter: [true] },
+  { content: ['short'], isLoading: [true] },
   {
     content: ['short'],
     title: ['short', 'several lines'],
@@ -36,7 +37,7 @@ const combinations = multiCartesian<SideModalTestProps>([
   },
   {
     content: ['long word'],
-    hasCloseCrossButton: [true, false],
+    hasCrossCloseButton: [true, false],
     hasFooter: [true],
     stageWidth: [320],
   },
@@ -134,11 +135,11 @@ test('SideModal: should take the look of the cross in every state from the theme
   );
   await page.addStyleTag({
     content: `[aria-label='Close'] {
-      --crm-ui-kit-side-modal-close-cross-button-hover-color: rgb(1, 1, 1) !important;
-      --crm-ui-kit-side-modal-close-cross-button-hover-background: rgb(2, 2, 2) !important;
-      --crm-ui-kit-side-modal-close-cross-button-disabled-color: rgb(3, 3, 3) !important;
-      --crm-ui-kit-side-modal-close-cross-button-disabled-background: rgb(4, 4, 4) !important;
-      --crm-ui-kit-side-modal-close-cross-button-disabled-cursor: help !important;
+      --crm-ui-kit-side-modal-cross-close-button-hover-color: rgb(1, 1, 1) !important;
+      --crm-ui-kit-side-modal-cross-close-button-hover-background: rgb(2, 2, 2) !important;
+      --crm-ui-kit-side-modal-cross-close-button-disabled-color: rgb(3, 3, 3) !important;
+      --crm-ui-kit-side-modal-cross-close-button-disabled-background: rgb(4, 4, 4) !important;
+      --crm-ui-kit-side-modal-cross-close-button-disabled-cursor: help !important;
     }`,
   });
 

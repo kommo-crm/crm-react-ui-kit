@@ -1,31 +1,18 @@
 import React from 'react';
 
 import {
-  Button,
-  ButtonDangerPrimaryTheme,
-  ButtonSecondaryTheme,
-} from '@ui-kit/components/Button';
-
-import {
   ComponentPlayground,
   ComponentPlaygroundProps,
 } from '@ui-kit/tests/e2e/ComponentPlayground';
 import { LONG_TEXT, LONG_WORD } from '@ui-kit/tests/e2e/constants';
 import { ModalStage } from '@ui-kit/tests/e2e/ModalStage';
 
-import {
-  ConfirmModal,
-  ConfirmModalCloseCrossButtonTheme,
-  ConfirmModalDescriptionTheme,
-  ConfirmModalDialogTheme,
-  ConfirmModalFooterActionsTheme,
-  ConfirmModalFooterTheme,
-  ConfirmModalHeaderTheme,
-  ConfirmModalHeaderTitleTheme,
-} from '..';
+import { ConfirmModal } from '..';
 
 export interface ConfirmModalTestProps {
   text?: 'short' | 'several lines' | 'long word';
+  isDanger?: boolean;
+  isAccepting?: boolean;
   stageWidth?: number;
 }
 
@@ -38,6 +25,11 @@ const TEXTS = {
   'long word': { title: LONG_WORD, description: LONG_WORD },
 };
 
+/**
+ * Keeps the loader on the main button after a click.
+ */
+const handleAccept = () => new Promise(() => undefined);
+
 export const ConfirmModalPlaygroundItem = ({
   appearance,
   props,
@@ -46,36 +38,19 @@ export const ConfirmModalPlaygroundItem = ({
     appearance={appearance}
     props={props}
   >
-    {({ text = 'short' }) => (
+    {({ text = 'short', isDanger = true }) => (
       <ModalStage>
-        <ConfirmModal.Root isOpen onOpenChange={() => undefined}>
-          <ConfirmModal.Dialog theme={ConfirmModalDialogTheme}>
-            <ConfirmModal.Header theme={ConfirmModalHeaderTheme}>
-              <ConfirmModal.HeaderTitle theme={ConfirmModalHeaderTitleTheme}>
-                {TEXTS[text].title}
-              </ConfirmModal.HeaderTitle>
-              <ConfirmModal.CloseCrossButton
-                theme={ConfirmModalCloseCrossButtonTheme}
-                aria-label="Close"
-              />
-            </ConfirmModal.Header>
-
-            <ConfirmModal.Description theme={ConfirmModalDescriptionTheme}>
-              {TEXTS[text].description}
-            </ConfirmModal.Description>
-
-            <ConfirmModal.Footer theme={ConfirmModalFooterTheme}>
-              <ConfirmModal.FooterActions
-                theme={ConfirmModalFooterActionsTheme}
-              >
-                <Button theme={ButtonDangerPrimaryTheme}>Delete</Button>
-                <ConfirmModal.Close asChild>
-                  <Button theme={ButtonSecondaryTheme}>Cancel</Button>
-                </ConfirmModal.Close>
-              </ConfirmModal.FooterActions>
-            </ConfirmModal.Footer>
-          </ConfirmModal.Dialog>
-        </ConfirmModal.Root>
+        <ConfirmModal
+          isOpen
+          onOpenChange={() => undefined}
+          title={TEXTS[text].title}
+          description={TEXTS[text].description}
+          acceptText="Delete"
+          cancelText="Cancel"
+          closeLabel="Close"
+          isDanger={isDanger}
+          onAccept={handleAccept}
+        />
       </ModalStage>
     )}
   </ComponentPlayground>

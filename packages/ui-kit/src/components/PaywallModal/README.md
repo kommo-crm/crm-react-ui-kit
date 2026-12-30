@@ -7,18 +7,57 @@ Appears when a feature is not in the plan or a limit is reached. Built on [`Base
 ```text
 PaywallModal.Root
 └── PaywallModal.Dialog
-    ├── PaywallModal.Ribbon       name of the plan in the corner, optional
+    ├── PaywallModal.Ribbon             name of the plan in the corner, optional
     ├── PaywallModal.Header
-    │   └── PaywallModal.HeaderTitle
-    ├── PaywallModal.Description  optional
-    ├── PaywallModal.Content      optional
-    ├── PaywallModal.AsideContent media on the right, optional
-    └── PaywallModal.Footer       stands at the bottom of the window
+    │   └── PaywallModal.Title
+    ├── PaywallModal.Description        optional
+    ├── PaywallModal.Content            optional
+    ├── PaywallModal.Image              media on the right, optional
+    └── PaywallModal.Footer             stands at the bottom of the window
         └── PaywallModal.FooterActions
             └── PaywallModal.Close
 ```
 
 ## Usage
+
+With props it is a ready window:
+
+```tsx
+import { PaywallModal } from '@kommo-crm/crm-react-ui-kit/PaywallModal';
+
+<PaywallModal
+  isOpen={isOpen}
+  onOpenChange={setIsOpen}
+  ribbonText="Pro plan"
+  title="Limit reached"
+  description="You are using 2 of 2 available connections."
+  acceptText="Go to billing"
+  onAccept={openBilling}
+  cancelText="Close"
+/>;
+```
+
+- `onAccept` and Enter work as in [`ConfirmModal`](../ConfirmModal/README.md#usage).
+- `onCancel` is called by the second button when the window is already closing. Escape and a click on the overlay don't call it.
+- Without `ribbonText` there is no ribbon, without `cancelText` there is only the main button.
+
+The same window opens without JSX by [`showModal()`](../BaseModal/README.md#without-jsx):
+
+```ts
+import { showModal } from '@kommo-crm/crm-react-ui-kit/BaseModal';
+import { PaywallModal } from '@kommo-crm/crm-react-ui-kit/PaywallModal';
+
+showModal(PaywallModal, {
+  title: 'Limit reached',
+  acceptText: 'Go to billing',
+  onAccept: openBilling,
+  cancelText: 'Close',
+});
+```
+
+## Parts
+
+A window with `Content` and `Image` is built from the parts:
 
 ```tsx
 import {
@@ -28,33 +67,35 @@ import {
 } from '@kommo-crm/crm-react-ui-kit/Button';
 import {
   PaywallModal,
-  PaywallModalAsideContentTheme,
+  PaywallModalImageTheme,
   PaywallModalDescriptionTheme,
   PaywallModalDialogLargeTheme,
   PaywallModalFooterActionsTheme,
   PaywallModalFooterTheme,
   PaywallModalHeaderTheme,
-  PaywallModalHeaderTitleTheme,
+  PaywallModalTitleTheme,
   PaywallModalRibbonTheme,
 } from '@kommo-crm/crm-react-ui-kit/PaywallModal';
 
 <PaywallModal.Root isOpen={isOpen} onOpenChange={setIsOpen}>
   <PaywallModal.Dialog theme={PaywallModalDialogLargeTheme}>
-    <PaywallModal.Ribbon theme={PaywallModalRibbonTheme} label="Pro plan" />
+    <PaywallModal.Ribbon theme={PaywallModalRibbonTheme}>
+      Pro plan
+    </PaywallModal.Ribbon>
 
     <PaywallModal.Header theme={PaywallModalHeaderTheme}>
-      <PaywallModal.HeaderTitle theme={PaywallModalHeaderTitleTheme}>
+      <PaywallModal.Title theme={PaywallModalTitleTheme}>
         Limit reached
-      </PaywallModal.HeaderTitle>
+      </PaywallModal.Title>
     </PaywallModal.Header>
 
     <PaywallModal.Description theme={PaywallModalDescriptionTheme}>
       You are using 2 of 2 available connections.
     </PaywallModal.Description>
 
-    <PaywallModal.AsideContent theme={PaywallModalAsideContentTheme}>
+    <PaywallModal.Image theme={PaywallModalImageTheme}>
       <video src={videoUrl} autoPlay loop muted />
-    </PaywallModal.AsideContent>
+    </PaywallModal.Image>
 
     <PaywallModal.Footer theme={PaywallModalFooterTheme}>
       <PaywallModal.FooterActions theme={PaywallModalFooterActionsTheme}>
@@ -68,29 +109,7 @@ import {
 </PaywallModal.Root>;
 ```
 
-Every part with styles has a `theme` of its own. For `Dialog` take `PaywallModalDialogSmallTheme` with a text, `PaywallModalDialogLargeTheme` with `Content` and `AsideContent`. The media takes half of the window. For another share change two keys: `aside-content-width` in the theme of `AsideContent` and `dialog-body-with-aside-content-padding` in the theme of `Dialog`.
-
-## Without JSX
-
-A window with nothing but a text is opened by `showPaywallModal()`. It returns a promise with `close()`.
-
-```ts
-import { showPaywallModal } from '@kommo-crm/crm-react-ui-kit/PaywallModal';
-
-showPaywallModal({
-  ribbonLabel: 'Pro plan',
-  title: 'Limit reached',
-  description: 'You are using 2 of 2 available connections.',
-  acceptText: 'Go to billing',
-  onAccept: openBilling,
-  cancelText: 'Close',
-});
-```
-
-- Both buttons close the window, `onAccept` and `onCancel` are called right after that. Escape and a click on the overlay call neither.
-- Without `ribbonLabel` there is no ribbon, without `cancelText` there is only the main button.
-
-It opens above the other windows and lives in its own React root. The contexts of the application don't reach it, so pass a ready text or markup. A window with `Content` and `AsideContent` is described in JSX.
+Every part with styles has a `theme` of its own. For `Dialog` take `PaywallModalDialogSmallTheme` with a text, `PaywallModalDialogLargeTheme` with `Content` and `Image`. The media takes half of the window. For another share change two keys: `image-width` in the theme of `Image` and `dialog-body-with-image-padding` in the theme of `Dialog`.
 
 ## Why it works this way
 

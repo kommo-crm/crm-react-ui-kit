@@ -20,6 +20,8 @@ test.skip(
 const combinations = multiCartesian<ConfirmModalTestProps>([
   { text: ['short', 'several lines'] },
   { text: ['long word'], stageWidth: [320] },
+  { isDanger: [false] },
+  { isAccepting: [true] },
 ]);
 
 for (const props of combinations) {
@@ -31,6 +33,11 @@ for (const props of combinations) {
         await mount(
           <ConfirmModalPlaygroundItem appearance={appearance} props={props} />
         );
+
+        if (props.isAccepting) {
+          await page.getByRole('button', { name: 'Delete' }).click();
+        }
+
         await expectScreenshotClippedToContent();
       }
     );

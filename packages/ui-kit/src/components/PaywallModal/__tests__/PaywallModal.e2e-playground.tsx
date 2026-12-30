@@ -15,20 +15,22 @@ import { ModalStage } from '@ui-kit/tests/e2e/ModalStage';
 
 import {
   PaywallModal,
-  PaywallModalAsideContentTheme,
+  PaywallModalImageTheme,
   PaywallModalContentTheme,
   PaywallModalDescriptionTheme,
   PaywallModalDialogLargeTheme,
-  PaywallModalDialogSmallTheme,
   PaywallModalFooterActionsTheme,
   PaywallModalFooterTheme,
   PaywallModalHeaderTheme,
-  PaywallModalHeaderTitleTheme,
+  PaywallModalTitleTheme,
   PaywallModalRibbonTheme,
 } from '..';
 
 export interface PaywallModalTestProps {
   title?: 'short' | 'several lines' | 'long word';
+  hasRibbon?: boolean;
+  hasCancel?: boolean;
+  isAccepting?: boolean;
   stageWidth?: number;
 }
 
@@ -44,16 +46,10 @@ const FILL_STYLE = {
   background: 'var(--crm-ui-kit-palette-active-element-900)',
 };
 
-const Footer = () => (
-  <PaywallModal.Footer theme={PaywallModalFooterTheme}>
-    <PaywallModal.FooterActions theme={PaywallModalFooterActionsTheme}>
-      <Button theme={ButtonPrimaryTheme}>Go to billing</Button>
-      <PaywallModal.Close asChild>
-        <Button theme={ButtonSecondaryTheme}>Close</Button>
-      </PaywallModal.Close>
-    </PaywallModal.FooterActions>
-  </PaywallModal.Footer>
-);
+/**
+ * Keeps the loader on the main button after a click.
+ */
+const handleAccept = () => new Promise(() => undefined);
 
 export const PaywallModalSmallPlaygroundItem = ({
   appearance,
@@ -63,28 +59,18 @@ export const PaywallModalSmallPlaygroundItem = ({
     appearance={appearance}
     props={props}
   >
-    {({ title = 'short' }) => (
+    {({ title = 'short', hasRibbon = true, hasCancel = true }) => (
       <ModalStage>
-        <PaywallModal.Root isOpen onOpenChange={() => undefined}>
-          <PaywallModal.Dialog theme={PaywallModalDialogSmallTheme}>
-            <PaywallModal.Ribbon
-              theme={PaywallModalRibbonTheme}
-              label="Pro plan"
-            />
-
-            <PaywallModal.Header theme={PaywallModalHeaderTheme}>
-              <PaywallModal.HeaderTitle theme={PaywallModalHeaderTitleTheme}>
-                {TITLES[title]}
-              </PaywallModal.HeaderTitle>
-            </PaywallModal.Header>
-
-            <PaywallModal.Description theme={PaywallModalDescriptionTheme}>
-              You are using 2 of 2 available connections.
-            </PaywallModal.Description>
-
-            <Footer />
-          </PaywallModal.Dialog>
-        </PaywallModal.Root>
+        <PaywallModal
+          isOpen
+          onOpenChange={() => undefined}
+          ribbonText={hasRibbon ? 'Pro plan' : undefined}
+          title={TITLES[title]}
+          description="You are using 2 of 2 available connections."
+          acceptText="Go to billing"
+          onAccept={handleAccept}
+          cancelText={hasCancel ? 'Close' : undefined}
+        />
       </ModalStage>
     )}
   </ComponentPlayground>
@@ -102,15 +88,14 @@ export const PaywallModalLargePlaygroundItem = ({
       <ModalStage height={640}>
         <PaywallModal.Root isOpen onOpenChange={() => undefined}>
           <PaywallModal.Dialog theme={PaywallModalDialogLargeTheme}>
-            <PaywallModal.Ribbon
-              theme={PaywallModalRibbonTheme}
-              label="Pro plan"
-            />
+            <PaywallModal.Ribbon theme={PaywallModalRibbonTheme}>
+              Pro plan
+            </PaywallModal.Ribbon>
 
             <PaywallModal.Header theme={PaywallModalHeaderTheme}>
-              <PaywallModal.HeaderTitle theme={PaywallModalHeaderTitleTheme}>
+              <PaywallModal.Title theme={PaywallModalTitleTheme}>
                 {TITLES[title]}
-              </PaywallModal.HeaderTitle>
+              </PaywallModal.Title>
             </PaywallModal.Header>
 
             <PaywallModal.Description theme={PaywallModalDescriptionTheme}>
@@ -121,11 +106,20 @@ export const PaywallModalLargePlaygroundItem = ({
               <div style={FILL_STYLE} />
             </PaywallModal.Content>
 
-            <PaywallModal.AsideContent theme={PaywallModalAsideContentTheme}>
+            <PaywallModal.Image theme={PaywallModalImageTheme}>
               <div style={FILL_STYLE} />
-            </PaywallModal.AsideContent>
+            </PaywallModal.Image>
 
-            <Footer />
+            <PaywallModal.Footer theme={PaywallModalFooterTheme}>
+              <PaywallModal.FooterActions
+                theme={PaywallModalFooterActionsTheme}
+              >
+                <Button theme={ButtonPrimaryTheme}>Go to billing</Button>
+                <PaywallModal.Close asChild>
+                  <Button theme={ButtonSecondaryTheme}>Close</Button>
+                </PaywallModal.Close>
+              </PaywallModal.FooterActions>
+            </PaywallModal.Footer>
           </PaywallModal.Dialog>
         </PaywallModal.Root>
       </ModalStage>

@@ -12,9 +12,35 @@ import ReactMarkdown from 'react-markdown';
 
 <ReactMarkdown>{'## ' + i18n.t('Usage')}</ReactMarkdown>
 
+<ReactMarkdown>{'### ' + i18n.t('Ready window')}</ReactMarkdown>
+
+<ReactMarkdown>
+  {i18n.t(
+    'For a standard window: the content comes as props, the state is kept by your component.'
+  )}
+</ReactMarkdown>
+
 <CodeBlock of={PaywallModalStories.Default} />
 
+<ReactMarkdown>{'### ' + i18n.t('Opening with showModal')}</ReactMarkdown>
+
+<ReactMarkdown>
+  {i18n.t(
+    'For a window opened from an event handler or from code without React: it needs neither JSX nor a state.'
+  )}
+</ReactMarkdown>
+
 <CodeBlock of={PaywallModalStories.Method} />
+
+<ReactMarkdown>{'### ' + i18n.t('Building from parts')}</ReactMarkdown>
+
+<ReactMarkdown>
+  {i18n.t(
+    'For a window with other contents or with a theme of your own on one of the parts.'
+  )}
+</ReactMarkdown>
+
+<CodeBlock of={PaywallModalStories.Parts} />
 
 <ReactMarkdown>{'## ' + i18n.t('Props')}</ReactMarkdown>
 

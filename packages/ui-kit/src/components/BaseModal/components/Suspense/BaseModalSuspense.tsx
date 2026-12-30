@@ -1,6 +1,6 @@
-import React, { useCallback, useRef } from 'react';
+import React, { useRef } from 'react';
 
-import { ModalLoaderContext } from '@ui-kit/components/CoreModal/CoreModal.loader';
+import { SharedOverlay } from '@ui-kit/components/CoreModal/components/SharedOverlay';
 
 import { Dialog } from '../Dialog';
 import { Root } from '../Root';
@@ -18,42 +18,31 @@ export const Suspense = (props: BaseModalSuspenseProps) => {
     theme,
     isOpen,
     onOpenChange,
+    isCloseOnPageChangeEnabled,
     'aria-label': ariaLabel,
     children,
   } = props;
 
-  const loaderShownAtRef = useRef<number | null>(null);
   const hasBeenOpenRef = useRef(false);
 
   if (isOpen) {
     hasBeenOpenRef.current = true;
-  } else {
-    loaderShownAtRef.current = null;
   }
 
-  const setLoaderNode = useCallback((node: HTMLDivElement | null) => {
-    if (node) {
-      loaderShownAtRef.current = performance.now();
-    }
-  }, []);
-
   const loader = (
-    <Root isOpen={isOpen} onOpenChange={onOpenChange}>
-      <Dialog
-        ref={setLoaderNode}
-        theme={theme}
-        aria-label={ariaLabel}
-        isLoading
-      />
+    <Root
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      isCloseOnPageChangeEnabled={isCloseOnPageChangeEnabled}
+    >
+      <Dialog theme={theme} aria-label={ariaLabel} isLoading />
     </Root>
   );
 
   return (
-    <React.Suspense fallback={loader}>
-      <ModalLoaderContext.Provider value={loaderShownAtRef}>
-        {hasBeenOpenRef.current ? children : null}
-      </ModalLoaderContext.Provider>
-    </React.Suspense>
+    <SharedOverlay loader={loader}>
+      {hasBeenOpenRef.current ? children : null}
+    </SharedOverlay>
   );
 };
 

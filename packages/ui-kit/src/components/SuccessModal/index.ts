@@ -1,18 +1,18 @@
 export { SuccessModal } from './SuccessModal';
 export {
-  SuccessModalCloseCrossButtonTheme,
+  SuccessModalCrossCloseButtonTheme,
   SuccessModalDialogTheme,
   SuccessModalFooterTheme,
   SuccessModalHeaderTheme,
-  type SuccessModalCloseCrossButtonThemeType,
+  type SuccessModalCrossCloseButtonThemeType,
   type SuccessModalDialogThemeType,
   type SuccessModalFooterThemeType,
   type SuccessModalHeaderThemeType,
 } from './SuccessModal.themes';
 export {
-  SuccessModalHeaderTitleTheme,
-  type SuccessModalHeaderTitleThemeType,
-} from './components/HeaderTitle';
+  SuccessModalTitleTheme,
+  type SuccessModalTitleThemeType,
+} from './components/Title';
 export {
   SuccessModalDescriptionTheme,
   type SuccessModalDescriptionThemeType,
@@ -26,10 +26,21 @@ export {
   SuccessModalFooterActionsTheme,
   type SuccessModalFooterActionsThemeType,
 } from './components/FooterActions';
-export { type SuccessModalRootProps } from './SuccessModal.props';
-export { showSuccessModal, type ShowSuccessModalOptions } from './lib';
+export {
+  type SuccessModalProps,
+  type SuccessModalRootProps,
+} from './SuccessModal.props';
+export {
+  type ModalCloseProps as SuccessModalCloseProps,
+  type ModalCrossCloseButtonProps as SuccessModalCrossCloseButtonProps,
+  type ModalDescriptionProps as SuccessModalDescriptionProps,
+  type ModalDialogProps as SuccessModalDialogProps,
+  type ModalFooterProps as SuccessModalFooterProps,
+  type ModalFooterActionsProps as SuccessModalFooterActionsProps,
+  type ModalHeaderProps as SuccessModalHeaderProps,
+  type ModalTitleProps as SuccessModalTitleProps,
+} from '@ui-kit/components/Modal';
 export {
   type ModalChangeDetails,
   type ModalChangeReason,
 } from '@ui-kit/components/CoreModal';
-export { type OpenedModal } from '@ui-kit/lib/react/openModal';

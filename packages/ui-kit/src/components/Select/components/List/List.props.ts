@@ -9,7 +9,10 @@ export type ListPortalProps = {
    */
   children: ReactNode;
   /**
-   * The container in which to define the List.
+   * The container in which to define the List. On opening the List rises to the
+   * layer of its button, for example above a window with a high `z-index`.
+   * A container that has a layer of its own, such as one with
+   * `position: fixed`, keeps the List in it.
    */
   container?: Element | DocumentFragment | null;
 };
