@@ -37,6 +37,11 @@ export interface UseContentPositioningOptions {
    * Whether the content is a SubContent.
    */
   isSubContent?: boolean;
+  /**
+   * Indicates whether the content takes the place of another opened one and has
+   * to be on the screen at once.
+   */
+  isReplacing?: boolean;
 }
 
 export interface UseContentPositioningResult {

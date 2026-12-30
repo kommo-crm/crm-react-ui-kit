@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Fragment, type ReactNode, useRef, useState } from 'react';
 import {
   render,
   screen,
@@ -14,6 +14,7 @@ import {
   addSibling,
   type SiblingHandle,
 } from '@kommo-crm/page-layers/Siblings';
+import { usePageLayer } from '@kommo-crm/page-layers/react';
 
 import ContextMenuCheckIcon from '@storybook-utils/icons/check.svg';
 import ContextMenuTriggerIcon from '@storybook-utils/icons/trigger.svg';
@@ -56,7 +57,8 @@ const SUBMENU_THEME: ContextMenuThemeType = {
 const anotherMenus: SiblingHandle[] = [];
 
 /**
- * A menu of another build of the kit: only the siblings are shared with it.
+ * A menu of another build of the kit or a tooltip: only the siblings are shared
+ * with it, and it doesn't take the focus.
  */
 const openAnotherMenu = () => {
   anotherMenus.push(addSibling({ opener: null, onSiblingOpen: jest.fn() }));
@@ -2560,6 +2562,10 @@ describe('ContextMenu', () => {
       jest.useRealTimers();
     });
 
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
     it('Should synchronize between two hover menus', async () => {
       const user = userEvent.setup();
 
@@ -2590,6 +2596,237 @@ describe('ContextMenu', () => {
           screen.queryByTestId('FirstMenuContent')
         ).not.toBeInTheDocument();
         expect(screen.getByTestId('SecondMenuContent')).toBeInTheDocument();
+      });
+    });
+
+    const getOpacity = (contentTestId: string) => {
+      return screen
+        .queryByTestId(contentTestId)
+        ?.closest<HTMLElement>('[style*="opacity"]')?.style.opacity;
+    };
+
+    /**
+     * Returns every opacity the menu has had until it is fully visible.
+     */
+    const getOpacitiesOnOpen = async (
+      contentTestId: string,
+      open: () => Promise<void>
+    ) => {
+      const opacities = new Set<string>();
+
+      const observer = new MutationObserver(() => {
+        opacities.add(getOpacity(contentTestId) ?? '');
+      });
+
+      observer.observe(document.body, {
+        attributeFilter: ['style'],
+        childList: true,
+        subtree: true,
+      });
+
+      await open();
+      await waitFor(() => expect(getOpacity(contentTestId)).toBe('1'));
+
+      observer.disconnect();
+
+      return [...opacities].filter(Boolean);
+    };
+
+    it('Should appear with an animation only when no menu is open', async () => {
+      const user = userEvent.setup();
+
+      await renderTwoContextMenus({
+        firstMenuMode: ContextMenuMode.HOVER,
+        secondMenuMode: ContextMenuMode.HOVER,
+      });
+
+      const openByHover = (name: 'FirstMenu' | 'SecondMenu') => {
+        return getOpacitiesOnOpen(`${name}Content`, () =>
+          user.hover(screen.getByTestId(`${name}Trigger`))
+        );
+      };
+
+      expect((await openByHover('FirstMenu')).length).toBeGreaterThan(2);
+      expect(await openByHover('SecondMenu')).toEqual(['1']);
+
+      /**
+       * The menu closed by its sibling is animated again on its own.
+       */
+      await user.unhover(screen.getByTestId('SecondMenuTrigger'));
+
+      await waitFor(() => {
+        expect(
+          screen.queryByTestId('SecondMenuContent')
+        ).not.toBeInTheDocument();
+      });
+
+      expect((await openByHover('FirstMenu')).length).toBeGreaterThan(2);
+    });
+
+    const Window = ({ children }: { children: ReactNode }) => {
+      const ref = useRef<HTMLDivElement>(null);
+
+      usePageLayer({ ref, isOpen: true });
+
+      return <div ref={ref}>{children}</div>;
+    };
+
+    /**
+     * Two menus that share one state. In the hover mode only the buttons above
+     * them change it.
+     */
+    const SharedStatePage = ({ mode }: { mode: ContextMenuMode }) => {
+      const [openedName, setOpenedName] = useState('');
+
+      return (
+        <>
+          {['First', 'Second', ''].map((name) => (
+            <button key={name} onClick={() => setOpenedName(name)}>
+              {name || 'None'}
+            </button>
+          ))}
+
+          {['First', 'Second'].map((name) => (
+            <ContextMenu.Root
+              key={name}
+              theme={ContextMenuPrimaryTheme}
+              mode={mode}
+              isOpen={openedName === name}
+              onOpen={(isOpen) => {
+                if (mode === ContextMenuMode.CLICK) {
+                  setOpenedName(isOpen ? name : '');
+                }
+              }}
+            >
+              <ContextMenu.Trigger data-testid={`${name}Trigger`}>
+                <span>Menu</span>
+              </ContextMenu.Trigger>
+              <ContextMenu.Content
+                data-testid={`${name}Content`}
+                disableAutoPositioning
+              >
+                <ContextMenu.Item>Item</ContextMenu.Item>
+              </ContextMenu.Content>
+            </ContextMenu.Root>
+          ))}
+        </>
+      );
+    };
+
+    it.each([
+      ['on the page', Fragment],
+      ['in a window', Window],
+    ])(
+      'Should appear without an animation in place of an open menu through isOpen %s',
+      async (_, Wrapper) => {
+        const user = userEvent.setup();
+
+        render(
+          <Wrapper>
+            <SharedStatePage mode={ContextMenuMode.HOVER} />
+          </Wrapper>
+        );
+
+        const openByProp = (name: 'First' | 'Second') => {
+          return getOpacitiesOnOpen(`${name}Content`, () =>
+            user.click(screen.getByRole('button', { name, hidden: true }))
+          );
+        };
+
+        expect((await openByProp('First')).length).toBeGreaterThan(2);
+        expect(await openByProp('Second')).toEqual(['1']);
+
+        /**
+         * The menu that took the place of another one is animated on its own.
+         */
+        await user.click(
+          screen.getByRole('button', { name: 'None', hidden: true })
+        );
+
+        expect((await openByProp('Second')).length).toBeGreaterThan(2);
+      }
+    );
+
+    it('Should measure its place in the same commit in which it takes the place of an open menu', async () => {
+      /**
+       * In jsdom every size is 0, and an empty menu isn't measured.
+       */
+      jest.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
+        ...document.body.getBoundingClientRect(),
+        width: 50,
+        height: 50,
+      });
+
+      const renderMenus = (openedName: string) => (
+        <>
+          {['First', 'Second'].map((name) => (
+            <ContextMenu.Root
+              key={name}
+              theme={ContextMenuPrimaryTheme}
+              mode={ContextMenuMode.HOVER}
+              isOpen={openedName === name}
+            >
+              <ContextMenu.Trigger>
+                <span>Menu</span>
+              </ContextMenu.Trigger>
+              <ContextMenu.Portal>
+                <ContextMenu.Content direction="right-down" data-testid={name}>
+                  <ContextMenu.Item>Item</ContextMenu.Item>
+                </ContextMenu.Content>
+              </ContextMenu.Portal>
+            </ContextMenu.Root>
+          ))}
+        </>
+      );
+
+      const { rerender } = render(renderMenus('First'));
+
+      expect(getOpacity('First')).toBe('0');
+      await waitFor(() => expect(getOpacity('First')).toBe('1'));
+
+      rerender(renderMenus('Second'));
+
+      expect(getOpacity('Second')).toBe('1');
+    });
+
+    it('Should keep the menu that takes the place of another one with the same state', async () => {
+      const user = userEvent.setup();
+
+      render(<SharedStatePage mode={ContextMenuMode.CLICK} />);
+
+      await user.click(screen.getByTestId('FirstTrigger'));
+      expect(screen.getByTestId('FirstContent')).toBeInTheDocument();
+
+      await user.click(screen.getByTestId('SecondTrigger'));
+
+      /**
+       * The closed menu returns the focus in a timer.
+       */
+      await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+
+      expect(screen.queryByTestId('FirstContent')).not.toBeInTheDocument();
+      expect(screen.getByTestId('SecondContent')).toBeInTheDocument();
+
+      await user.keyboard('{Escape}');
+
+      expect(screen.queryByTestId('SecondContent')).not.toBeInTheDocument();
+      await waitFor(() => {
+        expect(screen.getByTestId('SecondTrigger')).toHaveFocus();
+      });
+    });
+
+    it('Should return the focus to the trigger next to an open component that does not take it', async () => {
+      const user = userEvent.setup();
+
+      openAnotherMenu();
+      render(<SharedStatePage mode={ContextMenuMode.CLICK} />);
+
+      await user.click(screen.getByTestId('FirstTrigger'));
+      await user.keyboard('{Escape}');
+
+      expect(screen.queryByTestId('FirstContent')).not.toBeInTheDocument();
+      await waitFor(() => {
+        expect(screen.getByTestId('FirstTrigger')).toHaveFocus();
       });
     });
 
