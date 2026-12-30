@@ -8,6 +8,7 @@ import {
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import '@ui-kit/tests/unit/resizeObserver';
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
 import {
@@ -36,12 +37,6 @@ const mockVisibleCount = (visibleCount: number) => {
     isSettled: true,
   });
 };
-
-global.ResizeObserver = jest.fn().mockImplementation(() => ({
-  observe: jest.fn(),
-  unobserve: jest.fn(),
-  disconnect: jest.fn(),
-}));
 
 interface ChildrenProps {
   children?: React.ReactNode;

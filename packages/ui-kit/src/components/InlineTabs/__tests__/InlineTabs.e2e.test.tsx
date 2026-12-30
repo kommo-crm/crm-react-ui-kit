@@ -6,6 +6,7 @@ import { test } from '@crm-react-ui-kit-e2e/test';
 
 import { Appearance } from '@ui-kit/lib/appearance';
 import { Platform } from '@ui-kit/lib/platform';
+import { waitForFrames } from '@ui-kit/tests/e2e/page';
 import { multiCartesian, prettyProps } from '@ui-kit/tests/e2e/utils';
 
 import {
@@ -180,20 +181,6 @@ const THEMES = ['Primary', 'Secondary'] as const;
  * Widths of the list: all tabs fit, two of them fit, none fits.
  */
 const WIDTH = { ALL: 320, TWO: 170, NONE: 60 };
-
-/**
- * The menu handles Escape only after the effects that follow the opening. A key
- * sent in the same frame goes to the window around it.
- */
-const waitForEscapeListener = (page: Page) =>
-  page.evaluate(
-    () =>
-      new Promise((resolve) => {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(resolve);
-        });
-      })
-  );
 
 const getParts = (page: Page) => ({
   slider: page.locator('[data-inline-tabs-slider]'),
@@ -585,7 +572,11 @@ test.describe('InlineTabs states', () => {
     await button.hover();
     await expect(menu).toBeVisible();
 
-    await waitForEscapeListener(page);
+    /**
+     * The menu handles Escape only after the effects that follow the opening. A
+     * key sent in the same frame goes to the window around it.
+     */
+    await waitForFrames(page);
     await page.keyboard.press('Escape');
 
     await expect(menu).toBeHidden();

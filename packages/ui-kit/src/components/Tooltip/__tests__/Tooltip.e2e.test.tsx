@@ -7,6 +7,7 @@ import { test } from '@crm-react-ui-kit-e2e/test';
 
 import { Platform } from '@ui-kit/lib/platform';
 
+import { waitForFrames } from '@ui-kit/tests/e2e/page';
 import { multiCartesian, prettyProps } from '@ui-kit/tests/e2e/utils';
 
 import {
@@ -39,6 +40,14 @@ const WRAPPER_SELECTOR = '[data-radix-popper-content-wrapper]';
  * offset rather than the whole string.
  */
 const PARKED_TRANSFORM_MARKER = '-200%';
+
+const getBox = async (locator: Locator, name = 'element') => {
+  const box = await locator.boundingBox();
+
+  expect(box, `${name} has no bounding box`).not.toBeNull();
+
+  return box!;
+};
 
 const waitForTooltipPositioned = async (page: Page) => {
   await expect(page.locator(VISIBLE_CONTENT_SELECTOR)).toBeVisible();
@@ -108,28 +117,28 @@ for (const corner of CORNERS) {
 
       await waitForTooltipPositioned(page);
 
-      const stage = await page.getByTestId(STAGE_TEST_ID).boundingBox();
-      const box = await page.locator(VISIBLE_CONTENT_SELECTOR).boundingBox();
-
-      expect(stage, 'stage has no bounding box').not.toBeNull();
-      expect(box, 'tooltip content has no bounding box').not.toBeNull();
+      const stage = await getBox(page.getByTestId(STAGE_TEST_ID), 'stage');
+      const box = await getBox(
+        page.locator(VISIBLE_CONTENT_SELECTOR),
+        'tooltip content'
+      );
 
       expect(
-        box!.x,
+        box.x,
         'tooltip left edge is outside the stage'
-      ).toBeGreaterThanOrEqual(stage!.x);
+      ).toBeGreaterThanOrEqual(stage.x);
       expect(
-        box!.y,
+        box.y,
         'tooltip top edge is outside the stage'
-      ).toBeGreaterThanOrEqual(stage!.y);
+      ).toBeGreaterThanOrEqual(stage.y);
       expect(
-        box!.x + box!.width,
+        box.x + box.width,
         'tooltip right edge is outside the stage'
-      ).toBeLessThanOrEqual(stage!.x + stage!.width);
+      ).toBeLessThanOrEqual(stage.x + stage.width);
       expect(
-        box!.y + box!.height,
+        box.y + box.height,
         'tooltip bottom edge is outside the stage'
-      ).toBeLessThanOrEqual(stage!.y + stage!.height);
+      ).toBeLessThanOrEqual(stage.y + stage.height);
     });
 
     test('popup shifts while the arrow stays over the trigger', async ({
@@ -151,22 +160,19 @@ for (const corner of CORNERS) {
       await waitForTooltipPositioned(page);
       await expect(arrow).toBeVisible();
 
-      const arrowBox = await arrow.boundingBox();
-      const triggerBox = await page.getByRole('button').boundingBox();
+      const arrowBox = await getBox(arrow, 'arrow');
+      const triggerBox = await getBox(page.getByRole('button'), 'trigger');
 
-      expect(arrowBox, 'arrow has no bounding box').not.toBeNull();
-      expect(triggerBox, 'trigger has no bounding box').not.toBeNull();
-
-      const arrowCenter = arrowBox!.x + arrowBox!.width / 2;
+      const arrowCenter = arrowBox.x + arrowBox.width / 2;
 
       expect(
         arrowCenter,
         'arrow center is left of the trigger'
-      ).toBeGreaterThanOrEqual(triggerBox!.x);
+      ).toBeGreaterThanOrEqual(triggerBox.x);
       expect(
         arrowCenter,
         'arrow center is right of the trigger'
-      ).toBeLessThanOrEqual(triggerBox!.x + triggerBox!.width);
+      ).toBeLessThanOrEqual(triggerBox.x + triggerBox.width);
     });
   });
 }
@@ -238,14 +244,6 @@ test.describe('Tooltip touch', () => {
   });
 });
 
-const getBox = async (locator: Locator) => {
-  const box = await locator.boundingBox();
-
-  expect(box, 'element has no bounding box').not.toBeNull();
-
-  return box!;
-};
-
 const getCenter = ({
   x,
   y,
@@ -282,14 +280,7 @@ const isOnTop = (content: Locator) =>
  */
 const waitForEscapeListener = async (page: Page) => {
   await waitForTooltipPositioned(page);
-  await page.evaluate(
-    () =>
-      new Promise((resolve) => {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(resolve);
-        });
-      })
-  );
+  await waitForFrames(page);
 };
 
 const SIDES = ['top', 'right', 'bottom', 'left'] as const;

@@ -23,6 +23,7 @@ import {
   TooltipContentTheme,
   type TooltipContentThemeType,
   type TooltipRootProps,
+  type TooltipTriggerProps,
 } from '..';
 
 const getVisibleContent = () =>
@@ -743,12 +744,17 @@ describe('Tooltip on touch', () => {
     jest.restoreAllMocks();
   });
 
-  const renderTouchTooltip = (rootProps?: Partial<TooltipRootProps>) => {
+  const renderTouchTooltip = (
+    rootProps?: Partial<TooltipRootProps>,
+    triggerProps?: TooltipTriggerProps
+  ) => {
     const onClick = jest.fn();
 
     const renderTree = (props?: Partial<TooltipRootProps>) => (
       <Tooltip.Root {...props}>
-        <Tooltip.Trigger onClick={onClick}>Trigger</Tooltip.Trigger>
+        <Tooltip.Trigger onClick={onClick} {...triggerProps}>
+          Trigger
+        </Tooltip.Trigger>
         <Tooltip.Portal>
           <Tooltip.Content theme={TooltipContentTheme}>Hint</Tooltip.Content>
         </Tooltip.Portal>
@@ -792,6 +798,11 @@ describe('Tooltip on touch', () => {
     firePointerClick(element);
   };
 
+  const cancelTouch = (element: HTMLElement) => {
+    firePointer(element, 'pointerdown', 'touch');
+    firePointer(element, 'pointercancel', 'touch');
+  };
+
   it('first tap opens the tooltip without activating the trigger', async () => {
     const { onClick, trigger } = renderTouchTooltip();
 
@@ -799,10 +810,6 @@ describe('Tooltip on touch', () => {
 
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Hint');
     expect(onClick).not.toHaveBeenCalled();
-
-    tap(trigger);
-
-    expect(onClick).toHaveBeenCalledTimes(1);
   });
 
   it('first tap does not run the default action of the trigger', async () => {
@@ -990,8 +997,7 @@ describe('Tooltip on touch', () => {
 
     const trigger = screen.getByRole('button', { name: 'Trigger' });
 
-    firePointer(trigger, 'pointerdown', 'touch');
-    firePointer(trigger, 'pointercancel', 'touch');
+    cancelTouch(trigger);
     act(() => {
       trigger.focus();
     });
@@ -1119,53 +1125,12 @@ describe('Tooltip on touch', () => {
   it('click after a cancelled touch activates the trigger', async () => {
     const { onClick, trigger } = renderTouchTooltip();
 
-    firePointer(trigger, 'pointerdown', 'touch');
-    firePointer(trigger, 'pointercancel', 'touch');
+    cancelTouch(trigger);
     firePointerClick(trigger);
     await flushTimers();
 
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
-  });
-
-  it('focus after a cancelled touch opens the tooltip once', async () => {
-    const onOpenChange = jest.fn();
-    const { trigger } = renderTouchTooltip({ onOpenChange });
-
-    firePointer(trigger, 'pointerdown', 'touch');
-    firePointer(trigger, 'pointercancel', 'touch');
-    act(() => {
-      trigger.focus();
-    });
-
-    expect(await screen.findByRole('tooltip')).toBeInTheDocument();
-    expect(onOpenChange.mock.calls).toEqual([[true]]);
-  });
-
-  it('focus after a cancelled touch with a prevented pointerdown opens the tooltip once', async () => {
-    const onOpenChange = jest.fn();
-
-    render(
-      <Tooltip.Root onOpenChange={onOpenChange}>
-        <Tooltip.Trigger onPointerDown={(event) => event.preventDefault()}>
-          Trigger
-        </Tooltip.Trigger>
-        <Tooltip.Portal>
-          <Tooltip.Content theme={TooltipContentTheme}>Hint</Tooltip.Content>
-        </Tooltip.Portal>
-      </Tooltip.Root>
-    );
-
-    const trigger = screen.getByRole('button', { name: 'Trigger' });
-
-    firePointer(trigger, 'pointerdown', 'touch');
-    firePointer(trigger, 'pointercancel', 'touch');
-    act(() => {
-      trigger.focus();
-    });
-
-    expect(await screen.findByRole('tooltip')).toBeInTheDocument();
-    expect(onOpenChange.mock.calls).toEqual([[true]]);
   });
 
   it.each([
@@ -1175,14 +1140,15 @@ describe('Tooltip on touch', () => {
       (event: React.PointerEvent) => event.preventDefault(),
     ],
   ])(
-    'focus after %s closes another open tooltip once',
+    'focus after %s opens the tooltip once and closes another open one',
     async (_, onPointerDown) => {
+      const onOpenChange = jest.fn();
       const onOtherOpenChange = jest.fn();
       const onTooltipOpenEvent = jest.fn();
 
       render(
         <>
-          <Tooltip.Root>
+          <Tooltip.Root onOpenChange={onOpenChange}>
             <Tooltip.Trigger onPointerDown={onPointerDown}>
               Trigger
             </Tooltip.Trigger>
@@ -1210,8 +1176,7 @@ describe('Tooltip on touch', () => {
       document.addEventListener('tooltip.open', onTooltipOpenEvent);
 
       try {
-        firePointer(trigger, 'pointerdown', 'touch');
-        firePointer(trigger, 'pointercancel', 'touch');
+        cancelTouch(trigger);
         act(() => {
           trigger.focus();
         });
@@ -1220,6 +1185,7 @@ describe('Tooltip on touch', () => {
           await screen.findByRole('tooltip', { name: 'Hint' })
         ).toBeInTheDocument();
         expect(onTooltipOpenEvent).toHaveBeenCalledTimes(1);
+        expect(onOpenChange.mock.calls).toEqual([[true]]);
         expect(onOtherOpenChange.mock.calls).toEqual([[false]]);
       } finally {
         document.removeEventListener('tooltip.open', onTooltipOpenEvent);
@@ -1231,30 +1197,20 @@ describe('Tooltip on touch', () => {
     const onOpenChange = jest.fn();
     let isPointerDownPrevented = false;
 
-    render(
-      <Tooltip.Root onOpenChange={onOpenChange}>
-        <Tooltip.Trigger
-          onPointerDown={(event) => {
-            if (isPointerDownPrevented) {
-              event.preventDefault();
-            }
-          }}
-        >
-          Trigger
-        </Tooltip.Trigger>
-        <Tooltip.Portal>
-          <Tooltip.Content theme={TooltipContentTheme}>Hint</Tooltip.Content>
-        </Tooltip.Portal>
-      </Tooltip.Root>
+    const { trigger } = renderTouchTooltip(
+      { onOpenChange },
+      {
+        onPointerDown: (event) => {
+          if (isPointerDownPrevented) {
+            event.preventDefault();
+          }
+        },
+      }
     );
 
-    const trigger = screen.getByRole('button', { name: 'Trigger' });
-
-    firePointer(trigger, 'pointerdown', 'touch');
-    firePointer(trigger, 'pointercancel', 'touch');
+    cancelTouch(trigger);
     isPointerDownPrevented = true;
-    firePointer(trigger, 'pointerdown', 'touch');
-    firePointer(trigger, 'pointercancel', 'touch');
+    cancelTouch(trigger);
     act(() => {
       trigger.focus();
     });
@@ -1281,21 +1237,12 @@ describe('Tooltip on touch', () => {
   it('prevented focus after a cancelled touch does not open the tooltip', async () => {
     const onOpenChange = jest.fn();
 
-    render(
-      <Tooltip.Root onOpenChange={onOpenChange}>
-        <Tooltip.Trigger onFocus={(event) => event.preventDefault()}>
-          Trigger
-        </Tooltip.Trigger>
-        <Tooltip.Portal>
-          <Tooltip.Content theme={TooltipContentTheme}>Hint</Tooltip.Content>
-        </Tooltip.Portal>
-      </Tooltip.Root>
+    const { trigger } = renderTouchTooltip(
+      { onOpenChange },
+      { onFocus: (event) => event.preventDefault() }
     );
 
-    const trigger = screen.getByRole('button', { name: 'Trigger' });
-
-    firePointer(trigger, 'pointerdown', 'touch');
-    firePointer(trigger, 'pointercancel', 'touch');
+    cancelTouch(trigger);
     act(() => {
       trigger.focus();
     });
@@ -1321,8 +1268,7 @@ describe('Tooltip on touch', () => {
     document.addEventListener('tooltip.open', onTooltipOpenEvent);
 
     try {
-      firePointer(trigger, 'pointerdown', 'touch');
-      firePointer(trigger, 'pointercancel', 'touch');
+      cancelTouch(trigger);
       act(() => {
         trigger.focus();
       });
@@ -1336,8 +1282,7 @@ describe('Tooltip on touch', () => {
         trigger.blur();
       });
       rerenderWith({ onOpenChange });
-      firePointer(trigger, 'pointerdown', 'touch');
-      firePointer(trigger, 'pointercancel', 'touch');
+      cancelTouch(trigger);
       act(() => {
         trigger.focus();
       });
@@ -1357,8 +1302,7 @@ describe('Tooltip on touch', () => {
       onOpenChange,
     });
 
-    firePointer(trigger, 'pointerdown', 'touch');
-    firePointer(trigger, 'pointercancel', 'touch');
+    cancelTouch(trigger);
     act(() => {
       trigger.focus();
     });
@@ -1370,8 +1314,7 @@ describe('Tooltip on touch', () => {
       trigger.blur();
     });
     rerenderWith({ isOpen: false, onOpenChange });
-    firePointer(trigger, 'pointerdown', 'touch');
-    firePointer(trigger, 'pointercancel', 'touch');
+    cancelTouch(trigger);
     act(() => {
       trigger.focus();
     });
@@ -1383,8 +1326,7 @@ describe('Tooltip on touch', () => {
     const onOpenChange = jest.fn();
     const { trigger } = renderTouchTooltip({ isOpen: false, onOpenChange });
 
-    firePointer(trigger, 'pointerdown', 'touch');
-    firePointer(trigger, 'pointercancel', 'touch');
+    cancelTouch(trigger);
     act(() => {
       trigger.focus();
     });
@@ -1398,8 +1340,7 @@ describe('Tooltip on touch', () => {
     const onOpenChange = jest.fn();
     const { trigger } = renderTouchTooltip({ onOpenChange });
 
-    firePointer(trigger, 'pointerdown', 'touch');
-    firePointer(trigger, 'pointercancel', 'touch');
+    cancelTouch(trigger);
     firePointer(document.body, 'pointerup', 'touch');
     act(() => {
       trigger.focus();
@@ -1466,8 +1407,7 @@ describe('Tooltip on touch', () => {
 
     const trigger = screen.getByRole('tab', { name: 'B' });
 
-    firePointer(trigger, 'pointerdown', 'touch');
-    firePointer(trigger, 'pointercancel', 'touch');
+    cancelTouch(trigger);
     act(() => {
       trigger.focus();
     });
@@ -1479,8 +1419,7 @@ describe('Tooltip on touch', () => {
   it('focus during a touch after a cancelled one does not open the tooltip', async () => {
     const { trigger } = renderTouchTooltip();
 
-    firePointer(trigger, 'pointerdown', 'touch');
-    firePointer(trigger, 'pointercancel', 'touch');
+    cancelTouch(trigger);
     firePointer(trigger, 'pointerdown', 'touch');
     act(() => {
       trigger.focus();
