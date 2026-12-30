@@ -1,6 +1,6 @@
 # `Tooltip` Component Usage Documentation
 
-A short hint shown next to an element on hover, keyboard focus or tap. Built on top of Radix UI's tooltip primitives with fixed positioning, an inverse (dark) surface and touch support.
+A short hint shown next to an element on hover, keyboard focus or tap. Built on top of Radix UI's tooltip primitives, with an inverse (dark) surface and touch support.
 
 ## Table of Contents
 
@@ -9,6 +9,7 @@ A short hint shown next to an element on hover, keyboard focus or tap. Built on 
 - [Basic Usage](#basic-usage)
 - [Component API](#component-api)
 - [Behavior](#behavior)
+- [Layer](#layer)
 - [Content](#content)
 - [Theming](#theming)
 - [Accessibility](#accessibility)
@@ -17,19 +18,21 @@ A short hint shown next to an element on hover, keyboard focus or tap. Built on 
 
 ## Overview
 
-- **Opens without delay** on hover and on keyboard focus; closes when the pointer leaves the trigger, on `Escape`, on a click outside and on scroll.
-- **Hoverable content**: the tooltip stays open while the pointer is over it, so links inside it are clickable.
-- **Fixed positioning**: always above the trigger, centered, 2 px away. When there is no room, Radix flips it below and shifts it along the axis to keep it inside the collision boundary (the viewport by default).
+- **Opens without delay** on hover and on keyboard focus; closes when the pointer leaves, on blur, on `Escape`, on a click on the trigger or outside, and on scroll.
+- **Hoverable content**: the pointer can move from the trigger to the tooltip, and it stays open.
+- **Four sides**: above the trigger by default, `side` sets another one. The tooltip is centered on the trigger, 2 px away. When there is no room, it opens on the opposite side, never on a neighbouring one. Near an edge it shifts to fit, and the arrow stays at the trigger.
 - **One at a time**: opening a tooltip closes any other open one.
 - **Touch**: the first tap shows the tooltip, the second tap activates the trigger.
-- **Inverse surface**: the content is dark in the default appearance and light in the alternative one. `Link` inside it switches its colors automatically.
+- **Topmost layer**: the tooltip is visible over menus, modals and panels.
+- **Inverse surface**: the content is dark in the default appearance and light in the alternative one.
 
 ## Installation
 
 ```tsx
 import {
   Tooltip,
-  TooltipPrimaryTheme,
+  TooltipArrowTheme,
+  TooltipContentTheme,
 } from '@kommo-crm/crm-react-ui-kit/Tooltip';
 ```
 
@@ -38,21 +41,22 @@ import {
 ```tsx
 import {
   Tooltip,
-  TooltipPrimaryTheme,
+  TooltipArrowTheme,
+  TooltipContentTheme,
 } from '@kommo-crm/crm-react-ui-kit/Tooltip';
 import { Button, ButtonNeutralTheme } from '@kommo-crm/crm-react-ui-kit/Button';
 
 function Example() {
   return (
-    <Tooltip.Root theme={TooltipPrimaryTheme}>
+    <Tooltip.Root>
       <Tooltip.Trigger asChild>
         <Button theme={ButtonNeutralTheme}>Save</Button>
       </Tooltip.Trigger>
 
       <Tooltip.Portal>
-        <Tooltip.Content>
+        <Tooltip.Content theme={TooltipContentTheme}>
           Saves the draft without publishing it
-          <Tooltip.Arrow />
+          <Tooltip.Arrow theme={TooltipArrowTheme} />
         </Tooltip.Content>
       </Tooltip.Portal>
     </Tooltip.Root>
@@ -64,68 +68,66 @@ function Example() {
 
 ## Component API
 
-Props of every part are Radix props, except the ones listed as excluded: they are fixed by design.
+`Tooltip.Content` and `Tooltip.Arrow` have a look and take a required `theme` each. The other parts have none: the trigger looks as its child does, the root and the portal render no element.
 
 ### [Tooltip.Root](./Tooltip.tsx)
 
-| Prop            | Type                        | Default | Description                                                                                                           |
-| --------------- | --------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------- |
-| `children`      | `ReactNode`                 | —       | `Tooltip.Trigger` and `Tooltip.Portal`.                                                                               |
-| `isOpen`        | `boolean`                   | —       | Controlled open state. The tooltip is controlled when it is not `undefined`.                                          |
-| `isDefaultOpen` | `boolean`                   | `false` | Initial open state in uncontrolled mode.                                                                              |
-| `onOpenChange`  | `(isOpen: boolean) => void` | —       | Called when the tooltip requests to open or close.                                                                    |
-| `isDisabled`    | `boolean`                   | `false` | Ignores open requests from interaction and closes an open uncontrolled tooltip. Does not block a controlled `isOpen`. |
-| `theme`         | `TooltipThemeType`          | —       | Object with CSS theme properties. Required.                                                                           |
+Renders no element.
 
-Excluded: `open`, `defaultOpen` (renamed to `isOpen`, `isDefaultOpen`), `delayDuration`, `disableHoverableContent`.
+| Prop            | Type                        | Default | Description                                                                            |
+| --------------- | --------------------------- | ------- | -------------------------------------------------------------------------------------- |
+| `children`      | `ReactNode`                 | —       | `Tooltip.Trigger` and `Tooltip.Portal`.                                                |
+| `isOpen`        | `boolean`                   | —       | Controlled open state.                                                                 |
+| `isDefaultOpen` | `boolean`                   | `false` | Initial open state in uncontrolled mode.                                               |
+| `onOpenChange`  | `(isOpen: boolean) => void` | —       | Called when the tooltip opens or closes, also when `isDisabled` closes it.             |
+| `isDisabled`    | `boolean`                   | `false` | Keeps the tooltip closed and closes an open one. Does not block a controlled `isOpen`. |
 
-`onOpenChange(false)` is called not only when the pointer leaves the trigger, but also on a click on the trigger, `Escape`, a click outside, scroll and when another tooltip opens.
+In controlled mode `onOpenChange` reports what the tooltip asks for, and `isOpen` decides. `onOpenChange(false)` comes when the pointer or the focus leaves the trigger, on a click on the trigger or outside, on `Escape`, on scroll and when another tooltip opens.
 
-### [Tooltip.Trigger](./components/Trigger/Trigger.tsx)
+### [Tooltip.Trigger](./components/Trigger/TooltipTrigger.tsx)
 
-All props of Radix `Tooltip.Trigger`.
+Renders a `<button>` and takes its props.
 
-| Prop      | Type      | Default                      | Description                                                   |
-| --------- | --------- | ---------------------------- | ------------------------------------------------------------- |
-| `asChild` | `boolean` | `false`                      | Merge props onto the child instead of rendering a `<button>`. |
-| `type`    | `string`  | `'button'` without `asChild` | `type` of the rendered `<button>`.                            |
+| Prop      | Type      | Default                      | Description                                               |
+| --------- | --------- | ---------------------------- | --------------------------------------------------------- |
+| `asChild` | `boolean` | `false`                      | Renders the single child element instead of a `<button>`. |
+| `type`    | `string`  | `'button'` without `asChild` | `type` of the rendered `<button>`.                        |
 
 - **Prefer `asChild`.** Without it the trigger is a native `<button>` with the browser's button styles.
 - Without `asChild` the trigger gets `type="button"`, so it does not submit a surrounding form. With `asChild` only the `type` you pass is applied: on an anchor `type` is a MIME type.
 - The `asChild` child must accept a `ref` and spread event props onto a DOM element.
 
-### [Tooltip.Portal](./components/Portal/Portal.tsx)
+### [Tooltip.Portal](./components/Portal/TooltipPortal.tsx)
 
-| Prop        | Type                  | Default         | Description                           |
-| ----------- | --------------------- | --------------- | ------------------------------------- |
-| `children`  | `ReactNode`           | —               | `Tooltip.Content`.                    |
-| `container` | `HTMLElement \| null` | `document.body` | DOM node the content is mounted into. |
+| Prop        | Type                  | Default         | Description                          |
+| ----------- | --------------------- | --------------- | ------------------------------------ |
+| `children`  | `ReactNode`           | —               | `Tooltip.Content`.                   |
+| `container` | `HTMLElement \| null` | `document.body` | Element the tooltip is mounted into. |
 
-Excluded: `forceMount`.
+### [Tooltip.Content](./components/Content/TooltipContent.tsx)
 
-### [Tooltip.Content](./components/Content/Content.tsx)
+Renders a `<div>`, which receives `className`, `ref` and the other `div` attributes.
 
-All props of Radix `Tooltip.Content`, including standard `div` attributes.
+| Prop                | Type                                        | Default  | Description                                                                               |
+| ------------------- | ------------------------------------------- | -------- | ----------------------------------------------------------------------------------------- |
+| `theme`             | `TooltipContentThemeType`                   | —        | Object with CSS theme properties. Required.                                               |
+| `side`              | `'top' \| 'right' \| 'bottom' \| 'left'`    | `'top'`  | Side of the trigger the tooltip opens on. The opposite one is used when there is no room. |
+| `children`          | `ReactNode`                                 | —        | Text of the tooltip and `Tooltip.Arrow`. Required.                                        |
+| `collisionBoundary` | `Element \| Array<Element \| null> \| null` | viewport | Area the tooltip stays inside.                                                            |
+| `asChild`           | `boolean`                                   | `false`  | Renders the single child element instead of its own `div`.                                |
 
-| Prop                | Type                           | Default  | Description                                                |
-| ------------------- | ------------------------------ | -------- | ---------------------------------------------------------- |
-| `children`          | `ReactNode`                    | —        | Tooltip content and `Tooltip.Arrow`.                       |
-| `className`         | `string`                       | —        | Custom class on the content element.                       |
-| `style`             | `CSSProperties`                | —        | Inline styles. Radix moves `zIndex` to the popper wrapper. |
-| `collisionBoundary` | `Element \| Element[] \| null` | viewport | Area inside which collisions and the flip are computed.    |
-| `aria-label`        | `string`                       | —        | Text for screen readers instead of `children`.             |
-| `asChild`           | `boolean`                      | `false`  | Merge props onto `children` instead of rendering a `div`.  |
+Screen readers read `aria-label` instead of the content. The alignment and the distance to the trigger are fixed by design, so their Radix props are not available.
 
-Excluded (fixed by design): `side`, `align`, `sideOffset`, `alignOffset`, `avoidCollisions`, `collisionPadding`, `sticky`, `arrowPadding`, `hideWhenDetached`, `updatePositionStrategy`, `forceMount`, `onEscapeKeyDown`, `onPointerDownOutside`.
+### [Tooltip.Arrow](./components/Arrow/TooltipArrow.tsx)
 
-### [Tooltip.Arrow](./components/Arrow/Arrow.tsx)
+Place it inside `Tooltip.Content`. The arrow is optional.
 
-| Prop              | Type     | Description                |
-| ----------------- | -------- | -------------------------- |
-| `className`       | `string` | Class on the arrow fill.   |
-| `borderClassName` | `string` | Class on the arrow border. |
+| Prop              | Type                    | Default | Description                                              |
+| ----------------- | ----------------------- | ------- | -------------------------------------------------------- |
+| `theme`           | `TooltipArrowThemeType` | —       | Object with CSS theme properties. Required.              |
+| `borderClassName` | `string`                | —       | Class of the arrow border. `className` goes to the fill. |
 
-Plus standard `svg` props and `ref`. The size is fixed; the fill and the border come from the theme. Place it inside `Tooltip.Content`.
+The arrow is two `<svg>` elements, 12×5: the fill lies over the border. `className` and `ref` go to the fill, the other `svg` attributes go to both.
 
 ## Behavior
 
@@ -136,11 +138,7 @@ By default the tooltip manages its own state. Pass `isOpen` to control it:
 ```tsx
 const [isOpen, setIsOpen] = useState(false);
 
-<Tooltip.Root
-  theme={TooltipPrimaryTheme}
-  isOpen={isOpen}
-  onOpenChange={setIsOpen}
->
+<Tooltip.Root isOpen={isOpen} onOpenChange={setIsOpen}>
   …
 </Tooltip.Root>;
 ```
@@ -149,7 +147,9 @@ A controlled tooltip that ignores `onOpenChange` stays as the `isOpen` prop says
 
 ### Disabled
 
-`isDisabled` blocks opening from interaction and closes an open uncontrolled tooltip. Use it instead of hiding the content with CSS.
+`isDisabled` keeps the tooltip closed on hover, focus and tap. An open tooltip closes, and `onOpenChange(false)` is called once. Nothing is called when the tooltip is already closed. A controlled tooltip stays as `isOpen` says.
+
+After `isDisabled` is removed, the tooltip stays closed until the next hover, focus or tap, even with the pointer still on the trigger.
 
 ### Touch
 
@@ -171,7 +171,7 @@ Radix does not open tooltips on touch. `Tooltip.Trigger` adds it:
 A natively `disabled` `<button>` receives no pointer events, so a tooltip on it never opens. For the kit `Button`, pass `isClickableWhileDisabled` along with `isDisabled`: the button looks disabled but keeps the events, so it can be the trigger itself:
 
 ```tsx
-<Tooltip.Root theme={TooltipPrimaryTheme}>
+<Tooltip.Root>
   <Tooltip.Trigger asChild>
     <Button theme={ButtonNeutralTheme} isDisabled isClickableWhileDisabled>
       Publish
@@ -186,7 +186,7 @@ A natively `disabled` `<button>` receives no pointer events, so a tooltip on it 
 For other natively disabled elements, make the trigger a wrapper:
 
 ```tsx
-<Tooltip.Root theme={TooltipPrimaryTheme}>
+<Tooltip.Root>
   <Tooltip.Trigger asChild>
     <span>
       <input type="checkbox" disabled />
@@ -196,76 +196,76 @@ For other natively disabled elements, make the trigger a wrapper:
 </Tooltip.Root>
 ```
 
+### Inside other components
+
+- `Escape` inside a modal closes the tooltip only, the next `Escape` closes the modal. A click on the tooltip closes neither.
+- In a `ContextMenu`, put the tooltip on an element inside the item, not on `ContextMenu.Item` itself: the item cancels the pointer event the tooltip opens on. See [Item of a context menu](#item-of-a-context-menu).
+
+## Layer
+
+The tooltip opens on the highest layer of a browser, `2147483647`, so it is visible over menus, modals and panels without `container` or a theme of your own. It is safe while the tooltip lives only as long as its trigger is hovered or focused.
+
+A tooltip that stays until the user presses a button would remain over the modals opened later. Lower its layer in the theme, see [Tooltip that stays open](#tooltip-that-stays-open).
+
 ## Content
 
-- **Text needs no wrapper.** The tooltip sets the font, size, line height and color. Do not wrap the text in `Text`: its theme sets its own color and breaks contrast on the inverse surface. Use `span`/`div` with a class only for layout (paragraphs, spacing).
-- **Width** is limited to 240 px of text; longer text wraps. Do not override the width.
-- **Links**: use `Link` with any theme that takes its colors from the palette (e.g. `LinkPrimaryTheme`). Inside `Tooltip.Content` the colors switch to the inverse ones on their own.
-
-```tsx
-<Tooltip.Content>
-  Messages are sent through the official API.{' '}
-  <Link theme={LinkPrimaryTheme} href="/help/api">
-    Learn more
-  </Link>
-  <Tooltip.Arrow />
-</Tooltip.Content>
-```
+- **Text only.** The tooltip sets its size, line height and color and needs no wrapper. Do not wrap the text in `Text`: its theme sets its own color and breaks contrast on the inverse surface.
+- **Width** is limited to 240 px of text. Longer text and long words wrap.
+- **A link inside** works with the mouse, but the keyboard focus does not reach it. Repeat an important link on the page, see [Link repeated on the page](#link-repeated-on-the-page).
 
 ### Inverse surface
 
-`Tooltip.Content` renders with `data-crm-ui-kit-surface="inverse"`. Inside an element with this attribute the global `theme.css` swaps the link palette tokens to their inverse values. To render a regular surface inside it, mark it with `data-crm-ui-kit-surface="default"`:
-
-```tsx
-<Tooltip.Content>
-  <div data-crm-ui-kit-surface="default" className={s.card}>
-    <Link theme={LinkPrimaryTheme} href="#">
-      Regular colors
-    </Link>
-  </div>
-</Tooltip.Content>
-```
+`Tooltip.Content` renders with `data-crm-ui-kit-surface="inverse"`. Inside an element with this attribute the global `theme.css` swaps the link palette tokens to their inverse values, so a `Link` with a palette theme, such as `LinkPrimaryTheme`, stays readable.
 
 ## Theming
 
-The `theme` prop of `Tooltip.Root` is required. Pass `TooltipPrimaryTheme` or your own theme object based on it:
+Each part reads only the variables of its own theme. To change a value, spread the theme of the part into a constant outside the component:
 
 ```tsx
 import {
-  Tooltip,
-  TooltipPrimaryTheme,
+  TooltipContentTheme,
+  type TooltipContentThemeType,
 } from '@kommo-crm/crm-react-ui-kit/Tooltip';
 
-const WideTooltipTheme = {
-  ...TooltipPrimaryTheme,
-  '--crm-ui-kit-tooltip-max-width': '320px',
+const LargeTextTooltipContentTheme: TooltipContentThemeType = {
+  ...TooltipContentTheme,
+  '--crm-ui-kit-tooltip-content-font-size': '15px',
+  '--crm-ui-kit-tooltip-content-line-height': '20px',
 };
 
-<Tooltip.Root theme={WideTooltipTheme}>…</Tooltip.Root>;
+<Tooltip.Content theme={LargeTextTooltipContentTheme}>…</Tooltip.Content>;
 ```
 
-| Variable                             | Default                                                   |
-| ------------------------------------ | --------------------------------------------------------- |
-| `--crm-ui-kit-tooltip-background`    | `var(--crm-ui-kit-palette-background-secondary-inverse)`  |
-| `--crm-ui-kit-tooltip-text-color`    | `var(--crm-ui-kit-palette-text-primary-inverse)`          |
-| `--crm-ui-kit-tooltip-font-size`     | `13px`                                                    |
-| `--crm-ui-kit-tooltip-line-height`   | `15px`                                                    |
-| `--crm-ui-kit-tooltip-font-weight`   | `400`                                                     |
-| `--crm-ui-kit-tooltip-border-color`  | `var(--crm-ui-kit-palette-background-secondary-inverse)`  |
-| `--crm-ui-kit-tooltip-box-shadow`    | `var(--crm-ui-kit-palette-tooltip-box-shadow)`            |
-| `--crm-ui-kit-tooltip-padding`       | `8px`                                                     |
-| `--crm-ui-kit-tooltip-border-radius` | `4px`                                                     |
-| `--crm-ui-kit-tooltip-box-sizing`    | `content-box`                                             |
-| `--crm-ui-kit-tooltip-max-width`     | `240px` (width of the text, padding and border are added) |
-| `--crm-ui-kit-tooltip-z-index`       | `1001`                                                    |
+### TooltipContentTheme
 
-The arrow uses `--crm-ui-kit-tooltip-background` for the fill and `--crm-ui-kit-tooltip-border-color` for the border.
+| Variable                                        | Default                                                              |
+| ----------------------------------------------- | -------------------------------------------------------------------- |
+| `--crm-ui-kit-tooltip-content-background-color` | `var(--crm-ui-kit-palette-background-secondary-inverse)`             |
+| `--crm-ui-kit-tooltip-content-color`            | `var(--crm-ui-kit-palette-text-primary-inverse)`                     |
+| `--crm-ui-kit-tooltip-content-border-color`     | `var(--crm-ui-kit-palette-background-secondary-inverse)`             |
+| `--crm-ui-kit-tooltip-content-box-shadow`       | `var(--crm-ui-kit-palette-tooltip-box-shadow)`                       |
+| `--crm-ui-kit-tooltip-content-border-radius`    | `4px`                                                                |
+| `--crm-ui-kit-tooltip-content-padding`          | `8px`                                                                |
+| `--crm-ui-kit-tooltip-content-max-width`        | `240px`, the width of the text: the padding and the border are added |
+| `--crm-ui-kit-tooltip-content-font-size`        | `13px`                                                               |
+| `--crm-ui-kit-tooltip-content-line-height`      | `15px`                                                               |
+| `--crm-ui-kit-tooltip-content-font-weight`      | `400`                                                                |
+| `--crm-ui-kit-tooltip-content-z-index`          | `2147483647`, see [Layer](#layer)                                    |
+
+### TooltipArrowTheme
+
+| Variable                                 | Default                                                  |
+| ---------------------------------------- | -------------------------------------------------------- |
+| `--crm-ui-kit-tooltip-arrow-fill`        | `var(--crm-ui-kit-palette-background-secondary-inverse)` |
+| `--crm-ui-kit-tooltip-arrow-border-fill` | `var(--crm-ui-kit-palette-background-secondary-inverse)` |
+
+Change the background of the content and the fill of the arrow together: they are two themes of one shape.
 
 ## Accessibility
 
 - The trigger gets `aria-describedby` pointing to the content while the tooltip is open.
 - Radix renders a visually hidden copy of the content with `role="tooltip"` for screen readers; pass `aria-label` to `Tooltip.Content` when the visible content reads poorly (icons, markup).
-- The tooltip opens on keyboard focus and closes on `Escape`.
+- The tooltip opens on keyboard focus and closes on `Escape`. The focus never moves into the content.
 - Do not put essential information or the only way to perform an action into a tooltip: it is not available until the user hovers, focuses or taps the trigger.
 
 ## Examples
@@ -273,7 +273,7 @@ The arrow uses `--crm-ui-kit-tooltip-background` for the fill and `--crm-ui-kit-
 ### Icon with a hint
 
 ```tsx
-<Tooltip.Root theme={TooltipPrimaryTheme}>
+<Tooltip.Root>
   <Tooltip.Trigger asChild>
     <span className={s.hintIcon}>
       <HelpIcon />
@@ -281,9 +281,9 @@ The arrow uses `--crm-ui-kit-tooltip-background` for the fill and `--crm-ui-kit-
   </Tooltip.Trigger>
 
   <Tooltip.Portal>
-    <Tooltip.Content>
+    <Tooltip.Content theme={TooltipContentTheme}>
       The limit resets on the first day of the month
-      <Tooltip.Arrow />
+      <Tooltip.Arrow theme={TooltipArrowTheme} />
     </Tooltip.Content>
   </Tooltip.Portal>
 </Tooltip.Root>
@@ -302,7 +302,7 @@ function CopyButton({ value }) {
   };
 
   return (
-    <Tooltip.Root theme={TooltipPrimaryTheme} isOpen={isCopied}>
+    <Tooltip.Root isOpen={isCopied}>
       <Tooltip.Trigger asChild>
         <Button theme={ButtonNeutralTheme} onClick={handleClick}>
           Copy
@@ -310,9 +310,9 @@ function CopyButton({ value }) {
       </Tooltip.Trigger>
 
       <Tooltip.Portal>
-        <Tooltip.Content>
+        <Tooltip.Content theme={TooltipContentTheme}>
           Copied
-          <Tooltip.Arrow />
+          <Tooltip.Arrow theme={TooltipArrowTheme} />
         </Tooltip.Content>
       </Tooltip.Portal>
     </Tooltip.Root>
@@ -322,23 +322,97 @@ function CopyButton({ value }) {
 
 The tooltip is controlled, so hover does not open it and a tap copies right away.
 
-### Inside a modal
-
-Mount the content into the modal and keep it inside the modal's area:
+### Item of a context menu
 
 ```tsx
-<Tooltip.Portal container={modalBodyElement}>
-  <Tooltip.Content collisionBoundary={modalBodyElement}>
-    …
-    <Tooltip.Arrow />
-  </Tooltip.Content>
-</Tooltip.Portal>
+<ContextMenu.Item>
+  <Tooltip.Root>
+    <Tooltip.Trigger asChild>
+      <span>Archive</span>
+    </Tooltip.Trigger>
+
+    <Tooltip.Portal>
+      <Tooltip.Content theme={TooltipContentTheme} side="right">
+        The lead stays in reports
+        <Tooltip.Arrow theme={TooltipArrowTheme} />
+      </Tooltip.Content>
+    </Tooltip.Portal>
+  </Tooltip.Root>
+</ContextMenu.Item>
+```
+
+### Tooltip that stays open
+
+```tsx
+const PersistentTooltipContentTheme: TooltipContentThemeType = {
+  ...TooltipContentTheme,
+  '--crm-ui-kit-tooltip-content-z-index': '999',
+};
+
+function FilterHint() {
+  const [isSeen, setIsSeen] = useState(false);
+
+  return (
+    <Tooltip.Root isOpen={!isSeen}>
+      <Tooltip.Trigger asChild>
+        <Button theme={ButtonNeutralTheme} onClick={() => setIsSeen(true)}>
+          Filter
+        </Button>
+      </Tooltip.Trigger>
+
+      <Tooltip.Portal>
+        <Tooltip.Content theme={PersistentTooltipContentTheme}>
+          Leads can now be filtered by tag
+          <Tooltip.Arrow theme={TooltipArrowTheme} />
+        </Tooltip.Content>
+      </Tooltip.Portal>
+    </Tooltip.Root>
+  );
+}
+```
+
+The modals opened later cover this tooltip.
+
+### Link repeated on the page
+
+```tsx
+<Tooltip.Root>
+  <Tooltip.Trigger asChild>
+    <Button theme={ButtonNeutralTheme}>Connect</Button>
+  </Tooltip.Trigger>
+
+  <Tooltip.Portal>
+    <Tooltip.Content theme={TooltipContentTheme}>
+      Messages are sent through the official API.{' '}
+      <Link theme={LinkPrimaryTheme} href="/help/api">
+        Learn more
+      </Link>
+      <Tooltip.Arrow theme={TooltipArrowTheme} />
+    </Tooltip.Content>
+  </Tooltip.Portal>
+</Tooltip.Root>
+
+<Link theme={LinkPrimaryTheme} href="/help/api">
+  About the official API
+</Link>
+```
+
+Keyboard users open the link next to the button.
+
+### Inside a scrollable area
+
+The tooltip stays inside the viewport. Pass `collisionBoundary` to keep it inside a smaller area:
+
+```tsx
+<Tooltip.Content theme={TooltipContentTheme} collisionBoundary={panelElement}>
+  …
+</Tooltip.Content>
 ```
 
 ## When Not to Use
 
 A tooltip is a non-interactive hint. Use a popover-like component instead when the content:
 
-- has buttons or other actions (e.g. "Got it", "Delete");
-- opens on click or stays open on its own (coachmarks, onboarding hints);
-- needs a different side, a bigger width or its own layout.
+- has buttons, forms or other actions (e.g. "Got it", "Delete");
+- opens on click;
+- needs a bigger width or its own layout.
