@@ -18,11 +18,13 @@ import { Switcher, SwitcherPrimaryTheme } from '@ui-kit/components/Switcher';
 import { Checkbox, CheckboxLightTheme } from '@ui-kit/components/Checkbox';
 import { Badge, BadgeInfoTheme } from '@ui-kit/components/Badge';
 
-import { DataList, DataListPrimaryTheme, type DataListRootProps } from '..';
-
-const themeMap = {
-  DataListPrimaryTheme,
-};
+import {
+  DataList,
+  DataListHintTheme,
+  DataListItemTheme,
+  DataListTermTheme,
+  type DataListRootProps,
+} from '..';
 
 const USAGE = `
 import SettingsIcon from './settings.svg';
@@ -48,30 +50,38 @@ import {
 import { Badge, BadgeInfoTheme } from '@kommo-crm/crm-react-ui-kit/Badge';
 import {
   DataList,
-  DataListPrimaryTheme,
+  DataListHintTheme,
+  DataListItemTheme,
+  DataListTermTheme,
 } from '@kommo-crm/crm-react-ui-kit/DataList';
 
 function App() {
   return (
-    <DataList.Root theme={DataListPrimaryTheme}>
-      <DataList.Item>
-        <DataList.Term>${i18n.t('User ID')}</DataList.Term>
+    <DataList.Root>
+      <DataList.Item theme={DataListItemTheme}>
+        <DataList.Term theme={DataListTermTheme}>
+          ${i18n.t('User ID')}
+        </DataList.Term>
         <DataList.Value>
           <Text size="l" theme={TextPrimaryTheme}>
             12345
           </Text>
         </DataList.Value>
       </DataList.Item>
-      <DataList.Item>
-        <DataList.Term>${i18n.t('Profile')}</DataList.Term>
+      <DataList.Item theme={DataListItemTheme}>
+        <DataList.Term theme={DataListTermTheme}>
+          ${i18n.t('Profile')}
+        </DataList.Term>
         <DataList.Value>
           <Link theme={LinkPrimaryTheme} href="#">
             ${i18n.t('Go to Dashboard')}
           </Link>
         </DataList.Value>
       </DataList.Item>
-      <DataList.Item>
-        <DataList.Term>${i18n.t('Settings')}</DataList.Term>
+      <DataList.Item theme={DataListItemTheme}>
+        <DataList.Term theme={DataListTermTheme}>
+          ${i18n.t('Settings')}
+        </DataList.Term>
         <DataList.Value>
           <Button
             theme={ButtonIconSmallGhostTheme}
@@ -81,8 +91,8 @@ function App() {
           </Button>
         </DataList.Value>
       </DataList.Item>
-      <DataList.Item>
-        <DataList.Term>
+      <DataList.Item theme={DataListItemTheme}>
+        <DataList.Term theme={DataListTermTheme}>
           <label htmlFor="name">${i18n.t('Name')}</label>
         </DataList.Term>
         <DataList.Value>
@@ -93,8 +103,8 @@ function App() {
           />
         </DataList.Value>
       </DataList.Item>
-      <DataList.Item>
-        <DataList.Term>
+      <DataList.Item theme={DataListItemTheme}>
+        <DataList.Term theme={DataListTermTheme}>
           <label htmlFor="notifications">
             ${i18n.t('Enable notifications')}
           </label>
@@ -106,20 +116,22 @@ function App() {
             theme={SwitcherPrimaryTheme}
           />
         </DataList.Value>
-        <DataList.Hint id="notifications-hint">
+        <DataList.Hint theme={DataListHintTheme} id="notifications-hint">
           ${i18n.t('Minimize chat apps within a single button')}
         </DataList.Hint>
       </DataList.Item>
-      <DataList.Item>
-        <DataList.Term>
+      <DataList.Item theme={DataListItemTheme}>
+        <DataList.Term theme={DataListTermTheme}>
           <label htmlFor="check">${i18n.t('Check')}</label>
         </DataList.Term>
         <DataList.Value>
           <Checkbox id="check" theme={CheckboxLightTheme} />
         </DataList.Value>
       </DataList.Item>
-      <DataList.Item>
-        <DataList.Term>${i18n.t('Theme')}</DataList.Term>
+      <DataList.Item theme={DataListItemTheme}>
+        <DataList.Term theme={DataListTermTheme}>
+          ${i18n.t('Theme')}
+        </DataList.Term>
         <DataList.Value>
           <Badge theme={BadgeInfoTheme}>${i18n.t('Light')}</Badge>
         </DataList.Value>
@@ -128,6 +140,11 @@ function App() {
   );
 }
 `;
+
+const LONG_ADDRESS =
+  'Avenida da Liberdade 110, second floor, 1250-096 Lisbon, Portugal';
+
+const LONG_EMAIL = 'christopher.montgomery.accounting.department@example.com';
 
 const CONTAINER_MAX_WIDTH = 720;
 
@@ -172,24 +189,30 @@ const List = (listProps: ListProps) => {
     <div style={FRAME_STYLE}>
       <div style={CONTAINER_STYLE}>
         <DataList {...props}>
-          <DataList.Item isDisabled={isDisabled}>
-            <DataList.Term>{i18n.t('User ID')}</DataList.Term>
+          <DataList.Item theme={DataListItemTheme} isDisabled={isDisabled}>
+            <DataList.Term theme={DataListTermTheme}>
+              {i18n.t('User ID')}
+            </DataList.Term>
             <DataList.Value>
               <Text size="l" theme={TextPrimaryTheme}>
                 12345
               </Text>
             </DataList.Value>
           </DataList.Item>
-          <DataList.Item isDisabled={isDisabled}>
-            <DataList.Term>{i18n.t('Profile')}</DataList.Term>
+          <DataList.Item theme={DataListItemTheme} isDisabled={isDisabled}>
+            <DataList.Term theme={DataListTermTheme}>
+              {i18n.t('Profile')}
+            </DataList.Term>
             <DataList.Value>
               <Link theme={LinkPrimaryTheme} href="#">
                 {i18n.t('Go to Dashboard')}
               </Link>
             </DataList.Value>
           </DataList.Item>
-          <DataList.Item isDisabled={isDisabled}>
-            <DataList.Term>{i18n.t('Settings')}</DataList.Term>
+          <DataList.Item theme={DataListItemTheme} isDisabled={isDisabled}>
+            <DataList.Term theme={DataListTermTheme}>
+              {i18n.t('Settings')}
+            </DataList.Term>
             <DataList.Value>
               <Button
                 theme={ButtonIconSmallGhostTheme}
@@ -204,8 +227,8 @@ const List = (listProps: ListProps) => {
               </Button>
             </DataList.Value>
           </DataList.Item>
-          <DataList.Item isDisabled={isDisabled}>
-            <DataList.Term>
+          <DataList.Item theme={DataListItemTheme} isDisabled={isDisabled}>
+            <DataList.Term theme={DataListTermTheme}>
               <label htmlFor={nameId}>{i18n.t('Name')}</label>
             </DataList.Term>
             <DataList.Value>
@@ -217,8 +240,8 @@ const List = (listProps: ListProps) => {
               />
             </DataList.Value>
           </DataList.Item>
-          <DataList.Item isDisabled={isDisabled}>
-            <DataList.Term>
+          <DataList.Item theme={DataListItemTheme} isDisabled={isDisabled}>
+            <DataList.Term theme={DataListTermTheme}>
               <label htmlFor={notificationsId}>
                 {i18n.t('Enable notifications')}
               </label>
@@ -231,12 +254,12 @@ const List = (listProps: ListProps) => {
                 isDisabled={isDisabled}
               />
             </DataList.Value>
-            <DataList.Hint id={notificationsHintId}>
+            <DataList.Hint theme={DataListHintTheme} id={notificationsHintId}>
               {i18n.t('Minimize chat apps within a single button')}
             </DataList.Hint>
           </DataList.Item>
-          <DataList.Item isDisabled={isDisabled}>
-            <DataList.Term>
+          <DataList.Item theme={DataListItemTheme} isDisabled={isDisabled}>
+            <DataList.Term theme={DataListTermTheme}>
               <label htmlFor={checkId}>{i18n.t('Check')}</label>
             </DataList.Term>
             <DataList.Value>
@@ -247,8 +270,10 @@ const List = (listProps: ListProps) => {
               />
             </DataList.Value>
           </DataList.Item>
-          <DataList.Item isDisabled={isDisabled}>
-            <DataList.Term>{i18n.t('Theme')}</DataList.Term>
+          <DataList.Item theme={DataListItemTheme} isDisabled={isDisabled}>
+            <DataList.Term theme={DataListTermTheme}>
+              {i18n.t('Theme')}
+            </DataList.Term>
             <DataList.Value>
               <Badge theme={BadgeInfoTheme}>{i18n.t('Light')}</Badge>
             </DataList.Value>
@@ -269,16 +294,10 @@ const meta = {
   },
   component: DataList,
   argTypes: {
-    theme: {
-      control: 'select',
-      options: Object.keys(themeMap),
-      mapping: themeMap,
-    },
     children: { control: false },
     asChild: { control: false },
   },
   args: {
-    theme: DataListPrimaryTheme,
     children: null,
   },
   render: (props) => <List props={props} />,
@@ -294,7 +313,52 @@ export const Disabled: Story = {
   render: (props) => <List props={props} isDisabled />,
 };
 
-export const DataListPrimary: Story = {
-  tags: ['!dev'],
-  args: { theme: DataListPrimaryTheme },
+export const LongContent: Story = {
+  name: 'Long Content',
+  render: (props) => (
+    <div style={FRAME_STYLE}>
+      <div style={CONTAINER_STYLE}>
+        <DataList {...props}>
+          <DataList.Item theme={DataListItemTheme}>
+            <DataList.Term theme={DataListTermTheme}>
+              {i18n.t('User ID')}
+            </DataList.Term>
+            <DataList.Value>
+              <Text size="l" theme={TextPrimaryTheme}>
+                12345
+              </Text>
+            </DataList.Value>
+          </DataList.Item>
+          <DataList.Item theme={DataListItemTheme}>
+            <DataList.Term theme={DataListTermTheme}>
+              {i18n.t('Address')}
+            </DataList.Term>
+            <DataList.Value>
+              <Text
+                size="l"
+                theme={TextPrimaryTheme}
+                style={{ padding: '6px 0' }}
+              >
+                {i18n.t(LONG_ADDRESS)}
+              </Text>
+            </DataList.Value>
+          </DataList.Item>
+          <DataList.Item theme={DataListItemTheme}>
+            <DataList.Term theme={DataListTermTheme}>
+              {i18n.t('Email')}
+            </DataList.Term>
+            <DataList.Value>
+              <Text
+                size="l"
+                theme={TextPrimaryTheme}
+                style={{ padding: '6px 0', overflowWrap: 'anywhere' }}
+              >
+                {LONG_EMAIL}
+              </Text>
+            </DataList.Value>
+          </DataList.Item>
+        </DataList>
+      </div>
+    </div>
+  ),
 };

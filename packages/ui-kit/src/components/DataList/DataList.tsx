@@ -2,10 +2,7 @@ import React, { forwardRef } from 'react';
 import { Slot } from '@radix-ui/react-slot';
 import cx from 'classnames';
 
-import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
-
 import { type DataListRootProps } from './DataList.props';
-import { type DataListThemeType } from './DataList.themes';
 import { Hint } from './components/Hint';
 import { Item } from './components/Item';
 import { Term } from './components/Term';
@@ -18,18 +15,12 @@ type El = HTMLDListElement;
 const DISPLAY_NAME = 'DataList';
 
 const DataList = forwardRef<El, DataListRootProps>((props, ref) => {
-  const { className, theme, asChild = false, children, ...rest } = props;
-
-  const themeClassName = useThemeClassName<DataListThemeType>(theme);
+  const { className, asChild = false, children, ...rest } = props;
 
   const Component = asChild ? Slot : 'dl';
 
   return (
-    <Component
-      ref={ref}
-      className={cx(s.data_list, themeClassName, className)}
-      {...rest}
-    >
+    <Component ref={ref} className={cx(s.data_list, className)} {...rest}>
       {children}
     </Component>
   );

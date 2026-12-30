@@ -1,0 +1,8 @@
+.item {
+  display: grid;
+  grid-template-columns:
+    minmax(0, var(--crm-ui-kit-data-list-item-term-width))
+    minmax(0, 1fr);
+  grid-template-rows: minmax(var(--crm-ui-kit-data-list-item-min-height), auto);
+  align-items: center;
+}

@@ -1,27 +1,30 @@
 import type React from 'react';
 
-type HTMLDivAttributes = React.HTMLAttributes<HTMLDivElement>;
+import type { DataListItemThemeType } from './Item.themes';
 
-export interface ItemProps extends HTMLDivAttributes {
+export interface ItemProps extends React.ComponentPropsWithoutRef<'div'> {
   /**
-   * Marks the item as unavailable: its term and hint are dimmed.
-   * The content of `DataList.Value` is not affected.
+   * Object with CSS theme properties.
+   */
+  theme: DataListItemThemeType;
+  /**
+   * Dims the term and the hint. The content of `DataList.Value` sets its
+   * disabled look itself.
+   *
    * @default false
    */
   isDisabled?: boolean;
   /**
-   * Renders the single child element instead of its own `<div>`.
-   * The child must render a `<div>`, the only element that can group
-   * `<dt>`/`<dd>` inside a `<dl>`.
-   * Classes, `style`, handlers and `ref` are merged with the child's ones,
-   * other props are overridden by the child's. `children` must be a single
-   * React element.
+   * Renders the single child element instead of its own `div`. The child must
+   * render a `div`.
    *
    * @default false
    */
   asChild?: boolean;
   /**
-   * `DataList.Term`, `DataList.Value` and optional `DataList.Hint`.
+   * `DataList.Term`, `DataList.Value` and an optional `DataList.Hint`.
    */
   children: React.ReactNode;
 }
+
+export type ItemContextProps = Required<Pick<ItemProps, 'isDisabled'>>;

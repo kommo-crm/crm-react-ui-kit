@@ -1,21 +1,31 @@
 import type React from 'react';
 
-import { type TextProps } from '@ui-kit/components/Text';
+import type { DataListHintThemeType } from './Hint.themes';
 
-export interface HintProps extends Omit<TextProps, 'size' | 'theme' | 'as'> {
+export interface HintProps extends React.ComponentPropsWithoutRef<'dd'> {
   /**
-   * Renders the single child element instead of its own `<dd>`.
-   * The child must render a `<dd>`, otherwise the hint is not paired with
-   * its `<dt>` term.
-   * Classes, `style`, handlers and `ref` are merged with the child's ones,
-   * other props are overridden by the child's. `children` must be a single
-   * React element.
+   * Object with CSS theme properties.
+   */
+  theme: DataListHintThemeType;
+  /**
+   * Renders the single child element instead of its own `dd`. The child must
+   * render a `dd`.
    *
    * @default false
    */
   asChild?: boolean;
   /**
-   * Hint text. Placed inside `DataList.Item`, rendered under the value.
+   * Keeps the hint in one line with an ellipsis.
+   *
+   * @default false
+   */
+  isEllipsis?: boolean;
+  /**
+   * Number of lines after which the hint is truncated.
+   */
+  maxRows?: number;
+  /**
+   * Text under the value.
    */
   children: React.ReactNode;
 }
