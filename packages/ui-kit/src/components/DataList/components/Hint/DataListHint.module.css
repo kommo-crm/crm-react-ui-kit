@@ -3,6 +3,7 @@
   grid-column: 2;
   margin: 0;
   padding-top: var(--crm-ui-kit-data-list-hint-spacing);
+  overflow-wrap: break-word;
 }
 
 .disabled {

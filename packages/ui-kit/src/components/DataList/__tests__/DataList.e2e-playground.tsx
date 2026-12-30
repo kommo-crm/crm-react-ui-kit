@@ -197,6 +197,25 @@ export const DataListLongWordPlaygroundItem = ({
   </ComponentPlayground>
 );
 
+export const DataListHintWordPlaygroundItem = ({
+  appearance,
+  props,
+}: ComponentPlaygroundProps<object>) => (
+  <ComponentPlayground appearance={appearance} props={props}>
+    {() => (
+      <div style={{ width: 340 }}>
+        <DataList>
+          <DataList.Item theme={DataListItemTheme}>
+            <DataList.Term theme={DataListTermTheme}>Email</DataList.Term>
+            <DataList.Value>{VALUES.Text}</DataList.Value>
+            <DataList.Hint theme={DataListHintTheme}>{LONG_WORD}</DataList.Hint>
+          </DataList.Item>
+        </DataList>
+      </div>
+    )}
+  </ComponentPlayground>
+);
+
 export const DataListHintPlaygroundItem = ({
   appearance,
   props,

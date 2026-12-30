@@ -12,6 +12,7 @@ import {
   DataListHintPlaygroundItem,
   DataListLongTextPlaygroundItem,
   DataListLongWordPlaygroundItem,
+  DataListHintWordPlaygroundItem,
   DataListOwnClassPlaygroundItem,
   DataListPrimaryPlaygroundItem,
   DataListTruncatedPlaygroundItem,
@@ -68,9 +69,17 @@ const HINT_LINE_HEIGHT = 15;
 const HINT_SPACING = 4;
 
 /**
+ * `evaluateAll` does not wait for the elements, and React renders them after
+ * `mount` returns.
+ */
+const waitForRows = (page: Page) =>
+  expect(page.locator('dl > div').first()).toBeVisible();
+
+/**
  * Returns the boxes of the rows and of what they hold, in CSS pixels.
  */
 const measureRows = async (page: Page) => {
+  await waitForRows(page);
   await page.evaluate(() => document.fonts.ready);
 
   return page.locator('dl > div').evaluateAll((rows) => {
@@ -105,12 +114,15 @@ const measureRows = async (page: Page) => {
   });
 };
 
-const readOpacities = (page: Page) =>
-  page
+const readOpacities = async (page: Page) => {
+  await waitForRows(page);
+
+  return page
     .locator('dl > div > *')
     .evaluateAll((parts) =>
       parts.map((part) => getComputedStyle(part).opacity)
     );
+};
 
 /**
  * The whole text of the hint in the playground.
@@ -282,6 +294,22 @@ test.describe('DataList Measurements', () => {
       );
     });
   }
+
+  test('a long word in the hint wraps inside its column', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <DataListHintWordPlaygroundItem appearance={appearance} props={{}} />
+    );
+
+    const [row] = await measureRows(page);
+
+    expect(row.hint.height).toBeGreaterThan(HINT_LINE_HEIGHT + HINT_SPACING);
+    expect(row.hint.right).toBeLessThanOrEqual(row.right);
+    expect(row.hint.isTrimmed).toBe(false);
+  });
 
   test('one class of the consumer overrides the opacity of a disabled row', async ({
     mount,
