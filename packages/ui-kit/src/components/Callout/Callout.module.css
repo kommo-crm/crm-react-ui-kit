@@ -12,8 +12,18 @@
   color: var(--crm-ui-kit-callout-icon-color);
 }
 
+/**
+ * The line is as tall as the icon: with the line height of the page the text
+ * moves down, and the icon stays at the top.
+ */
 .content {
   flex: 1;
+  font-family: var(--crm-ui-kit-callout-font, 'PT Sans', Arial, sans-serif);
+  font-size: var(
+    --crm-ui-kit-callout-font-size,
+    var(--crm-ui-kit-base-font-size)
+  );
+  line-height: var(--crm-ui-kit-callout-line-height, 20px);
 }
 
 .contentWithClose {

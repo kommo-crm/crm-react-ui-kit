@@ -17,7 +17,11 @@ type CalloutKey =
  * Keys that a consumer theme may leave out: the component falls back to the
  * value of the kit themes.
  */
-type CalloutOptionalKey = '--crm-ui-kit-callout-close-icon-color';
+type CalloutOptionalKey =
+  | '--crm-ui-kit-callout-font'
+  | '--crm-ui-kit-callout-font-size'
+  | '--crm-ui-kit-callout-line-height'
+  | '--crm-ui-kit-callout-close-icon-color';
 
 export type CalloutThemeType = {
   Icon: FC<React.SVGProps<SVGSVGElement>>;
@@ -40,6 +44,9 @@ const CalloutBaseValues: Omit<
   '--crm-ui-kit-callout-padding': '12px',
   '--crm-ui-kit-callout-border-radius':
     'var(--crm-ui-kit-border-radius-default)',
+  '--crm-ui-kit-callout-font': '"PT Sans", Arial, sans-serif',
+  '--crm-ui-kit-callout-font-size': 'var(--crm-ui-kit-base-font-size)',
+  '--crm-ui-kit-callout-line-height': '20px',
   '--crm-ui-kit-callout-icon-color': 'var(--crm-ui-kit-palette-text-primary)',
   '--crm-ui-kit-callout-close-icon-color': CLOSE_ICON_DEFAULT_COLOR,
 };

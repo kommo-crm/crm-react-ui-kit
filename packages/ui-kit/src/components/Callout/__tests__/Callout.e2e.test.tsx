@@ -474,6 +474,35 @@ test.describe('Callout Measurements', () => {
     await expect(icon).toHaveCSS('color', ICON_COLORS[appearance]);
   });
 
+  for (const [themeName, content] of [
+    ['CalloutInfoTheme', 'singleLine'],
+    ['CalloutInfoTheme', 'plainText'],
+    ['ConsumerThemeWithoutTextKeys', 'singleLine'],
+    ['ConsumerThemeWithoutTextKeys', 'plainText'],
+  ] as const) {
+    test(`line of ${content} is level with the icon on a page with a taller line, ${themeName}`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      const component = await withFonts(
+        page,
+        mount(
+          <CalloutCasePlaygroundItem
+            appearance={appearance}
+            props={{ themeName, content, parentLineHeight: '24px' }}
+          />
+        )
+      );
+      const callout = component.getByTestId('callout');
+      const iconBox = (await callout.locator(':scope > svg').boundingBox())!;
+      const contentBox = (await callout.locator(':scope > div').boundingBox())!;
+
+      expect(contentBox.y).toBe(iconBox.y);
+      expect(contentBox.height).toBe(iconBox.height);
+    });
+  }
+
   test('close icon size and horizontal position', async ({
     mount,
     page,

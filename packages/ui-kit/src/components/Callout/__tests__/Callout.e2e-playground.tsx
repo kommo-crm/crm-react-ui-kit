@@ -134,6 +134,15 @@ const ConsumerThemeWithCloseIconColor: CalloutThemeType = {
   '--crm-ui-kit-callout-close-icon-color': 'rgb(1, 2, 3)',
 };
 
+/**
+ * Consumer theme that does not set the keys of the text.
+ */
+const ConsumerThemeWithoutTextKeys: CalloutThemeType = omit(CalloutInfoTheme, [
+  '--crm-ui-kit-callout-font',
+  '--crm-ui-kit-callout-font-size',
+  '--crm-ui-kit-callout-line-height',
+]);
+
 export const CALLOUT_THEMES = {
   CalloutInfoTheme,
   CalloutSuccessTheme,
@@ -141,6 +150,7 @@ export const CALLOUT_THEMES = {
   CalloutErrorTheme,
   ConsumerThemeWithoutCloseIconColor,
   ConsumerThemeWithCloseIconColor,
+  ConsumerThemeWithoutTextKeys,
 };
 
 export type CalloutThemeName = keyof typeof CALLOUT_THEMES;
@@ -162,6 +172,7 @@ export const CALLOUT_CONTENT = {
       Short text
     </Text>
   ),
+  plainText: 'Short text',
   longSpanish: (
     <Text theme={TextPrimaryTheme} size="l">
       Las conversaciones de este canal ahora llegan a la bandeja de entrada
@@ -190,6 +201,10 @@ export type CalloutCaseTestProps = Pick<CalloutProps, 'isIconAvailable'> & {
    * Width of the parent in pixels; the parent is as wide as the page without it.
    */
   parentWidth?: number;
+  /**
+   * Line height of the parent, such as `24px`; the callout inherits it.
+   */
+  parentLineHeight?: string;
 };
 
 export const CalloutCasePlaygroundItem = ({
@@ -200,11 +215,18 @@ export const CalloutCasePlaygroundItem = ({
     appearance={appearance}
     props={props}
   >
-    {({ themeName, content, isClosable, parentWidth, ...p }) => {
+    {({
+      themeName,
+      content,
+      isClosable,
+      parentWidth,
+      parentLineHeight,
+      ...p
+    }) => {
       const handleClose = isClosable ? noop : undefined;
 
       return (
-        <div style={{ width: parentWidth }}>
+        <div style={{ width: parentWidth, lineHeight: parentLineHeight }}>
           <Callout
             {...p}
             data-testid="callout"
