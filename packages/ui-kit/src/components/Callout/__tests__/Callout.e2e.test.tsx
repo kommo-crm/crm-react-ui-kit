@@ -474,6 +474,78 @@ test.describe('Callout Measurements', () => {
     await expect(icon).toHaveCSS('color', ICON_COLORS[appearance]);
   });
 
+  for (const [themeName, content] of [
+    ['CalloutInfoTheme', 'singleLine'],
+    ['CalloutInfoTheme', 'plainText'],
+    ['ConsumerThemeWithoutTextKeys', 'singleLine'],
+    ['ConsumerThemeWithoutTextKeys', 'plainText'],
+  ] as const) {
+    test(`line of ${content} is level with the icon on a page with a taller line, ${themeName}`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      const component = await withFonts(
+        page,
+        mount(
+          <CalloutCasePlaygroundItem
+            appearance={appearance}
+            props={{ themeName, content, parentLineHeight: '24px' }}
+          />
+        )
+      );
+      const callout = component.getByTestId('callout');
+      const iconBox = (await callout.locator(':scope > svg').boundingBox())!;
+      const contentBox = (await callout.locator(':scope > div').boundingBox())!;
+
+      expect(contentBox.y).toBe(iconBox.y);
+      expect(contentBox.height).toBe(iconBox.height);
+    });
+  }
+
+  test('plain text takes the font size and the line height of the root', async ({
+    mount,
+    appearance,
+  }) => {
+    const component = await mount(
+      <CalloutCasePlaygroundItem
+        appearance={appearance}
+        props={{
+          themeName: 'CalloutInfoTheme',
+          content: 'plainText',
+          style: { fontSize: 13, lineHeight: '18px' },
+        }}
+      />
+    );
+    const content = component.getByTestId('callout').locator(':scope > div');
+
+    await expect(content).toHaveCSS('font-size', '13px');
+    await expect(content).toHaveCSS('line-height', '18px');
+  });
+
+  test('lines of a large text do not overlap', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    const component = await withFonts(
+      page,
+      mount(
+        <CalloutCasePlaygroundItem
+          appearance={appearance}
+          props={{ themeName: 'CalloutInfoTheme', content: 'largeText' }}
+        />
+      )
+    );
+    const content = component.getByTestId('callout').locator(':scope > div');
+    const { height } = (await content.boundingBox())!;
+
+    /**
+     * Two lines of 24px.
+     */
+    expect(height).toBeGreaterThanOrEqual(48);
+  });
+
   test('close icon size and horizontal position', async ({
     mount,
     page,

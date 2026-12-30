@@ -1,9 +1,21 @@
+/**
+ * A line of text is as tall as the icon: with the line height of the page the
+ * text moves down, and the icon stays at the top.
+ *
+ * 1.3334 is 20px for the text of 15px.
+ */
 .wrapper {
   position: relative;
   display: flex;
   padding: var(--crm-ui-kit-callout-padding);
   background-color: var(--crm-ui-kit-callout-background-color);
   border-radius: var(--crm-ui-kit-callout-border-radius);
+  font-family: var(--crm-ui-kit-callout-font, 'PT Sans', Arial, sans-serif);
+  font-size: var(
+    --crm-ui-kit-callout-font-size,
+    var(--crm-ui-kit-base-font-size)
+  );
+  line-height: var(--crm-ui-kit-callout-line-height, 1.3334);
 }
 
 .icon {
