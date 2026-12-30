@@ -211,7 +211,7 @@ A tooltip that stays until the user presses a button would remain over the modal
 
 - **Text only.** The tooltip sets its size, line height and color and needs no wrapper. Do not wrap the text in `Text`: its theme sets its own color and breaks contrast on the inverse surface.
 - **Width** is limited to 240 px of text. Longer text and long words wrap.
-- **A link inside** works with the mouse, but the keyboard focus does not reach it. Repeat an important link on the page, see [Link repeated on the page](#link-repeated-on-the-page).
+- **A link inside** works with the mouse, but the keyboard focus does not reach it. Repeat an important link on the page.
 
 ### Inverse surface
 
@@ -372,32 +372,6 @@ function FilterHint() {
 ```
 
 The modals opened later cover this tooltip.
-
-### Link repeated on the page
-
-```tsx
-<Tooltip.Root>
-  <Tooltip.Trigger asChild>
-    <Button theme={ButtonNeutralTheme}>Connect</Button>
-  </Tooltip.Trigger>
-
-  <Tooltip.Portal>
-    <Tooltip.Content theme={TooltipContentTheme}>
-      Messages are sent through the official API.{' '}
-      <Link theme={LinkPrimaryTheme} href="/help/api">
-        Learn more
-      </Link>
-      <Tooltip.Arrow theme={TooltipArrowTheme} />
-    </Tooltip.Content>
-  </Tooltip.Portal>
-</Tooltip.Root>
-
-<Link theme={LinkPrimaryTheme} href="/help/api">
-  About the official API
-</Link>
-```
-
-Keyboard users open the link next to the button.
 
 ### Inside a scrollable area
 

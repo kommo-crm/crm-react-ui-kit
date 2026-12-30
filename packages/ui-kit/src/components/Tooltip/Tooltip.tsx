@@ -21,11 +21,11 @@ const TooltipRoot = (props: TooltipRootProps) => {
     isDisabled = false,
   } = props;
 
-  const isControlled = isOpen !== undefined;
+  const { current: isControlled } = useRef(isOpen !== undefined);
 
   const [innerOpen, setInnerOpen] = useState(isDefaultOpen && !isDisabled);
 
-  const open = isOpen ?? (!isDisabled && innerOpen);
+  const open = isControlled ? Boolean(isOpen) : !isDisabled && innerOpen;
 
   /**
    * Without the reset the tooltip would open by itself once `isDisabled` is

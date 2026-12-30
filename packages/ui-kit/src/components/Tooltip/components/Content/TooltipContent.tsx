@@ -27,12 +27,26 @@ export const Content = forwardRef<HTMLDivElement, TooltipContentProps>(
 
     const { isContentPointerDownRef } = useTooltipRootContext(DISPLAY_NAME);
 
-    useEffect(
-      () => () => {
+    /**
+     * A mouse press moves focus on `pointerdown`, a tap – after `pointerup`,
+     * so the flag of a tap stays until the blur of the trigger.
+     */
+    useEffect(() => {
+      const handlePressEnd = (event: PointerEvent) => {
+        if (event.pointerType !== 'touch') {
+          isContentPointerDownRef.current = false;
+        }
+      };
+
+      document.addEventListener('pointerup', handlePressEnd, true);
+      document.addEventListener('pointercancel', handlePressEnd, true);
+
+      return () => {
+        document.removeEventListener('pointerup', handlePressEnd, true);
+        document.removeEventListener('pointercancel', handlePressEnd, true);
         isContentPointerDownRef.current = false;
-      },
-      [isContentPointerDownRef]
-    );
+      };
+    }, [isContentPointerDownRef]);
 
     return (
       <RadixTooltipContent
@@ -51,7 +65,7 @@ export const Content = forwardRef<HTMLDivElement, TooltipContentProps>(
         data-crm-ui-kit-surface="inverse"
         onPointerDownCapture={(event) => {
           onPointerDownCapture?.(event);
-          isContentPointerDownRef.current = event.pointerType === 'touch';
+          isContentPointerDownRef.current = true;
         }}
       >
         {children}

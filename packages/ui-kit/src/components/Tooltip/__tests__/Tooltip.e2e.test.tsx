@@ -446,27 +446,43 @@ test.describe('Tooltip Behaviour', () => {
     await expect(dialog).toBeHidden();
   });
 
-  test('click on the tooltip inside a modal keeps both open', async ({
-    mount,
-    page,
-  }) => {
-    await mount(<TooltipInModalPlayground />);
+  for (const isFocused of [false, true]) {
+    test(`click on the tooltip inside a modal keeps both open, focus on the trigger: ${isFocused}`, async ({
+      mount,
+      page,
+    }) => {
+      await mount(<TooltipInModalPlayground />);
 
-    const dialog = page.getByRole('dialog');
-    const trigger = page.getByRole('button', { name: 'Trigger' });
-    const content = page.locator(VISIBLE_CONTENT_SELECTOR);
+      const dialog = page.getByRole('dialog');
+      const trigger = page.getByRole('button', { name: 'Trigger' });
+      const content = page.locator(VISIBLE_CONTENT_SELECTOR);
 
-    await trigger.hover();
-    await waitForTooltipPositioned(page);
+      await expect(trigger).toBeVisible();
 
-    await content.click();
-    await page.evaluate(
-      () => new Promise((resolve) => setTimeout(resolve, 100))
-    );
+      if (isFocused) {
+        await trigger.focus();
+        await expect(trigger).toBeFocused();
+      } else {
+        await trigger.evaluate((node) => node.blur());
+      }
 
-    await expect(content).toBeVisible();
-    await expect(dialog).toBeVisible();
-  });
+      await trigger.hover();
+      await waitForTooltipPositioned(page);
+
+      await content.click();
+      await page.evaluate(
+        () => new Promise((resolve) => setTimeout(resolve, 100))
+      );
+
+      await expect(content).toBeVisible();
+      await expect(dialog).toBeVisible();
+
+      await page.mouse.move(0, 0);
+      await page.mouse.move(5, 5);
+      await expect(content).toBeHidden();
+      await expect(dialog).toBeVisible();
+    });
+  }
 
   test('scroll closes the tooltip and calls onOpenChange(false)', async ({
     mount,

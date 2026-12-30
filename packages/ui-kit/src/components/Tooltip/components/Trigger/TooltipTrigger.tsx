@@ -127,6 +127,7 @@ export const Trigger = forwardRef<HTMLButtonElement, TooltipTriggerProps>(
        * `element.click()` clicks have `detail` 0 and are never a tap.
        */
       if (
+        event.defaultPrevented ||
         wasOpen !== false ||
         event.detail === 0 ||
         isDisabled ||
@@ -164,9 +165,9 @@ export const Trigger = forwardRef<HTMLButtonElement, TooltipTriggerProps>(
 
       if (isContentPointerDown) {
         /**
-         * Radix closes on the trigger blur unless it is prevented. A tap on
-         * the content moves focus away from the trigger after the first tap
-         * focused it.
+         * Radix closes on the trigger blur unless it is prevented. A press on
+         * the content moves focus away from the trigger, and a link inside
+         * would disappear before its click.
          */
         event.preventDefault();
       }
