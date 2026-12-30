@@ -19,6 +19,7 @@ export const Content = forwardRef<HTMLDivElement, TooltipContentProps>(
       side = 'top',
       children,
       className,
+      onClick,
       onPointerDownCapture,
       ...rest
     } = props;
@@ -63,6 +64,14 @@ export const Content = forwardRef<HTMLDivElement, TooltipContentProps>(
          * `theme.css` swaps palette tokens to their inverse values inside it
          */
         data-crm-ui-kit-surface="inverse"
+        /**
+         * React events bubble through the portal to the parents of the trigger:
+         * a menu item around it would be selected by a click on its tooltip.
+         */
+        onClick={(event) => {
+          event.stopPropagation();
+          onClick?.(event);
+        }}
         onPointerDownCapture={(event) => {
           onPointerDownCapture?.(event);
           isContentPointerDownRef.current = true;

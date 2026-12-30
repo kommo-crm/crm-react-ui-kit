@@ -199,6 +199,7 @@ For other natively disabled elements, make the trigger a wrapper:
 ### Inside other components
 
 - `Escape` inside a modal closes the tooltip only, the next `Escape` closes the modal. A click on the tooltip closes neither.
+- A click on the tooltip does not reach the elements around the trigger: a menu item is not selected, the `onClick` of a row is not called.
 - In a `ContextMenu`, put the tooltip on an element inside the item, not on `ContextMenu.Item` itself: the item cancels the pointer event the tooltip opens on. See [Item of a context menu](#item-of-a-context-menu).
 
 ## Layer

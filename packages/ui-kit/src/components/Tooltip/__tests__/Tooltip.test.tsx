@@ -674,6 +674,39 @@ describe('Tooltip parts', () => {
     expect(content).toHaveClass('content');
   });
 
+  it('click on the content does not reach the parents of the trigger', async () => {
+    const user = userEvent.setup();
+    const onParentClick = jest.fn();
+    const onContentClick = jest.fn();
+    const Row = (props: React.ComponentProps<'div'>) => <div {...props} />;
+
+    render(
+      <Row onClick={onParentClick}>
+        <Tooltip.Root isDefaultOpen>
+          <Tooltip.Trigger>Trigger</Tooltip.Trigger>
+          <Tooltip.Portal>
+            <Tooltip.Content
+              theme={TooltipContentTheme}
+              onClick={onContentClick}
+            >
+              Hint
+            </Tooltip.Content>
+          </Tooltip.Portal>
+        </Tooltip.Root>
+      </Row>
+    );
+
+    await user.click(getVisibleContent()!);
+
+    expect(onContentClick).toHaveBeenCalledTimes(1);
+    expect(onContentClick.mock.calls[0][0].defaultPrevented).toBe(false);
+    expect(onParentClick).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Trigger' }));
+
+    expect(onParentClick).toHaveBeenCalledTimes(1);
+  });
+
   it('arrow puts className and ref on the fill and borderClassName on the border', () => {
     const ref = React.createRef<SVGSVGElement>();
 

@@ -426,6 +426,31 @@ test.describe('Tooltip Behaviour', () => {
     await expect(menu).toBeVisible();
   });
 
+  test('click on the tooltip does not select the menu item that holds its trigger', async ({
+    mount,
+    page,
+  }) => {
+    await mount(<TooltipInContextMenuPlayground />);
+
+    const menu = page.getByRole('menu');
+    const content = page.locator(VISIBLE_CONTENT_SELECTOR, {
+      hasText: 'Tooltip',
+    });
+
+    await page.getByText('Archive').hover();
+    await expect(content).toBeVisible();
+    await content.click();
+
+    /**
+     * A selected item closes the menu in the same task as the click.
+     */
+    await expect(menu).toBeVisible();
+    await expect(content).toBeVisible();
+
+    await page.getByText('Archive').click();
+    await expect(menu).toBeHidden();
+  });
+
   test('Escape inside a modal closes the tooltip first', async ({
     mount,
     page,
