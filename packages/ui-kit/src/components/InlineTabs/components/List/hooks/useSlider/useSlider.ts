@@ -1,7 +1,7 @@
 import { useLayoutEffect, useReducer, useRef, useState } from 'react';
 
 import { useResizeObserver } from '../../../../hooks';
-import { toPx } from '../../utils';
+import { getScale, toPx } from '../../utils';
 
 import type { SliderState, UseSliderOptions } from './useSlider.types';
 
@@ -60,9 +60,11 @@ export const useSlider = (options: UseSliderOptions): SliderState | null => {
      */
     const panelBox = panel.getBoundingClientRect();
     const box = target.getBoundingClientRect();
+    const scale = getScale(panel);
     const left =
-      box.left - panelBox.left - toPx(getComputedStyle(panel).borderLeftWidth);
-    const width = box.width;
+      (box.left - panelBox.left) / scale -
+      toPx(getComputedStyle(panel).borderLeftWidth);
+    const width = box.width / scale;
 
     setSlider((prev) =>
       prev && prev.left === left && prev.width === width

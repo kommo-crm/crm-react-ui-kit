@@ -4,6 +4,7 @@ import { useResizeObserver } from '../../../../hooks';
 import {
   doesSplitFit,
   getFirstCandidate,
+  getScale,
   getStaleVisibleCount,
   toPx,
   type Measurements,
@@ -25,20 +26,21 @@ const NOT_MEASURED: UseTabsLayoutResult = {
 };
 
 /**
- * Fractional width: rounded sizes would add up to a sum that is off by up to
- * a pixel per tab.
+ * Fractional width without the scale of the panel: rounded sizes would add up
+ * to a sum that is off by up to a pixel per tab.
  */
-const getWidth = (element: Element) => element.getBoundingClientRect().width;
+const getWidth = (element: Element, scale: number) =>
+  element.getBoundingClientRect().width / scale;
 
 /**
  * The box minus padding and border: computed `width` depends on
  * `box-sizing`, and `clientWidth` is rounded.
  */
-const getContentWidth = (element: Element) => {
+const getContentWidth = (element: Element, scale: number) => {
   const style = getComputedStyle(element);
 
   return (
-    getWidth(element) -
+    getWidth(element, scale) -
     toPx(style.paddingLeft) -
     toPx(style.paddingRight) -
     toPx(style.borderLeftWidth) -
@@ -46,10 +48,16 @@ const getContentWidth = (element: Element) => {
   );
 };
 
-const measure = (panel: Element, measureLayer: Element): Measurements => ({
-  tabWidths: Array.from(measureLayer.children).map(getWidth),
-  panelWidth: getContentWidth(panel),
-});
+const measure = (panel: HTMLElement, measureLayer: Element): Measurements => {
+  const scale = getScale(panel);
+
+  return {
+    tabWidths: Array.from(measureLayer.children, (copy) =>
+      getWidth(copy, scale)
+    ),
+    panelWidth: getContentWidth(panel, scale),
+  };
+};
 
 /**
  * Splits the tabs into visible ones and the overflow menu.
@@ -112,9 +120,11 @@ export const useTabsLayout = (
     }
 
     const { measurements, visibleCount } = split;
+    const panel = panelRef.current;
     const overflowButton = overflowButtonRef.current;
 
-    const overflowWidth = overflowButton ? getWidth(overflowButton) : 0;
+    const overflowWidth =
+      panel && overflowButton ? getWidth(overflowButton, getScale(panel)) : 0;
 
     const isFound =
       visibleCount === 0 ||
@@ -125,7 +135,7 @@ export const useTabsLayout = (
         ? { ...split, isSettled: true }
         : { ...split, visibleCount: visibleCount - 1 }
     );
-  }, [split, overflowButtonRef]);
+  }, [split, panelRef, overflowButtonRef]);
 
   useLayoutEffect(startSearch, [startSearch, tabsKey]);
 

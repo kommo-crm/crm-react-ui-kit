@@ -10,6 +10,7 @@ import {
 
 import '@testing-library/jest-dom';
 
+let scale = 1;
 let panelWidth = 400;
 let tabWidth = 100;
 let overflowButtonWidth = 0;
@@ -82,6 +83,7 @@ describe('useTabsLayout', () => {
   beforeEach(() => {
     jest.useFakeTimers();
 
+    scale = 1;
     panelWidth = 400;
     tabWidth = 100;
     overflowButtonWidth = 0;
@@ -118,15 +120,26 @@ describe('useTabsLayout', () => {
       getBoundingClientRect(this: Element) {
         const left = this.getAttribute('role') === 'tab' ? liveTabLeft : 0;
 
-        return { left, width: widthOf(this) } as DOMRect;
+        return {
+          left: left * scale,
+          width: widthOf(this) * scale,
+        } as DOMRect;
+      },
+      getOffsetWidth(this: HTMLElement) {
+        return widthOf(this);
       },
     };
 
     Element.prototype.getBoundingClientRect = boxMock.getBoundingClientRect;
+
+    jest
+      .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
+      .mockImplementation(boxMock.getOffsetWidth);
   });
 
   afterEach(() => {
     jest.useRealTimers();
+    jest.restoreAllMocks();
 
     Element.prototype.getBoundingClientRect = originalGetBoundingClientRect;
 
@@ -360,6 +373,28 @@ describe('useTabsLayout', () => {
 
     expect(container.querySelector('[data-inline-tabs-slider]')).toHaveStyle({
       left: '0px',
+    });
+  });
+
+  it('should measure in the lengths of CSS while a parent is scaled', () => {
+    mockResizeObserver();
+    scale = 0.5;
+    panelWidth = 330;
+    liveTabWidth = 100;
+    liveTabLeft = 115;
+
+    const { container } = renderTabs({
+      paddingLeft: '10px',
+      paddingRight: '10px',
+      borderLeft: '5px solid',
+      borderRight: '5px solid',
+    });
+
+    expect(screen.getAllByRole('tab')).toHaveLength(3);
+    expect(screen.getAllByRole('tab')[0]).toHaveStyle({ flexBasis: '100px' });
+    expect(container.querySelector('[data-inline-tabs-slider]')).toHaveStyle({
+      left: '110px',
+      width: '100px',
     });
   });
 

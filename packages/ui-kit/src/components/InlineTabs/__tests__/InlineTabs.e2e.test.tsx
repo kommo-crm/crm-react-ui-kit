@@ -205,6 +205,40 @@ test.describe('InlineTabs states', () => {
     'Headless Firefox reports no pointer that can hover'
   );
 
+  test('the slider keeps its place when the scale of a parent ends', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <InlineTabsStatesPlaygroundItem
+        appearance={appearance}
+        props={{ theme: 'Primary', width: WIDTH.ALL, value: 'main' }}
+      />
+    );
+
+    const { slider, getTab } = getParts(page);
+    const setScale = (scale: string) =>
+      page.locator('#root').evaluate((root, value) => {
+        root.style.transform = value;
+      }, scale);
+
+    const getBox = async (locator: Locator) => {
+      const box = await locator.boundingBox();
+
+      return box && [Math.round(box.x), Math.round(box.width)];
+    };
+
+    await setScale('scale(0.5)');
+    await getTab('Media').click();
+    await expect(getTab('Media')).toHaveAttribute('aria-selected', 'true');
+    await setScale('');
+
+    await expect
+      .poll(() => getBox(slider))
+      .toEqual(await getBox(getTab('Media')));
+  });
+
   for (const theme of THEMES) {
     test(`${theme}: hover on the overflow button`, async ({
       mount,
@@ -286,6 +320,8 @@ test.describe('InlineTabs states', () => {
 
       await expect(menu).toHaveCSS('background-color', colors.background[mode]);
       await expect(getInner(getItem('Media'))).toHaveCSS('color', colors.hover);
+      await expect(getInner(getItem('Media'))).toHaveCSS('font-size', '15px');
+      await expect(getInner(getItem('Media'))).toHaveCSS('line-height', '20px');
       await expect(getItem('Media')).toHaveCSS(
         'background-color',
         colors.background[mode]
