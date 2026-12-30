@@ -218,6 +218,7 @@ The panel of a tab. Requires a `value` that matches one `InlineTabs.Tab`. Has no
 - While the menu is open, the slider is hidden and the button has its normal color, or the hover color under the pointer
 - When not even one tab fits, only the overflow button is left
 - The split is updated when the list or the tabs change size: on resize, font load, a counter or a label change
+- Focus is not lost when the split changes: from a tab that moves to the menu it goes to the overflow button, and from the button or its menu, once all tabs fit, to the last tab
 
 ## Controlled and Uncontrolled Modes
 

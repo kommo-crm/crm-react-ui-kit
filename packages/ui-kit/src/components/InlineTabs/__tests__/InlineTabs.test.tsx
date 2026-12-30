@@ -1058,6 +1058,54 @@ describe('InlineTabs', () => {
       expect(screen.getByRole('button')).toHaveFocus();
     });
 
+    it('should move focus to the last tab when the focused overflow button goes away', () => {
+      mockLayout({ visibleCount: 1 });
+
+      const onChange = jest.fn();
+      const { rerender } = render(getThreeTabs({ onChange }));
+
+      act(() => screen.getByRole('button').focus());
+
+      mockLayout({ visibleCount: Infinity });
+      rerender(getThreeTabs({ onChange }));
+
+      expect(getTab('Setup')).toHaveFocus();
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('should move focus to the last tab when the open menu goes away with focus in it', async () => {
+      mockLayout({ visibleCount: 1 });
+
+      const { rerender } = render(getThreeTabs());
+
+      act(() => screen.getByRole('button').focus());
+      await userEvent.keyboard('{Enter}');
+
+      expect((await screen.findAllByRole('menuitem'))[0]).toHaveFocus();
+
+      mockLayout({ visibleCount: Infinity });
+      rerender(getThreeTabs());
+
+      expect(getTab('Setup')).toHaveFocus();
+
+      await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+
+      expect(getTab('Setup')).toHaveFocus();
+    });
+
+    it('should leave focus where it is when the overflow button goes away without it', () => {
+      mockLayout({ visibleCount: 1 });
+
+      const { rerender } = render(getThreeTabs());
+
+      act(() => getTab('Main').focus());
+
+      mockLayout({ visibleCount: Infinity });
+      rerender(getThreeTabs());
+
+      expect(getTab('Main')).toHaveFocus();
+    });
+
     it('should not move focus to the overflow button when a hidden List child other than Tab loses it', () => {
       mockLayout({ visibleCount: 1 });
 

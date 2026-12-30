@@ -47,4 +47,9 @@ export interface ListOverflowContextProps {
    * Reports the unmount of the menu item of a tab.
    */
   onMenuItemUnmount: (value: TabProps['value']) => void;
+  /**
+   * Callback on the removal of the overflow button while focus is on it or in
+   * its menu.
+   */
+  onFocusLoss: () => void;
 }

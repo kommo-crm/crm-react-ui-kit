@@ -7,6 +7,7 @@ import React, {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useReducer,
   useRef,
   useState,
 } from 'react';
@@ -186,6 +187,31 @@ export const List = forwardRef<El, ListProps>((props, ref) => {
     }
   }, [visibleCount]);
 
+  /**
+   * State and not a ref: the last tab leaves the open menu together with the
+   * button and is remounted in the next render, which this update joins.
+   */
+  const [overflowFocusLossCount, handleOverflowFocusLoss] = useReducer(
+    (count: number) => count + 1,
+    0
+  );
+
+  useLayoutEffect(() => {
+    const { activeElement } = document;
+
+    if (
+      overflowFocusLossCount === 0 ||
+      (activeElement && activeElement !== document.body)
+    ) {
+      return;
+    }
+
+    const tabElements =
+      listRef.current?.querySelectorAll<HTMLElement>('[role="tab"]') ?? [];
+
+    tabElements[tabElements.length - 1]?.focus();
+  }, [overflowFocusLossCount]);
+
   const hiddenTabs = tabs.slice(visibleCount);
 
   /**
@@ -239,6 +265,7 @@ export const List = forwardRef<El, ListProps>((props, ref) => {
         isSelected={isSelectedHidden && !isMenuOpen}
         onOpenChange={handleMenuOpen}
         onMenuItemUnmount={handleMenuItemUnmount}
+        onFocusLoss={handleOverflowFocusLoss}
       >
         {/**
          * The own key depends on the place among the children: with it, a

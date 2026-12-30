@@ -112,33 +112,6 @@ for (const props of combinations) {
   });
 }
 
-test.describe('InlineTabs focus', () => {
-  test('keeps focus on a tab shifted by a tab inserted before it', async ({
-    mount,
-    page,
-    appearance,
-  }) => {
-    const tabs = ['Main', 'Products', 'Media'];
-
-    const component = await mount(
-      <InlineTabsFocusPlaygroundItem appearance={appearance} props={{ tabs }} />
-    );
-
-    await page.locator('[data-inline-tabs-slider]').waitFor();
-    await page.getByRole('tab', { name: 'Media' }).focus();
-
-    await component.update(
-      <InlineTabsFocusPlaygroundItem
-        appearance={appearance}
-        props={{ tabs: ['New', ...tabs] }}
-      />
-    );
-
-    await expect(page.getByRole('tab')).toHaveCount(4);
-    await expect(page.getByRole('tab', { name: 'Media' })).toBeFocused();
-  });
-});
-
 const TEXT = 'rgb(104, 122, 130)';
 const WHITE = 'rgb(255, 255, 255)';
 const DARK_GRAY = 'rgb(98, 117, 125)';
@@ -197,6 +170,69 @@ const getColor = (locator: Locator) =>
  * Element of the tab that gets `className`, in the panel or in the menu.
  */
 const getInner = (outer: Locator) => outer.locator('> *').first();
+
+test.describe('InlineTabs focus', () => {
+  test('keeps focus on a tab shifted by a tab inserted before it', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    const tabs = ['Main', 'Products', 'Media'];
+
+    const component = await mount(
+      <InlineTabsFocusPlaygroundItem appearance={appearance} props={{ tabs }} />
+    );
+
+    await page.locator('[data-inline-tabs-slider]').waitFor();
+    await page.getByRole('tab', { name: 'Media' }).focus();
+
+    await component.update(
+      <InlineTabsFocusPlaygroundItem
+        appearance={appearance}
+        props={{ tabs: ['New', ...tabs] }}
+      />
+    );
+
+    await expect(page.getByRole('tab')).toHaveCount(4);
+    await expect(page.getByRole('tab', { name: 'Media' })).toBeFocused();
+  });
+
+  for (const from of ['button', 'menu'] as const) {
+    test(`focus goes from the ${from} to the last tab when all tabs fit`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await mount(
+        <InlineTabsStatesPlaygroundItem
+          appearance={appearance}
+          props={{ theme: 'Primary', width: WIDTH.TWO, value: 'main' }}
+        />
+      );
+
+      const { button, getItem, getTab } = getParts(page);
+
+      await button.focus();
+
+      if (from === 'menu') {
+        await page.keyboard.press('Enter');
+        await expect(getItem('Media')).toBeFocused();
+      }
+
+      await page.getByTestId('parent').evaluate((parent, width) => {
+        parent.style.width = `${width}px`;
+      }, WIDTH.ALL);
+
+      await expect(button).toBeHidden();
+      await expect(getTab('Reports')).toBeFocused();
+
+      await waitForFrames(page);
+      await page.keyboard.press('ArrowLeft');
+
+      await expect(getTab('Media')).toBeFocused();
+    });
+  }
+});
 
 test.describe('InlineTabs states', () => {
   test.skip(

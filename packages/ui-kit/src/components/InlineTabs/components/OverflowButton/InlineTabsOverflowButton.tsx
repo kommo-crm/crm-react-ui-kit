@@ -1,4 +1,10 @@
-import React, { forwardRef, useContext, useMemo, useRef } from 'react';
+import React, {
+  forwardRef,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+} from 'react';
 import cx from 'classnames';
 
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
@@ -14,7 +20,7 @@ import {
 import { Counter } from '../Counter';
 import { formatCounter } from '../../utils';
 
-import { MenuItem } from './components';
+import { FocusLossGuard, MenuItem } from './components';
 
 import { type OverflowButtonProps } from './OverflowButton.props';
 import { OverflowMenuTheme } from './menu.themes';
@@ -41,6 +47,7 @@ export const OverflowButton = forwardRef<
     isSelected,
     onOpenChange,
     onMenuItemUnmount,
+    onFocusLoss,
   } = useListOverflowContext(DISPLAY_NAME);
   const { value, select } = useContext(InlineTabsContext);
 
@@ -51,6 +58,17 @@ export const OverflowButton = forwardRef<
 
   const contentRef = useRef<HTMLDivElement>(null);
   const wasFocusInsideRef = useRef(false);
+
+  const handleBeforeRemove = useCallback(() => {
+    const { activeElement } = document;
+
+    if (
+      overflowRef.current?.contains(activeElement) ||
+      contentRef.current?.contains(activeElement)
+    ) {
+      onFocusLoss();
+    }
+  }, [overflowRef, onFocusLoss]);
 
   if (hiddenTabs.length === 0) {
     return null;
@@ -105,49 +123,51 @@ export const OverflowButton = forwardRef<
   const hiddenCountText = formatCounter(hiddenCount);
 
   return (
-    <ContextMenu.Root
-      theme={OverflowMenuTheme}
-      mode="hover"
-      onOpen={handleOpen}
-    >
-      <ContextMenu.Trigger
-        {...rest}
-        ref={mergedRef}
-        className={cx(s.overflowButton, themeClassName, className)}
-        /**
-         * The name replaces the content of the button, so the number of the
-         * badge is added to it.
-         */
-        aria-label={
-          hiddenCountText ? `${ariaLabel} ${hiddenCountText}` : ariaLabel
-        }
-        data-selected={isSelected ? '' : undefined}
+    <FocusLossGuard onBeforeRemove={handleBeforeRemove}>
+      <ContextMenu.Root
+        theme={OverflowMenuTheme}
+        mode="hover"
+        onOpen={handleOpen}
       >
-        <MoreIcon className={s.icon} aria-hidden />
-        <Counter count={hiddenCount} className={s.counter} />
-      </ContextMenu.Trigger>
-
-      <ContextMenu.Portal>
-        <ContextMenu.Content
-          ref={contentRef}
-          direction="down-left"
-          className={cx(s.menu, themeClassName)}
-          onCloseAutoFocus={handleCloseAutoFocus}
+        <ContextMenu.Trigger
+          {...rest}
+          ref={mergedRef}
+          className={cx(s.overflowButton, themeClassName, className)}
+          /**
+           * The name replaces the content of the button, so the number of the
+           * badge is added to it.
+           */
+          aria-label={
+            hiddenCountText ? `${ariaLabel} ${hiddenCountText}` : ariaLabel
+          }
+          data-selected={isSelected ? '' : undefined}
         >
-          <ListPlacementProvider placement="menu">
-            {hiddenTabs.map((tab) => (
-              <MenuItem
-                key={tab.props.value}
-                tab={tab}
-                isSelected={tab.props.value === value}
-                onSelect={handleSelect}
-                onUnmount={onMenuItemUnmount}
-              />
-            ))}
-          </ListPlacementProvider>
-        </ContextMenu.Content>
-      </ContextMenu.Portal>
-    </ContextMenu.Root>
+          <MoreIcon className={s.icon} aria-hidden />
+          <Counter count={hiddenCount} className={s.counter} />
+        </ContextMenu.Trigger>
+
+        <ContextMenu.Portal>
+          <ContextMenu.Content
+            ref={contentRef}
+            direction="down-left"
+            className={cx(s.menu, themeClassName)}
+            onCloseAutoFocus={handleCloseAutoFocus}
+          >
+            <ListPlacementProvider placement="menu">
+              {hiddenTabs.map((tab) => (
+                <MenuItem
+                  key={tab.props.value}
+                  tab={tab}
+                  isSelected={tab.props.value === value}
+                  onSelect={handleSelect}
+                  onUnmount={onMenuItemUnmount}
+                />
+              ))}
+            </ListPlacementProvider>
+          </ContextMenu.Content>
+        </ContextMenu.Portal>
+      </ContextMenu.Root>
+    </FocusLossGuard>
   );
 });
 
