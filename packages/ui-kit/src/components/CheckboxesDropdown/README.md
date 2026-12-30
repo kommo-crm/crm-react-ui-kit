@@ -128,6 +128,8 @@ const [value, setValue] = useState<SelectItem[]>([]);
 
 The kit has no texts of its own: the consumer passes every text, the names of the checkboxes included. The dropdown decides which text to show: `none`, `all`, or the selected options in a column up to `maxVisibleValues` and then `more(count)`. For an error it only colours the border: the text of the error is the consumer's, linked by `aria-describedby` on `Value`.
 
+`none` is the text of an empty selection. In a filter it usually means no restriction, so pass the name of the filter, such as "Cities". In a form pass a text such as "None selected".
+
 ## Component API
 
 ### `CheckboxesDropdown`
