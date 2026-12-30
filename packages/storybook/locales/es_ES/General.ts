@@ -427,4 +427,16 @@ export default {
    * ColorPicker
    */
   'Accent color': 'Color de acento',
+
+  /**
+   * Tooltip
+   */
+  'Side of the trigger the tooltip opens on. The opposite one is used when there is no room.':
+    'Lado del elemento en el que se abre el tooltip. Si no hay espacio, se usa el opuesto.',
+
+  /**
+   * DataList
+   */
+  'Avenida da Liberdade 110, second floor, 1250-096 Lisbon, Portugal':
+    'Avenida da Liberdade 110, segundo piso, 1250-096 Lisboa, Portugal',
 };
