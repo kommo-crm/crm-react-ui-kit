@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { action } from '@storybook/addon-actions';
 import { useArgs } from '@storybook/preview-api';
@@ -7,6 +7,7 @@ import { CanvasCentered } from '@storybook-utils/constants';
 
 import { i18n } from '@i18n';
 
+import { showModal } from '@ui-kit/components/BaseModal';
 import {
   Button,
   ButtonPrimaryTheme,
@@ -15,18 +16,17 @@ import {
 
 import {
   PaywallModal,
-  PaywallModalAsideContentTheme,
+  PaywallModalImageTheme,
   PaywallModalDescriptionTheme,
   PaywallModalDialogLargeTheme,
   PaywallModalDialogSmallTheme,
   PaywallModalFooterActionsTheme,
   PaywallModalFooterTheme,
   PaywallModalHeaderTheme,
-  PaywallModalHeaderTitleTheme,
+  PaywallModalTitleTheme,
   PaywallModalRibbonTheme,
-  type PaywallModalDialogThemeType,
+  type PaywallModalProps,
   type PaywallModalRootProps,
-  showPaywallModal,
 } from '..';
 
 const themeMap = {
@@ -35,6 +35,34 @@ const themeMap = {
 };
 
 const USAGE = `
+import { useState } from 'react';
+import { Button, ButtonPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Button';
+import { PaywallModal } from '@kommo-crm/crm-react-ui-kit/PaywallModal';
+
+function App() {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <>
+      <Button theme={ButtonPrimaryTheme} onClick={() => setIsOpen(true)}>
+        ${i18n.t('Open window')}
+      </Button>
+
+      <PaywallModal
+        isOpen={isOpen}
+        onOpenChange={setIsOpen}
+        ribbonText="${i18n.t('Pro plan')}"
+        title="${i18n.t('Limit reached')}"
+        description="${i18n.t('You are using 2 of 2 available connections.')}"
+        acceptText="${i18n.t('Go to billing')}"
+        cancelText="${i18n.t('Close')}"
+      />
+    </>
+  );
+}
+`;
+
+const PARTS_USAGE = `
 import { useState } from 'react';
 import {
   Button,
@@ -48,7 +76,7 @@ import {
   PaywallModalFooterActionsTheme,
   PaywallModalFooterTheme,
   PaywallModalHeaderTheme,
-  PaywallModalHeaderTitleTheme,
+  PaywallModalTitleTheme,
   PaywallModalRibbonTheme,
 } from '@kommo-crm/crm-react-ui-kit/PaywallModal';
 
@@ -63,19 +91,18 @@ function App() {
 
       <PaywallModal.Root isOpen={isOpen} onOpenChange={setIsOpen}>
         <PaywallModal.Dialog theme={PaywallModalDialogSmallTheme}>
-          <PaywallModal.Ribbon
-            theme={PaywallModalRibbonTheme}
-            label="${i18n.t('Pro plan')}"
-          />
+          <PaywallModal.Ribbon theme={PaywallModalRibbonTheme}>
+            ${i18n.t('Pro plan')}
+          </PaywallModal.Ribbon>
 
           <PaywallModal.Header theme={PaywallModalHeaderTheme}>
-            <PaywallModal.HeaderTitle theme={PaywallModalHeaderTitleTheme}>
+            <PaywallModal.Title theme={PaywallModalTitleTheme}>
               ${i18n.t('Limit reached')}
-            </PaywallModal.HeaderTitle>
+            </PaywallModal.Title>
           </PaywallModal.Header>
 
           <PaywallModal.Description theme={PaywallModalDescriptionTheme}>
-            ${i18n.t('Limit reached text')}
+            ${i18n.t('You are using 2 of 2 available connections.')}
           </PaywallModal.Description>
 
           <PaywallModal.Footer theme={PaywallModalFooterTheme}>
@@ -94,15 +121,16 @@ function App() {
 `;
 
 const METHOD_USAGE = `
+import { showModal } from '@kommo-crm/crm-react-ui-kit/BaseModal';
 import { Button, ButtonPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Button';
-import { showPaywallModal } from '@kommo-crm/crm-react-ui-kit/PaywallModal';
+import { PaywallModal } from '@kommo-crm/crm-react-ui-kit/PaywallModal';
 
 function App() {
   const handleClick = () => {
-    showPaywallModal({
-      ribbonLabel: '${i18n.t('Pro plan')}',
+    showModal(PaywallModal, {
+      ribbonText: '${i18n.t('Pro plan')}',
       title: '${i18n.t('Limit reached')}',
-      description: '${i18n.t('Limit reached text')}',
+      description: '${i18n.t('You are using 2 of 2 available connections.')}',
       acceptText: '${i18n.t('Go to billing')}',
       cancelText: '${i18n.t('Close')}',
     });
@@ -110,27 +138,26 @@ function App() {
 
   return (
     <Button theme={ButtonPrimaryTheme} onClick={handleClick}>
-      showPaywallModal
+      showModal
     </Button>
   );
 }
 `;
 
-const CONTENT = (
+const PARTS = (
   <>
-    <PaywallModal.Ribbon
-      theme={PaywallModalRibbonTheme}
-      label={i18n.t('Pro plan')}
-    />
+    <PaywallModal.Ribbon theme={PaywallModalRibbonTheme}>
+      {i18n.t('Pro plan')}
+    </PaywallModal.Ribbon>
 
     <PaywallModal.Header theme={PaywallModalHeaderTheme}>
-      <PaywallModal.HeaderTitle theme={PaywallModalHeaderTitleTheme}>
+      <PaywallModal.Title theme={PaywallModalTitleTheme}>
         {i18n.t('Limit reached')}
-      </PaywallModal.HeaderTitle>
+      </PaywallModal.Title>
     </PaywallModal.Header>
 
     <PaywallModal.Description theme={PaywallModalDescriptionTheme}>
-      {i18n.t('Limit reached text')}
+      {i18n.t('You are using 2 of 2 available connections.')}
     </PaywallModal.Description>
 
     <PaywallModal.Footer theme={PaywallModalFooterTheme}>
@@ -144,19 +171,10 @@ const CONTENT = (
   </>
 );
 
-type PaywallModalStoryProps = PaywallModalRootProps & {
-  /**
-   * Theme of `PaywallModal.Dialog`: the size of the window.
-   */
-  theme: PaywallModalDialogThemeType;
-};
-
-const renderPaywallModal = (props: PaywallModalStoryProps) => {
-  const { theme, children, ...rest } = props;
-
+const renderPaywallModal = (props: PaywallModalProps) => {
   const [, setArgs] = useArgs();
 
-  const handleOpenChange: PaywallModalRootProps['onOpenChange'] = (
+  const handleOpenChange: PaywallModalProps['onOpenChange'] = (
     isOpen,
     details
   ) => {
@@ -173,9 +191,7 @@ const renderPaywallModal = (props: PaywallModalStoryProps) => {
         {i18n.t('Open window')}
       </Button>
 
-      <PaywallModal.Root {...rest} onOpenChange={handleOpenChange}>
-        <PaywallModal.Dialog theme={theme}>{children}</PaywallModal.Dialog>
-      </PaywallModal.Root>
+      <PaywallModal {...props} onOpenChange={handleOpenChange} />
     </>
   );
 };
@@ -188,29 +204,31 @@ const meta = {
       source: { code: USAGE, language: 'jsx' },
     },
   },
-  component: PaywallModal.Root,
+  component: PaywallModal,
   argTypes: {
     isOpen: { control: 'boolean' },
-    children: { table: { disable: true } },
-    theme: {
-      description: i18n.t('modal-dialog-theme'),
+    title: { control: 'text' },
+    description: { control: 'text' },
+    dialogTheme: {
       control: 'select',
       options: Object.keys(themeMap),
       mapping: themeMap,
-      table: {
-        category: 'PaywallModal.Dialog',
-        type: { summary: 'PaywallModalDialogThemeType' },
-      },
     },
   },
   args: {
-    theme: PaywallModalDialogSmallTheme,
     isOpen: false,
     onOpenChange: action('onOpenChange'),
-    children: CONTENT,
+    ribbonText: i18n.t('Pro plan'),
+    title: i18n.t('Limit reached'),
+    description: i18n.t('You are using 2 of 2 available connections.'),
+    acceptText: i18n.t('Go to billing'),
+    cancelText: i18n.t('Close'),
+    onAccept: action('onAccept'),
+    onCancel: action('onCancel'),
+    dialogTheme: PaywallModalDialogSmallTheme,
   },
   render: renderPaywallModal,
-} satisfies Meta<PaywallModalStoryProps>;
+} satisfies Meta<typeof PaywallModal>;
 
 export default meta;
 
@@ -218,8 +236,45 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+const WindowOfParts = ({
+  children,
+}: Pick<PaywallModalRootProps, 'children'>) => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const handleOpenChange = (nextIsOpen: boolean) => setIsOpen(nextIsOpen);
+
+  return (
+    <>
+      <Button theme={ButtonPrimaryTheme} onClick={() => setIsOpen(true)}>
+        {i18n.t('Open window')}
+      </Button>
+
+      <PaywallModal.Root isOpen={isOpen} onOpenChange={handleOpenChange}>
+        {children}
+      </PaywallModal.Root>
+    </>
+  );
+};
+
+export const Parts: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      source: { code: PARTS_USAGE, language: 'jsx' },
+    },
+  },
+  render: () => (
+    <WindowOfParts>
+      <PaywallModal.Dialog theme={PaywallModalDialogSmallTheme}>
+        {PARTS}
+      </PaywallModal.Dialog>
+    </WindowOfParts>
+  ),
+};
+
 export const Method: Story = {
   parameters: {
+    controls: { disable: true },
     docs: {
       source: { code: METHOD_USAGE, language: 'jsx' },
     },
@@ -228,16 +283,16 @@ export const Method: Story = {
     <Button
       theme={ButtonPrimaryTheme}
       onClick={() => {
-        void showPaywallModal({
-          ribbonLabel: i18n.t('Pro plan'),
+        void showModal(PaywallModal, {
+          ribbonText: i18n.t('Pro plan'),
           title: i18n.t('Limit reached'),
-          description: i18n.t('Limit reached text'),
+          description: i18n.t('You are using 2 of 2 available connections.'),
           acceptText: i18n.t('Go to billing'),
           cancelText: i18n.t('Close'),
         });
       }}
     >
-      showPaywallModal
+      showModal
     </Button>
   ),
 };
@@ -247,26 +302,25 @@ const MEDIA_STYLE = {
   background: 'var(--crm-ui-kit-palette-background-default)',
 };
 
-const CONTENT_WITH_MEDIA = (
+const PARTS_WITH_MEDIA = (
   <>
-    <PaywallModal.Ribbon
-      theme={PaywallModalRibbonTheme}
-      label={i18n.t('Pro plan')}
-    />
+    <PaywallModal.Ribbon theme={PaywallModalRibbonTheme}>
+      {i18n.t('Pro plan')}
+    </PaywallModal.Ribbon>
 
     <PaywallModal.Header theme={PaywallModalHeaderTheme}>
-      <PaywallModal.HeaderTitle theme={PaywallModalHeaderTitleTheme}>
+      <PaywallModal.Title theme={PaywallModalTitleTheme}>
         {i18n.t('Limit reached')}
-      </PaywallModal.HeaderTitle>
+      </PaywallModal.Title>
     </PaywallModal.Header>
 
     <PaywallModal.Description theme={PaywallModalDescriptionTheme}>
-      {i18n.t('Limit reached text')}
+      {i18n.t('You are using 2 of 2 available connections.')}
     </PaywallModal.Description>
 
-    <PaywallModal.AsideContent theme={PaywallModalAsideContentTheme}>
+    <PaywallModal.Image theme={PaywallModalImageTheme}>
       <div style={MEDIA_STYLE} />
-    </PaywallModal.AsideContent>
+    </PaywallModal.Image>
 
     <PaywallModal.Footer theme={PaywallModalFooterTheme}>
       <PaywallModal.FooterActions theme={PaywallModalFooterActionsTheme}>
@@ -279,16 +333,22 @@ const CONTENT_WITH_MEDIA = (
   </>
 );
 
-export const AsideContent: Story = {
-  args: { theme: PaywallModalDialogLargeTheme, children: CONTENT_WITH_MEDIA },
+export const Image: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <WindowOfParts>
+      <PaywallModal.Dialog theme={PaywallModalDialogLargeTheme}>
+        {PARTS_WITH_MEDIA}
+      </PaywallModal.Dialog>
+    </WindowOfParts>
+  ),
 };
 
 export const PaywallModalDialogSmall: Story = {
   tags: ['!dev'],
-  args: { theme: PaywallModalDialogSmallTheme },
 };
 
 export const PaywallModalDialogLarge: Story = {
-  ...AsideContent,
+  ...Image,
   tags: ['!dev'],
 };

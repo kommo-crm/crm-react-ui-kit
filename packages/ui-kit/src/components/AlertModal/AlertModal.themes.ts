@@ -1,6 +1,6 @@
 export {
-  ModalCloseCrossButtonTheme as AlertModalCloseCrossButtonTheme,
-  type ModalCloseCrossButtonThemeType as AlertModalCloseCrossButtonThemeType,
+  ModalCrossCloseButtonTheme as AlertModalCrossCloseButtonTheme,
+  type ModalCrossCloseButtonThemeType as AlertModalCrossCloseButtonThemeType,
   ModalDescriptionTheme as AlertModalDescriptionTheme,
   type ModalDescriptionThemeType as AlertModalDescriptionThemeType,
   ModalDialogSmallTheme as AlertModalDialogTheme,
@@ -11,6 +11,6 @@ export {
   type ModalFooterActionsThemeType as AlertModalFooterActionsThemeType,
   ModalHeaderTheme as AlertModalHeaderTheme,
   type ModalHeaderThemeType as AlertModalHeaderThemeType,
-  ModalHeaderTitleTheme as AlertModalHeaderTitleTheme,
-  type ModalHeaderTitleThemeType as AlertModalHeaderTitleThemeType,
+  ModalTitleTheme as AlertModalTitleTheme,
+  type ModalTitleThemeType as AlertModalTitleThemeType,
 } from '@ui-kit/components/Modal';

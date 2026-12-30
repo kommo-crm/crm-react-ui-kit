@@ -45,8 +45,9 @@ const getWindow = (page: Page, name: string) => {
 const clickOverlay = (page: Page) => page.mouse.click(5, 300);
 
 /**
- * `Input` takes the focus once more in the frame after a click: a click on
- * the overlay before that frame would open the list of `Suggest` again.
+ * A click on the overlay right after another one is too early. `Input` takes the
+ * focus once more in the next frame and would open the list of `Suggest` again.
+ * An opened menu doesn't listen to clicks outside yet.
  */
 const waitForNextFrame = (page: Page) =>
   page.evaluate(
@@ -248,6 +249,7 @@ for (const kind of WINDOW_KINDS) {
 
       await page.getByRole('button', { name: 'Actions' }).click();
       await expect(item).toBeVisible();
+      await waitForNextFrame(page);
       await clickOverlay(page);
 
       await expect(item).toBeHidden();

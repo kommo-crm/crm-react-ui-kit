@@ -1,0 +1,15 @@
+.image {
+  position: var(--crm-ui-kit-paywall-modal-image-position);
+  top: var(--crm-ui-kit-paywall-modal-image-top);
+  right: var(--crm-ui-kit-paywall-modal-image-right);
+  bottom: var(--crm-ui-kit-paywall-modal-image-bottom);
+  box-sizing: var(--crm-ui-kit-paywall-modal-image-box-sizing);
+  width: var(--crm-ui-kit-paywall-modal-image-width);
+  overflow: var(--crm-ui-kit-paywall-modal-image-overflow);
+  padding: var(--crm-ui-kit-paywall-modal-image-padding);
+  background: var(--crm-ui-kit-paywall-modal-image-background);
+  border-color: var(--crm-ui-kit-paywall-modal-image-border-color);
+  border-style: var(--crm-ui-kit-paywall-modal-image-border-style);
+  border-width: var(--crm-ui-kit-paywall-modal-image-border-width);
+  border-radius: var(--crm-ui-kit-paywall-modal-image-border-radius);
+}

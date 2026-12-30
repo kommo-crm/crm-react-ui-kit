@@ -11,7 +11,7 @@ import { ModalStage } from '@ui-kit/tests/e2e/ModalStage';
 
 import {
   BaseModal,
-  BaseModalCloseCrossButtonTheme,
+  BaseModalCrossCloseButtonTheme,
   BaseModalDialogTheme,
 } from '..';
 
@@ -20,7 +20,7 @@ export interface BaseModalTestProps {
   stageWidth?: number;
   isScrolledToEnd?: boolean;
   isLoading?: boolean;
-  hasCloseCrossButton?: boolean;
+  hasCrossCloseButton?: boolean;
 }
 
 const LINES_COUNT = 30;
@@ -54,7 +54,7 @@ export const BaseModalPlaygroundItem = ({
     appearance={appearance}
     props={props}
   >
-    {({ content, isLoading, hasCloseCrossButton }) => (
+    {({ content, isLoading, hasCrossCloseButton }) => (
       <ModalStage>
         <BaseModal.Root isOpen onOpenChange={() => undefined}>
           <BaseModal.Dialog
@@ -62,9 +62,9 @@ export const BaseModalPlaygroundItem = ({
             isLoading={isLoading}
             aria-label="Example"
           >
-            {hasCloseCrossButton && (
-              <BaseModal.CloseCrossButton
-                theme={BaseModalCloseCrossButtonTheme}
+            {hasCrossCloseButton && (
+              <BaseModal.CrossCloseButton
+                theme={BaseModalCrossCloseButtonTheme}
                 aria-label="Close"
               />
             )}

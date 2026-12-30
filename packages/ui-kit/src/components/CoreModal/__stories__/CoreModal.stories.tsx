@@ -70,7 +70,7 @@ function App() {
 
               <CoreModal.Description style={{ marginBottom: 20 }}>
                 <Text theme={TextPrimaryTheme} size="l">
-                  ${i18n.t('Import contacts text')}
+                  ${i18n.t('Upload a file, match the columns and check the result.')}
                 </Text>
               </CoreModal.Description>
 
@@ -121,7 +121,7 @@ const PORTAL = (
 
         <CoreModal.Description style={{ marginBottom: 20 }}>
           <Text theme={TextPrimaryTheme} size="l">
-            {i18n.t('Import contacts text')}
+            {i18n.t('Upload a file, match the columns and check the result.')}
           </Text>
         </CoreModal.Description>
 

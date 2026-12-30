@@ -1,6 +1,18 @@
 import { type RefObject, useLayoutEffect, useState } from 'react';
 
 /**
+ * Resolves when the animation is over or cancelled, for example by
+ * `display: none`. The promise `finished` tells the same, but after it Chromium
+ * keeps the removed nodes of the animation in memory.
+ */
+const waitForEnd = (animation: Animation) => {
+  return new Promise<void>((resolve) => {
+    animation.addEventListener('finish', () => resolve());
+    animation.addEventListener('cancel', () => resolve());
+  });
+};
+
+/**
  * Returns a promise that resolves when the animations of the nodes are over, or
  * `null` when there is nothing to wait for. Animations of the descendants don't
  * count.
@@ -15,23 +27,21 @@ const waitForAnimations = (nodes: (HTMLElement | null)[]) => {
       []
     )
     /**
-     * An endless animation would keep the modal mounted forever.
+     * An endless animation would keep the modal mounted forever. So would the one
+     * that is already over and only holds its last frame.
      */
-    .filter((animation) => {
-      return animation.effect?.getComputedTiming().endTime !== Infinity;
+    .filter(({ playState, effect }) => {
+      return (
+        playState !== 'finished' &&
+        effect?.getComputedTiming().endTime !== Infinity
+      );
     });
 
   if (animations.length === 0) {
     return null;
   }
 
-  /**
-   * `finished` is rejected when the animation is cancelled, for example by
-   * `display: none`.
-   */
-  return Promise.all(
-    animations.map(({ finished }) => finished.catch(() => undefined))
-  );
+  return Promise.all(animations.map(waitForEnd));
 };
 
 /**

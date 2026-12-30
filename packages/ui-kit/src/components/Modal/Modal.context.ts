@@ -2,15 +2,15 @@ import { createComponentContext } from '@ui-kit/lib/react';
 
 export interface ModalContextProps {
   /**
-   * Whether `Modal.CloseCrossButton` is rendered: the header leaves room for it.
+   * Whether `Modal.CrossCloseButton` is rendered: the header leaves room for it.
    */
-  hasCloseCrossButton: boolean | undefined;
+  hasCrossCloseButton: boolean | undefined;
   /**
    * Whether `Modal.HeaderActions` is rendered: the subheading stands further
    * from the header.
    */
   hasHeaderActions: boolean | undefined;
-  setHasCloseCrossButton: (hasCloseCrossButton: boolean | undefined) => void;
+  setHasCrossCloseButton: (hasCrossCloseButton: boolean | undefined) => void;
   setHasHeaderActions: (hasHeaderActions: boolean | undefined) => void;
 }
 

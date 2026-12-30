@@ -1,10 +1,31 @@
 import React from 'react';
 
+import {
+  Button,
+  ButtonDangerPrimaryTheme,
+  ButtonPrimaryTheme,
+  ButtonSecondaryTheme,
+} from '@ui-kit/components/Button';
+import { useAccept } from '@ui-kit/components/CoreModal/hooks';
 import { Modal } from '@ui-kit/components/Modal';
 
 import { createPartAlias } from '@ui-kit/lib/react';
+import { hasContent } from '@ui-kit/lib/react/hasContent';
 
-import { type ConfirmModalRootProps } from './ConfirmModal.props';
+import {
+  type ConfirmModalProps,
+  type ConfirmModalRootProps,
+  type ConfirmModalWindowProps,
+} from './ConfirmModal.props';
+import {
+  ConfirmModalCrossCloseButtonTheme,
+  ConfirmModalDescriptionTheme,
+  ConfirmModalDialogTheme,
+  ConfirmModalFooterActionsTheme,
+  ConfirmModalFooterTheme,
+  ConfirmModalHeaderTheme,
+  ConfirmModalTitleTheme,
+} from './ConfirmModal.themes';
 
 const DISPLAY_NAME = 'ConfirmModal';
 
@@ -14,10 +35,7 @@ const Root = (props: ConfirmModalRootProps) => {
 
 Root.displayName = `${DISPLAY_NAME}.Root`;
 
-/**
- * Asks whether to run an action.
- */
-export const ConfirmModal = {
+const parts = {
   Root,
   Dialog: createPartAlias(Modal.Dialog, `${DISPLAY_NAME}.Dialog`, {
     /**
@@ -26,13 +44,10 @@ export const ConfirmModal = {
     role: 'alertdialog',
   }),
   Header: createPartAlias(Modal.Header, `${DISPLAY_NAME}.Header`),
-  HeaderTitle: createPartAlias(
-    Modal.HeaderTitle,
-    `${DISPLAY_NAME}.HeaderTitle`
-  ),
-  CloseCrossButton: createPartAlias(
-    Modal.CloseCrossButton,
-    `${DISPLAY_NAME}.CloseCrossButton`
+  Title: createPartAlias(Modal.Title, `${DISPLAY_NAME}.Title`),
+  CrossCloseButton: createPartAlias(
+    Modal.CrossCloseButton,
+    `${DISPLAY_NAME}.CrossCloseButton`
   ),
   Description: createPartAlias(
     Modal.Description,
@@ -45,3 +60,74 @@ export const ConfirmModal = {
   ),
   Close: createPartAlias(Modal.Close, `${DISPLAY_NAME}.Close`),
 };
+
+const Window = (props: ConfirmModalWindowProps) => {
+  const {
+    title,
+    description,
+    acceptText,
+    cancelText,
+    closeLabel,
+    isDanger = false,
+    onAccept,
+    dialogTheme = ConfirmModalDialogTheme,
+  } = props;
+
+  const { isAccepting, onAcceptClick, onKeyDown } = useAccept(
+    DISPLAY_NAME,
+    onAccept
+  );
+
+  return (
+    <parts.Dialog theme={dialogTheme} onKeyDown={onKeyDown}>
+      <parts.Header theme={ConfirmModalHeaderTheme}>
+        <parts.Title theme={ConfirmModalTitleTheme}>{title}</parts.Title>
+        <parts.CrossCloseButton
+          theme={ConfirmModalCrossCloseButtonTheme}
+          aria-label={closeLabel}
+        />
+      </parts.Header>
+
+      {hasContent(description) ? (
+        <parts.Description theme={ConfirmModalDescriptionTheme}>
+          {description}
+        </parts.Description>
+      ) : null}
+
+      <parts.Footer theme={ConfirmModalFooterTheme}>
+        <parts.FooterActions theme={ConfirmModalFooterActionsTheme}>
+          <Button
+            theme={isDanger ? ButtonDangerPrimaryTheme : ButtonPrimaryTheme}
+            isLoading={isAccepting}
+            onClick={onAcceptClick}
+          >
+            {acceptText}
+          </Button>
+          <parts.Close asChild>
+            <Button theme={ButtonSecondaryTheme}>{cancelText}</Button>
+          </parts.Close>
+        </parts.FooterActions>
+      </parts.Footer>
+    </parts.Dialog>
+  );
+};
+
+Window.displayName = `${DISPLAY_NAME}.Window`;
+
+const ReadyConfirmModal = (props: ConfirmModalProps) => {
+  return (
+    <Root {...props}>
+      <Window {...props} />
+    </Root>
+  );
+};
+
+ReadyConfirmModal.displayName = DISPLAY_NAME;
+
+/**
+ * Asks whether to run an action.
+ *
+ * With props it is a ready window. A window with another content is built from
+ * the parts.
+ */
+export const ConfirmModal = Object.assign(ReadyConfirmModal, parts);

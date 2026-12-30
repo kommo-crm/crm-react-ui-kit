@@ -1,5 +1,5 @@
 import React, { type ReactNode } from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
@@ -8,16 +8,18 @@ import '@ui-kit/tests/unit/resizeObserver';
 
 import {
   PaywallModal,
-  PaywallModalAsideContentTheme,
+  PaywallModalImageTheme,
   PaywallModalContentTheme,
   PaywallModalDescriptionTheme,
   PaywallModalDialogLargeTheme,
+  PaywallModalDialogSmallTheme,
   PaywallModalFooterActionsTheme,
   PaywallModalFooterTheme,
   PaywallModalHeaderTheme,
-  PaywallModalHeaderTitleTheme,
+  PaywallModalTitleTheme,
   PaywallModalRibbonTheme,
 } from '..';
+import { type PaywallModalWindowProps } from '../PaywallModal.props';
 
 const RootWrapper = ({ children }: { children: ReactNode }) => (
   <PaywallModal.Root isOpen onOpenChange={() => undefined}>
@@ -44,7 +46,7 @@ describe('PaywallModal', () => {
   itFollowsComponentContract({
     component: PaywallModal.Ribbon,
     displayName: 'PaywallModal.Ribbon',
-    props: { theme: PaywallModalRibbonTheme, label: 'Pro' },
+    props: { theme: PaywallModalRibbonTheme, children: 'Pro' },
     wrapper: DialogWrapper,
   });
 
@@ -56,9 +58,9 @@ describe('PaywallModal', () => {
   });
 
   itFollowsComponentContract({
-    component: PaywallModal.HeaderTitle,
-    displayName: 'PaywallModal.HeaderTitle',
-    props: { theme: PaywallModalHeaderTitleTheme },
+    component: PaywallModal.Title,
+    displayName: 'PaywallModal.Title',
+    props: { theme: PaywallModalTitleTheme },
     wrapper: DialogWrapper,
   });
 
@@ -77,9 +79,9 @@ describe('PaywallModal', () => {
   });
 
   itFollowsComponentContract({
-    component: PaywallModal.AsideContent,
-    displayName: 'PaywallModal.AsideContent',
-    props: { theme: PaywallModalAsideContentTheme },
+    component: PaywallModal.Image,
+    displayName: 'PaywallModal.Image',
+    props: { theme: PaywallModalImageTheme },
     wrapper: DialogWrapper,
   });
 
@@ -118,7 +120,9 @@ describe('PaywallModal', () => {
 
     rerender(
       <DialogWrapper>
-        <PaywallModal.Ribbon theme={PaywallModalRibbonTheme} label="Pro plan" />
+        <PaywallModal.Ribbon theme={PaywallModalRibbonTheme}>
+          Pro plan
+        </PaywallModal.Ribbon>
         <PaywallModal.Header
           theme={PaywallModalHeaderTheme}
           data-testid="header"
@@ -130,12 +134,14 @@ describe('PaywallModal', () => {
 
     rerender(
       <DialogWrapper>
-        <PaywallModal.Ribbon theme={PaywallModalRibbonTheme} label="Pro plan" />
+        <PaywallModal.Ribbon theme={PaywallModalRibbonTheme}>
+          Pro plan
+        </PaywallModal.Ribbon>
         <PaywallModal.Header
           theme={PaywallModalHeaderTheme}
           data-testid="header"
         />
-        <PaywallModal.AsideContent theme={PaywallModalAsideContentTheme} />
+        <PaywallModal.Image theme={PaywallModalImageTheme} />
       </DialogWrapper>
     );
 
@@ -157,5 +163,148 @@ describe('PaywallModal', () => {
     await userEvent.keyboard('{Escape}');
 
     expect(dialog).not.toBeInTheDocument();
+  });
+
+  describe('ready window', () => {
+    const renderModal = (props: Partial<PaywallModalWindowProps> = {}) => {
+      const onOpenChange = jest.fn();
+
+      render(
+        <PaywallModal
+          isOpen
+          onOpenChange={onOpenChange}
+          title="Title"
+          description="Text"
+          acceptText="Go to billing"
+          cancelText="Later"
+          {...props}
+        />
+      );
+
+      return { onOpenChange, user: userEvent.setup() };
+    };
+
+    const getModal = () => screen.getByRole('dialog', { name: 'Title' });
+    const getButton = (name: string) => screen.getByRole('button', { name });
+
+    it('should render the description only with its text', () => {
+      renderModal({ description: undefined });
+
+      expect(getModal()).not.toHaveAttribute('aria-describedby');
+    });
+
+    it('should show a description of zero', () => {
+      renderModal({ description: 0 });
+
+      expect(getModal()).toHaveAccessibleDescription('0');
+    });
+
+    it('should wait for the action of the main button', async () => {
+      let finish!: () => void;
+
+      const onCancel = jest.fn();
+      const { onOpenChange, user } = renderModal({
+        onAccept: () =>
+          new Promise<void>((resolve) => {
+            finish = resolve;
+          }),
+        onCancel,
+      });
+
+      await user.click(getButton('Go to billing'));
+
+      expect(getButton('Go to billing')).toHaveClass('loading');
+      expect(onOpenChange).not.toHaveBeenCalled();
+
+      await act(async () => finish());
+
+      expect(onOpenChange.mock.calls).toEqual([[false, { reason: 'accept' }]]);
+      expect(onCancel).not.toHaveBeenCalled();
+    });
+
+    it('should accept by Enter', async () => {
+      const onAccept = jest.fn();
+      const { user } = renderModal({ onAccept });
+
+      await user.keyboard('{Enter}');
+
+      expect(onAccept).toHaveBeenCalledTimes(1);
+    });
+
+    it('should close by the second button and then call onCancel', async () => {
+      const onAccept = jest.fn();
+      const onCancel = jest.fn();
+      const { onOpenChange, user } = renderModal({ onAccept, onCancel });
+
+      await user.click(getButton('Later'));
+
+      expect(onOpenChange.mock.calls).toEqual([[false, { reason: 'close' }]]);
+      expect(onCancel).toHaveBeenCalledTimes(1);
+      expect(onCancel.mock.invocationCallOrder[0]).toBeGreaterThan(
+        onOpenChange.mock.invocationCallOrder[0]
+      );
+      expect(onAccept).not.toHaveBeenCalled();
+    });
+
+    it('should call neither of the buttons on Escape', async () => {
+      const onAccept = jest.fn();
+      const onCancel = jest.fn();
+      const { onOpenChange, user } = renderModal({ onAccept, onCancel });
+
+      await user.keyboard('{Escape}');
+
+      expect(onOpenChange.mock.calls).toEqual([[false, { reason: 'escape' }]]);
+      expect(onAccept).not.toHaveBeenCalled();
+      expect(onCancel).not.toHaveBeenCalled();
+
+      for (const button of screen.getAllByRole('button')) {
+        await user.click(button);
+      }
+
+      expect(onAccept).toHaveBeenCalledTimes(1);
+      expect(onCancel).toHaveBeenCalledTimes(1);
+    });
+
+    it('should render the ribbon and the second button only with their texts', () => {
+      renderModal({ cancelText: undefined });
+
+      expect(screen.getAllByRole('button')).toHaveLength(1);
+      expect(getModal().querySelector('.ribbon')).not.toBeInTheDocument();
+
+      cleanup();
+      renderModal({ ribbonText: 'Pro plan' });
+
+      expect(screen.getAllByRole('button')).toHaveLength(2);
+      expect(getModal().querySelector('.ribbon')).toHaveTextContent('Pro plan');
+    });
+
+    it('should put its own theme on the dialog', () => {
+      renderModal({
+        dialogTheme: {
+          ...PaywallModalDialogSmallTheme,
+          '--crm-ui-kit-base-modal-dialog-width': '777px',
+        },
+      });
+
+      expect(getModal().closest('[data-crm-ui-kit-modal-overlay]')).toHaveStyle(
+        { '--crm-ui-kit-base-modal-dialog-width': '777px' }
+      );
+    });
+
+    it('should close itself with isDefaultOpen', async () => {
+      render(
+        <PaywallModal
+          isDefaultOpen
+          title="Title"
+          description="Text"
+          acceptText="Go to billing"
+          cancelText="Later"
+        />
+      );
+
+      await userEvent.keyboard('{Escape}');
+
+      expect(screen.queryByText('Title')).not.toBeInTheDocument();
+    });
   });
 });

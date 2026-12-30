@@ -8,37 +8,72 @@ Tells about an event that needs no decision, with a single button. State, closin
 AlertModal.Root
 └── AlertModal.Dialog
     ├── AlertModal.Header
-    │   ├── AlertModal.HeaderTitle
-    │   └── AlertModal.CloseCrossButton  cross
-    ├── AlertModal.Description    text, optional
+    │   ├── AlertModal.Title
+    │   └── AlertModal.CrossCloseButton  cross
+    ├── AlertModal.Description           text, optional
     └── AlertModal.Footer
         └── AlertModal.FooterActions
-            └── AlertModal.Close      wraps the button
+            └── AlertModal.Close         wraps the button
 ```
 
 ## Usage
+
+With props it is a ready window:
+
+```tsx
+import { AlertModal } from '@kommo-crm/crm-react-ui-kit/AlertModal';
+
+<AlertModal
+  isOpen={isOpen}
+  onOpenChange={setIsOpen}
+  title="The new menu is on"
+  description="You can switch back to the classic menu at any time."
+  acceptText="Got it"
+  closeLabel="Close"
+/>;
+```
+
+The button closes the window with the reason `accept`. Enter presses it while the focus is on the window itself.
+
+The same window opens without JSX by [`showModal()`](../BaseModal/README.md#without-jsx):
+
+```ts
+import { showModal } from '@kommo-crm/crm-react-ui-kit/BaseModal';
+import { AlertModal } from '@kommo-crm/crm-react-ui-kit/AlertModal';
+
+showModal(AlertModal, {
+  title: 'The new menu is on',
+  description: 'You can switch back to the classic menu at any time.',
+  acceptText: 'Got it',
+  closeLabel: 'Close',
+});
+```
+
+## Parts
+
+A window with another content is built from the parts:
 
 ```tsx
 import { Button, ButtonPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Button';
 import {
   AlertModal,
-  AlertModalCloseCrossButtonTheme,
+  AlertModalCrossCloseButtonTheme,
   AlertModalDescriptionTheme,
   AlertModalDialogTheme,
   AlertModalFooterActionsTheme,
   AlertModalFooterTheme,
   AlertModalHeaderTheme,
-  AlertModalHeaderTitleTheme,
+  AlertModalTitleTheme,
 } from '@kommo-crm/crm-react-ui-kit/AlertModal';
 
 <AlertModal.Root isOpen={isOpen} onOpenChange={setIsOpen}>
   <AlertModal.Dialog theme={AlertModalDialogTheme}>
     <AlertModal.Header theme={AlertModalHeaderTheme}>
-      <AlertModal.HeaderTitle theme={AlertModalHeaderTitleTheme}>
+      <AlertModal.Title theme={AlertModalTitleTheme}>
         The new menu is on
-      </AlertModal.HeaderTitle>
-      <AlertModal.CloseCrossButton
-        theme={AlertModalCloseCrossButtonTheme}
+      </AlertModal.Title>
+      <AlertModal.CrossCloseButton
+        theme={AlertModalCrossCloseButtonTheme}
         aria-label="Close"
       />
     </AlertModal.Header>
@@ -57,23 +92,6 @@ import {
   </AlertModal.Dialog>
 </AlertModal.Root>;
 ```
-
-## Method
-
-`showAlertModal()` opens the window without JSX and returns a promise with `close()`.
-
-```ts
-import { showAlertModal } from '@kommo-crm/crm-react-ui-kit/AlertModal';
-
-showAlertModal({
-  title: 'The new menu is on',
-  description: 'You can switch back to the classic menu at any time.',
-  acceptText: 'Got it',
-  closeLabel: 'Close',
-});
-```
-
-It opens above the other windows and lives in its own React root. The contexts of the application don't reach it, so pass a ready text or markup.
 
 ## Why it works this way
 

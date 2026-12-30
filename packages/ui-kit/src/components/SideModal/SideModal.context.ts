@@ -2,11 +2,11 @@ import { createComponentContext } from '@ui-kit/lib/react';
 
 export interface SideModalContextProps {
   /**
-   * Whether `SideModal.CloseCrossButton` is rendered: the panel leaves room
+   * Whether `SideModal.CrossCloseButton` is rendered: the panel leaves room
    * for it on a narrow screen.
    */
-  hasCloseCrossButton: boolean | undefined;
-  setHasCloseCrossButton: (hasCloseCrossButton: boolean | undefined) => void;
+  hasCrossCloseButton: boolean | undefined;
+  setHasCrossCloseButton: (hasCrossCloseButton: boolean | undefined) => void;
 }
 
 const DISPLAY_NAME = 'SideModal';

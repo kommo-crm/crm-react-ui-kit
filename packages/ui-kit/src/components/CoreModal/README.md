@@ -7,10 +7,10 @@ Take it when the window looks like none of the ready ones, for example takes the
 ## Anatomy
 
 ```text
-CoreModal.Root                state, no DOM node
-└── CoreModal.Portal          mounts the window into document.body
-    └── CoreModal.Overlay     closes the window on a click
-        └── CoreModal.Dialog  role="dialog", layer and focus
+CoreModal.Root                         state, no DOM node
+└── CoreModal.Portal                   mounts the window into document.body
+    └── CoreModal.Overlay              closes the window on a click
+        └── CoreModal.Dialog           role="dialog", layer and focus
             ├── CoreModal.Title        h2, name for a screen reader
             ├── CoreModal.Description  div, description for a screen reader, optional
             └── CoreModal.Close        button, optional
@@ -79,7 +79,7 @@ State, closing, focus and popups inside work as in [`BaseModal`](../BaseModal/RE
 
 ```css
 .overlay {
-  animation: show 200ms ease;
+  animation: show 200ms ease backwards;
 }
 
 .overlay[data-state='closed'] {
@@ -87,13 +87,15 @@ State, closing, focus and popups inside work as in [`BaseModal`](../BaseModal/RE
 }
 ```
 
-The window is unmounted when the animations of these two nodes are over. Animations of the content don't delay it. `forwards` keeps the last frame until then, otherwise the window blinks.
+The window is unmounted when the animations of these two nodes are over. Animations of the content don't delay it. `forwards` keeps the last frame until then, and `backwards` keeps the first one until the animation starts: a busy page starts it a frame later. Without them the window blinks.
 
 The appearance can't be described with `transition`: the window is mounted in the open state at once.
 
 ## Loading
 
-The overlay has to appear right after the click, so open the window at once and draw a loader inside of `Dialog`. If the code of the window itself is loading, wrap it in [`BaseModal.Suspense`](../BaseModal/README.md#loading).
+`CoreModal` has no `isLoading`: it draws nothing, so it has neither a spinner nor a theme for it. The overlay has to appear right after the click, so open the window at once and draw a loader inside of `Dialog`. If the code of the window itself is loading, wrap it in [`BaseModal.Suspense`](../BaseModal/README.md#loading).
+
+The first time, such a window opens on the overlay of `BaseModal.Suspense`, and React doesn't bring the events of the window to the handlers on `Overlay`. Put them on `Dialog`.
 
 ## Why it works this way
 

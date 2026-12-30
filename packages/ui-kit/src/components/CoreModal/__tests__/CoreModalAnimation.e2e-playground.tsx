@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Modal, ModalDialogSmallTheme } from '@ui-kit/components/Modal';
 import {
   SideModal,
-  SideModalCloseCrossButtonTheme,
+  SideModalCrossCloseButtonTheme,
   SideModalContentTheme,
   SideModalDialogTheme,
 } from '@ui-kit/components/SideModal';
@@ -39,8 +39,8 @@ export const SideModalPlayground = () => {
 
       <SideModal.Root isOpen={isOpen} onOpenChange={handleOpenChange}>
         <SideModal.Dialog theme={SideModalDialogTheme} aria-label="Window">
-          <SideModal.CloseCrossButton
-            theme={SideModalCloseCrossButtonTheme}
+          <SideModal.CrossCloseButton
+            theme={SideModalCrossCloseButtonTheme}
             aria-label="Close"
           />
           <SideModal.Content theme={SideModalContentTheme}>

@@ -1,0 +1,11 @@
+.title {
+  flex: var(--crm-ui-kit-modal-title-flex);
+  min-width: var(--crm-ui-kit-modal-title-min-width);
+  margin: var(--crm-ui-kit-modal-title-margin);
+  font-weight: var(--crm-ui-kit-modal-title-font-weight);
+  font-size: var(--crm-ui-kit-modal-title-font-size);
+  font-family: var(--crm-ui-kit-modal-title-font);
+  line-height: var(--crm-ui-kit-modal-title-line-height);
+  color: var(--crm-ui-kit-modal-title-color);
+  text-align: var(--crm-ui-kit-modal-title-text-align);
+}

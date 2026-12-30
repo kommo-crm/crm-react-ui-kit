@@ -1,4 +1,7 @@
-export type ModalChangeReason = 'close' | 'escape' | 'overlay-click';
+/**
+ * `accept` is for the main button of a ready window, such as `ConfirmModal`.
+ */
+export type ModalChangeReason = 'accept' | 'close' | 'escape' | 'overlay-click';
 
 export interface ModalChangeDetails {
   /**
@@ -6,6 +9,12 @@ export interface ModalChangeDetails {
    */
   reason: ModalChangeReason;
 }
+
+/**
+ * Action of the main button of a ready window. While its promise is not settled,
+ * the button shows a loader. With `false` or an error the window stays open.
+ */
+export type AcceptAction = () => void | boolean | Promise<unknown>;
 
 interface CoreModalRootBaseProps {
   /**
@@ -53,3 +62,10 @@ export interface UncontrolledCoreModalRootProps extends CoreModalRootBaseProps {
 export type CoreModalRootProps =
   | ControlledCoreModalRootProps
   | UncontrolledCoreModalRootProps;
+
+/**
+ * State of a ready window: it has parts of its own instead of the children.
+ */
+export type ReadyModalRootProps =
+  | Omit<ControlledCoreModalRootProps, 'children'>
+  | Omit<UncontrolledCoreModalRootProps, 'children'>;

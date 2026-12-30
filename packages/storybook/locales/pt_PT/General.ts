@@ -32,10 +32,6 @@ export default {
   'Vertical Menu': 'Menu vertical',
   'Stage Colors': 'Cores das etapas',
   'Type': 'Tipo',
-  'Long Content': 'Conteúdo longo',
-  'Aside Content': 'Conteúdo lateral',
-  'Header Actions': 'Ações do cabeçalho',
-  'Nested Modal': 'Modal aninhado',
 
   /**
    * Used in docs
@@ -388,36 +384,54 @@ export default {
   /**
    * Modals
    */
+  'Long Content': 'Conteúdo longo',
+  'Image': 'Imagem',
+  'Header Actions': 'Ações do cabeçalho',
+  'Nested Modal': 'Modal aninhado',
+  'Parts': 'Partes',
+  'Dropdowns': 'Listas suspensas',
+  'Ready window': 'Janela pronta a usar',
+  'For a standard window: the content comes as props, the state is kept by your component.':
+    'Para uma janela padrão: o conteúdo é passado por props e o estado é guardado pelo seu componente.',
+  'Opening with showModal': 'Abertura com showModal',
+  'For a window opened from an event handler or from code without React: it needs neither JSX nor a state.':
+    'Para uma janela aberta a partir de um manipulador de eventos ou de código sem React: não precisa de JSX nem de estado.',
+  'Building from parts': 'Composição por partes',
+  'For a window with other contents or with a theme of your own on one of the parts.':
+    'Para uma janela com outro conteúdo ou com um tema próprio numa das partes.',
   'Open window': 'Abrir janela',
   'Close': 'Fechar',
   'Cancel': 'Cancelar',
   'Save': 'Salvar',
   'New task': 'Nova tarefa',
-  'Modal subheading': 'Lead #24817',
-  'Modal description': 'O responsável receberá uma notificação.',
+  'Lead #24817': 'Lead #24817',
+  'The assignee will get a notification.':
+    'O responsável receberá uma notificação.',
   'Task text': 'Texto da tarefa',
   'Dropdowns in a window': 'Listas suspensas numa janela',
-  'modal-dialog-theme':
+  'Theme of the window: its size, background, paddings, overlay and scrollbar.':
     'Tema da janela: o seu tamanho, fundo, margens internas, sobreposição e barra de deslocamento.',
-  'Dropdowns in a window text':
+  'Escape or a click outside closes only what is on top.':
     'Escape ou um clique fora fecha apenas o que está por cima.',
   'Import contacts': 'Importar contatos',
-  'Import contacts text':
+  'Upload a file, match the columns and check the result.':
     'Envie um arquivo, associe as colunas e confira o resultado.',
   'Scheduling': 'Agendamento',
-  'Scheduling text':
+  'Clients choose a free time on the booking page, and the meeting appears in the calendar.':
     'Os clientes escolhem um horário livre na página de reservas e a reunião aparece no calendário.',
   'Delete the pipeline?': 'Excluir o funil?',
-  'Delete the pipeline text': 'Os 24 leads irão para o arquivo.',
+  'All 24 leads will move to the archive.': 'Os 24 leads irão para o arquivo.',
   'The new menu is on': 'O novo menu está ativado',
-  'The new menu text': 'Você pode voltar ao menu clássico a qualquer momento.',
+  'You can switch back to the classic menu at any time.':
+    'Você pode voltar ao menu clássico a qualquer momento.',
   'Got it': 'Entendi',
-  'Something went wrong': 'Ops! Algo deu errado',
+  'Oops! Something went wrong': 'Ops! Algo deu errado',
   'Successfully submitted': 'Enviado com sucesso',
-  'Successfully submitted text': 'O bot começará em um minuto.',
+  'The bot will start in a minute.': 'O bot começará em um minuto.',
   'Go to Salesbot': 'Ir para o Salesbot',
   'Limit reached': 'Limite atingido',
-  'Limit reached text': 'Você está usando 2 de 2 conexões disponíveis.',
+  'You are using 2 of 2 available connections.':
+    'Você está usando 2 de 2 conexões disponíveis.',
   'Go to billing': 'Ir para o faturamento',
   'Pro plan': 'Plano Pro',
 

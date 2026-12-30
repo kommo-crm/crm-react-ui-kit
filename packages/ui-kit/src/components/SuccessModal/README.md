@@ -8,45 +8,83 @@ Tells that an action is done. State, closing and focus work as in [`BaseModal`](
 SuccessModal.Root
 └── SuccessModal.Dialog
     ├── SuccessModal.Header
-    │   └── SuccessModal.CloseCrossButton  cross
-    ├── SuccessModal.Content      check mark, centres the text
-    │   ├── SuccessModal.HeaderTitle
-    │   └── SuccessModal.Description  optional
-    └── SuccessModal.Footer       optional
-        └── SuccessModal.FooterActions    in the centre
+    │   └── SuccessModal.CrossCloseButton  cross
+    ├── SuccessModal.Content               check mark, centres the text
+    │   ├── SuccessModal.Title
+    │   └── SuccessModal.Description       optional
+    └── SuccessModal.Footer                optional
+        └── SuccessModal.FooterActions     in the centre
+            └── SuccessModal.Close         wraps a button that closes, optional
 ```
 
 `Content` draws the check mark itself. It is hidden from a screen reader: the title says the same.
 
 ## Usage
 
+With props it is a ready window:
+
+```tsx
+import { SuccessModal } from '@kommo-crm/crm-react-ui-kit/SuccessModal';
+
+<SuccessModal
+  isOpen={isOpen}
+  onOpenChange={setIsOpen}
+  title="Successfully submitted"
+  description="The bot will start in a minute."
+  closeLabel="Close"
+/>;
+```
+
+`actionText` adds a button. It closes the window with the reason `accept`, and `onAction` is called right after that. Enter presses it while the focus is on the window itself.
+
+There is no timer inside: to hide the window by itself, close it from the code.
+
+The same window opens without JSX by [`showModal()`](../BaseModal/README.md#without-jsx):
+
+```ts
+import { showModal } from '@kommo-crm/crm-react-ui-kit/BaseModal';
+import { SuccessModal } from '@kommo-crm/crm-react-ui-kit/SuccessModal';
+
+const modal = showModal(SuccessModal, {
+  title: 'Successfully submitted',
+  description: 'The bot will start in a minute.',
+  closeLabel: 'Close',
+});
+
+setTimeout(modal.close, 2000);
+```
+
+## Parts
+
+A window with another content is built from the parts:
+
 ```tsx
 import { Button, ButtonNeutralTheme } from '@kommo-crm/crm-react-ui-kit/Button';
 import {
   SuccessModal,
-  SuccessModalCloseCrossButtonTheme,
+  SuccessModalCrossCloseButtonTheme,
   SuccessModalContentTheme,
   SuccessModalDescriptionTheme,
   SuccessModalDialogTheme,
   SuccessModalFooterActionsTheme,
   SuccessModalFooterTheme,
   SuccessModalHeaderTheme,
-  SuccessModalHeaderTitleTheme,
+  SuccessModalTitleTheme,
 } from '@kommo-crm/crm-react-ui-kit/SuccessModal';
 
 <SuccessModal.Root isOpen={isOpen} onOpenChange={setIsOpen}>
   <SuccessModal.Dialog theme={SuccessModalDialogTheme}>
     <SuccessModal.Header theme={SuccessModalHeaderTheme}>
-      <SuccessModal.CloseCrossButton
-        theme={SuccessModalCloseCrossButtonTheme}
+      <SuccessModal.CrossCloseButton
+        theme={SuccessModalCrossCloseButtonTheme}
         aria-label="Close"
       />
     </SuccessModal.Header>
 
     <SuccessModal.Content theme={SuccessModalContentTheme}>
-      <SuccessModal.HeaderTitle theme={SuccessModalHeaderTitleTheme}>
+      <SuccessModal.Title theme={SuccessModalTitleTheme}>
         Successfully submitted
-      </SuccessModal.HeaderTitle>
+      </SuccessModal.Title>
       <SuccessModal.Description theme={SuccessModalDescriptionTheme}>
         The bot will start in a minute.
       </SuccessModal.Description>
@@ -60,24 +98,6 @@ import {
   </SuccessModal.Dialog>
 </SuccessModal.Root>;
 ```
-
-## Method
-
-`showSuccessModal()` opens the window without JSX and returns a promise with `close()`. There is no timer inside: to hide the window by itself, call `close()`.
-
-```ts
-import { showSuccessModal } from '@kommo-crm/crm-react-ui-kit/SuccessModal';
-
-const modal = showSuccessModal({
-  title: 'Successfully submitted',
-  description: 'The bot will start in a minute.',
-  closeLabel: 'Close',
-});
-
-setTimeout(modal.close, 2000);
-```
-
-It opens above the other windows and lives in its own React root. The contexts of the application don't reach it, so pass a ready text or markup.
 
 ## Why it works this way
 

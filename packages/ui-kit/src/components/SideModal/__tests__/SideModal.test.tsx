@@ -7,14 +7,14 @@ import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponen
 
 import {
   SideModal,
-  SideModalCloseCrossButtonTheme,
+  SideModalCrossCloseButtonTheme,
   SideModalContentTheme,
   SideModalDialogTheme,
   SideModalFooterActionsTheme,
   SideModalFooterTheme,
   SideModalHeaderActionsTheme,
   SideModalHeaderTheme,
-  SideModalHeaderTitleTheme,
+  SideModalTitleTheme,
 } from '..';
 
 const RootWrapper = ({ children }: { children: ReactNode }) => (
@@ -57,9 +57,9 @@ describe('SideModal', () => {
   });
 
   itFollowsComponentContract({
-    component: SideModal.CloseCrossButton,
-    displayName: 'SideModal.CloseCrossButton',
-    props: { 'theme': SideModalCloseCrossButtonTheme, 'aria-label': 'Close' },
+    component: SideModal.CrossCloseButton,
+    displayName: 'SideModal.CrossCloseButton',
+    props: { 'theme': SideModalCrossCloseButtonTheme, 'aria-label': 'Close' },
     wrapper: DialogWrapper,
   });
 
@@ -71,9 +71,9 @@ describe('SideModal', () => {
   });
 
   itFollowsComponentContract({
-    component: SideModal.HeaderTitle,
-    displayName: 'SideModal.HeaderTitle',
-    props: { theme: SideModalHeaderTitleTheme },
+    component: SideModal.Title,
+    displayName: 'SideModal.Title',
+    props: { theme: SideModalTitleTheme },
     wrapper: DialogWrapper,
   });
 
@@ -119,14 +119,12 @@ describe('SideModal', () => {
     render(
       <SideModal.Root isOpen onOpenChange={onOpenChange}>
         <SideModal.Dialog theme={SideModalDialogTheme}>
-          <SideModal.CloseCrossButton
-            theme={SideModalCloseCrossButtonTheme}
+          <SideModal.CrossCloseButton
+            theme={SideModalCrossCloseButtonTheme}
             aria-label="Close"
           />
           <SideModal.Header theme={SideModalHeaderTheme}>
-            <SideModal.HeaderTitle theme={SideModalHeaderTitleTheme}>
-              Title
-            </SideModal.HeaderTitle>
+            <SideModal.Title theme={SideModalTitleTheme}>Title</SideModal.Title>
           </SideModal.Header>
         </SideModal.Dialog>
       </SideModal.Root>
@@ -142,14 +140,12 @@ describe('SideModal', () => {
   it('should scroll the content only', () => {
     render(
       <DialogWrapper>
-        <SideModal.CloseCrossButton
-          theme={SideModalCloseCrossButtonTheme}
+        <SideModal.CrossCloseButton
+          theme={SideModalCrossCloseButtonTheme}
           aria-label="Close"
         />
         <SideModal.Header theme={SideModalHeaderTheme}>
-          <SideModal.HeaderTitle theme={SideModalHeaderTitleTheme}>
-            Title
-          </SideModal.HeaderTitle>
+          <SideModal.Title theme={SideModalTitleTheme}>Title</SideModal.Title>
         </SideModal.Header>
         <SideModal.Content theme={SideModalContentTheme}>
           text
@@ -168,8 +164,8 @@ describe('SideModal', () => {
 
     rerender(
       <DialogWrapper>
-        <SideModal.CloseCrossButton
-          theme={SideModalCloseCrossButtonTheme}
+        <SideModal.CrossCloseButton
+          theme={SideModalCrossCloseButtonTheme}
           aria-label="Close"
         />
       </DialogWrapper>
@@ -180,6 +176,55 @@ describe('SideModal', () => {
     rerender(<DialogWrapper>text</DialogWrapper>);
 
     expect(getPanel().className).toBe(panelClassName);
+  });
+
+  describe('isLoading', () => {
+    const renderPanel = (isLoading: boolean) => (
+      <SideModal.Root isOpen onOpenChange={() => undefined}>
+        <SideModal.Dialog
+          theme={SideModalDialogTheme}
+          aria-label="Deal"
+          className="panel-of-page"
+          style={{ height: 300 }}
+          isLoading={isLoading}
+        >
+          {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
+          <input aria-label="Name" autoFocus />
+        </SideModal.Dialog>
+      </SideModal.Root>
+    );
+
+    const getSpinner = () => document.querySelector('.spinner');
+
+    it('should show the loader and then the panel in the same node', () => {
+      const { rerender } = render(renderPanel(true));
+      const loader = screen.getByRole('dialog', { name: 'Deal' });
+
+      expect(loader).toHaveAttribute('aria-busy', 'true');
+      expect(loader).not.toHaveClass('panel-of-page');
+      expect(loader).not.toHaveStyle({ height: '300px' });
+      expect(loader).toHaveFocus();
+      expect(getSpinner()).toBeInTheDocument();
+      expect(screen.queryByLabelText('Name')).not.toBeInTheDocument();
+
+      rerender(renderPanel(false));
+
+      expect(screen.getByRole('dialog', { name: 'Deal' })).toBe(loader);
+      expect(loader).toHaveClass('panel-of-page');
+      expect(loader).toHaveStyle({ height: '300px' });
+      expect(loader).not.toHaveAttribute('aria-busy');
+      expect(getSpinner()).not.toBeInTheDocument();
+      expect(screen.getByLabelText('Name')).toHaveFocus();
+    });
+
+    it('should not hide the panel that has already been shown', () => {
+      const { rerender } = render(renderPanel(false));
+
+      rerender(renderPanel(true));
+
+      expect(screen.getByLabelText('Name')).toBeInTheDocument();
+      expect(getSpinner()).not.toBeInTheDocument();
+    });
   });
 
   it('should close itself with isDefaultOpen', async () => {

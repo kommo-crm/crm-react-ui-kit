@@ -14,7 +14,7 @@ type PaywallModalDialogThemeKey =
   | '--crm-ui-kit-paywall-modal-dialog-body-flex'
   | '--crm-ui-kit-paywall-modal-dialog-body-flex-direction'
   | '--crm-ui-kit-paywall-modal-dialog-body-padding'
-  | '--crm-ui-kit-paywall-modal-dialog-body-with-aside-content-padding';
+  | '--crm-ui-kit-paywall-modal-dialog-body-with-image-padding';
 
 export type PaywallModalDialogThemeType = BaseModalDialogThemeType & {
   [K in PaywallModalDialogThemeKey]: string;
@@ -38,9 +38,9 @@ export const PaywallModalDialogSmallTheme: PaywallModalDialogThemeType = {
   '--crm-ui-kit-paywall-modal-dialog-body-flex-direction': 'column',
   '--crm-ui-kit-paywall-modal-dialog-body-padding': '32px',
   /**
-   * Room for the media: the width of `PaywallModalAsideContentTheme`.
+   * Room for the media: the width of `PaywallModalImageTheme`.
    */
-  '--crm-ui-kit-paywall-modal-dialog-body-with-aside-content-padding':
+  '--crm-ui-kit-paywall-modal-dialog-body-with-image-padding':
     '32px calc(50% + 32px) 32px 32px',
 };
 

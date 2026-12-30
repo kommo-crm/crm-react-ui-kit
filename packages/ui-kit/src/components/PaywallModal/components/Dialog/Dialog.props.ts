@@ -9,7 +9,7 @@ export interface PaywallModalDialogProps
   extends Omit<BaseModalDialogProps, 'theme'> {
   /**
    * `PaywallModalDialogSmallTheme` for a text, `PaywallModalDialogLargeTheme`
-   * for a window with `Content` and `AsideContent`.
+   * for a window with `Content` and `Image`.
    */
   theme: PaywallModalDialogThemeType;
 }

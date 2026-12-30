@@ -8,15 +8,55 @@ Asks whether to run an action. State, closing and focus work as in [`BaseModal`]
 ConfirmModal.Root
 └── ConfirmModal.Dialog
     ├── ConfirmModal.Header
-    │   ├── ConfirmModal.HeaderTitle    question
-    │   └── ConfirmModal.CloseCrossButton  cross
-    ├── ConfirmModal.Description  consequences, optional
+    │   ├── ConfirmModal.Title             question
+    │   └── ConfirmModal.CrossCloseButton  cross
+    ├── ConfirmModal.Description           consequences, optional
     └── ConfirmModal.Footer
-        └── ConfirmModal.FooterActions  buttons, the main one first
-            └── ConfirmModal.Close      wraps the cancel button
+        └── ConfirmModal.FooterActions     buttons, the main one first
+            └── ConfirmModal.Close         wraps the cancel button
 ```
 
 ## Usage
+
+With props it is a ready window:
+
+```tsx
+import { ConfirmModal } from '@kommo-crm/crm-react-ui-kit/ConfirmModal';
+
+<ConfirmModal
+  isOpen={isOpen}
+  onOpenChange={setIsOpen}
+  title="Delete the pipeline?"
+  description="All 24 leads will move to the archive."
+  acceptText="Delete"
+  cancelText="Cancel"
+  closeLabel="Close"
+  isDanger
+  onAccept={() => deletePipeline(id)}
+/>;
+```
+
+- While the promise of `onAccept` is pending, the main button shows a loader. The window can still be closed: the action goes on, but its result no longer changes the window.
+- The window closes with the reason `accept` when the action is done. If the action gives `false` or fails, the window stays open, so the user can try again. The error is not caught.
+- Enter presses the main button while the focus is on the window itself. The Enter that opened the window doesn't count until it is released.
+
+The same window opens without JSX by [`showModal()`](../BaseModal/README.md#without-jsx):
+
+```ts
+import { showModal } from '@kommo-crm/crm-react-ui-kit/BaseModal';
+import { ConfirmModal } from '@kommo-crm/crm-react-ui-kit/ConfirmModal';
+
+const isAccepted = await showModal(ConfirmModal, {
+  title: 'Delete the pipeline?',
+  acceptText: 'Delete',
+  cancelText: 'Cancel',
+  closeLabel: 'Close',
+});
+```
+
+## Parts
+
+A window with another content is built from the parts. They have neither `onAccept` nor Enter:
 
 ```tsx
 import {
@@ -26,23 +66,23 @@ import {
 } from '@kommo-crm/crm-react-ui-kit/Button';
 import {
   ConfirmModal,
-  ConfirmModalCloseCrossButtonTheme,
+  ConfirmModalCrossCloseButtonTheme,
   ConfirmModalDescriptionTheme,
   ConfirmModalDialogTheme,
   ConfirmModalFooterActionsTheme,
   ConfirmModalFooterTheme,
   ConfirmModalHeaderTheme,
-  ConfirmModalHeaderTitleTheme,
+  ConfirmModalTitleTheme,
 } from '@kommo-crm/crm-react-ui-kit/ConfirmModal';
 
 <ConfirmModal.Root isOpen={isOpen} onOpenChange={setIsOpen}>
   <ConfirmModal.Dialog theme={ConfirmModalDialogTheme}>
     <ConfirmModal.Header theme={ConfirmModalHeaderTheme}>
-      <ConfirmModal.HeaderTitle theme={ConfirmModalHeaderTitleTheme}>
+      <ConfirmModal.Title theme={ConfirmModalTitleTheme}>
         Delete the pipeline?
-      </ConfirmModal.HeaderTitle>
-      <ConfirmModal.CloseCrossButton
-        theme={ConfirmModalCloseCrossButtonTheme}
+      </ConfirmModal.Title>
+      <ConfirmModal.CrossCloseButton
+        theme={ConfirmModalCrossCloseButtonTheme}
         aria-label="Close"
       />
     </ConfirmModal.Header>
@@ -71,33 +111,9 @@ import {
 
 Take `ButtonDangerPrimaryTheme` for deletion and other actions that can't be undone, `ButtonPrimaryTheme` for the rest.
 
-## Method
-
-`showConfirmModal()` opens the window without JSX and returns a promise with `close()`.
-
-```ts
-import { showConfirmModal } from '@kommo-crm/crm-react-ui-kit/ConfirmModal';
-
-const isConfirmed = await showConfirmModal({
-  title: 'Delete the pipeline?',
-  description: 'All 24 leads will move to the archive.',
-  acceptText: 'Delete',
-  cancelText: 'Cancel',
-  closeLabel: 'Close',
-  isDanger: true,
-  onAccept: () => deletePipeline(id),
-});
-```
-
-- The promise gives `true` when the action is confirmed and `onAccept` is done, `false` when the window is closed in another way.
-- While the promise of `onAccept` is pending, the button shows a loader and the window doesn't close.
-- If `onAccept` fails, the window closes and the promise is rejected with the same error.
-
-It opens above the other windows and lives in its own React root. The contexts of the application don't reach it, so pass a ready text or markup.
-
 ## Why it works this way
 
-- **The main button doesn't close the window.** The action may take time or fail, so the consumer closes the window when it is done.
-- **On opening, the focus goes to the window, not to a button.** The Enter that opened the window doesn't confirm the action.
+- **In a window built from the parts the main button doesn't close it.** The action may take time or fail, so the consumer closes the window when it is done.
+- **On opening, the focus goes to the window, not to a button.** The held Enter that opened the window doesn't confirm the action, and a screen reader starts with the question.
 - **The role is `alertdialog`.** A screen reader reads the question and the consequences right away.
 - **There is no `Content`.** A window with anything besides a text, for example a checkbox, is a [`Modal`](../Modal/README.md).

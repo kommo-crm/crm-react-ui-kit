@@ -5,7 +5,7 @@ import { type BaseModalDialogThemeType } from '../Dialog';
 export interface BaseModalSuspenseProps {
   /**
    * The same theme as of `Dialog` of the window inside. Only the keys of the
-   * overlay and `z-index` are used.
+   * overlay, the spinner and `z-index` are used.
    */
   'theme': BaseModalDialogThemeType;
   /**

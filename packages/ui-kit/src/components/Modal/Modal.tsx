@@ -8,25 +8,25 @@ import { type ModalRootProps } from './Modal.props';
 import { DISPLAY_NAME, ModalProvider } from './Modal.context';
 
 import { Content } from './components/Content';
+import { CrossCloseButton } from './components/CrossCloseButton';
 import { Description } from './components/Description';
 import { Dialog } from './components/Dialog';
 import { Footer } from './components/Footer';
 import { FooterActions } from './components/FooterActions';
 import { Header } from './components/Header';
 import { HeaderActions } from './components/HeaderActions';
-import { HeaderTitle } from './components/HeaderTitle';
-import { CloseCrossButton } from './components/CloseCrossButton';
 import { Subheading } from './components/Subheading';
+import { Title } from './components/Title';
 
 const Root = (props: ModalRootProps) => {
-  const [hasCloseCrossButton, setHasCloseCrossButton] = useState<boolean>();
+  const [hasCrossCloseButton, setHasCrossCloseButton] = useState<boolean>();
   const [hasHeaderActions, setHasHeaderActions] = useState<boolean>();
 
   return (
     <ModalProvider
-      hasCloseCrossButton={hasCloseCrossButton}
+      hasCrossCloseButton={hasCrossCloseButton}
       hasHeaderActions={hasHeaderActions}
-      setHasCloseCrossButton={setHasCloseCrossButton}
+      setHasCrossCloseButton={setHasCrossCloseButton}
       setHasHeaderActions={setHasHeaderActions}
     >
       <BaseModal.Root {...props} />
@@ -40,9 +40,9 @@ export const Modal = {
   Root,
   Dialog,
   Header,
-  HeaderTitle,
+  Title,
   HeaderActions,
-  CloseCrossButton,
+  CrossCloseButton,
   Subheading,
   Description,
   Content,

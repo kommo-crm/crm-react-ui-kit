@@ -2,11 +2,11 @@ import { createComponentContext } from '@ui-kit/lib/react';
 
 export interface PaywallModalContextProps {
   /**
-   * Whether `PaywallModal.AsideContent` is rendered: the dialog leaves room
+   * Whether `PaywallModal.Image` is rendered: the dialog leaves room
    * for it.
    */
-  hasAsideContent: boolean | undefined;
-  setHasAsideContent: (hasAsideContent: boolean | undefined) => void;
+  hasImage: boolean | undefined;
+  setHasImage: (hasImage: boolean | undefined) => void;
   /**
    * Whether `PaywallModal.Ribbon` is rendered: the header leaves room for it.
    */

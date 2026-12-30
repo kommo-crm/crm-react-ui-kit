@@ -38,7 +38,8 @@
   background: var(--crm-ui-kit-side-modal-dialog-overlay-background);
   animation: side-modal-overlay-show
     var(--crm-ui-kit-side-modal-dialog-overlay-animation-duration)
-    var(--crm-ui-kit-side-modal-dialog-overlay-animation-timing-function);
+    var(--crm-ui-kit-side-modal-dialog-overlay-animation-timing-function)
+    var(--crm-ui-kit-side-modal-dialog-overlay-animation-fill-mode);
 }
 
 /*
@@ -78,7 +79,8 @@
   overflow-wrap: var(--crm-ui-kit-side-modal-dialog-overflow-wrap);
   animation: side-modal-panel-show
     var(--crm-ui-kit-side-modal-dialog-animation-duration)
-    var(--crm-ui-kit-side-modal-dialog-animation-timing-function);
+    var(--crm-ui-kit-side-modal-dialog-animation-timing-function)
+    var(--crm-ui-kit-side-modal-dialog-animation-fill-mode);
 }
 
 .panel[data-state='closed'] {
@@ -101,8 +103,12 @@
   }
 }
 
-.panel_with_close_cross_button {
+.loader {
+  outline: var(--crm-ui-kit-side-modal-dialog-outline);
+}
+
+.panel_with_cross_close_button {
   max-width: var(
-    --crm-ui-kit-side-modal-dialog-with-close-cross-button-max-width
+    --crm-ui-kit-side-modal-dialog-with-cross-close-button-max-width
   );
 }

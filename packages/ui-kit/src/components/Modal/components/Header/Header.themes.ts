@@ -1,6 +1,6 @@
 type ModalHeaderThemeKey =
   | '--crm-ui-kit-modal-header-spacing'
-  | '--crm-ui-kit-modal-header-with-close-cross-button-padding-right'
+  | '--crm-ui-kit-modal-header-with-cross-close-button-padding-right'
   | '--crm-ui-kit-modal-header-display'
   | '--crm-ui-kit-modal-header-align-items'
   | '--crm-ui-kit-modal-header-background'
@@ -19,7 +19,7 @@ export const ModalHeaderTheme: ModalHeaderThemeType = {
   /**
    * Room for the cross, which is outside of the flow.
    */
-  '--crm-ui-kit-modal-header-with-close-cross-button-padding-right': '16px',
+  '--crm-ui-kit-modal-header-with-cross-close-button-padding-right': '16px',
   '--crm-ui-kit-modal-header-display': 'flex',
   '--crm-ui-kit-modal-header-align-items': 'center',
   '--crm-ui-kit-modal-header-background': 'transparent',

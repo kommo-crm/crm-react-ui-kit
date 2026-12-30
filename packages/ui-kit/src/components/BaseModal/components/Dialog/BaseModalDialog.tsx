@@ -1,20 +1,23 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useRef } from 'react';
 import cx from 'classnames';
 
 import { CoreModal } from '@ui-kit/components/CoreModal';
 import { useCoreModalContext } from '@ui-kit/components/CoreModal/CoreModal.context';
+import { ModalOverlay } from '@ui-kit/components/CoreModal/components/Overlay';
+import { useIsLoaderShown } from '@ui-kit/components/CoreModal/hooks';
 import {
   ScrollArea,
   ScrollAreaSurfaceTheme,
   type ScrollAreaThemeType,
 } from '@ui-kit/components/ScrollArea';
+import { Spinner, type SpinnerTheme } from '@ui-kit/components/Spinner';
 
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 
 import { type BaseModalDialogProps } from './Dialog.props';
 import { type BaseModalDialogThemeType } from './Dialog.themes';
 
-import { Container } from './components/Container';
+import { useFixedTop } from './hooks';
 
 import s from './BaseModalDialog.module.css';
 
@@ -38,27 +41,102 @@ const DialogScrollAreaTheme: ScrollAreaThemeType = {
     'var(--crm-ui-kit-base-modal-dialog-scrollbar-thumb-offset)',
 };
 
+const LoaderSpinnerTheme: SpinnerTheme = {
+  '--crm-ui-kit-spinner-circle-size':
+    'var(--crm-ui-kit-base-modal-dialog-spinner-size)',
+  '--crm-ui-kit-spinner-border-width':
+    'var(--crm-ui-kit-base-modal-dialog-spinner-border-width)',
+  '--crm-ui-kit-spinner-border-style':
+    'var(--crm-ui-kit-base-modal-dialog-spinner-border-style)',
+  '--crm-ui-kit-spinner-border-color':
+    'var(--crm-ui-kit-base-modal-dialog-spinner-border-color)',
+};
+
 type El = HTMLDivElement;
+
+interface WindowProps extends Omit<BaseModalDialogProps, 'theme'> {
+  overlayClassName: string;
+}
+
+/**
+ * Lives as long as the window is mounted, so the next opening may show the
+ * loader and center the window again.
+ */
+const Window = forwardRef<El, WindowProps>((props, ref) => {
+  const {
+    overlayClassName,
+    className,
+    style,
+    isLoading = false,
+    isAutoCentered = true,
+    children,
+    ...rest
+  } = props;
+
+  const { isOpen } = useCoreModalContext(DISPLAY_NAME);
+
+  const isLoaderShown = useIsLoaderShown(isLoading, isOpen);
+
+  const scrollAreaRef = useRef<El>(null);
+  const contentRef = useRef<El>(null);
+
+  const fixedTop = useFixedTop({
+    scrollAreaRef,
+    contentRef,
+    isEnabled: !isAutoCentered && !isLoaderShown,
+  });
+
+  const isTopFixed = fixedTop !== undefined;
+
+  return (
+    <ModalOverlay
+      className={cx(s.overlay, overlayClassName)}
+      loader={
+        isLoaderShown ? <Spinner theme={LoaderSpinnerTheme} isCentered /> : null
+      }
+    >
+      <ScrollArea
+        ref={scrollAreaRef}
+        theme={DialogScrollAreaTheme}
+        className={cx(s.scroll_area, { [s.scroll_area_closed]: !isOpen })}
+        style={isTopFixed ? { alignSelf: 'flex-start' } : undefined}
+      >
+        <div
+          ref={contentRef}
+          className={s.content}
+          style={isTopFixed ? { paddingTop: fixedTop } : undefined}
+        >
+          {/**
+           * The node stays the same, so the layer and the focus are not lost
+           * when the window replaces the loader.
+           */}
+          <CoreModal.Dialog
+            aria-busy={isLoaderShown || undefined}
+            {...rest}
+            ref={ref}
+            className={isLoaderShown ? s.loader : cx(s.dialog, className)}
+            style={isLoaderShown ? undefined : style}
+          >
+            {isLoaderShown ? null : children}
+          </CoreModal.Dialog>
+        </div>
+      </ScrollArea>
+    </ModalOverlay>
+  );
+});
+
+Window.displayName = `${DISPLAY_NAME}.Window`;
 
 export const Dialog = forwardRef<El, BaseModalDialogProps>((props, ref) => {
   const { theme, ...rest } = props;
 
-  const { isOpen } = useCoreModalContext(DISPLAY_NAME);
+  useCoreModalContext(DISPLAY_NAME);
 
   const themeClassName = useThemeClassName<BaseModalDialogThemeType>(theme);
 
   return (
     <CoreModal.Portal>
-      <CoreModal.Overlay className={cx(s.overlay, themeClassName)}>
-        <ScrollArea
-          theme={DialogScrollAreaTheme}
-          className={cx(s.scroll_area, { [s.scroll_area_closed]: !isOpen })}
-        >
-          <div className={s.content}>
-            <Container {...rest} ref={ref} />
-          </div>
-        </ScrollArea>
-      </CoreModal.Overlay>
+      <Window {...rest} ref={ref} overlayClassName={themeClassName} />
     </CoreModal.Portal>
   );
 });

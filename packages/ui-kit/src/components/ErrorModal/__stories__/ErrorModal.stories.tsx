@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { action } from '@storybook/addon-actions';
 import { useArgs } from '@storybook/preview-api';
@@ -7,6 +7,7 @@ import { CanvasCentered } from '@storybook-utils/constants';
 
 import { i18n } from '@i18n';
 
+import { showModal } from '@ui-kit/components/BaseModal';
 import {
   Button,
   ButtonNeutralTheme,
@@ -15,17 +16,42 @@ import {
 
 import {
   ErrorModal,
-  ErrorModalCloseCrossButtonTheme,
+  ErrorModalCrossCloseButtonTheme,
   ErrorModalDialogTheme,
   ErrorModalFooterActionsTheme,
   ErrorModalFooterTheme,
   ErrorModalHeaderTheme,
-  ErrorModalHeaderTitleTheme,
-  type ErrorModalRootProps,
-  showErrorModal,
+  ErrorModalTitleTheme,
+  type ErrorModalProps,
 } from '..';
 
 const USAGE = `
+import { useState } from 'react';
+import { Button, ButtonPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Button';
+import { ErrorModal } from '@kommo-crm/crm-react-ui-kit/ErrorModal';
+
+function App() {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <>
+      <Button theme={ButtonPrimaryTheme} onClick={() => setIsOpen(true)}>
+        ${i18n.t('Open window')}
+      </Button>
+
+      <ErrorModal
+        isOpen={isOpen}
+        onOpenChange={setIsOpen}
+        title="${i18n.t('Oops! Something went wrong')}"
+        closeLabel="${i18n.t('Close')}"
+        actionText="${i18n.t('Try again')}"
+      />
+    </>
+  );
+}
+`;
+
+const PARTS_USAGE = `
 import { useState } from 'react';
 import {
   Button,
@@ -34,12 +60,12 @@ import {
 } from '@kommo-crm/crm-react-ui-kit/Button';
 import {
   ErrorModal,
-  ErrorModalCloseCrossButtonTheme,
+  ErrorModalCrossCloseButtonTheme,
   ErrorModalDialogTheme,
   ErrorModalFooterActionsTheme,
   ErrorModalFooterTheme,
   ErrorModalHeaderTheme,
-  ErrorModalHeaderTitleTheme,
+  ErrorModalTitleTheme,
 } from '@kommo-crm/crm-react-ui-kit/ErrorModal';
 
 function App() {
@@ -54,11 +80,11 @@ function App() {
       <ErrorModal.Root isOpen={isOpen} onOpenChange={setIsOpen}>
         <ErrorModal.Dialog theme={ErrorModalDialogTheme}>
           <ErrorModal.Header theme={ErrorModalHeaderTheme}>
-            <ErrorModal.HeaderTitle theme={ErrorModalHeaderTitleTheme}>
-              ${i18n.t('Something went wrong')}
-            </ErrorModal.HeaderTitle>
-            <ErrorModal.CloseCrossButton
-              theme={ErrorModalCloseCrossButtonTheme}
+            <ErrorModal.Title theme={ErrorModalTitleTheme}>
+              ${i18n.t('Oops! Something went wrong')}
+            </ErrorModal.Title>
+            <ErrorModal.CrossCloseButton
+              theme={ErrorModalCrossCloseButtonTheme}
               aria-label="${i18n.t('Close')}"
             />
           </ErrorModal.Header>
@@ -76,34 +102,35 @@ function App() {
 `;
 
 const METHOD_USAGE = `
+import { showModal } from '@kommo-crm/crm-react-ui-kit/BaseModal';
 import { Button, ButtonPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Button';
-import { showErrorModal } from '@kommo-crm/crm-react-ui-kit/ErrorModal';
+import { ErrorModal } from '@kommo-crm/crm-react-ui-kit/ErrorModal';
 
 function App() {
   const handleClick = () => {
-    showErrorModal({
-      title: '${i18n.t('Something went wrong')}',
-      actionText: '${i18n.t('Try again')}',
+    showModal(ErrorModal, {
+      title: '${i18n.t('Oops! Something went wrong')}',
       closeLabel: '${i18n.t('Close')}',
+      actionText: '${i18n.t('Try again')}',
     });
   };
 
   return (
     <Button theme={ButtonPrimaryTheme} onClick={handleClick}>
-      showErrorModal
+      showModal
     </Button>
   );
 }
 `;
 
-const DIALOG = (
+const PARTS = (
   <ErrorModal.Dialog theme={ErrorModalDialogTheme}>
     <ErrorModal.Header theme={ErrorModalHeaderTheme}>
-      <ErrorModal.HeaderTitle theme={ErrorModalHeaderTitleTheme}>
-        {i18n.t('Something went wrong')}
-      </ErrorModal.HeaderTitle>
-      <ErrorModal.CloseCrossButton
-        theme={ErrorModalCloseCrossButtonTheme}
+      <ErrorModal.Title theme={ErrorModalTitleTheme}>
+        {i18n.t('Oops! Something went wrong')}
+      </ErrorModal.Title>
+      <ErrorModal.CrossCloseButton
+        theme={ErrorModalCrossCloseButtonTheme}
         aria-label={i18n.t('Close')}
       />
     </ErrorModal.Header>
@@ -116,10 +143,10 @@ const DIALOG = (
   </ErrorModal.Dialog>
 );
 
-const renderErrorModal = (props: ErrorModalRootProps) => {
+const renderErrorModal = (props: ErrorModalProps) => {
   const [, setArgs] = useArgs();
 
-  const handleOpenChange: ErrorModalRootProps['onOpenChange'] = (
+  const handleOpenChange: ErrorModalProps['onOpenChange'] = (
     isOpen,
     details
   ) => {
@@ -136,7 +163,7 @@ const renderErrorModal = (props: ErrorModalRootProps) => {
         {i18n.t('Open window')}
       </Button>
 
-      <ErrorModal.Root {...props} onOpenChange={handleOpenChange} />
+      <ErrorModal {...props} onOpenChange={handleOpenChange} />
     </>
   );
 };
@@ -149,18 +176,23 @@ const meta = {
       source: { code: USAGE, language: 'jsx' },
     },
   },
-  component: ErrorModal.Root,
+  component: ErrorModal,
   argTypes: {
     isOpen: { control: 'boolean' },
-    children: { table: { disable: true } },
+    title: { control: 'text' },
+    description: { control: 'text' },
+    dialogTheme: { control: false },
   },
   args: {
     isOpen: false,
     onOpenChange: action('onOpenChange'),
-    children: DIALOG,
+    title: i18n.t('Oops! Something went wrong'),
+    closeLabel: i18n.t('Close'),
+    actionText: i18n.t('Try again'),
+    onAction: action('onAction'),
   },
   render: renderErrorModal,
-} satisfies Meta<typeof ErrorModal.Root>;
+} satisfies Meta<typeof ErrorModal>;
 
 export default meta;
 
@@ -168,8 +200,37 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+const WindowOfParts = () => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const handleOpenChange = (nextIsOpen: boolean) => setIsOpen(nextIsOpen);
+
+  return (
+    <>
+      <Button theme={ButtonPrimaryTheme} onClick={() => setIsOpen(true)}>
+        {i18n.t('Open window')}
+      </Button>
+
+      <ErrorModal.Root isOpen={isOpen} onOpenChange={handleOpenChange}>
+        {PARTS}
+      </ErrorModal.Root>
+    </>
+  );
+};
+
+export const Parts: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      source: { code: PARTS_USAGE, language: 'jsx' },
+    },
+  },
+  render: () => <WindowOfParts />,
+};
+
 export const Method: Story = {
   parameters: {
+    controls: { disable: true },
     docs: {
       source: { code: METHOD_USAGE, language: 'jsx' },
     },
@@ -178,14 +239,14 @@ export const Method: Story = {
     <Button
       theme={ButtonPrimaryTheme}
       onClick={() => {
-        void showErrorModal({
-          title: i18n.t('Something went wrong'),
-          actionText: i18n.t('Try again'),
+        void showModal(ErrorModal, {
+          title: i18n.t('Oops! Something went wrong'),
           closeLabel: i18n.t('Close'),
+          actionText: i18n.t('Try again'),
         });
       }}
     >
-      showErrorModal
+      showModal
     </Button>
   ),
 };

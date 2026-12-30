@@ -8,6 +8,7 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
+import { createAnimation } from '@ui-kit/tests/unit/createAnimation';
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
 import { noop } from '@ui-kit/utils';
@@ -440,22 +441,20 @@ describe('CoreModal', () => {
 
   describe('exit animation', () => {
     const mockExitAnimation = (node: HTMLElement, endTime = 300) => {
-      let resolveFinished: () => void = () => undefined;
-      let rejectFinished: () => void = () => undefined;
+      const animation = createAnimation(endTime);
 
-      const finished = new Promise<void>((resolve, reject) => {
-        resolveFinished = resolve;
-        rejectFinished = reject;
-      });
+      const send = (type: string) => {
+        return act(async () => {
+          animation.dispatchEvent(new Event(type));
+        });
+      };
 
-      node.getAnimations = () =>
-        [
-          { finished, effect: { getComputedTiming: () => ({ endTime }) } },
-        ] as unknown as Animation[];
+      node.getAnimations = () => [animation];
 
       return {
-        finish: () => act(async () => resolveFinished()),
-        cancel: () => act(async () => rejectFinished()),
+        animation,
+        finish: () => send('finish'),
+        cancel: () => send('cancel'),
       };
     };
 
@@ -516,6 +515,17 @@ describe('CoreModal', () => {
       const { user } = await renderAndWait(<Page isOpen />);
 
       mockExitAnimation(getOverlay(), Infinity);
+      await user.click(getButton('Close'));
+
+      expect(screen.queryByTestId(OVERLAY_TEST_ID)).not.toBeInTheDocument();
+    });
+
+    it('should not wait for an animation that is already over', async () => {
+      const { user } = await renderAndWait(<Page isOpen />);
+
+      const { animation } = mockExitAnimation(getOverlay());
+
+      Object.assign(animation, { playState: 'finished' });
       await user.click(getButton('Close'));
 
       expect(screen.queryByTestId(OVERLAY_TEST_ID)).not.toBeInTheDocument();

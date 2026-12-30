@@ -23,20 +23,20 @@ test.skip(
 
 const smallCombinations = multiCartesian<ModalTestProps>([
   {
-    hasCloseCrossButton: [true],
+    hasCrossCloseButton: [true],
     hasSubheading: [true],
     hasDescription: [true],
     content: ['block'],
     hasFooter: [true],
   },
-  { hasCloseCrossButton: [true], hasDescription: [true] },
-  { hasCloseCrossButton: [true], content: ['block'] },
+  { hasCrossCloseButton: [true], hasDescription: [true] },
+  { hasCrossCloseButton: [true], content: ['block'] },
   { title: ['short', 'none'], hasHeaderActions: [true], content: ['block'] },
   { hasHeaderActions: [true], hasSubheading: [true], hasDescription: [true] },
-  { title: ['several lines'], hasCloseCrossButton: [true, false] },
+  { title: ['several lines'], hasCrossCloseButton: [true, false] },
   {
     title: ['long word'],
-    hasCloseCrossButton: [true],
+    hasCrossCloseButton: [true],
     content: ['long word'],
     hasFooter: [true],
     stageWidth: [320],
@@ -63,7 +63,7 @@ for (const props of smallCombinations) {
 }
 
 for (const props of multiCartesian<ModalTestProps>([
-  { hasCloseCrossButton: [true], hasDescription: [true], stageWidth: [840] },
+  { hasCrossCloseButton: [true], hasDescription: [true], stageWidth: [840] },
 ])) {
   test.describe('Modal Medium', () => {
     test(
@@ -80,7 +80,7 @@ for (const props of multiCartesian<ModalTestProps>([
 }
 
 for (const props of multiCartesian<ModalTestProps>([
-  { hasCloseCrossButton: [true], hasDescription: [true], stageWidth: [1040] },
+  { hasCrossCloseButton: [true], hasDescription: [true], stageWidth: [1040] },
 ])) {
   test.describe('Modal Large', () => {
     test(
@@ -97,7 +97,7 @@ for (const props of multiCartesian<ModalTestProps>([
 }
 
 for (const props of multiCartesian<ModalTestProps>([
-  { hasCloseCrossButton: [true] },
+  { hasCrossCloseButton: [true] },
 ])) {
   test.describe('Modal Small Focused', () => {
     test(

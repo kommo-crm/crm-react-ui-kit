@@ -19,6 +19,7 @@ test.skip(
 
 const combinations = multiCartesian<ErrorModalTestProps>([
   { title: ['short'], hasFooter: [true, false] },
+  { title: ['short'], hasDescription: [true] },
   { title: ['several lines'] },
   { title: ['long word'], stageWidth: [320] },
 ]);

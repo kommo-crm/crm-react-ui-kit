@@ -3,6 +3,7 @@ import { type MutableRefObject } from 'react';
 import { createComponentContext } from '@ui-kit/lib/react';
 
 import { type ModalChangeReason } from './CoreModal.props';
+import { type SharedOverlay } from './CoreModal.sharedOverlay';
 
 export interface CoreModalContextProps {
   /**
@@ -13,11 +14,12 @@ export interface CoreModalContextProps {
    * Whether the modal is mounted: it stays so until the exit animation ends.
    */
   isPresent: boolean;
+  modalId: string;
   dialogRef: MutableRefObject<HTMLDivElement | null>;
   /**
-   * When the loader that the modal has replaced appeared, if there was one.
+   * Overlay of `BaseModal.Suspense`, if the modal stands in it.
    */
-  loaderShownAtRef: MutableRefObject<number | null> | null;
+  sharedOverlay: SharedOverlay | null;
   overlayNode: HTMLDivElement | null;
   titleId: string | undefined;
   descriptionId: string | undefined;

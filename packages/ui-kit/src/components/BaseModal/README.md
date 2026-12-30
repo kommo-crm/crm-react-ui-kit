@@ -5,32 +5,34 @@ A window in the centre of the screen: overlay, container, scrolling and padding.
 ## Anatomy
 
 ```text
-BaseModal.Root                  state, no DOM node
-└── BaseModal.Dialog            portal, overlay and container
+BaseModal.Root                      state, no DOM node
+└── BaseModal.Dialog                portal, overlay and container
     ├── BaseModal.Title             h2, name for a screen reader
-    ├── BaseModal.CloseCrossButton  cross in the corner, optional
+    ├── BaseModal.CrossCloseButton  cross in the corner, optional
     └── BaseModal.Close             button, optional
 
-BaseModal.Suspense              loader while the code of the window is loading
+BaseModal.Suspense                  loader while the code of the window is loading
+
+showModal()                         opens any window without JSX
 ```
 
 `Title` and `Close` have no styles. `Close` with `asChild` renders the single child instead of its own button.
 
-`CloseCrossButton` is the same in every window of the kit: don't draw a cross of your own with `Close`. It stands in the top right corner above the content, and the content leaves room for it. The label comes in `aria-label`: the kit has no translations.
+`CrossCloseButton` is the same in every window of the kit: don't draw a cross of your own with `Close`. It stands in the top right corner above the content, and the content leaves room for it. The label comes in `aria-label`: the kit has no translations.
 
 ## Usage
 
 ```tsx
 import {
   BaseModal,
-  BaseModalCloseCrossButtonTheme,
+  BaseModalCrossCloseButtonTheme,
   BaseModalDialogTheme,
 } from '@kommo-crm/crm-react-ui-kit/BaseModal';
 
 <BaseModal.Root isOpen={isOpen} onOpenChange={setIsOpen}>
   <BaseModal.Dialog theme={BaseModalDialogTheme}>
-    <BaseModal.CloseCrossButton
-      theme={BaseModalCloseCrossButtonTheme}
+    <BaseModal.CrossCloseButton
+      theme={BaseModalCrossCloseButtonTheme}
       aria-label="Close"
     />
     <BaseModal.Title className={s.title}>Import contacts</BaseModal.Title>
@@ -50,7 +52,7 @@ In **uncontrolled** mode the window stores the state itself: `isDefaultOpen` ope
 
 The types do not allow `isOpen` and `isDefaultOpen` together. The mode is chosen on mount and does not change.
 
-`onOpenChange` gets the reason in the second argument: `close`, `escape` or `overlay-click`.
+`onOpenChange` gets the reason in the second argument: `close`, `escape` or `overlay-click`. The main button of a ready window, such as [`ConfirmModal`](../ConfirmModal/README.md), gives `accept`.
 
 ```tsx
 <BaseModal.Root
@@ -71,7 +73,7 @@ A closed window is unmounted, so the state of its content is lost.
 
 Escape and a click on the overlay close only the top window. A list, a menu or another window opened above closes first.
 
-`isDismissEnabled={false}` on `BaseModal.Dialog` turns both off, for example while the form is being saved. `BaseModal.Close` and `BaseModal.CloseCrossButton` keep working.
+`isDismissEnabled={false}` on `BaseModal.Dialog` turns both off, for example while the form is being saved. `BaseModal.Close` and `BaseModal.CrossCloseButton` keep working.
 
 A press on the scrollbar of the overlay and a text selection released on the overlay don't close the window.
 
@@ -117,15 +119,54 @@ const TemplateModal = lazy(() => import('./TemplateModal'));
 ```
 
 - The code is requested at the first opening.
-- The window takes the place of the loader without a blink: the overlay goes on fading in, and on closing the focus returns to the element that opened the loader.
+- The window takes the place of the loader on the same overlay. Neither the overlay nor the spinner starts over, even if the window goes on with `isLoading` of its own. On closing, the focus returns to the element that opened the loader.
+- Of several windows inside only the first one takes the overlay of the loader, the others draw their own.
+- If another window has opened above the loader, the loaded window opens above that one, and the overlay moves with it.
+- A part of the window that is loaded by its own `lazy` needs its own `React.Suspense`. Without it the window gives way to the spinner again, and the overlay starts over.
 - Escape and a click on the overlay interrupt the loading. The code that arrives later doesn't open the window.
 - An error of the loading goes to the closest error boundary.
 
 `aria-label` names the window until its `Title` is mounted.
 
+## Without JSX
+
+`showModal()` opens a window from any code: it takes the component of the window and its props without `isOpen` and `onOpenChange`.
+
+```ts
+import { showModal } from '@kommo-crm/crm-react-ui-kit/BaseModal';
+import { ConfirmModal } from '@kommo-crm/crm-react-ui-kit/ConfirmModal';
+
+const isAccepted = await showModal(ConfirmModal, {
+  title: 'Delete the pipeline?',
+  acceptText: 'Delete',
+  cancelText: 'Cancel',
+  closeLabel: 'Close',
+  onAccept: () => deletePipeline(id),
+});
+```
+
+The ready windows of the kit fit, and so does a window of the application that takes `isOpen` and `onOpenChange`:
+
+```tsx
+const DealModal = ({ isOpen, onOpenChange, dealId }: DealModalProps) => (
+  <Modal.Root isOpen={isOpen} onOpenChange={onOpenChange}>
+    …
+  </Modal.Root>
+);
+
+const modal = showModal(DealModal, { dealId });
+
+modal.close();
+```
+
+- The promise gives `true` when the window is closed with the reason `accept`, and `false` after any other reason and after `close()`. It doesn't wait for the exit animation.
+- The code of a window created with `React.lazy` is loaded at the first call, and the overlay with a spinner appears at once. The third argument is for this loader: `theme`, the same as of `Dialog` of the window, and `aria-label`.
+- If the code can't be loaded or the window fails to render, the window closes and the promise is rejected with the error.
+- The window opens above the others and lives in its own React root. The contexts of the application don't reach it, so pass ready values.
+
 ## Popups inside
 
-The dropdowns of the kit work inside a window: Escape and a click on the overlay close them first. `DatePicker.Content` also needs a `z-index` above the window.
+The dropdowns of the kit work inside a window: Escape and a click on the overlay close them first.
 
 `Select.List` with `container={document.body}` leaves the window and gets under the overlay. Raise it in the theme of the list above `--crm-ui-kit-base-modal-dialog-z-index`, which is `1000`:
 
@@ -140,10 +181,14 @@ const ListInModalTheme: SelectListThemeType = {
 
 A window higher than the screen scrolls as a whole, and the scrollbar of `ScrollArea` stands at the right edge of the overlay. It doesn't move the window. The page below doesn't scroll.
 
+## Position
+
+The window stands in the center, and it stays there when its height changes: both the top and the bottom edges move. With `isAutoCentered={false}` on `BaseModal.Dialog` the window is centered on opening and on a resize of the page, and then its top edge stays in place. Take it for a window whose content changes under the cursor, for example with a list that opens inside.
+
 ## Theming
 
-`Dialog` and `CloseCrossButton` have a `theme` each: `BaseModalDialogTheme` and `BaseModalCloseCrossButtonTheme`. The theme of `Dialog` is for the overlay, the window, the scrollbar and the spinner. The keys of a part have its name: `--crm-ui-kit-base-modal-dialog-width`, `--crm-ui-kit-base-modal-close-cross-button-size`.
+`Dialog` and `CrossCloseButton` have a `theme` each: `BaseModalDialogTheme` and `BaseModalCrossCloseButtonTheme`. The theme of `Dialog` is for the overlay, the window, the scrollbar and the spinner. The keys of a part have its name: `--crm-ui-kit-base-modal-dialog-width`, `--crm-ui-kit-base-modal-cross-close-button-size`.
 
-`dialog-overlay-left` moves the overlay away from the left edge of the screen. The kit doesn't know the width of the menu on the page, so the application sets it.
+`dialog-overlay-left` and `dialog-overlay-right` move the overlay away from the edges of the screen. The kit doesn't know the width of the menu and of the panels on the page, so the application sets it.
 
 A theme object has to be a constant: a new object on every render creates a new class.

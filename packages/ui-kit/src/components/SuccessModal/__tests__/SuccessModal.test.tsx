@@ -1,5 +1,5 @@
 import React, { type ReactNode } from 'react';
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
@@ -8,15 +8,16 @@ import '@ui-kit/tests/unit/resizeObserver';
 
 import {
   SuccessModal,
-  SuccessModalCloseCrossButtonTheme,
+  SuccessModalCrossCloseButtonTheme,
   SuccessModalContentTheme,
   SuccessModalDescriptionTheme,
   SuccessModalDialogTheme,
   SuccessModalFooterActionsTheme,
   SuccessModalFooterTheme,
   SuccessModalHeaderTheme,
-  SuccessModalHeaderTitleTheme,
+  SuccessModalTitleTheme,
 } from '..';
+import { type SuccessModalWindowProps } from '../SuccessModal.props';
 
 const RootWrapper = ({ children }: { children: ReactNode }) => (
   <SuccessModal.Root isOpen onOpenChange={() => undefined}>
@@ -48,17 +49,17 @@ describe('SuccessModal', () => {
   });
 
   itFollowsComponentContract({
-    component: SuccessModal.HeaderTitle,
-    displayName: 'SuccessModal.HeaderTitle',
-    props: { theme: SuccessModalHeaderTitleTheme },
+    component: SuccessModal.Title,
+    displayName: 'SuccessModal.Title',
+    props: { theme: SuccessModalTitleTheme },
     wrapper: DialogWrapper,
   });
 
   itFollowsComponentContract({
-    component: SuccessModal.CloseCrossButton,
-    displayName: 'SuccessModal.CloseCrossButton',
+    component: SuccessModal.CrossCloseButton,
+    displayName: 'SuccessModal.CrossCloseButton',
     props: {
-      'theme': SuccessModalCloseCrossButtonTheme,
+      'theme': SuccessModalCrossCloseButtonTheme,
       'aria-label': 'Close',
     },
     wrapper: DialogWrapper,
@@ -92,6 +93,13 @@ describe('SuccessModal', () => {
     wrapper: DialogWrapper,
   });
 
+  itFollowsComponentContract({
+    component: SuccessModal.Close,
+    displayName: 'SuccessModal.Close',
+    props: { asChild: true, children: <button className="button" /> },
+    wrapper: DialogWrapper,
+  });
+
   it('should hide the check mark from a screen reader', () => {
     render(
       <DialogWrapper>
@@ -99,9 +107,9 @@ describe('SuccessModal', () => {
           theme={SuccessModalContentTheme}
           data-testid="content"
         >
-          <SuccessModal.HeaderTitle theme={SuccessModalHeaderTitleTheme}>
+          <SuccessModal.Title theme={SuccessModalTitleTheme}>
             Title
-          </SuccessModal.HeaderTitle>
+          </SuccessModal.Title>
         </SuccessModal.Content>
       </DialogWrapper>
     );
@@ -127,5 +135,127 @@ describe('SuccessModal', () => {
     await userEvent.keyboard('{Escape}');
 
     expect(dialog).not.toBeInTheDocument();
+  });
+
+  describe('ready window', () => {
+    const renderModal = (props: Partial<SuccessModalWindowProps> = {}) => {
+      const onOpenChange = jest.fn();
+
+      render(
+        <SuccessModal
+          isOpen
+          onOpenChange={onOpenChange}
+          title="Title"
+          description="Text"
+          closeLabel="Close"
+          {...props}
+        />
+      );
+
+      return { onOpenChange, user: userEvent.setup() };
+    };
+
+    const getModal = () => screen.getByRole('dialog', { name: 'Title' });
+    const getButton = (name: string) => screen.getByRole('button', { name });
+
+    it('should render the description only with its text', () => {
+      renderModal({ description: undefined });
+
+      expect(getModal()).not.toHaveAttribute('aria-describedby');
+    });
+
+    it('should show a description of zero', () => {
+      renderModal({ description: 0 });
+
+      expect(getModal()).toHaveAccessibleDescription('0');
+    });
+
+    it('should close by the button and then call onAction', async () => {
+      const onAction = jest.fn();
+      const { onOpenChange, user } = renderModal({
+        actionText: 'Go',
+        onAction,
+      });
+
+      await user.click(getButton('Go'));
+
+      expect(onOpenChange.mock.calls).toEqual([[false, { reason: 'accept' }]]);
+      expect(onAction).toHaveBeenCalledTimes(1);
+      expect(onAction.mock.invocationCallOrder[0]).toBeGreaterThan(
+        onOpenChange.mock.invocationCallOrder[0]
+      );
+    });
+
+    it('should not call onAction when closed in another way', async () => {
+      const onAction = jest.fn();
+      const { onOpenChange, user } = renderModal({
+        actionText: 'Go',
+        onAction,
+      });
+
+      await user.click(getButton('Close'));
+
+      expect(onOpenChange.mock.calls).toEqual([[false, { reason: 'close' }]]);
+      expect(onAction).not.toHaveBeenCalled();
+
+      await user.click(getButton('Go'));
+
+      expect(onAction).toHaveBeenCalledTimes(1);
+    });
+
+    it('should press the button by Enter', async () => {
+      const onAction = jest.fn();
+      const { user } = renderModal({ actionText: 'Go', onAction });
+
+      await user.keyboard('{Enter}');
+
+      expect(onAction).toHaveBeenCalledTimes(1);
+    });
+
+    it('should have neither the button nor Enter without its text', async () => {
+      const { onOpenChange, user } = renderModal();
+
+      expect(screen.getAllByRole('button')).toHaveLength(1);
+
+      await user.keyboard('{Enter}');
+
+      expect(onOpenChange).not.toHaveBeenCalled();
+
+      cleanup();
+
+      const modal = renderModal({ actionText: 'Go' });
+
+      await modal.user.keyboard('{Enter}');
+
+      expect(modal.onOpenChange).toHaveBeenCalledTimes(1);
+    });
+
+    it('should put its own theme on the dialog', () => {
+      renderModal({
+        dialogTheme: {
+          ...SuccessModalDialogTheme,
+          '--crm-ui-kit-base-modal-dialog-width': '777px',
+        },
+      });
+
+      expect(getModal().closest('[data-crm-ui-kit-modal-overlay]')).toHaveStyle(
+        { '--crm-ui-kit-base-modal-dialog-width': '777px' }
+      );
+    });
+
+    it('should close itself with isDefaultOpen', async () => {
+      render(
+        <SuccessModal
+          isDefaultOpen
+          title="Title"
+          description="Text"
+          closeLabel="Close"
+        />
+      );
+
+      await userEvent.keyboard('{Escape}');
+
+      expect(screen.queryByText('Title')).not.toBeInTheDocument();
+    });
   });
 });

@@ -8,34 +8,72 @@ Shows an error that interrupted an action. State, closing and focus work as in [
 ErrorModal.Root
 └── ErrorModal.Dialog
     ├── ErrorModal.Header
-    │   ├── ErrorModal.HeaderTitle    text of the error
-    │   └── ErrorModal.CloseCrossButton  cross
-    └── ErrorModal.Footer         optional
-        └── ErrorModal.FooterActions  in the centre
+    │   ├── ErrorModal.Title             text of the error
+    │   └── ErrorModal.CrossCloseButton  cross
+    ├── ErrorModal.Description           explanation, optional
+    └── ErrorModal.Footer                optional
+        └── ErrorModal.FooterActions     in the centre
+            └── ErrorModal.Close         wraps a button that closes, optional
 ```
 
 ## Usage
+
+With props it is a ready window:
+
+```tsx
+import { ErrorModal } from '@kommo-crm/crm-react-ui-kit/ErrorModal';
+
+<ErrorModal
+  isOpen={isOpen}
+  onOpenChange={setIsOpen}
+  title="Oops! Something went wrong"
+  description="Check the connection and try again."
+  closeLabel="Close"
+  actionText="Try again"
+  onAction={handleRetry}
+/>;
+```
+
+The button closes the window with the reason `accept`, and `onAction` is called right after that. Enter presses it while the focus is on the window itself. Without `actionText` there is no button.
+
+The same window opens without JSX by [`showModal()`](../BaseModal/README.md#without-jsx):
+
+```ts
+import { showModal } from '@kommo-crm/crm-react-ui-kit/BaseModal';
+import { ErrorModal } from '@kommo-crm/crm-react-ui-kit/ErrorModal';
+
+showModal(ErrorModal, {
+  title: 'Oops! Something went wrong',
+  closeLabel: 'Close',
+  actionText: 'Try again',
+  onAction: handleRetry,
+});
+```
+
+## Parts
+
+A window with another content is built from the parts:
 
 ```tsx
 import { Button, ButtonNeutralTheme } from '@kommo-crm/crm-react-ui-kit/Button';
 import {
   ErrorModal,
-  ErrorModalCloseCrossButtonTheme,
+  ErrorModalCrossCloseButtonTheme,
   ErrorModalDialogTheme,
   ErrorModalFooterActionsTheme,
   ErrorModalFooterTheme,
   ErrorModalHeaderTheme,
-  ErrorModalHeaderTitleTheme,
+  ErrorModalTitleTheme,
 } from '@kommo-crm/crm-react-ui-kit/ErrorModal';
 
 <ErrorModal.Root isOpen={isOpen} onOpenChange={setIsOpen}>
   <ErrorModal.Dialog theme={ErrorModalDialogTheme}>
     <ErrorModal.Header theme={ErrorModalHeaderTheme}>
-      <ErrorModal.HeaderTitle theme={ErrorModalHeaderTitleTheme}>
+      <ErrorModal.Title theme={ErrorModalTitleTheme}>
         Oops! Something went wrong
-      </ErrorModal.HeaderTitle>
-      <ErrorModal.CloseCrossButton
-        theme={ErrorModalCloseCrossButtonTheme}
+      </ErrorModal.Title>
+      <ErrorModal.CrossCloseButton
+        theme={ErrorModalCrossCloseButtonTheme}
         aria-label="Close"
       />
     </ErrorModal.Header>
@@ -50,23 +88,6 @@ import {
   </ErrorModal.Dialog>
 </ErrorModal.Root>;
 ```
-
-## Method
-
-`showErrorModal()` opens the window without JSX and returns a promise with `close()`. Without `actionText` there is no button.
-
-```ts
-import { showErrorModal } from '@kommo-crm/crm-react-ui-kit/ErrorModal';
-
-showErrorModal({
-  title: 'Oops! Something went wrong',
-  closeLabel: 'Close',
-  actionText: 'Try again',
-  onAction: handleRetry,
-});
-```
-
-It opens above the other windows and lives in its own React root. The contexts of the application don't reach it, so pass a ready text or markup.
 
 ## Why it works this way
 

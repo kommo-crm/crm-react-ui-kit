@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { action } from '@storybook/addon-actions';
 import { useArgs } from '@storybook/preview-api';
@@ -7,33 +7,60 @@ import { CanvasCentered } from '@storybook-utils/constants';
 
 import { i18n } from '@i18n';
 
+import { showModal } from '@ui-kit/components/BaseModal';
 import { Button, ButtonPrimaryTheme } from '@ui-kit/components/Button';
 
 import {
   AlertModal,
-  AlertModalCloseCrossButtonTheme,
+  AlertModalCrossCloseButtonTheme,
   AlertModalDescriptionTheme,
   AlertModalDialogTheme,
   AlertModalFooterActionsTheme,
   AlertModalFooterTheme,
   AlertModalHeaderTheme,
-  AlertModalHeaderTitleTheme,
-  type AlertModalRootProps,
-  showAlertModal,
+  AlertModalTitleTheme,
+  type AlertModalProps,
 } from '..';
 
 const USAGE = `
 import { useState } from 'react';
 import { Button, ButtonPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Button';
+import { AlertModal } from '@kommo-crm/crm-react-ui-kit/AlertModal';
+
+function App() {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <>
+      <Button theme={ButtonPrimaryTheme} onClick={() => setIsOpen(true)}>
+        ${i18n.t('Open window')}
+      </Button>
+
+      <AlertModal
+        isOpen={isOpen}
+        onOpenChange={setIsOpen}
+        title="${i18n.t('The new menu is on')}"
+        description="${i18n.t('You can switch back to the classic menu at any time.')}"
+        acceptText="${i18n.t('Got it')}"
+        closeLabel="${i18n.t('Close')}"
+      />
+    </>
+  );
+}
+`;
+
+const PARTS_USAGE = `
+import { useState } from 'react';
+import { Button, ButtonPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Button';
 import {
   AlertModal,
-  AlertModalCloseCrossButtonTheme,
+  AlertModalCrossCloseButtonTheme,
   AlertModalDescriptionTheme,
   AlertModalDialogTheme,
   AlertModalFooterActionsTheme,
   AlertModalFooterTheme,
   AlertModalHeaderTheme,
-  AlertModalHeaderTitleTheme,
+  AlertModalTitleTheme,
 } from '@kommo-crm/crm-react-ui-kit/AlertModal';
 
 function App() {
@@ -48,17 +75,17 @@ function App() {
       <AlertModal.Root isOpen={isOpen} onOpenChange={setIsOpen}>
         <AlertModal.Dialog theme={AlertModalDialogTheme}>
           <AlertModal.Header theme={AlertModalHeaderTheme}>
-            <AlertModal.HeaderTitle theme={AlertModalHeaderTitleTheme}>
+            <AlertModal.Title theme={AlertModalTitleTheme}>
               ${i18n.t('The new menu is on')}
-            </AlertModal.HeaderTitle>
-            <AlertModal.CloseCrossButton
-              theme={AlertModalCloseCrossButtonTheme}
+            </AlertModal.Title>
+            <AlertModal.CrossCloseButton
+              theme={AlertModalCrossCloseButtonTheme}
               aria-label="${i18n.t('Close')}"
             />
           </AlertModal.Header>
 
           <AlertModal.Description theme={AlertModalDescriptionTheme}>
-            ${i18n.t('The new menu text')}
+            ${i18n.t('You can switch back to the classic menu at any time.')}
           </AlertModal.Description>
 
           <AlertModal.Footer theme={AlertModalFooterTheme}>
@@ -76,14 +103,15 @@ function App() {
 `;
 
 const METHOD_USAGE = `
+import { showModal } from '@kommo-crm/crm-react-ui-kit/BaseModal';
 import { Button, ButtonPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Button';
-import { showAlertModal } from '@kommo-crm/crm-react-ui-kit/AlertModal';
+import { AlertModal } from '@kommo-crm/crm-react-ui-kit/AlertModal';
 
 function App() {
   const handleClick = () => {
-    showAlertModal({
+    showModal(AlertModal, {
       title: '${i18n.t('The new menu is on')}',
-      description: '${i18n.t('The new menu text')}',
+      description: '${i18n.t('You can switch back to the classic menu at any time.')}',
       acceptText: '${i18n.t('Got it')}',
       closeLabel: '${i18n.t('Close')}',
     });
@@ -91,26 +119,26 @@ function App() {
 
   return (
     <Button theme={ButtonPrimaryTheme} onClick={handleClick}>
-      showAlertModal
+      showModal
     </Button>
   );
 }
 `;
 
-const DIALOG = (
+const PARTS = (
   <AlertModal.Dialog theme={AlertModalDialogTheme}>
     <AlertModal.Header theme={AlertModalHeaderTheme}>
-      <AlertModal.HeaderTitle theme={AlertModalHeaderTitleTheme}>
+      <AlertModal.Title theme={AlertModalTitleTheme}>
         {i18n.t('The new menu is on')}
-      </AlertModal.HeaderTitle>
-      <AlertModal.CloseCrossButton
-        theme={AlertModalCloseCrossButtonTheme}
+      </AlertModal.Title>
+      <AlertModal.CrossCloseButton
+        theme={AlertModalCrossCloseButtonTheme}
         aria-label={i18n.t('Close')}
       />
     </AlertModal.Header>
 
     <AlertModal.Description theme={AlertModalDescriptionTheme}>
-      {i18n.t('The new menu text')}
+      {i18n.t('You can switch back to the classic menu at any time.')}
     </AlertModal.Description>
 
     <AlertModal.Footer theme={AlertModalFooterTheme}>
@@ -123,10 +151,10 @@ const DIALOG = (
   </AlertModal.Dialog>
 );
 
-const renderAlertModal = (props: AlertModalRootProps) => {
+const renderAlertModal = (props: AlertModalProps) => {
   const [, setArgs] = useArgs();
 
-  const handleOpenChange: AlertModalRootProps['onOpenChange'] = (
+  const handleOpenChange: AlertModalProps['onOpenChange'] = (
     isOpen,
     details
   ) => {
@@ -143,7 +171,7 @@ const renderAlertModal = (props: AlertModalRootProps) => {
         {i18n.t('Open window')}
       </Button>
 
-      <AlertModal.Root {...props} onOpenChange={handleOpenChange} />
+      <AlertModal {...props} onOpenChange={handleOpenChange} />
     </>
   );
 };
@@ -156,18 +184,23 @@ const meta = {
       source: { code: USAGE, language: 'jsx' },
     },
   },
-  component: AlertModal.Root,
+  component: AlertModal,
   argTypes: {
     isOpen: { control: 'boolean' },
-    children: { table: { disable: true } },
+    title: { control: 'text' },
+    description: { control: 'text' },
+    dialogTheme: { control: false },
   },
   args: {
     isOpen: false,
     onOpenChange: action('onOpenChange'),
-    children: DIALOG,
+    title: i18n.t('The new menu is on'),
+    description: i18n.t('You can switch back to the classic menu at any time.'),
+    acceptText: i18n.t('Got it'),
+    closeLabel: i18n.t('Close'),
   },
   render: renderAlertModal,
-} satisfies Meta<typeof AlertModal.Root>;
+} satisfies Meta<typeof AlertModal>;
 
 export default meta;
 
@@ -175,8 +208,37 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+const WindowOfParts = () => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const handleOpenChange = (nextIsOpen: boolean) => setIsOpen(nextIsOpen);
+
+  return (
+    <>
+      <Button theme={ButtonPrimaryTheme} onClick={() => setIsOpen(true)}>
+        {i18n.t('Open window')}
+      </Button>
+
+      <AlertModal.Root isOpen={isOpen} onOpenChange={handleOpenChange}>
+        {PARTS}
+      </AlertModal.Root>
+    </>
+  );
+};
+
+export const Parts: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      source: { code: PARTS_USAGE, language: 'jsx' },
+    },
+  },
+  render: () => <WindowOfParts />,
+};
+
 export const Method: Story = {
   parameters: {
+    controls: { disable: true },
     docs: {
       source: { code: METHOD_USAGE, language: 'jsx' },
     },
@@ -185,15 +247,17 @@ export const Method: Story = {
     <Button
       theme={ButtonPrimaryTheme}
       onClick={() => {
-        void showAlertModal({
+        void showModal(AlertModal, {
           title: i18n.t('The new menu is on'),
-          description: i18n.t('The new menu text'),
+          description: i18n.t(
+            'You can switch back to the classic menu at any time.'
+          ),
           acceptText: i18n.t('Got it'),
           closeLabel: i18n.t('Close'),
         });
       }}
     >
-      showAlertModal
+      showModal
     </Button>
   ),
 };

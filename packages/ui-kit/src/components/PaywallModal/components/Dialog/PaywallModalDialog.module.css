@@ -15,8 +15,6 @@
 }
 
 /* The media stands outside of the flow, so the body leaves room for it. */
-.body_with_aside_content {
-  padding: var(
-    --crm-ui-kit-paywall-modal-dialog-body-with-aside-content-padding
-  );
+.body_with_image {
+  padding: var(--crm-ui-kit-paywall-modal-dialog-body-with-image-padding);
 }

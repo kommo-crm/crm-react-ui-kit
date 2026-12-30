@@ -1,3 +1,5 @@
+import { SpinnerPrimaryTheme } from '@ui-kit/components/Spinner';
+
 type SideModalDialogThemeKey =
   | '--crm-ui-kit-side-modal-dialog-z-index'
   | '--crm-ui-kit-side-modal-dialog-overlay-position'
@@ -12,11 +14,12 @@ type SideModalDialogThemeKey =
   | '--crm-ui-kit-side-modal-dialog-overlay-closed-background-color'
   | '--crm-ui-kit-side-modal-dialog-overlay-animation-duration'
   | '--crm-ui-kit-side-modal-dialog-overlay-animation-timing-function'
+  | '--crm-ui-kit-side-modal-dialog-overlay-animation-fill-mode'
   | '--crm-ui-kit-side-modal-dialog-overlay-closed-animation-fill-mode'
   | '--crm-ui-kit-side-modal-dialog-width'
   | '--crm-ui-kit-side-modal-dialog-min-width'
   | '--crm-ui-kit-side-modal-dialog-max-width'
-  | '--crm-ui-kit-side-modal-dialog-with-close-cross-button-max-width'
+  | '--crm-ui-kit-side-modal-dialog-with-cross-close-button-max-width'
   | '--crm-ui-kit-side-modal-dialog-margin'
   | '--crm-ui-kit-side-modal-dialog-position'
   | '--crm-ui-kit-side-modal-dialog-display'
@@ -24,6 +27,7 @@ type SideModalDialogThemeKey =
   | '--crm-ui-kit-side-modal-dialog-box-sizing'
   | '--crm-ui-kit-side-modal-dialog-animation-duration'
   | '--crm-ui-kit-side-modal-dialog-animation-timing-function'
+  | '--crm-ui-kit-side-modal-dialog-animation-fill-mode'
   | '--crm-ui-kit-side-modal-dialog-closed-animation-fill-mode'
   | '--crm-ui-kit-side-modal-dialog-closed-transform'
   | '--crm-ui-kit-side-modal-dialog-reduced-motion-animation'
@@ -36,7 +40,11 @@ type SideModalDialogThemeKey =
   | '--crm-ui-kit-side-modal-dialog-box-shadow'
   | '--crm-ui-kit-side-modal-dialog-color'
   | '--crm-ui-kit-side-modal-dialog-outline'
-  | '--crm-ui-kit-side-modal-dialog-overflow-wrap';
+  | '--crm-ui-kit-side-modal-dialog-overflow-wrap'
+  | '--crm-ui-kit-side-modal-dialog-spinner-size'
+  | '--crm-ui-kit-side-modal-dialog-spinner-border-width'
+  | '--crm-ui-kit-side-modal-dialog-spinner-border-style'
+  | '--crm-ui-kit-side-modal-dialog-spinner-border-color';
 
 export type SideModalDialogThemeType = {
   [K in SideModalDialogThemeKey]: string;
@@ -61,6 +69,7 @@ export const SideModalDialogTheme: SideModalDialogThemeType = {
     'transparent',
   '--crm-ui-kit-side-modal-dialog-overlay-animation-duration': '200ms',
   '--crm-ui-kit-side-modal-dialog-overlay-animation-timing-function': 'ease',
+  '--crm-ui-kit-side-modal-dialog-overlay-animation-fill-mode': 'backwards',
   '--crm-ui-kit-side-modal-dialog-overlay-closed-animation-fill-mode':
     'forwards',
   '--crm-ui-kit-side-modal-dialog-width': '700px',
@@ -68,9 +77,9 @@ export const SideModalDialogTheme: SideModalDialogThemeType = {
   '--crm-ui-kit-side-modal-dialog-max-width': '100%',
   /**
    * The cross stands to the left of the panel: 65px is the size of
-   * `SideModalCloseCrossButtonTheme`.
+   * `SideModalCrossCloseButtonTheme`.
    */
-  '--crm-ui-kit-side-modal-dialog-with-close-cross-button-max-width':
+  '--crm-ui-kit-side-modal-dialog-with-cross-close-button-max-width':
     'calc(100% - 65px)',
   /**
    * Stays on the right on a page with `dir="rtl"` as well.
@@ -82,6 +91,7 @@ export const SideModalDialogTheme: SideModalDialogThemeType = {
   '--crm-ui-kit-side-modal-dialog-box-sizing': 'border-box',
   '--crm-ui-kit-side-modal-dialog-animation-duration': '300ms',
   '--crm-ui-kit-side-modal-dialog-animation-timing-function': 'ease',
+  '--crm-ui-kit-side-modal-dialog-animation-fill-mode': 'backwards',
   '--crm-ui-kit-side-modal-dialog-closed-animation-fill-mode': 'forwards',
   /**
    * The panel leaves together with the cross.
@@ -101,4 +111,12 @@ export const SideModalDialogTheme: SideModalDialogThemeType = {
     'var(--crm-ui-kit-palette-text-primary)',
   '--crm-ui-kit-side-modal-dialog-outline': 'none',
   '--crm-ui-kit-side-modal-dialog-overflow-wrap': 'break-word',
+  '--crm-ui-kit-side-modal-dialog-spinner-size':
+    SpinnerPrimaryTheme['--crm-ui-kit-spinner-circle-size'],
+  '--crm-ui-kit-side-modal-dialog-spinner-border-width':
+    SpinnerPrimaryTheme['--crm-ui-kit-spinner-border-width'],
+  '--crm-ui-kit-side-modal-dialog-spinner-border-style':
+    SpinnerPrimaryTheme['--crm-ui-kit-spinner-border-style'],
+  '--crm-ui-kit-side-modal-dialog-spinner-border-color':
+    'var(--crm-ui-kit-color-white)',
 };

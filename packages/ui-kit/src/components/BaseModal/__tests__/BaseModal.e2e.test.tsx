@@ -24,7 +24,7 @@ const combinations = multiCartesian<BaseModalTestProps>([
   { content: ['higher than screen'], isScrolledToEnd: [true] },
   { content: ['long word'], stageWidth: [320] },
   { content: ['text'], isLoading: [true] },
-  { content: ['text'], hasCloseCrossButton: [true] },
+  { content: ['text'], hasCrossCloseButton: [true] },
 ]);
 
 for (const props of combinations) {
@@ -65,16 +65,16 @@ test('BaseModal: should take the look of the cross in every state from the theme
   await mount(
     <BaseModalPlaygroundItem
       appearance={Appearance.DEFAULT}
-      props={{ content: 'text', hasCloseCrossButton: true }}
+      props={{ content: 'text', hasCrossCloseButton: true }}
     />
   );
   await page.addStyleTag({
     content: `[aria-label='Close'] {
-      --crm-ui-kit-base-modal-close-cross-button-hover-color: rgb(1, 1, 1) !important;
-      --crm-ui-kit-base-modal-close-cross-button-hover-background: rgb(2, 2, 2) !important;
-      --crm-ui-kit-base-modal-close-cross-button-disabled-color: rgb(3, 3, 3) !important;
-      --crm-ui-kit-base-modal-close-cross-button-disabled-background: rgb(4, 4, 4) !important;
-      --crm-ui-kit-base-modal-close-cross-button-disabled-cursor: help !important;
+      --crm-ui-kit-base-modal-cross-close-button-hover-color: rgb(1, 1, 1) !important;
+      --crm-ui-kit-base-modal-cross-close-button-hover-background: rgb(2, 2, 2) !important;
+      --crm-ui-kit-base-modal-cross-close-button-disabled-color: rgb(3, 3, 3) !important;
+      --crm-ui-kit-base-modal-cross-close-button-disabled-background: rgb(4, 4, 4) !important;
+      --crm-ui-kit-base-modal-cross-close-button-disabled-cursor: help !important;
     }`,
   });
 

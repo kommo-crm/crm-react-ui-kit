@@ -4,15 +4,15 @@ export {
   type SideModalRootProps,
 } from './SideModal.props';
 export {
-  SideModalCloseCrossButtonTheme,
-  type SideModalCloseCrossButtonProps,
-  type SideModalCloseCrossButtonThemeType,
-} from './components/CloseCrossButton';
-export {
   SideModalContentTheme,
   type SideModalContentProps,
   type SideModalContentThemeType,
 } from './components/Content';
+export {
+  SideModalCrossCloseButtonTheme,
+  type SideModalCrossCloseButtonProps,
+  type SideModalCrossCloseButtonThemeType,
+} from './components/CrossCloseButton';
 export {
   SideModalDialogTheme,
   type SideModalDialogProps,
@@ -39,10 +39,10 @@ export {
   type SideModalHeaderActionsThemeType,
 } from './components/HeaderActions';
 export {
-  SideModalHeaderTitleTheme,
-  type SideModalHeaderTitleProps,
-  type SideModalHeaderTitleThemeType,
-} from './components/HeaderTitle';
+  SideModalTitleTheme,
+  type SideModalTitleProps,
+  type SideModalTitleThemeType,
+} from './components/Title';
 export {
   type ModalChangeDetails,
   type ModalChangeReason,

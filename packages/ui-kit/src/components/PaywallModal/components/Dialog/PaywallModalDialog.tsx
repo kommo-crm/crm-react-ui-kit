@@ -16,13 +16,11 @@ type El = HTMLDivElement;
 export const Dialog = forwardRef<El, PaywallModalDialogProps>((props, ref) => {
   const { className, children, ...rest } = props;
 
-  const { hasAsideContent } = usePaywallModalContext(DISPLAY_NAME);
+  const { hasImage } = usePaywallModalContext(DISPLAY_NAME);
 
   return (
     <BaseModal.Dialog {...rest} ref={ref} className={cx(s.dialog, className)}>
-      <div
-        className={cx(s.body, { [s.body_with_aside_content]: hasAsideContent })}
-      >
+      <div className={cx(s.body, { [s.body_with_image]: hasImage })}>
         {children}
       </div>
     </BaseModal.Dialog>

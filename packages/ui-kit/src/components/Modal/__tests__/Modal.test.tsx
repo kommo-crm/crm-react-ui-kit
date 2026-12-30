@@ -8,7 +8,7 @@ import '@ui-kit/tests/unit/resizeObserver';
 
 import {
   Modal,
-  ModalCloseCrossButtonTheme,
+  ModalCrossCloseButtonTheme,
   ModalContentTheme,
   ModalDescriptionTheme,
   ModalDialogSmallTheme,
@@ -16,7 +16,7 @@ import {
   ModalFooterTheme,
   ModalHeaderActionsTheme,
   ModalHeaderTheme,
-  ModalHeaderTitleTheme,
+  ModalTitleTheme,
   ModalSubheadingTheme,
   type ModalContentThemeType,
 } from '..';
@@ -35,24 +35,22 @@ const DialogWrapper = ({ children }: { children: ReactNode }) => (
 
 const renderWithParts = (
   parts: {
-    hasCloseCrossButton?: boolean;
+    hasCrossCloseButton?: boolean;
     hasHeaderActions?: boolean;
   } = {}
 ) => {
-  const { hasCloseCrossButton = false, hasHeaderActions = false } = parts;
+  const { hasCrossCloseButton = false, hasHeaderActions = false } = parts;
 
   return (
     <DialogWrapper>
       <Modal.Header theme={ModalHeaderTheme} data-testid="header">
-        <Modal.HeaderTitle theme={ModalHeaderTitleTheme}>
-          Title
-        </Modal.HeaderTitle>
+        <Modal.Title theme={ModalTitleTheme}>Title</Modal.Title>
         {hasHeaderActions && (
           <Modal.HeaderActions theme={ModalHeaderActionsTheme} />
         )}
-        {hasCloseCrossButton && (
-          <Modal.CloseCrossButton
-            theme={ModalCloseCrossButtonTheme}
+        {hasCrossCloseButton && (
+          <Modal.CrossCloseButton
+            theme={ModalCrossCloseButtonTheme}
             aria-label="Close"
           />
         )}
@@ -81,9 +79,9 @@ describe('Modal', () => {
   });
 
   itFollowsComponentContract({
-    component: Modal.HeaderTitle,
-    displayName: 'Modal.HeaderTitle',
-    props: { theme: ModalHeaderTitleTheme },
+    component: Modal.Title,
+    displayName: 'Modal.Title',
+    props: { theme: ModalTitleTheme },
     wrapper: DialogWrapper,
   });
 
@@ -95,9 +93,9 @@ describe('Modal', () => {
   });
 
   itFollowsComponentContract({
-    component: Modal.CloseCrossButton,
-    displayName: 'Modal.CloseCrossButton',
-    props: { 'theme': ModalCloseCrossButtonTheme, 'aria-label': 'Close' },
+    component: Modal.CrossCloseButton,
+    displayName: 'Modal.CrossCloseButton',
+    props: { 'theme': ModalCrossCloseButtonTheme, 'aria-label': 'Close' },
     wrapper: DialogWrapper,
   });
 
@@ -147,9 +145,7 @@ describe('Modal', () => {
     render(
       <DialogWrapper>
         <Modal.Header theme={ModalHeaderTheme}>
-          <Modal.HeaderTitle theme={ModalHeaderTitleTheme}>
-            Title
-          </Modal.HeaderTitle>
+          <Modal.Title theme={ModalTitleTheme}>Title</Modal.Title>
         </Modal.Header>
         <Modal.Description theme={ModalDescriptionTheme}>
           Description
@@ -165,9 +161,9 @@ describe('Modal', () => {
   it('should use the custom ids of the title and the description', () => {
     render(
       <DialogWrapper>
-        <Modal.HeaderTitle theme={ModalHeaderTitleTheme} id="title">
+        <Modal.Title theme={ModalTitleTheme} id="title">
           Title
-        </Modal.HeaderTitle>
+        </Modal.Title>
         <Modal.Description theme={ModalDescriptionTheme} id="description">
           Description
         </Modal.Description>
@@ -187,8 +183,8 @@ describe('Modal', () => {
     render(
       <Modal.Root isOpen onOpenChange={onOpenChange}>
         <Modal.Dialog theme={ModalDialogSmallTheme}>
-          <Modal.CloseCrossButton
-            theme={ModalCloseCrossButtonTheme}
+          <Modal.CrossCloseButton
+            theme={ModalCrossCloseButtonTheme}
             aria-label="Cross"
           />
           <Modal.Close>Cancel</Modal.Close>
@@ -210,7 +206,7 @@ describe('Modal', () => {
 
     const headerClassName = getHeader().className;
 
-    rerender(renderWithParts({ hasCloseCrossButton: true }));
+    rerender(renderWithParts({ hasCrossCloseButton: true }));
 
     expect(getHeader().className).not.toBe(headerClassName);
 

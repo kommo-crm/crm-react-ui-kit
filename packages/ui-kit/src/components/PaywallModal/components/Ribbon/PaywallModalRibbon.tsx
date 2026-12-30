@@ -18,7 +18,7 @@ const DISPLAY_NAME = 'PaywallModal.Ribbon';
 type El = HTMLDivElement;
 
 export const Ribbon = forwardRef<El, PaywallModalRibbonProps>((props, ref) => {
-  const { theme, className, ...rest } = props;
+  const { theme, className, children, ...rest } = props;
 
   /**
    * `Ribbon` gives its theme only to the element inside of the root.
@@ -33,6 +33,7 @@ export const Ribbon = forwardRef<El, PaywallModalRibbonProps>((props, ref) => {
     <KitRibbon
       {...rest}
       ref={ref}
+      label={children}
       theme={theme}
       className={cx(s.ribbon, themeClassName, className)}
     />

@@ -1,13 +1,9 @@
 export { PaywallModal } from './PaywallModal';
 export {
   type PaywallModalCloseProps,
+  type PaywallModalProps,
   type PaywallModalRootProps,
 } from './PaywallModal.props';
-export {
-  PaywallModalAsideContentTheme,
-  type PaywallModalAsideContentProps,
-  type PaywallModalAsideContentThemeType,
-} from './components/AsideContent';
 export {
   PaywallModalContentTheme,
   type PaywallModalContentProps,
@@ -40,18 +36,22 @@ export {
   type PaywallModalHeaderThemeType,
 } from './components/Header';
 export {
-  PaywallModalHeaderTitleTheme,
-  type PaywallModalHeaderTitleProps,
-  type PaywallModalHeaderTitleThemeType,
-} from './components/HeaderTitle';
+  PaywallModalImageTheme,
+  type PaywallModalImageProps,
+  type PaywallModalImageThemeType,
+} from './components/Image';
 export {
   PaywallModalRibbonTheme,
   type PaywallModalRibbonProps,
   type PaywallModalRibbonThemeType,
 } from './components/Ribbon';
-export { showPaywallModal, type ShowPaywallModalOptions } from './lib';
 export {
+  PaywallModalTitleTheme,
+  type PaywallModalTitleProps,
+  type PaywallModalTitleThemeType,
+} from './components/Title';
+export {
+  type AcceptAction,
   type ModalChangeDetails,
   type ModalChangeReason,
 } from '@ui-kit/components/CoreModal';
-export { type OpenedModal } from '@ui-kit/lib/react/openModal';
