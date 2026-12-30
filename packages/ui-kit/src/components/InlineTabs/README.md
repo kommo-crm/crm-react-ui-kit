@@ -286,9 +286,9 @@ The theme object must be a stable reference (a module-level constant or a `useMe
 | `--crm-ui-kit-inline-tabs-tab-focus-visible-outline-style`              | Frame of a tab with the keyboard focus                               |
 | `--crm-ui-kit-inline-tabs-tab-focus-visible-outline-offset`             | Frame of a tab with the keyboard focus                               |
 | `--crm-ui-kit-inline-tabs-tab-padding`                                  | Tab in the panel                                                     |
-| `--crm-ui-kit-inline-tabs-tab-font-size`                                | Tab in the panel                                                     |
+| `--crm-ui-kit-inline-tabs-tab-font-size`                                | Tab in the panel and in the menu                                     |
 | `--crm-ui-kit-inline-tabs-tab-font-weight`                              | Tab in the panel and in the menu                                     |
-| `--crm-ui-kit-inline-tabs-tab-line-height`                              | Tab in the panel                                                     |
+| `--crm-ui-kit-inline-tabs-tab-line-height`                              | Tab in the panel and in the menu                                     |
 | `--crm-ui-kit-inline-tabs-tab-counter-spacing`                          | Distance before the badge of a tab                                   |
 | `--crm-ui-kit-inline-tabs-tab-menu-padding`                             | Tab in the menu                                                      |
 | `--crm-ui-kit-inline-tabs-tab-menu-selected-color`                      | Selected tab in the menu                                             |

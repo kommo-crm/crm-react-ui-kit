@@ -6,13 +6,13 @@
   min-width: 0;
   height: 100%;
   font-family: inherit;
+  font-size: var(--crm-ui-kit-inline-tabs-tab-font-size);
   font-weight: var(--crm-ui-kit-inline-tabs-tab-font-weight);
+  line-height: var(--crm-ui-kit-inline-tabs-tab-line-height);
 }
 
 .panel {
   padding: var(--crm-ui-kit-inline-tabs-tab-padding);
-  font-size: var(--crm-ui-kit-inline-tabs-tab-font-size);
-  line-height: var(--crm-ui-kit-inline-tabs-tab-line-height);
   white-space: nowrap;
   cursor: pointer;
 }
