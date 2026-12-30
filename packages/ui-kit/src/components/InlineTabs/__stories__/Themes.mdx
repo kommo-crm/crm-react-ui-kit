@@ -1,0 +1,106 @@
+import { Title, Meta } from '@storybook/blocks';
+import * as InlineTabsStories from './InlineTabs.stories';
+import { ThemeVisualization } from '@storybook-utils/components';
+import {
+  InlineTabsListPrimaryTheme,
+  InlineTabsListSecondaryTheme,
+  InlineTabsTabPrimaryTheme,
+  InlineTabsTabSecondaryTheme,
+  InlineTabsTabLabelTheme,
+  InlineTabsTabMenuIconTheme,
+  InlineTabsOverflowButtonPrimaryTheme,
+  InlineTabsOverflowButtonSecondaryTheme,
+} from '..';
+import { i18n } from '@i18n';
+
+<Meta title="Components/InlineTabs/Themes" of={InlineTabsStories} />
+
+<Title>{i18n.t('Themes')}</Title>
+
+## InlineTabsListPrimaryTheme
+
+```jsx
+import { InlineTabsListPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/InlineTabs';
+```
+
+<ThemeVisualization
+  theme={InlineTabsListPrimaryTheme}
+  of={InlineTabsStories.InlineTabsPrimary}
+/>
+
+## InlineTabsListSecondaryTheme
+
+```jsx
+import { InlineTabsListSecondaryTheme } from '@kommo-crm/crm-react-ui-kit/InlineTabs';
+```
+
+<ThemeVisualization
+  theme={InlineTabsListSecondaryTheme}
+  of={InlineTabsStories.InlineTabsSecondary}
+/>
+
+## InlineTabsTabPrimaryTheme
+
+```jsx
+import { InlineTabsTabPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/InlineTabs';
+```
+
+<ThemeVisualization
+  theme={InlineTabsTabPrimaryTheme}
+  of={InlineTabsStories.InlineTabsPrimary}
+/>
+
+## InlineTabsTabSecondaryTheme
+
+```jsx
+import { InlineTabsTabSecondaryTheme } from '@kommo-crm/crm-react-ui-kit/InlineTabs';
+```
+
+<ThemeVisualization
+  theme={InlineTabsTabSecondaryTheme}
+  of={InlineTabsStories.InlineTabsSecondary}
+/>
+
+## InlineTabsTabLabelTheme
+
+```jsx
+import { InlineTabsTabLabelTheme } from '@kommo-crm/crm-react-ui-kit/InlineTabs';
+```
+
+<ThemeVisualization
+  theme={InlineTabsTabLabelTheme}
+  of={InlineTabsStories.InlineTabsPrimary}
+/>
+
+## InlineTabsTabMenuIconTheme
+
+```jsx
+import { InlineTabsTabMenuIconTheme } from '@kommo-crm/crm-react-ui-kit/InlineTabs';
+```
+
+<ThemeVisualization
+  theme={InlineTabsTabMenuIconTheme}
+  of={InlineTabsStories.InlineTabsOverflowPrimary}
+/>
+
+## InlineTabsOverflowButtonPrimaryTheme
+
+```jsx
+import { InlineTabsOverflowButtonPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/InlineTabs';
+```
+
+<ThemeVisualization
+  theme={InlineTabsOverflowButtonPrimaryTheme}
+  of={InlineTabsStories.InlineTabsOverflowPrimary}
+/>
+
+## InlineTabsOverflowButtonSecondaryTheme
+
+```jsx
+import { InlineTabsOverflowButtonSecondaryTheme } from '@kommo-crm/crm-react-ui-kit/InlineTabs';
+```
+
+<ThemeVisualization
+  theme={InlineTabsOverflowButtonSecondaryTheme}
+  of={InlineTabsStories.InlineTabsOverflowSecondary}
+/>

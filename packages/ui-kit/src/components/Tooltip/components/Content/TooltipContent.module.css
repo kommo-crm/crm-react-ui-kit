@@ -1,0 +1,17 @@
+.content {
+  box-sizing: content-box;
+  max-width: var(--crm-ui-kit-tooltip-content-max-width);
+  padding: var(--crm-ui-kit-tooltip-content-padding);
+  border: 1px solid var(--crm-ui-kit-tooltip-content-border-color);
+  border-radius: var(--crm-ui-kit-tooltip-content-border-radius);
+  background-color: var(--crm-ui-kit-tooltip-content-background-color);
+  color: var(--crm-ui-kit-tooltip-content-color);
+  font-size: var(--crm-ui-kit-tooltip-content-font-size);
+  line-height: var(--crm-ui-kit-tooltip-content-line-height);
+  font-weight: var(--crm-ui-kit-tooltip-content-font-weight);
+  box-shadow: var(--crm-ui-kit-tooltip-content-box-shadow);
+  text-align: left;
+  overflow-wrap: break-word;
+  /* Radix copies this z-index to the popper wrapper */
+  z-index: var(--crm-ui-kit-tooltip-content-z-index);
+}

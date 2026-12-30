@@ -31,6 +31,9 @@ export default {
   'Modes': 'Modos',
   'Vertical Menu': 'Menu vertical',
   'Stage Colors': 'Cores das etapas',
+  'Areas': 'Áreas',
+  'Collision': 'Colisão',
+  'Controlled': 'Controlado',
   'Type': 'Tipo',
 
   /**
@@ -360,7 +363,8 @@ export default {
     'Texto apresentado em vez da seleção formatada.',
   'Display format for the selected date and both endpoints of a range. Selection values stay in YYYY-MM-DD format.':
     'Formato de apresentação da data selecionada e de ambas as datas de um intervalo. Os valores da seleção mantêm o formato YYYY-MM-DD.',
-  'Accessible name of the dialog.': 'Nome acessível da caixa de diálogo.',
+  'Accessible name of the dialog. Required.':
+    'Nome acessível da caixa de diálogo. Obrigatório.',
   'Dialog content, typically `DatePicker.Calendar`.':
     'Conteúdo da caixa de diálogo, normalmente `DatePicker.Calendar`.',
   'Texts of the calendar: month names from January, short weekday names from Sunday and the names of the two month arrows. Required.':
@@ -439,4 +443,27 @@ export default {
    * ColorPicker
    */
   'Accent color': 'Cor de destaque',
+  'Color code': 'Código da cor',
+
+  /**
+   * Tooltip
+   */
+  'Side of the trigger the tooltip opens on. The opposite one is used when there is no room.':
+    'Lado do elemento em que o tooltip abre. Se não houver espaço, é usado o oposto.',
+
+  /**
+   * DataList
+   */
+  'Printed on invoices and delivery notes. Check the floor and the postal code before you save the address.':
+    'É impressa nas faturas e guias de remessa. Verifique o andar e o código postal antes de guardar a morada.',
+  'Avenida da Liberdade 110, second floor, 1250-096 Lisbon, Portugal':
+    'Avenida da Liberdade 110, segundo andar, 1250-096 Lisboa, Portugal',
+
+  /**
+   * InlineTabs
+   */
+  'Access rights and integrations of the workspace.':
+    'Direitos de acesso e integrações do espaço de trabalho.',
+  'More tabs': 'Mais abas',
+  'Sections': 'Seções',
 };

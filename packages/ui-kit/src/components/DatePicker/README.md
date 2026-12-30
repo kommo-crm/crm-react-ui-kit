@@ -114,7 +114,7 @@ Pass `onVisibleMonthChange` to follow the month on screen, for example to load d
 
 The callback gets the month in `YYYY-MM` format. It runs when the calendar mounts, so a popup reports its month on every opening, and then each time another month is shown: by an arrow, a key, a new value or new limits. Selecting a day of the same month does not call it.
 
-`labels` holds the texts of the calendar: month names from January, short weekday names from Sunday whatever the value of `weekStart`, and the accessible names of the two month arrows. The kit has no built-in translations, so all four fields are required. Build the object once in the application and pass it to every calendar. The dialog takes its name from `aria-label` of `DatePicker.Content`. Each day button has its full ISO date as its accessible name, for example `2026-01-05`.
+`labels` holds the texts of the calendar: month names from January, short weekday names from Sunday whatever the value of `weekStart`, and the accessible names of the two month arrows. The kit has no built-in translations, so all four fields are required. Build the object once in the application and pass it to every calendar. The dialog takes its name from `aria-label` of `DatePicker.Content`, which is required too. Each day button has its full ISO date as its accessible name, for example `2026-01-05`.
 
 `minDate` and `maxDate` are inclusive. In range mode, `maxRangeDays` counts both endpoints. Limits that contradict each other, an impossible date and a `maxRangeDays` below one leave no day to select. With the limits above, choosing October 10 allows October 5 through 16 for the second day.
 

@@ -15,7 +15,11 @@ import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponen
 
 import { CheckboxLightTheme } from '@ui-kit/components/Checkbox';
 import { Label, LabelTheme } from '@ui-kit/components/Label';
-import { type SelectItem } from '@ui-kit/components/Select';
+import {
+  Select,
+  SelectGroupTitleTheme,
+  type SelectItem,
+} from '@ui-kit/components/Select';
 import { type SelectFilter } from '@ui-kit/components/Select/Select.types';
 
 import { type SearchFilterProps } from '@ui-kit/components/Search';
@@ -1001,6 +1005,27 @@ describe('CheckboxesDropdown', () => {
       await user.keyboard('{Enter}');
 
       expect(onChange).toHaveBeenLastCalledWith([CITIES[1]]);
+    });
+
+    it('should not pass stickyTitles on to the options of Select', () => {
+      const untypedProps: object = { stickyTitles: 'stack' };
+
+      render(
+        <CheckboxesDropdown isDefaultOpen>
+          <CheckboxesDropdown.List theme={CheckboxesDropdownListTheme}>
+            <CheckboxesDropdown.Options {...untypedProps}>
+              <Select.Group data-testid="group">
+                <Select.GroupTitle theme={SelectGroupTitleTheme}>
+                  USA
+                </Select.GroupTitle>
+                {renderItems()}
+              </Select.Group>
+            </CheckboxesDropdown.Options>
+          </CheckboxesDropdown.List>
+        </CheckboxesDropdown>
+      );
+
+      expect(screen.getByTestId('group')).not.toHaveClass('group_stack');
     });
 
     it('should hide the select all row while a query is applied and keep the selection', async () => {

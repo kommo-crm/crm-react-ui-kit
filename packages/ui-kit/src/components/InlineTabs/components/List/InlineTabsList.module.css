@@ -1,0 +1,23 @@
+.list {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  flex-shrink: 0;
+  height: var(--crm-ui-kit-inline-tabs-list-height);
+  overflow: hidden;
+  background-color: var(--crm-ui-kit-inline-tabs-list-background-color);
+}
+
+.slider {
+  position: absolute;
+  bottom: 0;
+  height: var(--crm-ui-kit-inline-tabs-list-slider-height);
+  background-color: var(--crm-ui-kit-inline-tabs-list-slider-background-color);
+  pointer-events: none;
+
+  &[data-animated] {
+    transition:
+      left 0.2s ease,
+      width 0.1s;
+  }
+}

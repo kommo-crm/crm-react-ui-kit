@@ -1,0 +1,44 @@
+import { Title, Meta, Canvas, Controls, ArgTypes } from '@storybook/blocks';
+import { CodeBlock } from '@storybook-utils/components';
+import * as InlineTabsStories from './InlineTabs.stories';
+import { InlineTabs } from '..';
+import { i18n } from '@i18n';
+import ReactMarkdown from 'react-markdown';
+
+<Meta of={InlineTabsStories} />
+
+<Title>InlineTabs</Title>
+
+<Canvas of={InlineTabsStories.Default} />
+
+<ReactMarkdown>{'## ' + i18n.t('Usage')}</ReactMarkdown>
+
+<CodeBlock of={InlineTabsStories.Default} />
+
+<ReactMarkdown>{'## ' + i18n.t('Props')}</ReactMarkdown>
+
+<Controls />
+
+### InlineTabs.List
+
+<ArgTypes of={InlineTabs.List} />
+
+### InlineTabs.Tab
+
+<ArgTypes of={InlineTabs.Tab} />
+
+### InlineTabs.TabMenuIcon
+
+<ArgTypes of={InlineTabs.TabMenuIcon} />
+
+### InlineTabs.TabLabel
+
+<ArgTypes of={InlineTabs.TabLabel} />
+
+### InlineTabs.OverflowButton
+
+<ArgTypes of={InlineTabs.OverflowButton} />
+
+### InlineTabs.Content
+
+<ArgTypes of={InlineTabs.Content} />

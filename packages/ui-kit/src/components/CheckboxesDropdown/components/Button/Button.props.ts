@@ -8,7 +8,8 @@ import { type CheckboxesDropdownButtonThemeType } from './Button.themes';
  */
 export interface ButtonProps extends React.ComponentPropsWithoutRef<'div'> {
   /**
-   * Theme of the border, the background and the spacing between the parts.
+   * Theme of the border, the focus border, the background and the spacing
+   * between the parts.
    */
   theme: CheckboxesDropdownButtonThemeType;
   /**
@@ -19,7 +20,8 @@ export interface ButtonProps extends React.ComponentPropsWithoutRef<'div'> {
   isLoading?: boolean;
   /**
    * `CheckboxesDropdown.CheckboxSelectAll`, `CheckboxesDropdown.Value` and
-   * `CheckboxesDropdown.Arrow`.
+   * `CheckboxesDropdown.Arrow`. `Value` has to be a direct child: inside
+   * a wrapper its focus does not color the border.
    */
   children: React.ReactNode;
 }

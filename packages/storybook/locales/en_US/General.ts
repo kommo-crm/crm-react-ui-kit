@@ -31,6 +31,9 @@ export default {
   'Modes': 'Modes',
   'Vertical Menu': 'Vertical Menu',
   'Stage Colors': 'Stage Colors',
+  'Areas': 'Areas',
+  'Collision': 'Collision',
+  'Controlled': 'Controlled',
   'Type': 'Type',
 
   /**
@@ -360,7 +363,8 @@ export default {
     'Text to show instead of the formatted selection.',
   'Display format for the selected date and both endpoints of a range. Selection values stay in YYYY-MM-DD format.':
     'Display format for the selected date and both endpoints of a range. Selection values stay in YYYY-MM-DD format.',
-  'Accessible name of the dialog.': 'Accessible name of the dialog.',
+  'Accessible name of the dialog. Required.':
+    'Accessible name of the dialog. Required.',
   'Dialog content, typically `DatePicker.Calendar`.':
     'Dialog content, typically `DatePicker.Calendar`.',
   'Texts of the calendar: month names from January, short weekday names from Sunday and the names of the two month arrows. Required.':
@@ -440,4 +444,27 @@ export default {
    * ColorPicker
    */
   'Accent color': 'Accent color',
+  'Color code': 'Color code',
+
+  /**
+   * Tooltip
+   */
+  'Side of the trigger the tooltip opens on. The opposite one is used when there is no room.':
+    'Side of the trigger the tooltip opens on. The opposite one is used when there is no room.',
+
+  /**
+   * DataList
+   */
+  'Printed on invoices and delivery notes. Check the floor and the postal code before you save the address.':
+    'Printed on invoices and delivery notes. Check the floor and the postal code before you save the address.',
+  'Avenida da Liberdade 110, second floor, 1250-096 Lisbon, Portugal':
+    'Avenida da Liberdade 110, second floor, 1250-096 Lisbon, Portugal',
+
+  /**
+   * InlineTabs
+   */
+  'Access rights and integrations of the workspace.':
+    'Access rights and integrations of the workspace.',
+  'More tabs': 'More tabs',
+  'Sections': 'Sections',
 };
