@@ -9,7 +9,8 @@ import { type CheckboxesDropdownSelection } from '../CheckboxesDropdown.types';
 
 export interface ValueLabels {
   /**
-   * Text when no option is selected.
+   * Text when no option is selected. In a filter it usually means
+   * no restriction: pass the name of the filter, not "None selected".
    */
   none: React.ReactNode;
   /**

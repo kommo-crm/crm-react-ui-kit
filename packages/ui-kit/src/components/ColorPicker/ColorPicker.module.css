@@ -10,9 +10,7 @@
   grid-template-columns:
     minmax(0, var(--crm-ui-kit-color-picker-controls-range-size))
     var(--crm-ui-kit-color-picker-controls-hue-slider-width);
-  grid-template-rows: auto var(
-      --crm-ui-kit-color-picker-controls-hex-input-height
-    );
+  grid-template-rows: auto var(--crm-ui-kit-color-picker-controls-input-height);
   column-gap: var(--crm-ui-kit-color-picker-controls-spacing);
   max-width: 100%;
   vertical-align: top;
@@ -169,12 +167,9 @@
   min-width: 0;
   justify-content: center;
   overflow: hidden;
-  border-radius: 0 0
-    var(--crm-ui-kit-color-picker-controls-hex-input-border-radius)
-    var(--crm-ui-kit-color-picker-controls-hex-input-border-radius);
-  background: var(
-    --crm-ui-kit-color-picker-controls-hex-input-background-color
-  );
+  border-radius: 0 0 var(--crm-ui-kit-color-picker-controls-input-border-radius)
+    var(--crm-ui-kit-color-picker-controls-input-border-radius);
+  background: var(--crm-ui-kit-color-picker-controls-input-background-color);
 }
 .hex::after {
   content: '';
@@ -183,31 +178,27 @@
   right: 0;
   bottom: 0;
   left: 0;
-  border: var(--crm-ui-kit-color-picker-controls-hex-input-border-width) solid
-    var(--crm-ui-kit-color-picker-controls-hex-input-border-color);
+  border: var(--crm-ui-kit-color-picker-controls-input-border-width) solid
+    var(--crm-ui-kit-color-picker-controls-input-border-color);
   border-top: 0;
   border-radius: inherit;
   pointer-events: none;
 }
 .prefix {
-  width: var(--crm-ui-kit-color-picker-controls-hex-input-prefix-width);
-  height: var(--crm-ui-kit-color-picker-controls-hex-input-height);
+  width: var(--crm-ui-kit-color-picker-controls-input-prefix-width);
+  height: var(--crm-ui-kit-color-picker-controls-input-height);
   display: flex;
   align-items: center;
   justify-content: center;
   background-color: var(
-    --crm-ui-kit-color-picker-controls-hex-input-prefix-background-color
+    --crm-ui-kit-color-picker-controls-input-prefix-background-color
   );
-  color: var(--crm-ui-kit-color-picker-controls-hex-input-prefix-color);
-  font-family: var(--crm-ui-kit-color-picker-controls-hex-input-prefix-font);
-  font-size: var(--crm-ui-kit-color-picker-controls-hex-input-prefix-font-size);
-  font-weight: var(
-    --crm-ui-kit-color-picker-controls-hex-input-prefix-font-weight
-  );
+  color: var(--crm-ui-kit-color-picker-controls-input-prefix-color);
+  font-family: var(--crm-ui-kit-color-picker-controls-input-prefix-font);
+  font-size: var(--crm-ui-kit-color-picker-controls-input-prefix-font-size);
+  font-weight: var(--crm-ui-kit-color-picker-controls-input-prefix-font-weight);
   font-style: normal;
-  line-height: var(
-    --crm-ui-kit-color-picker-controls-hex-input-prefix-line-height
-  );
+  line-height: var(--crm-ui-kit-color-picker-controls-input-prefix-line-height);
 }
 /**
  * Relies on the private markup of Input: its theme has no variables for the
@@ -217,30 +208,24 @@
  */
 .hex input {
   min-width: 0;
-  height: var(--crm-ui-kit-color-picker-controls-hex-input-height);
-  padding-right: var(
-    --crm-ui-kit-color-picker-controls-hex-input-padding-right
-  );
-  padding-left: var(--crm-ui-kit-color-picker-controls-hex-input-padding-left);
+  height: var(--crm-ui-kit-color-picker-controls-input-height);
+  padding-right: var(--crm-ui-kit-color-picker-controls-input-padding-right);
+  padding-left: var(--crm-ui-kit-color-picker-controls-input-padding-left);
   text-align: center;
-  font-family: var(--crm-ui-kit-color-picker-controls-hex-input-font);
-  font-size: var(--crm-ui-kit-color-picker-controls-hex-input-font-size);
-  font-weight: var(--crm-ui-kit-color-picker-controls-hex-input-font-weight);
+  font-family: var(--crm-ui-kit-color-picker-controls-input-font);
+  font-size: var(--crm-ui-kit-color-picker-controls-input-font-size);
+  font-weight: var(--crm-ui-kit-color-picker-controls-input-font-weight);
   font-style: normal;
-  line-height: var(--crm-ui-kit-color-picker-controls-hex-input-line-height);
+  line-height: var(--crm-ui-kit-color-picker-controls-input-line-height);
 }
 .hex input:focus-visible {
   outline: var(
-      --crm-ui-kit-color-picker-controls-hex-input-focus-visible-outline-width
+      --crm-ui-kit-color-picker-controls-input-focus-visible-outline-width
     )
-    var(
-      --crm-ui-kit-color-picker-controls-hex-input-focus-visible-outline-style
-    )
-    var(
-      --crm-ui-kit-color-picker-controls-hex-input-focus-visible-outline-color
-    );
+    var(--crm-ui-kit-color-picker-controls-input-focus-visible-outline-style)
+    var(--crm-ui-kit-color-picker-controls-input-focus-visible-outline-color);
   outline-offset: var(
-    --crm-ui-kit-color-picker-controls-hex-input-focus-visible-outline-offset
+    --crm-ui-kit-color-picker-controls-input-focus-visible-outline-offset
   );
 }
 .pointerFocus input:focus {

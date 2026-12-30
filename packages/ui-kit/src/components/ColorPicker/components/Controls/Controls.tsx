@@ -12,7 +12,7 @@ import { Range } from '../Range/Range';
 import s from '../../ColorPicker.styles';
 
 export const Controls = forwardRef<HTMLDivElement, ColorPickerControlsProps>(
-  ({ theme, className, ...rest }, ref) => {
+  ({ theme, labels, className, ...rest }, ref) => {
     usePickerColor('ColorPicker.Controls');
 
     const themeClassName = useThemeClassName(theme);
@@ -24,7 +24,7 @@ export const Controls = forwardRef<HTMLDivElement, ColorPickerControlsProps>(
         className={cx(s.controls, themeClassName, className)}
       >
         <Range />
-        <HexInput />
+        <HexInput label={labels.input} />
         <HueSlider />
       </div>
     );

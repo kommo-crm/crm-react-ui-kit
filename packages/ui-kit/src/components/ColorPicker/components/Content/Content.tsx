@@ -39,7 +39,6 @@ export const Content = forwardRef<HTMLDivElement, ColorPickerContentProps>(
     return (
       <Popup
         role="dialog"
-        aria-label="Color picker"
         {...rest}
         ref={ref}
         id={id ?? panelId}

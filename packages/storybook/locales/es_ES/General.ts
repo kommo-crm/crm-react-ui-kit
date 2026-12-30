@@ -366,7 +366,8 @@ export default {
     'Texto que se muestra en lugar de la selección con formato.',
   'Display format for the selected date and both endpoints of a range. Selection values stay in YYYY-MM-DD format.':
     'Formato de visualización de la fecha seleccionada y de ambos extremos de un intervalo. Los valores de selección mantienen el formato YYYY-MM-DD.',
-  'Accessible name of the dialog.': 'Nombre accesible del diálogo.',
+  'Accessible name of the dialog. Required.':
+    'Nombre accesible del diálogo. Obligatorio.',
   'Dialog content, typically `DatePicker.Calendar`.':
     'Contenido del diálogo, habitualmente `DatePicker.Calendar`.',
   'Texts of the calendar: month names from January, short weekday names from Sunday and the names of the two month arrows. Required.':
@@ -427,6 +428,7 @@ export default {
    * ColorPicker
    */
   'Accent color': 'Color de acento',
+  'Color code': 'Código de color',
 
   /**
    * Tooltip

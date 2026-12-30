@@ -128,6 +128,8 @@ const [value, setValue] = useState<SelectItem[]>([]);
 
 The kit has no texts of its own: the consumer passes every text, the names of the checkboxes included. The dropdown decides which text to show: `none`, `all`, or the selected options in a column up to `maxVisibleValues` and then `more(count)`. For an error it only colours the border: the text of the error is the consumer's, linked by `aria-describedby` on `Value`.
 
+`none` is the text of an empty selection. In a filter it usually means no restriction, so pass the name of the filter, such as "Cities". In a form pass a text such as "None selected".
+
 ## Component API
 
 ### `CheckboxesDropdown`
@@ -206,32 +208,32 @@ const HighLayerListTheme: CheckboxesDropdownListThemeType = {
 
 ### CheckboxesDropdownButtonTheme
 
-| Token                                                            | Default                                              | What it sets                                          |
-| ---------------------------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------- |
-| `--crm-ui-kit-checkboxes-dropdown-button-min-height`             | `36px`                                               | Smallest height                                       |
-| `--crm-ui-kit-checkboxes-dropdown-button-padding`                | `7px 8px`                                            | Padding                                               |
-| `--crm-ui-kit-checkboxes-dropdown-button-spacing`                | `8px`                                                | Spacing between the checkbox, the value and the arrow |
-| `--crm-ui-kit-checkboxes-dropdown-button-border-width`           | `1px`                                                | Border width                                          |
-| `--crm-ui-kit-checkboxes-dropdown-button-border-radius`          | `var(--crm-ui-kit-border-radius-default)`            | Border radius                                         |
-| `--crm-ui-kit-checkboxes-dropdown-button-border-color`           | `var(--crm-ui-kit-palette-border-default)`           | Border color                                          |
-| `--crm-ui-kit-checkboxes-dropdown-button-invalid-border-color`   | `var(--crm-ui-kit-palette-border-error)`             | Border color with `isInvalid`                         |
-| `--crm-ui-kit-checkboxes-dropdown-button-background-color`       | `var(--crm-ui-kit-palette-background-primary)`       | Background                                            |
-| `--crm-ui-kit-checkboxes-dropdown-button-hover-background-color` | `var(--crm-ui-kit-palette-background-secondary-100)` | Background under the pointer                          |
-| `--crm-ui-kit-checkboxes-dropdown-button-disabled-opacity`       | `0.5`                                                | Opacity with `isDisabled`                             |
+`Button` draws the border of the keyboard focus over its own one. It takes the width and the radius of that border until the theme sets others. In a theme without a border set `focus-visible-border-width`, otherwise the focus is not visible, and write the width of the border as `0px`, not `0`. `Value` has to be a direct child of `Button`: inside a wrapper its focus does not color the border.
+
+| Token                                                                 | Default                                                      | What it sets                                          |
+| --------------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------- |
+| `--crm-ui-kit-checkboxes-dropdown-button-min-height`                  | `36px`                                                       | Smallest height                                       |
+| `--crm-ui-kit-checkboxes-dropdown-button-padding`                     | `7px 8px`                                                    | Padding                                               |
+| `--crm-ui-kit-checkboxes-dropdown-button-spacing`                     | `8px`                                                        | Spacing between the checkbox, the value and the arrow |
+| `--crm-ui-kit-checkboxes-dropdown-button-border-width`                | `1px`                                                        | Border width                                          |
+| `--crm-ui-kit-checkboxes-dropdown-button-border-radius`               | `var(--crm-ui-kit-border-radius-default)`                    | Border radius                                         |
+| `--crm-ui-kit-checkboxes-dropdown-button-border-color`                | `var(--crm-ui-kit-palette-border-default)`                   | Border color                                          |
+| `--crm-ui-kit-checkboxes-dropdown-button-invalid-border-color`        | `var(--crm-ui-kit-palette-border-error)`                     | Border color with `isInvalid`                         |
+| `--crm-ui-kit-checkboxes-dropdown-button-focus-visible-border-width`  | `var(--crm-ui-kit-checkboxes-dropdown-button-border-width)`  | Border width while `Value` has the keyboard focus     |
+| `--crm-ui-kit-checkboxes-dropdown-button-focus-visible-border-radius` | `var(--crm-ui-kit-checkboxes-dropdown-button-border-radius)` | Border radius while `Value` has the keyboard focus    |
+| `--crm-ui-kit-checkboxes-dropdown-button-focus-visible-border-color`  | `var(--crm-ui-kit-palette-focus-visible-color)`              | Border color while `Value` has the keyboard focus     |
+| `--crm-ui-kit-checkboxes-dropdown-button-background-color`            | `var(--crm-ui-kit-palette-background-primary)`               | Background                                            |
+| `--crm-ui-kit-checkboxes-dropdown-button-hover-background-color`      | `var(--crm-ui-kit-palette-background-secondary-100)`         | Background under the pointer                          |
+| `--crm-ui-kit-checkboxes-dropdown-button-disabled-opacity`            | `0.5`                                                        | Opacity with `isDisabled`                             |
 
 ### CheckboxesDropdownValueTheme
 
-The focus line lies over the border of `Button`: with another border width or radius of `Button` set the same values here.
-
-| Token                                                                | Default                                         | What it sets                         |
-| -------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------ |
-| `--crm-ui-kit-checkboxes-dropdown-value-color`                       | `var(--crm-ui-kit-palette-text-primary)`        | Text color                           |
-| `--crm-ui-kit-checkboxes-dropdown-value-font-size`                   | `var(--crm-ui-kit-base-font-size)`              | Font size                            |
-| `--crm-ui-kit-checkboxes-dropdown-value-line-height`                 | `20px`                                          | Line height                          |
-| `--crm-ui-kit-checkboxes-dropdown-value-spacing`                     | `8px`                                           | Spacing between the selected options |
-| `--crm-ui-kit-checkboxes-dropdown-value-focus-visible-border-color`  | `var(--crm-ui-kit-palette-focus-visible-color)` | Color of the focus line              |
-| `--crm-ui-kit-checkboxes-dropdown-value-focus-visible-border-width`  | `1px`                                           | Width of the focus line              |
-| `--crm-ui-kit-checkboxes-dropdown-value-focus-visible-border-radius` | `var(--crm-ui-kit-border-radius-default)`       | Radius of the focus line             |
+| Token                                                | Default                                  | What it sets                         |
+| ---------------------------------------------------- | ---------------------------------------- | ------------------------------------ |
+| `--crm-ui-kit-checkboxes-dropdown-value-color`       | `var(--crm-ui-kit-palette-text-primary)` | Text color                           |
+| `--crm-ui-kit-checkboxes-dropdown-value-font-size`   | `var(--crm-ui-kit-base-font-size)`       | Font size                            |
+| `--crm-ui-kit-checkboxes-dropdown-value-line-height` | `20px`                                   | Line height                          |
+| `--crm-ui-kit-checkboxes-dropdown-value-spacing`     | `8px`                                    | Spacing between the selected options |
 
 ### CheckboxesDropdownArrowTheme
 

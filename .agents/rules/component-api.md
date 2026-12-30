@@ -17,6 +17,7 @@ paths:
 - Extend the attributes of the element that is really rendered, through `React.ComponentPropsWithoutRef`.
 - Make a prop type as narrow as what the component supports at runtime. A closed set of values is a string-literal union or an internal `const enum`, and a `switch` over it ends with a `never` check: `value satisfies never`.
 - Support every value the type allows, such as `0`, a negative number, an empty string, an empty array or `null`.
+- Take every text that the component renders itself, accessible names included, from the consumer: one required `labels` object, or a required `aria-label` for the name of the element that receives the rest props. The kit has no translations. ESLint reports a text written in the markup or in a default, but not one that comes through a constant.
 - Make a size a separate theme, not a `size` prop: `<Component><Variant>Theme` and `<Component><Variant>SmallTheme`.
 - In the JSDoc of a public prop, tell the consumer what the type does not show, and add `@default` when a default exists.
 
