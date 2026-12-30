@@ -204,7 +204,7 @@ For other natively disabled elements, make the trigger a wrapper:
 
 ## Layer
 
-The tooltip opens on the highest layer of a browser, `2147483647`, so it is visible over menus, modals and panels without `container` or a theme of your own. It is safe while the tooltip lives only as long as its trigger is hovered or focused.
+The `z-index` of the tooltip is `Number.MAX_SAFE_INTEGER`, which a browser lowers to its highest layer, `2147483647`. The tooltip is visible over menus, modals and panels without `container` or a theme of your own. It is safe while the tooltip lives only as long as its trigger is hovered or focused.
 
 A tooltip that stays until the user presses a button would remain over the modals opened later. Lower its layer in the theme, see [Tooltip that stays open](#tooltip-that-stays-open).
 
@@ -251,7 +251,7 @@ const LargeTextTooltipContentTheme: TooltipContentThemeType = {
 | `--crm-ui-kit-tooltip-content-font-size`        | `13px`                                                               |
 | `--crm-ui-kit-tooltip-content-line-height`      | `15px`                                                               |
 | `--crm-ui-kit-tooltip-content-font-weight`      | `400`                                                                |
-| `--crm-ui-kit-tooltip-content-z-index`          | `2147483647`, see [Layer](#layer)                                    |
+| `--crm-ui-kit-tooltip-content-z-index`          | `Number.MAX_SAFE_INTEGER`, see [Layer](#layer)                       |
 
 ### TooltipArrowTheme
 

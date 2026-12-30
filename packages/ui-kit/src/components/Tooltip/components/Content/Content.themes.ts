@@ -30,5 +30,5 @@ export const TooltipContentTheme: TooltipContentThemeType = {
   '--crm-ui-kit-tooltip-content-font-size': '13px',
   '--crm-ui-kit-tooltip-content-line-height': '15px',
   '--crm-ui-kit-tooltip-content-font-weight': '400',
-  '--crm-ui-kit-tooltip-content-z-index': '2147483647',
+  '--crm-ui-kit-tooltip-content-z-index': String(Number.MAX_SAFE_INTEGER),
 };

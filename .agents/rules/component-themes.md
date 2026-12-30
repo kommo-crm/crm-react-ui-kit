@@ -29,9 +29,7 @@ The theme of the root is `<Component>PrimaryTheme`; released names such as `Acco
 - Declare a color that differs between the default and the alternative appearance in both blocks of `theme.css`. A color declared only in `:root` is shared by both on purpose.
 - Choose a palette variable by the role of the element, not by a matching color. When several variables have the measured value, compare them in the alternative appearance too.
 - Give a distance the value that the design shows: `card-icon-spacing: 6px`. A negative value that corrects the `gap` of the parent means that the layout is wrong: when the distances between the parts differ, give each part its own margin.
-- Set the `z-index` of a popup with a variable in the theme of the popup part, `--crm-ui-kit-<component>-<part>-z-index`. The default depends on how the popup closes:
-  - `1000` when the user opens and closes it, such as a list or a calendar: it stays open, so a layer of the application has to be able to cover it;
-  - `2147483647` when it lives only while its trigger is hovered or focused, such as a tooltip.
+- Set the `z-index` of a popup with a variable in the theme of the popup part, `--crm-ui-kit-<component>-<part>-z-index`, `1000` by default: the consumer has to be able to raise it over a layer of the application.
 - Write values that the browsers in `.browserslistrc` support, such as `rgba(0, 0, 0, 0.1)` instead of `rgb(0 0 0 / 10%)`: neither the build nor Stylelint processes the values in a theme file.
 
 ## Names of variables
