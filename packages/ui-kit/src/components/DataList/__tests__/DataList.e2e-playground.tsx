@@ -61,7 +61,8 @@ const LONG_TEXT_STYLE: React.CSSProperties = { padding: '6px 0' };
 
 const LONG_WORD_STYLE: React.CSSProperties = {
   ...LONG_TEXT_STYLE,
-  overflowWrap: 'anywhere',
+  maxWidth: '100%',
+  overflowWrap: 'break-word',
 };
 
 const VALUES: Record<ValueName, React.ReactNode> = {

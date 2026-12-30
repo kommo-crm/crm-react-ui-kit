@@ -351,7 +351,11 @@ export const LongContent: Story = {
               <Text
                 size="l"
                 theme={TextPrimaryTheme}
-                style={{ padding: '6px 0', overflowWrap: 'anywhere' }}
+                style={{
+                  padding: '6px 0',
+                  maxWidth: '100%',
+                  overflowWrap: 'break-word',
+                }}
               >
                 {LONG_EMAIL}
               </Text>

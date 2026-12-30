@@ -90,7 +90,11 @@ The kit does not know what is inside `DataList.Value`, so the styles of a long t
   <Text
     size="l"
     theme={TextPrimaryTheme}
-    style={{ padding: '6px 0', overflowWrap: 'anywhere' }}
+    style={{
+      padding: '6px 0',
+      maxWidth: '100%',
+      overflowWrap: 'break-word',
+    }}
   >
     {email}
   </Text>
