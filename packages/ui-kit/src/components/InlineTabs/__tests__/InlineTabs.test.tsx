@@ -1093,6 +1093,45 @@ describe('InlineTabs', () => {
       expect(getTab('Setup')).toHaveFocus();
     });
 
+    it('should not move focus again when Suspense shows the tabs anew', () => {
+      mockLayout({ visibleCount: 1 });
+
+      const promise = new Promise(() => undefined);
+
+      const Lazy = ({ isLoading }: { isLoading: boolean }) => {
+        if (isLoading) {
+          throw promise;
+        }
+
+        return null;
+      };
+
+      const getTree = (isLoading: boolean) => (
+        <React.Suspense fallback="Loading">
+          {getThreeTabs({ children: <Lazy isLoading={isLoading} /> })}
+        </React.Suspense>
+      );
+
+      const { rerender } = render(getTree(false));
+
+      act(() => screen.getByRole('button').focus());
+
+      mockLayout({ visibleCount: Infinity });
+      rerender(getTree(false));
+
+      expect(getTab('Setup')).toHaveFocus();
+
+      act(() => getTab('Setup').blur());
+      rerender(getTree(true));
+
+      expect(screen.getByText('Loading')).toBeInTheDocument();
+
+      rerender(getTree(false));
+
+      expect(screen.queryByText('Loading')).not.toBeInTheDocument();
+      expect(document.body).toHaveFocus();
+    });
+
     it('should leave focus where it is when the overflow button goes away without it', () => {
       mockLayout({ visibleCount: 1 });
 

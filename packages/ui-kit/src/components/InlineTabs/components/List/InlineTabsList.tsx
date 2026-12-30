@@ -196,13 +196,22 @@ export const List = forwardRef<El, ListProps>((props, ref) => {
     0
   );
 
+  const handledFocusLossRef = useRef(0);
+
   useLayoutEffect(() => {
+    /**
+     * React runs the effect again when `Suspense` shows the list anew, and focus
+     * must not move for a loss that is already handled.
+     */
+    if (handledFocusLossRef.current === overflowFocusLossCount) {
+      return;
+    }
+
+    handledFocusLossRef.current = overflowFocusLossCount;
+
     const { activeElement } = document;
 
-    if (
-      overflowFocusLossCount === 0 ||
-      (activeElement && activeElement !== document.body)
-    ) {
+    if (activeElement && activeElement !== document.body) {
       return;
     }
 

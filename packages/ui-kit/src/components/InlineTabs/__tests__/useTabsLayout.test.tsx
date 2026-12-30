@@ -132,6 +132,12 @@ describe('useTabsLayout', () => {
 
     Element.prototype.getBoundingClientRect = boxMock.getBoundingClientRect;
 
+    /**
+     * Unlike the box, it starts after the border of the panel.
+     */
+    jest
+      .spyOn(HTMLElement.prototype, 'offsetLeft', 'get')
+      .mockImplementation(() => liveTabLeft - 5);
     jest
       .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
       .mockImplementation(boxMock.getOffsetWidth);
@@ -376,27 +382,30 @@ describe('useTabsLayout', () => {
     });
   });
 
-  it('should measure in the lengths of CSS while a parent is scaled', () => {
-    mockResizeObserver();
-    scale = 0.5;
-    panelWidth = 330;
-    liveTabWidth = 100;
-    liveTabLeft = 115;
+  it.each([0.5, 0])(
+    'should measure in the lengths of CSS while a parent has the scale %d',
+    (parentScale) => {
+      mockResizeObserver();
+      scale = parentScale;
+      panelWidth = 330;
+      liveTabWidth = 100;
+      liveTabLeft = 115;
 
-    const { container } = renderTabs({
-      paddingLeft: '10px',
-      paddingRight: '10px',
-      borderLeft: '5px solid',
-      borderRight: '5px solid',
-    });
+      const { container } = renderTabs({
+        paddingLeft: '10px',
+        paddingRight: '10px',
+        borderLeft: '5px solid',
+        borderRight: '5px solid',
+      });
 
-    expect(screen.getAllByRole('tab')).toHaveLength(3);
-    expect(screen.getAllByRole('tab')[0]).toHaveStyle({ flexBasis: '100px' });
-    expect(container.querySelector('[data-inline-tabs-slider]')).toHaveStyle({
-      left: '110px',
-      width: '100px',
-    });
-  });
+      expect(screen.getAllByRole('tab')).toHaveLength(3);
+      expect(screen.getAllByRole('tab')[0]).toHaveStyle({ flexBasis: '100px' });
+      expect(container.querySelector('[data-inline-tabs-slider]')).toHaveStyle({
+        left: '110px',
+        width: '100px',
+      });
+    }
+  );
 
   it('should move the slider when the panel resizes without a new split', () => {
     mockResizeObserver();

@@ -241,39 +241,49 @@ test.describe('InlineTabs states', () => {
     'Headless Firefox reports no pointer that can hover'
   );
 
-  test('the slider keeps its place when the scale of a parent ends', async ({
-    mount,
-    page,
-    appearance,
-  }) => {
-    await mount(
-      <InlineTabsStatesPlaygroundItem
-        appearance={appearance}
-        props={{ theme: 'Primary', width: WIDTH.ALL, value: 'main' }}
-      />
-    );
+  for (const scale of [0.5, 0]) {
+    test(`the tabs keep their places after the scale ${scale} of a parent`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await mount(
+        <InlineTabsStatesPlaygroundItem
+          appearance={appearance}
+          props={{ theme: 'Primary', width: WIDTH.ALL, value: 'main' }}
+        />
+      );
 
-    const { slider, getTab } = getParts(page);
-    const setScale = (scale: string) =>
-      page.locator('#root').evaluate((root, value) => {
-        root.style.transform = value;
-      }, scale);
+      const { button, slider, getTab } = getParts(page);
+      const setScale = (value: string) =>
+        page.locator('#root').evaluate((root, transform) => {
+          root.style.transform = transform;
+        }, value);
 
-    const getBox = async (locator: Locator) => {
-      const box = await locator.boundingBox();
+      const getBox = async (locator: Locator) => {
+        const box = await locator.boundingBox();
 
-      return box && [Math.round(box.x), Math.round(box.width)];
-    };
+        return box && [Math.round(box.x), Math.round(box.width)];
+      };
 
-    await setScale('scale(0.5)');
-    await getTab('Media').click();
-    await expect(getTab('Media')).toHaveAttribute('aria-selected', 'true');
-    await setScale('');
+      await expect(slider).toBeVisible();
+      await setScale(`scale(${scale})`);
+      await page.getByTestId('parent').evaluate((parent, width) => {
+        parent.style.width = `${width}px`;
+      }, WIDTH.TWO);
+      await expect(button).toBeAttached();
+      await getTab('Products').focus();
+      await page.keyboard.press('Enter');
+      await expect(getTab('Products')).toHaveAttribute('aria-selected', 'true');
+      await setScale('');
 
-    await expect
-      .poll(() => getBox(slider))
-      .toEqual(await getBox(getTab('Media')));
-  });
+      await expect(button).toBeVisible();
+      await expect(page.getByRole('tab')).toHaveCount(2);
+      await expect
+        .poll(() => getBox(slider))
+        .toEqual(await getBox(getTab('Products')));
+    });
+  }
 
   for (const theme of THEMES) {
     test(`${theme}: hover on the overflow button`, async ({

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useReducer, useRef, useState } from 'react';
 
 import { useResizeObserver } from '../../../../hooks';
-import { getScale, toPx } from '../../utils';
+import { getScale, getWidth, toPx } from '../../utils';
 
 import type { SliderState, UseSliderOptions } from './useSlider.types';
 
@@ -58,13 +58,15 @@ export const useSlider = (options: UseSliderOptions): SliderState | null => {
      * leave the slider up to a pixel off the tab. The slider is positioned
      * from the padding box, so the left border is taken off.
      */
-    const panelBox = panel.getBoundingClientRect();
-    const box = target.getBoundingClientRect();
     const scale = getScale(panel);
+    const width = getWidth(target, scale);
     const left =
-      (box.left - panelBox.left) / scale -
-      toPx(getComputedStyle(panel).borderLeftWidth);
-    const width = box.width / scale;
+      scale === 0
+        ? target.offsetLeft
+        : (target.getBoundingClientRect().left -
+            panel.getBoundingClientRect().left) /
+            scale -
+          toPx(getComputedStyle(panel).borderLeftWidth);
 
     setSlider((prev) =>
       prev && prev.left === left && prev.width === width

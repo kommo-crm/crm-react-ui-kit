@@ -6,6 +6,7 @@ import {
   getFirstCandidate,
   getScale,
   getStaleVisibleCount,
+  getWidth,
   toPx,
   type Measurements,
 } from '../../utils';
@@ -26,17 +27,10 @@ const NOT_MEASURED: UseTabsLayoutResult = {
 };
 
 /**
- * Fractional width without the scale of the panel: rounded sizes would add up
- * to a sum that is off by up to a pixel per tab.
- */
-const getWidth = (element: Element, scale: number) =>
-  element.getBoundingClientRect().width / scale;
-
-/**
  * The box minus padding and border: computed `width` depends on
  * `box-sizing`, and `clientWidth` is rounded.
  */
-const getContentWidth = (element: Element, scale: number) => {
+const getContentWidth = (element: HTMLElement, scale: number) => {
   const style = getComputedStyle(element);
 
   return (
@@ -53,7 +47,7 @@ const measure = (panel: HTMLElement, measureLayer: Element): Measurements => {
 
   return {
     tabWidths: Array.from(measureLayer.children, (copy) =>
-      getWidth(copy, scale)
+      getWidth(copy as HTMLElement, scale)
     ),
     panelWidth: getContentWidth(panel, scale),
   };
