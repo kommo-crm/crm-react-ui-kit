@@ -1,6 +1,7 @@
-import { Title, Meta, Canvas, Controls } from '@storybook/blocks';
+import { Title, Meta, Canvas, Controls, ArgTypes } from '@storybook/blocks';
 import { CodeBlock } from '@storybook-utils/components';
 import * as DataListStories from './DataList.stories';
+import { DataList } from '..';
 import { i18n } from '@i18n';
 import ReactMarkdown from 'react-markdown';
 
@@ -17,3 +18,19 @@ import ReactMarkdown from 'react-markdown';
 <ReactMarkdown>{'## ' + i18n.t('Props')}</ReactMarkdown>
 
 <Controls />
+
+### DataList.Item
+
+<ArgTypes of={DataList.Item} />
+
+### DataList.Term
+
+<ArgTypes of={DataList.Term} />
+
+### DataList.Value
+
+<ArgTypes of={DataList.Value} />
+
+### DataList.Hint
+
+<ArgTypes of={DataList.Hint} />

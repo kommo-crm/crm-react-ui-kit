@@ -1,11 +1,19 @@
 export { DataList } from './DataList';
-export {
-  DataListPrimaryTheme,
-  type DataListThemeType,
-} from './DataList.themes';
 export { type DataListRootProps } from './DataList.props';
 
-export { type ItemProps as DataListItemProps } from './components/Item';
-export { type TermProps as DataListTermProps } from './components/Term';
+export {
+  DataListItemTheme,
+  type ItemProps as DataListItemProps,
+  type DataListItemThemeType,
+} from './components/Item';
+export {
+  DataListTermTheme,
+  type TermProps as DataListTermProps,
+  type DataListTermThemeType,
+} from './components/Term';
 export { type ValueProps as DataListValueProps } from './components/Value';
-export { type HintProps as DataListHintProps } from './components/Hint';
+export {
+  DataListHintTheme,
+  type HintProps as DataListHintProps,
+  type DataListHintThemeType,
+} from './components/Hint';

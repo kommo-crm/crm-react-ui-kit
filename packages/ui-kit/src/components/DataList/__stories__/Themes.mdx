@@ -1,20 +1,35 @@
-import { Title, Meta } from '@storybook/blocks';
+import { Title, Meta, Canvas } from '@storybook/blocks';
 import * as DataListStories from './DataList.stories';
 import { ThemeVisualization } from '@storybook-utils/components';
-import { DataListPrimaryTheme } from '..';
+import { DataListItemTheme, DataListTermTheme, DataListHintTheme } from '..';
 import { i18n } from '@i18n';
 
 <Meta title="Components/DataList/Themes" of={DataListStories} />
 
 <Title>{i18n.t('Themes')}</Title>
 
-## DataListPrimaryTheme
+<Canvas of={DataListStories.Default} />
+
+## DataListItemTheme
 
 ```jsx
-import { DataListPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/DataList';
+import { DataListItemTheme } from '@kommo-crm/crm-react-ui-kit/DataList';
 ```
 
-<ThemeVisualization
-  theme={DataListPrimaryTheme}
-  of={DataListStories.DataListPrimary}
-/>
+<ThemeVisualization theme={DataListItemTheme} />
+
+## DataListTermTheme
+
+```jsx
+import { DataListTermTheme } from '@kommo-crm/crm-react-ui-kit/DataList';
+```
+
+<ThemeVisualization theme={DataListTermTheme} />
+
+## DataListHintTheme
+
+```jsx
+import { DataListHintTheme } from '@kommo-crm/crm-react-ui-kit/DataList';
+```
+
+<ThemeVisualization theme={DataListHintTheme} />
