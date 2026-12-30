@@ -242,19 +242,11 @@ test.describe('InlineTabs states', () => {
   );
 
   for (const scale of [0.5, 0]) {
-    test(`the tabs keep their places after the scale ${scale} of a parent`, async ({
+    test(`the tabs keep their places in a parent that opens from the scale ${scale}`, async ({
       mount,
       page,
       appearance,
     }) => {
-      await mount(
-        <InlineTabsStatesPlaygroundItem
-          appearance={appearance}
-          props={{ theme: 'Primary', width: WIDTH.ALL, value: 'main' }}
-        />
-      );
-
-      const { button, slider, getTab } = getParts(page);
       const setScale = (value: string) =>
         page.locator('#root').evaluate((root, transform) => {
           root.style.transform = transform;
@@ -266,11 +258,16 @@ test.describe('InlineTabs states', () => {
         return box && [Math.round(box.x), Math.round(box.width)];
       };
 
-      await expect(slider).toBeVisible();
       await setScale(`scale(${scale})`);
-      await page.getByTestId('parent').evaluate((parent, width) => {
-        parent.style.width = `${width}px`;
-      }, WIDTH.TWO);
+      await mount(
+        <InlineTabsStatesPlaygroundItem
+          appearance={appearance}
+          props={{ theme: 'Primary', width: WIDTH.TWO, value: 'main' }}
+        />
+      );
+
+      const { button, slider, getTab } = getParts(page);
+
       await expect(button).toBeAttached();
       await getTab('Products').focus();
       await page.keyboard.press('Enter');
