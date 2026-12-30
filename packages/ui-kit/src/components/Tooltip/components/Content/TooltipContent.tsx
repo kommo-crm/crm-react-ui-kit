@@ -20,6 +20,7 @@ export const Content = forwardRef<HTMLDivElement, TooltipContentProps>(
       children,
       className,
       onClick,
+      onMouseDown,
       onPointerDownCapture,
       ...rest
     } = props;
@@ -66,11 +67,17 @@ export const Content = forwardRef<HTMLDivElement, TooltipContentProps>(
         data-crm-ui-kit-surface="inverse"
         /**
          * React events bubble through the portal to the parents of the trigger:
-         * a menu item around it would be selected by a click on its tooltip.
+         * a click on the tooltip would select the menu item around the trigger,
+         * and a press – the tab. Pointer events are left alone: `document`
+         * listeners need them to finish a drag or to detect an outside press.
          */
         onClick={(event) => {
           event.stopPropagation();
           onClick?.(event);
+        }}
+        onMouseDown={(event) => {
+          event.stopPropagation();
+          onMouseDown?.(event);
         }}
         onPointerDownCapture={(event) => {
           onPointerDownCapture?.(event);

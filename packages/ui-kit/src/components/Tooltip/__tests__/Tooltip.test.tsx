@@ -708,6 +708,51 @@ describe('Tooltip parts', () => {
     expect(onParentClick).toHaveBeenCalledTimes(1);
   });
 
+  it('press on the content does not select the tab around the trigger', async () => {
+    const user = userEvent.setup();
+    const onContentMouseDown = jest.fn();
+
+    render(
+      <Tabs theme={TabsPrimaryTheme} defaultValue="a">
+        <Tabs.List>
+          <Tabs.Trigger value="a">A</Tabs.Trigger>
+          <Tabs.Trigger value="b">
+            B
+            <Tooltip.Root isDefaultOpen>
+              <Tooltip.Trigger asChild>
+                <span>Icon</span>
+              </Tooltip.Trigger>
+              <Tooltip.Portal>
+                <Tooltip.Content
+                  theme={TooltipContentTheme}
+                  onMouseDown={onContentMouseDown}
+                >
+                  Hint
+                </Tooltip.Content>
+              </Tooltip.Portal>
+            </Tooltip.Root>
+          </Tabs.Trigger>
+        </Tabs.List>
+      </Tabs>
+    );
+
+    await user.click(getVisibleContent()!);
+
+    expect(onContentMouseDown).toHaveBeenCalledTimes(1);
+    expect(onContentMouseDown.mock.calls[0][0].defaultPrevented).toBe(false);
+    expect(screen.getAllByRole('tab')[0]).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+
+    await user.click(screen.getByText('Icon'));
+
+    expect(screen.getAllByRole('tab')[1]).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+  });
+
   it('arrow puts className and ref on the fill and borderClassName on the border', () => {
     const ref = React.createRef<SVGSVGElement>();
 
