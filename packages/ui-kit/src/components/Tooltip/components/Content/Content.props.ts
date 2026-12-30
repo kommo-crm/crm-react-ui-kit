@@ -1,48 +1,34 @@
-import type { ComponentPropsWithoutRef } from 'react';
-import type { Content as RadixTooltipContent } from '@radix-ui/react-tooltip';
+import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 
-type RadixContentProps = ComponentPropsWithoutRef<typeof RadixTooltipContent>;
+import type { TooltipContentThemeType } from './Content.themes';
 
-export type TooltipContentProps = Omit<
-  RadixContentProps,
-  | 'side'
-  | 'align'
-  | 'sideOffset'
-  | 'alignOffset'
-  | 'avoidCollisions'
-  | 'collisionPadding'
-  | 'sticky'
-  | 'arrowPadding'
-  | 'hideWhenDetached'
-  | 'updatePositionStrategy'
-  | 'forceMount'
-  | 'onEscapeKeyDown'
-  | 'onPointerDownOutside'
-> & {
+export interface TooltipContentProps extends ComponentPropsWithoutRef<'div'> {
   /**
-   * Tooltip content and `Tooltip.Arrow`.
+   * Object with CSS theme properties.
    */
-  'children': RadixContentProps['children'];
+  theme: TooltipContentThemeType;
   /**
-   * Custom class on the content element.
+   * Side of the trigger the tooltip opens on. The opposite one is used when
+   * there is no room.
+   *
+   * @default 'top'
    */
-  'className'?: RadixContentProps['className'];
+  side?: 'top' | 'right' | 'bottom' | 'left';
   /**
-   * Inline styles of the content element. Radix moves `zIndex` to the popper wrapper.
+   * Text of the tooltip and `Tooltip.Arrow`. A link inside works with
+   * a pointer only: the keyboard focus does not reach the content.
    */
-  'style'?: RadixContentProps['style'];
+  children: ReactNode;
   /**
-   * Area inside which collisions and the flip are computed.
+   * Area the tooltip stays inside.
    *
    * @default viewport
    */
-  'collisionBoundary'?: RadixContentProps['collisionBoundary'];
+  collisionBoundary?: Element | null | Array<Element | null>;
   /**
-   * Text for screen readers instead of `children`.
+   * Renders the single child element instead of its own `div`.
+   *
+   * @default false
    */
-  'aria-label'?: RadixContentProps['aria-label'];
-  /**
-   * Merge props onto `children` instead of rendering a `div`.
-   */
-  'asChild'?: RadixContentProps['asChild'];
-};
+  asChild?: boolean;
+}

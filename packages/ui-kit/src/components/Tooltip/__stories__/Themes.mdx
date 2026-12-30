@@ -1,20 +1,27 @@
-import { Title, Meta } from '@storybook/blocks';
+import { Title, Meta, Canvas } from '@storybook/blocks';
 import * as TooltipStories from './Tooltip.stories';
 import { ThemeVisualization } from '@storybook-utils/components';
-import { TooltipPrimaryTheme } from '..';
+import { TooltipContentTheme, TooltipArrowTheme } from '..';
 import { i18n } from '@i18n';
 
 <Meta title="Components/Tooltip/Themes" of={TooltipStories} />
 
 <Title>{i18n.t('Themes')}</Title>
 
-## TooltipPrimaryTheme
+<Canvas of={TooltipStories.Theme} />
+
+## TooltipContentTheme
 
 ```jsx
-import { TooltipPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Tooltip';
+import { TooltipContentTheme } from '@kommo-crm/crm-react-ui-kit/Tooltip';
 ```
 
-<ThemeVisualization
-  theme={TooltipPrimaryTheme}
-  of={TooltipStories.TooltipPrimary}
-/>
+<ThemeVisualization theme={TooltipContentTheme} />
+
+## TooltipArrowTheme
+
+```jsx
+import { TooltipArrowTheme } from '@kommo-crm/crm-react-ui-kit/Tooltip';
+```
+
+<ThemeVisualization theme={TooltipArrowTheme} />

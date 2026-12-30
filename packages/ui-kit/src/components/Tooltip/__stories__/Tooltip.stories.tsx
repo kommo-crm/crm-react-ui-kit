@@ -7,33 +7,33 @@ import { CanvasCentered } from '@storybook-utils/constants';
 import { i18n } from '@i18n';
 
 import { Button, ButtonNeutralTheme } from '@ui-kit/components/Button';
-import { Link, LinkPrimaryTheme } from '@ui-kit/components/Link';
 
-import { Tooltip, TooltipPrimaryTheme } from '..';
-
-const themeMap = {
-  TooltipPrimaryTheme,
-};
+import {
+  Tooltip,
+  TooltipArrowTheme,
+  TooltipContentTheme,
+  type TooltipContentProps,
+} from '..';
 
 const USAGE = `
-import { Tooltip, TooltipPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Tooltip';
+import {
+  Tooltip,
+  TooltipArrowTheme,
+  TooltipContentTheme,
+} from '@kommo-crm/crm-react-ui-kit/Tooltip';
 import { Button, ButtonNeutralTheme } from '@kommo-crm/crm-react-ui-kit/Button';
-import { Link, LinkPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Link';
 
 function App() {
   return (
-    <Tooltip.Root theme={TooltipPrimaryTheme}>
+    <Tooltip.Root>
       <Tooltip.Trigger asChild>
         <Button theme={ButtonNeutralTheme}>${i18n.t('Hover me')}</Button>
       </Tooltip.Trigger>
 
       <Tooltip.Portal>
-        <Tooltip.Content>
-          ${i18n.t('Plain text')}{' '}
-          <Link theme={LinkPrimaryTheme} href="#">
-            ${i18n.t('Go to Dashboard')}
-          </Link>
-          <Tooltip.Arrow />
+        <Tooltip.Content theme={TooltipContentTheme} side="top">
+          ${i18n.t('Plain text')}
+          <Tooltip.Arrow theme={TooltipArrowTheme} />
         </Tooltip.Content>
       </Tooltip.Portal>
     </Tooltip.Root>
@@ -57,12 +57,17 @@ type DemoProps = {
    * Called when the trigger is activated.
    */
   onTriggerClick?: () => void;
+  /**
+   * Side of the trigger the tooltip opens on.
+   */
+  side?: TooltipContentProps['side'];
 } & Omit<React.ComponentProps<typeof Tooltip.Root>, 'children'>;
 
 const Demo = ({
   label = i18n.t('Hover me'),
   content = i18n.t('Plain text'),
   onTriggerClick,
+  side,
   ...rootProps
 }: DemoProps) => (
   <Tooltip.Root {...rootProps}>
@@ -73,9 +78,9 @@ const Demo = ({
     </Tooltip.Trigger>
 
     <Tooltip.Portal>
-      <Tooltip.Content>
+      <Tooltip.Content theme={TooltipContentTheme} side={side}>
         {content}
-        <Tooltip.Arrow />
+        <Tooltip.Arrow theme={TooltipArrowTheme} />
       </Tooltip.Content>
     </Tooltip.Portal>
   </Tooltip.Root>
@@ -97,15 +102,21 @@ const meta = {
   },
   component: Tooltip.Root,
   argTypes: {
-    theme: {
+    side: {
       control: 'select',
-      options: Object.keys(themeMap),
-      mapping: themeMap,
+      options: ['top', 'right', 'bottom', 'left'],
+      description: i18n.t(
+        'Side of the trigger the tooltip opens on. The opposite one is used when there is no room.'
+      ),
+      table: {
+        category: 'Tooltip.Content',
+        defaultValue: { summary: 'top' },
+      },
     },
     onTriggerClick: { table: { disable: true } },
   },
   args: {
-    theme: TooltipPrimaryTheme,
+    side: 'top',
     onOpenChange: action('onOpenChange'),
     onTriggerClick: action('onTriggerClick'),
   },
@@ -117,19 +128,16 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  render: (props) => (
-    <Demo
-      {...props}
-      content={
-        <>
-          {i18n.t('Plain text')}{' '}
-          <Link theme={LinkPrimaryTheme} href="#">
-            {i18n.t('Go to Dashboard')}
-          </Link>
-        </>
-      }
-    />
-  ),
+  decorators: [
+    /**
+     * Leaves room for the tooltip on every side of the trigger.
+     */
+    (Story) => (
+      <div style={{ padding: 56 }}>
+        <Story />
+      </div>
+    ),
+  ],
 };
 
 const TRIGGER_STYLES: React.CSSProperties[] = [
@@ -181,7 +189,6 @@ export const Disabled: Story = {
   args: { isDisabled: true },
 };
 
-export const TooltipPrimary: Story = {
+export const Theme: Story = {
   tags: ['!dev'],
-  args: { theme: TooltipPrimaryTheme },
 };

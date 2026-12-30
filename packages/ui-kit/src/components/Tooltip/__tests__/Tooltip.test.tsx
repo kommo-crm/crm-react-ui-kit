@@ -1,4 +1,7 @@
-import React from 'react';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
+import React, { StrictMode, useState } from 'react';
 import {
   act,
   fireEvent,
@@ -9,64 +12,47 @@ import {
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 
+import '@ui-kit/tests/unit/resizeObserver';
+import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
+
 import { Tabs, TabsPrimaryTheme } from '@ui-kit/components/Tabs';
 
 import {
   Tooltip,
-  TooltipPrimaryTheme,
+  TooltipArrowTheme,
+  TooltipContentTheme,
+  type TooltipContentThemeType,
   type TooltipRootProps,
-  type TooltipThemeType,
 } from '..';
-
-const THEME_CLASS_NAME_PREFIX = 'crm-ui-kit-theme-';
-
-const CUSTOM_THEME: TooltipThemeType = {
-  ...TooltipPrimaryTheme,
-  '--crm-ui-kit-tooltip-max-width': '120px',
-};
-
-const getThemeClassName = (element: HTMLElement) =>
-  Array.from(element.classList).find((className) =>
-    className.startsWith(THEME_CLASS_NAME_PREFIX)
-  );
-
-const getInjectedStyles = (className: string) =>
-  Array.from(document.head.querySelectorAll('style'))
-    .map((style) => style.textContent ?? '')
-    .find((content) => content.includes(`.${className}`)) ?? '';
 
 const getVisibleContent = () =>
   document.querySelector<HTMLElement>(
     '[data-radix-popper-content-wrapper] > *'
   );
 
-global.ResizeObserver = jest.fn().mockImplementation(() => ({
-  observe: jest.fn(),
-  unobserve: jest.fn(),
-  disconnect: jest.fn(),
-}));
-
 type RenderOptions = {
   rootProps?: Partial<TooltipRootProps>;
-  contentClassName?: string;
+  isStrict?: boolean;
 };
 
-const renderTooltip = ({ rootProps, contentClassName }: RenderOptions = {}) => {
+const renderTooltip = ({ rootProps, isStrict }: RenderOptions = {}) => {
   const user = userEvent.setup();
 
   const renderTree = (props?: Partial<TooltipRootProps>) => (
-    <Tooltip.Root theme={TooltipPrimaryTheme} {...props}>
+    <Tooltip.Root {...props}>
       <Tooltip.Trigger>Trigger</Tooltip.Trigger>
       <Tooltip.Portal>
-        <Tooltip.Content className={contentClassName}>
+        <Tooltip.Content theme={TooltipContentTheme}>
           Hint
-          <Tooltip.Arrow />
+          <Tooltip.Arrow theme={TooltipArrowTheme} />
         </Tooltip.Content>
       </Tooltip.Portal>
     </Tooltip.Root>
   );
 
-  const result = render(renderTree(rootProps));
+  const result = render(renderTree(rootProps), {
+    wrapper: isStrict ? StrictMode : undefined,
+  });
 
   return {
     ...result,
@@ -193,51 +179,6 @@ describe('Tooltip', () => {
     expect(screen.getByRole('tooltip')).toHaveTextContent('Hint');
   });
 
-  it('disabled: hover does not open', async () => {
-    const onOpenChange = jest.fn();
-    const { user, trigger } = renderTooltip({
-      rootProps: { isDisabled: true, onOpenChange },
-    });
-
-    await user.hover(trigger);
-    await flushTimers();
-
-    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
-    expect(onOpenChange).not.toHaveBeenCalled();
-  });
-
-  it('disabled: switching isDisabled to true closes an open tooltip', async () => {
-    const { user, trigger, rerenderWith } = renderTooltip();
-
-    await user.hover(trigger);
-    await screen.findByRole('tooltip');
-
-    rerenderWith({ isDisabled: true });
-
-    await expectClosed();
-  });
-
-  it('disabled: does not block a controlled isOpen', () => {
-    renderTooltip({ rootProps: { isOpen: true, isDisabled: true } });
-
-    expect(screen.getByRole('tooltip')).toBeInTheDocument();
-  });
-
-  it('disabled: re-enabling does not reopen by itself', async () => {
-    const { user, trigger, rerenderWith } = renderTooltip();
-
-    await user.hover(trigger);
-    await screen.findByRole('tooltip');
-
-    rerenderWith({ isDisabled: true });
-    await expectClosed();
-
-    rerenderWith({ isDisabled: false });
-    await flushTimers();
-
-    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
-  });
-
   it('trigger does not submit a surrounding form', async () => {
     const onSubmit = jest.fn((event: React.FormEvent) =>
       event.preventDefault()
@@ -246,10 +187,10 @@ describe('Tooltip', () => {
 
     render(
       <form onSubmit={onSubmit}>
-        <Tooltip.Root theme={TooltipPrimaryTheme}>
+        <Tooltip.Root>
           <Tooltip.Trigger>Trigger</Tooltip.Trigger>
           <Tooltip.Portal>
-            <Tooltip.Content>Hint</Tooltip.Content>
+            <Tooltip.Content theme={TooltipContentTheme}>Hint</Tooltip.Content>
           </Tooltip.Portal>
         </Tooltip.Root>
       </form>
@@ -281,7 +222,7 @@ describe('Tooltip', () => {
 
   it('trigger keeps a caller-provided type', () => {
     render(
-      <Tooltip.Root theme={TooltipPrimaryTheme}>
+      <Tooltip.Root>
         <Tooltip.Trigger type="submit">Trigger</Tooltip.Trigger>
       </Tooltip.Root>
     );
@@ -294,7 +235,7 @@ describe('Tooltip', () => {
 
   it('trigger with asChild does not inject type', () => {
     render(
-      <Tooltip.Root theme={TooltipPrimaryTheme}>
+      <Tooltip.Root>
         <Tooltip.Trigger asChild>
           <span>Trigger</span>
         </Tooltip.Trigger>
@@ -313,43 +254,13 @@ describe('Tooltip', () => {
     expect(content).toHaveAttribute('data-align', 'center');
   });
 
-  it('applies theme class to content', () => {
-    renderTooltip({ rootProps: { isOpen: true } });
-
-    const themeClassName = getThemeClassName(getVisibleContent()!);
-
-    expect(themeClassName).toBeDefined();
-    expect(getInjectedStyles(themeClassName as string)).toContain(
-      '--crm-ui-kit-tooltip-max-width: 240px;'
-    );
-  });
-
-  it('custom theme overrides variables', () => {
-    renderTooltip({ rootProps: { isOpen: true, theme: CUSTOM_THEME } });
-
-    const themeClassName = getThemeClassName(getVisibleContent()!);
-
-    expect(themeClassName).toBeDefined();
-    expect(getInjectedStyles(themeClassName as string)).toContain(
-      '--crm-ui-kit-tooltip-max-width: 120px;'
-    );
-  });
-
-  it('passes className to content', () => {
-    renderTooltip({
-      rootProps: { isOpen: true },
-      contentClassName: 'custom-content',
-    });
-
-    expect(getVisibleContent()).toHaveClass('custom-content');
-  });
-
   it('passes style and aria-label to content', () => {
     render(
-      <Tooltip.Root theme={TooltipPrimaryTheme} isOpen>
+      <Tooltip.Root isOpen>
         <Tooltip.Trigger>Trigger</Tooltip.Trigger>
         <Tooltip.Portal>
           <Tooltip.Content
+            theme={TooltipContentTheme}
             style={{ color: 'red' }}
             aria-label="Accessible hint"
           >
@@ -369,10 +280,10 @@ describe('Tooltip', () => {
     document.body.appendChild(container);
 
     render(
-      <Tooltip.Root theme={TooltipPrimaryTheme} isOpen>
+      <Tooltip.Root isOpen>
         <Tooltip.Trigger>Trigger</Tooltip.Trigger>
         <Tooltip.Portal container={container}>
-          <Tooltip.Content>Hint</Tooltip.Content>
+          <Tooltip.Content theme={TooltipContentTheme}>Hint</Tooltip.Content>
         </Tooltip.Portal>
       </Tooltip.Root>
     );
@@ -409,6 +320,347 @@ describe('Tooltip', () => {
   });
 });
 
+describe('Tooltip isDisabled', () => {
+  it('does not open on hover', async () => {
+    const onOpenChange = jest.fn();
+    const { user, trigger, rerenderWith } = renderTooltip({
+      rootProps: { isDisabled: true, onOpenChange },
+    });
+
+    await user.hover(trigger);
+    await flushTimers();
+
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    await user.unhover(trigger);
+    rerenderWith({ onOpenChange });
+    await user.hover(trigger);
+
+    expect(await screen.findByRole('tooltip')).toBeInTheDocument();
+    expect(onOpenChange.mock.calls).toEqual([[true]]);
+  });
+
+  it('closes an open tooltip and calls onOpenChange(false) once', async () => {
+    const onOpenChange = jest.fn();
+    const { rerenderWith } = renderTooltip({
+      rootProps: { isDefaultOpen: true, onOpenChange },
+    });
+
+    rerenderWith({ isDisabled: true, onOpenChange });
+
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
+
+    rerenderWith({ isDisabled: true, onOpenChange });
+    await flushTimers();
+
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('calls onOpenChange(false) once in StrictMode', async () => {
+    const onOpenChange = jest.fn();
+    const { rerenderWith } = renderTooltip({
+      rootProps: { isDefaultOpen: true, onOpenChange },
+      isStrict: true,
+    });
+
+    rerenderWith({ isDisabled: true, onOpenChange });
+    await flushTimers();
+
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
+  });
+
+  it('calls onOpenChange(false) once when a click both closes and disables the tooltip', async () => {
+    const onOpenChange = jest.fn();
+
+    const Example = () => {
+      const [isDisabled, setIsDisabled] = useState(false);
+
+      return (
+        <Tooltip.Root
+          isDefaultOpen
+          isDisabled={isDisabled}
+          onOpenChange={onOpenChange}
+        >
+          <Tooltip.Trigger onClick={() => setIsDisabled(true)}>
+            Trigger
+          </Tooltip.Trigger>
+          <Tooltip.Portal>
+            <Tooltip.Content theme={TooltipContentTheme}>Hint</Tooltip.Content>
+          </Tooltip.Portal>
+        </Tooltip.Root>
+      );
+    };
+
+    render(<Example />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Trigger' }));
+    await flushTimers();
+
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
+  });
+
+  it('does not call onOpenChange when the tooltip is closed', async () => {
+    const onOpenChange = jest.fn();
+    const { user, trigger, rerenderWith } = renderTooltip({
+      rootProps: { onOpenChange },
+    });
+
+    rerenderWith({ isDisabled: true, onOpenChange });
+    await flushTimers();
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    rerenderWith({ onOpenChange });
+    await user.hover(trigger);
+    await screen.findByRole('tooltip');
+    rerenderWith({ isDisabled: true, onOpenChange });
+
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it('keeps isDefaultOpen closed from the first render without calling onOpenChange', async () => {
+    const onOpenChange = jest.fn();
+    const { user, trigger, rerenderWith } = renderTooltip({
+      rootProps: { isDefaultOpen: true, isDisabled: true, onOpenChange },
+      isStrict: true,
+    });
+
+    await flushTimers();
+
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    rerenderWith({ isDefaultOpen: true, onOpenChange });
+    await flushTimers();
+
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    await user.hover(trigger);
+    await screen.findByRole('tooltip');
+    rerenderWith({ isDefaultOpen: true, isDisabled: true, onOpenChange });
+
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it('leaves a controlled tooltip to isOpen without calling onOpenChange', async () => {
+    const onOpenChange = jest.fn();
+    const { user, rerenderWith } = renderTooltip({
+      rootProps: { isOpen: true, isDefaultOpen: true, onOpenChange },
+    });
+
+    rerenderWith({
+      isOpen: true,
+      isDefaultOpen: true,
+      isDisabled: true,
+      onOpenChange,
+    });
+    await flushTimers();
+
+    expect(screen.getByRole('tooltip')).toBeInTheDocument();
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    await user.keyboard('{Escape}');
+
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
+    expect(screen.getByRole('tooltip')).toBeInTheDocument();
+
+    rerenderWith({ isOpen: false, isDisabled: true, onOpenChange });
+
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays closed after enabling while the pointer is still on the trigger', async () => {
+    const { user, trigger, rerenderWith } = renderTooltip();
+
+    await user.hover(trigger);
+    await screen.findByRole('tooltip');
+
+    rerenderWith({ isDisabled: true });
+    rerenderWith({ isDisabled: false });
+    fireEvent(trigger, new MouseEvent('pointermove', { bubbles: true }));
+    await flushTimers();
+
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+
+    await user.unhover(trigger);
+    await user.hover(trigger);
+
+    expect(await screen.findByRole('tooltip')).toBeInTheDocument();
+  });
+});
+
+const COMPONENTS_PATH = path.join(__dirname, '../components');
+
+const readStyles = (file: string) =>
+  readFileSync(path.join(COMPONENTS_PATH, file), 'utf8');
+
+const getUsedVariables = (styles: string) =>
+  Array.from(new Set(styles.match(/--crm-ui-kit-[\w-]+/g))).sort();
+
+const getVariable = (element: Element, name: string) =>
+  getComputedStyle(element).getPropertyValue(name);
+
+describe('Tooltip themes', () => {
+  it.each([
+    [
+      'Tooltip.Content',
+      'Content/TooltipContent.module.css',
+      TooltipContentTheme,
+    ],
+    ['Tooltip.Arrow', 'Arrow/TooltipArrow.module.css', TooltipArrowTheme],
+  ])('%s reads the variables of its own theme only', (_, file, theme) => {
+    expect(getUsedVariables(readStyles(file))).toEqual(
+      Object.keys(theme).sort()
+    );
+  });
+
+  it('each part sets its own theme on its own element', () => {
+    const { trigger } = renderTooltip({ rootProps: { isOpen: true } });
+
+    const content = getVisibleContent()!;
+    const [arrowBorder, arrowFill] = content.querySelectorAll('svg');
+
+    expect(content).toHaveAttribute(
+      'class',
+      expect.stringContaining('crm-ui-kit-theme-')
+    );
+    expect(getVariable(content, '--crm-ui-kit-tooltip-content-max-width')).toBe(
+      '240px'
+    );
+    expect(getVariable(content, '--crm-ui-kit-tooltip-arrow-fill')).toBe('');
+
+    for (const svg of [arrowBorder, arrowFill]) {
+      expect(svg.getAttribute('class')).toContain('crm-ui-kit-theme-');
+      expect(getVariable(svg, '--crm-ui-kit-tooltip-arrow-fill')).toBe(
+        TooltipArrowTheme['--crm-ui-kit-tooltip-arrow-fill']
+      );
+    }
+
+    expect(trigger.className).toBe('');
+  });
+
+  it('passes the z-index of the theme to the popper wrapper', () => {
+    const customTheme: TooltipContentThemeType = {
+      ...TooltipContentTheme,
+      '--crm-ui-kit-tooltip-content-z-index': '999',
+    };
+    const styles = document.createElement('style');
+
+    /**
+     * Jest maps CSS modules to class names only, and Radix reads the computed
+     * style of the content.
+     */
+    styles.textContent = readStyles('Content/TooltipContent.module.css');
+    document.head.append(styles);
+
+    render(
+      <Tooltip.Root isOpen>
+        <Tooltip.Trigger>Trigger</Tooltip.Trigger>
+        <Tooltip.Portal>
+          <Tooltip.Content theme={customTheme}>Hint</Tooltip.Content>
+        </Tooltip.Portal>
+      </Tooltip.Root>
+    );
+
+    const content = getVisibleContent()!;
+
+    /**
+     * jsdom does not resolve `var()`.
+     */
+    expect(content.parentElement!.style.zIndex).toBe(
+      'var(--crm-ui-kit-tooltip-content-z-index)'
+    );
+    expect(getVariable(content, '--crm-ui-kit-tooltip-content-z-index')).toBe(
+      '999'
+    );
+
+    styles.remove();
+  });
+});
+
+describe('Tooltip parts', () => {
+  itFollowsComponentContract({
+    component: Tooltip.Content,
+    displayName: 'Tooltip.Content',
+    props: { theme: TooltipContentTheme, children: 'Hint' },
+    wrapper: ({ children }) => (
+      <Tooltip.Root isOpen>
+        <Tooltip.Trigger>Trigger</Tooltip.Trigger>
+        <Tooltip.Portal>{children}</Tooltip.Portal>
+      </Tooltip.Root>
+    ),
+  });
+
+  it('content opens on the side from the prop', () => {
+    render(
+      <Tooltip.Root isOpen>
+        <Tooltip.Trigger>Trigger</Tooltip.Trigger>
+        <Tooltip.Portal>
+          <Tooltip.Content theme={TooltipContentTheme} side="right">
+            Hint
+          </Tooltip.Content>
+        </Tooltip.Portal>
+      </Tooltip.Root>
+    );
+
+    expect(getVisibleContent()).toHaveAttribute('data-side', 'right');
+  });
+
+  it('content renders its child with asChild', () => {
+    render(
+      <Tooltip.Root isOpen>
+        <Tooltip.Trigger>Trigger</Tooltip.Trigger>
+        <Tooltip.Portal>
+          <Tooltip.Content theme={TooltipContentTheme} asChild>
+            <section>Hint</section>
+          </Tooltip.Content>
+        </Tooltip.Portal>
+      </Tooltip.Root>
+    );
+
+    const content = getVisibleContent();
+
+    expect(content?.tagName).toBe('SECTION');
+    expect(content).toHaveClass('content');
+  });
+
+  it('arrow puts className and ref on the fill and borderClassName on the border', () => {
+    const ref = React.createRef<SVGSVGElement>();
+
+    render(
+      <Tooltip.Root isOpen>
+        <Tooltip.Trigger>Trigger</Tooltip.Trigger>
+        <Tooltip.Portal>
+          <Tooltip.Content theme={TooltipContentTheme}>
+            Hint
+            <Tooltip.Arrow
+              ref={ref}
+              theme={TooltipArrowTheme}
+              className="custom-fill"
+              borderClassName="custom-border"
+            />
+          </Tooltip.Content>
+        </Tooltip.Portal>
+      </Tooltip.Root>
+    );
+
+    const [border, fill] = getVisibleContent()!.querySelectorAll('svg');
+
+    expect(Tooltip.Arrow.displayName).toBe('Tooltip.Arrow');
+    expect(ref.current).toBe(fill);
+    expect(fill).toHaveClass('arrow', 'custom-fill');
+    expect(fill).not.toHaveClass('custom-border');
+    expect(border).toHaveClass('arrow_border', 'custom-border');
+    expect(border).not.toHaveClass('custom-fill');
+  });
+});
+
 describe('Tooltip on touch', () => {
   afterEach(() => {
     jest.restoreAllMocks();
@@ -418,10 +670,10 @@ describe('Tooltip on touch', () => {
     const onClick = jest.fn();
 
     render(
-      <Tooltip.Root theme={TooltipPrimaryTheme} {...rootProps}>
+      <Tooltip.Root {...rootProps}>
         <Tooltip.Trigger onClick={onClick}>Trigger</Tooltip.Trigger>
         <Tooltip.Portal>
-          <Tooltip.Content>Hint</Tooltip.Content>
+          <Tooltip.Content theme={TooltipContentTheme}>Hint</Tooltip.Content>
         </Tooltip.Portal>
       </Tooltip.Root>
     );
@@ -475,10 +727,10 @@ describe('Tooltip on touch', () => {
 
     render(
       <form onSubmit={onSubmit}>
-        <Tooltip.Root theme={TooltipPrimaryTheme}>
+        <Tooltip.Root>
           <Tooltip.Trigger type="submit">Trigger</Tooltip.Trigger>
           <Tooltip.Portal>
-            <Tooltip.Content>Hint</Tooltip.Content>
+            <Tooltip.Content theme={TooltipContentTheme}>Hint</Tooltip.Content>
           </Tooltip.Portal>
         </Tooltip.Root>
       </form>
@@ -530,7 +782,9 @@ describe('Tooltip on touch', () => {
       trigger.blur();
     });
 
-    await expectClosed();
+    await waitFor(() => {
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    });
   });
 
   it('trigger blur without a tap on the content closes the tooltip', async () => {
@@ -546,7 +800,9 @@ describe('Tooltip on touch', () => {
       trigger.blur();
     });
 
-    await expectClosed();
+    await waitFor(() => {
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    });
   });
 
   it('tap on a disabled tooltip activates the trigger', async () => {
@@ -578,10 +834,12 @@ describe('Tooltip on touch', () => {
     render(
       <>
         {['A', 'B'].map((name) => (
-          <Tooltip.Root theme={TooltipPrimaryTheme} key={name}>
+          <Tooltip.Root key={name}>
             <Tooltip.Trigger>{name}</Tooltip.Trigger>
             <Tooltip.Portal>
-              <Tooltip.Content>{`Hint ${name}`}</Tooltip.Content>
+              <Tooltip.Content
+                theme={TooltipContentTheme}
+              >{`Hint ${name}`}</Tooltip.Content>
             </Tooltip.Portal>
           </Tooltip.Root>
         ))}
@@ -660,12 +918,12 @@ describe('Tooltip on touch', () => {
     const onOpenChange = jest.fn();
 
     render(
-      <Tooltip.Root theme={TooltipPrimaryTheme} onOpenChange={onOpenChange}>
+      <Tooltip.Root onOpenChange={onOpenChange}>
         <Tooltip.Trigger onPointerDown={(event) => event.preventDefault()}>
           Trigger
         </Tooltip.Trigger>
         <Tooltip.Portal>
-          <Tooltip.Content>Hint</Tooltip.Content>
+          <Tooltip.Content theme={TooltipContentTheme}>Hint</Tooltip.Content>
         </Tooltip.Portal>
       </Tooltip.Root>
     );
@@ -688,22 +946,20 @@ describe('Tooltip on touch', () => {
 
     render(
       <>
-        <Tooltip.Root theme={TooltipPrimaryTheme}>
+        <Tooltip.Root>
           <Tooltip.Trigger onPointerDown={(event) => event.preventDefault()}>
             Trigger
           </Tooltip.Trigger>
           <Tooltip.Portal>
-            <Tooltip.Content>Hint</Tooltip.Content>
+            <Tooltip.Content theme={TooltipContentTheme}>Hint</Tooltip.Content>
           </Tooltip.Portal>
         </Tooltip.Root>
-        <Tooltip.Root
-          theme={TooltipPrimaryTheme}
-          isDefaultOpen
-          onOpenChange={onOtherOpenChange}
-        >
+        <Tooltip.Root isDefaultOpen onOpenChange={onOtherOpenChange}>
           <Tooltip.Trigger>Other</Tooltip.Trigger>
           <Tooltip.Portal>
-            <Tooltip.Content>Other hint</Tooltip.Content>
+            <Tooltip.Content theme={TooltipContentTheme}>
+              Other hint
+            </Tooltip.Content>
           </Tooltip.Portal>
         </Tooltip.Root>
       </>
@@ -737,7 +993,7 @@ describe('Tooltip on touch', () => {
     let isPointerDownPrevented = false;
 
     render(
-      <Tooltip.Root theme={TooltipPrimaryTheme} onOpenChange={onOpenChange}>
+      <Tooltip.Root onOpenChange={onOpenChange}>
         <Tooltip.Trigger
           onPointerDown={(event) => {
             if (isPointerDownPrevented) {
@@ -748,7 +1004,7 @@ describe('Tooltip on touch', () => {
           Trigger
         </Tooltip.Trigger>
         <Tooltip.Portal>
-          <Tooltip.Content>Hint</Tooltip.Content>
+          <Tooltip.Content theme={TooltipContentTheme}>Hint</Tooltip.Content>
         </Tooltip.Portal>
       </Tooltip.Root>
     );
@@ -787,12 +1043,12 @@ describe('Tooltip on touch', () => {
     const onOpenChange = jest.fn();
 
     render(
-      <Tooltip.Root theme={TooltipPrimaryTheme} onOpenChange={onOpenChange}>
+      <Tooltip.Root onOpenChange={onOpenChange}>
         <Tooltip.Trigger onFocus={(event) => event.preventDefault()}>
           Trigger
         </Tooltip.Trigger>
         <Tooltip.Portal>
-          <Tooltip.Content>Hint</Tooltip.Content>
+          <Tooltip.Content theme={TooltipContentTheme}>Hint</Tooltip.Content>
         </Tooltip.Portal>
       </Tooltip.Root>
     );
@@ -882,10 +1138,10 @@ describe('Tooltip on touch', () => {
     const removeEventListener = jest.spyOn(document, 'removeEventListener');
 
     const { unmount } = render(
-      <Tooltip.Root theme={TooltipPrimaryTheme}>
+      <Tooltip.Root>
         <Tooltip.Trigger>Trigger</Tooltip.Trigger>
         <Tooltip.Portal>
-          <Tooltip.Content>Hint</Tooltip.Content>
+          <Tooltip.Content theme={TooltipContentTheme}>Hint</Tooltip.Content>
         </Tooltip.Portal>
       </Tooltip.Root>
     );
@@ -918,12 +1174,14 @@ describe('Tooltip on touch', () => {
       <Tabs theme={TabsPrimaryTheme} defaultValue="a" onChange={onTabChange}>
         <Tabs.List>
           <Tabs.Trigger value="a">A</Tabs.Trigger>
-          <Tooltip.Root theme={TooltipPrimaryTheme}>
+          <Tooltip.Root>
             <Tooltip.Trigger asChild>
               <Tabs.Trigger value="b">B</Tabs.Trigger>
             </Tooltip.Trigger>
             <Tooltip.Portal>
-              <Tooltip.Content>Hint</Tooltip.Content>
+              <Tooltip.Content theme={TooltipContentTheme}>
+                Hint
+              </Tooltip.Content>
             </Tooltip.Portal>
           </Tooltip.Root>
         </Tabs.List>

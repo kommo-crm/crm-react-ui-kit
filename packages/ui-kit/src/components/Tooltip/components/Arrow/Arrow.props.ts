@@ -1,3 +1,18 @@
-import type { ArrowProps } from '@ui-kit/components/Arrow';
+import type { ComponentPropsWithoutRef } from 'react';
 
-export type TooltipArrowProps = Omit<ArrowProps, 'as' | 'width' | 'height'>;
+import type { TooltipArrowThemeType } from './Arrow.themes';
+
+/**
+ * The arrow is two svg elements: the fill lies over the border. `className` and
+ * `ref` target the fill, the rest props go to both.
+ */
+export interface TooltipArrowProps extends ComponentPropsWithoutRef<'svg'> {
+  /**
+   * Object with CSS theme properties.
+   */
+  theme: TooltipArrowThemeType;
+  /**
+   * Class of the arrow border. `className` goes to the fill.
+   */
+  borderClassName?: string;
+}
