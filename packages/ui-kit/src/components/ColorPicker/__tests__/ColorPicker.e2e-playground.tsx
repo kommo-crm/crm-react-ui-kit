@@ -30,7 +30,9 @@ import {
  */
 const POPUP_ROOM = 290;
 
-const HEX_FONT = '--crm-ui-kit-color-picker-controls-hex-input-font';
+const LABELS = { input: 'Color code' };
+
+const HEX_FONT = '--crm-ui-kit-color-picker-controls-input-font';
 
 /**
  * Theme with the HEX font the browser uses when PT Sans is missing:
@@ -143,6 +145,7 @@ export const ColorPickerPlaygroundItem = ({
               theme={
                 hasFallbackFont ? fallbackFontTheme : ColorPickerControlsTheme
               }
+              labels={LABELS}
             />
             {slot === 'after' && (
               <Text
@@ -193,7 +196,10 @@ const InlinePicker = ({
         defaultValue={value ?? VALUE}
         onChange={(next) => setChanges((list) => [...list, next])}
       >
-        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+        <ColorPicker.Controls
+          theme={ColorPickerControlsTheme}
+          labels={LABELS}
+        />
       </ColorPicker>
       <output id={CHANGES_ID} hidden>
         {changes.join(' ')}
@@ -237,7 +243,10 @@ const FieldPicker = () => {
           <input id={FIELD_ID} aria-label="Color name" defaultValue="Accent" />
         </ColorPicker.Trigger>
         <ColorPicker.Content theme={ColorPickerContentTheme}>
-          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+          <ColorPicker.Controls
+            theme={ColorPickerControlsTheme}
+            labels={LABELS}
+          />
         </ColorPicker.Content>
       </ColorPicker>
       <output id={OPEN_REPORTS_ID}>{reports.join(' ')}</output>

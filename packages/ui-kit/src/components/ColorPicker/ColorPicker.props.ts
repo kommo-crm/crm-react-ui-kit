@@ -80,6 +80,13 @@ export interface ColorPickerContentProps
   align?: ColorPickerAlign;
 }
 
+export interface ColorPickerLabels {
+  /**
+   * Accessible name of the text field of the color.
+   */
+  input: string;
+}
+
 /**
  * className, ref and native attributes target the grid that places
  * the color area, the HEX field and the hue slider.
@@ -93,4 +100,8 @@ export interface ColorPickerControlsProps
    * Theme of the part.
    */
   theme: ColorPickerControlsThemeType;
+  /**
+   * Texts of the controls in the language of the application.
+   */
+  labels: ColorPickerLabels;
 }

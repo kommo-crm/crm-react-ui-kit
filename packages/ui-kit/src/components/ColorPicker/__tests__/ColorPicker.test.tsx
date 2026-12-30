@@ -19,6 +19,8 @@ import {
 } from '..';
 import { fromHex, toHex } from '../color';
 
+const LABELS = { input: 'Color code' };
+
 const wrapper = ({ children }: { children: ReactNode }) => (
   <ColorPicker>{children}</ColorPicker>
 );
@@ -35,7 +37,7 @@ const getRange = (container: ParentNode = document) =>
 const getHue = (container: ParentNode = document) =>
   container.querySelector<HTMLElement>('.hue')!;
 
-const getHex = () => screen.getByRole('textbox', { name: 'Hex color' });
+const getHex = () => screen.getByRole('textbox', { name: 'Color code' });
 
 type PointerType =
   | 'pointerDown'
@@ -109,7 +111,7 @@ describe('ColorPicker', () => {
   itFollowsComponentContract({
     component: ColorPicker.Controls,
     displayName: 'ColorPicker.Controls',
-    props: { theme: ColorPickerControlsTheme },
+    props: { theme: ColorPickerControlsTheme, labels: LABELS },
     wrapper,
   });
 
@@ -118,6 +120,7 @@ describe('ColorPicker', () => {
       <ColorPicker defaultValue="#404dd4">
         <ColorPicker.Controls
           theme={ColorPickerControlsTheme}
+          labels={LABELS}
           data-testid="controls"
         />
       </ColorPicker>
@@ -146,6 +149,7 @@ describe('ColorPicker', () => {
           </label>
           <ColorPicker.Controls
             theme={ColorPickerControlsTheme}
+            labels={LABELS}
             data-testid="controls"
           />
           <span>Applies to the chat button</span>
@@ -155,7 +159,7 @@ describe('ColorPicker', () => {
     const checkbox = screen.getByRole('checkbox', { name: 'Transparent' });
     const controls = screen.getByTestId('controls');
     const note = screen.getByText('Applies to the chat button');
-    const hex = screen.getByRole('textbox', { name: 'Hex color' });
+    const hex = screen.getByRole('textbox', { name: 'Color code' });
 
     expect(checkbox.compareDocumentPosition(controls)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING
@@ -178,7 +182,10 @@ describe('ColorPicker', () => {
         <ColorPicker>
           <ColorPicker.Trigger>Color</ColorPicker.Trigger>
           <ColorPicker.Content theme={ColorPickerContentTheme}>
-            <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+            <ColorPicker.Controls
+              theme={ColorPickerControlsTheme}
+              labels={LABELS}
+            />
           </ColorPicker.Content>
         </ColorPicker>
         <button>Save</button>
@@ -211,7 +218,10 @@ describe('ColorPicker', () => {
             {child}
           </ColorPicker.Trigger>
           <ColorPicker.Content theme={ColorPickerContentTheme}>
-            <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+            <ColorPicker.Controls
+              theme={ColorPickerControlsTheme}
+              labels={LABELS}
+            />
           </ColorPicker.Content>
         </ColorPicker>
       );
@@ -236,14 +246,22 @@ describe('ColorPicker', () => {
       return (
         <ColorPicker isDefaultOpen>
           <ColorPicker.Trigger>Color</ColorPicker.Trigger>
-          <ColorPicker.Controls theme={controlsTheme} data-testid="inline" />
+          <ColorPicker.Controls
+            theme={controlsTheme}
+            labels={LABELS}
+            data-testid="inline"
+          />
           <ColorPicker.Content
             theme={{
               ...ColorPickerContentTheme,
               '--crm-ui-kit-color-picker-content-z-index': content,
             }}
           >
-            <ColorPicker.Controls theme={controlsTheme} data-testid="popup" />
+            <ColorPicker.Controls
+              theme={controlsTheme}
+              labels={LABELS}
+              data-testid="popup"
+            />
           </ColorPicker.Content>
         </ColorPicker>
       );
@@ -288,7 +306,10 @@ describe('ColorPicker', () => {
           </button>
         </ColorPicker.Trigger>
         <ColorPicker.Content theme={ColorPickerContentTheme}>
-          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+          <ColorPicker.Controls
+            theme={ColorPickerControlsTheme}
+            labels={LABELS}
+          />
         </ColorPicker.Content>
       </ColorPicker>
     );
@@ -310,7 +331,10 @@ describe('ColorPicker', () => {
 
     render(
       <ColorPicker onChange={onChange}>
-        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+        <ColorPicker.Controls
+          theme={ColorPickerControlsTheme}
+          labels={LABELS}
+        />
       </ColorPicker>
     );
     const field = getHex();
@@ -332,7 +356,10 @@ describe('ColorPicker', () => {
 
     render(
       <ColorPicker value="#404dd4" onChange={onChange}>
-        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+        <ColorPicker.Controls
+          theme={ColorPickerControlsTheme}
+          labels={LABELS}
+        />
       </ColorPicker>
     );
     const field = getHex();
@@ -353,7 +380,10 @@ describe('ColorPicker', () => {
           <button type="button">Color</button>
         </ColorPicker.Trigger>
         <ColorPicker.Content theme={ColorPickerContentTheme}>
-          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+          <ColorPicker.Controls
+            theme={ColorPickerControlsTheme}
+            labels={LABELS}
+          />
         </ColorPicker.Content>
       </ColorPicker>
     );
@@ -373,7 +403,10 @@ describe('ColorPicker', () => {
       <form onSubmit={onSubmit}>
         <input aria-label="Name" />
         <ColorPicker>
-          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+          <ColorPicker.Controls
+            theme={ColorPickerControlsTheme}
+            labels={LABELS}
+          />
         </ColorPicker>
         <button type="submit">Save</button>
       </form>
@@ -407,7 +440,10 @@ describe('ColorPicker', () => {
               <button type="button">Color</button>
             </ColorPicker.Trigger>
             <ColorPicker.Content theme={ColorPickerContentTheme}>
-              <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+              <ColorPicker.Controls
+                theme={ColorPickerControlsTheme}
+                labels={LABELS}
+              />
             </ColorPicker.Content>
           </ColorPicker>
         </>
@@ -443,7 +479,10 @@ describe('ColorPicker', () => {
               <button type="button">Color</button>
             </ColorPicker.Trigger>
             <ColorPicker.Content theme={ColorPickerContentTheme}>
-              <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+              <ColorPicker.Controls
+                theme={ColorPickerControlsTheme}
+                labels={LABELS}
+              />
             </ColorPicker.Content>
           </ColorPicker>
         </>
@@ -465,7 +504,10 @@ describe('ColorPicker', () => {
           <button type="button">Color</button>
         </ColorPicker.Trigger>
         <ColorPicker.Content theme={ColorPickerContentTheme}>
-          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+          <ColorPicker.Controls
+            theme={ColorPickerControlsTheme}
+            labels={LABELS}
+          />
         </ColorPicker.Content>
       </ColorPicker>
     );
@@ -481,7 +523,10 @@ describe('ColorPicker', () => {
 
     render(
       <ColorPicker onChange={onChange}>
-        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+        <ColorPicker.Controls
+          theme={ColorPickerControlsTheme}
+          labels={LABELS}
+        />
       </ColorPicker>
     );
     const range = getRange();
@@ -513,7 +558,10 @@ describe('ColorPicker', () => {
                 <button type="button">Color</button>
               </ColorPicker.Trigger>
               <ColorPicker.Content theme={ColorPickerContentTheme}>
-                <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+                <ColorPicker.Controls
+                  theme={ColorPickerControlsTheme}
+                  labels={LABELS}
+                />
               </ColorPicker.Content>
             </ColorPicker>
           )}
@@ -531,7 +579,10 @@ describe('ColorPicker', () => {
 
     render(
       <ColorPicker value="#ff0000" onChange={onChange}>
-        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+        <ColorPicker.Controls
+          theme={ColorPickerControlsTheme}
+          labels={LABELS}
+        />
       </ColorPicker>
     );
     const range = getRange();
@@ -549,7 +600,10 @@ describe('ColorPicker', () => {
 
     render(
       <ColorPicker value="#404dd4" onChange={onChange}>
-        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+        <ColorPicker.Controls
+          theme={ColorPickerControlsTheme}
+          labels={LABELS}
+        />
       </ColorPicker>
     );
     const hex = getHex();
@@ -578,7 +632,10 @@ describe('ColorPicker', () => {
           <input aria-label="Color" />
         </ColorPicker.Trigger>
         <ColorPicker.Content theme={ColorPickerContentTheme}>
-          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+          <ColorPicker.Controls
+            theme={ColorPickerControlsTheme}
+            labels={LABELS}
+          />
         </ColorPicker.Content>
       </ColorPicker>
     );
@@ -599,7 +656,10 @@ describe('ColorPicker', () => {
 
     render(
       <ColorPicker onChange={onChange}>
-        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+        <ColorPicker.Controls
+          theme={ColorPickerControlsTheme}
+          labels={LABELS}
+        />
       </ColorPicker>
     );
     const hex = getHex();
@@ -619,7 +679,10 @@ describe('ColorPicker', () => {
 
     render(
       <ColorPicker>
-        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+        <ColorPicker.Controls
+          theme={ColorPickerControlsTheme}
+          labels={LABELS}
+        />
       </ColorPicker>
     );
 
@@ -633,7 +696,10 @@ describe('ColorPicker', () => {
 
     render(
       <ColorPicker>
-        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+        <ColorPicker.Controls
+          theme={ColorPickerControlsTheme}
+          labels={LABELS}
+        />
         <button type="button">Next</button>
       </ColorPicker>
     );
@@ -661,7 +727,10 @@ describe('ColorPicker', () => {
           <button type="button">Color</button>
         </ColorPicker.Trigger>
         <ColorPicker.Content theme={ColorPickerContentTheme}>
-          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+          <ColorPicker.Controls
+            theme={ColorPickerControlsTheme}
+            labels={LABELS}
+          />
           <input type="checkbox" aria-label="Default" />
         </ColorPicker.Content>
       </ColorPicker>
@@ -685,7 +754,10 @@ describe('ColorPicker', () => {
 
     render(
       <ColorPicker onChange={onChange}>
-        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+        <ColorPicker.Controls
+          theme={ColorPickerControlsTheme}
+          labels={LABELS}
+        />
       </ColorPicker>
     );
     const range = getRange();
@@ -703,7 +775,10 @@ describe('ColorPicker', () => {
 
     render(
       <ColorPicker defaultValue="#0000ff" onChange={onChange}>
-        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+        <ColorPicker.Controls
+          theme={ColorPickerControlsTheme}
+          labels={LABELS}
+        />
       </ColorPicker>
     );
     const range = getRange();
@@ -727,7 +802,10 @@ describe('ColorPicker', () => {
 
     render(
       <ColorPicker defaultValue="#ff0000" onChange={onChange}>
-        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+        <ColorPicker.Controls
+          theme={ColorPickerControlsTheme}
+          labels={LABELS}
+        />
       </ColorPicker>
     );
     const hue = getHue();
@@ -747,7 +825,12 @@ describe('ColorPicker', () => {
     'retains hue for gray and saturation for black typed in HEX when %s',
     async (mode) => {
       const user = userEvent.setup();
-      const parts = <ColorPicker.Controls theme={ColorPickerControlsTheme} />;
+      const parts = (
+        <ColorPicker.Controls
+          theme={ColorPickerControlsTheme}
+          labels={LABELS}
+        />
+      );
 
       const Owner = () => {
         const [value, setValue] = useState('#0000ff');
@@ -788,7 +871,10 @@ describe('ColorPicker', () => {
   it('retains hue and saturation when the owner passes gray and black', () => {
     const picker = (value: string) => (
       <ColorPicker value={value}>
-        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+        <ColorPicker.Controls
+          theme={ColorPickerControlsTheme}
+          labels={LABELS}
+        />
       </ColorPicker>
     );
     const { rerender } = render(picker('#0000ff'));
@@ -813,7 +899,10 @@ describe('ColorPicker', () => {
   it('keeps the owner coordinates when the owner returns to the mount color', () => {
     const picker = (value: string) => (
       <ColorPicker value={value}>
-        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+        <ColorPicker.Controls
+          theme={ColorPickerControlsTheme}
+          labels={LABELS}
+        />
       </ColorPicker>
     );
     const { rerender } = render(picker('#808080'));
@@ -837,7 +926,10 @@ describe('ColorPicker', () => {
     const onChange = jest.fn();
     const picker = (value: string) => (
       <ColorPicker value={value} onChange={onChange}>
-        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+        <ColorPicker.Controls
+          theme={ColorPickerControlsTheme}
+          labels={LABELS}
+        />
       </ColorPicker>
     );
     const { rerender } = render(picker('#0000ff'));
@@ -860,12 +952,14 @@ describe('ColorPicker', () => {
         <ColorPicker value={value} onChange={onChange}>
           <ColorPicker.Controls
             theme={ColorPickerControlsTheme}
+            labels={LABELS}
             data-testid="first"
           />
         </ColorPicker>
         <ColorPicker defaultValue={defaultValue}>
           <ColorPicker.Controls
             theme={ColorPickerControlsTheme}
+            labels={LABELS}
             data-testid="second"
           />
         </ColorPicker>
@@ -900,7 +994,10 @@ describe('ColorPicker', () => {
 
     render(
       <ColorPicker onChange={onChange}>
-        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+        <ColorPicker.Controls
+          theme={ColorPickerControlsTheme}
+          labels={LABELS}
+        />
       </ColorPicker>
     );
     const hex = getHex();
@@ -925,7 +1022,12 @@ describe('ColorPicker', () => {
     jest.spyOn(console, 'error').mockImplementation(jest.fn());
 
     expect(() =>
-      render(<ColorPicker.Controls theme={ColorPickerControlsTheme} />)
+      render(
+        <ColorPicker.Controls
+          theme={ColorPickerControlsTheme}
+          labels={LABELS}
+        />
+      )
     ).toThrow(/`ColorPicker\.Controls`/);
   });
 
@@ -934,7 +1036,10 @@ describe('ColorPicker', () => {
 
     render(
       <ColorPicker defaultValue="#ff0000" onChange={onChange}>
-        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+        <ColorPicker.Controls
+          theme={ColorPickerControlsTheme}
+          labels={LABELS}
+        />
       </ColorPicker>
     );
     const range = getRange();
@@ -970,7 +1075,10 @@ describe('ColorPicker', () => {
           <button type="button">Color</button>
         </ColorPicker.Trigger>
         <ColorPicker.Content theme={ColorPickerContentTheme}>
-          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+          <ColorPicker.Controls
+            theme={ColorPickerControlsTheme}
+            labels={LABELS}
+          />
         </ColorPicker.Content>
       </ColorPicker>
     );
@@ -994,9 +1102,15 @@ describe('ColorPicker', () => {
           <button type="button">Color</button>
         </ColorPicker.Trigger>
         <ColorPicker.Content theme={ColorPickerContentTheme}>
-          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+          <ColorPicker.Controls
+            theme={ColorPickerControlsTheme}
+            labels={LABELS}
+          />
         </ColorPicker.Content>
-        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+        <ColorPicker.Controls
+          theme={ColorPickerControlsTheme}
+          labels={LABELS}
+        />
       </ColorPicker>
     );
     const { rerender } = render(
@@ -1026,7 +1140,10 @@ describe('ColorPicker', () => {
           <button type="button">Color</button>
         </ColorPicker.Trigger>
         <ColorPicker.Content theme={ColorPickerContentTheme}>
-          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+          <ColorPicker.Controls
+            theme={ColorPickerControlsTheme}
+            labels={LABELS}
+          />
         </ColorPicker.Content>
       </ColorPicker>
     );
@@ -1051,7 +1168,10 @@ describe('ColorPicker', () => {
           <input aria-label="Color" />
         </ColorPicker.Trigger>
         <ColorPicker.Content theme={ColorPickerContentTheme}>
-          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+          <ColorPicker.Controls
+            theme={ColorPickerControlsTheme}
+            labels={LABELS}
+          />
         </ColorPicker.Content>
       </ColorPicker>
     );
@@ -1078,7 +1198,10 @@ describe('ColorPicker', () => {
           <input aria-label="Color" defaultValue="Accent" />
         </ColorPicker.Trigger>
         <ColorPicker.Content theme={ColorPickerContentTheme}>
-          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+          <ColorPicker.Controls
+            theme={ColorPickerControlsTheme}
+            labels={LABELS}
+          />
         </ColorPicker.Content>
       </ColorPicker>
     );
@@ -1108,7 +1231,10 @@ describe('ColorPicker', () => {
           <input aria-label="Color" />
         </ColorPicker.Trigger>
         <ColorPicker.Content theme={ColorPickerContentTheme}>
-          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+          <ColorPicker.Controls
+            theme={ColorPickerControlsTheme}
+            labels={LABELS}
+          />
         </ColorPicker.Content>
       </ColorPicker>
     );
@@ -1130,7 +1256,10 @@ describe('ColorPicker', () => {
           <button type="button">Color</button>
         </ColorPicker.Trigger>
         <ColorPicker.Content theme={ColorPickerContentTheme}>
-          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+          <ColorPicker.Controls
+            theme={ColorPickerControlsTheme}
+            labels={LABELS}
+          />
         </ColorPicker.Content>
       </ColorPicker>
     );
@@ -1157,7 +1286,10 @@ describe('ColorPicker', () => {
           <input aria-label="Color" />
         </ColorPicker.Trigger>
         <ColorPicker.Content theme={ColorPickerContentTheme}>
-          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+          <ColorPicker.Controls
+            theme={ColorPickerControlsTheme}
+            labels={LABELS}
+          />
         </ColorPicker.Content>
       </ColorPicker>
     );
@@ -1180,7 +1312,10 @@ describe('ColorPicker', () => {
           <button type="button">Color</button>
         </ColorPicker.Trigger>
         <ColorPicker.Content theme={ColorPickerContentTheme} id={id}>
-          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+          <ColorPicker.Controls
+            theme={ColorPickerControlsTheme}
+            labels={LABELS}
+          />
         </ColorPicker.Content>
       </ColorPicker>
     );
@@ -1206,7 +1341,10 @@ describe('ColorPicker', () => {
 
     const { unmount } = render(
       <ColorPicker onChange={onChange}>
-        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+        <ColorPicker.Controls
+          theme={ColorPickerControlsTheme}
+          labels={LABELS}
+        />
       </ColorPicker>
     );
     const hex = getHex();
@@ -1228,7 +1366,10 @@ describe('ColorPicker', () => {
           <input aria-label="Color" />
         </ColorPicker.Trigger>
         <ColorPicker.Content theme={ColorPickerContentTheme}>
-          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+          <ColorPicker.Controls
+            theme={ColorPickerControlsTheme}
+            labels={LABELS}
+          />
         </ColorPicker.Content>
       </ColorPicker>
     );
@@ -1260,7 +1401,10 @@ describe('ColorPicker', () => {
           <button type="button">Color</button>
         </ColorPicker.Trigger>
         <ColorPicker.Content theme={ColorPickerContentTheme}>
-          <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+          <ColorPicker.Controls
+            theme={ColorPickerControlsTheme}
+            labels={LABELS}
+          />
         </ColorPicker.Content>
       </ColorPicker>,
       { container: doc.body.appendChild(doc.createElement('div')) }
@@ -1269,7 +1413,7 @@ describe('ColorPicker', () => {
     await user.click(within(doc.body).getByRole('button', { name: 'Color' }));
     expect(
       within(doc.body)
-        .getByRole('textbox', { name: 'Hex color' })
+        .getByRole('textbox', { name: 'Color code' })
         .closest('.hex')
     ).toHaveClass('pointerFocus');
     unmount();

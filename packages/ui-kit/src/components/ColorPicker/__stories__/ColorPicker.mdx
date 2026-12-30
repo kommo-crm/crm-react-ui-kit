@@ -28,7 +28,10 @@ import {
     side="bottom"
     align="center"
   >
-    <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+    <ColorPicker.Controls
+      theme={ColorPickerControlsTheme}
+      labels={{ input: 'Color code' }}
+    />
   </ColorPicker.Content>
 </ColorPicker>;
 ```
@@ -51,6 +54,7 @@ The application sets the space between its content and Controls.
 ### ColorPicker.Controls
 
 `theme` is `ColorPickerControlsTheme`.
+`labels` is required: `input` is the accessible name of the HEX field.
 Renders the color area, the HEX field and the hue slider; it takes no children.
 Drag the area to select saturation and brightness, and the slider to select hue.
 Enter or blur commits six hexadecimal digits typed in the HEX field, which also accepts a pasted hash

@@ -424,4 +424,5 @@ export default {
    * ColorPicker
    */
   'Accent color': 'Color de acento',
+  'Color code': 'Código de color',
 };

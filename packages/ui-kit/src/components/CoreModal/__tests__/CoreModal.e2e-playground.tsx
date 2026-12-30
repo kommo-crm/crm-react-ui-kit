@@ -287,7 +287,10 @@ const PICKERS = {
         <Button theme={ButtonPrimaryTheme}>Picker</Button>
       </ColorPicker.Trigger>
       <ColorPicker.Content theme={ColorPickerContentTheme} data-testid="popup">
-        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+        <ColorPicker.Controls
+          theme={ColorPickerControlsTheme}
+          labels={{ input: 'Color code' }}
+        />
       </ColorPicker.Content>
     </ColorPicker>
   ),

@@ -22,18 +22,23 @@ import '@kommo-crm/crm-react-ui-kit/assets/ColorPicker.css';
     side="bottom"
     align="center"
   >
-    <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+    <ColorPicker.Controls
+      theme={ColorPickerControlsTheme}
+      labels={{ input: 'Color code' }}
+    />
   </ColorPicker.Content>
 </ColorPicker>;
 ```
 
 The root accepts `value` or `defaultValue` (initially white) and reports user edits through `onChange` as lowercase `#rrggbb`. Open state is independent: pass `isOpen` and `onOpenChange` to control it, or set `isDefaultOpen`. Both modes are selected at mount.
 
-| Part     | Behavior                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Trigger  | Renders a button. With `asChild`, gives its behavior to one focusable child that forwards attributes, handlers and its ref, and does not change the `type` of the child. A button toggles the popup. Clicking an editable field opens it and keeps the field editable.                                                                                                                                                                                                                           |
-| Content  | Portals the themed surface to the trigger's document. The arrow points toward the trigger and follows the actual side after a flip. Choose `top` or `bottom`, and `center` or `start`. Children can be any JSX and stack in a column in source order with no space between them: the application sets the space between its content and Controls. The surface is a dialog named “Color picker”.                                                                                                  |
-| Controls | Renders the color area, the HEX field under it and the hue slider beside them; it takes no children. Drag the area horizontally to set saturation and vertically to set brightness. Drag the hue slider to set hue; a gray color keeps its hue. The HEX field, named “Hex color”, accepts six hexadecimal digits with an optional pasted hash: Enter or blur commits a valid draft, an invalid one restores the selected value. Browser autocomplete is off. Put other content next to Controls. |
+| Part     | Behavior                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trigger  | Renders a button. With `asChild`, gives its behavior to one focusable child that forwards attributes, handlers and its ref, and does not change the `type` of the child. A button toggles the popup. Clicking an editable field opens it and keeps the field editable.                                                                                                                                                                                                       |
+| Content  | Portals the themed surface to the trigger's document. The arrow points toward the trigger and follows the actual side after a flip. Choose `top` or `bottom`, and `center` or `start`. Children can be any JSX and stack in a column in source order with no space between them: the application sets the space between its content and Controls. The surface is a dialog named “Color picker”.                                                                              |
+| Controls | Renders the color area, the HEX field under it and the hue slider beside them; it takes no children. Drag the area horizontally to set saturation and vertically to set brightness. Drag the hue slider to set hue; a gray color keeps its hue. The HEX field accepts six hexadecimal digits with an optional pasted hash: Enter or blur commits a valid draft, an invalid one restores the selected value. Browser autocomplete is off. Put other content next to Controls. |
+
+`labels` of Controls is required, as the kit has no translations: `input` is the accessible name of the HEX field. The dialog takes its name from `aria-label` of Content.
 
 For inline editing, place Controls directly inside the root. It shares the value of the root and looks the same as in the popup.
 

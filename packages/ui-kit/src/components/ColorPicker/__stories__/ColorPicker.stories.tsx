@@ -22,7 +22,10 @@ const renderPicker = (props: ColorPickerProps) => (
         </Button>
       </ColorPicker.Trigger>
       <ColorPicker.Content theme={ColorPickerContentTheme}>
-        <ColorPicker.Controls theme={ColorPickerControlsTheme} />
+        <ColorPicker.Controls
+          theme={ColorPickerControlsTheme}
+          labels={{ input: i18n.t('Color code') }}
+        />
       </ColorPicker.Content>
     </ColorPicker>
   </div>

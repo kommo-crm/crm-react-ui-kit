@@ -20,13 +20,17 @@ const inputTheme = {
   '--crm-ui-kit-input-border-radius': '0',
   '--crm-ui-kit-input-before-min-width': '0',
   '--crm-ui-kit-input-color':
-    'var(--crm-ui-kit-color-picker-controls-hex-input-color)',
+    'var(--crm-ui-kit-color-picker-controls-input-color)',
   '--crm-ui-kit-input-background-color':
-    'var(--crm-ui-kit-color-picker-controls-hex-input-background-color)',
+    'var(--crm-ui-kit-color-picker-controls-input-background-color)',
   '--crm-ui-kit-input-height': '100%',
 };
 
-export const HexInput = () => {
+interface HexInputProps {
+  label: string;
+}
+
+export const HexInput = ({ label }: HexInputProps) => {
   const { hex, hsv, begin, select } = usePickerColor('ColorPicker.Controls');
   const { anchor } = usePickerPopup('ColorPicker.Controls');
   const { inContent: inPopup } = usePickerContent('ColorPicker.Controls');
@@ -74,7 +78,7 @@ export const HexInput = () => {
 
   return (
     <Input
-      aria-label="Hex color"
+      aria-label={label}
       ref={input}
       type="text"
       autoComplete="off"
