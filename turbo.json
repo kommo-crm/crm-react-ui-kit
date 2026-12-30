@@ -11,8 +11,12 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]
     },
+    "//#lint:rules": {
+      "inputs": ["eslint/**", "eslint.config.mjs"],
+      "outputs": []
+    },
     "lint": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "//#lint:rules"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/packages/storybook/.storybook/**",
