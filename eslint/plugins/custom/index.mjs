@@ -24,7 +24,7 @@ const { jsdocBlock } = require('./rules/jsdoc-block');
 const { noBuiltInText } = require('./rules/no-built-in-text');
 
 /**
- * Rules of this repository. One rule is one file, or a folder when it has parts.
+ * Rules of this repository. One rule is one folder with a README.
  */
 export default {
   rules: {
