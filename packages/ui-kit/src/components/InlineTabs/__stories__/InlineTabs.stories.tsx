@@ -52,6 +52,7 @@ import {
   InlineTabsTabMenuIconTheme,
   InlineTabsTabPrimaryTheme,
 } from '@kommo-crm/crm-react-ui-kit/InlineTabs';
+import { Text, TextPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/Text';
 
 function CardTabs({ counts, onSettingsOpen }) {
   const [tab, setTab] = useState('general');
@@ -114,16 +115,22 @@ function CardTabs({ counts, onSettingsOpen }) {
         />
       </InlineTabs.List>
 
-      <InlineTabs.Content value="general">
-        ${i18n.t('Tabs general content')}
+      <InlineTabs.Content value="general" style={{ paddingTop: '16px' }}>
+        <Text theme={TextPrimaryTheme} size="l">
+          ${i18n.t('Tabs general content')}
+        </Text>
       </InlineTabs.Content>
 
-      <InlineTabs.Content value="team">
-        ${i18n.t('Tabs team content')}
+      <InlineTabs.Content value="team" style={{ paddingTop: '16px' }}>
+        <Text theme={TextPrimaryTheme} size="l">
+          ${i18n.t('Tabs team content')}
+        </Text>
       </InlineTabs.Content>
 
-      <InlineTabs.Content value="automation">
-        ${i18n.t('Tabs automation content')}
+      <InlineTabs.Content value="automation" style={{ paddingTop: '16px' }}>
+        <Text theme={TextPrimaryTheme} size="l">
+          ${i18n.t('Tabs automation content')}
+        </Text>
       </InlineTabs.Content>
     </InlineTabs.Root>
   );

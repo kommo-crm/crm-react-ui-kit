@@ -236,6 +236,10 @@ export interface InlineTabsStatesTestProps {
    * Leaves room for the open menu in the screenshot.
    */
   height?: number;
+  /**
+   * Layout of the parent of the tabs. In a flex row the root gets `flex: 1`.
+   */
+  parentDisplay?: 'flex' | 'grid';
 }
 
 const STATES_TABS = [
@@ -253,6 +257,7 @@ const InlineTabsStates = ({
   hasOwnColor,
   isInModal,
   height,
+  parentDisplay,
 }: InlineTabsStatesTestProps) => {
   const themes = THEMES[theme];
 
@@ -266,10 +271,22 @@ const InlineTabsStates = ({
   };
 
   const tabs = (
-    <div style={{ width, height }}>
+    <div
+      data-testid="parent"
+      style={{
+        width,
+        height,
+        display: parentDisplay,
+        gridTemplateColumns: parentDisplay === 'grid' ? '1fr' : undefined,
+      }}
+    >
       {hasOwnColor && <style>{'.own-color { color: rgb(1, 2, 3); }'}</style>}
 
-      <InlineTabs.Root value={value} onChange={handleChange}>
+      <InlineTabs.Root
+        value={value}
+        onChange={handleChange}
+        style={parentDisplay === 'flex' ? { flex: 1 } : undefined}
+      >
         <InlineTabs.List theme={themes.list} aria-label="Sections">
           {STATES_TABS.map((tab) => (
             <InlineTabs.Tab

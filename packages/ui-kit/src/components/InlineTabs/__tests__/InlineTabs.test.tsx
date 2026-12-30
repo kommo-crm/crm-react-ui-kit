@@ -135,6 +135,124 @@ describe('InlineTabs', () => {
     await userEvent.click(getTab('Main'));
 
     expect(onChange).not.toHaveBeenCalled();
+
+    await userEvent.click(getTab('Media'));
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not call onChange for the selected tab in the menu', async () => {
+    mockLayout({ visibleCount: 1 });
+
+    const onChange = jest.fn();
+
+    renderOverflowTabs({ defaultValue: 'setup', onChange });
+
+    act(() => screen.getByRole('button').focus());
+    await userEvent.keyboard('{Enter}');
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Setup' }));
+
+    expect(onChange).not.toHaveBeenCalled();
+
+    await waitFor(() => {
+      expect(screen.queryByRole('menuitem')).not.toBeInTheDocument();
+    });
+    act(() => screen.getByRole('button').focus());
+    await userEvent.keyboard('{Enter}');
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Media' }));
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith('media');
+  });
+
+  it('should stay controlled when value becomes undefined', async () => {
+    const onChange = jest.fn();
+    const tabs = (props: Partial<InlineTabsProps>) => (
+      <InlineTabs onChange={onChange} {...props}>
+        <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="main">
+            Main
+          </InlineTabs.Tab>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="media">
+            Media
+          </InlineTabs.Tab>
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
+        </InlineTabs.List>
+      </InlineTabs>
+    );
+    const { rerender } = render(tabs({ value: 'main', defaultValue: 'main' }));
+
+    rerender(tabs({ value: undefined, defaultValue: 'main' }));
+
+    expect(getTab('Main')).toHaveAttribute('aria-selected', 'false');
+
+    await userEvent.click(getTab('Media'));
+
+    expect(onChange).toHaveBeenCalledWith('media');
+    expect(getTab('Media')).toHaveAttribute('aria-selected', 'false');
+
+    rerender(tabs({ value: 'media' }));
+
+    expect(getTab('Media')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('should stay uncontrolled when value appears later', async () => {
+    const tabs = (props: Partial<InlineTabsProps>) => (
+      <InlineTabs defaultValue="main" {...props}>
+        <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="main">
+            Main
+          </InlineTabs.Tab>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="media">
+            Media
+          </InlineTabs.Tab>
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
+        </InlineTabs.List>
+      </InlineTabs>
+    );
+    const { rerender } = render(tabs({}));
+
+    rerender(tabs({ value: 'media' }));
+
+    expect(getTab('Main')).toHaveAttribute('aria-selected', 'true');
+
+    await userEvent.click(getTab('Media'));
+
+    expect(getTab('Media')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('should select a tab with an empty value only when it is chosen', async () => {
+    const onChange = jest.fn();
+
+    render(
+      <InlineTabs onChange={onChange}>
+        <InlineTabs.List theme={InlineTabsListPrimaryTheme}>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="">
+            All
+          </InlineTabs.Tab>
+          <InlineTabs.Tab theme={InlineTabsTabPrimaryTheme} value="media">
+            Media
+          </InlineTabs.Tab>
+          <InlineTabs.OverflowButton
+            theme={InlineTabsOverflowButtonPrimaryTheme}
+            aria-label="More tabs"
+          />
+        </InlineTabs.List>
+      </InlineTabs>
+    );
+
+    expect(getTab('All')).toHaveAttribute('aria-selected', 'false');
+
+    await userEvent.click(getTab('All'));
+
+    expect(onChange.mock.calls).toEqual([['']]);
+    expect(getTab('All')).toHaveAttribute('aria-selected', 'true');
   });
 
   it('should keep the selection in controlled mode when value does not change', async () => {
@@ -158,6 +276,10 @@ describe('InlineTabs', () => {
 
     expect(getTab('Media')).toHaveFocus();
     expect(onChange).not.toHaveBeenCalled();
+
+    await userEvent.keyboard('{Enter}');
+
+    expect(onChange).toHaveBeenCalledWith('media');
   });
 
   it('should render the counter but not TabMenuIcon in the panel', () => {
@@ -1184,6 +1306,30 @@ describe('InlineTabs', () => {
       });
     });
 
+    it('should leave focus where onChange has moved it after a selection in the menu', async () => {
+      mockLayout({ visibleCount: 1 });
+
+      render(<input aria-label="Name" />);
+
+      const input = screen.getByRole('textbox', { name: 'Name' });
+
+      renderOverflowTabs({ onChange: () => input.focus() });
+
+      act(() => screen.getByRole('button').focus());
+      await userEvent.keyboard('{ArrowDown}');
+      await waitFor(() => {
+        expect(screen.getAllByRole('menuitem')[0]).toHaveFocus();
+      });
+      await userEvent.keyboard('{Enter}');
+
+      await waitFor(() => {
+        expect(screen.queryByRole('menuitem')).not.toBeInTheDocument();
+      });
+      await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+
+      expect(input).toHaveFocus();
+    });
+
     it('should move focus to the overflow button when the focused tab moves to the menu', () => {
       const renderTabs = () => (
         <InlineTabs defaultValue="main">
@@ -1575,25 +1721,31 @@ describe('InlineTabs', () => {
     });
   });
 
-  it('should select a hidden tab from the menu with the keyboard', async () => {
-    mockLayout({ visibleCount: 1 });
+  it.each([
+    ['Enter', '{Enter}'],
+    ['Space', ' '],
+  ])(
+    'should select a hidden tab from the menu opened with %s',
+    async (_, key) => {
+      mockLayout({ visibleCount: 1 });
 
-    const onChange = jest.fn();
+      const onChange = jest.fn();
 
-    renderOverflowTabs({ onChange });
+      renderOverflowTabs({ onChange });
 
-    act(() => screen.getByRole('button').focus());
-    await userEvent.keyboard('{Enter}');
+      act(() => screen.getByRole('button').focus());
+      await userEvent.keyboard(key);
 
-    const [media] = await screen.findAllByRole('menuitem');
+      const [media] = await screen.findAllByRole('menuitem');
 
-    expect(media).toHaveFocus();
+      expect(media).toHaveFocus();
 
-    await userEvent.keyboard('{ArrowDown}{Enter}');
+      await userEvent.keyboard('{ArrowDown}{Enter}');
 
-    expect(onChange).toHaveBeenCalledTimes(1);
-    expect(onChange).toHaveBeenCalledWith('setup');
-  });
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenCalledWith('setup');
+    }
+  );
 
   describe('slider', () => {
     const OFFSETS: Record<string, [number, number]> = {

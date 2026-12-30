@@ -181,6 +181,11 @@ The text of a tab. Renders a `span` that does not wrap and is truncated with an 
 
 The list reserves a width for a tab with its label capped at `--crm-ui-kit-inline-tabs-tab-label-max-width`. When the row has free space, the tabs grow from that width up to their full width, sharing the free space equally. When it has none, the labels stay truncated at the theme width, and the tabs that still do not fit move to the overflow menu.
 
+The width of the list must not depend on its tabs:
+
+- In a flex row give the root `flex: 1`. Without it the root is as wide as the visible tabs, and the hidden ones do not come back when the row grows.
+- An element of your own between the root and a flex row or a grid needs `min-width: 0`. Without it the element is as wide as all the tabs, and none of them moves to the menu.
+
 Requires a `theme`: `InlineTabsTabLabelTheme`. Takes all `span` props and the ref.
 
 ### [InlineTabs.TabMenuIcon](./components/TabMenuIcon/InlineTabsTabMenuIcon.tsx)
@@ -277,6 +282,7 @@ The theme object must be a stable reference (a module-level constant or a `useMe
 | `--crm-ui-kit-inline-tabs-tab-hover-color`                           | Tab under the pointer, menu item under the pointer or with the focus |
 | `--crm-ui-kit-inline-tabs-tab-selected-color`                        | Selected tab in the panel                                            |
 | `--crm-ui-kit-inline-tabs-tab-padding`                               | Tab in the panel                                                     |
+| `--crm-ui-kit-inline-tabs-tab-font-size`                             | Tab in the panel                                                     |
 | `--crm-ui-kit-inline-tabs-tab-font-weight`                           | Tab in the panel and in the menu                                     |
 | `--crm-ui-kit-inline-tabs-tab-line-height`                           | Tab in the panel                                                     |
 | `--crm-ui-kit-inline-tabs-tab-counter-spacing`                       | Distance before the badge of a tab                                   |

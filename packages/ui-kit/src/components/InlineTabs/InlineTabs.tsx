@@ -21,6 +21,12 @@ import s from './InlineTabs.module.css';
 
 type El = HTMLDivElement;
 
+/**
+ * Radix needs a string to stay controlled. An empty one does not fit: it is a
+ * valid value of a tab.
+ */
+const NO_VALUE = '\0';
+
 const InlineTabsRoot = forwardRef<El, InlineTabsProps>((props, ref) => {
   const {
     className,
@@ -57,7 +63,7 @@ const InlineTabsRoot = forwardRef<El, InlineTabsProps>((props, ref) => {
         className={cx(s.inlineTabs, className)}
         {...rest}
         dir={dir as RadixTabsProps['dir']}
-        value={value ?? ''}
+        value={value ?? NO_VALUE}
         onValueChange={handleValueChange}
         activationMode="manual"
         orientation="horizontal"

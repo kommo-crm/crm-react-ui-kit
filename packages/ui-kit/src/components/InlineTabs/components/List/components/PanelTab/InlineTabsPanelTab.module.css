@@ -1,7 +1,7 @@
 /**
  * The list sets the basis to the width with the label capped at the theme
  * width; the tab takes an equal share of the leftover width up to its full
- * width, like the label widening in the card header.
+ * width.
  */
 .tab {
   display: flex;

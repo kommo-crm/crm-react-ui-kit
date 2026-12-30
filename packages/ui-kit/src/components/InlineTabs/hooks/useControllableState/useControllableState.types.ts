@@ -3,7 +3,7 @@
  */
 export interface UseControllableStateOptions<T> {
   /**
-   * Controlled value; `undefined` makes the state uncontrolled.
+   * Controlled value; `undefined` on mount makes the state uncontrolled.
    */
   value: T | undefined;
   /**

@@ -176,6 +176,20 @@ const THEMES = ['Primary', 'Secondary'] as const;
  */
 const WIDTH = { ALL: 320, TWO: 170, NONE: 60 };
 
+/**
+ * The menu handles Escape only after the effects that follow the opening. A key
+ * sent in the same frame goes to the window around it.
+ */
+const waitForEscapeListener = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(resolve);
+        });
+      })
+  );
+
 const getParts = (page: Page) => ({
   slider: page.locator('[data-inline-tabs-slider]'),
   button: page.getByRole('button', { name: 'More tabs' }),
@@ -378,6 +392,73 @@ test.describe('InlineTabs states', () => {
     });
   }
 
+  for (const parentDisplay of ['flex', 'grid'] as const) {
+    test(`the tabs go to the menu and come back inside ${parentDisplay}`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await mount(
+        <InlineTabsStatesPlaygroundItem
+          appearance={appearance}
+          props={{
+            theme: 'Primary',
+            width: WIDTH.TWO,
+            value: 'main',
+            parentDisplay,
+          }}
+        />
+      );
+
+      const { button } = getParts(page);
+
+      await expect(button).toBeVisible();
+      await expect(page.getByRole('tab')).toHaveText(['Main', 'Products']);
+
+      const list = await page.getByRole('tablist').boundingBox();
+
+      expect(list?.width).toBe(WIDTH.TWO);
+
+      await page.getByTestId('parent').evaluate((node, width) => {
+        node.style.width = `${width}px`;
+      }, WIDTH.ALL);
+
+      await expect(button).toBeHidden();
+      await expect(page.getByRole('tab')).toHaveCount(4);
+    });
+  }
+
+  test('the arrows, Home and End move focus between the visible tabs', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <InlineTabsStatesPlaygroundItem
+        appearance={appearance}
+        props={{ theme: 'Primary', width: WIDTH.TWO, value: 'main' }}
+      />
+    );
+
+    const main = page.getByRole('tab', { name: 'Main' });
+    const products = page.getByRole('tab', { name: 'Products' });
+
+    await expect(page.getByRole('tab')).toHaveCount(2);
+    await main.focus();
+
+    await page.keyboard.press('End');
+    await expect(products).toBeFocused();
+
+    await page.keyboard.press('Home');
+    await expect(main).toBeFocused();
+
+    await page.keyboard.press('ArrowRight');
+    await expect(products).toBeFocused();
+
+    await page.keyboard.press('ArrowLeft');
+    await expect(main).toBeFocused();
+  });
+
   test('only the overflow button is left when no tab fits', async ({
     mount,
     page,
@@ -490,6 +571,8 @@ test.describe('InlineTabs states', () => {
     await expect(dialog).toBeVisible();
     await button.hover();
     await expect(menu).toBeVisible();
+
+    await waitForEscapeListener(page);
     await page.keyboard.press('Escape');
 
     await expect(menu).toBeHidden();

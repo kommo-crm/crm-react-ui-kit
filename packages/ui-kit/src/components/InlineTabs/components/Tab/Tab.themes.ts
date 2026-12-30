@@ -3,6 +3,7 @@ type InlineTabsTabThemeKey =
   | '--crm-ui-kit-inline-tabs-tab-hover-color'
   | '--crm-ui-kit-inline-tabs-tab-selected-color'
   | '--crm-ui-kit-inline-tabs-tab-padding'
+  | '--crm-ui-kit-inline-tabs-tab-font-size'
   | '--crm-ui-kit-inline-tabs-tab-font-weight'
   | '--crm-ui-kit-inline-tabs-tab-line-height'
   | '--crm-ui-kit-inline-tabs-tab-counter-spacing'
@@ -21,6 +22,7 @@ export const InlineTabsTabPrimaryTheme: InlineTabsTabThemeType = {
   '--crm-ui-kit-inline-tabs-tab-selected-color':
     'var(--crm-ui-kit-palette-inline-tabs-primary-selected-color)',
   '--crm-ui-kit-inline-tabs-tab-padding': '0 8px 8px',
+  '--crm-ui-kit-inline-tabs-tab-font-size': 'var(--crm-ui-kit-base-font-size)',
   '--crm-ui-kit-inline-tabs-tab-font-weight': '700',
   '--crm-ui-kit-inline-tabs-tab-line-height': '20px',
   '--crm-ui-kit-inline-tabs-tab-counter-spacing': '4px',
@@ -37,6 +39,7 @@ export const InlineTabsTabSecondaryTheme: InlineTabsTabThemeType = {
   '--crm-ui-kit-inline-tabs-tab-selected-color':
     'var(--crm-ui-kit-palette-inline-tabs-secondary-selected-color)',
   '--crm-ui-kit-inline-tabs-tab-padding': '0 8px 8px',
+  '--crm-ui-kit-inline-tabs-tab-font-size': 'var(--crm-ui-kit-base-font-size)',
   '--crm-ui-kit-inline-tabs-tab-font-weight': '700',
   '--crm-ui-kit-inline-tabs-tab-line-height': '20px',
   '--crm-ui-kit-inline-tabs-tab-counter-spacing': '4px',

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import type {
   UseControllableStateOptions,
@@ -6,7 +6,7 @@ import type {
 } from './useControllableState.types';
 
 /**
- * Value that is controlled when `value` is defined and uncontrolled
+ * Value that is controlled when `value` is defined on mount and uncontrolled
  * otherwise. The setter calls `onChange` only for a new value and keeps a
  * controlled value as is, so the owner decides whether the change happens.
  */
@@ -15,7 +15,7 @@ export const useControllableState = <T>(
 ): UseControllableStateResult<T> => {
   const { value, defaultValue, onChange } = options;
 
-  const isControlled = value !== undefined;
+  const { current: isControlled } = useRef(value !== undefined);
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
   const currentValue = isControlled ? value : uncontrolledValue;
 

@@ -11,7 +11,7 @@
 
 .panel {
   padding: var(--crm-ui-kit-inline-tabs-tab-padding);
-  font-size: var(--crm-ui-kit-base-font-size);
+  font-size: var(--crm-ui-kit-inline-tabs-tab-font-size);
   line-height: var(--crm-ui-kit-inline-tabs-tab-line-height);
   white-space: nowrap;
   cursor: pointer;
