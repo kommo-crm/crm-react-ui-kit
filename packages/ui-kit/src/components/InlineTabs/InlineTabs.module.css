@@ -1,0 +1,10 @@
+.inlineTabs {
+  display: flex;
+  flex-direction: column;
+
+  /**
+   * Without it the root in a flex row or a grid is as wide as all its tabs,
+   * and none of them goes to the menu.
+   */
+  min-width: 0;
+}

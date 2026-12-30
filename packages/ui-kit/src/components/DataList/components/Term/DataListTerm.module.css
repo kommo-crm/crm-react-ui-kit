@@ -1,0 +1,11 @@
+.term {
+  box-sizing: border-box;
+  align-self: start;
+  justify-self: start;
+  max-width: 100%;
+  padding-right: var(--crm-ui-kit-data-list-term-spacing);
+}
+
+.disabled {
+  opacity: var(--crm-ui-kit-data-list-term-disabled-opacity);
+}

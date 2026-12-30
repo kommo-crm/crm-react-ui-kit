@@ -12,6 +12,9 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./DataList": "./dist/components/DataList/index.js",
+    "./InlineTabs": "./dist/components/InlineTabs/index.js",
+    "./Tooltip": "./dist/components/Tooltip/index.js",
     "./PaywallModal": "./dist/components/PaywallModal/index.js",
     "./SuccessModal": "./dist/components/SuccessModal/index.js",
     "./ErrorModal": "./dist/components/ErrorModal/index.js",
@@ -62,6 +65,8 @@
     "./Ribbon": "./dist/components/Ribbon/index.js",
     "./Flex": "./dist/components/Flex/index.js",
     "./Skeleton": "./dist/components/Skeleton/index.js",
+    "./assets/DataList.css": "./dist/assets/DataList.css",
+    "./assets/InlineTabs.css": "./dist/assets/InlineTabs.css",
     "./assets/DatePicker.css": "./dist/assets/DatePicker.css",
     "./assets/ColorPicker.css": "./dist/assets/ColorPicker.css",
     "./assets/CheckboxesDropdown.css": "./dist/assets/CheckboxesDropdown.css",
@@ -100,6 +105,15 @@
   },
   "typesVersions": {
     "*": {
+      "DataList": [
+        "./dist/components/DataList/index.d.ts"
+      ],
+      "InlineTabs": [
+        "./dist/components/InlineTabs/index.d.ts"
+      ],
+      "Tooltip": [
+        "./dist/components/Tooltip/index.d.ts"
+      ],
       "PaywallModal": [
         "./dist/components/PaywallModal/index.d.ts"
       ],
@@ -320,6 +334,7 @@
     "@radix-ui/react-scroll-area": "1.2.9",
     "@radix-ui/react-slot": "1.2.3",
     "@radix-ui/react-tabs": "1.1.12",
+    "@radix-ui/react-tooltip": "1.2.7",
     "@react-spring/web": "10.0.1",
     "classnames": "2.5.1",
     "i18next": "24.2.2",

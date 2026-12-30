@@ -31,6 +31,9 @@ export default {
   'Modes': 'Modes',
   'Vertical Menu': 'Vertical Menu',
   'Stage Colors': 'Stage Colors',
+  'Areas': 'Areas',
+  'Collision': 'Collision',
+  'Controlled': 'Controlled',
   'Type': 'Type',
   'Long Content': 'Long Content',
   'Aside Content': 'Aside Content',
@@ -427,4 +430,26 @@ export default {
    */
   'Accent color': 'Accent color',
   'Color code': 'Color code',
+
+  /**
+   * Tooltip
+   */
+  'Side of the trigger the tooltip opens on. The opposite one is used when there is no room.':
+    'Side of the trigger the tooltip opens on. The opposite one is used when there is no room.',
+
+  /**
+   * DataList
+   */
+  'Printed on invoices and delivery notes. Check the floor and the postal code before you save the address.':
+    'Printed on invoices and delivery notes. Check the floor and the postal code before you save the address.',
+  'Avenida da Liberdade 110, second floor, 1250-096 Lisbon, Portugal':
+    'Avenida da Liberdade 110, second floor, 1250-096 Lisbon, Portugal',
+
+  /**
+   * InlineTabs
+   */
+  'Access rights and integrations of the workspace.':
+    'Access rights and integrations of the workspace.',
+  'More tabs': 'More tabs',
+  'Sections': 'Sections',
 };

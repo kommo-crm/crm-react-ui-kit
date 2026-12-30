@@ -43,8 +43,14 @@ const preview: Preview = {
           'Typography',
           'Layout',
           'Components',
+          ['*', ['Docs', 'Themes']],
           'Modals',
         ],
+        /**
+         * Without the names a component whose name follows "Themes" in the
+         * alphabet has its Themes page above Docs.
+         */
+        includeNames: true,
       },
     },
     controls: {

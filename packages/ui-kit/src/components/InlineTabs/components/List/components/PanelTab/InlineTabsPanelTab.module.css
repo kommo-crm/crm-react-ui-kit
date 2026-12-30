@@ -1,0 +1,46 @@
+/**
+ * The list sets the basis to the width with the label capped at the theme
+ * width; the tab takes an equal share of the leftover width up to its full
+ * width.
+ */
+.tab {
+  display: flex;
+  flex: 1 0 auto;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: max-content;
+  height: 100%;
+  color: var(--crm-ui-kit-inline-tabs-tab-color);
+  transition: color 0.2s;
+
+  /**
+   * `display: flex` above overrides the `hidden` attribute of the tabs moved
+   * to the overflow menu.
+   */
+  &[hidden] {
+    display: none;
+  }
+}
+
+/**
+ * The colors are here and not on the element that gets `className`: it
+ * inherits them, so one class on it overrides the color in every state.
+ */
+@media (hover: hover) {
+  .tab:hover {
+    color: var(--crm-ui-kit-inline-tabs-tab-hover-color);
+  }
+}
+
+.tab[data-state='active'] {
+  color: var(--crm-ui-kit-inline-tabs-tab-selected-color);
+}
+
+.tab:focus-visible {
+  outline-color: var(--crm-ui-kit-inline-tabs-tab-focus-visible-outline-color);
+  outline-width: var(--crm-ui-kit-inline-tabs-tab-focus-visible-outline-width);
+  outline-style: var(--crm-ui-kit-inline-tabs-tab-focus-visible-outline-style);
+  outline-offset: var(
+    --crm-ui-kit-inline-tabs-tab-focus-visible-outline-offset
+  );
+}
