@@ -13,16 +13,7 @@ import s from './DatePickerContent.module.css';
 
 export const Content = forwardRef<HTMLDivElement, DatePickerContentProps>(
   (
-    {
-      children,
-      theme,
-      className,
-      id,
-      onClickCapture,
-      onKeyDown,
-      'aria-label': ariaLabel = 'Calendar',
-      ...props
-    },
+    { children, theme, className, id, onClickCapture, onKeyDown, ...props },
     ref
   ) => {
     const { popup } = useDatePicker('DatePicker.Content');
@@ -45,7 +36,6 @@ export const Content = forwardRef<HTMLDivElement, DatePickerContentProps>(
       <Popup
         role="dialog"
         {...props}
-        aria-label={ariaLabel}
         id={id ?? defaultId}
         ref={mergedRef}
         anchor={anchor}

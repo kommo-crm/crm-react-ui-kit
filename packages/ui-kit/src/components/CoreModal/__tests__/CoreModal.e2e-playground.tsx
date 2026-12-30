@@ -273,7 +273,11 @@ const PICKERS = {
           <DatePicker.Icon theme={DatePickerIconTheme} />
         </DatePicker.Button>
       </DatePicker.Trigger>
-      <DatePicker.Content theme={DatePickerContentTheme} data-testid="popup">
+      <DatePicker.Content
+        aria-label="Dates"
+        theme={DatePickerContentTheme}
+        data-testid="popup"
+      >
         <DatePicker.Calendar
           theme={DatePickerCalendarTheme}
           labels={DATE_LABELS}
@@ -286,7 +290,11 @@ const PICKERS = {
       <ColorPicker.Trigger asChild>
         <Button theme={ButtonPrimaryTheme}>Picker</Button>
       </ColorPicker.Trigger>
-      <ColorPicker.Content theme={ColorPickerContentTheme} data-testid="popup">
+      <ColorPicker.Content
+        aria-label="Accent color"
+        theme={ColorPickerContentTheme}
+        data-testid="popup"
+      >
         <ColorPicker.Controls
           theme={ColorPickerControlsTheme}
           labels={{ input: 'Color code' }}

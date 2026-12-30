@@ -128,6 +128,7 @@ export const ColorPickerPlaygroundItem = ({
             </Button>
           </ColorPicker.Trigger>
           <ColorPicker.Content
+            aria-label="Accent color"
             theme={ColorPickerContentTheme}
             side={side}
             align={align}
@@ -242,7 +243,10 @@ const FieldPicker = () => {
         <ColorPicker.Trigger asChild>
           <input id={FIELD_ID} aria-label="Color name" defaultValue="Accent" />
         </ColorPicker.Trigger>
-        <ColorPicker.Content theme={ColorPickerContentTheme}>
+        <ColorPicker.Content
+          aria-label="Accent color"
+          theme={ColorPickerContentTheme}
+        >
           <ColorPicker.Controls
             theme={ColorPickerControlsTheme}
             labels={LABELS}

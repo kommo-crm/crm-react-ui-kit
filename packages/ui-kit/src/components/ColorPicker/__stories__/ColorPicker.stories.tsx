@@ -21,7 +21,10 @@ const renderPicker = (props: ColorPickerProps) => (
           {i18n.t('Accent color')}
         </Button>
       </ColorPicker.Trigger>
-      <ColorPicker.Content theme={ColorPickerContentTheme}>
+      <ColorPicker.Content
+        theme={ColorPickerContentTheme}
+        aria-label={i18n.t('Accent color')}
+      >
         <ColorPicker.Controls
           theme={ColorPickerControlsTheme}
           labels={{ input: i18n.t('Color code') }}

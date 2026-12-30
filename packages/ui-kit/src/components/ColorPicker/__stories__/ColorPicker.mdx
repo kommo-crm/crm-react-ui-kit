@@ -25,6 +25,7 @@ import {
   </ColorPicker.Trigger>
   <ColorPicker.Content
     theme={ColorPickerContentTheme}
+    aria-label="Accent color"
     side="bottom"
     align="center"
   >
@@ -47,6 +48,7 @@ Renders a button. With `asChild`, it gives its behavior to its only child: a foc
 ### ColorPicker.Content
 
 `theme` is `ColorPickerContentTheme`.
+`aria-label` is required: it is the accessible name of the dialog.
 `side` prefers the top or bottom of the trigger. `align` defaults to center.
 Children can be any JSX: they stack in a column in the order they are written, with no space between them.
 The application sets the space between its content and Controls.

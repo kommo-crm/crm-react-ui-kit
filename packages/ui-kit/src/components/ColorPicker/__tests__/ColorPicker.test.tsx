@@ -137,13 +137,36 @@ describe('ColorPicker', () => {
     expect(getHex()).toHaveAttribute('autocomplete', 'off');
   });
 
+  it('should name the dialog with the text of the application', () => {
+    render(
+      <ColorPicker isDefaultOpen>
+        <ColorPicker.Trigger asChild>
+          <button type="button">Color</button>
+        </ColorPicker.Trigger>
+        <ColorPicker.Content
+          theme={ColorPickerContentTheme}
+          aria-label="Color of the button"
+        >
+          {null}
+        </ColorPicker.Content>
+      </ColorPicker>
+    );
+
+    expect(screen.getByRole('dialog')).toHaveAccessibleName(
+      'Color of the button'
+    );
+  });
+
   it('renders any Content children in source order and focuses the HEX field inside Controls', () => {
     render(
       <ColorPicker isDefaultOpen>
         <ColorPicker.Trigger asChild>
           <button type="button">Color</button>
         </ColorPicker.Trigger>
-        <ColorPicker.Content theme={ColorPickerContentTheme}>
+        <ColorPicker.Content
+          aria-label="Accent color"
+          theme={ColorPickerContentTheme}
+        >
           <label>
             <input type="checkbox" /> Transparent
           </label>
@@ -181,7 +204,10 @@ describe('ColorPicker', () => {
       <form onSubmit={onSubmit}>
         <ColorPicker>
           <ColorPicker.Trigger>Color</ColorPicker.Trigger>
-          <ColorPicker.Content theme={ColorPickerContentTheme}>
+          <ColorPicker.Content
+            aria-label="Accent color"
+            theme={ColorPickerContentTheme}
+          >
             <ColorPicker.Controls
               theme={ColorPickerControlsTheme}
               labels={LABELS}
@@ -217,7 +243,10 @@ describe('ColorPicker', () => {
           <ColorPicker.Trigger asChild ref={ref} className="custom">
             {child}
           </ColorPicker.Trigger>
-          <ColorPicker.Content theme={ColorPickerContentTheme}>
+          <ColorPicker.Content
+            aria-label="Accent color"
+            theme={ColorPickerContentTheme}
+          >
             <ColorPicker.Controls
               theme={ColorPickerControlsTheme}
               labels={LABELS}
@@ -252,6 +281,7 @@ describe('ColorPicker', () => {
             data-testid="inline"
           />
           <ColorPicker.Content
+            aria-label="Accent color"
             theme={{
               ...ColorPickerContentTheme,
               '--crm-ui-kit-color-picker-content-z-index': content,
@@ -305,7 +335,10 @@ describe('ColorPicker', () => {
             Color
           </button>
         </ColorPicker.Trigger>
-        <ColorPicker.Content theme={ColorPickerContentTheme}>
+        <ColorPicker.Content
+          aria-label="Accent color"
+          theme={ColorPickerContentTheme}
+        >
           <ColorPicker.Controls
             theme={ColorPickerControlsTheme}
             labels={LABELS}
@@ -379,7 +412,10 @@ describe('ColorPicker', () => {
         <ColorPicker.Trigger asChild>
           <button type="button">Color</button>
         </ColorPicker.Trigger>
-        <ColorPicker.Content theme={ColorPickerContentTheme}>
+        <ColorPicker.Content
+          aria-label="Accent color"
+          theme={ColorPickerContentTheme}
+        >
           <ColorPicker.Controls
             theme={ColorPickerControlsTheme}
             labels={LABELS}
@@ -439,7 +475,10 @@ describe('ColorPicker', () => {
             <ColorPicker.Trigger asChild>
               <button type="button">Color</button>
             </ColorPicker.Trigger>
-            <ColorPicker.Content theme={ColorPickerContentTheme}>
+            <ColorPicker.Content
+              aria-label="Accent color"
+              theme={ColorPickerContentTheme}
+            >
               <ColorPicker.Controls
                 theme={ColorPickerControlsTheme}
                 labels={LABELS}
@@ -478,7 +517,10 @@ describe('ColorPicker', () => {
             <ColorPicker.Trigger asChild>
               <button type="button">Color</button>
             </ColorPicker.Trigger>
-            <ColorPicker.Content theme={ColorPickerContentTheme}>
+            <ColorPicker.Content
+              aria-label="Accent color"
+              theme={ColorPickerContentTheme}
+            >
               <ColorPicker.Controls
                 theme={ColorPickerControlsTheme}
                 labels={LABELS}
@@ -503,7 +545,10 @@ describe('ColorPicker', () => {
         <ColorPicker.Trigger asChild>
           <button type="button">Color</button>
         </ColorPicker.Trigger>
-        <ColorPicker.Content theme={ColorPickerContentTheme}>
+        <ColorPicker.Content
+          aria-label="Accent color"
+          theme={ColorPickerContentTheme}
+        >
           <ColorPicker.Controls
             theme={ColorPickerControlsTheme}
             labels={LABELS}
@@ -557,7 +602,10 @@ describe('ColorPicker', () => {
               <ColorPicker.Trigger asChild>
                 <button type="button">Color</button>
               </ColorPicker.Trigger>
-              <ColorPicker.Content theme={ColorPickerContentTheme}>
+              <ColorPicker.Content
+                aria-label="Accent color"
+                theme={ColorPickerContentTheme}
+              >
                 <ColorPicker.Controls
                   theme={ColorPickerControlsTheme}
                   labels={LABELS}
@@ -631,7 +679,10 @@ describe('ColorPicker', () => {
         <ColorPicker.Trigger asChild>
           <input aria-label="Color" />
         </ColorPicker.Trigger>
-        <ColorPicker.Content theme={ColorPickerContentTheme}>
+        <ColorPicker.Content
+          aria-label="Accent color"
+          theme={ColorPickerContentTheme}
+        >
           <ColorPicker.Controls
             theme={ColorPickerControlsTheme}
             labels={LABELS}
@@ -726,7 +777,10 @@ describe('ColorPicker', () => {
         <ColorPicker.Trigger asChild>
           <button type="button">Color</button>
         </ColorPicker.Trigger>
-        <ColorPicker.Content theme={ColorPickerContentTheme}>
+        <ColorPicker.Content
+          aria-label="Accent color"
+          theme={ColorPickerContentTheme}
+        >
           <ColorPicker.Controls
             theme={ColorPickerControlsTheme}
             labels={LABELS}
@@ -1074,7 +1128,10 @@ describe('ColorPicker', () => {
         >
           <button type="button">Color</button>
         </ColorPicker.Trigger>
-        <ColorPicker.Content theme={ColorPickerContentTheme}>
+        <ColorPicker.Content
+          aria-label="Accent color"
+          theme={ColorPickerContentTheme}
+        >
           <ColorPicker.Controls
             theme={ColorPickerControlsTheme}
             labels={LABELS}
@@ -1101,7 +1158,10 @@ describe('ColorPicker', () => {
         <ColorPicker.Trigger asChild>
           <button type="button">Color</button>
         </ColorPicker.Trigger>
-        <ColorPicker.Content theme={ColorPickerContentTheme}>
+        <ColorPicker.Content
+          aria-label="Accent color"
+          theme={ColorPickerContentTheme}
+        >
           <ColorPicker.Controls
             theme={ColorPickerControlsTheme}
             labels={LABELS}
@@ -1139,7 +1199,10 @@ describe('ColorPicker', () => {
         <ColorPicker.Trigger asChild>
           <button type="button">Color</button>
         </ColorPicker.Trigger>
-        <ColorPicker.Content theme={ColorPickerContentTheme}>
+        <ColorPicker.Content
+          aria-label="Accent color"
+          theme={ColorPickerContentTheme}
+        >
           <ColorPicker.Controls
             theme={ColorPickerControlsTheme}
             labels={LABELS}
@@ -1167,7 +1230,10 @@ describe('ColorPicker', () => {
         <ColorPicker.Trigger asChild>
           <input aria-label="Color" />
         </ColorPicker.Trigger>
-        <ColorPicker.Content theme={ColorPickerContentTheme}>
+        <ColorPicker.Content
+          aria-label="Accent color"
+          theme={ColorPickerContentTheme}
+        >
           <ColorPicker.Controls
             theme={ColorPickerControlsTheme}
             labels={LABELS}
@@ -1197,7 +1263,10 @@ describe('ColorPicker', () => {
         <ColorPicker.Trigger asChild>
           <input aria-label="Color" defaultValue="Accent" />
         </ColorPicker.Trigger>
-        <ColorPicker.Content theme={ColorPickerContentTheme}>
+        <ColorPicker.Content
+          aria-label="Accent color"
+          theme={ColorPickerContentTheme}
+        >
           <ColorPicker.Controls
             theme={ColorPickerControlsTheme}
             labels={LABELS}
@@ -1230,7 +1299,10 @@ describe('ColorPicker', () => {
         >
           <input aria-label="Color" />
         </ColorPicker.Trigger>
-        <ColorPicker.Content theme={ColorPickerContentTheme}>
+        <ColorPicker.Content
+          aria-label="Accent color"
+          theme={ColorPickerContentTheme}
+        >
           <ColorPicker.Controls
             theme={ColorPickerControlsTheme}
             labels={LABELS}
@@ -1255,7 +1327,10 @@ describe('ColorPicker', () => {
         <ColorPicker.Trigger asChild>
           <button type="button">Color</button>
         </ColorPicker.Trigger>
-        <ColorPicker.Content theme={ColorPickerContentTheme}>
+        <ColorPicker.Content
+          aria-label="Accent color"
+          theme={ColorPickerContentTheme}
+        >
           <ColorPicker.Controls
             theme={ColorPickerControlsTheme}
             labels={LABELS}
@@ -1285,7 +1360,10 @@ describe('ColorPicker', () => {
         <ColorPicker.Trigger asChild>
           <input aria-label="Color" />
         </ColorPicker.Trigger>
-        <ColorPicker.Content theme={ColorPickerContentTheme}>
+        <ColorPicker.Content
+          aria-label="Accent color"
+          theme={ColorPickerContentTheme}
+        >
           <ColorPicker.Controls
             theme={ColorPickerControlsTheme}
             labels={LABELS}
@@ -1311,7 +1389,11 @@ describe('ColorPicker', () => {
         <ColorPicker.Trigger asChild>
           <button type="button">Color</button>
         </ColorPicker.Trigger>
-        <ColorPicker.Content theme={ColorPickerContentTheme} id={id}>
+        <ColorPicker.Content
+          aria-label="Accent color"
+          theme={ColorPickerContentTheme}
+          id={id}
+        >
           <ColorPicker.Controls
             theme={ColorPickerControlsTheme}
             labels={LABELS}
@@ -1365,7 +1447,10 @@ describe('ColorPicker', () => {
         <ColorPicker.Trigger asChild>
           <input aria-label="Color" />
         </ColorPicker.Trigger>
-        <ColorPicker.Content theme={ColorPickerContentTheme}>
+        <ColorPicker.Content
+          aria-label="Accent color"
+          theme={ColorPickerContentTheme}
+        >
           <ColorPicker.Controls
             theme={ColorPickerControlsTheme}
             labels={LABELS}
@@ -1400,7 +1485,10 @@ describe('ColorPicker', () => {
         <ColorPicker.Trigger asChild>
           <button type="button">Color</button>
         </ColorPicker.Trigger>
-        <ColorPicker.Content theme={ColorPickerContentTheme}>
+        <ColorPicker.Content
+          aria-label="Accent color"
+          theme={ColorPickerContentTheme}
+        >
           <ColorPicker.Controls
             theme={ColorPickerControlsTheme}
             labels={LABELS}

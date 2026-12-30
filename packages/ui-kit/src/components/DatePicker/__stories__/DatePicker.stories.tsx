@@ -112,7 +112,7 @@ export const PUBLIC_API = `
 | ${i18n.t('Name')} | ${i18n.t('Default')} | ${i18n.t('Description')} |
 | --- | --- | --- |
 | \`theme\` | — | ${i18n.t('Theme')}: \`DatePickerContentTheme\`. |
-| \`aria-label\` | \`'Calendar'\` | ${i18n.t('Accessible name of the dialog.')} |
+| \`aria-label\` | — | ${i18n.t('Accessible name of the dialog. Required.')} |
 | \`children\` | — | ${i18n.t('Dialog content, typically `DatePicker.Calendar`.')} |
 
 ### \`DatePicker.Calendar\`
